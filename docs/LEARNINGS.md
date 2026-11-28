@@ -1168,3 +1168,51 @@ Distilled from the site's audit rounds. Each was a real bug there, so each is a 
 - **Not available, so not shown:** invites you missed while offline (the game server keeps invites in memory for 90 s
   and only for connected players) and who visited your QING while you were away (server events are live only; no
   history). The card says nothing about them rather than guess.
+
+---
+
+## 25. Notes from the contracts' author (Maria), sorted (2026-11-28)
+
+Maria wrote Dysnomia's contracts and sends long notes mixing contract facts, plans, and her own off-chain
+toolchain. Keep only what's below; treat everything else as hers. **[live]** = matches what we read on chain;
+**[her source]** = her reading of the Solidity, not yet checked by us; **[not live]** = described but not deployed.
+
+**Contract mechanics she stated that match our verified notes** (§4):
+- Su / a room line: `Omega = ⌊Fornax(QING) / QING.Entropy⌋` → Hypobar[QING] (the venue's baseline, same for everyone);
+  `Omicron = ⌊Fornax(LAU) / E_p⌋` → Epibar[QING] (the player's own share; she calls it the player's "alpha"). [live]
+- `Charge = modExp(QI, MAI, Fomalhaute(LAU))`, `MAI = ⌊QING token on the LAU / E_p⌋`. [live]
+- `Yuan(X) = wallet + 10·LAU + 40·YUE` ("1× origin + 10× LAU + 40× YUE"). [live]
+- `CHO.Enter(LAU)` checks the wallet owns the LAU (and its Rod) and sets the Soul from `LAU.Saat(1)`. [live]
+- The planar-triangulation identity she uses, `e = 3(n−1)−k`, `t = 2(n−1)−k`, `n − e + t + 1 = 2`, is true geometry but
+  holds for any n, k: nothing on chain enforces it.
+
+**Her source wiring, unverified by us** (check before relying on it): Fornax = `YI.Psi` (`domain/soeng/04_xie.sol`),
+Fomalhaute = `Zhou.Xi.Shio` (`domain/soeng/03_xia.sol`), Eris = `Yang.Rho.Lai.Shio` (`domain/soeng/01_qi.sol`); before
+`CHO.Enter`, `LAU.On.Phi` points at `On.Shio` and Enter retargets it to the LAU; `WAR.Faa` keeps a high-water mark
+(`if (Waat > _taan[Caude][Position])`) and mints H2O to the YUE. [her source; WAR is not live]
+
+**Corrections to her framing** (don't put these in the game as facts):
+- Su mints a flat **+1 YUE**; `CHOA.Chat` mints 1 of the room's own token **into the room**, not to the player. Neither
+  "pays realized MAI into YUE". MAI only feeds Charge.
+- Nothing yields or pays out today: bars only grow, nothing burns, `WORLD.Distribute` is not deployed. No "yield
+  realization" or "crystallization" exists on chain yet.
+- E_p is rewritten on every CHO lookup, so Omicron is not a stable "signal per unit entropy" ratio.
+- MAP-made QINGs read **GWAT = false** (Waat is a multiple of Offset), so their owners can withdraw; her "anchor QING"
+  descriptor's `gwat_flag` would always be 0 (§18 GWAT note above).
+
+**Product asks and plans worth acting on:**
+- **Gift a friend AFFECTION** (her ask, 2026-11-27): built on the site (`/gift`, `/gift/open`, `/gift/receive`) with a
+  PLS gas starter, the styled email, and the Ⓐ → PLS swap button; the money map is `/money`.
+- **New-user registrations based on LAU ownership on PulseChain** (planned, after her "CakeTeX" work): the game already
+  takes identity from the LAU (`LauFinder`, `LauNames`). When hers launch, consider requiring a LAU for online sign-in
+  (it also closes the throwaway-wallet spam gap in `docs/AUDIT_NET_2026-11-26.md`).
+- **One QING per "anchor"** (MMIXAL, PG20, ARTMAP88, ANOVA88; proposed, none exist at block ~28.16M): if created via
+  `MAP.New`, the game picks them up from `NewQing` logs with no code change; their room lines would be her indexer's
+  log traffic.
+- **WORLD / WAR / GWAT** are the next big change; she keeps describing them. The deployer nonce (712) is the launch
+  signal (`tools/live_smoke.gd`); when it moves, the latent territory layer (§1, §16) needs real work.
+
+**Hers, not ours (ignore for the game):** QFN "chips", PITCHFORK, CTC spools, TaiChi/Akiko matrices, the Vera Rubin
+layout, CakeTeX/GASP IV/METAFONT specimen sheets and their "seals" and "IV&V" boxes, timing claims about her own code,
+size rules for her files (68 KB sources, 256 KB "operator" PDFs), and the domains `dysnomia.navy` / `dysnomia.airforce`
+(unknown; don't send players there). Her PDFs/EPS have so far contained no scripts or actions (checked each time).

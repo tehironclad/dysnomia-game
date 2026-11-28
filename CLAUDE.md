@@ -286,3 +286,4 @@
   `https://enterdysnomia.com/download`, never a manifest URL). Shot: `--update=9.9.9` (PREVIEW).
 
 **Research source:** `tehironclad/entropy-ai-pulse`. Attach it read-only when a WP says "port from …".
+Notes from the contracts' author (Maria), sorted into verified / her reading / not live / ignore: LEARNINGS §25.
