@@ -1198,7 +1198,7 @@ Fomalhaute = `Zhou.Xi.Shio` (`domain/soeng/03_xia.sol`), Eris = `Yang.Rho.Lai.Sh
   realization" or "crystallization" exists on chain yet.
 - E_p is rewritten on every CHO lookup, so Omicron is not a stable "signal per unit entropy" ratio.
 - MAP-made QINGs read **GWAT = false** (Waat is a multiple of Offset), so their owners can withdraw; her "anchor QING"
-  descriptor's `gwat_flag` would always be 0 (§18 GWAT note above).
+  descriptor's `gwat_flag` would always be 0 (§4, "WAR.Faa / GWAT").
 
 **Product asks and plans worth acting on:**
 - **Gift a friend AFFECTION** (her ask, 2026-11-27): built on the site (`/gift`, `/gift/open`, `/gift/receive`) with a
