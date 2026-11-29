@@ -159,6 +159,7 @@ func _run() -> void:
 	ok(String(b.peers.get(a.my_id, {}).get("name", "")) == "Alice" and String(b.peers[a.my_id]["wallet"]) == a.wallet, "B sees A's name and verified wallet")
 	ok(bool(b.peers.get(g.my_id, {}).get("guest", false)), "B sees G as a guest")
 	await _events(url, a, b, g)
+	await _songs(a, b, g)
 	var b_in0: int = b.counters["state_bytes_in"]
 	var a_out0: int = a.counters["state_bytes_out"]
 	var t0 := Time.get_ticks_msec()
@@ -737,6 +738,33 @@ class GameServerLimits:
 
 
 ## The activity feed's events (NetEvents) over the server.
+## Song requests (NetJukebox): a signed-in player's request reaches the room as words, a
+## guest's is dropped, a malformed one is a strike, and a second one inside 30 s is throttled.
+func _songs(a: Node, b: Node, g: Node) -> void:
+	ok(a.features.has("jukebox"), "the welcome lists the jukebox feature")
+	var songs := {"A": [], "B": [], "G": []}
+	a.song_requested.connect(func(w, n, t): songs["A"].append([w, n, t]))
+	b.song_requested.connect(func(w, n, t): songs["B"].append([w, n, t]))
+	g.song_requested.connect(func(w, n, t): songs["G"].append([w, n, t]))
+	ok(a.send_song("Dayvan Cowboy", ROOM), "A asks the room for a song")
+	ok(await wait_until(func(): return not songs["B"].is_empty(), 3.0), "B (in that QING) gets it as words")
+	ok(not songs["B"].is_empty() and songs["B"][0][0] == a.wallet and songs["B"][0][2] == "Dayvan Cowboy", "…from A's verified wallet: %s" % str(songs["B"]))
+	ok(await wait_until(func(): return not songs["G"].is_empty(), 2.0), "the guest in the room hears the request too")
+	ok(not g.send_song("x", ROOM), "a guest's game does not send one")
+	g._send(NetJukebox.song_msg("Guest tune", ROOM))  # past the client's own check
+	await wait_s(0.4)
+	ok(songs["B"].filter(func(s): return s[2] == "Guest tune").is_empty(), "the server drops a guest's request")
+	a._send(NetJukebox.song_msg("Second within 30 s", ROOM))
+	await wait_s(0.4)
+	ok(songs["B"].size() == 1, "a second request inside 30 s is throttled (%d got)" % songs["B"].size())
+	var bad := PackedByteArray([NetJukebox.C_SONG])
+	bad.append_array("{\"text\":\"\",\"room\":\"x\"}".to_utf8_buffer())
+	var strikes0: int = server._peers[b.my_id].strikes if server else 0
+	b._send(bad)
+	await wait_s(0.3)
+	ok(not server or server._peers[b.my_id].strikes == strikes0 + 1, "a malformed request is a strike")
+
+
 func _events(url: String, a: Node, b: Node, g: Node) -> void:
 	ok(a.features.has("events"), "the welcome lists the events feature")
 	# arrivals: A and B were announced to each other; the guest's arrival to the room only

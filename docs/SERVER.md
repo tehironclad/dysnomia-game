@@ -345,6 +345,8 @@ One WebSocket **binary** message is `[type u8][body]`, little-endian. The code i
   - `S_NOTICE {code, text}`
   - The activity feed (§8c, its own message numbers like bumps; the welcome lists `"events"`): `C_PLACE` (41)
     `{place, room}`, `C_CLAIM` (42) `{claim, room}`, and `S_EVENT` (105) `{ev: {k, w, n, …}}`.
+  - Song requests (§8e, its own numbers; the welcome lists `"jukebox"`): `C_SONG` (60) `{text, room}`, relayed to
+    that QING's room as `S_SONG` (120) `{w, n, text, room, t}`.
   - The Telegram bridge (§8d, its own numbers; the welcome lists `"telegram"` only when it is configured): `C_TG` (50)
     `{text}`, `C_TG_PREFS` (51) `{moments}`, `S_TG` (110) `{line}`, `S_TG_HISTORY` (111) `{lines}`, `S_TG_STATUS` (112).
   - Invites and head-to-head games (the welcome lists `"invites"` in `features`; §8b): `C_ONLINE {req}` →
@@ -544,3 +546,24 @@ the digest, history for late joiners, malformed input, and the token in no log l
 127.0.0.1:18790 with a test token), a server started with `TELEGRAM_BOT_TOKEN=<that test token>
 TELEGRAM_CHAT_ID=-1001234567890 TELEGRAM_API_BASE=http://127.0.0.1:18790`, `tools/net_bot.gd -- --tg-say="…"`,
 then `screenshot.gd -- --net-url=… [--net-key=<test key>] --tg=dock|history|bar|tv` (the pub: `--scene=res://scenes/places/sunny_pub.tscn --view=tv`).
+
+## 8e. Music and song requests (for developers)
+
+Every player can play their own music: `.ogg` / `.mp3` / `.wav` files in the game's music folder (Settings › Music ›
+Open folder, `user://music`) or one folder of their choice, on the Music bus; the territory's score sinks under it
+(`TerritoryScore.duck`). Keys: `music_prev` (,), `music_toggle` (;), `music_next` (.). The autoload is `Jukebox`
+(`scripts/audio/jukebox.gd`); it plays nothing in headless runs.
+
+**Song requests** go over the game server, modelled on the activity feed (`scripts/net/net_jukebox.gd`, `NetJukebox`):
+- `C_SONG` (60) `{text, room}`: a signed-in player asks the players in QING `room` for a song. The text is words only
+  (≤ 160 printable characters after cleaning): a title, an artist, or a direct link. The welcome lists `"jukebox"`.
+- The server checks the sender is signed in, the room is a QING, takes the sender's bucket (one request per 30 s, no
+  burst; over it is throttling, not a strike) and the server's (2 a second, burst 6), then relays
+  `S_SONG` (120) `{w, n, text, room, t}` to everyone in that room (sender included). A malformed request is a strike.
+- Receivers (`NetClient` → `Net.song_requested` → `Jukebox`): the name shown is the chain's for the verified wallet
+  (`LauNames`), never the claimed `n`; the line "♪ <name> requests: <text>" goes to the HUD ticker and the activity
+  feed (kind `song`, local), and the last 10 stay in Settings › Music. Muted wallets are dropped.
+- **Nothing is fetched unless the player opted in** ("Play song links others request", off by default). Then only the
+  first `https://` link whose path ends in `.ogg` or `.mp3` (`NetJukebox.link_of`) is downloaded (HTTPRequest, ≤ 25 MB,
+  2 redirects, cached under its SHA-256 in `user://cache/jukebox`), checked to load as audio, and queued as the next
+  track. Anything else in a request is text and stays text.

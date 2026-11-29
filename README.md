@@ -83,6 +83,7 @@ Every move previews from your wallet first. Nothing reports success until the ch
 | G | Guide: the acts |
 | F | flashlight |
 | F1 · F2 · F3 | controls · settings · performance overlay |
+| , · ; · . | your own music: previous · pause/play · next (drop .ogg / .mp3 / .wav in Settings › Music › Open folder; request songs from others over the game server) |
 
 F1 in game lists the same controls, read from the input map.
 
