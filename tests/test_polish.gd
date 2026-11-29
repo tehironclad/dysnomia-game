@@ -19,7 +19,11 @@ func test_keys_read_as_keycaps() -> void:
 	eq(ControlsHelp.key_label("Shift"), "Shift")
 	eq(ControlsHelp.key_of("field_search"), "/")
 	var rows := ControlsHelp.rows()
-	eq(rows.size(), ControlsHelp.ACTIONS.size() + 3, "every action plus mouse, click and Esc")
+	eq(rows.size(), ControlsHelp.ACTIONS.size() + 4, "every action plus mouse, click, Esc and the gamepad")
+	eq(ControlsHelp.pad_of("jump"), "A", "the gamepad's A jumps")
+	eq(ControlsHelp.pad_of("move_forward"), "LS↑", "the left stick walks")
+	eq(ControlsHelp.pad_of("look_right"), "RS→", "the right stick looks")
+	eq(ControlsHelp.pad_of("chat"), "", "typing is the keyboard's")
 	for r in rows:
 		check(not String(r[0]).contains("Slash") and not String(r[0]).contains("Bracket"), "keycap shown: " + String(r[0]))
 

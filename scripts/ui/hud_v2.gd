@@ -21,6 +21,7 @@ var _banner: VBoxContainer
 var clock: Label
 var hint: HBoxContainer
 var ticker_box: VBoxContainer
+var compass: CompassStrip   # the places by bearing and distance (HudLayout "compass")
 var where_box: PanelContainer
 var _facts := {}  # key → FactLabel
 var _state: TerritoryState
@@ -191,6 +192,13 @@ func _build_middle() -> void:
 	_banner.alignment = BoxContainer.ALIGNMENT_CENTER
 	_banner.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_root.add_child(_banner)
+	compass = CompassStrip.new()
+	compass.set_anchors_preset(Control.PRESET_CENTER_TOP)
+	compass.offset_left = -HudLayout.COMPASS_W * 0.5
+	compass.offset_right = HudLayout.COMPASS_W * 0.5
+	compass.offset_top = HudLayout.COMPASS_TOP
+	compass.offset_bottom = HudLayout.COMPASS_TOP + HudLayout.COMPASS_H
+	_root.add_child(compass)
 	ticker_box = VBoxContainer.new()
 	ticker_box.set_anchors_preset(Control.PRESET_CENTER_TOP)
 	ticker_box.offset_left = -HudLayout.TICKER_W * 0.5

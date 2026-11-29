@@ -12,8 +12,9 @@ extends RefCounted
 ##   bottom-right  THE KEYS: what the main keys do; above them, ALERTS: the
 ##                 toasts (a mention, an invite, an arrival, a lost crown) and the
 ##                 arrival's "while you were away" card (AlertOverlay)
-## The middle stays the world's: the wallet chip and the ticker top-centre,
-## celebrations under them, the prompt bottom-centre.
+## The middle stays the world's: the wallet chip, the compass strip (where the
+## places are) and the ticker top-centre, celebrations under them, the prompt
+## bottom-centre.
 
 const MARGIN := DeepFieldTheme.MARGIN  # 24: from every screen edge
 const GAP := 12  # between blocks in a column
@@ -22,7 +23,10 @@ const DOCK_W := 540  # ChatFeedPanel.WIDTH
 const DOCK_BOTTOM := 64  # the dock's bottom edge above the screen's (the key row is under it)
 const KEYS_H := 32
 const PROMPT_BOTTOM := 150
-const TICKER_TOP := 64  # under the wallet chip
+const COMPASS_TOP := 40  # under the wallet chip: the compass strip (CompassStrip)
+const COMPASS_W := 560
+const COMPASS_H := 44
+const TICKER_TOP := 92  # under the compass
 const TICKER_W := 760
 const TICKER_ROWS := 3
 const BANNER_TOP := 200
@@ -44,6 +48,7 @@ static func slots(view: Vector2 = Vector2(1920, 1080)) -> Dictionary:
 		"where": Rect2(MARGIN, MARGIN, COL_W, LEFT_MAX_H),
 		"activity": Rect2(MARGIN, MARGIN + LEFT_MAX_H + GAP, COL_W, ACTIVITY_MAX_H),
 		"who": Rect2(w - MARGIN - COL_W, MARGIN, COL_W, RIGHT_MAX_H),
+		"compass": Rect2((w - COMPASS_W) * 0.5, COMPASS_TOP, COMPASS_W, COMPASS_H),
 		"ticker": Rect2((w - TICKER_W) * 0.5, TICKER_TOP, TICKER_W, 30.0 * TICKER_ROWS),
 		"banner": Rect2((w - TICKER_W) * 0.5, BANNER_TOP, TICKER_W, 120),
 		"room": Rect2(MARGIN, h - DOCK_BOTTOM - DOCK_MAX_H, DOCK_W, DOCK_MAX_H),

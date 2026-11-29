@@ -30,6 +30,7 @@ var weather: SkyWeather  # dust storms and meteor showers the chain's block hash
 var actions: CoreActions
 var lattice: WorldLattice
 var help: ControlsHelp
+var pause: PauseMenu  # Esc with nothing open (scripts/ui/pause_menu.gd)
 var guide: GuidePanel
 var opportunities: OpportunitiesPanel
 var score: TerritoryScore
@@ -224,6 +225,11 @@ func _ready() -> void:
 	guide.set_anchors_preset(Control.PRESET_TOP_RIGHT)
 	guide.position = Vector2(-560, 130)
 	_panels.add_child(guide)
+	pause = PauseMenu.new()
+	_panels.add_child(pause)
+	pause.build(["resume", "controls", "guide", "settings", "field", "front_door", "quit"])
+	pause.resumed.connect(_resume)
+	pause.picked.connect(_on_pause_pick)
 	if view == "":
 		Acts.set_flag("", "arrived")
 	actions.opened.connect(func(): player.process_mode = Node.PROCESS_MODE_DISABLED)
@@ -299,6 +305,7 @@ func _ready() -> void:
 		player.process_mode = Node.PROCESS_MODE_DISABLED
 		player.visible = false
 		hud.visible = view == "hud"
+	hud.compass.set_places(_compass_places())
 	LoadProfile.report(String(territory.get("name", "")))
 	is_built = true
 	get_viewport().disable_3d = false
@@ -522,6 +529,22 @@ func _road_places() -> Array:
 	return out
 
 
+## The compass strip's places (world x, z): the Core and every door and building.
+func _compass_places() -> Array:
+	var out: Array = [{"name": "CORE", "at": Vector2(core.global_position.x, core.global_position.z)}]
+	if monolith:
+		out.append({"name": "VOID", "at": Vector2(monolith.global_position.x, monolith.global_position.z)})
+	if arcade:
+		out.append({"name": "PUB" if arcade.is_pub else "ARCADE", "at": Vector2(arcade.global_position.x, arcade.global_position.z)})
+	for p in _road_places():
+		var nm := String(p["name"])
+		if nm == "landing ring":
+			continue
+		out.append({"name": {"vehicle pad": "PAD", "Affection Fair": "FAIR", "skyline landmark": "TOWER", "Swap Hall": "SWAP"}.get(nm, nm.to_upper()),
+			"at": Vector2(core.global_position.x, core.global_position.z) + p["at"]})
+	return out
+
+
 func _build_roads() -> void:
 	var gates: Array = []
 	for side in Neighbours.SIDES:
@@ -688,6 +711,10 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event.is_action_pressed("ui_cancel") and _close_panels():
 		get_viewport().set_input_as_handled()
 		Input.set_mouse_mode(Input.MOUSE_MODE_CAPTURED)
+	elif event.is_action_pressed("ui_cancel") and view_mode == "":
+		# Nothing was open: the menu (Esc again, or Resume, goes back to play).
+		get_viewport().set_input_as_handled()
+		_open_pause()
 	elif event.is_action_pressed("controls_help"):
 		_close_panels(help)
 		help.toggle()
@@ -715,12 +742,45 @@ func _close_panels(keep: Control = null) -> bool:
 		if p != null and p != keep and p.visible:
 			p.toggle()
 			closed = true
+	if pause != null and pause != keep and pause.is_open():
+		pause.close()
+		closed = true
 	if _settings != null and _settings != keep and _settings.visible:
 		_settings.hide_menu()
 		closed = true
 	if closed:
 		player.process_mode = Node.PROCESS_MODE_INHERIT
 	return closed
+
+
+func _open_pause() -> void:
+	pause.open(String(territory.get("name", "")), "Esc resumes. %s" % weather.describe() if weather else "")
+	player.process_mode = Node.PROCESS_MODE_DISABLED
+
+
+func _resume() -> void:
+	if view_mode == "":
+		player.process_mode = Node.PROCESS_MODE_INHERIT
+	Input.set_mouse_mode(Input.MOUSE_MODE_CAPTURED)
+
+
+func _on_pause_pick(what: String) -> void:
+	match what:
+		"controls":
+			help.toggle()
+			Input.set_mouse_mode(Input.MOUSE_MODE_VISIBLE)
+		"guide":
+			guide.cycle()
+			Input.set_mouse_mode(Input.MOUSE_MODE_VISIBLE)
+		"settings":
+			_toggle_settings()
+		"field":
+			Travel.field(get_tree())
+		"front_door":
+			get_tree().change_scene_to_file(FRONT_DOOR)
+
+
+const FRONT_DOOR := "res://scenes/ui/front_door.tscn"
 
 
 func _toggle_settings() -> void:

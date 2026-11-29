@@ -56,8 +56,28 @@ static func rows() -> Array:
 		out.append([key_of(a[0]), a[1]])
 	out.append(["Mouse", "Look"])
 	out.append(["Click", "Capture the mouse to look around"])
-	out.append(["Esc", "Release the mouse; close a panel"])
+	out.append(["Esc", "The menu (resume, controls, guide, settings, the Field, front door, quit); close a panel"])
+	out.append(["Gamepad", PAD_LINE])
 	return out
+
+
+## The gamepad, in one line (the bindings live in project.godot beside the keys).
+const PAD_LINE := "left stick move · right stick look · A jump · X use · Y fly · LS sprint · RS camera · LB crouch · RB flashlight · D-pad: guide, controls, how drawn, opportunities · Back the Field · Start the menu (settings are in it) · B back"
+
+
+## The gamepad button or stick bound to an action, as a short name ("A", "LS↑"); "" if none.
+static func pad_of(action: String) -> String:
+	if not InputMap.has_action(action):
+		return ""
+	const BUTTONS := {0: "A", 1: "B", 2: "X", 3: "Y", 4: "Back", 6: "Start", 7: "LS", 8: "RS", 9: "LB", 10: "RB", 11: "D-pad up", 12: "D-pad down", 13: "D-pad left", 14: "D-pad right"}
+	const AXES := {0: "LS", 1: "LS", 2: "RS", 3: "RS"}
+	for e in InputMap.action_get_events(action):
+		if e is InputEventJoypadButton and BUTTONS.has(e.button_index):
+			return String(BUTTONS[e.button_index])
+		if e is InputEventJoypadMotion and AXES.has(e.axis):
+			var arrows := ["←", "→"] if e.axis % 2 == 0 else ["↑", "↓"]
+			return String(AXES[e.axis]) + (arrows[0] if e.axis_value < 0.0 else arrows[1])
+	return ""
 
 
 func _fill() -> void:

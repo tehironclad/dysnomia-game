@@ -20,6 +20,7 @@ var _near_exit := false
 var door: PassDoor
 var _spawn := Vector3.ZERO
 var help: ControlsHelp  ## F1 (the hint promises it)
+var pause: PauseMenu    ## Esc with nothing open: resume, leave, controls, settings, front door, quit
 ## F1/F2 panels: their own layer above the chat dock and the wallet chip; F2 settings
 ## were missing in places (F1 lists them; audit 2026-11-25).
 var _panels: CanvasLayer
@@ -121,6 +122,11 @@ func setup_hud(title: String) -> void:
 	_panels.layer = 26
 	add_child(_panels)
 	activity_feed = feed
+	pause = PauseMenu.new()
+	_panels.add_child(pause)
+	pause.build(["resume", "leave", "controls", "settings", "front_door", "quit"])
+	pause.resumed.connect(_pause_resume)
+	pause.picked.connect(_on_pause_pick)
 	help = ControlsHelp.new()
 	help.position = Vector2(20, 130)
 	_panels.add_child(help)
@@ -281,6 +287,34 @@ func _unhandled_input(event: InputEvent) -> void:
 			help.toggle()
 			Input.set_mouse_mode(Input.MOUSE_MODE_CAPTURED)
 		_close_settings()
+	elif event.is_action_pressed("ui_cancel") and pause != null:
+		get_viewport().set_input_as_handled()
+		if pause.is_open():
+			pause.close()
+			_pause_resume()
+		else:
+			pause.open(GameManager.territory_name, "Esc resumes.")
+			player.process_mode = Node.PROCESS_MODE_DISABLED
+
+
+func _pause_resume() -> void:
+	player.process_mode = Node.PROCESS_MODE_INHERIT
+	Input.set_mouse_mode(Input.MOUSE_MODE_CAPTURED)
+
+
+func _on_pause_pick(what: String) -> void:
+	player.process_mode = Node.PROCESS_MODE_INHERIT
+	match what:
+		"leave":
+			Input.set_mouse_mode(Input.MOUSE_MODE_CAPTURED)
+			_leave()
+		"controls":
+			if help:
+				help.toggle()
+		"settings":
+			_toggle_settings()
+		"front_door":
+			get_tree().change_scene_to_file("res://scenes/ui/front_door.tscn")
 
 
 ## F2: the same settings as in the territory, here too.
@@ -302,7 +336,7 @@ func _toggle_settings() -> void:
 
 ## F2 or F1 is open: Use and the place's own keys wait (Esc/F1/F2 still reach PlaceBase).
 func panel_open() -> bool:
-	return (_settings != null and _settings.visible) or (help != null and help.visible)
+	return (_settings != null and _settings.visible) or (help != null and help.visible) or (pause != null and pause.is_open())
 
 
 func _close_settings() -> void:
