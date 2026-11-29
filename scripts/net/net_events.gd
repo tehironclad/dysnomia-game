@@ -33,7 +33,7 @@ const SIZES := {C_PLACE: 160, C_CLAIM: 160}
 ## What the server sends.
 const SERVER_KINDS := ["online", "offline", "arrive", "guest", "place", "match", "join", "result", "record", "claim", "daily_record"]
 ## What a machine adds from its own chain reads (shown to that player only).
-const LOCAL_KINDS := ["fair", "hypobar", "paid", "rocket", "invite"]
+const LOCAL_KINDS := ["fair", "hypobar", "paid", "rocket", "invite", "song"]  # song: a request relayed to this room (NetJukebox)
 ## Places a player can say they walked into (PlaceBase kinds) and how a line names them.
 const PLACES := {"arcade": "the arcade", "pub": "Sunny's Pub", "hall": "the QING room", "void": "the Void"}
 ## Where a "Join me" can lead (InviteBook.JOIN_DOORS → a place; "" = the territory itself).
@@ -236,6 +236,8 @@ static func format(ev: Dictionary, ctx: Dictionary = {}) -> String:
 				grouped(int(ev.get("score", 0))), " ✓ replayed" if ev.get("verified", false) else ""]
 		"fair":
 			return "%s posted %s at %s" % [a, grouped(int(ev.get("score", 0))), game.call(String(ev.get("game", "")))]
+		"song":  # NetJukebox: a request to this room; words only (Settings · Music keeps the last few)
+			return "♪ %s request%s: %s" % [a, "" if a == "You" else "s", String(ev.get("text", ""))]
 		"hypobar":
 			return "%s Hypobar here rose by %s (block %s)" % ["Your" if a == "You" else a + "'s", String(ev.get("amount", "?")), grouped(int(ev.get("block", 0)))]
 		"paid":
@@ -278,6 +280,8 @@ static func color_of(k: String) -> Color:
 			return Color("#ffb46b")
 		"hypobar":
 			return Color("#b9a3ff")
+		"song":
+			return Color("#a8e6ff")
 	return Color("#dfe8f5")
 
 

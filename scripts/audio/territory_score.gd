@@ -19,12 +19,25 @@ const RATIOS := [1.0, 1.5, 2.0, 2.5, 3.0, 3.75, 4.0, 4.5, 5.0, 6.0]
 
 
 var _thread: Thread
+var _ducked := false
+const FULL_DB := -10.0
+const DUCKED_DB := -26.0  ## under the player's own music (Jukebox)
+
+
+## The player's own music started (on) or stopped: the score sinks under it, or comes back.
+func duck(on: bool) -> void:
+	_ducked = on
+	var tw := create_tween()
+	tw.tween_property(self, "volume_db", DUCKED_DB if on else FULL_DB, 1.2)
 
 
 ## Plays the score; a first visit renders it on a worker thread (cached after).
 func play_for(address: String, params: Dictionary, entropy_decimal: String) -> void:
 	bus = "Music"
-	volume_db = -10.0
+	add_to_group("territory_score")
+	var jb := get_node_or_null("/root/Jukebox")
+	_ducked = jb != null and jb.has_method("is_playing_music") and jb.is_playing_music()
+	volume_db = DUCKED_DB if _ducked else FULL_DB
 	var cached := load_cached(address)
 	if cached:
 		stream = cached

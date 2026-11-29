@@ -34,6 +34,7 @@ const COMPACT_HIDDEN := ["epi", "reactors", "door"]
 
 func _ready() -> void:
 	layer = 10
+	add_to_group("hud")  # autoloads (Jukebox) find the HUD's ticker here
 	_root = Control.new()
 	_root.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_root.mouse_filter = Control.MOUSE_FILTER_IGNORE

@@ -31,6 +31,7 @@ signal refused(what: String, error: String)       # S_REFUSED: an invite, answer
 
 signal bump_received(from_id: int, target_id: int, yaw: float, level: int)  # NetBump
 signal event(ev: Dictionary)                      # NetEvents.S_EVENT, cleaned (the activity feed)
+signal song_requested(wallet: String, name: String, text: String)  # NetJukebox.S_SONG, cleaned
 signal tg_line(line: Dictionary)                  # NetTg.S_TG: one Telegram line (an edit replaces its id), cleaned
 signal tg_history(lines: Array)                   # NetTg.S_TG_HISTORY: the last lines, after the welcome
 signal tg_status(d: Dictionary)                   # NetTg.S_TG_STATUS: {what: send|prefs, ok, error, retry_s, moments}
@@ -478,6 +479,10 @@ func _handle(m: PackedByteArray) -> void:
 			var ev := NetEvents.clean_event(NetProto.json_body(m).get("ev"))
 			if not ev.is_empty():
 				event.emit(ev)
+		NetJukebox.S_SONG:
+			var sr := NetJukebox.clean_song(NetProto.json_body(m))
+			if not sr.is_empty():
+				song_requested.emit(String(sr["w"]), String(sr["n"]), String(sr["text"]))
 		NetTg.S_TG:
 			var l := NetTg.clean_line(NetProto.json_body(m).get("line"))
 			if not l.is_empty():
@@ -619,6 +624,19 @@ func send_tg_prefs(moments: bool) -> bool:
 	if not has_telegram() or wallet == "":
 		return false
 	return _send(NetTg.prefs_msg(moments))
+
+
+## True when this server relays song requests (S_WELCOME "jukebox").
+func has_jukebox() -> bool:
+	return is_online() and features.has("jukebox")
+
+
+## A song request to the players in QING `p_room` (signed-in only: the server checks).
+func send_song(text: String, p_room: String) -> bool:
+	text = NetProto.clean_text(text, NetJukebox.TEXT_MAX)
+	if text == "" or not has_jukebox() or wallet == "":
+		return false
+	return _send(NetJukebox.song_msg(text, NetProto.clean_room(p_room)))
 
 
 ## A claim the server relays to everyone; each receiver checks it on the chain before showing it.

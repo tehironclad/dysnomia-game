@@ -110,6 +110,7 @@ func _ready() -> void:
 	_browser.placeholder_text = "blank = automatic (your default browser)"
 	_browser.tooltip_text = "The browser that has your wallet extension, e.g. C:/Program Files/BraveSoftware/Brave-Browser/Application/brave.exe"
 	_row(grid, "Wallet browser (.exe)", _browser)
+	_build_music(col)
 	_note = Label.new()
 	_note.theme_type_variation = "MutedLabel"
 	_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -137,6 +138,152 @@ func _ready() -> void:
 	wallet_btn.pressed.connect(_open_wallet_test)
 	row.add_child(wallet_btn)
 	_load_from_config()
+
+
+# ── Music: your own soundtrack (Jukebox) and song requests (NetJukebox) ──────
+
+var _jb_on: CheckBox
+var _jb_shuffle: CheckBox
+var _jb_folder: LineEdit
+var _jb_now: Label
+var _jb_toggle: Button
+var _jb_requests_on: CheckBox
+var _jb_request: LineEdit
+var _jb_send: Button
+var _jb_status: Label
+var _jb_list: Label
+
+
+func _jukebox() -> Node:
+	return get_node_or_null("/root/Jukebox")
+
+
+func _build_music(col: VBoxContainer) -> void:
+	var jb := _jukebox()
+	if jb == null:
+		return
+	var title := Label.new()
+	title.theme_type_variation = "DisplayLabel"
+	title.add_theme_font_size_override("font_size", DeepFieldTheme.FS_LEAD)
+	title.text = "MUSIC"
+	col.add_child(title)
+	var grid := GridContainer.new()
+	grid.columns = 2
+	grid.add_theme_constant_override("h_separation", 16)
+	col.add_child(grid)
+	_jb_on = _check(grid, "Your music (the territory's score sinks under it)")
+	_jb_on.toggled.connect(func(on: bool): jb.set_enabled(on))
+	var fr := HBoxContainer.new()
+	_jb_folder = LineEdit.new()
+	_jb_folder.placeholder_text = "an extra folder of .ogg / .mp3 / .wav (optional)"
+	_jb_folder.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_jb_folder.text_submitted.connect(func(t: String): jb.set_folder(t))
+	fr.add_child(_jb_folder)
+	var open_btn := Button.new()
+	open_btn.text = "Open folder"
+	open_btn.tooltip_text = "The music folder: drop your files here, then Rescan."
+	open_btn.pressed.connect(func(): OS.shell_open(MusicJukebox.music_folder_abs()))
+	fr.add_child(open_btn)
+	var rescan := Button.new()
+	rescan.text = "Rescan"
+	rescan.pressed.connect(func():
+		jb.set_folder(_jb_folder.text)
+		_refresh_music())
+	fr.add_child(rescan)
+	_row(grid, "Music folders", fr)
+	_jb_shuffle = _check(grid, "Shuffle")
+	_jb_shuffle.toggled.connect(func(on: bool): jb.set_shuffle(on))
+	var now := HBoxContainer.new()
+	now.add_theme_constant_override("separation", 6)
+	var prev := Button.new()
+	prev.text = "‹"
+	prev.pressed.connect(func(): jb.prev_track())
+	now.add_child(prev)
+	_jb_toggle = Button.new()
+	_jb_toggle.text = "▶"
+	_jb_toggle.pressed.connect(func(): jb.toggle_music())
+	now.add_child(_jb_toggle)
+	var next := Button.new()
+	next.text = "›"
+	next.pressed.connect(func(): jb.next_track())
+	now.add_child(next)
+	_jb_now = Label.new()
+	_jb_now.theme_type_variation = "MonoLabel"
+	_jb_now.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_jb_now.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	now.add_child(_jb_now)
+	_row(grid, "Now playing (%s %s %s)" % [ControlsHelp.key_of("music_prev"), ControlsHelp.key_of("music_toggle"), ControlsHelp.key_of("music_next")], now)
+	_jb_requests_on = _check(grid, "Play song links others request")
+	_jb_requests_on.tooltip_text = "Direct https links to .ogg / .mp3 files only, from players in this QING's room; off: the request is only shown."
+	_jb_requests_on.toggled.connect(func(on: bool): jb.set_play_requests(on))
+	var rq := HBoxContainer.new()
+	_jb_request = LineEdit.new()
+	_jb_request.placeholder_text = "a title, an artist, or a direct .ogg / .mp3 link"
+	_jb_request.max_length = NetJukebox.TEXT_MAX
+	_jb_request.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_jb_request.text_submitted.connect(func(_t: String): _send_request())
+	rq.add_child(_jb_request)
+	_jb_send = Button.new()
+	_jb_send.text = "Send"
+	_jb_send.pressed.connect(_send_request)
+	rq.add_child(_jb_send)
+	_row(grid, "Request a song…", rq)
+	_jb_status = Label.new()
+	_jb_status.theme_type_variation = "MutedLabel"
+	_jb_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_jb_status.custom_minimum_size = Vector2(520, 0)
+	col.add_child(_jb_status)
+	_jb_list = Label.new()
+	_jb_list.theme_type_variation = "MutedLabel"
+	_jb_list.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_jb_list.custom_minimum_size = Vector2(520, 0)
+	col.add_child(_jb_list)
+	jb.track_changed.connect(func(_t: String): _refresh_music())
+	jb.library_changed.connect(_refresh_music)
+	jb.requests_changed.connect(_refresh_music)
+	_refresh_music()
+
+
+func _refresh_music() -> void:
+	var jb := _jukebox()
+	if jb == null or _jb_now == null:
+		return
+	_jb_on.set_pressed_no_signal(jb.enabled)
+	_jb_shuffle.set_pressed_no_signal(jb.shuffle)
+	_jb_requests_on.set_pressed_no_signal(jb.play_requests)
+	if not _jb_folder.has_focus():
+		_jb_folder.text = jb.folder
+	var n: int = jb.tracks().size()
+	var np: String = jb.now_playing()
+	_jb_now.text = (np if np != "" else "—") + "  · %d track%s" % [n, "" if n == 1 else "s"]
+	_jb_toggle.text = "❚❚" if jb.is_playing_music() else "▶"
+	var net := get_node_or_null("/root/Net")
+	var can: bool = net != null and net.has_method("can_request_song") and net.can_request_song()
+	_jb_send.disabled = not can
+	_jb_request.editable = can
+	if n == 0:
+		_jb_status.text = "No music yet: put .ogg / .mp3 / .wav files in the music folder (Open folder), then Rescan."
+	elif not can:
+		_jb_status.text = "Song requests need a game server that relays them, a sign-in (Online & voice…) and a QING."
+	else:
+		_jb_status.text = "A request goes to the players in this QING's room as words; each decides whether to play a link."
+	var lines: PackedStringArray = []
+	for r in jb.requests:
+		lines.append("♪ %s · %s" % [String(r["text"]), String(r["n"])])
+	_jb_list.text = ("Requests: " + "\n".join(lines)) if not lines.is_empty() else ""
+	_jb_list.visible = not lines.is_empty()
+
+
+func _send_request() -> void:
+	var net := get_node_or_null("/root/Net")
+	if net == null:
+		return
+	var why: String = net.request_song(_jb_request.text)
+	if why == "":
+		_jb_status.text = "Sent to the room."
+		_jb_request.text = ""
+	else:
+		_jb_status.text = why
 
 
 ## What the graphics are doing right now: the GPU and renderer in use, the level, the
@@ -199,6 +346,7 @@ func _process(delta: float) -> void:
 	if _live_t <= 0.0:
 		_live_t = 0.5
 		_refresh_status()
+		_refresh_music()
 
 
 func _recalibrate() -> void:

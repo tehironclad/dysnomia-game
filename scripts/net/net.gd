@@ -34,6 +34,8 @@ signal speaking_changed(on: bool)
 signal telegram_changed
 ## The server's answer to this player's Telegram line or choice: ok, and why not.
 signal telegram_status(ok: bool, text: String)
+## A song request from a player in this QING's room (NetJukebox), cleaned; the name is the chain's.
+signal song_requested(wallet: String, name: String, text: String)
 
 const SETTINGS_PATH := "user://net.cfg"
 const DISCOVERY_PATH := "/api/game-server"
@@ -104,6 +106,7 @@ func _ready() -> void:
 	client.tg_line.connect(_on_tg_line)
 	client.tg_history.connect(_on_tg_history)
 	client.tg_status.connect(_on_tg_status)
+	client.song_requested.connect(_on_song_requested)
 	client.signer = _wallet_signer
 	names = LauNames.new()
 	names.name = "Names"
@@ -498,6 +501,38 @@ func _on_chat(_id: int, w: String, nm: String, text: String, pos: Vector3) -> vo
 	if is_muted(w):
 		return
 	chat_received.emit(w, nm, text, pos)
+
+
+# ── Song requests (NetJukebox) ──────────────────────────────────────────────
+
+## This server relays song requests and this player may send one (signed in, in a room).
+func can_request_song() -> bool:
+	return client != null and client.has_jukebox() and client.wallet != "" and _room != ""
+
+
+## Asks the players in this QING's room for a song. "" = sent; else why not.
+func request_song(text: String) -> String:
+	if client == null or not is_online():
+		return "Not online: no game server answers."
+	if not client.has_jukebox():
+		return "This game server does not relay song requests."
+	if client.wallet == "":
+		return "Sign in first (Settings · Online & voice)."
+	if _room == "":
+		return "Enter a QING first."
+	if NetProto.clean_text(text, NetJukebox.TEXT_MAX) == "":
+		return "Nothing to send."
+	return "" if client.send_song(text, _room) else "Not sent (the connection dropped)."
+
+
+func _on_song_requested(w: String, nm: String, text: String) -> void:
+	if is_muted(w):
+		return
+	nm = names.display(w)  # the chain's name for the verified wallet, never the claimed one
+	if w != client.wallet:
+		heard[w] = nm
+	activity.add_local({"k": "song", "w": w, "n": nm, "text": text})
+	song_requested.emit(w, nm, text)
 
 
 # ── Telegram (the server's bridge; NetTg) ───────────────────────────────────
