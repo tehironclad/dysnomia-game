@@ -181,8 +181,7 @@ func _build_backdrop() -> void:
 		_sky_mat.set_shader_parameter("star_seed", float(BigInt.mod_int(BigInt.from_hex(String(featured["address"])), 9973)))
 		_sky_mat.set_shader_parameter("field_strength", 0.2)
 		_sky_mat.set_shader_parameter("field_dir", Vector3(-0.62, 0.42, -0.66).normalized())
-		_sky_mat.set_shader_parameter("neb_a", Vector3(p["color"][0], p["color"][1], p["color"][2]) * 0.6)
-		_sky_mat.set_shader_parameter("neb_b", Vector3(p["color2"][0], p["color2"][1], p["color2"][2]) * 0.6)
+		_sky_mat.set_shader_parameter("aurora_color", Vector3(p["color2"][0], p["color2"][1], p["color2"][2]))
 		_sky_mat.set_shader_parameter("eris_dir", Vector3(0.75, 0.55, -0.35).normalized())
 	# Readability: a dark wash under the doors (left) and the strip (bottom).
 	add_child(_wash(Vector2(1, 0), [0.0, 0.42, 0.62], [0.9, 0.55, 0.0]))

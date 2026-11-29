@@ -1,0 +1,134 @@
+class_name WeatherForecast
+extends RefCounted
+## Weather from the chain (2026-11-29). Dysnomia has no air, so most of the time the
+## sky is clear: stars, Eris, the sun. Every now and then something rolls through:
+## an electrostatic dust storm (lofted regolith; lunar "horizon glow" scaled up) or
+## a meteor shower. Which, when and how hard is a real number: the chain's own
+## block hashes, so every player at a territory sees the same weather at the same
+## moment, and nobody (not the server, not this machine) picks it.
+##
+## - Time is cut into windows of WINDOW_BLOCKS blocks. The hash of the window's first
+##   block, mixed with the territory's address (DeepField.mix, the Deep Field's own FNV +
+##   murmur finaliser), decides the window: clear, a storm or a shower; where in the
+##   window it starts, how many blocks it lasts, how strong, and from which direction.
+##   One chain hash, 942 different skies.
+## - Each new block hash may also throw a single shooting star (one block in SPARKLE_ONE_IN).
+##
+## Pure: no engine, no network; the live node (SkyWeather) reads the blocks and asks here.
+
+const WINDOW_BLOCKS := 180        ## ~30 min at PulseChain's ~10 s blocks
+const STORM_PCT := 18             ## windows with a dust storm
+const METEORS_PCT := 28           ## windows with a meteor shower (the rest are clear)
+const LEAD_MIN_BLOCKS := 12       ## an event never starts in the window's first 2 minutes…
+const TAIL_KEEP_BLOCKS := 40      ## …and always ends before the window does
+const STORM_MIN_BLOCKS := 14      ## ~2.5 min
+const STORM_SPAN_BLOCKS := 12     ## up to ~4.5 min
+const METEORS_MIN_BLOCKS := 9     ## ~1.5 min
+const METEORS_SPAN_BLOCKS := 9    ## up to ~3 min
+const SPARKLE_ONE_IN := 4         ## blocks that throw one shooting star
+
+const KINDS := ["clear", "storm", "meteors"]
+
+
+## The window a block belongs to and that window's first block.
+static func window_of(block: int) -> int:
+	return maxi(0, block) / WINDOW_BLOCKS
+
+
+static func window_start(block: int) -> int:
+	return window_of(block) * WINDOW_BLOCKS
+
+
+## One 32-bit draw from the window's hash and the territory's address.
+static func draw(hash_hex: String, address: String, salt: int) -> int:
+	var h := BigInt.from_hex(hash_hex)
+	var a := BigInt.from_hex(address)
+	return (DeepField.mix(h, salt) ^ DeepField.mix(a, salt + 100)) & 0xFFFFFFFF
+
+
+## The forecast for the window whose first block (`start`) has `hash_hex`, at `address`:
+## {kind, start, end, strength, azimuth_deg, elevation_deg, window, hash}. `end` is
+## exclusive; a clear window has start = end = -1. The same inputs always give the same
+## forecast, on every machine.
+static func decide(hash_hex: String, address: String, start: int) -> Dictionary:
+	var out := {"kind": "clear", "start": -1, "end": -1, "strength": 0.0, "azimuth_deg": 0.0,
+		"elevation_deg": 0.0, "window": window_of(start), "hash": hash_hex.to_lower()}
+	if not _is_hash(hash_hex):
+		return out
+	var roll := draw(hash_hex, address, 1) % 100
+	if roll < STORM_PCT:
+		out["kind"] = "storm"
+	elif roll < STORM_PCT + METEORS_PCT:
+		out["kind"] = "meteors"
+	else:
+		return out
+	var min_len := STORM_MIN_BLOCKS if out["kind"] == "storm" else METEORS_MIN_BLOCKS
+	var span := STORM_SPAN_BLOCKS if out["kind"] == "storm" else METEORS_SPAN_BLOCKS
+	var length := min_len + draw(hash_hex, address, 3) % (span + 1)
+	var latest := WINDOW_BLOCKS - TAIL_KEEP_BLOCKS - length
+	var offset := LEAD_MIN_BLOCKS + draw(hash_hex, address, 2) % maxi(1, latest - LEAD_MIN_BLOCKS)
+	out["start"] = window_start(start) + offset
+	out["end"] = out["start"] + length
+	out["strength"] = 0.5 + float(draw(hash_hex, address, 4) % 101) / 200.0  # 0.5 … 1.0
+	out["azimuth_deg"] = float(draw(hash_hex, address, 5) % 360)
+	out["elevation_deg"] = 25.0 + float(draw(hash_hex, address, 6) % 41)      # a shower's radiant
+	return out
+
+
+## Where `head` stands against a forecast: {kind, phase: before|during|after|clear,
+## blocks_until (before), blocks_left (during)}.
+static func state_at(forecast: Dictionary, head: int) -> Dictionary:
+	var kind := String(forecast.get("kind", "clear"))
+	if kind == "clear" or int(forecast.get("start", -1)) < 0:
+		return {"kind": "clear", "phase": "clear", "blocks_until": -1, "blocks_left": -1}
+	var s := int(forecast["start"])
+	var e := int(forecast["end"])
+	if head < s:
+		return {"kind": kind, "phase": "before", "blocks_until": s - head, "blocks_left": -1}
+	if head < e:
+		return {"kind": kind, "phase": "during", "blocks_until": 0, "blocks_left": e - head}
+	return {"kind": kind, "phase": "after", "blocks_until": -1, "blocks_left": -1}
+
+
+## A block's own shooting star: {} for most blocks, else {azimuth_deg, elevation_deg,
+## length}. From the block's hash alone (the same star over every territory).
+static func sparkle(hash_hex: String) -> Dictionary:
+	if not _is_hash(hash_hex):
+		return {}
+	var h := BigInt.from_hex(hash_hex)
+	if DeepField.mix(h, 9) % SPARKLE_ONE_IN != 0:
+		return {}
+	return {"azimuth_deg": float(DeepField.mix(h, 10) % 360), "elevation_deg": 20.0 + float(DeepField.mix(h, 11) % 50),
+		"length": 0.6 + float(DeepField.mix(h, 12) % 100) / 100.0}
+
+
+## Plain words for the HUD and the Inspector.
+static func describe(forecast: Dictionary, head: int) -> String:
+	var kind := String(forecast.get("kind", "clear"))
+	var st := state_at(forecast, head)
+	var decided := "decided by block %d's hash" % (int(forecast.get("window", 0)) * WINDOW_BLOCKS)
+	if kind == "clear":
+		return "Clear until block %d (%s)." % [(int(forecast.get("window", 0)) + 1) * WINDOW_BLOCKS, decided]
+	var what := "a dust storm from the %s" % compass(float(forecast.get("azimuth_deg", 0.0))) if kind == "storm" \
+		else "a meteor shower, radiant %s %d° up" % [compass(float(forecast.get("azimuth_deg", 0.0))), int(forecast.get("elevation_deg", 0.0))]
+	var strength := "strength %d %%" % int(round(float(forecast.get("strength", 0.0)) * 100.0))
+	match String(st["phase"]):
+		"before":
+			return "Next: %s at block %d (~%s away), %s; %s." % [what, int(forecast["start"]), minutes(int(st["blocks_until"])), strength, decided]
+		"during":
+			return "Now: %s, until block %d (~%s left), %s; %s." % [what, int(forecast["end"]), minutes(int(st["blocks_left"])), strength, decided]
+	return "Passed: %s, blocks %d–%d; clear now (%s)." % [what, int(forecast["start"]), int(forecast["end"]) - 1, decided]
+
+
+static func minutes(blocks: int) -> String:
+	var s := blocks * 10  # ~10 s a block
+	return "%d s" % s if s < 90 else "%d min" % int(round(s / 60.0))
+
+
+static func compass(azimuth_deg: float) -> String:
+	var names := ["N", "NE", "E", "SE", "S", "SW", "W", "NW"]
+	return names[int(round(fposmod(azimuth_deg, 360.0) / 45.0)) % 8]
+
+
+static func _is_hash(s: String) -> bool:
+	return s.length() == 66 and s.begins_with("0x") and s.substr(2).is_valid_hex_number()

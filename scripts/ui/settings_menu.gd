@@ -14,6 +14,7 @@ var _vsync: CheckBox
 var _sens: HSlider
 var _invert: CheckBox
 var _fov: HSlider
+var _weather: CheckBox
 var _master: HSlider
 var _music: HSlider
 var _sfx: HSlider
@@ -93,6 +94,8 @@ func _ready() -> void:
 	_sens = _slider(grid, "Mouse sensitivity", 0.0005, 0.01, 0.0005)
 	_invert = _check(grid, "Invert Y")
 	_fov = _slider(grid, "Field of view", 50.0, 110.0, 1.0)
+	_weather = _check(grid, "Weather from the chain (dust storms, meteor showers)")
+	_weather.tooltip_text = "Block hashes roll the weather, the same for everyone at a territory (H names the block). Off: the sky stays clear."
 	_master = _slider(grid, "Master volume", 0.0, 1.0, 0.05)
 	_music = _slider(grid, "Music (territory score)", 0.0, 1.0, 0.05)
 	_sfx = _slider(grid, "Effects (event cues)", 0.0, 1.0, 0.05)
@@ -272,6 +275,7 @@ func _load_from_config() -> void:
 	_sens.value = Config.mouse_sensitivity
 	_invert.button_pressed = Config.invert_y
 	_fov.value = Config.fov
+	_weather.button_pressed = Config.weather_enabled
 	_master.value = Config.master_volume
 	_music.value = Config.music_volume
 	_sfx.value = Config.sfx_volume
@@ -294,6 +298,9 @@ func _apply() -> void:
 	Config.mouse_sensitivity = _sens.value
 	Config.invert_y = _invert.button_pressed
 	Config.fov = _fov.value
+	Config.weather_enabled = _weather.button_pressed
+	for w in get_tree().get_nodes_in_group("sky_weather"):
+		w.set_enabled(Config.weather_enabled)
 	Config.master_volume = _master.value
 	Config.music_volume = _music.value
 	Config.sfx_volume = _sfx.value

@@ -37,8 +37,7 @@ func setup(params: Dictionary, address: String) -> void:
 	material.set_shader_parameter("star_seed", float(BigInt.mod_int(BigInt.from_hex(address), 100003)))
 	material.set_shader_parameter("eris_radius_deg", ERIS_ANGULAR_DIAMETER_DEG * 0.5)
 	material.set_shader_parameter("mark_color", Vector3(params["color"][0], params["color"][1], params["color"][2]))
-	material.set_shader_parameter("neb_a", Vector3(params["color"][0], params["color"][1], params["color"][2]))
-	material.set_shader_parameter("neb_b", Vector3(params["color2"][0], params["color2"][1], params["color2"][2]))
+	material.set_shader_parameter("aurora_color", Vector3(params["color2"][0], params["color2"][1], params["color2"][2]))
 	_explain(params)
 	sync_time()
 
@@ -54,6 +53,37 @@ func set_aurora(strength: float) -> void:
 
 var _aurora := 0.0
 var _aurora_t := 0.0
+var _storm := 0.0
+var _storm_wind := Vector3.RIGHT
+
+
+## A dust storm's veil (SkyWeather): 0 = clear. `wind` is where the dust blows to
+## (horizontal). The sun dims behind it, as it is placed.
+func set_storm(strength: float, wind: Vector3) -> void:
+	var v := clampf(strength, 0.0, 1.0)
+	if is_equal_approx(v, _storm) and wind.is_equal_approx(_storm_wind):
+		return
+	_storm = v
+	if wind.length() > 0.001:
+		_storm_wind = Vector3(wind.x, 0.0, wind.z).normalized()
+	if material:
+		material.set_shader_parameter("storm", _storm)
+		material.set_shader_parameter("storm_wind", _storm_wind)
+	if _last_fraction >= 0.0:
+		_place_sun(_last_fraction)
+
+
+func storm() -> float:
+	return _storm
+
+
+## How much of its full daylight the sun gives now (0 at night), before any storm dims it.
+func sun_fraction() -> float:
+	if _sun == null or _last_fraction < 0.0:
+		return 0.0
+	var angle := (_last_fraction - 0.5) * TAU
+	var dir := Vector3(sin(angle), cos(angle), 0.0).rotated(Vector3.RIGHT, deg_to_rad(-28.0))
+	return clampf(dir.y * 3.0, 0.0, 1.0)
 
 
 func sync_time() -> void:
@@ -83,9 +113,9 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
-	if _aurora > 0.0 and material:
+	if (_aurora > 0.0 or _storm > 0.0) and material:
 		_aurora_t += delta
-		if fmod(_aurora_t, 0.25) < delta:  # 4 Hz: the curtains drift, the sky isn't redrawn every frame
+		if fmod(_aurora_t, 0.25) < delta:  # 4 Hz: the curtains / dust sheets drift, the sky isn't redrawn every frame
 			material.set_shader_parameter("sky_time", _aurora_t)
 	var ts := now_unix()
 	var frac := 0.3 if ts < 0 else float(DysnomiaTime.from_unix(ts)["fraction"])
@@ -111,13 +141,14 @@ func _place_sun(frac: float) -> void:
 	# ~96 AU from the Sun, daylight is ~1/9,000 of Earth's — yet that is still far
 	# brighter than a full moon, and eyes adapt: by day the land gets real, hard,
 	# airless sunlight (black sky, sharp shadows). Night falls to the filaments.
-	_sun.light_energy = clampf(elev * 3.0, 0.0, 1.0) * SUN_MAX_ENERGY
+	# A dust storm veils the sun: down to a third of its light at full strength.
+	_sun.light_energy = clampf(elev * 3.0, 0.0, 1.0) * SUN_MAX_ENERGY * (1.0 - 0.65 * _storm)
 	_sun.visible = elev > -0.05
 
 
 func _explain(params: Dictionary) -> void:
 	Inspector.register(self, "Sky",
-		"Stars: hashed per direction, seeded from the territory's address.\nThe faint figure: the Mandelbrot set; the marked point is this territory's c = %.5f %+.5fi — its Julia set is the ground.\nEris: fixed (Dysnomia is tidally locked), %.2f° across (radius ~1,163 km at ~37,350 km)." % [
+		"Stars: hashed per direction, seeded from the territory's address. No air: no clouds, no blue; the sky is clear unless the chain rolls a storm (see Weather).\nThe faint figure: the Mandelbrot set; the marked point is this territory's c = %.5f %+.5fi — its Julia set is the ground.\nEris: fixed (Dysnomia is tidally locked), %.2f° across (radius ~1,163 km at ~37,350 km)." % [
 			params["c"][0], params["c"][1], ERIS_ANGULAR_DIAMETER_DEG])
 
 

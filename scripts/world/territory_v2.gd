@@ -26,6 +26,7 @@ var landmark: Landmark      # skyline landmark + base jumping (scripts/world/sky
 var base_jump: BaseJump
 var exchanges: Exchanges    # the Swap Hall and the YUE Exchange (scripts/world/exchange/)
 var phenomena: Phenomena
+var weather: SkyWeather  # dust storms and meteor showers the chain's block hashes roll (scripts/world/sky/)
 var actions: CoreActions
 var lattice: WorldLattice
 var help: ControlsHelp
@@ -136,6 +137,10 @@ func _ready() -> void:
 	phenomena.name = "Phenomena"
 	add_child(phenomena)
 	phenomena.setup(String(territory["address"]), core, hud, monolith, state, terrain.heightfield.core_height)
+	weather = SkyWeather.new()
+	weather.name = "Weather"
+	add_child(weather)
+	weather.setup(sky, $WorldEnvironment.environment, hud, terrain.get_height_at, String(territory["address"]))
 	actions = CoreActions.new()
 	actions.name = "Actions"
 	add_child(actions)

@@ -1,0 +1,89 @@
+extends TestCase
+## Weather from block hashes (WeatherForecast): deterministic, inside its window,
+## different per territory, honest about bad input.
+
+const H1 := "0x8f3a1c5b2d4e6f70819a2b3c4d5e6f708192a3b4c5d6e7f8091a2b3c4d5e6f70"
+const H2 := "0x0000000000000000000000000000000000000000000000000000000000000001"
+const A1 := "0xd127839b83cbf537c29b7d268c135f745a0da2e8"
+const A2 := "0x1299bbac80f7038c19c20843f80608bd80c14a74"
+
+
+func test_windows() -> void:
+	eq(WeatherForecast.window_of(0), 0)
+	eq(WeatherForecast.window_of(WeatherForecast.WINDOW_BLOCKS - 1), 0)
+	eq(WeatherForecast.window_of(WeatherForecast.WINDOW_BLOCKS), 1)
+	eq(WeatherForecast.window_start(WeatherForecast.WINDOW_BLOCKS * 7 + 5), WeatherForecast.WINDOW_BLOCKS * 7)
+
+
+func test_decide_is_deterministic_and_bounded() -> void:
+	var start := WeatherForecast.WINDOW_BLOCKS * 1000
+	var a := WeatherForecast.decide(H1, A1, start)
+	var b := WeatherForecast.decide(H1, A1, start)
+	eq(a, b, "same inputs, same forecast")
+	check(WeatherForecast.KINDS.has(a["kind"]), "a known kind")
+	if a["kind"] != "clear":
+		check(int(a["start"]) >= start + WeatherForecast.LEAD_MIN_BLOCKS, "starts after the lead")
+		check(int(a["end"]) <= start + WeatherForecast.WINDOW_BLOCKS - WeatherForecast.TAIL_KEEP_BLOCKS, "ends inside the window")
+		check(int(a["end"]) > int(a["start"]), "lasts")
+		check(float(a["strength"]) >= 0.5 and float(a["strength"]) <= 1.0, "strength 0.5..1")
+		check(float(a["azimuth_deg"]) >= 0.0 and float(a["azimuth_deg"]) < 360.0, "azimuth")
+
+
+func test_every_kind_happens_and_territories_differ() -> void:
+	# Over many windows the mix lands on every kind, at the documented rates (±8 %).
+	var counts := {"clear": 0, "storm": 0, "meteors": 0}
+	var differ := 0
+	var n := 600
+	for i in n:
+		var h := "0x%064x" % (i * 7919 + 13)
+		var f := WeatherForecast.decide(h, A1, i * WeatherForecast.WINDOW_BLOCKS)
+		counts[f["kind"]] += 1
+		var g := WeatherForecast.decide(h, A2, i * WeatherForecast.WINDOW_BLOCKS)
+		if g["kind"] != f["kind"] or g["start"] != f["start"]:
+			differ += 1
+	near(float(counts["storm"]) / n, WeatherForecast.STORM_PCT / 100.0, 0.08, "storm rate")
+	near(float(counts["meteors"]) / n, WeatherForecast.METEORS_PCT / 100.0, 0.08, "shower rate")
+	check(differ > n / 2, "two territories read different weather from one hash")
+
+
+func test_state_phases() -> void:
+	var f := {"kind": "storm", "start": 100, "end": 120, "strength": 0.7, "azimuth_deg": 90.0, "elevation_deg": 30.0, "window": 0, "hash": H1}
+	eq(WeatherForecast.state_at(f, 90)["phase"], "before")
+	eq(WeatherForecast.state_at(f, 90)["blocks_until"], 10)
+	eq(WeatherForecast.state_at(f, 100)["phase"], "during")
+	eq(WeatherForecast.state_at(f, 119)["blocks_left"], 1)
+	eq(WeatherForecast.state_at(f, 120)["phase"], "after")
+	eq(WeatherForecast.state_at({"kind": "clear", "start": -1}, 5)["phase"], "clear")
+
+
+func test_bad_hash_is_clear() -> void:
+	eq(WeatherForecast.decide("", A1, 0)["kind"], "clear")
+	eq(WeatherForecast.decide("0x12", A1, 0)["kind"], "clear")
+	eq(WeatherForecast.sparkle("nope"), {})
+
+
+func test_sparkle_rate() -> void:
+	var hits := 0
+	for i in 400:
+		if not WeatherForecast.sparkle("0x%064x" % (i * 104729 + 7)).is_empty():
+			hits += 1
+	near(float(hits) / 400.0, 1.0 / WeatherForecast.SPARKLE_ONE_IN, 0.08, "one block in N throws a star")
+	var sp := WeatherForecast.sparkle(H2)
+	if not sp.is_empty():
+		check(float(sp["elevation_deg"]) >= 20.0, "stars sit above the horizon")
+
+
+func test_words() -> void:
+	eq(WeatherForecast.compass(0.0), "N")
+	eq(WeatherForecast.compass(225.0), "SW")
+	eq(WeatherForecast.compass(359.0), "N")
+	eq(WeatherForecast.minutes(3), "30 s")
+	eq(WeatherForecast.minutes(30), "5 min")
+	var f := {"kind": "meteors", "start": 100, "end": 120, "strength": 0.7, "azimuth_deg": 90.0, "elevation_deg": 30.0, "window": 0, "hash": H1}
+	check(WeatherForecast.describe(f, 90).begins_with("Next: a meteor shower"), "before")
+	check(WeatherForecast.describe(f, 110).begins_with("Now: a meteor shower"), "during")
+	check(WeatherForecast.describe(f, 130).begins_with("Passed:"), "after")
+	check(WeatherForecast.describe({"kind": "clear", "window": 3}, 500).begins_with("Clear until block"), "clear")
+	var d := MeteorShower.direction(90.0, 0.0)
+	near(d.x, 1.0, 1e-6, "east is +X")
+	near(MeteorShower.direction(0.0, 0.0).z, -1.0, 1e-6, "north is -Z")
