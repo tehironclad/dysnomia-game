@@ -80,21 +80,24 @@ func _spawn_one() -> void:
 	var impact := _rng.randf() < 0.35
 	if not impact:
 		end = start.lerp(end, _rng.randf_range(0.45, 0.75))  # burns up on the way
-	_fly(start, end, _rng.randf_range(0.7, 1.1), _rng.randf_range(12.0, 24.0), impact, hold)
+	_fly(start, end, _rng.randf_range(0.7, 1.1), _rng.randf_range(12.0, 24.0), impact)
 
 
 ## A tool's picture: streaks held mid-flight (no tweens: a software renderer's frames
 ## are seconds long) and one strike's flash, never freed. Preview only.
-var hold := -1.0
-
 
 func hold_preview() -> void:
-	hold = 0.75
+	# A tool's camera stands near the Core looking north (-Z): strikes ending on the ground
+	# ahead, each held part way down the radiant's line.
+	var side := _radiant.cross(Vector3.UP).normalized()
 	for i in 9:
-		hold = [0.55, 0.7, 0.85][i % 3]
-		_spawn_one()
-	hold = -1.0
-	var at := _eye() + Vector3(18.0, 0.0, -30.0)
+		var gx := -130.0 + 32.0 * i + 11.0 * float(i % 3)
+		var gz := -70.0 - 22.0 * float((i * 5) % 7)
+		var gy: float = float(_height.call(gx, gz)) if _height.is_valid() else 0.0
+		var end := Vector3(gx, gy, gz)
+		var start := end + _radiant * 560.0 + side * (12.0 * float(i % 4) - 18.0)
+		_fly(start, end, 1.0, 14.0 + 2.0 * float(i % 5), true, 0.8 + 0.03 * float(i % 5))
+	var at := Vector3(18.0, 0.0, -34.0)
 	if _height.is_valid():
 		at.y = float(_height.call(at.x, at.z))
 	_strike(at, true)
