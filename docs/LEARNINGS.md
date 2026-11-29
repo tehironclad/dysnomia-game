@@ -748,6 +748,29 @@ Distilled from the site's audit rounds. Each was a real bug there, so each is a 
       localhost RPC pass-through serves `--hash`'s real receipt with its Transfer amount set to the signed amount, and
       says so; then two plays replayed and verified, play #10 and a second posting refused, 8 left locally and derived).
       Shots: `--fair=<game> --fair-phase=buy|strip`.
+  - **Su to play (2026-11-29, `scripts/games/su_ticket.gd`, `SuTicket`).** Every fair stall and arcade cabinet offers,
+    first, a play whose ticket is the player's own `CHEON.Su(this QING)` instead of an AFFECTION transfer. Playing then
+    grows the territory: the player's Hypobar/Epibar here (so the QING's Hypobar total: tier, skyline) and +1 YUE to
+    the player. Nothing is paid to anyone (CHEON is capped). The 1 Ⓐ tickets and strips stay beside it (they pay the QING).
+    - **Cost, measured** (three real Su receipts, blocks 28,100,387–28,169,494): **628k–645k gas**; at the node's
+      gas price on 2026-11-29 (5.39·10¹⁴ wei) ≈ **340 PLS**, about 13× a 1 Ⓐ play (≈ 26.5 PLS + ≈ 21 PLS gas). The
+      wallet window shows the real quote. Su through Multicall3 works and is cheaper per Su: a real `aggregate3` of 7 Su
+      (tx `0x1f7b…`, block 28,026,611) used 2,958,938 gas ≈ 423k a Su; the ticket check below needs a direct call.
+    - **Receipt shape** [live, tx `0x7b54…0299`]: `to` = CHEON, input = `0x753a0c09` + the QING word, three logs —
+      CHEON `Transfer(CHEON → YUE, 0)`, the player's YUE `Transfer(0x0 → YUE, 1e18)`, then `Transfer(YUE → wallet,
+      1e18)`. **The QING is in no log**: only the transaction's input names it (`eth_getTransactionByHash`).
+    - **Buying:** `SuTicket.buy(qing, label)`: `SuTicket.blocker()` (wallet, LAU, YUE; else AccessSteps goal `su`) →
+      `Wallet.send(CHEON, Su(qing))` (simulate → sign → receipt) → `YUE.Bar(qing)` at receipt block − 1 and the block
+      (`BarTab.read_bars`) → one ledger entry of item `TicketCode.SU` (11, ledger only: never written in a transfer)
+      with `Prices.SU_PLAYS` (1) plays. The play is seeded by the Su's own hash; its card says "YOUR SU 0x… · +N
+      Hypobar here · block N". `ArcadePay.ARCADE_ITEMS` and a stall's `_take_play` (own game → any game → SU) take it.
+    - **Boards** (`FairBoard`): the line is the usual `🎪 <game> <score> <su tx> v2:<log>` (no `#` while SU_PLAYS = 1).
+      When the receipt is not a fair ticket and `receipt.to` = CHEON, `SuTicket.check(tx, receipt, signer, qing)`
+      decides: status 1, tx.hash = the receipt's, tx.from = the line's signer, tx.to = CHEON, input = exactly
+      `Su(this QING)`, a 1 YUE Transfer to the signer in the receipt, block ≥ `SuTicket.FROM_BLOCK` (28,177,000).
+      **Any** Su the player signs at this QING from that block can be one play's ticket (the pub's House Su too);
+      `dedupe` still counts each play once. Posted Su rounds light the rocket's lamps like any posted round.
+    - **Checks:** `tests/test_su_ticket.gd`. Shots: `--fair=<game> --fair-phase=buy`, `--dive=<game> --dive-phase=menu`.
   - **Game feel** (`minigame/fair_fx.gd`, `fair_sfx.gd`, `fair_crowd.gd`): MidwayPlay watches the sim (presses,
     `last_tick`, the frenzy) and dresses each event: bursts, sparks, rising score pop-ups, a flash light, chase
     bulbs round the back wall (still / idle / win / grand), squash-and-stretch, camera shake (`Camera3D.h/v_offset`)

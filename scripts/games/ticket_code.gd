@@ -10,6 +10,8 @@ extends RefCounted
 ## Items: 0 general (a plain N Ⓐ: arcade credit, ride, rental, jump), 1..7 the fair's games
 ## (MidwaySim.code: striker 1 … saat 7), 8 any fair game (strips), 9 the Upsilon Rocket flight,
 ## 10 arcade cabinets (strips), 20 a round for the house, 21.. Sunny's drinks (Prices.DRINK_ITEMS).
+## 11 (SU) is a ledger item only, never written in a transfer: a play whose ticket is the player's
+## own CHEON.Su(this QING) (SuTicket), good at any fair stall or arcade cabinet of that QING.
 ##   1 Ⓐ + 3 wei       one Regolith Ring Toss ticket (the coded ticket since 2026-11-24)
 ##   10 Ⓐ + 1003 wei   a strip of 10 Regolith Ring Toss plays
 ##   10 Ⓐ + 1008 wei   a strip of 10 plays of any fair game
@@ -24,6 +26,7 @@ const GENERAL := 0
 const FAIR_ANY := 8
 const ROCKET := 9
 const ARCADE := 10
+const SU := 11  ## ledger only: the ticket is a CHEON.Su tx (SuTicket), not a transfer
 const ROUND := 20
 const MAX_CODE := 10000
 const MAX_PLAYS := 99
@@ -98,6 +101,7 @@ static func item_text(item: int) -> String:
 		FAIR_ANY: return "any fair game"
 		ROCKET: return "the Upsilon Rocket"
 		ARCADE: return "the arcade cabinets"
+		SU: return "any game here (your Su)"
 		ROUND: return "a round for the house"
 	if item >= 1 and item <= 7:
 		return MidwayGame.title(FAIR_GAMES[item - 1]).capitalize()

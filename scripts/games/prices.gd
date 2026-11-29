@@ -20,6 +20,10 @@ const STRIP := 10         ## …for this many Ⓐ, one approval (gas once)
 const RIDE := 1           ## a fair ride (carousel, wheel, drop tower)
 const ROCKET := 5         ## an Upsilon Rocket flight (the practice flight stays free)
 const ROUND := 1          ## Sunny's round for the house
+## Su to play (SuTicket): one CHEON.Su(this QING) from your wallet buys this many plays. No Ⓐ moves;
+## the Su grows your bars here (+1 YUE) and costs only its gas (≈ 630k gas, ≈ 340 PLS on 2026-11-29).
+## Room boards check a Su ticket's play number against this, so lowering it drops posted plays.
+const SU_PLAYS := 1
 ## Sunny's drinks, by drink id (BarTab.DRINKS): whole Ⓐ, paid to the QING before the drink's own call.
 const DRINKS := {"pi_shot": 1, "rho_rocks": 1, "generator_lager": 1, "alpha_sour": 2, "beta_blocker": 2,
 	"upsilon_fizz": 2, "house_su": 2}
@@ -87,6 +91,17 @@ static func play_button() -> String:
 
 static func strip_button() -> String:
 	return "Strip of %d · %s (gas once)" % [STRIP_PLAYS, strip_text()]
+
+
+## The Su-to-play button and its line.
+static func su_button() -> String:
+	return "Su to play · grow this QING (gas only, no %s)" % SYMBOL if SU_PLAYS <= 1 else \
+		"Su to play · %d plays · grow this QING (gas only, no %s)" % [SU_PLAYS, SYMBOL]
+
+
+static func su_note() -> String:
+	return "Your own CHEON.Su(this QING): your Hypobar here grows (and so does this territory's total), +1 YUE to you. " + \
+		"Nothing is paid to anyone; the wallet shows the gas. %s." % ("One Su, one play" if SU_PLAYS <= 1 else "One Su, %d plays" % SU_PLAYS)
 
 
 ## "1 Ⓐ a play · strip of 10: 10 Ⓐ"

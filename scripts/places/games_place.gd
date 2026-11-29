@@ -548,7 +548,7 @@ func _cabinet_prompt(c: ArcadeCabinet, title: String) -> String:
 	if not c.playable():
 		return "dive into %s (Maria's cartridge, full-screen CRT, free)" % title
 	var n := ArcadePay.credits(Session.wallet, qing)
-	return "dive into %s · %s, to this QING%s" % [title, Prices.menu_line(), (" · %d play%s left" % [n, "" if n == 1 else "s"]) if n > 0 else ""]
+	return "dive into %s · %s, to this QING, or Su to play%s" % [title, Prices.menu_line(), (" · %d play%s left" % [n, "" if n == 1 else "s"]) if n > 0 else ""]
 
 
 func _build_dive() -> void:
@@ -557,6 +557,7 @@ func _build_dive() -> void:
 	add_child(dive)
 	dive.pay_pressed.connect(_pay_credit)
 	dive.strip_pressed.connect(_pay_credit.bind(Prices.STRIP_PLAYS))
+	dive.su_pressed.connect(_su_credit)
 	dive.start_pressed.connect(_start_run)
 	dive.leave_pressed.connect(_on_escape)
 	dive.view_pressed.connect(func(): dive.toggle_view())
@@ -597,6 +598,10 @@ func _refresh_play(note: String = "") -> void:
 	dive.strip_button.text = Prices.strip_button()
 	dive.strip_button.visible = dive.pay_button.visible and blocker == ""
 	dive.strip_button.disabled = _busy
+	dive.su_button.text = Prices.su_button()
+	dive.su_button.tooltip_text = Prices.su_note()
+	dive.su_button.visible = dive.pay_button.visible
+	dive.su_button.disabled = _busy
 	# A credit is a plain AFFECTION.transfer from the wallet: no LAU involved, so only
 	# the wallet/chain checks apply (table moves, which are room lines, still need a LAU).
 	# Blocked: the button stays live and shows the steps to pay (AccessSteps) instead of a dead end.
@@ -606,8 +611,8 @@ func _refresh_play(note: String = "") -> void:
 	dive.start_button.text = ("Play · %d left · %s" % [n, ControlsHelp.key_of("arcade_start")]) if n > 0 else "Play (buy a play first) · %s" % ControlsHelp.key_of("arcade_start")
 	dive.start_button.visible = _cab.playable() and not _running
 	dive.start_button.disabled = _busy or n <= 0
-	var info := "%s: AFFECTION.transfer to %s's QING contract (its own balance), checked in the receipt on chain before the game starts. A strip is one approval, gas once; each run is seeded by its play (SHA-256 of the strip's tx and the play number). Plays left here: %d." % [
-		Prices.menu_line(), String(territory.get("name", "")), n]
+	var info := "%s: AFFECTION.transfer to %s's QING contract (its own balance), checked in the receipt on chain before the game starts. A strip is one approval, gas once; each run is seeded by its play (SHA-256 of the strip's tx and the play number). Or Su to play: your own CHEON.Su here grows your Hypobar (and %s's total), +1 YUE, gas only. Plays left here: %d." % [
+		Prices.menu_line(), String(territory.get("name", "")), String(territory.get("name", "")), n]
 	if not _cab.playable():
 		info = "This cartridge runs by itself on the Folklore CPU: it shows here for free and takes no credits."
 	if _last_score >= 0:
@@ -660,6 +665,28 @@ func _pay_credit(plays: int = 1) -> void:
 			_show_access(g)
 
 
+## Su to play (SuTicket.buy: simulate → sign → receipt → bars re-read): the Su is the ticket for
+## one run here, and the menu shows the measured growth.
+func _su_credit() -> void:
+	if _busy:
+		return
+	if SuTicket.blocker() != "":
+		_show_access("su")
+		return
+	_busy = true
+	_refresh_play("Sign your Su in the wallet window (gas only, no %s)…" % Prices.SYMBOL)
+	var r := await SuTicket.buy(qing, "Arcade · Su to play at %s" % String(territory.get("name", "")))
+	_busy = false
+	if r["ok"]:
+		_refresh_play("Your Su is in block %d: %s · +1 YUE. %s added." % [r["block"], SuTicket.growth_text(r),
+			"One play" if Prices.SU_PLAYS <= 1 else "%d plays" % Prices.SU_PLAYS])
+	else:
+		_refresh_play("No Su (%s): %s" % [r.get("stage", "?"), r.get("message", "")])
+		var g := AccessSteps.goal_for_failure(r, "su")
+		if g != "":
+			_show_access(g)
+
+
 ## The steps to pay or to post here, over the place (AccessSteps).
 func _show_access(goal: String) -> void:
 	var handlers := {}
@@ -688,7 +715,10 @@ func _start_run() -> void:
 		return
 	_cab.start_run(seed)
 	var play := (" · strip play %d of %d · %d left" % [int(credit["index"]) + 1, int(credit["plays"]), int(credit.get("left", 0))]) if int(credit.get("index", -1)) >= 0 else ""
-	dive.set_running(true, "PAID RUN · credit tx %s%s · block %s · paid to this QING, verified in the receipt" % [ArcadeScores.short(String(credit["tx"])), play, ArcadeScores.grouped(int(credit.get("block", 0)))])
+	if int(credit.get("item", -1)) == TicketCode.SU:
+		dive.set_running(true, "SU RUN · your Su %s%s · block %s · it grew this QING, verified in the receipt" % [ArcadeScores.short(String(credit["tx"])), play, ArcadeScores.grouped(int(credit.get("block", 0)))])
+	else:
+		dive.set_running(true, "PAID RUN · credit tx %s%s · block %s · paid to this QING, verified in the receipt" % [ArcadeScores.short(String(credit["tx"])), play, ArcadeScores.grouped(int(credit.get("block", 0)))])
 	_refresh_play()
 
 

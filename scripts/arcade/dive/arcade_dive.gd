@@ -17,6 +17,7 @@ extends CanvasLayer
 
 signal pay_pressed
 signal strip_pressed  ## buy a ticket strip (Prices.STRIP_PLAYS plays, one approval)
+signal su_pressed  ## Su to play: the player's own CHEON.Su(this QING) is the ticket (SuTicket)
 signal start_pressed
 signal leave_pressed
 signal view_pressed
@@ -54,6 +55,7 @@ var menu_info: Label
 var menu_controls: GridContainer  ## how to play: every control as a key chip
 var pay_button: Button
 var strip_button: Button
+var su_button: Button
 var start_button: Button
 var view_button: Button
 var leave_button: Button
@@ -615,6 +617,10 @@ func _build_menu(root: Control) -> void:
 	menu_info.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	menu_info.custom_minimum_size = Vector2(560, 0)
 	col.add_child(menu_info)
+	var su_row := HBoxContainer.new()
+	su_row.add_theme_constant_override("separation", 10)
+	col.add_child(su_row)
+	su_button = _button(su_row, "Su to play", su_pressed)
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 10)
 	col.add_child(row)

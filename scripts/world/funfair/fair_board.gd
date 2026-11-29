@@ -12,6 +12,8 @@ extends RefCounted
 ##       whose amount (TicketCode) is a ticket for this game: a single ticket (no #), or a strip
 ##       for this game or for any fair game with 0 ≤ play < its size; paid in full (Prices.covers).
 ##       The signer is the line's own tx.from; and
+##       Or the ticket is a Su (Su to play, SuTicket.check on its tx + receipt): the signer's own
+##       CHEON.Su(this QING), a play of any stall (one Su = Prices.SU_PLAYS plays); and
 ##   (b) MidwaySim.replay(game, seed, log) gives exactly the claimed score, seed =
 ##       MidwayGame.seed_from_tx(TicketCode.seed_tx(ticket, play)) (the ticket's hash for a single).
 ## One play counts once: the first valid line naming ticket#play, across all the stalls (an
@@ -26,6 +28,7 @@ const FROM_BLOCK := FairProgress.FROM_BLOCK  ## the line format starts here
 static var _re: RegEx
 static var _state := {}     ## qing → {rows: Array, scanned_to: int, ok: bool, error}
 static var _receipts := {}  ## ticket tx → receipt (immutable once mined)
+static var _txs := {}       ## Su ticket tx → its transaction (immutable once mined)
 
 
 ## The room line for a finished paid round (index: the strip play, -1 for a single ticket).
@@ -100,8 +103,19 @@ static func replay_check(p: Dictionary) -> Dictionary:
 	return {"ok": true, "why": ""}
 
 
-## A room line (with from = tx.from) + its ticket's receipt → a row with its verdict. Pure.
-static func verify(line: Dictionary, receipt: Dictionary, qing: String) -> Dictionary:
+## (a) for a Su ticket: SuTicket.check, and the play number fits Prices.SU_PLAYS. Pure.
+static func su_ticket_check(tx: Dictionary, receipt: Dictionary, signer: String, qing: String, index: int = -1) -> Dictionary:
+	var c := SuTicket.check(tx, receipt, signer, qing)
+	if not c["ok"]:
+		return c
+	if not TicketCode.index_ok(Prices.SU_PLAYS, index):
+		return {"ok": false, "why": "play #%d is not one of a Su's %d" % [index, Prices.SU_PLAYS] if Prices.SU_PLAYS > 1 else "a Su ticket has no play number"}
+	return {"ok": true, "why": "", "block": int(c["block"]), "plays": Prices.SU_PLAYS, "item": TicketCode.SU}
+
+
+## A room line (with from = tx.from) + its ticket's receipt (and, for a Su ticket, its
+## transaction) → a row with its verdict. Pure.
+static func verify(line: Dictionary, receipt: Dictionary, qing: String, su_tx: Dictionary = {}) -> Dictionary:
 	var p := parse(String(line.get("text", "")))
 	if p.is_empty():
 		return {}
@@ -113,6 +127,9 @@ static func verify(line: Dictionary, receipt: Dictionary, qing: String) -> Dicti
 		row["why"] = "signer unreadable"
 		return row
 	var a := ticket_check(receipt, row["wallet"], qing, p["game"], int(p["index"]))
+	if not a["ok"] and SuTicket.is_cheon_call(receipt):
+		a = su_ticket_check(su_tx, receipt, row["wallet"], qing, int(p["index"]))
+	row["su"] = int(a.get("item", -1)) == TicketCode.SU
 	if not a["ok"]:
 		row["why"] = a["why"]
 		return row
@@ -221,13 +238,16 @@ static func read(qing: String) -> Dictionary:
 		var from := await TableBook.tx_from(String(l["tx"]))
 		var p := parse(String(l["text"]))
 		var rc := await receipt(String(p["ticket"]))
-		if from == "" or (rc.is_empty() and not _receipts.has(String(p["ticket"]))):
+		var ttx := {}
+		if SuTicket.is_cheon_call(rc):
+			ttx = await ticket_tx(String(p["ticket"]))
+		if from == "" or (rc.is_empty() and not _receipts.has(String(p["ticket"]))) or (SuTicket.is_cheon_call(rc) and ttx.is_empty()):
 			st["pending"].append(l)  # retried on the next read; not shown meanwhile
 			all_read = false
 			continue
 		var line: Dictionary = l.duplicate()
 		line["from"] = from
-		st["rows"].append(verify(line, rc, qing))
+		st["rows"].append(verify(line, rc, qing, ttx))
 	st["rows"].sort_custom(func(x, y): return int(x["line_block"]) < int(y["line_block"]) or (int(x["line_block"]) == int(y["line_block"]) and int(x["log_index"]) < int(y["log_index"])))
 	st["scanned_to"] = head
 	st["ok"] = true
@@ -245,6 +265,17 @@ static func receipt(tx: String) -> Dictionary:
 	var rc = r["result"]
 	_receipts[tx] = rc if rc is Dictionary else {}
 	return _receipts[tx]
+
+
+## A Su ticket's transaction ({} when it can't be read; not cached then, so it is retried).
+static func ticket_tx(tx: String) -> Dictionary:
+	if _txs.has(tx):
+		return _txs[tx]
+	var r: Dictionary = await Chain.rpc.request("eth_getTransactionByHash", [tx])
+	if not r["ok"] or not (r["result"] is Dictionary):
+		return {}
+	_txs[tx] = r["result"]
+	return _txs[tx]
 
 
 ## The text of a stall's 3D board (top 10, or "—" when the room couldn't be read).

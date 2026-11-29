@@ -319,19 +319,20 @@ func _ticket_failed(res: Dictionary, goal: String, fee: String) -> void:
 
 # --- Tickets and strips (Prices, TicketCode, ArcadePay.buy) ---------------------------------
 
-## Plays left on this wallet's strips that this stall takes (its own game's, then any-game).
+## Plays left on this wallet's strips that this stall takes (its own game's, then any-game, then
+## Su-to-play plays).
 func plays_left(game: String) -> int:
 	if Wallet.address == "":
 		return 0
-	return ArcadePay.credits(Wallet.address, _qing, [MidwaySim.code(game), TicketCode.FAIR_ANY])
+	return ArcadePay.credits(Wallet.address, _qing, [MidwaySim.code(game), TicketCode.FAIR_ANY, TicketCode.SU])
 
 
 ## What a stall's prompt says after the game's title.
 func stall_price_text(game: String) -> String:
 	var n := plays_left(game)
 	if n > 0:
-		return "strip: %d play%s left · no new payment" % [n, "" if n == 1 else "s"]
-	return "%s · to this QING" % Prices.menu_line()
+		return "%d play%s left · no new payment" % [n, "" if n == 1 else "s"]
+	return "%s · to this QING · or Su to play" % Prices.menu_line()
 
 
 func _take_play(game: String) -> Dictionary:
@@ -339,19 +340,23 @@ func _take_play(game: String) -> Dictionary:
 	var c := ArcadePay.use_credit(w, _qing, [MidwaySim.code(game)])
 	if c.is_empty():
 		c = ArcadePay.use_credit(w, _qing, [TicketCode.FAIR_ANY])
+	if c.is_empty():
+		c = ArcadePay.use_credit(w, _qing, [TicketCode.SU])
 	return c
 
 
-## The stall's choice: one play, a strip for this game, or a strip for any game (TicketChoice).
+## The stall's choice: Su to play (your own Su here grows this QING), one play, a strip for this
+## game, or a strip for any game (TicketChoice).
 func offer_tickets(game: String, emptied: bool = false) -> TicketChoice:
 	var code := MidwaySim.code(game)
 	var t := MidwayGame.title(game)
 	var head := ("YOUR STRIP IS USED UP · another one?" if emptied else "%s · buy a ticket" % t)
-	var sub := "Paid to this QING: AFFECTION.transfer, simulated from your wallet, signed once, checked in the receipt. " + \
-		"A strip is one approval (gas once); each round names its play (ticket#n), so the room can replay it and count it once."
+	var sub := "Su to play: your own Su here is the ticket and grows this QING. Or pay this QING in %s (AFFECTION.transfer). " % Prices.SYMBOL + \
+		"Either is simulated from your wallet, signed once and checked in the receipt; each round names its ticket, so the room can replay it and count it once."
 	if emptied:
 		sub = "%s: your strip's last play is done. " % t + sub
 	return TicketChoice.popup(self, head, sub, [
+		{"text": Prices.su_button(), "note": Prices.su_note(), "do": _buy_su.bind(game)},
 		{"text": Prices.play_button(), "note": "One round of %s." % t.capitalize(), "do": _buy_game.bind(game, code, 1)},
 		{"text": "%s · this game" % Prices.strip_button(), "note": "%d rounds of %s, one approval." % [Prices.STRIP_PLAYS, t.capitalize()],
 			"do": _buy_game.bind(game, code, Prices.STRIP_PLAYS)},
@@ -390,13 +395,51 @@ func _buy_game(game: String, item: int, plays: int) -> void:
 	_play_credit(game, credit)
 
 
+## Su to play: the player's own CHEON.Su(this QING) through the write rule (SuTicket.buy: simulate →
+## sign → receipt → bars re-read), then the round it bought, with the measured growth on its card.
+func _buy_su(game: String) -> void:
+	if _paying or _game != null:
+		return
+	var b := SuTicket.blocker()
+	if b != "":
+		AccessSteps.popup(self, "su", {"qing": _qing, "title": "Su to play %s" % MidwayGame.title(game)})
+		_hud.ticker(b, Color("#ffd27a"), 10.0)
+		return
+	_paying = true
+	_hud.show_prompt("SU · sign CHEON.Su(this QING) in your wallet window…")
+	_hud.ticker("Su to play %s: sign your Su in your wallet (gas only, no %s)…" % [MidwayGame.title(game), Prices.SYMBOL], DeepFieldTheme.ICE, 20.0)
+	var res: Dictionary = await SuTicket.buy(_qing, "Affection Fair · Su to play %s" % MidwayGame.title(game))
+	_paying = false
+	_catch_up.call_deferred()
+	_hud.hide_prompt()
+	if not res.get("ok", false):
+		var msg := "Su not signed (%s): %s" % [res.get("stage", "?"), res.get("message", "cancelled")]
+		if AccessSteps.goal_for_failure(res, "su") != "":
+			AccessSteps.popup(self, "su", {"qing": _qing, "title": "Su to play %s" % MidwayGame.title(game)})
+		print("[Fair] ", msg)
+		_hud.ticker(msg, Color("#ff8fa0"), 14.0)
+		return
+	var grew := SuTicket.growth_text(res)
+	print("[Fair] Su to play %s · %s · %s" % [game, grew, res["hash"]])
+	_hud.ticker("YOUR SU · %s · +1 YUE" % grew, Color("#64e3a8"), 10.0)
+	_update_plaques()
+	var credit := ArcadePay.use_credit(String(res["from"]), _qing, [], String(res["hash"]))
+	if credit.is_empty():
+		return
+	_play_credit(game, credit, grew)
+
+
 ## A paid round from a ticket or a strip's play: seeded by TicketCode.seed_tx(tx, play).
-func _play_credit(game: String, credit: Dictionary) -> void:
+## `grew`: a Su ticket's measured growth (SuTicket.growth_text), shown on the round's card.
+func _play_credit(game: String, credit: Dictionary, grew: String = "") -> void:
 	var tx := String(credit["tx"])
 	var idx := int(credit.get("index", -1))
 	var plays := int(credit.get("plays", 1))
 	var left := int(credit.get("left", 0))
 	var note := "TICKET %s · block %s · this round is seeded by its hash" % [ArcadeScores.short(tx), ArcadeScores.grouped(int(credit["block"]))]
+	if int(credit.get("item", -1)) == TicketCode.SU:
+		note = "YOUR SU %s · block %s%s · this round is seeded by its hash" % [ArcadeScores.short(tx), ArcadeScores.grouped(int(credit["block"])),
+			(" · " + grew) if grew != "" else ""]
 	if plays > 1:
 		note = "STRIP %s · play %d of %d · %d left · block %s · seeded by hash(ticket, play)" % [
 			ArcadeScores.short(tx), idx + 1, plays, left, ArcadeScores.grouped(int(credit["block"]))]
@@ -424,10 +467,10 @@ func _update_plaques(preview_left: int = -1) -> void:
 		var l: Label3D = _plaques[id]
 		if not is_instance_valid(l):
 			continue
-		var t := "%s A PLAY\nSTRIP OF %d: %s" % [Prices.play_text(), Prices.STRIP_PLAYS, Prices.strip_text()]
+		var t := "%s A PLAY\nSTRIP OF %d: %s\nOR SU TO PLAY · GROW THIS QING" % [Prices.play_text(), Prices.STRIP_PLAYS, Prices.strip_text()]
 		var n := plays_left(id) if preview_left < 0 else preview_left
 		if n > 0:
-			t += "\nYOUR STRIP: %d PLAY%s LEFT%s" % [n, "" if n == 1 else "S", "\n(PREVIEW)" if preview_left >= 0 else ""]
+			t += "\nYOUR PLAYS: %d LEFT%s" % [n, "\n(PREVIEW)" if preview_left >= 0 else ""]
 		elif Wallet.address == "" and preview_left < 0:
 			t += "\nPRACTICE FREE (NO WALLET)"
 		if l.text != t:

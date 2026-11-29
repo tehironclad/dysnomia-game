@@ -18,8 +18,9 @@ extends RefCounted
 static var FEE_WEI: String = Prices.wei(Prices.PLAY)  ## one play (Prices: the price table)
 const SYMBOL := Prices.SYMBOL  # AFFECTION.symbol() on chain
 const LEDGER := "user://arcade_credits.cfg"
-## What an arcade cabinet takes: a plain 1 Ⓐ credit (the old ones too) or an arcade strip's play.
-const ARCADE_ITEMS := [TicketCode.GENERAL, TicketCode.ARCADE]
+## What an arcade cabinet takes: a plain 1 Ⓐ credit (the old ones too), an arcade strip's play, or a
+## Su-to-play play (SuTicket: the ticket is the player's own CHEON.Su here).
+const ARCADE_ITEMS := [TicketCode.GENERAL, TicketCode.ARCADE, TicketCode.SU]
 
 
 static func fee_text() -> String:

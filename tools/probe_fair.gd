@@ -206,7 +206,7 @@ func _probe_strips(fair, player) -> void:
 	await _press("interact")
 	var choice = TCH.current()
 	var texts: Array = choice.buttons.map(func(b): return String(b.text)) if choice else []
-	_check(choice != null and texts.size() == 3 and texts[0] == PR.play_button() and String(texts[1]).begins_with(PR.strip_button()) and String(texts[2]).contains("any fair game"),
+	_check(choice != null and texts.size() == 4 and texts[0] == PR.su_button() and texts[1] == PR.play_button() and String(texts[2]).begins_with(PR.strip_button()) and String(texts[3]).contains("any fair game"),
 		"no plays left: Use offers %s" % str(texts))
 	_check(not fair._paying, "nothing is paid until a button is pressed")
 	if choice:
@@ -219,8 +219,8 @@ func _probe_strips(fair, player) -> void:
 	for i in 3:
 		await process_frame
 	prompt = fair._hud.prompt.text
-	_check(prompt.contains("strip: 2 plays left"), "the prompt shows the plays left: %s" % prompt)
-	_check(plaque != null and plaque.text.contains("YOUR STRIP: 2 PLAYS LEFT"), "the plaque shows them: %s" % (plaque.text.replace("\n", " | ") if plaque else "—"))
+	_check(prompt.contains("2 plays left"), "the prompt shows the plays left: %s" % prompt)
+	_check(plaque != null and plaque.text.contains("YOUR PLAYS: 2 LEFT"), "the plaque shows them: %s" % (plaque.text.replace("\n", " | ") if plaque else "—"))
 	for play in 2:
 		await _press("interact")
 		var mp = fair._game

@@ -90,6 +90,8 @@
   board). Render a dive: `screenshot.gd -- --scene=res://scenes/places/arcade_place.tscn
   --dive=void_lanes|entropy_drift|bar_raiser|motzkin_sieve|qing_orbit|yue_courier|cart_… [--dive-phase=push|warp|inside|menu] [--classic]`.
   `sunny_pub.gd` (TehSunFlowrScioety QING), both on `GamesPlace`.
+  Su to play (`SuTicket`, LEARNINGS §14 "Su to play"): every stall and cabinet also takes the player's own
+  `CHEON.Su(this QING)` as a play's ticket (grows the territory, +1 YUE, gas only); boards check its tx input + receipt.
   Prices live in ONE table, `scripts/games/prices.gd` (`Prices`: play 1 Ⓐ, strip of 10 for 10 Ⓐ, rocket 5 Ⓐ,
   drinks 1–2 Ⓐ, wager helper); never write a price literal. Ticket strips (LEARNINGS §14): `TicketCode` writes what a
   transfer bought into its amount (A Ⓐ + plays·100 + item wei; c < 100 = one play, the old tickets),
