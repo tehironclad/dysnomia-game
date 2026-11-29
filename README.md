@@ -82,7 +82,9 @@ Every move previews from your wallet first. Nothing reports success until the ch
 | M | the Field |
 | G | Guide: the acts |
 | F | flashlight |
+| Esc | the menu: resume, controls, guide, settings, the Field, front door, quit |
 | F1 · F2 · F3 | controls · settings · performance overlay |
+| Gamepad | left stick move · right stick look · A jump · X use · Y fly · Start the menu (F1 lists the rest) |
 | , · ; · . | your own music: previous · pause/play · next (drop .ogg / .mp3 / .wav in Settings › Music › Open folder; request songs from others over the game server) |
 
 F1 in game lists the same controls, read from the input map.
@@ -113,6 +115,14 @@ The **Opportunities** board is read from the chain at one block.
   today is left.
 
 When someone takes your lead, or you take theirs, you get an alert with the block.
+
+## Weather
+
+Dysnomia has no air, so the sky is clear: stars, Eris, the sun, the Mandelbrot set with this territory's point
+marked. Every now and then something rolls through, and the chain decides it: the hash of every 180th block (about
+every half hour), mixed with the territory's address, rolls clear, a dust storm or a meteor shower, when it starts,
+how long it lasts and from where. Everyone at that territory sees the same storm at the same blocks; the ticker names
+the block, and H shows the rule. One block in four also throws a shooting star. Settings can turn the weather off.
 
 ## Territories grow
 

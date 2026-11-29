@@ -58,6 +58,7 @@ VK_ICD_FILENAMES=/opt/lavapipe/lvp_icd.json xvfb-run -a -s "-screen 0 1280x720x2
 ```
 
 - `--view` sets the camera: `aerial`, `ground`, `core`, `sky`, `hud`, `fair` or `garage`.
+- `--weather=storm|meteors[:strength]` holds that weather (PREVIEW, never the chain); `--toggle=pause` opens the Esc menu.
 - `--drive=<kind>` (no `--view`): gets into that pad vehicle if the viewed wallet's real unlocks allow it and
   holds the throttle (`--drive-s=N`, `--steer=left|right`).
 - `--view` sets the camera: `aerial`, `ground`, `core`, `sky`, `hud`, `relief` (from the highest ground back over

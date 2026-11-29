@@ -1216,3 +1216,55 @@ Fomalhaute = `Zhou.Xi.Shio` (`domain/soeng/03_xia.sol`), Eris = `Yang.Rho.Lai.Sh
 layout, CakeTeX/GASP IV/METAFONT specimen sheets and their "seals" and "IV&V" boxes, timing claims about her own code,
 size rules for her files (68 KB sources, 256 KB "operator" PDFs), and the domains `dysnomia.navy` / `dysnomia.airforce`
 (unknown; don't send players there). Her PDFs/EPS have so far contained no scripts or actions (checked each time).
+
+## 26. Clear skies, weather from the chain, your own music, the Esc menu (2026-11-29)
+
+- **The sky is clear.** The sky shader's nebula (the territory's two colours as drifting patches; players read it as
+  "a cloudy atmosphere") is gone: §11 had already rejected the cosmic look. What stays: stars hashed from the
+  address, Eris at its true size, the sun as a point, the Mandelbrot figure with this c marked, a City's aurora
+  (now in the territory's second colour, `aurora_color`). Dysnomia has no air: no clouds, no blue, no haze. The only
+  fog is the level's depth fog over a shortened view (Potato/Low) and a storm's.
+- **Weather is a number the chain rolled.** `WeatherForecast` (pure, `scripts/world/sky/`): time is cut into windows
+  of **180 blocks** (~30 min). The hash of a window's first block, mixed with the territory's address
+  (`DeepField.mix` = the Deep Field's FNV-1a + murmur finaliser, salted per field, XOR of the two mixes), decides the
+  window: **clear 54 %, a dust storm 18 %, a meteor shower 28 %**; the start (never in the first 12 blocks, always
+  over 40 blocks before the window ends), the length (storm 14–26 blocks, shower 9–18), the strength (0.5–1.0) and the
+  direction (0–359°, a shower's radiant 25–65° up). Every machine reads the same two blocks, so every player at a
+  territory sees the same storm at the same blocks, and different territories read different weather from one hash.
+  One block in 4 also throws a single shooting star (`sparkle`, from the block's hash alone). Bad or missing hashes
+  = clear. `SkyWeather` polls `eth_getBlockByNumber("latest")` every 12 s (one more read per window for its first
+  block); the ticker says "FORECAST · … at block N (~12 min) · from block K's hash", then "DUST STORM · from the SW ·
+  blocks N–M · decided by block K's hash"; the Inspector (H) shows the rule and the deciding block. The intensity
+  ramps locally over 10 s (the blocks say when; the ramp only hides the 12 s poll). Settings → "Weather from the
+  chain" off keeps the sky clear (the forecast is still shown).
+- **What a storm is:** lofted regolith (electrostatic dust is real on airless moons; here it is scaled up): the sky
+  shader's `storm` veil (fbm sheets blowing downwind, thick at the horizon, sunlit by day, a dark veil over the
+  stars by night; `sky_time` re-renders the sky 4 Hz only while it lasts), the sun to a third of its light, the
+  environment's exponential fog up to +0.02 density tinted dust (re-applied after every `Config.apply()`, restored
+  after), `DustStorm`: 1400 thin wind-aligned CPU streaks + 36 big soft gusts around the camera
+  (`Shares.particles` scales them), and a looped brown-noise rumble on SFX. A shower: `MeteorShower` streaks from the
+  radiant every 0.3–1.3 s (by strength), a third strike the ground (OmniLight flash, `LandDust`, an ember, cue
+  "meteor" within 160 m), the rest burn up. Cues: "storm", "shower", "meteor". Nothing per frame but the spawn clock
+  and the particle emitters.
+- **Previews:** `screenshot.gd -- --weather=storm|meteors[:strength]` holds the weather at full strength (meteors
+  held mid-flight: a software renderer's frames are seconds long), labelled PREVIEW in the Inspector; never the chain.
+- **Your own music** (`MusicJukebox`, autoload `Jukebox`, SERVER.md §8e): every .ogg/.mp3/.wav in `user://music`
+  (Settings › Music › Open folder) and one folder of your choice, on the Music bus; `,` `;` `.` previous / pause /
+  next; the territory score ducks under it. **Song requests** over the game server: `C_SONG` 60 / `S_SONG` 120
+  (feature `"jukebox"`), signed-in only, ≤ 160 chars, one per 30 s a connection, relayed to the sender's QING room,
+  shown as "♪ <chain name> requests: …" (activity feed + Settings › Music). A direct https .ogg/.mp3 link is
+  downloaded (25 MB cap, cached) and queued **only** with "Play song links others request" on (default off). The
+  server never stores or serves audio; no stream, no copyright position taken: the player chooses what to play.
+- **Esc is a menu** (`PauseMenu`): resume · controls · guide · settings · the Field · front door · quit (a place:
+  leave instead of the Field), each row with its key; the player is held and the mouse shown while it is open; Esc
+  again resumes. It replaced "Esc releases the mouse" (a click still captures it). **Gamepad** (project.godot, beside
+  the keys): left stick move, right stick look (deadzone 0.2), A jump, X use, Y fly, LS sprint, RS camera, LB
+  crouch, RB flashlight, D-pad guide / controls / how drawn / opportunities, Back the Field, Start the menu
+  (`ui_cancel`: Esc, B, Start), B back. `ControlsHelp.pad_of(action)`; typing stays the keyboard's.
+- **The compass strip** (`CompassStrip`, HudLayout "compass": 560×44 under the wallet chip; the ticker moved to 92):
+  the cardinal points and the places (CORE, VOID, ARCADE/PUB, PAD, FAIR, TOWER, SWAP) by bearing from the camera's
+  heading (0 = north = -Z, 90 = east = +X, Neighbours' axes) with their distance; nearest wins where labels would
+  overlap; redrawn ≤ 10×/s and only when the view moved. `territory_v2._compass_places()` feeds it; a new building
+  adds itself there (and to `_road_places()`).
+- **Check:** `tests/test_weather.gd`, `tests/test_compass.gd`, `tests/test_jukebox.gd`; shots `--weather=…`,
+  `--view=hud` (the compass), `--view=hud --toggle=pause`.

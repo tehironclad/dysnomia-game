@@ -6,6 +6,8 @@
 - [`docs/LEARNINGS.md`](docs/LEARNINGS.md): the facts. Addresses, selectors, formulas, coordinates, RPC
   rules, the truth contract, and the Deep Field visual rules.
 - `dysnomia-game-spec.md` is the v2 spec (2026-11-23); LEARNINGS still wins on facts.
+- [`docs/IDEAS_2026-11-29.md`](docs/IDEAS_2026-11-29.md): ranked ideas to attract and keep players (first five
+  minutes, simulation, graphics, interactions, controls, menus, sound, retention), each sized for a session.
 - [`docs/BUILDING.md`](docs/BUILDING.md): checks, every tool, perf budgets. `docs/WALLET_TESTS.md`: the manual
   signing checklist. `docs/RELEASE_CHECKLIST.md`.
 
@@ -264,6 +266,18 @@
   chat bar mode TG (Tab), dock tab (0, `chat_source`), the pub TV (`PubTgScreen`). Check: `tools/tg_selftest.gd` (mock Bot
   API `tools/tg_mock_api.gd`), `tests/test_telegram.gd`. Shots: `tools/tg_mock.gd` + a server with `TELEGRAM_API_BASE`
   pointed at it + `net_bot.gd -- --tg-say=…`, then `screenshot.gd -- --net-url=… [--net-key=…] --tg=dock|history|bar|tv`.
+- Weather (`scripts/world/sky/`, LEARNINGS §26): the sky is clear (no nebula, no clouds: no air). `WeatherForecast`
+  (pure) reads each 180-block window's first block hash, mixed with the address, as clear / a dust storm / a meteor
+  shower (when, how long, how strong, from where), the same for everyone, labelled with the deciding block;
+  `SkyWeather` polls the head, ramps the storm (`DustStorm`, the sky shader's `storm` veil, fog, the sun) and runs
+  `MeteorShower`; one block in 4 throws a shooting star. Settings: "Weather from the chain". Never invent weather
+  locally. Shots: `--weather=storm|meteors[:strength]` (PREVIEW).
+- Music (`scripts/audio/jukebox.gd`, autoload `Jukebox`, SERVER.md §8e): the player's own .ogg/.mp3/.wav from
+  `user://music` + a chosen folder, keys `,` `;` `.`, the score ducks; song requests `NetJukebox` (C 60 / S 120,
+  feature "jukebox"), shown as lines; direct audio links play only with the opt-in on. Settings › Music.
+- Esc menu (`PauseMenu`; territory and places), gamepad bindings in `project.godot` (`ControlsHelp.pad_of`), the
+  compass strip (`CompassStrip`, HudLayout "compass"; `territory_v2._compass_places()` lists the places: add a new
+  building there). Shots: `--view=hud` (compass), `--toggle=pause`.
 - Front door (`scripts/ui/front_door.gd`): the title screen over `FieldGlobe` (the moon + every QING; warm halo =
   developed, ice ring = yours, white ring = here; shared with the Field). Four doors (Connect · Explore · Continue to my
   QING · The Field), who-you-are, news + status strip. `open_panel(void|identity|guide|opps)`; shot `--open=`.
