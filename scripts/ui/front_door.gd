@@ -19,7 +19,8 @@ const SETTINGS := preload("res://scripts/ui/settings_menu.gd")
 const RIGHT_W := 680  # the right column (who you are, the sky card): the access steps wrap less
 const SKY := preload("res://assets/shaders/deep_field_sky.gdshader")
 const LAST_PATH := "user://travel.cfg"
-const PANELS := ["summary", "void", "identity", "guide", "opps", "laus", "daily"]
+const PANELS := ["summary", "void", "identity", "guide", "opps", "laus", "daily", "look"]
+const INFO_EVERY_S := 60.0  ## the server's counts (where people are) are asked this often here
 const DAILY_SCENE := "res://scenes/ui/daily_play.tscn"
 
 var rows: Array = []
@@ -97,12 +98,17 @@ func _ready() -> void:
 	_read_head()
 	_check_update()
 	_start_net_soon()
+	if Net.client and Net.client.has_signal("info_received"):
+		Net.client.info_received.connect(func(_i): _refresh_identity())  # Explore: where people are now
 	# Arrival: fade the doors in; a step elsewhere may have asked for a panel
 	_left.modulate.a = 0.0
 	create_tween().tween_property(_left, "modulate:a", 1.0, 0.7).set_delay(0.15)
 	if AccessSteps.front_door_open != "":
 		open_panel(AccessSteps.front_door_open)
 		AccessSteps.front_door_open = ""
+	elif Config.first_run() and not LookPicker.seen() and not _tool_run():
+		LookPicker.mark_seen()
+		open_panel("look")  # the first launch: choose your look once
 	(func(): _primary_button().grab_focus()).call_deferred()
 
 
@@ -316,7 +322,8 @@ func _build_left() -> void:
 	more.add_theme_constant_override("separation", 8)
 	_left.add_child(more)
 	for m in [["The Void · identity", func(): open_panel("void")], ["Opportunities", func(): open_panel("opps")],
-			["Guide", func(): open_panel("guide")], ["Money", func(): open_panel("money")], ["Settings", _toggle_settings], ["Quit", func(): get_tree().quit()]]:
+			["Guide", func(): open_panel("guide")], ["Money", func(): open_panel("money")], ["Your look", func(): open_panel("look")],
+			["Settings", _toggle_settings], ["Quit", func(): get_tree().quit()]]:
 		var b := Button.new()
 		b.text = m[0]
 		b.custom_minimum_size = Vector2(0, 38)
@@ -448,6 +455,12 @@ func _build_right() -> void:
 	_daily_board.practice_pressed.connect(_play_daily)
 	_right.add_child(_daily_board)
 	_panels["daily"] = _daily_board
+	_look = LookPicker.new()
+	_look.visible = false
+	_look.custom_minimum_size = Vector2(RIGHT_W, 0)
+	_look.done.connect(func(): open_panel("summary"))
+	_right.add_child(_look)
+	_panels["look"] = _look
 	# Their own Close buttons: back to the summary, not an empty column with "← Back".
 	for pk in ["guide", "opps"]:
 		var pc: Control = _panels[pk]
@@ -475,6 +488,8 @@ func open_panel(which: String) -> void:
 		_laus.refresh()
 	if which == "daily":
 		_daily_board.refresh()
+	if which == "look":
+		_look.refresh()
 	_sync_featured()
 	_back.visible = which != "summary"
 	if which == "summary":
@@ -495,7 +510,8 @@ func _refresh_identity() -> void:
 	_btn["wallet"].text = "   " + ("WALLET  " + AccessGates.short(w) if connected else "CONNECT WALLET")
 	_set_sub("wallet", "disconnect" if connected else "MetaMask, Rabby… · a small window")
 	_btn["explore"].text = "   " + ("EXPLORE" if connected else "EXPLORE WITHOUT A WALLET")
-	_set_sub("explore", ("%s · %s" % [String(featured.get("name", "—")), FieldIndex.tier_text(featured_row)]) if not featured.is_empty() else "—")
+	var lively := _explore_target()
+	_set_sub("explore", ("%s · %s" % [String(lively.get("name", "—")), String(lively.get("why", ""))]) if not lively.is_empty() else "—")
 	var tgt := _continue_target()
 	_btn["continue"].disabled = tgt.is_empty()
 	_set_sub("continue", ("%s · %s" % [String(Registry.get_territory(tgt["address"]).get("name", "—")), tgt["why"]]) if not tgt.is_empty()
@@ -588,11 +604,29 @@ func preview_daily(which: String) -> void:
 		open_panel("daily")
 
 
+## Where Explore lands: the busiest known QING by the game server's counts, else a
+## developed one (the featured QING, tier ≥ 2), else any (LivelyPick).
+func _explore_target() -> Dictionary:
+	var dev := FieldIndex.query(rows, "", {"min_tier": 2})
+	var pick := LivelyPick.pick(Net.room_counts(), Registry.all(), dev, _explore_pick)
+	if int(pick.get("players", 0)) == 0 and not featured.is_empty():
+		# No one online anywhere the server knows: the QING in the sky (developed when there is one).
+		pick = {"address": String(featured["address"]).to_lower(), "name": String(featured.get("name", "")), "players": 0,
+			"why": ("developed · %s" % FieldIndex.tier_text(featured_row)) if int(featured_row.get("tier", -1)) >= 2 else "a QING to walk"}
+	return pick
+
+
+var _explore_pick := randi()
+var _info_t := 0.0
+var _look: LookPicker
+
+
 func _explore() -> void:
-	if featured.is_empty():
+	var t := _explore_target()
+	if t.is_empty():
 		_set_status("The registry is empty: —")
 		return
-	Warp.to(get_tree(), String(featured["address"]))
+	Warp.to(get_tree(), String(t["address"]))
 
 
 static func _last_visited() -> String:
@@ -928,8 +962,17 @@ func _read_head() -> void:
 	_refresh_strip()
 
 
+## A -s tool (screenshots, probes): no first-run panel opens by itself.
+static func _tool_run() -> bool:
+	return not OS.get_cmdline_user_args().is_empty() or DisplayServer.get_name() == "headless"
+
+
 func _process(delta: float) -> void:
 	_t += delta
+	_info_t += delta
+	if _info_t >= INFO_EVERY_S:
+		_info_t = 0.0
+		Net.ask_info()
 	_fit_news()
 	if _globe:
 		_globe.rotation.y = _t * 0.025

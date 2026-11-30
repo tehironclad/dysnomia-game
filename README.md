@@ -86,6 +86,8 @@ Every move previews from your wallet first. Nothing reports success until the ch
 
 F1 in game lists the same controls, read from the input map.
 
+**Explore** lands where people are: the QING with the most players online by the game server's counts, else a developed one. **Your look** (a front door button; it opens by itself on the first launch) picks your head, outfit and body on this machine, with or without a wallet; a wallet's outfit is what everyone else sees.
+
 ## Your avatar
 
 You're a suited LAU in a GTA-style third-person view: the mouse orbits the camera, and your character

@@ -1216,3 +1216,14 @@ Fomalhaute = `Zhou.Xi.Shio` (`domain/soeng/03_xia.sol`), Eris = `Yang.Rho.Lai.Sh
 layout, CakeTeX/GASP IV/METAFONT specimen sheets and their "seals" and "IV&V" boxes, timing claims about her own code,
 size rules for her files (68 KB sources, 256 KB "operator" PDFs), and the domains `dysnomia.navy` / `dysnomia.airforce`
 (unknown; don't send players there). Her PDFs/EPS have so far contained no scripts or actions (checked each time).
+
+## 27. First five minutes (2026-11-30)
+
+- **Explore lands somewhere alive** (`LivelyPick`, pure): the known QING with the most players online by the game
+  server's own counts (`C_INFO`/`S_INFO` `rooms`, asked once on welcome and every 60 s at the front door;
+  "<qing>/<place>" counts toward its QING; unknown rooms ignored), else the featured developed QING (tier ≥ 2), else
+  any; the door's subtitle says why ("3 players online now" / "developed · City"). No counts = no online claim.
+  **Your look** (`LookPicker`, front door panel "look", `--open=look`): head, outfit (3 palette swatches) and body,
+  saved by the existing local-choice setters under the wallet, or under the key `visitor` with no wallet (Gear and
+  `Net.profile()` honour it; a visitor never gets a name). Opens itself once on the first launch (`Config.first_run()`
+  + flag `look_seen` in `user://identity.cfg`), never in a tool run.

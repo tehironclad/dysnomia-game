@@ -15,6 +15,7 @@ extends Node
 
 signal status_changed(status: String)          # offline | connecting | online
 signal welcomed(id: int)
+signal info_received(info: Dictionary)           # S_INFO: the server's counts (rooms, players; no wallets)
 signal auth_changed(wallet: String)              # "" = guest
 signal auth_failed(reason: String)
 signal peer_joined(id: int, info: Dictionary)    # also when a peer's profile changes
@@ -163,6 +164,12 @@ func _clear_peers() -> void:
 	for id in peers.keys():
 		peers.erase(id)
 		peer_left.emit(id)
+
+
+## Asks for the server's counts (S_INFO: connections, players, rooms with their player
+## counts; guests may ask). The front door's Explore lands where people are.
+func ask_info() -> bool:
+	return _send(NetProto.json_msg(NetProto.C_INFO, {"req": 1}))
 
 
 func set_profile(p_profile: Dictionary) -> void:
@@ -530,7 +537,8 @@ func _handle(m: PackedByteArray) -> void:
 			if b.get("move") is Dictionary:
 				match_move.emit(NetProto.str_of(b.get("match", "")), b["move"])
 		NetProto.S_INFO:
-			last_info = NetProto.json_body(m)  # counts only (tools/net_load.gd reads it)
+			last_info = NetProto.json_body(m)  # counts only (tools/net_load.gd, the front door's Explore)
+			info_received.emit(last_info)
 		NetProto.S_REFUSED:
 			var b := NetProto.json_body(m)
 			refused.emit(NetProto.clean_text(NetProto.str_of(b.get("what", "")), 24), NetProto.clean_text(NetProto.str_of(b.get("error", "")), 200))
