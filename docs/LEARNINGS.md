@@ -1425,7 +1425,30 @@ wallet → sign → the receipt → read back.
   read from the asset; `cover_wei`) or guest-list a LAU address for a day (`setGuestlist`; admission is keyed to
   the LAU, not the wallet). Each is simulated first; a `BouncerUnauthorized` revert decodes with a hint. Re-read:
   `CoverCharge()` / `Admitted(LAU)` at the receipt block. Not offered to non-bouncers (the panel explains who is).
-- **Not done, on purpose:** `setStaff`, `setBouncerDivisor`, `removeGuest` (listed, selectors known, no UI yet:
-  they change who runs the room and cut paid admissions short; a second step once the first two are used),
-  `Withdraw`/`AllowCROWS` (owners only).
+- **Not done, on purpose:** `Withdraw`/`AllowCROWS` (owners only). Staff, the divisor and `removeGuest` landed in §35.
 - **Check:** `tests/test_venue.gd`; shots `--view=hud --session=0x… --open=fuel|venue` (read-only previews).
+
+## 35. Where to keep it, and the rest of the venue (2026-11-30)
+
+- **The rest of the venue** (`VenueActions.open_venue`, one line + Apply, parsed by the pure `venue_command`):
+  `12` → `setCoverCharge` (whole tokens of the room's asset) · `0x…` → `setGuestlist` (a LAU, a day) · `remove 0x…` →
+  `removeGuest` (ends an admission, paid ones too: guests and payers share one list) · `staff 0x…` / `unstaff 0x…` →
+  `setStaff(address,bool)` (staff are bouncers; any bouncer can make more) · `divisor N` → `setBouncerDivisor(uint16)`
+  (1–65535; 1/N of the token's supply makes a holder a bouncer; 32 by default). The panel shows `BouncerDivisor()`
+  now. Re-reads at the receipt block: `CoverCharge()`, `Admitted(LAU)`, `BouncerDivisor()`; there is no Staff view,
+  so staff is re-read as `bouncer(addr)` with `from` = that address.
+- **Where to keep it** (`HoldingsMoves`, pure; `HoldingsPanel` under the identity card's "Where to keep it…", at the
+  front door and in the Esc menu's You): the five tokens (Fomalhaute, Fornax, Tethys, qZů, AFFECTION; CROWS shown
+  only) on wallet / LAU / YUE, as `PlayerState` reads them (one Multicall, one block, shown; AFFECTION joined
+  `PlayerState.TOKENS`), with Yuan = wallet + 10·LAU + 40·YUE, and advice that names its rule: Fomalhaute/Fornax
+  belong on the LAU (Readiness), qZů on the LAU above 3e13 wei shrinks Yeo, anything on a YUE counts ×40 **and is
+  for sale through Hung**. A failed read is "—", never 0.
+- **Moves**, each simulate → sign → receipt → the token's own Transfer(from → to, ≥ amount) log
+  (`verify_transfer`) → `Session.refresh()`: wallet → LAU = `token.transfer(LAU, amount)`; LAU → wallet =
+  `LAU.Withdraw(token, amount)` (the LAU's owner; the LAU transfers to its owner); wallet → YUE =
+  `token.transfer(YUE, amount)`, **one way**: the deployed YUE has no Deposit and its `Withdraw` takes only game
+  tokens, through CHAN (§25: every token tried was refused as not a game token), so nothing a player sends there
+  comes back; the button asks twice. YUE → anywhere is refused by `plan` for that reason. Amounts: `amount_wei`
+  ("all", whole or decimal tokens, never over the balance).
+- **Check:** `tests/test_holdings.gd`; shots `--open=holdings` (the front door with `--session=`, or
+  `--view=hud --session=0x… --open=holdings` in play).

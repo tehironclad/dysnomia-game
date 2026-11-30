@@ -21,6 +21,8 @@ var _head_pick: OptionButton
 var _body_pick: OptionButton
 var _outfit_pick: OptionButton
 var _connect: Button
+var _keep: Button
+var _holdings: HoldingsPanel  ## "Where to keep it": unfolds below (LEARNINGS §35)
 const BODY_KINDS := ["male", "female"]
 
 
@@ -108,6 +110,17 @@ func _init() -> void:
 	_connect.visible = false
 	_connect.pressed.connect(func(): Wallet.connect_wallet())
 	col.add_child(_connect)
+	_keep = Button.new()
+	_keep.text = "Where to keep it…"
+	_keep.tooltip_text = "Your tokens on wallet / LAU / YUE, what each place counts for, and moving them."
+	_keep.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	_keep.custom_minimum_size = Vector2(180, 32)
+	_keep.visible = false
+	_keep.pressed.connect(toggle_holdings)
+	col.add_child(_keep)
+	_holdings = HoldingsPanel.new()
+	_holdings.visible = false
+	col.add_child(_holdings)
 
 
 func _ready() -> void:
@@ -118,16 +131,17 @@ func _ready() -> void:
 ## The first entry follows the LAU's on-chain name/symbol; the rest are a local
 ## choice for this wallet on this machine.
 func _fill_heads(w: String, ps: PlayerState) -> void:
-	_head_pick.get_parent().visible = true
+	var rows_on := not holdings_open()  # the holdings take the look rows' place
+	_head_pick.get_parent().visible = rows_on
 	_head_pick.clear()
 	_head_pick.add_item("from my LAU: %s (%s %s)" % [ps.head_kind(), ps.lau_name, ps.lau_symbol])
 	for k in AvatarHeads.KINDS:
 		_head_pick.add_item("%s (my choice, this machine)" % k)
 	var pick := AvatarHeads.local_choice(w)
 	_head_pick.select(0 if pick == "" else 1 + AvatarHeads.KINDS.find(pick))
-	_body_pick.get_parent().visible = true
+	_body_pick.get_parent().visible = rows_on
 	_body_pick.select(maxi(0, BODY_KINDS.find(AvatarHeads.local_body(w))))
-	_outfit_pick.get_parent().visible = true
+	_outfit_pick.get_parent().visible = rows_on
 	_outfit_pick.clear()
 	var drawn: String = Outfits.for_identity(w)["kind"]
 	_outfit_pick.add_item("from my wallet: %s (everyone sees this)" % Outfits.LABELS[drawn])
@@ -135,6 +149,28 @@ func _fill_heads(w: String, ps: PlayerState) -> void:
 		_outfit_pick.add_item("%s (my choice, this machine)" % Outfits.LABELS[k])
 	var own := Outfits.local_choice(w)
 	_outfit_pick.select(0 if own == "" else 1 + Outfits.KINDS.find(own))
+
+
+signal holdings_toggled(open: bool)
+
+
+## Unfolds (or folds) the holdings panel under the card; `on` forces a state (tool shots).
+func toggle_holdings(on: int = -1) -> void:
+	var want: bool = (not _holdings.visible) if on < 0 else on == 1
+	if want == _holdings.visible:
+		return
+	_holdings.visible = want
+	_keep.text = "Fold the holdings" if want else "Where to keep it…"
+	# The holdings take the look rows' place (the column is a screen tall at 720p).
+	for pick in [_head_pick, _body_pick, _outfit_pick]:
+		pick.get_parent().visible = not want and Session.wallet != ""
+	if want:
+		_holdings.refresh()
+	holdings_toggled.emit(want)
+
+
+func holdings_open() -> bool:
+	return _holdings != null and _holdings.visible
 
 
 func _on_head_picked(i: int) -> void:
@@ -173,9 +209,12 @@ func refresh() -> void:
 		_body_pick.get_parent().visible = false
 		_outfit_pick.get_parent().visible = false
 		_connect.visible = true
+		_keep.visible = false
+		_holdings.visible = false
 		return
 	emblem.visible = true
 	_connect.visible = false
+	_keep.visible = true
 	var p := DeepField.for_identity(w)
 	emblem.apply_params(p, "Your Aura, %s = uint160(%s) %% 953,467,954,114,363 (the contract's formula), drawn as a Julia set." % [DeepField.aura(w), w])
 	var ps: PlayerState = Session.player

@@ -276,8 +276,11 @@
   `user://music` + a chosen folder, keys `,` `;` `.`, the score ducks; song requests `NetJukebox` (C 60 / S 120,
   feature "jukebox"), shown as lines; direct audio links play only with the opt-in on. Settings › Music.
 - On-chain moves beyond Su/Beat/chat (`VenueActions`, LEARNINGS §34): Fuel (Fornax → the QING, exact +1/+5 Ω amounts),
-  Tip (1 Ⓐ to a tower's wallet from the board, never a name from chat/server), Venue (bouncers: cover charge, guest
-  list; `QING.bouncer` read with from = wallet). Shots: `--open=fuel|venue`. A new signature needs its selector in
+  Tip (1 Ⓐ to a tower's wallet from the board, never a name from chat/server), Venue (bouncers: one typed line parsed by
+  `venue_command`: cover, guest-list/remove a LAU, staff/unstaff, divisor; `QING.bouncer` read with from = wallet). Shots:
+  `--open=fuel|venue`. "Where to keep it" (`HoldingsMoves` pure + `HoldingsPanel` under the identity card, LEARNINGS §35):
+  tokens on wallet/LAU/YUE with Yuan weights ×1/×10/×40 and moves wallet→LAU, LAU→wallet (`LAU.Withdraw`), wallet→YUE
+  (ONE WAY: a YUE gives nothing back to a player). Shot: `--open=holdings`. A new signature needs its selector in
   `Contracts.SELECTORS` AND `tests/golden/selectors.json` (gen.js, the site's keccak); `Abi.encode_call` looks it up.
 - `Season` (100,000-block seasons named from their first block hash; on the HUD clock only with Settings › "Season name on the clock", LEARNINGS §33), the streak flame
   on your own tower (`BarColumns.set_streak`), the Core's `FogVolume` (Ultra only).

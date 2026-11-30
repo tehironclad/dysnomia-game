@@ -8,7 +8,8 @@ extends CanvasLayer
 ## - TIP, at a tower: 1 Ⓐ to the tower's builder. The payee is the board's wallet (YUE.Bar over
 ##   known players), never a name from chat, the server or the site (LEARNINGS §22).
 ## - VENUE, at the Room's door, for bouncers (QING.bouncer(wallet) read with from = wallet): set
-##   the cover charge (in the room's asset token) or guest-list a LAU for a day.
+##   the cover charge (in the room's asset token), guest-list a LAU for a day or end an admission,
+##   add or drop staff (staff are bouncers), set the bouncer divisor (venue_command parses the line).
 ## Every write: simulate (eth_call from the wallet) → sign → the receipt → re-read.
 
 signal opened
@@ -106,6 +107,38 @@ static func cover_wei(whole_text: String, decimals: int) -> String:
 
 static func is_address(s: String) -> bool:
 	return NetProto.clean_wallet(s) != ""
+
+
+## What a bouncer typed (LEARNINGS §35): "12" → the cover (whole `sym`), "0x…" → guest-list that LAU
+## for a day, "remove 0x…" → end an admission, "staff 0x…" / "unstaff 0x…" → add or drop staff
+## (staff are bouncers), "divisor N" (1–65535) → 1/N of the room's token makes a holder a bouncer.
+## {kind: cover|guest|remove|staff|unstaff|divisor, arg} or {kind: "", error}.
+static func venue_command(text: String, decimals: int) -> Dictionary:
+	var t := text.strip_edges()
+	var words := t.split(" ", false)
+	if words.is_empty():
+		return {"kind": "", "error": "Type a cover charge, a LAU address, staff/unstaff 0x…, remove 0x…, or divisor N."}
+	var head := String(words[0]).to_lower()
+	if words.size() == 1:
+		if is_address(head):
+			return {"kind": "guest", "arg": NetProto.clean_wallet(head)}
+		var wei := cover_wei(head, decimals)
+		if wei != "":
+			return {"kind": "cover", "arg": wei}
+		return {"kind": "", "error": "A cover is a whole number of the room's token (0 opens the room); a LAU is 0x and 40 hex digits."}
+	if words.size() != 2:
+		return {"kind": "", "error": "One thing at a time: a number, an address, staff/unstaff/remove 0x…, or divisor N."}
+	var arg := String(words[1])
+	match head:
+		"staff", "unstaff", "remove":
+			if not is_address(arg):
+				return {"kind": "", "error": "%s needs an address (0x and 40 hex digits)." % head}
+			return {"kind": head, "arg": NetProto.clean_wallet(arg)}
+		"divisor":
+			if not arg.is_valid_int() or int(arg) < 1 or int(arg) > 65535:
+				return {"kind": "", "error": "The divisor is a whole number from 1 to 65535 (uint16); 32 is the default."}
+			return {"kind": "divisor", "arg": arg}
+	return {"kind": "", "error": "Unknown form \"%s\": staff, unstaff, remove or divisor." % head}
 
 
 # --- FUEL -------------------------------------------------------------------------------
@@ -250,33 +283,51 @@ func open_venue() -> void:
 			sym = String(rs["values"][0])
 	if not action.is_open():
 		return
-	action.set_body("You are a bouncer here (QING.bouncer read true, block %d).\n\nCover charge now: %s %s (a day's admission, paid in the room's asset %s).\n\nType a whole number of %s and set the cover, or a LAU address and guest-list it for a day. Each is simulated from your wallet, then signed; the chain is read back." % [
-		bouncer_block, cover, sym, AccessGates.short(asset) if asset != "" else "—", sym])
-	var input := action.set_input("cover in %s, or a LAU address 0x…" % sym, "")
+	var divisor := "—"
+	var rdv: Dictionary = await Chain.rpc.call_decoded(qing, "BouncerDivisor()", [], ["uint256"], "")
+	if rdv.get("ok", false):
+		divisor = BigInt.to_decimal(BigInt.from_hex(rdv["values"][0]))
+	if not action.is_open():
+		return
+	action.set_body("You are a bouncer here (QING.bouncer read true, block %d).\n\nCover charge now: %s %s (a day's admission, paid in the room's asset %s). Bouncer divisor: %s (1/%s of the token's supply makes a holder a bouncer).\n\nType one of:  a whole number of %s (the cover; 0 opens the room)  ·  a LAU address (guest-listed for a day)  ·  remove 0x… (ends an admission)  ·  staff 0x… / unstaff 0x… (staff are bouncers)  ·  divisor N (1–65535).\nEach is simulated from your wallet, then signed; the chain is read back." % [
+		bouncer_block, cover, sym, AccessGates.short(asset) if asset != "" else "—", divisor, divisor, sym])
+	var input := action.set_input("12  ·  0x…  ·  remove 0x…  ·  staff 0x…  ·  unstaff 0x…  ·  divisor 32", "")
 	var sb := _signer_blocker()
 	action.set_status(sb)
-	action.set_primary("Set the cover", sb == "", func(): _do_cover(input.text, dec, sym))
-	action.set_secondary("Guest-list this LAU for a day", sb == "", func(): _do_guest(input.text))
+	action.set_primary("Apply", sb == "", func(): _apply_venue(input.text, dec, sym))
 
 
-func _do_cover(text: String, dec: int, sym: String) -> void:
-	var wei := cover_wei(text, dec)
-	if wei == "":
-		action.set_status("Type a whole number of %s (0 opens the room)." % sym, Color("#ffd27a"))
+func _apply_venue(text: String, dec: int, sym: String) -> void:
+	var cmd := venue_command(text, dec)
+	if cmd["kind"] == "":
+		action.set_status(String(cmd["error"]), Color("#ffd27a"))
 		return
-	await _venue_write("setCoverCharge(uint256)", [wei], "Set the cover at %s" % _tname(), func(block: int) -> String:
-		var r: Dictionary = await Chain.rpc.call_decoded(qing, "CoverCharge()", [], ["uint256"], "", block)
-		return ("Cover charge now %s %s (block %d)." % [TokenFormat.wei_to_tokens(BigInt.from_hex(r["values"][0])), sym, block]) if r["ok"] else "Set; CoverCharge could not be re-read.")
+	var arg := String(cmd["arg"])
+	var t := _tname()
+	match String(cmd["kind"]):
+		"cover":
+			await _venue_write("setCoverCharge(uint256)", [arg], "Set the cover at %s" % t, func(block: int) -> String:
+				var r: Dictionary = await Chain.rpc.call_decoded(qing, "CoverCharge()", [], ["uint256"], "", block)
+				return ("Cover charge now %s %s (block %d)." % [TokenFormat.wei_to_tokens(BigInt.from_hex(r["values"][0])), sym, block]) if r["ok"] else "Set; CoverCharge could not be re-read.")
+		"guest":
+			await _venue_write("setGuestlist(address)", [arg], "Guest-list at %s" % t, _admitted_line.bind(arg))
+		"remove":
+			await _venue_write("removeGuest(address)", [arg], "Remove a guest at %s" % t, _admitted_line.bind(arg))
+		"staff", "unstaff":
+			var on: bool = cmd["kind"] == "staff"
+			await _venue_write("setStaff(address,bool)", [arg, on], ("Add staff at %s" if on else "Drop staff at %s") % t, func(block: int) -> String:
+				# No Staff view on the QING: bouncer(address) read as that address says whether it is one now.
+				var r: Dictionary = await Chain.rpc.call_decoded(qing, "bouncer(address)", [arg], ["uint256"], arg, block)
+				return ("bouncer(%s) reads %s at block %d." % [AccessGates.short(arg), ("true" if not BigInt.is_zero(BigInt.from_hex(r["values"][0])) else "false") if r["ok"] else "—", block]))
+		"divisor":
+			await _venue_write("setBouncerDivisor(uint16)", [arg], "Set the bouncer divisor at %s" % t, func(block: int) -> String:
+				var r: Dictionary = await Chain.rpc.call_decoded(qing, "BouncerDivisor()", [], ["uint256"], "", block)
+				return ("BouncerDivisor reads %s at block %d." % [BigInt.to_decimal(BigInt.from_hex(r["values"][0])) if r["ok"] else "—", block]))
 
 
-func _do_guest(text: String) -> void:
-	var lau := NetProto.clean_wallet(text)
-	if lau == "":
-		action.set_status("Type the LAU's address (0x and 40 hex digits): admission is keyed to the LAU, not the wallet.", Color("#ffd27a"))
-		return
-	await _venue_write("setGuestlist(address)", [lau], "Guest-list at %s" % _tname(), func(block: int) -> String:
-		var r: Dictionary = await Chain.rpc.call_decoded(qing, "Admitted(address)", [lau], ["uint256"], "", block)
-		return ("Admitted(%s) reads %s at block %d." % [AccessGates.short(lau), "true" if r["ok"] and not BigInt.is_zero(BigInt.from_hex(r["values"][0])) else "false", block]))
+func _admitted_line(block: int, lau: String) -> String:
+	var r: Dictionary = await Chain.rpc.call_decoded(qing, "Admitted(address)", [lau], ["uint256"], "", block)
+	return "Admitted(%s) reads %s at block %d." % [AccessGates.short(lau), ("true" if not BigInt.is_zero(BigInt.from_hex(r["values"][0])) else "false") if r["ok"] else "—", block]
 
 
 func _venue_write(sig: String, args: Array, label: String, reread: Callable) -> void:

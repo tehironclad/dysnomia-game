@@ -437,6 +437,7 @@ func _build_right() -> void:
 	_panels["summary"] = _summary
 	_card = IdentityCard.new()
 	_card.visible = false
+	_card.holdings_toggled.connect(func(_o): _sync_featured())
 	_right.add_child(_card)
 	_panels["identity"] = _card
 	_onboarding = OnboardingPanel.new()
@@ -481,6 +482,11 @@ func open_panel(which: String) -> void:
 	if which == "guide" or which == "money":  # one panel, two pages
 		_guide.set_page("money" if which == "money" else "acts")
 		which = "guide"
+	if which == "holdings":  # the identity card with "Where to keep it" unfolded (HoldingsPanel)
+		_card.toggle_holdings(1)
+		which = "identity"
+	if which != "identity" and _card != null:
+		_card.toggle_holdings(0)
 	_current = which
 	for k in PANELS:
 		var p: Control = _panels[k]
@@ -992,7 +998,8 @@ func _show_weather(evs: Array, head: int) -> void:
 func _sync_featured() -> void:
 	if _featured == null:
 		return
-	_featured.visible = _current != "daily" and not (_away != null and _away.visible)
+	_featured.visible = _current != "daily" and not (_away != null and _away.visible) \
+		and not (_current == "identity" and _card != null and _card.holdings_open())  # the holdings need the column
 
 
 ## "While you were away" (Alerts): reading → the card → hidden once dismissed. The sky's

@@ -3,7 +3,7 @@ extends SceneTree
 ## run under xvfb-run with Vulkan, e.g. lavapipe; see CLAUDE.md).
 ##   godot --path . -s res://tools/screenshot.gd -- --out=/abs/shot.png
 ##       [--scene=<the main scene: the front door>] [--qing=0x…] [--frames=90] [--quality=0..3]
-##       [--session=0x…] [--open=su|beat|world|steward|fuel|venue] (with --view=hud: a move's panel, previewed only)
+##       [--session=0x…] [--open=su|beat|world|steward|fuel|venue|holdings] (with --view=hud: a move's panel, previewed only)
 ##       [--photo] (a territory, no --view: photo mode, its frame and controls strip)
 ##       [--controls] (a territory: Settings with the Controls… key remapper open)
 ##       [--compact] (the compact HUD) · [--weather-board] (the front door: read this window's weather across the QINGs)
@@ -210,6 +210,11 @@ func _run() -> void:
 			current_scene.act_loop.open_steward()  # the Steward's words (ActLoop)
 		elif _open in ["fuel", "venue"] and current_scene and current_scene.get("venue"):
 			current_scene.venue.call("open_" + _open)  # VenueActions: fuel the land / the bouncers' panel (read-only previews)
+		elif _open == "holdings" and current_scene and current_scene.has_method("_open_you"):
+			current_scene.call("_open_you")  # the Esc menu's You, with "Where to keep it" unfolded (HoldingsPanel)
+			for i in 10:
+				await process_frame
+			current_scene.get("_you").toggle_holdings(1)
 		elif acts and acts.has_method("open_" + _open):
 			acts.call("open_" + _open)
 		elif acts:

@@ -27,6 +27,7 @@ var holdings := {}
 const TOKENS := {
 	"fomalhaute": Contracts.FOMALHAUTE, "fornax": Contracts.FORNAX, "tethys": Contracts.TETHYS,
 	"qzu": Contracts.PHOBOS_QING, "crows": Contracts.CROWS, "without": Contracts.WITHOUT,
+	"affection": Contracts.AFFECTION,  # for the holdings panel (HoldingsMoves); not a readiness holding
 }
 
 
