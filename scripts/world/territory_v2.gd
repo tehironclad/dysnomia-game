@@ -32,6 +32,10 @@ var lattice: WorldLattice
 var help: ControlsHelp
 var pause: PauseMenu  # Esc with nothing open (scripts/ui/pause_menu.gd)
 var tour: FirstLanding  # the first landing: a walk to the spots that matter (scripts/world/play/)
+var photo: PhotoMode    # F10: a free camera and a framed PNG (scripts/ui/photo_mode.gd)
+var plaza: PlazaLife    # ambient visitors who walk to where the activity is (scripts/world/npc/)
+var _you: IdentityCard  # the Esc menu's "You": identity, holdings, look
+var _presence: NetPresence
 var guide: GuidePanel
 var opportunities: OpportunitiesPanel
 var score: TerritoryScore
@@ -228,7 +232,7 @@ func _ready() -> void:
 	_panels.add_child(guide)
 	pause = PauseMenu.new()
 	_panels.add_child(pause)
-	pause.build(["resume", "controls", "guide", "tour", "settings", "field", "front_door", "quit"])
+	pause.build(["resume", "you", "controls", "guide", "tour", "photo", "photos", "settings", "field", "front_door", "quit"])
 	pause.resumed.connect(_resume)
 	pause.picked.connect(_on_pause_pick)
 	if view == "":
@@ -264,6 +268,7 @@ func _ready() -> void:
 	# --- Online (Net): other players here, free chat and voice; nothing when offline.
 	if view == "":
 		var presence := NetPresence.new()
+		_presence = presence
 		presence.name = "NetPresence"
 		add_child(presence)
 		presence.setup(String(territory["address"]), player, hud)
@@ -308,6 +313,7 @@ func _ready() -> void:
 		hud.visible = view == "hud"
 	hud.compass.set_places(_compass_places())
 	hud.compass.place_clicked.connect(_walk_to)
+	_add_plaza_life()
 	LoadProfile.report(String(territory.get("name", "")))
 	is_built = true
 	get_viewport().disable_3d = false
@@ -319,6 +325,8 @@ func _ready() -> void:
 		_arrive_from(_back_door)
 	elif view == "":
 		_first_landing()
+	if view == "" and OS.get_cmdline_user_args().has("--photo"):  # tools: photo mode's frame and strip
+		_toggle_photo()
 
 
 ## The first ever arrival (this machine): the tour, after the warp's card has gone.
@@ -563,6 +571,30 @@ func _road_places() -> Array:
 	return out
 
 
+## Ambient visitors on the plaza who walk to where the activity is (PlazaLife).
+func _add_plaza_life() -> void:
+	var n := Shares.crowd(5, 2)
+	var pl: Array = []
+	var h := func(x: float, z: float) -> Vector3: return Vector3(x, terrain.get_height_at(x, z), z)
+	pl.append({"name": "the Room", "key": "hall", "at": h.call(0.0, TerritoryCore.ROOM_RADIUS + 3.0)})
+	pl.append({"name": "the Steward", "key": "steward", "at": h.call(ActLoop.STEWARD_AT.x + 2.5, ActLoop.STEWARD_AT.z + 1.0)})
+	if arcade:
+		var d := arcade_door()
+		pl.append({"name": "the pub" if arcade.is_pub else "the arcade", "key": "pub" if arcade.is_pub else "arcade", "at": h.call(d.x, d.y)})
+	for p in _road_places():
+		var key: String = {"vehicle pad": "pad", "Affection Fair": "fair", "Swap Hall": "swap"}.get(String(p["name"]), "")
+		if key != "":
+			var at: Vector2 = p["at"]
+			var edge := at - at.normalized() * (float(p["r"]) + 3.0)  # on the plaza side of the place
+			pl.append({"name": String(p["name"]), "key": key, "at": h.call(edge.x, edge.y)})
+	plaza = PlazaLife.new()
+	plaza.name = "PlazaLife"
+	add_child(plaza)
+	var feed: RoomFeed = ChatFeed.feed_for(String(territory["address"]), territory)
+	plaza.setup(String(territory["address"]), pl, n, func(): return feed.lines if feed else [],
+		func(): return _presence.remotes.values() if _presence else [], func(): return Chain.head_block)
+
+
 ## The compass strip's places (world x, z): the Core and every door and building.
 func _compass_places() -> Array:
 	var out: Array = [{"name": "CORE", "at": Vector2(core.global_position.x, core.global_position.z)}]
@@ -793,7 +825,12 @@ func _unhandled_input(event: InputEvent) -> void:
 			"world": actions.open_world()
 		_near = ""
 		return
-	if event.is_action_pressed("open_field"):
+	if photo != null and photo.active:
+		return  # photo mode has the keys
+	if event.is_action_pressed("photo_mode") and view_mode == "":
+		get_viewport().set_input_as_handled()
+		_toggle_photo()
+	elif event.is_action_pressed("open_field"):
 		get_viewport().set_input_as_handled()
 		Travel.field(get_tree())
 	elif event.is_action_pressed("ui_cancel") and _close_panels():
@@ -833,6 +870,9 @@ func _close_panels(keep: Control = null) -> bool:
 	if pause != null and pause != keep and pause.is_open():
 		pause.close()
 		closed = true
+	if _you != null and _you != keep and _you.visible:
+		_you.visible = false
+		closed = true
 	if _settings != null and _settings != keep and _settings.visible:
 		_settings.hide_menu()
 		closed = true
@@ -868,11 +908,52 @@ func _on_pause_pick(what: String) -> void:
 		"tour":
 			_resume()
 			_start_tour()
+		"you":
+			_open_you()
+		"photo":
+			_resume()
+			_toggle_photo()
+		"photos":
+			DirAccess.make_dir_recursive_absolute(PhotoMode.DIR)
+			OS.shell_open(ProjectSettings.globalize_path(PhotoMode.DIR))
+			_resume()
 		"front_door":
 			get_tree().change_scene_to_file(FRONT_DOOR)
 
 
 const FRONT_DOOR := "res://scenes/ui/front_door.tscn"
+
+
+## The Esc menu's "You": the identity card (the front door's), here.
+func _open_you() -> void:
+	if _you == null:
+		_you = IdentityCard.new()
+		_you.set_anchors_preset(Control.PRESET_CENTER)
+		_you.grow_horizontal = Control.GROW_DIRECTION_BOTH
+		_you.grow_vertical = Control.GROW_DIRECTION_BOTH
+		_you.visible = false
+		_panels.add_child(_you)
+	_you.refresh()
+	_you.visible = true
+	player.process_mode = Node.PROCESS_MODE_DISABLED
+	Input.set_mouse_mode(Input.MOUSE_MODE_VISIBLE)
+
+
+## F10: photo mode (the HUD hidden, a free camera, E saves a framed PNG).
+func _toggle_photo() -> void:
+	if photo == null:
+		photo = PhotoMode.new()
+		photo.name = "PhotoMode"
+		add_child(photo)
+		photo.left.connect(func(): if view_mode == "": player.process_mode = Node.PROCESS_MODE_INHERIT)
+		photo.saved.connect(func(path): hud.ticker("PHOTO · saved %s" % path.get_file(), DeepFieldTheme.ICE, 10.0))
+	if photo.active:
+		photo.exit()
+		return
+	_close_panels()
+	_walk_stop()
+	photo.enter(self, player, {"name": String(territory.get("name", "")), "c": terrain.params["c"],
+		"block_fn": func(): return Chain.head_block, "time_fn": func(): return DysnomiaTime.format(sky.now_unix()) if sky.now_unix() >= 0 else ""})
 
 
 func _toggle_settings() -> void:

@@ -4,6 +4,7 @@ extends SceneTree
 ##   godot --path . -s res://tools/screenshot.gd -- --out=/abs/shot.png
 ##       [--scene=<the main scene: the front door>] [--qing=0x…] [--frames=90] [--quality=0..3]
 ##       [--session=0x…] [--open=su|beat|world|steward] (with --view=hud: a move's panel, previewed only)
+##       [--photo] (a territory, no --view: photo mode, its frame and controls strip)
 ##       [--toggle=guide|money|help|pause] (with --view=hud: show that panel; money = the Guide's Money page; pause = the Esc menu)
 ##       (the front door: --open=void|identity|guide|money|opps shows that panel on the right)
 ##       [--update=x.y.z] (the front door: the "new version" notice as if the site named x.y.z, labelled PREVIEW)

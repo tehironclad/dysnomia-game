@@ -17,6 +17,9 @@ const ROWS := {
 	"settings": ["Settings", "settings"],
 	"field": ["The Field: every territory", "open_field"],
 	"tour": ["Show me around (the first landing)", ""],
+	"you": ["You: identity, holdings, your look", ""],
+	"photo": ["Photo mode", "photo_mode"],
+	"photos": ["Open the photos folder", ""],
 	"front_door": ["Front door", ""],
 	"quit": ["Quit the game", ""],
 }
