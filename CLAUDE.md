@@ -275,6 +275,9 @@
 - Music (`scripts/audio/jukebox.gd`, autoload `Jukebox`, SERVER.md §8e): the player's own .ogg/.mp3/.wav from
   `user://music` + a chosen folder, keys `,` `;` `.`, the score ducks; song requests `NetJukebox` (C 60 / S 120,
   feature "jukebox"), shown as lines; direct audio links play only with the opt-in on. Settings › Music.
+- Settings has pages (`PAGES`; `--settings-tab=`), the Steward speaks (`VoiceLines.STEWARD`, `ActLoop.say_line`;
+  recordings in `assets/audio/voices/steward/`), day and night follow `DeepFieldSky.night_changed` (towers' windows,
+  the fair's lights, the aurora; LEARNINGS §32). Anything lit "at night" takes its night from the sky, never a clock.
 - Front door "Weather now" (`WeatherBoard`, LEARNINGS §31: this window's storms/showers across every QING from one
   window hash; only the current window is knowable, never promise the next), `Config.compact_hud` (`--compact`),
   the long-trip pad hint in `territory_v2._walk_to`.

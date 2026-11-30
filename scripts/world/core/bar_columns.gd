@@ -148,6 +148,7 @@ func _make(wallet: String) -> Dictionary:
 	mat.shader = TOWER_SHADER
 	mat.set_shader_parameter("tint", _tint)
 	mat.set_shader_parameter("energy", energy)
+	mat.set_shader_parameter("night", _night)
 	mat.set_shader_parameter("seed", float(BigInt.mod_int(BigInt.from_hex(wallet), 997)))
 	body.material_override = mat
 	root.add_child(body)
@@ -195,6 +196,16 @@ func _make(wallet: String) -> Dictionary:
 	beacon.visible = false
 	root.add_child(beacon)
 	return {"root": root, "body": body, "solid": solid, "mat": mat, "label": lab, "crown": crown, "beacon": beacon, "last": PackedInt64Array(), "flash": 0.0}
+
+
+## Night (DeepFieldSky.night_changed): more windows lit after dark, fewer by day.
+func set_night(n: float) -> void:
+	_night = n
+	for w in _cols:
+		(_cols[w]["mat"] as ShaderMaterial).set_shader_parameter("night", n)
+
+
+var _night := 1.0
 
 
 ## A new block: one band of light climbs every tower (the chain's heartbeat, seen).

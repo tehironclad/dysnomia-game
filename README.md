@@ -120,6 +120,12 @@ The **Opportunities** board is read from the chain at one block.
 
 When someone takes your lead, or you take theirs, you get an alert with the block.
 
+## Day and night
+
+A Dysnomia day is 34 hours, read from block timestamps, so everyone shares it. By day the land sits in hard,
+airless sunlight; at night the towers' windows light up, the fair's bulbs and searchlights come on, and a City's
+aurora shows. The Steward at the Core greets you, explains what the land asks, and comments on the weather.
+
 ## Weather
 
 Dysnomia has no air, so the sky is clear: stars, Eris, the sun, the Mandelbrot set with this territory's point

@@ -323,6 +323,9 @@ func _ready() -> void:
 	hud.compass.set_places(_compass_places())
 	hud.compass.place_clicked.connect(_walk_to)
 	_add_plaza_life()
+	# Day and night (the block clock): the towers' windows, the fair's lights and the aurora follow.
+	sky.night_changed.connect(_on_night)
+	_on_night(sky.night())
 	LoadProfile.report(String(territory.get("name", "")))
 	is_built = true
 	get_viewport().disable_3d = false
@@ -339,6 +342,10 @@ func _ready() -> void:
 	if OS.get_cmdline_user_args().has("--controls"):  # tools: Settings › Controls… (the key remapper)
 		_toggle_settings()
 		_settings._open_controls()
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--settings-tab="):  # tools: Settings open on that page
+			_toggle_settings()
+			_settings.show_tab(a.substr(15))
 
 
 ## The first ever arrival (this machine): the tour, after the warp's card has gone.
@@ -1003,3 +1010,11 @@ func _toggle_monitor() -> void:
 		_monitor.visible = false
 		hud.add_child(_monitor)
 	_monitor.cycle()
+
+
+## Day and night (DeepFieldSky.night_changed, from the block clock): what follows it.
+func _on_night(n: float) -> void:
+	if columns:
+		columns.set_night(n)
+	if fair and fair.has_method("set_night"):
+		fair.set_night(n)

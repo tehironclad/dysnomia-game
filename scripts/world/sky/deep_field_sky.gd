@@ -11,6 +11,9 @@ const ERIS_ANGULAR_DIAMETER_DEG := 3.57
 const RESYNC_S := 600.0
 const SUN_MAX_ENERGY := 1.15  ## ~1/9,000 of Earth's daylight is still ~100–250× a full moon; eyes adapt
 
+## 0 = full day (the sun high), 1 = night (the sun down); from the block clock, the same for everyone.
+signal night_changed(night: float)
+
 @export var environment_path: NodePath
 @export var sun_path: NodePath
 
@@ -48,7 +51,7 @@ func setup(params: Dictionary, address: String) -> void:
 func set_aurora(strength: float) -> void:
 	_aurora = strength
 	if material:
-		material.set_shader_parameter("aurora", strength)
+		material.set_shader_parameter("aurora", strength * (0.15 + 0.85 * maxf(_night, 0.0)))
 
 
 var _aurora := 0.0
@@ -144,6 +147,25 @@ func _place_sun(frac: float) -> void:
 	# A dust storm veils the sun: down to a third of its light at full strength.
 	_sun.light_energy = clampf(elev * 3.0, 0.0, 1.0) * SUN_MAX_ENERGY * (1.0 - 0.65 * _storm)
 	_sun.visible = elev > -0.05
+	var n := night_of(elev)
+	if absf(n - _night) > 0.02:
+		_night = n
+		if material:
+			material.set_shader_parameter("aurora", _aurora * (0.15 + 0.85 * n))  # an aurora is a night thing
+		night_changed.emit(n)
+
+
+var _night := -1.0
+
+
+## Pure: how much night it is for a sun elevation (the sun's direction's y): 1 below the horizon,
+## 0 once the sun is a third of the way up, in between across dawn and dusk.
+static func night_of(sun_elevation: float) -> float:
+	return clampf(1.0 - sun_elevation / 0.33, 0.0, 1.0)
+
+
+func night() -> float:
+	return maxf(_night, 0.0)
 
 
 func _explain(params: Dictionary) -> void:

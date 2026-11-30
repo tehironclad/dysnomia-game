@@ -62,20 +62,19 @@ func _ready() -> void:
 	title.add_theme_font_size_override("font_size", 20)
 	title.text = "SETTINGS"
 	col.add_child(title)
+	_build_tabs(col)
 	var ver := Label.new()  # this build (release.yml writes application/config/version)
 	ver.theme_type_variation = "MutedLabel"
 	var cur := UpdateCheck.current_version()
 	ver.text = ("Dysnomia %s · new versions: %s" % [cur, UpdateCheck.DOWNLOAD_PAGE]) if cur != "" else "Dysnomia · dev build"
-	col.add_child(ver)
+	_page("About").add_child(ver)
 	var who := Label.new()  # who made it (About)
 	who.theme_type_variation = "MutedLabel"
 	who.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	who.custom_minimum_size = Vector2(520, 0)
 	who.text = About.COMMUNITY_NOTICE
-	col.add_child(who)
-	var grid := GridContainer.new()
-	grid.columns = 2
-	grid.add_theme_constant_override("h_separation", 16)
-	col.add_child(grid)
+	_page("About").add_child(who)
+	var grid := _grid(_page("Graphics"))
 	_quality = OptionButton.new()
 	for n in Config.QUALITY_NAMES:
 		_quality.add_item(n)
@@ -92,16 +91,30 @@ func _ready() -> void:
 	_render = _slider(grid, "Render distance (m)", 300.0, 2000.0, 50.0)
 	_fullscreen = _check(grid, "Fullscreen")
 	_vsync = _check(grid, "V-Sync")
+	grid = _grid(_page("Controls"))
 	_sens = _slider(grid, "Mouse sensitivity", 0.0005, 0.01, 0.0005)
 	_invert = _check(grid, "Invert Y")
 	_fov = _slider(grid, "Field of view", 50.0, 110.0, 1.0)
+	var keys_btn := Button.new()  # Controls: remap any key (KeyMap, ControlsPanel)
+	keys_btn.text = "Change keys…"
+	keys_btn.pressed.connect(_open_controls)
+	_row(grid, "Keys", keys_btn)
+	var pad := Label.new()
+	pad.theme_type_variation = "MutedLabel"
+	pad.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	pad.custom_minimum_size = Vector2(520, 0)
+	pad.text = "Gamepad: " + ControlsHelp.PAD_LINE
+	_page("Controls").add_child(pad)
+	grid = _grid(_page("Graphics"))
 	_compact = _check(grid, "Compact HUD (fewer panels)")
 	_compact.tooltip_text = "The territory card's first facts, the compass and the acts only: no activity feed, goals or rewards line."
 	_weather = _check(grid, "Weather from the chain (dust storms, meteor showers)")
 	_weather.tooltip_text = "Block hashes roll the weather, the same for everyone at a territory (H names the block). Off: the sky stays clear."
+	grid = _grid(_page("Audio & music"))
 	_master = _slider(grid, "Master volume", 0.0, 1.0, 0.05)
 	_music = _slider(grid, "Music (territory score)", 0.0, 1.0, 0.05)
 	_sfx = _slider(grid, "Effects (event cues)", 0.0, 1.0, 0.05)
+	grid = _grid(_page("Chain"))
 	_rpc = LineEdit.new()
 	_rpc.custom_minimum_size = Vector2(300, 0)
 	_row(grid, "PulseChain RPC", _rpc)
@@ -116,14 +129,35 @@ func _ready() -> void:
 	_browser.placeholder_text = "blank = automatic (your default browser)"
 	_browser.tooltip_text = "The browser that has your wallet extension, e.g. C:/Program Files/BraveSoftware/Brave-Browser/Application/brave.exe"
 	_row(grid, "Wallet browser (.exe)", _browser)
-	_build_music(col)
+	var chain_note := Label.new()
+	chain_note.theme_type_variation = "MutedLabel"
+	chain_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	chain_note.custom_minimum_size = Vector2(520, 0)
+	chain_note.text = "The chain is the source of truth; the site accelerator only speeds up a few reads. RPC and port changes apply to new requests and the next wallet connection."
+	_page("Chain").add_child(chain_note)
+	var wallet_btn := Button.new()  # the payment path, step by step (WalletDiagnosis)
+	wallet_btn.text = "Test my wallet…"
+	wallet_btn.pressed.connect(_open_wallet_test)
+	_row(grid, "Wallet", wallet_btn)
+	_build_music(_page("Audio & music"))
 	_note = Label.new()
 	_note.theme_type_variation = "MutedLabel"
 	_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_note.custom_minimum_size = Vector2(520, 0)
-	_note.text = _detected_line() + "Potato and Low render at about half resolution (upscaled), with a shorter view, a coarser ground, fewer visitors and no shadows: for integrated graphics. The chain is the source of truth; the site accelerator only speeds up a few reads. RPC and port changes apply to new requests and the next wallet connection."
-	col.add_child(_note)
-	_build_graphics_status(col)
+	_note.text = _detected_line() + "Potato and Low render at about half resolution (upscaled), with a shorter view, a coarser ground, fewer visitors and no shadows: for integrated graphics."
+	_page("Graphics").add_child(_note)
+	_build_graphics_status(_page("Graphics"))
+	var net_btn := Button.new()  # Online & voice (Net): the game server, sign-in, mic, mutes
+	net_btn.text = "Online & voice…"
+	net_btn.pressed.connect(_open_net)
+	var og := _grid(_page("Online"))
+	_row(og, "Game server, sign-in, mic, notifications", net_btn)
+	var on_note := Label.new()
+	on_note.theme_type_variation = "MutedLabel"
+	on_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	on_note.custom_minimum_size = Vector2(520, 0)
+	on_note.text = "Online play is optional: with no server the game stays single-player. Sign-in is one free signature; names shown to others are the chain's."
+	_page("Online").add_child(on_note)
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 10)
 	col.add_child(row)
@@ -135,19 +169,62 @@ func _ready() -> void:
 	close_btn.text = "Close"
 	close_btn.pressed.connect(func(): settings_closed.emit())
 	row.add_child(close_btn)
-	var keys_btn := Button.new()  # Controls: remap any key (KeyMap, ControlsPanel)
-	keys_btn.text = "Controls…"
-	keys_btn.pressed.connect(_open_controls)
-	row.add_child(keys_btn)
-	var net_btn := Button.new()  # Online & voice (Net): the game server, sign-in, mic, mutes
-	net_btn.text = "Online & voice…"
-	net_btn.pressed.connect(_open_net)
-	row.add_child(net_btn)
-	var wallet_btn := Button.new()  # the payment path, step by step (WalletDiagnosis)
-	wallet_btn.text = "Test my wallet…"
-	wallet_btn.pressed.connect(_open_wallet_test)
-	row.add_child(wallet_btn)
+	_show_page(_current_page)
 	_load_from_config()
+
+
+# ── Tabs: Graphics · Controls · Audio & music · Online · Chain · About ──────────
+
+const PAGES := ["Graphics", "Controls", "Audio & music", "Online", "Chain", "About"]
+var _pages := {}
+var _tab_buttons := {}
+var _current_page := "Graphics"
+
+
+func _build_tabs(col: VBoxContainer) -> void:
+	var bar := HBoxContainer.new()
+	bar.add_theme_constant_override("separation", 6)
+	col.add_child(bar)
+	for n in PAGES:
+		var b := Button.new()
+		b.text = n
+		b.toggle_mode = true
+		b.focus_mode = Control.FOCUS_NONE
+		b.add_theme_font_size_override("font_size", DeepFieldTheme.FS_CAPTION)
+		b.pressed.connect(_show_page.bind(n))
+		bar.add_child(b)
+		_tab_buttons[n] = b
+		var page := VBoxContainer.new()
+		page.add_theme_constant_override("separation", 6)
+		page.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		page.visible = false
+		col.add_child(page)
+		_pages[n] = page
+
+
+func _page(n: String) -> VBoxContainer:
+	return _pages[n]
+
+
+func _grid(page: VBoxContainer) -> GridContainer:
+	var g := GridContainer.new()
+	g.columns = 2
+	g.add_theme_constant_override("h_separation", 16)
+	page.add_child(g)
+	return g
+
+
+func _show_page(n: String) -> void:
+	_current_page = n
+	for k in _pages:
+		(_pages[k] as Control).visible = k == n
+		(_tab_buttons[k] as Button).set_pressed_no_signal(k == n)
+
+
+## Tools: `--settings-tab=<name>` opens that page.
+func show_tab(n: String) -> void:
+	if _pages.has(n):
+		_show_page(n)
 
 
 # ── Music: your own soundtrack (Jukebox) and song requests (NetJukebox) ──────

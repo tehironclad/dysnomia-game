@@ -152,6 +152,10 @@ func _arrive() -> void:
 	_foot.text = "%d of %d  ·  any key: next  ·  Esc: skip" % [_i + 1, _steps.size()]
 	if hud:
 		hud.hide_prompt()
+	if String(step["key"]) == "steward":
+		var loop = get_parent().get("act_loop") if get_parent() else null
+		if loop and loop.has_method("say_line"):
+			loop.say_line("tour")
 
 
 ## Turns the body to the spot (the third-person camera keeps its own yaw).

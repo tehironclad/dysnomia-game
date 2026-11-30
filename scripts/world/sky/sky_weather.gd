@@ -181,10 +181,12 @@ func _apply_state() -> void:
 				hud.ticker("DUST STORM · from the %s · blocks %d–%d · decided by block %d's hash" % [WeatherForecast.compass(float(forecast["azimuth_deg"])),
 					int(forecast["start"]), int(forecast["end"]) - 1, decided], Color("#e0c9a8"), 30.0)
 				Cues.play(self, "storm")
+				_steward_says("storm")
 			else:
 				hud.ticker("METEOR SHOWER · radiant %s · blocks %d–%d · decided by block %d's hash" % [WeatherForecast.compass(float(forecast["azimuth_deg"])),
 					int(forecast["start"]), int(forecast["end"]) - 1, decided], Color("#ffe9b0"), 30.0)
 				Cues.play(self, "shower")
+				_steward_says("shower")
 
 
 var _target := 0.0
@@ -222,6 +224,14 @@ func _aftermath(st: Dictionary) -> void:
 		_announced["%d:after" % w] = true
 		if hud:
 			hud.ticker("STORM OVER · the dust settles until block %d" % ((w + 1) * WeatherForecast.WINDOW_BLOCKS), Color("#e0c9a8"), 20.0)
+		_steward_says("storm_over")
+
+
+## The Steward comments on the weather (ActLoop.say_line) when the territory has one.
+func _steward_says(id: String) -> void:
+	var loop = get_parent().get("act_loop") if get_parent() else null
+	if loop and loop.has_method("say_line"):
+		loop.say_line(id)
 
 
 func _on_struck(at: Vector3) -> void:

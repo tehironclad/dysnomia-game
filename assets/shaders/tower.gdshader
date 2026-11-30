@@ -11,6 +11,7 @@ uniform float seed = 0.0;
 uniform float flash = 0.0;        // the tower just grew
 uniform float pulse = -1.0;       // a new block: a band of light climbing the tower (0..1 of its height; <0 none)
 uniform float tower_h = 10.0;     // the tower's height (m), for the band
+uniform float night = 1.0;        // 0 by day (fewer windows lit), 1 by night (DeepFieldSky's clock)
 
 varying vec3 lpos;
 varying vec3 lnrm;
@@ -34,7 +35,7 @@ void fragment() {
 	vec2 cell = vec2(floor(u / 1.4), floor(v / 3.0));
 	vec2 f = vec2(fract(u / 1.4), fract(v / 3.0));
 	float window = step(0.18, f.x) * step(f.x, 0.82) * step(0.3, f.y) * step(f.y, 0.82);
-	float lit = step(h21(cell + seed + (n.x > 0.5 ? 17.0 : 0.0)), 0.08 + energy * 0.82);
+	float lit = step(h21(cell + seed + (n.x > 0.5 ? 17.0 : 0.0)), (0.08 + energy * 0.82) * (0.3 + 0.7 * night));
 	float trim = 1.0 - step(0.035, f.y);
 	vec3 base = vec3(0.045, 0.05, 0.065);
 	float roof = step(0.5, lnrm.y);

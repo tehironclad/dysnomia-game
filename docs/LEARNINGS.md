@@ -1366,3 +1366,23 @@ size rules for her files (68 KB sources, 256 KB "operator" PDFs), and the domain
 - **The long trip:** click-to-walk to a place over 250 m away, with the pad within 120 m, says so in the prompt
   ("… 410 m: the pad is 38 m away (V)"). Vehicles already unlock from real state (`VehicleUnlocks`).
 - **Check:** `tests/test_weather_board.gd`.
+
+## 32. Tabbed Settings, the Steward's voice, day and night (2026-11-30)
+
+- **Settings has pages** (`settings_menu.gd` `PAGES`): Graphics (quality, auto, performance, dynamic resolution,
+  target, render distance, fullscreen, V-Sync, compact HUD, weather, the status block), Controls (mouse, invert,
+  FOV, Change keys… = `ControlsPanel`, the gamepad line), Audio & music (buses + the jukebox block), Online (the
+  Online & voice panel), Chain (RPC, site accelerator, wallet port and browser, Test my wallet…), About (version,
+  the community notice). Apply/Close stay under every page. Tool: `--settings-tab=<page>` (a territory).
+- **The Steward speaks** (`VoiceLines.STEWARD`, `ActLoop.say_line`): a greeting the first time you walk up, a line
+  when the panel opens (Su ready / no wallet / opened), the tour's "tour" line, the weather's storm / shower /
+  storm-over lines (SkyWeather asks the territory's `act_loop`), and an idle line every 90–180 s within 40 m of
+  the Core. Subtitles over the figure (a Label3D) and in a `SubtitleBar` on the acts layer; a recording in
+  `assets/audio/voices/steward/<id>.ogg` plays from the figure (README lists every line; a test checks it).
+  Never in view-only tools.
+- **Day and night from the block clock** (`DeepFieldSky.night_changed`, `night_of(elevation)`: 1 with the sun
+  down, 0 once it is a third of the way up): the towers' lit-window share follows (`tower.gdshader` `night`,
+  `BarColumns.set_night`), the fair's bulbs/neon/searchlights dim by day (`Funfair.set_night`, default night for
+  the fair alone and in tools; `FairSite.set_night`), and a City's aurora is a night thing (×0.15 by day). The
+  time is DysnomiaTime from block timestamps: the same day for everyone. Shots: `--view=fair --day-fraction=0.5|0.0`.
+- **Check:** `tests/test_steward_night.gd`.

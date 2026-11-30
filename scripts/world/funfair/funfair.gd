@@ -33,6 +33,13 @@ var _rng := RandomNumberGenerator.new()
 var _batch := FairKit.Batch.new()
 var _lights: Array = []
 var _last_night := -1.0
+var _night_level := 1.0
+
+
+## The territory's day: 0 = full day, 1 = night (DeepFieldSky.night_changed).
+func set_night(n: float) -> void:
+	_night_level = clampf(n, 0.0, 1.0)
+	_apply_time(false)
 var _npc_count := 0
 var _spare_kinds: Array = []
 var _tier := 3
@@ -174,9 +181,10 @@ func _exit_tree() -> void:
 
 func _apply_time(force: bool) -> void:
 	## Lights come up at dusk: bulbs/signs/pools and real lights follow the sun height.
-	# v2: Dysnomia is ~96 AU from the Sun and the Deep Field sky is always dark,
-	# so the fair runs its night lighting all the time (bulbs, neon, searchlights).
-	var n := 1.0
+	# v2: Dysnomia is ~96 AU from the Sun and the sky is always black, but the land has a day
+	# (DysnomiaTime, from the block clock): the fair's bulbs, neon and searchlights run at
+	# night and dim by day (set_night; 1 = night, the default for tools and the fair alone).
+	var n := _night_level
 	if not force and absf(n - _last_night) < 0.004:
 		return
 	_last_night = n
