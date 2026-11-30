@@ -1350,3 +1350,19 @@ size rules for her files (68 KB sources, 256 KB "operator" PDFs), and the domain
   sprint, `stride_for`), a metal tap on the Core's plaza (`CoreDressing.PLAZA_R`) and in every place
   (`surface_at`); three synthesised variants each, a little louder at a run, SFX bus; nothing while flying.
 - **Check:** `tests/test_keys_sound.gd`.
+
+## 31. Weather across every QING, the compact HUD, the long-trip hint (2026-11-30)
+
+- **"Weather now" on the front door** (`WeatherBoard`, pure, `scripts/world/sky/`): the current window's first block
+  hash + every registry address = every QING's forecast at once (`WeatherForecast.decide` per address, ~1 ms each);
+  the sky card lists up to 3: raining/blowing now first (least blocks left), then the soonest, yours (★) first in
+  each group, with a Go button (Warp). Reads: the head and the window block (two calls, every 30 s; the window
+  block once per window). **Only the current window is knowable**: the next window's first block does not exist
+  yet, so the card promises nothing beyond block (window + 1) × 180; "clear skies everywhere until block N"
+  otherwise, "—" when the head can't be read. Tool: `--weather-board` on the front door (tool runs skip the read).
+- **Compact HUD** (Settings; `Config.compact_hud`; tool `--compact`): the territory card keeps Ω per Su and
+  Hypobar, the H line, the activity feed, the rewards line, the goals, the foot and the daily line go
+  (`HudV2._apply_compact`, `ActTracker.set_compact`); the compass and the acts stay. Applied on `Config.applied`.
+- **The long trip:** click-to-walk to a place over 250 m away, with the pad within 120 m, says so in the prompt
+  ("… 410 m: the pad is 38 m away (V)"). Vehicles already unlock from real state (`VehicleUnlocks`).
+- **Check:** `tests/test_weather_board.gd`.

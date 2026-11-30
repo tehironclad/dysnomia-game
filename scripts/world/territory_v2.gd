@@ -758,6 +758,7 @@ var _walk_at := Vector2.ZERO
 var _walk_t := 0.0
 const WALK_SPEED := 4.6
 const WALK_TIMEOUT_S := 90.0
+const LONG_TRIP_M := 250.0  ## farther than this: the prompt offers the pad (a vehicle) when it is near
 
 
 ## A new block (Chain.head_block, read by the pollers): a band of light climbs every tower.
@@ -778,7 +779,11 @@ func _walk_to(place: String, at: Vector2) -> void:
 	_walk_at = at
 	_walk_t = 0.0
 	player.auto_walk_to(Vector3(at.x, player.global_position.y, at.y), WALK_SPEED)
-	hud.show_prompt("%s  walking to %s · any move key stops" % [ControlsHelp.key_of("move_forward"), place])
+	var here := Vector2(player.global_position.x, player.global_position.z)
+	var far := here.distance_to(at) > LONG_TRIP_M
+	var pad_d := Vector2(garage.position.x, garage.position.z).distance_to(here) if garage else 1e9
+	var tip := (" · %s m: the pad is %d m away (%s)" % [int(here.distance_to(at)), int(pad_d), ControlsHelp.key_of("vehicle_enter")]) if far and pad_d < 120.0 else ""
+	hud.show_prompt("%s  walking to %s · any move key stops%s" % [ControlsHelp.key_of("move_forward"), place, tip])
 
 
 func _walk_stop() -> void:

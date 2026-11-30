@@ -54,6 +54,8 @@ var fov: float = 70.0
 ## Weather from the chain (SkyWeather): dust storms and meteor showers that block
 ## hashes roll. Off = the sky stays clear (the forecast is still shown).
 var weather_enabled: bool = true
+## A smaller HUD: the territory card's first facts and the acts only (no activity feed, goals, rewards line).
+var compact_hud: bool = false
 
 # Audio (linear 0..1; buses "Music" and "SFX" are created under Master)
 var master_volume: float = 0.8
@@ -756,6 +758,7 @@ func save_settings() -> void:
 	c.set_value("controls", "invert_y", invert_y)
 	c.set_value("controls", "fov", fov)
 	c.set_value("world", "weather", weather_enabled)
+	c.set_value("display", "compact_hud", compact_hud)
 	c.set_value("audio", "master_volume", master_volume)
 	c.set_value("audio", "music_volume", music_volume)
 	c.set_value("audio", "sfx_volume", sfx_volume)
@@ -793,6 +796,7 @@ func load_settings() -> void:
 	invert_y = bool(c.get_value("controls", "invert_y", invert_y))
 	fov = float(c.get_value("controls", "fov", fov))
 	weather_enabled = bool(c.get_value("world", "weather", weather_enabled))
+	compact_hud = bool(c.get_value("display", "compact_hud", compact_hud))
 	master_volume = float(c.get_value("audio", "master_volume", master_volume))
 	music_volume = float(c.get_value("audio", "music_volume", music_volume))
 	sfx_volume = float(c.get_value("audio", "sfx_volume", sfx_volume))

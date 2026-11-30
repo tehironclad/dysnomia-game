@@ -67,6 +67,13 @@ var _daily_card: DailyCard
 var _daily_board: DailyBoard
 var _away: AwayCard  ## "while you were away" (Alerts), top of the right column
 var _featured: PanelContainer  ## the sky's QING card: hidden while the away card shows (room for it)
+var _weather_box: VBoxContainer  ## under it: this window's storms and showers across the QINGs (WeatherBoard)
+var _weather_t := 0.0
+var _weather_hash := ""
+var _weather_start := -1
+var _weather_reading := false
+const WEATHER_EVERY_S := 30.0
+const WEATHER_ROWS := 2
 
 
 func _ready() -> void:
@@ -821,6 +828,11 @@ func _build_bottom() -> void:
 	go.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	go.pressed.connect(_explore)
 	col.add_child(go)
+	# The weather this window, across every QING (WeatherBoard): where to go for a storm or a shower.
+	_weather_box = VBoxContainer.new()
+	_weather_box.add_theme_constant_override("separation", 2)
+	col.add_child(_weather_box)
+	_refresh_weather()
 	# News, bottom left
 	_news = _label("", "MonoLabel", DeepFieldTheme.FS_CAPTION)
 	# As wide as the doors (it ran under the globe's labels) and growing upward from the strip.
@@ -915,6 +927,68 @@ func _refresh_news() -> void:
 
 ## The sky's QING card gives the right column up to the daily board (it needs the height) and
 ## to the away card (room for it).
+## Reads the head and the window's first block (one or two calls), then every QING's weather is pure.
+func _refresh_weather() -> void:
+	if _weather_box == null or _weather_reading or _tool_run() and not OS.get_cmdline_user_args().has("--weather-board"):
+		if _weather_box and _weather_box.get_child_count() == 0 and _tool_run():
+			_show_weather([], -1)
+		return
+	_weather_reading = true
+	var r: Dictionary = await Chain.rpc.get_block("latest")
+	if not is_inside_tree():
+		return
+	var head := -1
+	if r.get("ok", false) and r["result"] is Dictionary:
+		head = String(r["result"].get("number", "0x0")).hex_to_int()
+	var evs: Array = []
+	if head >= 0:
+		var start := WeatherForecast.window_start(head)
+		if start != _weather_start:
+			var rb: Dictionary = await Chain.rpc.get_block(start)
+			if not is_inside_tree():
+				return
+			if rb.get("ok", false) and rb["result"] is Dictionary:
+				_weather_hash = String(rb["result"].get("hash", ""))
+				_weather_start = start
+		if _weather_start == start:
+			evs = WeatherBoard.events(_weather_hash, _weather_start, head, Registry.all(), _mine())
+	_show_weather(evs, head)
+	_weather_reading = false
+
+
+func _show_weather(evs: Array, head: int) -> void:
+	for c in _weather_box.get_children():
+		c.queue_free()
+	var k := _label("WEATHER NOW · %s" % (("%d QINGs this half hour" % evs.size()) if not evs.is_empty() else "every QING, this half hour"), "MutedLabel", DeepFieldTheme.FS_CAPTION, false)
+	k.add_theme_color_override("font_color", DeepFieldTheme.ICE)
+	k.tooltip_text = "Block hashes roll the weather (H in a territory explains). The current window's first block decides every QING's; the next window isn't known yet."
+	k.mouse_filter = Control.MOUSE_FILTER_PASS
+	_weather_box.add_child(k)
+	if head < 0:
+		_weather_box.add_child(_label("— (the chain's head block not read)", "MonoLabel", DeepFieldTheme.FS_CAPTION))
+		return
+	if evs.is_empty():
+		_weather_box.add_child(_label("clear skies everywhere until block %d" % ((WeatherForecast.window_of(head) + 1) * WeatherForecast.WINDOW_BLOCKS), "MonoLabel", DeepFieldTheme.FS_CAPTION))
+		return
+	for ev in evs.slice(0, WEATHER_ROWS):
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 8)
+		_weather_box.add_child(row)
+		var l := _label(("★ " if ev["mine"] else "") + WeatherBoard.short_line(ev), "MonoLabel", DeepFieldTheme.FS_CAPTION, false)
+		l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		l.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		l.tooltip_text = WeatherBoard.line(ev)
+		l.mouse_filter = Control.MOUSE_FILTER_PASS
+		l.add_theme_color_override("font_color", Color("#e0c9a8") if ev["kind"] == "storm" else Color("#ffe9b0"))
+		row.add_child(l)
+		var b := Button.new()
+		b.text = "Go"
+		b.add_theme_font_size_override("font_size", DeepFieldTheme.FS_CAPTION)
+		var addr := String(ev["address"])
+		b.pressed.connect(func(): Warp.to(get_tree(), addr))
+		row.add_child(b)
+
+
 func _sync_featured() -> void:
 	if _featured == null:
 		return
@@ -972,6 +1046,10 @@ func _process(delta: float) -> void:
 	if _info_t >= INFO_EVERY_S:
 		_info_t = 0.0
 		Net.ask_info()
+	_weather_t += delta
+	if _weather_t >= WEATHER_EVERY_S:
+		_weather_t = 0.0
+		_refresh_weather()
 	_fit_news()
 	if _globe:
 		_globe.rotation.y = _t * 0.025

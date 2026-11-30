@@ -15,6 +15,24 @@ var _goals: VBoxContainer
 var _foot: Label
 var _daily: Label
 var _daily_t := 0.0
+var _why: Label
+var _compact := false
+
+
+## A compact HUD: the acts only (no rewards line, goals, foot or daily line).
+func set_compact(on: bool) -> void:
+	_compact = on
+	if _why:
+		_why.visible = not on
+	if _goals:
+		_goals.visible = not on
+		var sep := _goals.get_parent().get_child(_goals.get_index() - 1)
+		if sep:
+			sep.visible = not on and _goals.get_child_count() > 0
+	if _foot:
+		_foot.visible = not on
+	if _daily:
+		_daily.visible = not on
 
 
 func _ready() -> void:
@@ -31,6 +49,7 @@ func _ready() -> void:
 	head.text = "WHAT TO DO HERE"
 	v.add_child(head)
 	var why := Label.new()  # the three rewards in plain words, before any number (IDEAS §1)
+	_why = why
 	why.theme_type_variation = "MutedLabel"
 	why.add_theme_font_size_override("font_size", DeepFieldTheme.FS_CAPTION)
 	why.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -127,7 +146,8 @@ func show_loop(acts: Array, goals: Array, block: int) -> void:
 		l.tooltip_text = String(g["source"])
 		l.mouse_filter = Control.MOUSE_FILTER_PASS
 		_goals.add_child(l)
-	_goals.get_parent().get_child(_goals.get_index() - 1).visible = not goals.is_empty()  # the rule above the goals
+	_goals.get_parent().get_child(_goals.get_index() - 1).visible = not goals.is_empty() and not _compact  # the rule above the goals
+	_goals.visible = not _compact
 	var more := goals.size() - SHOW_GOALS
 	_foot.text = ("block %s" % TokenFormat.group(str(block)) if block > 0 else "block —") + " · ◆ marks the spot · " + \
 		("%d more goal%s with the Steward at the Core" % [more, "" if more == 1 else "s"] if more > 0 else "the Steward at the Core knows more")

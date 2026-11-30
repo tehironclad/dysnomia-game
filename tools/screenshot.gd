@@ -6,6 +6,7 @@ extends SceneTree
 ##       [--session=0x…] [--open=su|beat|world|steward] (with --view=hud: a move's panel, previewed only)
 ##       [--photo] (a territory, no --view: photo mode, its frame and controls strip)
 ##       [--controls] (a territory: Settings with the Controls… key remapper open)
+##       [--compact] (the compact HUD) · [--weather-board] (the front door: read this window's weather across the QINGs)
 ##       [--toggle=guide|money|help|pause] (with --view=hud: show that panel; money = the Guide's Money page; pause = the Esc menu)
 ##       (the front door: --open=void|identity|guide|money|opps shows that panel on the right)
 ##       [--update=x.y.z] (the front door: the "new version" notice as if the site named x.y.z, labelled PREVIEW)

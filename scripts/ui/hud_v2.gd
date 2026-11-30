@@ -24,6 +24,8 @@ var ticker_box: VBoxContainer
 var compass: CompassStrip   # the places by bearing and distance (HudLayout "compass")
 var where_box: PanelContainer
 var _facts := {}  # key → FactLabel
+var _fact_labels := {}  # key → its caption label (compact mode hides rows)
+var _how: HBoxContainer
 var _state: TerritoryState
 var _sky: DeepFieldSky
 var _root: Control
@@ -35,7 +37,6 @@ const COMPACT_HIDDEN := ["epi", "reactors", "door"]
 
 func _ready() -> void:
 	layer = 10
-	add_to_group("hud")  # autoloads (Jukebox) find the HUD's ticker here
 	_root = Control.new()
 	_root.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_root.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -48,6 +49,27 @@ func _ready() -> void:
 	_build_who()
 	_build_middle()
 	_build_keys()
+	add_to_group("hud")
+	_apply_compact()
+	Config.applied.connect(_apply_compact)
+
+
+## Settings: a compact HUD keeps the card's first facts, the compass and the acts.
+const COMPACT_KEEP := ["omega", "hypo"]
+
+
+func _apply_compact() -> void:
+	var on: bool = Config.compact_hud or OS.get_cmdline_user_args().has("--compact")  # tools: --compact
+	for k in _facts:
+		var shown: bool = (not k in COMPACT_HIDDEN) and (not on or k in COMPACT_KEEP)
+		(_facts[k] as Control).visible = shown
+		(_fact_labels[k] as Control).visible = shown
+	if _how:
+		_how.visible = not on
+	if activity:
+		activity.visible = not on
+	if tracker and tracker.has_method("set_compact"):
+		tracker.set_compact(on)
 
 
 ## Top-left: the territory card and its facts, one panel in the QING's colour.
@@ -94,8 +116,10 @@ func _build_where() -> void:
 		f.visible = shown
 		grid.add_child(f)
 		_facts[row[0]] = f
+		_fact_labels[row[0]] = l
 	# Every number above has a source: the H chip beside them says so (IDEAS §1).
 	var how := HBoxContainer.new()
+	_how = how
 	how.add_theme_constant_override("separation", 8)
 	how.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	col.add_child(how)
