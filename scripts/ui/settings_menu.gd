@@ -16,6 +16,7 @@ var _invert: CheckBox
 var _fov: HSlider
 var _weather: CheckBox
 var _compact: CheckBox
+var _season: CheckBox
 var _master: HSlider
 var _music: HSlider
 var _sfx: HSlider
@@ -106,6 +107,8 @@ func _ready() -> void:
 	pad.text = "Gamepad: " + ControlsHelp.PAD_LINE
 	_page("Controls").add_child(pad)
 	grid = _grid(_page("Graphics"))
+	_season = _check(grid, "Season name on the clock")
+	_season.tooltip_text = "Every 100,000 blocks is a season named from its first block's hash; H explains it."
 	_compact = _check(grid, "Compact HUD (fewer panels)")
 	_compact.tooltip_text = "The territory card's first facts, the compass and the acts only: no activity feed, goals or rewards line."
 	_weather = _check(grid, "Weather from the chain (dust storms, meteor showers)")
@@ -509,6 +512,7 @@ func _load_from_config() -> void:
 	_fov.value = Config.fov
 	_weather.button_pressed = Config.weather_enabled
 	_compact.button_pressed = Config.compact_hud
+	_season.button_pressed = Config.season_on_clock
 	_master.value = Config.master_volume
 	_music.value = Config.music_volume
 	_sfx.value = Config.sfx_volume
@@ -533,6 +537,7 @@ func _apply() -> void:
 	Config.fov = _fov.value
 	Config.weather_enabled = _weather.button_pressed
 	Config.compact_hud = _compact.button_pressed
+	Config.season_on_clock = _season.button_pressed
 	for w in get_tree().get_nodes_in_group("sky_weather"):
 		w.set_enabled(Config.weather_enabled)
 	Config.master_volume = _master.value

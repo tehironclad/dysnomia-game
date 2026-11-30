@@ -65,6 +65,9 @@ It is built with **Godot 4.6** (GDScript). The specification is [`dysnomia-game-
 | Spot | Move |
 |---|---|
 | a pylon | Su |
+| the Fornax well | Fuel: Fornax to the QING raises Ω per Su for everyone (the owners can withdraw it) |
+| another player's tower | Tip 1 Ⓐ to its builder |
+| the Room's door, B | run the venue (bouncers only): the cover charge, the guest list |
 | the door | the Room |
 | the centre | Beat |
 | the plinth | WORLD range |
@@ -126,8 +129,8 @@ A Dysnomia day is 34 hours, read from block timestamps, so everyone shares it. B
 airless sunlight; at night the towers' windows light up, the fair's bulbs and searchlights come on, and a City's
 aurora shows. The Steward at the Core greets you, explains what the land asks, and comments on the weather.
 
-Every 100,000 blocks is a season, named from its first block's hash; the clock shows it, so "back in Quiet
-Lattice" means the same blocks to everyone. React three days running and your tower carries a flame.
+React three days running and your tower carries a flame. (A named season every 100,000 blocks can be shown on the
+clock from Settings; it is off by default.)
 
 ## Weather
 

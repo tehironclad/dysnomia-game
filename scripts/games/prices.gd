@@ -20,6 +20,7 @@ const STRIP := 10         ## …for this many Ⓐ, one approval (gas once)
 const RIDE := 1           ## a fair ride (carousel, wheel, drop tower)
 const ROCKET := 5         ## an Upsilon Rocket flight (the practice flight stays free)
 const ROUND := 1          ## Sunny's round for the house
+const TIP := 1            ## a tip to a tower's builder (VenueActions)
 ## Sunny's drinks, by drink id (BarTab.DRINKS): whole Ⓐ, paid to the QING before the drink's own call.
 const DRINKS := {"pi_shot": 1, "rho_rocks": 1, "generator_lager": 1, "alpha_sour": 2, "beta_blocker": 2,
 	"upsilon_fizz": 2, "house_su": 2}

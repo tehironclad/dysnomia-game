@@ -28,6 +28,9 @@ var exchanges: Exchanges    # the Swap Hall and the YUE Exchange (scripts/world/
 var phenomena: Phenomena
 var weather: SkyWeather  # dust storms and meteor showers the chain's block hashes roll (scripts/world/sky/)
 var actions: CoreActions
+var venue: VenueActions   # fuel the land, tip a builder, run the venue (scripts/world/core/venue_actions.gd)
+var _tip_wallet := ""
+var _tip_name := ""
 var lattice: WorldLattice
 var help: ControlsHelp
 var pause: PauseMenu  # Esc with nothing open (scripts/ui/pause_menu.gd)
@@ -76,7 +79,15 @@ const PROMPTS := {
 	"world": "WORLD: your range here (latent until deployed)",
 	"arcade": "go into the arcade: cabinets, pool and cards",
 	"pub": "go into Sunny's Pub: the bar, the arcade, pool and cards",
+	"fuel": "Fuel: Fornax to this QING raises Ω per Su for everyone",
+	"tip": "Tip 1 Ⓐ to this tower's builder",
 }
+const TIP_REACH := 3.4
+
+
+## The Fornax well's spot (Core-local): TerritoryCore.WELLS "fornax" at 210° on WELL_RADIUS.
+static func fuel_at() -> Vector2:
+	return Vector2(cos(deg_to_rad(210.0)) * TerritoryCore.WELL_RADIUS, sin(deg_to_rad(210.0)) * TerritoryCore.WELL_RADIUS)
 
 
 func _ready() -> void:
@@ -153,6 +164,12 @@ func _ready() -> void:
 	actions.name = "Actions"
 	add_child(actions)
 	actions.setup(territory, state, core, hud, phenomena, monolith)
+	venue = VenueActions.new()
+	venue.name = "Venue"
+	add_child(venue)
+	venue.setup(territory, state, hud)
+	venue.opened.connect(func(): player.process_mode = Node.PROCESS_MODE_DISABLED)
+	venue.closed.connect(func(): if view_mode == "": player.process_mode = Node.PROCESS_MODE_INHERIT)
 	await _step("monolith+actions", "The arcade…")
 	arcade = ArcadeFront.new()
 	arcade.name = "Arcade"
@@ -690,6 +707,8 @@ static func zone_at(local: Vector3, monolith_local: Vector3) -> String:
 		return "world"
 	if xz.distance_to(arcade_door()) < ArcadeFront.DOOR_REACH:
 		return "arcade"
+	if xz.distance_to(fuel_at()) < 3.2:
+		return "fuel"
 	return ""
 
 
@@ -819,23 +838,54 @@ func _process(delta: float) -> void:
 	if is_built and view_mode == "":
 		_chain_life()
 		_walk_step(delta)
-	if not is_built or view_mode != "" or actions == null or actions.is_open() or not _can_use_doors():
+	if not is_built or view_mode != "" or actions == null or actions.is_open() or (venue and venue.is_open()) or not _can_use_doors():
 		_near = ""  # re-offered (and re-shown) once the player is free again
 		return
 	var z := zone_at(player.global_position - core.global_position, monolith.global_position - core.global_position)
+	if z == "":
+		z = _tip_zone()
 	if z != _near:
 		_near = z
 		if z == "":
 			hud.hide_prompt()
 		else:
 			var key := "pub" if z == "arcade" and arcade and arcade.is_pub else z
-			hud.show_prompt("%s  %s" % [ControlsHelp.key_of("interact"), PROMPTS[key]])
+			var extra := ""
+			if z == "room" and venue and venue.is_bouncer:
+				extra = "  ·  %s  venue: cover and guest list (you are a bouncer)" % ControlsHelp.key_of("bar_menu")
+			if z == "tip":
+				hud.show_prompt("%s  Tip 1 Ⓐ to %s, who built this tower" % [ControlsHelp.key_of("interact"), _tip_name])
+			else:
+				hud.show_prompt("%s  %s%s" % [ControlsHelp.key_of("interact"), PROMPTS[key], extra])
+
+
+## Near a tower's foot: "tip:<wallet>" (the board's wallet, read from the chain).
+func _tip_zone() -> String:
+	if columns == null or state == null:
+		return ""
+	var p := Vector2(player.global_position.x, player.global_position.z)
+	for row in state.board:
+		var w := String(row.get("wallet", "")).to_lower()
+		if w == "" or w == Session.wallet:
+			continue
+		var t := columns.tower_of(w)
+		if t.is_empty():
+			continue
+		var root: Node3D = t["root"]
+		var d := p.distance_to(Vector2(root.global_position.x, root.global_position.z))
+		if d < float(t["width"]) * 0.5 + TIP_REACH:
+			_tip_wallet = w
+			_tip_name = BarColumns.short(w)
+			return "tip"
+	return ""
 
 
 func _unhandled_input(event: InputEvent) -> void:
 	if not is_built:
 		return
 	if actions != null and actions.is_open():
+		return
+	if venue != null and venue.is_open():
 		return
 	if DoorSequence.active_in(self):
 		return
@@ -851,6 +901,14 @@ func _unhandled_input(event: InputEvent) -> void:
 			"room", "void", "arcade": _enter_door(_near)
 			"beat": actions.open_beat()
 			"world": actions.open_world()
+			"fuel": venue.open_fuel()
+			"tip": venue.open_tip(_tip_wallet, _tip_name)
+		_near = ""
+		return
+	if event.is_action_pressed("bar_menu") and _near == "room" and venue and venue.is_bouncer and _can_use_doors():
+		get_viewport().set_input_as_handled()
+		hud.hide_prompt()
+		venue.open_venue()
 		_near = ""
 		return
 	if photo != null and photo.active:

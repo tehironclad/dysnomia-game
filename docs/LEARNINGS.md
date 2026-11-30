@@ -119,6 +119,7 @@ Per-territory addresses (942 QINGs), LAUs and YUEs are discovered at runtime (§
 | `META.Beat(uint256 waat)` | `0xd5215e06` | takes a **Waat**, not an address → (Dione, Charge, Deimos, Yeo) |
 | ERC-20 `approve(address,uint256)` / `transfer(address,uint256)` | `0x095ea7b3` / `0xa9059cbb` | moving holdings onto your LAU; Join allowance |
 | AFFECTION `Alpha(uint64)` `Beta(uint64)` `Pi()` `Rho()` `Generate()` `Upsilon(uint64,bool)` | `0xe95b237f` `0x7ab0960d` `0x5c13dbf0` `0xa4566950` `0xd805b650` `0xdf4c7406` | reserve mints only (§1) |
+| `QING.setCoverCharge(uint256)` / `setGuestlist(address)` / `removeGuest(address)` / `setStaff(address,bool)` / `setBouncerDivisor(uint16)` | `0x7dfe96f3` / `0x0d4ec845` / `0x5256bfe7` / `0x328d13e3` / `0x3c7e0c00` | bouncers only (`BouncerUnauthorized(address,address,address)` `0xb6c14f53`); guest list and admission are keyed to the **LAU**. Read `QING.bouncer(address)` `0x37d74ffe` with `from` = wallet, `NoCROWS()` `0xd5ca77c4`. Selectors by the site's own keccak (tools/golden). |
 | `LAU.Leave()` / `LAU.Void(bool,bool)` | `0xac8f5ead` / `0x414c3935` | Leave only writes a log line. **Void(true,true) is not a reset**: a live simulation kept the same Soul. |
 | *(latent)* `WORLD.Code(int256,int256,address)` | `0x99790fb6` | not deployed |
 | *(latent)* `WAR.Faa(address,uint256)` | `0xe24893a2` | not deployed |
@@ -1404,3 +1405,27 @@ size rules for her files (68 KB sources, 256 KB "operator" PDFs), and the domain
   to Ultra. `Config.apply()` now zeroes the global volumetric density, albedo, emission, sky affect and ambient
   inject at Ultra, so only FogVolumes draw. Check it with `--quality=4 --view=core` (slow on lavapipe).
 - **Check:** `tests/test_season.gd`.
+
+## 34. Three more things to do on chain: fuel, tip, run your venue (2026-11-30)
+
+`VenueActions` (`scripts/world/core/venue_actions.gd`), the same write rule as every move: simulate from the
+wallet → sign → the receipt → read back.
+- **Fuel** (Use at the Fornax well, Core-local 210° on `WELL_RADIUS`): an ERC-20 `transfer` of Fornax to the QING.
+  Ω per Su here is ⌊Fornax(QING) ÷ Entropy⌋ for everyone (§4), so the amount offered is exact: `fuel_amount` =
+  k·E − (Fornax(QING) mod E) for +1 Ω and +5 Ω (pure, tested). The panel shows Ω now, the wallet's Fornax, and
+  says plainly that the owners can withdraw it (GWAT false on every MAP territory). After the receipt it re-reads
+  Fornax(QING) at that block and shows Ω before → after; the ticker says FUELLED; `state.refresh()`.
+- **Tip** (Use at the foot of another player's tower; `_tip_zone`, `TIP_REACH` 3.4 m past the tower's width): 1 Ⓐ
+  (`Prices.TIP`) to the tower's wallet. The payee is the board's wallet (YUE.Bar over known players, read from the
+  chain), shown in full in the panel; never a name from chat, the server or the site (§22). `ArcadePay.transfer_to`
+  = the arcade's pipeline (funds from the LAU if the wallet is short, the Transfer log checked in the receipt); a
+  "paid" line in the activity feed.
+- **Venue** (B at the Room's door, offered only when `QING.bouncer(wallet)` read true with `from` = wallet; read once
+  per session wallet, `check_bouncer`): set the cover charge (a whole number of the room's asset token, decimals
+  read from the asset; `cover_wei`) or guest-list a LAU address for a day (`setGuestlist`; admission is keyed to
+  the LAU, not the wallet). Each is simulated first; a `BouncerUnauthorized` revert decodes with a hint. Re-read:
+  `CoverCharge()` / `Admitted(LAU)` at the receipt block. Not offered to non-bouncers (the panel explains who is).
+- **Not done, on purpose:** `setStaff`, `setBouncerDivisor`, `removeGuest` (listed, selectors known, no UI yet:
+  they change who runs the room and cut paid admissions short; a second step once the first two are used),
+  `Withdraw`/`AllowCROWS` (owners only).
+- **Check:** `tests/test_venue.gd`; shots `--view=hud --session=0x… --open=fuel|venue` (read-only previews).

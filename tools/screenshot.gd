@@ -3,7 +3,7 @@ extends SceneTree
 ## run under xvfb-run with Vulkan, e.g. lavapipe; see CLAUDE.md).
 ##   godot --path . -s res://tools/screenshot.gd -- --out=/abs/shot.png
 ##       [--scene=<the main scene: the front door>] [--qing=0x…] [--frames=90] [--quality=0..3]
-##       [--session=0x…] [--open=su|beat|world|steward] (with --view=hud: a move's panel, previewed only)
+##       [--session=0x…] [--open=su|beat|world|steward|fuel|venue] (with --view=hud: a move's panel, previewed only)
 ##       [--photo] (a territory, no --view: photo mode, its frame and controls strip)
 ##       [--controls] (a territory: Settings with the Controls… key remapper open)
 ##       [--compact] (the compact HUD) · [--weather-board] (the front door: read this window's weather across the QINGs)
@@ -208,6 +208,8 @@ func _run() -> void:
 			current_scene.open_panel(_open)  # the front door: void | identity | guide | opps
 		elif _open == "steward" and current_scene and current_scene.get("act_loop"):
 			current_scene.act_loop.open_steward()  # the Steward's words (ActLoop)
+		elif _open in ["fuel", "venue"] and current_scene and current_scene.get("venue"):
+			current_scene.venue.call("open_" + _open)  # VenueActions: fuel the land / the bouncers' panel (read-only previews)
 		elif acts and acts.has_method("open_" + _open):
 			acts.call("open_" + _open)
 		elif acts:

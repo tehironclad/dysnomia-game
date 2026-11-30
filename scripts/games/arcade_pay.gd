@@ -96,6 +96,12 @@ static func describe(item: int, plays: int) -> String:
 ## {ok:false, stage, message}. Sunny's "round for the house" uses it without a credit.
 ## `fee_wei` defaults to FEE_WEI; the fair's tickets add their game's code in the last wei
 ## (FairProgress.fee_wei), so the transfer itself says which stall it paid for.
+## The same pipeline to any address (a tip to a player's wallet, VenueActions): the payee is the
+## caller's, read from the chain, never from chat or the server.
+static func transfer_to(to: String, label: String, fee_wei: String = FEE_WEI) -> Dictionary:
+	return await transfer_to_qing(to, label, fee_wei)
+
+
 static func transfer_to_qing(qing: String, label: String, fee_wei: String = FEE_WEI) -> Dictionary:
 	qing = qing.to_lower()
 	var wallet := Wallet.address

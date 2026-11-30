@@ -519,5 +519,5 @@ func _process(delta: float) -> void:
 	_clock_t = 0.25  # the clock text is rebuilt 4×/s, not every frame
 	var t := _sky.now_unix()
 	clock.text = (("block %s · %s" % [TokenFormat.group(str(Chain.head_block)), DysnomiaTime.format(t)]) if t >= 0 else "block — · time unknown") \
-		+ (("\n" + season) if season != "" else "") \
+		+ (("\n" + season) if season != "" and Config.season_on_clock else "") \
 		+ "\nWORLD " + {"latent": "not deployed yet", "stirring": "· deployer moved", "unverified": "· unverified code", "live": "LIVE", "unknown": "—"}.get(World.status, "—")

@@ -32,6 +32,8 @@ const SIGNATURES = {
   functions: [
     'New(string,string)', 'Username(string)', 'Enter(address)', 'Start(address,string,string)',
     'Play(address)', 'Su(address)', 'Chat(address,string)', 'Join(address)', 'Chat(string)',
+    'bouncer(address)', 'NoCROWS()', 'setCoverCharge(uint256)', 'setGuestlist(address)', 'removeGuest(address)',
+    'setStaff(address,bool)', 'setBouncerDivisor(uint16)',
     'Beat(uint256)', 'approve(address,uint256)', 'transfer(address,uint256)',
     'Alpha(uint64)', 'Beta(uint64)', 'Pi()', 'Rho()', 'Generate()', 'Upsilon(uint64,bool)',
     'Leave()', 'Void(bool,bool)', 'Withdraw(address,uint256)', 'Code(int256,int256,address)',
@@ -70,7 +72,7 @@ const SIGNATURES = {
     'DysnomiaInsufficientAllowance(address,address,address,address,address,uint256,uint256)',
     'ERC20InsufficientBalance(address,uint256,uint256)', 'ERC20InsufficientAllowance(address,uint256,uint256)',
     'InvalidPair(address,address)', 'ExchangeRateNotFound(address,address)', 'MarketRateNotFound(address)',
-    'OnlyGameTokens(address)',
+    'OnlyGameTokens(address)', 'BouncerUnauthorized(address,address,address)',
   ],
 };
 
