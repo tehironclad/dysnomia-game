@@ -361,6 +361,82 @@ func test_leaderboard_verifier_plugs_in() -> void:
 	eq(String(r["row"]["check"]), "replayed")
 
 
+# ── server hardening (security review 2026-11-30) ───────────────────────────
+
+func test_server_board_policy() -> void:
+	var q := "0x" + "a".repeat(40)
+	var yes := func(_q): return true
+	var no := func(_q): return false
+	var none := {"_count": 0}
+	eq(GameServer.board_policy("daily:2026-11-30", yes, none), "", "daily boards pass (their verifier decides)")
+	eq(GameServer.board_policy(q + "/fair:striker", yes, none), "", "a real fair game at a QING")
+	eq(GameServer.board_policy(q + "/arcade:void_lanes", yes, none), "", "a real arcade game at a QING")
+	check(GameServer.board_policy(q + "/arcade:made_up", yes, none) != "", "an unknown arcade game is refused")
+	check(GameServer.board_policy(q + "/fair:made_up", yes, none) != "", "an unknown fair game is refused")
+	check(GameServer.board_policy(q + "/x", yes, none) != "", "an arbitrary name is refused")
+	check(GameServer.board_policy("spam:123", yes, none) != "", "no QING, no board")
+	check(GameServer.board_policy("0xq/arcade:void_lanes", yes, none) != "", "the QING must be an address")
+	check(GameServer.board_policy(q + "/arcade:void_lanes", no, none) != "", "an unknown territory is refused")
+	var full := {"_count": GameServer.MAX_UNVERIFIED_BOARDS}
+	check(GameServer.board_policy(q + "/arcade:void_lanes", yes, full) != "", "past the cap, no new arcade board")
+	full[q + "/arcade:void_lanes"] = true
+	eq(GameServer.board_policy(q + "/arcade:void_lanes", yes, full), "", "...but an existing one still takes scores")
+	eq(GameServer.board_policy(q + "/fair:striker", yes, full), "", "...and the cap never touches fair boards")
+
+
+func test_fair_verifier_board_game_must_match() -> void:
+	var q := "0x" + "a".repeat(40)
+	var r: Dictionary = await FairVerifier.verify(q + "/fair:striker", {"score": 10, "game": "crystal", "tx": "0x" + "1".repeat(64)}, "0x" + "2".repeat(40))
+	check(not r["ok"], "a score for another game is refused on this board")
+	check(String(r["check"]).contains("not this board's game"), String(r["check"]))
+
+
+func test_server_client_ip() -> void:
+	eq(GameServer.client_ip("127.0.0.1", "ws://game.x/?xip=203.0.113.7", "xip"), "203.0.113.7", "behind the proxy: the player's address")
+	eq(GameServer.client_ip("127.0.0.1", "ws://game.x/?a=1&xip=2001%3Adb8%3A%3A1", "xip"), "2001:db8::1", "IPv6, URL-encoded")
+	eq(GameServer.client_ip("127.0.0.1", "ws://game.x/?xip=203.0.113.7", ""), "127.0.0.1", "not configured: the TCP peer")
+	eq(GameServer.client_ip("198.51.100.4", "ws://game.x/?xip=203.0.113.7", "xip"), "198.51.100.4", "a direct (non-loopback) peer can't name itself")
+	eq(GameServer.client_ip("127.0.0.1", "ws://game.x/?xip=", "xip"), "127.0.0.1", "empty: no CF header reached the proxy")
+	eq(GameServer.client_ip("127.0.0.1", "ws://game.x/?xip=not-an-ip", "xip"), "127.0.0.1", "malformed: ignored")
+	eq(GameServer.client_ip("127.0.0.1", "ws://game.x/", "xip"), "127.0.0.1", "no query")
+	check(GameServer.is_loopback("127.0.0.1") and GameServer.is_loopback("::1") and not GameServer.is_loopback("203.0.113.7"), "loopback")
+
+
+func test_server_tokens_are_bounded() -> void:
+	var t := {}
+	var w := "0x" + "5".repeat(40)
+	for i in 12:
+		t["h%d" % i] = {"wallet": w, "exp": 1000 + i}
+	GameServer.prune_tokens(t, w, 8, 100)
+	eq(t.size(), 8, "a wallet keeps its newest 8")
+	check(t.has("h11") and not t.has("h0"), "the oldest go first")
+	for i in 20:
+		t["o%d" % i] = {"wallet": "0x" + "6".repeat(39) + str(i % 10), "exp": 500 + i}
+	GameServer.prune_tokens(t, w, 8, 10)
+	eq(t.size(), 10, "the table is capped")
+	check(t.has("h11"), "the soonest to expire are dropped, not the newest")
+
+
+func test_server_voice_and_motion_limits() -> void:
+	eq(GameServer.voice_max_size(NetProto.CODEC_ADPCM), 167, "an ADPCM frame is 167 bytes on the wire")
+	eq(GameServer.voice_max_size(NetProto.CODEC_ULAW), 324, "a µ-law frame is 324")
+	var adpcm := NetProto.voice_msg(1, NetProto.CODEC_ADPCM, VoiceCodec.encode_adpcm(PackedFloat32Array(range(NetProto.VOICE_FRAME).map(func(_i): return 0.0))))
+	check(adpcm.size() <= GameServer.voice_max_size(NetProto.CODEC_ADPCM), "a real frame fits (%d bytes)" % adpcm.size())
+	check(not GameServer.is_warp(Vector3.ZERO, Vector3(2, 0, 0), 0.1), "a run is not a warp")
+	check(not GameServer.is_warp(Vector3.ZERO, Vector3(20, 0, 0), 0.1), "a fast vehicle is not a warp")
+	check(GameServer.is_warp(Vector3.ZERO, Vector3(300, 0, 0), 0.1), "300 m in a tenth of a second is")
+	check(GameServer.is_warp(Vector3.ZERO, Vector3(30, 0, 0), 0.0), "jitter can't hide a jump (dt floored at 50 ms)")
+	check(not GameServer.bump_settled(10.5, 10.0, -100.0), "just placed: no bumps yet")
+	check(not GameServer.bump_settled(20.0, 10.0, 19.5), "just warped: no bumps yet")
+	check(GameServer.bump_settled(20.0, 10.0, 18.0), "settled")
+
+
+func test_server_log_lines_stay_one_line() -> void:
+	eq(GameServer.log_safe("plain line"), "plain line", "untouched when clean")
+	eq(GameServer.log_safe("host\n2026-11-30  peer 1 signed in as 0xabc"), "host\\n2026-11-30  peer 1 signed in as 0xabc", "a line break can't forge a line")
+	eq(GameServer.log_safe("a\rb\u001b[31m"), "a\\rb\\u001b[31m", "carriage returns and escapes are shown, not run")
+
+
 func test_leaderboards_save_and_load() -> void:
 	var path := "user://test_net_lb.json"
 	var lb := Leaderboards.new(path)

@@ -34,6 +34,28 @@ const MATCH_KEEP_S := 3600       # finished matches are kept this long (reconnec
 const MAX_LIVE_MATCHES := 2      # live matches per wallet
 const ONLINE_MAX := 200          # rows in an S_ONLINE list
 const ARG_MAX := 100000          # |move argument|
+## Sign-in checks one address may start (each costs ~0.1 s of ecrecover): behind a
+## proxy that names the player's address (--proxy-ip-param), one address can't
+## take the whole server's budget of 4 a second and keep everyone else a guest.
+const AUTH_IP_RATE := 1.0
+const AUTH_IP_BURST := 4.0
+## Session tokens: a sign-in costs nothing but a signature (throwaway keys sign for
+## free), so the table and tokens.json are bounded: a wallet keeps its newest few,
+## and the whole table drops the soonest-expiring past the cap.
+const TOKENS_PER_WALLET := 8
+const MAX_TOKENS := 20000
+## Voice: each relayed frame is copied to every listener in range, so one talker
+## costs the server (frame × listeners). At most this many talk at once in a room.
+const VOICE_TALKERS := 8
+const TALKER_IDLE_S := 1.0
+## Presence: a position that moves faster than this between two states is a warp
+## (a teleport, a loading jump). Bumps from a player who just warped, or was just
+## placed, are not relayed: "within 3.5 m" must mean they got there.
+const WARP_SPEED := 250.0        # m/s; the fastest vehicle is far below this
+const BUMP_SETTLE_S := 1.0
+## Leaderboards that take the game's word for a score (no verifier): a cap of their
+## own, so they can never fill the server's boards and lock out fair and daily ones.
+const MAX_UNVERIFIED_BOARDS := 300
 
 var port := 8787
 var bind_address := "127.0.0.1"
@@ -49,6 +71,11 @@ var quiet := false
 ## (a tunnel that rewrites Host needs its public name here: --public-host=a.example,b.example).
 ## A sign-in naming any other host is refused: it was signed for another server.
 var public_hosts: PackedStringArray = []
+## Behind a proxy that writes the player's address into the WebSocket URL (the pBank
+## box: Caddy sets `xip` from Cloudflare's CF-Connecting-IP, replacing any the client
+## sent): that query parameter's name (--proxy-ip-param=xip). Trusted only on a
+## loopback connection. "" (the default) = every address is the TCP peer's.
+var proxy_ip_param := ""
 
 var lb: Leaderboards
 var daily: DailyServer         # the daily challenge (NetDaily): attempts, replays, its boards
@@ -70,7 +97,10 @@ var _peers := {}               # id → Peer
 var _rooms := {}               # room → {id: true}
 var _next_id := 1
 var _tokens := {}              # sha256(token) → {wallet, exp}: the tokens themselves are never stored
+var _tokens_dirty := false     # expiries are saved with the boards (every 10 s)
 var _auth_bucket := TokenBucket.new(4.0, 8.0)
+var _auth_ip := {}             # address → TokenBucket (AUTH_IP_RATE), for addresses the proxy named
+var _talkers := {}             # room → {peer id: last voice frame s}
 var _tick := 0.0
 var _stats_at := 0.0
 var _save_at := 0.0
@@ -103,6 +133,10 @@ class Peer:
 	var state_dirty := false
 	var pos := Vector3.ZERO
 	var has_pos := false
+	var pos_at := 0.0                # when the last position arrived
+	var placed_at := -100.0          # when it first had one
+	var warp_at := -100.0            # when it last moved faster than WARP_SPEED
+	var talk_noticed := false
 	var strikes := 0
 	var flood := 0
 	var flood_at := 0.0
@@ -113,7 +147,7 @@ class Peer:
 	var auth_attempts := 0
 	var guest_noticed := false
 	var b_state := TokenBucket.new(15.0, 30.0)
-	var b_voice := TokenBucket.new(60.0, 120.0)
+	var b_voice := TokenBucket.new(60.0, 75.0)  # 50 frames a second of speech; a burst was 2.4 s of it at once
 	var b_chat := TokenBucket.new(1.0, 4.0)
 	var b_ctrl := TokenBucket.new(5.0, 20.0)
 	var b_lb := TokenBucket.new(0.5, 4.0)
@@ -192,7 +226,7 @@ func _open_log() -> void:
 
 
 func log_line(text: String) -> void:
-	var line := "%s  %s" % [Time.get_datetime_string_from_system(true, true), text]
+	var line := "%s  %s" % [Time.get_datetime_string_from_system(true, true), log_safe(text)]
 	if not quiet:
 		print(line)
 	if _log == null:
@@ -205,6 +239,34 @@ func log_line(text: String) -> void:
 		DirAccess.remove_absolute(path + ".1")
 		DirAccess.rename_absolute(path, path + ".1")
 		_log = FileAccess.open(data_dir.path_join("server.log"), FileAccess.WRITE)
+
+
+## Pure: one log line, whatever a client put in it. Many lines quote client input
+## (a host it claims, a move name, a stake); a line break there would forge a second
+## log line, and a control character could rewrite the terminal reading it. Breaks
+## become \n / \r, other hidden characters \uXXXX.
+static func log_safe(s: String) -> String:
+	var clean := true
+	for ch in s:
+		if NetProto.hidden_char(ch.unicode_at(0)):
+			clean = false
+			break
+	if clean:
+		return s
+	var out := ""
+	for ch in s:
+		var c := ch.unicode_at(0)
+		if c == 10:
+			out += "\\n"
+		elif c == 13:
+			out += "\\r"
+		elif c == 9:
+			out += " "
+		elif NetProto.hidden_char(c):
+			out += "\\u%04x" % c
+		else:
+			out += ch
+	return out
 
 
 # ── main loop ──────────────────────────────────────────────────────────────
@@ -228,6 +290,8 @@ func _process(delta: float) -> void:
 		_save_at = now
 		lb.save()
 		_expire_tokens()
+		if _tokens_dirty:
+			_save_tokens()
 	if now - _house_at > 1.0:
 		_house_at = now
 		_housekeeping()
@@ -250,8 +314,7 @@ func _accept(now: float) -> void:
 				pending += 1
 			if p.ip == ip:
 				same_ip += 1
-		var loopback := ip == "127.0.0.1" or ip == "::1" or ip.begins_with("::ffff:127.")
-		if _peers.size() >= max_connections or pending >= max_pending or (not loopback and same_ip >= max_per_ip):
+		if _peers.size() >= max_connections or pending >= max_pending or (not is_loopback(ip) and same_ip >= max_per_ip):
 			stats["refused"] += 1
 			conn.disconnect_from_host()
 			continue
@@ -269,6 +332,42 @@ func _accept(now: float) -> void:
 		p.connected_s = now
 		p.last_seen_s = now
 		_peers[p.id] = p
+
+
+static func is_loopback(ip: String) -> bool:
+	return ip == "127.0.0.1" or ip == "::1" or ip.begins_with("::ffff:127.") or ip.begins_with("127.")
+
+
+## Pure: the address to hold a connection to. The TCP peer's, unless it is loopback
+## (the tunnel's proxy) and that proxy named the player in the URL's `param`
+## (Caddy SETS it, so a client can't supply its own). A missing, empty or malformed
+## value keeps the TCP peer's address.
+static func client_ip(tcp_ip: String, url: String, param: String) -> String:
+	if param == "" or not is_loopback(tcp_ip):
+		return tcp_ip
+	var q := url.find("?")
+	if q < 0:
+		return tcp_ip
+	var query := url.substr(q + 1)
+	var hash := query.find("#")
+	if hash >= 0:
+		query = query.left(hash)
+	var found := ""
+	for pair in query.split("&", false):
+		var kv := pair.split("=", true, 1)
+		if kv[0] == param:
+			found = kv[1].uri_decode().strip_edges() if kv.size() > 1 else ""
+	if found == "" or found.length() > 45 or not found.is_valid_ip_address():
+		return tcp_ip
+	return found.to_lower()
+
+
+func _count_ip(ip: String, except_id: int) -> int:
+	var n := 0
+	for q in _peers.values():
+		if q.id != except_id and q.opened and q.ip == ip:
+			n += 1
+	return n
 
 
 func _alloc_id() -> int:
@@ -294,7 +393,18 @@ func _poll_peer(p: Peer, now: float) -> void:
 		return
 	if not p.opened:
 		p.opened = true
-		p.host = NetProto.login_host(p.ws.get_requested_url())
+		var url := p.ws.get_requested_url()
+		p.host = NetProto.login_host(url)
+		# The player's own address, when the proxy named it: the per-address cap
+		# (8) applies from here, where before every tunnelled player was 127.0.0.1.
+		var real := client_ip(p.ip, url, proxy_ip_param)
+		if real != p.ip:
+			p.ip = real
+			if _count_ip(p.ip, p.id) >= max_per_ip:
+				stats["refused"] += 1
+				p.ws.close(1008, "too many connections from your address")
+				_drop(p, "refused: %d connections from one address" % max_per_ip)
+				return
 		_new_nonce(p)
 		stats["connections"] += 1
 		# "login" only for clients older than sign-in v2 (they sign what they are sent);
@@ -391,7 +501,13 @@ func _handle(p: Peer, msg: PackedByteArray, now: float) -> void:
 				return
 			p.state = msg.slice(1)
 			var d := NetProto.unpack_state(msg, 3)
-			p.pos = d["pos"]
+			var pos: Vector3 = d["pos"]
+			if not p.has_pos:
+				p.placed_at = now
+			elif is_warp(p.pos, pos, now - p.pos_at):
+				p.warp_at = now
+			p.pos = pos
+			p.pos_at = now
 			p.has_pos = true
 			p.state_dirty = true
 			stats["states"] += 1
@@ -632,6 +748,15 @@ func _voice(p: Peer, msg: PackedByteArray, now: float) -> void:
 	if codec != NetProto.CODEC_ADPCM and codec != NetProto.CODEC_ULAW:
 		_strike(p, "unknown codec %d" % codec)
 		return
+	if msg.size() > voice_max_size(codec):
+		_strike(p, "voice frame of %d bytes" % msg.size())
+		return
+	if not _may_talk(p, now):
+		stats["voice_crowded"] = int(stats.get("voice_crowded", 0)) + 1
+		if not p.talk_noticed:
+			p.talk_noticed = true
+			_notice(p, "voice_busy", "%d people are already talking here: wait for a gap." % VOICE_TALKERS)
+		return
 	stats["voice_frames"] += 1
 	var out := NetProto.voice_relay(p.id, msg)
 	var r2 := voice_radius * voice_radius
@@ -641,6 +766,34 @@ func _voice(p: Peer, msg: PackedByteArray, now: float) -> void:
 		var o: Peer = _peers[id]
 		if o.has_pos and o.pos.distance_squared_to(p.pos) <= r2 and o.ws.get_current_outbound_buffered_amount() < SLOW_CLIENT_BYTES:
 			_send(o, out)
+
+
+## Pure: the largest C_VOICE a codec makes: [type][seq u16][codec] + one 20 ms frame
+## (IMA-ADPCM 3-byte header + 160 B; µ-law 320 B). NetProto's 700 B ceiling let a
+## frame be 4× a real one, and every byte is copied to each listener in range.
+static func voice_max_size(codec: int) -> int:
+	match codec:
+		NetProto.CODEC_ADPCM:
+			return 4 + 3 + NetProto.VOICE_FRAME / 2
+		NetProto.CODEC_ULAW:
+			return 4 + NetProto.VOICE_FRAME
+	return 0
+
+
+## May `p` talk now? Yes if it was already one of the room's talkers (a frame within
+## TALKER_IDLE_S), or if fewer than VOICE_TALKERS are.
+func _may_talk(p: Peer, now: float) -> bool:
+	var t: Dictionary = _talkers.get(p.room, {})
+	for id in t.keys():
+		if now - float(t[id]) > TALKER_IDLE_S or not _peers.has(id) or (_peers[id] as Peer).room != p.room:
+			t.erase(id)
+	if not t.has(p.id) and t.size() >= VOICE_TALKERS:
+		_talkers[p.room] = t
+		return false
+	t[p.id] = now
+	_talkers[p.room] = t
+	p.talk_noticed = false
+	return true
 
 
 # ── sign-in ────────────────────────────────────────────────────────────────
@@ -684,7 +837,22 @@ func _auth(p: Peer, b: Dictionary, now: float) -> void:
 
 ## Starts a queued signature check when the server-wide budget allows (each frame).
 func _start_auth(p: Peer, now: float) -> void:
-	if p.auth_sig == "" or p.auth_task >= 0 or not _auth_bucket.take(now):
+	if p.auth_sig == "" or p.auth_task >= 0:
+		return
+	# An address the proxy named gets its own share first (AUTH_IP_RATE): its queue
+	# waits behind its own budget, not everyone's. A loopback peer (no proxy, a
+	# local tool) has only the server-wide budget, as before.
+	var ipb: TokenBucket = null
+	if not is_loopback(p.ip):
+		ipb = _auth_ip.get(p.ip)
+		if ipb == null:
+			ipb = TokenBucket.new(AUTH_IP_RATE, AUTH_IP_BURST)
+			_auth_ip[p.ip] = ipb
+		if not ipb.take(now):
+			return
+	if not _auth_bucket.take(now):
+		if ipb != null:
+			ipb.tokens = minf(ipb.burst, ipb.tokens + 1.0)  # not spent: the server had no room
 		return
 	var sig := p.auth_sig
 	p.auth_sig = ""
@@ -728,6 +896,9 @@ func _finish_auth(p: Peer) -> void:
 		_new_nonce(p)
 		var tok := Crypto.new().generate_random_bytes(24).hex_encode()
 		_tokens[tok.sha256_text()] = {"wallet": who, "exp": int(Time.get_unix_time_from_system()) + TOKEN_TTL_S}
+		prune_tokens(_tokens, who, TOKENS_PER_WALLET, MAX_TOKENS)
+		# Written now, so a restart keeps the session. Bounded: sign-ins pass the
+		# signature budget (4 a second) and the table is capped (MAX_TOKENS).
 		_save_tokens()
 		_authed(p, who, tok)
 	else:
@@ -752,11 +923,32 @@ func _authed(p: Peer, wallet: String, tok: String) -> void:
 			_send(p, NetProto.json_msg(NetProto.S_MATCH, {"match": mr}))
 
 
+## Pure (on the table it is given): keep `wallet`'s newest `per_wallet` tokens, then
+## the whole table to `total`, dropping the soonest to expire. A sign-in is free to
+## anyone with a key, so without this the table — and tokens.json, which was
+## rewritten whole on every sign-in — grew with every throwaway wallet.
+static func prune_tokens(tokens: Dictionary, wallet: String, per_wallet: int, total: int) -> void:
+	var mine: Array = []
+	for t in tokens:
+		if String(tokens[t]["wallet"]) == wallet:
+			mine.append(t)
+	if mine.size() > per_wallet:
+		mine.sort_custom(func(a, b): return int(tokens[a]["exp"]) < int(tokens[b]["exp"]))
+		for t in mine.slice(0, mine.size() - per_wallet):
+			tokens.erase(t)
+	if tokens.size() > total:
+		var all := tokens.keys()
+		all.sort_custom(func(a, b): return int(tokens[a]["exp"]) < int(tokens[b]["exp"]))
+		for t in all.slice(0, all.size() - total):
+			tokens.erase(t)
+
+
 func _expire_tokens() -> void:
 	var now := int(Time.get_unix_time_from_system())
 	for t in _tokens.keys():
 		if int(_tokens[t]["exp"]) < now:
 			_tokens.erase(t)
+			_tokens_dirty = true
 
 
 func _load_tokens() -> void:
@@ -777,6 +969,7 @@ func _save_tokens() -> void:
 	var f := FileAccess.open(data_dir.path_join("tokens.json"), FileAccess.WRITE)
 	if f:
 		f.store_string(JSON.stringify(_tokens))
+		_tokens_dirty = false
 
 
 # ── leaderboards ───────────────────────────────────────────────────────────
@@ -794,6 +987,10 @@ func _lb_submit(p: Peer, b: Dictionary, now: float) -> void:
 		_send(p, NetProto.json_msg(NetProto.S_LB, {"req": req, "ok": false, "error": "entry must be an object"}))
 		return
 	var board := NetProto.str_of(b.get("board", ""))
+	var why := board_policy(Leaderboards.clean_board(board), _known_territory, _unverified_boards())
+	if why != "":
+		_send(p, NetProto.json_msg(NetProto.S_LB, {"req": req, "ok": false, "error": why}))
+		return
 	var res: Dictionary = await lb.submit(board, entry, p.wallet, p.name)
 	if not _peers.has(p.id):
 		return
@@ -804,6 +1001,65 @@ func _lb_submit(p: Peer, b: Dictionary, now: float) -> void:
 			_event({"k": "record", "w": p.wallet, "n": p.name, "board": Leaderboards.clean_board(board), "score": int(res["row"]["score"]),
 				"verified": bool(res["row"].get("verified", false))}, "signed")
 	_send(p, NetProto.json_msg(NetProto.S_LB, res))
+
+
+## Which boards a score may go on: "" if fine, else why not. Only the shapes the game
+## uses, with real games and a real territory:
+##   daily:<day>                      (its verifier takes only replayed runs)
+##   <qing>/fair:<midway game>        (verified: ticket receipt + replay)
+##   <qing>/arcade:<arcade game>      (unverified: capped at MAX_UNVERIFIED_BOARDS)
+## Before this, any signed-in wallet — and a wallet is a free key — could open boards
+## with any name until the server's 500 were used up, which locked out every new
+## fair and daily board for good (the file keeps them).
+## `known_qing` (Callable(qing) -> bool) says whether a QING exists; `unverified` is
+## the count of arcade boards that already exist (a new one past the cap is refused).
+static func board_policy(board: String, known_qing: Callable, unverified: Dictionary) -> String:
+	if board == "":
+		return "bad board id"
+	if board.begins_with("daily:"):
+		return ""
+	var parts := board.split("/", true)
+	if parts.size() != 2 or NetProto.clean_wallet(parts[0]) == "":
+		return "unknown board"
+	var kind_id := parts[1].split(":", true)
+	if kind_id.size() != 2:
+		return "unknown board"
+	var kind := kind_id[0]
+	var id := kind_id[1]
+	match kind:
+		"fair":
+			var midway: GDScript = load(FairVerifier.MIDWAY)
+			if midway == null or not midway.call("has_game", id):
+				return "unknown fair game"
+		"arcade":
+			var e: Dictionary = ArcadeCatalog.find(id)
+			if e.is_empty() or not bool(e.get("playable", false)):
+				return "unknown arcade game"
+			if not unverified.has(board) and int(unverified.get("_count", 0)) >= MAX_UNVERIFIED_BOARDS:
+				return "too many arcade boards"
+		_:
+			return "unknown board"
+	if known_qing.is_valid() and not known_qing.call(parts[0]):
+		return "unknown territory"
+	return ""
+
+
+## The arcade (unverified) boards that exist: {board: true, "_count": n}.
+func _unverified_boards() -> Dictionary:
+	var out := {"_count": 0}
+	for id in lb.boards:
+		if String(id).contains("/arcade:"):
+			out[id] = true
+			out["_count"] += 1
+	return out
+
+
+## Is this a QING in the registry snapshot? No registry (a bare test server): yes.
+func _known_territory(qing: String) -> bool:
+	var reg := get_node_or_null("/root/Registry")
+	if reg == null or not reg.has_method("get_territory"):
+		return true
+	return not (reg.get_territory(qing) as Dictionary).is_empty()
 
 
 # ── invites and head-to-head games ─────────────────────────────────────────
@@ -1033,6 +1289,11 @@ func _housekeeping() -> void:
 		if WorkerThreadPool.is_task_completed(t):
 			WorkerThreadPool.wait_for_task_completion(t)
 			_orphan_tasks.erase(t)
+	for r in _talkers.keys():
+		if not _rooms.has(r):
+			_talkers.erase(r)
+	if _auth_ip.size() > 5000:
+		_auth_ip.clear()  # buckets refill in seconds: forgetting them costs nothing
 	var now := int(Time.get_unix_time_from_system())
 	for inv in invites.expire(now):
 		_to_wallets([inv["from"], inv["to"]], NetProto.json_msg(NetProto.S_INVITE, {"invite": inv}))
@@ -1049,6 +1310,17 @@ func _housekeeping() -> void:
 
 # ── bumps (NetBump) ─────────────────────────────────────────────────────────
 
+## Pure: did a position move faster than WARP_SPEED? States arrive ~10 a second;
+## a gap under 50 ms is measured as 50 ms so jitter can't make a step look fast.
+static func is_warp(from: Vector3, to: Vector3, dt: float) -> bool:
+	return from.distance_to(to) > WARP_SPEED * maxf(dt, 0.05)
+
+
+## Pure: may a sender's bump count yet? Placed, and not warped, for BUMP_SETTLE_S.
+static func bump_settled(now: float, placed_at: float, warp_at: float) -> bool:
+	return now - placed_at >= BUMP_SETTLE_S and now - warp_at >= BUMP_SETTLE_S
+
+
 ## One player ran into another: checked against what the server knows (same
 ## room, both placed, within NetBump.MAX_DIST, the target's cooldown) and
 ## relayed to the room, except the sender. Too many is throttling, not a strike.
@@ -1064,6 +1336,12 @@ func _bump(p: Peer, msg: PackedByteArray, now: float) -> void:
 		return
 	var q: Peer = _peers.get(int(b["target"]))
 	if q == null:
+		return
+	# Positions are the client's word. A sender that just appeared or just jumped
+	# (a hacked client teleporting next to someone to knock them about) waits until
+	# it has been somewhere for a moment, as a player who walked up has.
+	if not bump_settled(now, p.placed_at, p.warp_at):
+		stats["bumps_unsettled"] = int(stats.get("bumps_unsettled", 0)) + 1
 		return
 	var why := NetBump.check(p.id, q.id, p.room == q.room, p.has_pos and q.has_pos, p.pos, q.pos, now - q.bumped_at)
 	if why != "":

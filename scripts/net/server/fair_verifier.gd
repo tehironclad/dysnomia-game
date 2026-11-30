@@ -15,7 +15,13 @@ const MIDWAY := "res://scripts/world/funfair/midway_game.gd"
 
 
 static func verify(board: String, entry: Dictionary, wallet: String) -> Dictionary:
-	var game := NetProto.str_of(entry.get("game", board.get_slice("fair:", 1)))
+	# The board names its game; the entry may only repeat it. Taking the entry's word
+	# let a run replayed (truly) on one game — the easiest, with the highest maximum —
+	# be posted, "verified", on another game's board.
+	var board_game := board.get_slice("fair:", 1) if board.contains("fair:") else ""
+	var game := NetProto.str_of(entry.get("game", board_game))
+	if board_game != "" and game != board_game:
+		return {"ok": false, "check": "that score is for '%s', not this board's game '%s'" % [game.left(32), board_game]}
 	var tx := NetProto.str_of(entry.get("tx", "")).to_lower()
 	var score := Leaderboards.score_of(entry.get("score"))
 	var midway: GDScript = load(MIDWAY)
