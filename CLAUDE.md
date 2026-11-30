@@ -277,8 +277,8 @@
   feature "jukebox"), shown as lines; direct audio links play only with the opt-in on. Settings › Music.
 - On-chain moves beyond Su/Beat/chat (`VenueActions`, LEARNINGS §34): Fuel (Fornax → the QING, exact +1/+5 Ω amounts),
   Tip (1 Ⓐ to a tower's wallet from the board, never a name from chat/server), Venue (bouncers: cover charge, guest
-  list; `QING.bouncer` read with from = wallet). Shots: `--open=fuel|venue`. `tools/print_selectors.gd` is NOT a
-  keccak: selectors come from `Contracts.SELECTORS` + `tests/golden/selectors.json` (regenerate with gen.js).
+  list; `QING.bouncer` read with from = wallet). Shots: `--open=fuel|venue`. A new signature needs its selector in
+  `Contracts.SELECTORS` AND `tests/golden/selectors.json` (gen.js, the site's keccak); `Abi.encode_call` looks it up.
 - `Season` (100,000-block seasons named from their first block hash; on the HUD clock only with Settings › "Season name on the clock", LEARNINGS §33), the streak flame
   on your own tower (`BarColumns.set_streak`), the Core's `FogVolume` (Ultra only).
 - Settings has pages (`PAGES`; `--settings-tab=`), the Steward speaks (`VoiceLines.STEWARD`, `ActLoop.say_line`;
