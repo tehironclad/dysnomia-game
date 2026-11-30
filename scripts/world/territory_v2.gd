@@ -142,7 +142,7 @@ func _ready() -> void:
 	weather = SkyWeather.new()
 	weather.name = "Weather"
 	add_child(weather)
-	weather.setup(sky, $WorldEnvironment.environment, hud, terrain.get_height_at, String(territory["address"]))
+	weather.setup(sky, $WorldEnvironment.environment, hud, terrain.get_height_at, String(territory["address"]), terrain.material)
 	actions = CoreActions.new()
 	actions.name = "Actions"
 	add_child(actions)
@@ -307,6 +307,7 @@ func _ready() -> void:
 		player.visible = false
 		hud.visible = view == "hud"
 	hud.compass.set_places(_compass_places())
+	hud.compass.place_clicked.connect(_walk_to)
 	LoadProfile.report(String(territory.get("name", "")))
 	is_built = true
 	get_viewport().disable_3d = false
@@ -707,7 +708,57 @@ static func arcade_door() -> Vector2:
 	return ArcadeFront.AT - ArcadeFront.AT.normalized() * 4.2
 
 
-func _process(_delta: float) -> void:
+var _last_head := -1
+var _walk_name := ""   ## click-to-walk (the compass strip): the place walked to, "" = none
+var _walk_at := Vector2.ZERO
+var _walk_t := 0.0
+const WALK_SPEED := 4.6
+const WALK_TIMEOUT_S := 90.0
+
+
+## A new block (Chain.head_block, read by the pollers): a band of light climbs every tower.
+func _chain_life() -> void:
+	if Chain.head_block != _last_head:
+		if _last_head > 0 and columns:
+			columns.pulse()
+		_last_head = Chain.head_block
+
+
+## The compass strip: click a place (with the mouse free: the Esc menu) and walk there.
+func _walk_to(place: String, at: Vector2) -> void:
+	if view_mode != "" or player == null or not player.has_method("auto_walk_to"):
+		return
+	_close_panels()
+	_resume()
+	_walk_name = place
+	_walk_at = at
+	_walk_t = 0.0
+	player.auto_walk_to(Vector3(at.x, player.global_position.y, at.y), WALK_SPEED)
+	hud.show_prompt("%s  walking to %s · any move key stops" % [ControlsHelp.key_of("move_forward"), place])
+
+
+func _walk_stop() -> void:
+	if _walk_name == "":
+		return
+	_walk_name = ""
+	if player.has_method("auto_walk_stop"):
+		player.auto_walk_stop()
+	hud.hide_prompt()
+
+
+func _walk_step(delta: float) -> void:
+	if _walk_name == "":
+		return
+	_walk_t += delta
+	var d := Vector2(player.global_position.x, player.global_position.z).distance_to(_walk_at)
+	if d < 4.0 or _walk_t > WALK_TIMEOUT_S or not player.is_physics_processing():
+		_walk_stop()
+
+
+func _process(delta: float) -> void:
+	if is_built and view_mode == "":
+		_chain_life()
+		_walk_step(delta)
 	if not is_built or view_mode != "" or actions == null or actions.is_open() or not _can_use_doors():
 		_near = ""  # re-offered (and re-shown) once the player is free again
 		return
@@ -727,6 +778,10 @@ func _unhandled_input(event: InputEvent) -> void:
 	if actions != null and actions.is_open():
 		return
 	if DoorSequence.active_in(self):
+		return
+	if _walk_name != "" and (event.is_action_pressed("move_forward") or event.is_action_pressed("move_back")
+			or event.is_action_pressed("move_left") or event.is_action_pressed("move_right") or event.is_action_pressed("jump")):
+		_walk_stop()  # the key then moves the body as usual (not handled here)
 		return
 	if event.is_action_pressed("interact") and _near != "" and _can_use_doors():
 		get_viewport().set_input_as_handled()
@@ -787,7 +842,8 @@ func _close_panels(keep: Control = null) -> bool:
 
 
 func _open_pause() -> void:
-	pause.open(String(territory.get("name", "")), "Esc resumes. %s" % weather.describe() if weather else "")
+	_walk_stop()
+	pause.open(String(territory.get("name", "")), "Esc resumes. Click a place on the compass strip (top) to walk there. %s" % (weather.describe() if weather else ""))
 	player.process_mode = Node.PROCESS_MODE_DISABLED
 
 

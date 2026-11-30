@@ -275,6 +275,10 @@
 - Music (`scripts/audio/jukebox.gd`, autoload `Jukebox`, SERVER.md §8e): the player's own .ogg/.mp3/.wav from
   `user://music` + a chosen folder, keys `,` `;` `.`, the score ducks; song requests `NetJukebox` (C 60 / S 120,
   feature "jukebox"), shown as lines; direct audio links play only with the opt-in on. Settings › Music.
+- Aftermath + chain life (LEARNINGS §28): `BarColumns.pulse()` on every new head block; a shower's craters at
+  `WeatherForecast.strikes` points (`Crater`, `MeteorShower.targets`), a storm's `dust_settled` on the terrain by
+  `WeatherForecast.dust_at`, both gone with the window; the compass strip's labels walk you there when clicked
+  (`CompassStrip.place_clicked` → `territory_v2._walk_to`). Shots: `--weather=meteors` (craters), `--weather=dust:0.9`.
 - First five minutes (LEARNINGS §27): `FirstLanding` (the first arrival's walk to the pylon, door, Heart, Steward;
   Esc menu "Show me around"; shot `--tour=N`), `ActTracker.REWARDS` (plain words first), `LivelyPick` (Explore =
   the QING with most players online by `Net.room_counts()`, else developed), `LookPicker` (front door "look",

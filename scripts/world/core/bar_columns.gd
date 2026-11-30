@@ -20,6 +20,8 @@ var _tint := Color("#7fd3ff")
 var _height_at: Callable  # (x, z) → ground height in this node's space
 var energy := 0.0
 var _declutter: LabelDeclutter  # the names don't pile up on screen at mid range
+var _pulse_t := -1.0  ## a new block's band climbing every tower (ChainLife); <0 none
+const PULSE_S := 1.4
 
 
 func _init() -> void:
@@ -195,10 +197,27 @@ func _make(wallet: String) -> Dictionary:
 	return {"root": root, "body": body, "solid": solid, "mat": mat, "label": lab, "crown": crown, "beacon": beacon, "last": PackedInt64Array(), "flash": 0.0}
 
 
+## A new block: one band of light climbs every tower (the chain's heartbeat, seen).
+func pulse() -> void:
+	_pulse_t = 0.0
+
+
 func _process(delta: float) -> void:
+	var pulsing := _pulse_t >= 0.0
+	if pulsing:
+		_pulse_t += delta
 	for w in _cols:
 		var c: Dictionary = _cols[w]
 		if c["flash"] > 0.0:
 			c["flash"] = maxf(0.0, c["flash"] - delta * 0.6)
 			(c["mat"] as ShaderMaterial).set_shader_parameter("flash", c["flash"])
+		if pulsing:
+			var m := c["mat"] as ShaderMaterial
+			if _pulse_t >= PULSE_S:
+				m.set_shader_parameter("pulse", -1.0)
+			else:
+				m.set_shader_parameter("tower_h", (c["body"] as Node3D).scale.y)
+				m.set_shader_parameter("pulse", _pulse_t / PULSE_S)
 		(c["crown"] as Node3D).rotation.y += delta * 0.8
+	if pulsing and _pulse_t >= PULSE_S:
+		_pulse_t = -1.0

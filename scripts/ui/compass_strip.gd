@@ -12,7 +12,10 @@ const SPAN_DEG := 180.0           ## the strip shows this much of the horizon
 const REFRESH_S := 0.1
 const CARDINALS := [["N", 0.0], ["NE", 45.0], ["E", 90.0], ["SE", 135.0], ["S", 180.0], ["SW", 225.0], ["W", 270.0], ["NW", 315.0]]
 
+signal place_clicked(name: String, at: Vector2)  ## a place's label clicked (the mouse must be free: the Esc menu)
+
 var places: Array = []           ## [{name, at: Vector2 (world x, z)}]
+var _drawn: Array = []           ## [{name, at, x0, x1}] the labels as last drawn, for clicks
 var _heading := 0.0
 var _eye := Vector3.ZERO
 var _t := 0.0
@@ -21,7 +24,8 @@ var _hidden_by_user := false
 
 
 func _init() -> void:
-	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	mouse_filter = Control.MOUSE_FILTER_STOP  # a click on a place's label walks there
+	tooltip_text = "With the mouse free (Esc), click a place to walk there."
 	_font = DeepFieldTheme.mono_font()
 	custom_minimum_size = Vector2(HudLayout.COMPASS_W, HudLayout.COMPASS_H)
 
@@ -68,6 +72,22 @@ static func x_of(bearing_deg: float, heading_deg: float, width: float) -> float:
 	return width * 0.5 + off / SPAN_DEG * width
 
 
+## Pure: which drawn label a click at `x` hits ([{name, at, x0, x1}]); {} for none.
+static func hit(drawn: Array, x: float) -> Dictionary:
+	for d in drawn:
+		if x >= float(d["x0"]) and x <= float(d["x1"]):
+			return d
+	return {}
+
+
+func _gui_input(event: InputEvent) -> void:
+	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+		var h := hit(_drawn, event.position.x)
+		if not h.is_empty():
+			accept_event()
+			place_clicked.emit(String(h["name"]), h["at"])
+
+
 ## Pure: the labels to draw for places from an eye and heading: [{text, x, dist}], nearest first,
 ## overlapping ones dropped. `width` px, labels about `label_px` wide.
 static func layout(list: Array, eye: Vector2, heading_deg: float, width: float, label_px: float) -> Array:
@@ -78,7 +98,7 @@ static func layout(list: Array, eye: Vector2, heading_deg: float, width: float, 
 		var x := x_of(bearing(eye, at), heading_deg, width)
 		if x < 0.0:
 			continue
-		rows.append({"text": "%s %s" % [String(p["name"]), fmt_m(d)], "x": x, "dist": d, "name": String(p["name"])})
+		rows.append({"text": "%s %s" % [String(p["name"]), fmt_m(d)], "x": x, "dist": d, "name": String(p["name"]), "at": at})
 	rows.sort_custom(func(a, b): return a["dist"] < b["dist"])
 	var out: Array = []
 	for r in rows:
@@ -113,10 +133,12 @@ func _draw() -> void:
 		var major := t.length() == 1
 		draw_string_outline(_font, Vector2(x - tw * 0.5, row1), t, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, 4, Color(0, 0, 0, 0.85))
 		draw_string(_font, Vector2(x - tw * 0.5, row1), t, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, DeepFieldTheme.INK if major else DeepFieldTheme.DIM)
+	_drawn.clear()
 	for r in layout(places, Vector2(_eye.x, _eye.z), _heading, w, 150.0):
 		var t := String(r["text"])
 		var tw := _font.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
 		var x := clampf(float(r["x"]) - tw * 0.5, 0.0, w - tw)
+		_drawn.append({"name": String(r["name"]), "at": r["at"], "x0": x, "x1": x + tw})
 		draw_line(Vector2(float(r["x"]), row1 + 4), Vector2(float(r["x"]), row1 + 9), DeepFieldTheme.ICE, 1.0)
 		draw_string_outline(_font, Vector2(x, row2), t, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, 5, Color(0, 0, 0, 0.9))
 		draw_string(_font, Vector2(x, row2), t, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, DeepFieldTheme.ICE)

@@ -1293,3 +1293,23 @@ size rules for her files (68 KB sources, 256 KB "operator" PDFs), and the domain
   Not while typing (ChatInputGuard), auto-walking or seated. Over the server as the state's anim byte:
   `NetProto.ANIMS` gained `"Interact"` (index 6; older clients clamp it to Dance). Nothing on chain.
 - **Check:** `tests/test_first_landing.gd`, `tests/test_front_door_picks.gd`; shots `--tour=N`, `--open=look`.
+
+## 28. Chain life, storm aftermath, click-to-walk (2026-11-30)
+
+- **A block, seen.** Every time `Chain.head_block` advances (the pollers read it: Phenomena every 12 s, the weather,
+  the state refresh) a band of light climbs every skyline tower (`BarColumns.pulse()`, `tower.gdshader` `pulse` +
+  `tower_h`, 1.4 s). Nothing is read for it; it is the head block the game already has. A tower that *grew* still
+  flashes (`flash`), the Heart still ticks per block read.
+- **A shower leaves craters** (`Crater`, `scripts/world/sky/`): the window's strike points are the forecast's
+  (`WeatherForecast.strikes`: 12 points inside ±230 m, from the window hash and the address, index by index), so
+  every machine has the same craters. How many are down follows the blocks (`crater_count`: none before, a share by
+  elapsed blocks while it rains, all after); while the shower rains the meteors land on the next points in order
+  (`MeteorShower.targets`, `struck` → the crater, with an ember and a light that cool over 150 s); a machine arriving
+  later places them at once (no ember). All gone when the window changes. Burn-ups still fall around the camera.
+- **A storm leaves dust** (`deep_field_terrain.gdshader` `dust_settled`): from the storm's end, the ground wears a
+  pale film at the storm's strength (`WeatherForecast.dust_at`), fading to nothing by the window's end, by block, the
+  same for everyone; the ticker says "STORM OVER · the dust settles until block N". Preview: `--weather=dust:0.9`.
+- **Click to walk:** with the mouse free (the Esc menu), clicking a place's label on the compass strip
+  (`CompassStrip.place_clicked`) walks the body there (`auto_walk_to` at 4.6 m/s, a straight line: a wall can stop
+  it; any move key or jump stops it, so does arriving within 4 m or 90 s). The menu's subtitle says so.
+- **Check:** `tests/test_weather.gd` (strikes, crater_count, dust_at), `tests/test_compass.gd` (hit).

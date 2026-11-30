@@ -9,6 +9,8 @@ uniform vec3 tint : source_color = vec3(0.5, 0.8, 1.0);
 uniform float energy = 0.5;       // 0..1 (Development.energy_of)
 uniform float seed = 0.0;
 uniform float flash = 0.0;        // the tower just grew
+uniform float pulse = -1.0;       // a new block: a band of light climbing the tower (0..1 of its height; <0 none)
+uniform float tower_h = 10.0;     // the tower's height (m), for the band
 
 varying vec3 lpos;
 varying vec3 lnrm;
@@ -43,5 +45,9 @@ void fragment() {
 	vec3 e = warm * window * lit * (0.45 + 0.4 * h21(cell * 1.7 + seed)) * (1.0 - roof);
 	e += tint * trim * 0.6 * (1.0 - roof);
 	e += tint * flash * 1.5;
+	if (pulse >= 0.0) {
+		float band = exp(-pow((v / max(tower_h, 1.0) - pulse) * 14.0, 2.0));
+		e += tint * band * 0.9 * (1.0 - roof);
+	}
 	EMISSION = e;
 }

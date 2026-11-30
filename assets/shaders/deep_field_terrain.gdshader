@@ -33,6 +33,7 @@ uniform float dev_energy = 0.0;      // Epibar total, 0..1
 uniform float detail_scale = 0.18;   // tiles per metre (≈ 5.5 m tiles)
 uniform float detail_strength = 1.0;
 uniform float ground_lift = 1.0;     // >1 on the Compatibility renderer, which lights darker
+uniform float dust_settled = 0.0;   // 0..1: regolith a storm lofted, settled over everything (SkyWeather; fades by block)
 uniform float relief_light = 1.0;   // faint light on cliffs and terrace risers, so the relief reads at night
 // Roads (TerritoryRoads): distance to the nearest road, 0..1 = 0..road_field_m metres,
 // over the territory square. Routed from the territory's own ground and places.
@@ -186,6 +187,8 @@ void fragment() {
 	float steep = smoothstep(0.12, 0.55, 1.0 - wn.y);
 	light += mix(color, color2, 0.5) * steep * 0.05 * relief_light * glow;
 	albedo *= 1.0 - 0.35 * steep;
+	// Settled storm dust: a pale, dull film over everything but the steepest faces.
+	albedo = mix(albedo, vec3(0.60, 0.55, 0.48) * grain, dust_settled * 0.4 * (1.0 - steep));
 	ALBEDO = albedo * ground_lift;
 	ROUGHNESS = mix(mix(0.92, texture(regolith_rough, uv1).r, near_f * 0.6), 0.7, on_road);
 	SPECULAR = 0.05;

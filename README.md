@@ -125,7 +125,8 @@ Dysnomia has no air, so the sky is clear: stars, Eris, the sun, the Mandelbrot s
 marked. Every now and then something rolls through, and the chain decides it: the hash of every 180th block (about
 every half hour), mixed with the territory's address, rolls clear, a dust storm or a meteor shower, when it starts,
 how long it lasts and from where. Everyone at that territory sees the same storm at the same blocks; the ticker names
-the block, and H shows the rule. One block in four also throws a shooting star. Settings can turn the weather off.
+the block, and H shows the rule. One block in four also throws a shooting star. Settings can turn the weather off. A shower leaves craters where the block hash says the meteors fell, a storm leaves
+a film of dust that settles over the rest of its half hour, and every new block sends a band of light up the towers.
 
 ## Territories grow
 

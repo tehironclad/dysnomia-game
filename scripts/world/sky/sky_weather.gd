@@ -41,10 +41,18 @@ var _base_fog_sky := 0.0
 var _base_fog_density := 0.0
 var _fog_touched := false
 var _wind := Vector3.RIGHT
+var _terrain_mat: ShaderMaterial
+var _height_at: Callable
+var _craters: Array = []      ## Crater nodes of this window's shower, in strike order
+var _crater_window := -1
+var _dust := -1.0
+const CRATER_R := 2.6
 
 
-func setup(p_sky: DeepFieldSky, p_env: Environment, p_hud: HudV2, height_at: Callable, p_address: String) -> void:
+func setup(p_sky: DeepFieldSky, p_env: Environment, p_hud: HudV2, height_at: Callable, p_address: String, terrain_mat: ShaderMaterial = null) -> void:
 	address = p_address.to_lower()
+	_terrain_mat = terrain_mat
+	_height_at = height_at
 	add_to_group("sky_weather")
 	sky = p_sky
 	env = p_env
@@ -57,6 +65,7 @@ func setup(p_sky: DeepFieldSky, p_env: Environment, p_hud: HudV2, height_at: Cal
 	meteors.name = "MeteorShower"
 	add_child(meteors)
 	meteors.setup(height_at)
+	meteors.struck.connect(_on_struck)
 	_remember_fog()
 	var cfg := get_node_or_null("/root/Config")
 	if cfg and "weather_enabled" in cfg:
@@ -159,6 +168,7 @@ func _apply_state() -> void:
 	var shower := during and kind == "meteors"
 	if shower != meteors.is_on():
 		meteors.set_shower(shower, float(forecast.get("strength", 0.0)), float(forecast.get("azimuth_deg", 0.0)), float(forecast.get("elevation_deg", 40.0)))
+	_aftermath(st)
 	if during:
 		var key := "%d:during" % int(forecast["window"])
 		if not _announced.has(key):
@@ -175,6 +185,44 @@ func _apply_state() -> void:
 
 
 var _target := 0.0
+
+
+## What a window leaves behind (the same for everyone, from the blocks): a shower's craters, a
+## storm's settled dust, both gone when the window is.
+func _aftermath(st: Dictionary) -> void:
+	var w := int(forecast.get("window", -1))
+	if w != _crater_window:
+		_crater_window = w
+		for c in _craters:
+			if is_instance_valid(c):
+				c.queue_free()
+		_craters.clear()
+		meteors.targets.clear()
+	var kind := String(st.get("kind", "clear"))
+	var phase := String(st.get("phase", "clear"))
+	if kind == "meteors" and enabled:
+		var want := WeatherForecast.crater_count(forecast, head)
+		var points := WeatherForecast.strikes(forecast, address)
+		while _craters.size() + meteors.targets.size() < want and _craters.size() + meteors.targets.size() < points.size():
+			var p: Vector2 = points[_craters.size() + meteors.targets.size()]
+			var at := Vector3(p.x, float(_height_at.call(p.x, p.y)) if _height_at.is_valid() else 0.0, p.y)
+			if phase == "during" and meteors.is_on():
+				meteors.targets.append(at)  # the meteor lands there, then the crater is placed (_on_struck)
+			else:
+				_craters.append(Crater.make(self, at, CRATER_R, false))
+	var dust := WeatherForecast.dust_at(forecast, head) if enabled else 0.0
+	if not is_equal_approx(dust, _dust):
+		_dust = dust
+		if _terrain_mat:
+			_terrain_mat.set_shader_parameter("dust_settled", dust)
+	if kind == "storm" and phase == "after" and _announced.has("%d:during" % w) and not _announced.has("%d:after" % w):
+		_announced["%d:after" % w] = true
+		if hud:
+			hud.ticker("STORM OVER · the dust settles until block %d" % ((w + 1) * WeatherForecast.WINDOW_BLOCKS), Color("#e0c9a8"), 20.0)
+
+
+func _on_struck(at: Vector3) -> void:
+	_craters.append(Crater.make(self, at, CRATER_R, true))
 
 
 func _process(delta: float) -> void:
@@ -252,4 +300,10 @@ func _set_preview(spec: String) -> void:
 	_apply_fog()
 	if kind == "meteors":
 		meteors.hold_preview()  # streaks held mid-flight and one strike, for the picture
+		for p: Vector2 in [Vector2(0.0, 28.0), Vector2(-14.0, 22.0), Vector2(-40.0, -30.0), Vector2(30.0, -60.0), Vector2(60.0, -90.0)]:
+			# a few craters, two close to the ground view's camera, as after a shower
+			_craters.append(Crater.make(self, Vector3(p.x, float(_height_at.call(p.x, p.y)) if _height_at.is_valid() else 0.0, p.y), CRATER_R, p.x > 0.0))
+	elif kind == "dust":  # the ground after a storm
+		if _terrain_mat:
+			_terrain_mat.set_shader_parameter("dust_settled", strength)
 	_explain()

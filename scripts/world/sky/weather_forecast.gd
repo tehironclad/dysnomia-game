@@ -102,6 +102,52 @@ static func sparkle(hash_hex: String) -> Dictionary:
 		"length": 0.6 + float(DeepField.mix(h, 12) % 100) / 100.0}
 
 
+## A shower's strike points (Core-relative x, z, metres), the same on every machine: from the
+## window's hash and the address, index by index. `n` points inside ±STRIKE_M.
+const STRIKE_M := 230.0
+const STRIKES := 12
+
+
+static func strikes(forecast: Dictionary, address: String, n: int = STRIKES) -> Array:
+	var out: Array = []
+	var h := String(forecast.get("hash", ""))
+	if not _is_hash(h) or String(forecast.get("kind", "")) != "meteors":
+		return out
+	for i in n:
+		var x := float(draw(h, address, 200 + i * 2) % 100000) / 100000.0 * 2.0 - 1.0
+		var z := float(draw(h, address, 201 + i * 2) % 100000) / 100000.0 * 2.0 - 1.0
+		out.append(Vector2(x * STRIKE_M, z * STRIKE_M))
+	return out
+
+
+## How many of a shower's strikes have landed by `head`: all once it has passed, a share by elapsed
+## blocks while it rains, none before. Craters are drawn for these.
+static func crater_count(forecast: Dictionary, head: int, n: int = STRIKES) -> int:
+	if String(forecast.get("kind", "")) != "meteors" or int(forecast.get("start", -1)) < 0:
+		return 0
+	var s := int(forecast["start"])
+	var e := int(forecast["end"])
+	if head < s:
+		return 0
+	if head >= e:
+		return n
+	return clampi(int(floor(float(n) * float(head - s + 1) / float(e - s))), 0, n)
+
+
+## How much of a storm's dust still lies on the ground at `head`: none before or while it blows, its
+## strength as it ends, fading to nothing by the window's end (every machine the same).
+static func dust_at(forecast: Dictionary, head: int) -> float:
+	if String(forecast.get("kind", "")) != "storm" or int(forecast.get("start", -1)) < 0:
+		return 0.0
+	var e := int(forecast["end"])
+	if head < e:
+		return 0.0
+	var window_end := (int(forecast.get("window", 0)) + 1) * WINDOW_BLOCKS
+	if head >= window_end or window_end <= e:
+		return 0.0
+	return float(forecast.get("strength", 0.0)) * (1.0 - float(head - e) / float(window_end - e))
+
+
 ## Plain words for the HUD and the Inspector.
 static func describe(forecast: Dictionary, head: int) -> String:
 	var kind := String(forecast.get("kind", "clear"))

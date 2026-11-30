@@ -35,3 +35,11 @@ func test_pause_rows_name_their_keys() -> void:
 	eq(PauseMenu._key_for("ui_cancel"), "Esc")
 	eq(PauseMenu._key_for("open_field"), ControlsHelp.key_of("open_field"))
 	check(HudLayout.slots().has("compass"), "the HUD grid has a compass slot")
+
+
+func test_click_hits_a_drawn_label() -> void:
+	var drawn := [{"name": "CORE", "at": Vector2.ZERO, "x0": 100.0, "x1": 180.0}, {"name": "FAIR", "at": Vector2(0, 112), "x0": 300.0, "x1": 400.0}]
+	eq(CompassStrip.hit(drawn, 150.0)["name"], "CORE")
+	eq(CompassStrip.hit(drawn, 399.0)["name"], "FAIR")
+	eq(CompassStrip.hit(drawn, 250.0), {}, "between labels: nothing")
+	eq(CompassStrip.hit([], 10.0), {})

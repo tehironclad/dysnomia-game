@@ -87,3 +87,24 @@ func test_words() -> void:
 	var d := MeteorShower.direction(90.0, 0.0)
 	near(d.x, 1.0, 1e-6, "east is +X")
 	near(MeteorShower.direction(0.0, 0.0).z, -1.0, 1e-6, "north is -Z")
+
+
+func test_strikes_craters_and_dust_follow_the_blocks() -> void:
+	var f := {"kind": "meteors", "start": 100, "end": 120, "strength": 0.7, "azimuth_deg": 90.0, "elevation_deg": 30.0, "window": 0, "hash": H1}
+	var pts := WeatherForecast.strikes(f, A1)
+	eq(pts.size(), WeatherForecast.STRIKES)
+	eq(pts, WeatherForecast.strikes(f, A1), "the same points every time")
+	check(pts != WeatherForecast.strikes(f, A2), "another territory, other points")
+	for p in pts:
+		check(absf(p.x) <= WeatherForecast.STRIKE_M and absf(p.y) <= WeatherForecast.STRIKE_M, "inside the territory")
+	eq(WeatherForecast.strikes({"kind": "storm", "hash": H1}, A1), [], "storms make no craters")
+	eq(WeatherForecast.crater_count(f, 99), 0, "none before")
+	eq(WeatherForecast.crater_count(f, 120), WeatherForecast.STRIKES, "all once it has passed")
+	var mid := WeatherForecast.crater_count(f, 110)
+	check(mid > 0 and mid < WeatherForecast.STRIKES, "a share while it rains: %d" % mid)
+	var st := {"kind": "storm", "start": 100, "end": 120, "strength": 0.8, "azimuth_deg": 0.0, "elevation_deg": 0.0, "window": 0, "hash": H1}
+	near(WeatherForecast.dust_at(st, 110), 0.0, 1e-9, "no settled dust while it blows")
+	near(WeatherForecast.dust_at(st, 120), 0.8, 1e-9, "its strength as it ends")
+	near(WeatherForecast.dust_at(st, 150), 0.8 * (1.0 - 30.0 / 60.0), 1e-9, "half gone half way to the window's end")
+	near(WeatherForecast.dust_at(st, 180), 0.0, 1e-9, "gone with the window")
+	near(WeatherForecast.dust_at(f, 130), 0.0, 1e-9, "a shower leaves no dust")

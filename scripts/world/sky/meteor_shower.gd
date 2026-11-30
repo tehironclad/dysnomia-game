@@ -18,6 +18,10 @@ var _clock := 0.0
 var _next := 0.0
 var _live := 0
 var _rng := RandomNumberGenerator.new()
+## Strike points queued by SkyWeather (world positions): the next impacts land there, in order,
+## and `struck` says so; with none queued a meteor burns up on the way.
+var targets: Array = []
+signal struck(at: Vector3)
 static var _mat: StandardMaterial3D
 static var _ember_mat: StandardMaterial3D
 
@@ -66,18 +70,22 @@ func _spawn_one() -> void:
 	if _live >= MAX_LIVE:
 		return
 	var at := _eye()
-	# A ground point around the player; the meteor comes down the radiant's line to it.
-	var r := _rng.randf_range(30.0, 240.0)
-	var a := _rng.randf_range(0.0, TAU)
-	var gx := at.x + cos(a) * r
-	var gz := at.z + sin(a) * r
-	var gy: float = float(_height.call(gx, gz)) if _height.is_valid() else at.y
-	var end := Vector3(gx, gy, gz)
+	var impact := not targets.is_empty()
+	var end: Vector3
+	if impact:
+		end = targets.pop_front()  # the forecast's strike point (the same on every machine)
+	else:
+		# A ground point around the player; the meteor comes down the radiant's line and burns up.
+		var r := _rng.randf_range(30.0, 240.0)
+		var a := _rng.randf_range(0.0, TAU)
+		var gx := at.x + cos(a) * r
+		var gz := at.z + sin(a) * r
+		var gy: float = float(_height.call(gx, gz)) if _height.is_valid() else at.y
+		end = Vector3(gx, gy, gz)
 	var side := _radiant.cross(Vector3.UP).normalized()
 	if side.length() < 0.5:
 		side = Vector3.RIGHT
 	var start := end + _radiant * 560.0 + side * _rng.randf_range(-40.0, 40.0)
-	var impact := _rng.randf() < 0.35
 	if not impact:
 		end = start.lerp(end, _rng.randf_range(0.45, 0.75))  # burns up on the way
 	_fly(start, end, _rng.randf_range(0.7, 1.1), _rng.randf_range(12.0, 24.0), impact)
@@ -169,6 +177,7 @@ func _strike(at: Vector3, hold_it: bool = false) -> void:
 	LandDust.spawn(self, at + Vector3(0.4, 0.0, -0.3), 0.7)
 	if hold_it:
 		return
+	struck.emit(at)
 	if at.distance_to(_eye()) < 160.0:
 		Cues.play(self, "meteor")
 	var tw := create_tween()
