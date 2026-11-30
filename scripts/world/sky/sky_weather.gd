@@ -21,6 +21,10 @@ const FOG_DENSITY_MAX := 0.02
 const FOG_DUST := Color(0.42, 0.37, 0.31)
 
 signal block_seen(number: int, hash: String)  ## a new head block, with its hash (the score's note)
+signal season_changed(text: String)           ## "season 281 · Quiet Lattice" (Season), once its block is read
+
+var season_text := ""
+var _season_i := -1
 
 var address := ""
 var sky: DeepFieldSky
@@ -127,6 +131,15 @@ func _poll() -> void:
 			if not sp.is_empty() and enabled:
 				meteors.sparkle(sp)
 		_last_hash = h
+		var si := Season.index(head)
+		if si != _season_i:
+			var rs: Dictionary = await Chain.rpc.get_block(Season.start(head))
+			if not is_inside_tree():
+				return
+			if rs.get("ok", false) and rs["result"] is Dictionary:
+				_season_i = si
+				season_text = Season.label(head, String(rs["result"].get("hash", "")))
+				season_changed.emit(season_text)
 		var w := WeatherForecast.window_of(head)
 		if w != _window:
 			var start := WeatherForecast.window_start(head)
@@ -295,6 +308,21 @@ func _explain() -> void:
 			describe(), WeatherForecast.WINDOW_BLOCKS, 100 - WeatherForecast.STORM_PCT - WeatherForecast.METEORS_PCT,
 			WeatherForecast.STORM_PCT, WeatherForecast.METEORS_PCT, WeatherForecast.SPARKLE_ONE_IN,
 			"" if enabled else "\nWeather is off in Settings: the sky stays clear."])
+	if season_text != "":
+		Inspector.register(_season_anchor(), "Season",
+			"%s: every %s blocks (~11.6 days) is a season, named from its first block's hash (block %s; the Deep Field mix picks two words). A shared name for a stretch of the chain; nothing resets. %s blocks to the next." % [
+				season_text, TokenFormat.group(str(Season.SEASON_BLOCKS)), TokenFormat.group(str(Season.start(head))), TokenFormat.group(str(Season.blocks_left(head)))])
+
+
+var _season_node: Node
+
+
+func _season_anchor() -> Node:
+	if _season_node == null:
+		_season_node = Node.new()
+		_season_node.name = "SeasonExplanation"
+		add_child(_season_node)
+	return _season_node
 
 
 ## A tool's preview: the weather held at full strength, never from the chain.

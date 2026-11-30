@@ -126,6 +126,9 @@ A Dysnomia day is 34 hours, read from block timestamps, so everyone shares it. B
 airless sunlight; at night the towers' windows light up, the fair's bulbs and searchlights come on, and a City's
 aurora shows. The Steward at the Core greets you, explains what the land asks, and comments on the weather.
 
+Every 100,000 blocks is a season, named from its first block's hash; the clock shows it, so "back in Quiet
+Lattice" means the same blocks to everyone. React three days running and your tower carries a flame.
+
 ## Weather
 
 Dysnomia has no air, so the sky is clear: stars, Eris, the sun, the Mandelbrot set with this territory's point

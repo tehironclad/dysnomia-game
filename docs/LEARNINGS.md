@@ -1386,3 +1386,21 @@ size rules for her files (68 KB sources, 256 KB "operator" PDFs), and the domain
   the fair alone and in tools; `FairSite.set_night`), and a City's aurora is a night thing (×0.15 by day). The
   time is DysnomiaTime from block timestamps: the same day for everyone. Shots: `--view=fair --day-fraction=0.5|0.0`.
 - **Check:** `tests/test_steward_night.gd`.
+
+## 33. Seasons, the streak flame, the Core's light as a volume (2026-11-30)
+
+- **Seasons** (`Season`, pure, `scripts/state/`): every 100,000 blocks (~11.6 days) is a season, named from its
+  first block's hash (two words from fixed lists by the Deep Field mix: "season 281 · Quiet Lattice"). A shared name
+  for a stretch of the chain; nothing resets, nothing is awarded. `SkyWeather` reads the season's first block once
+  per season (one call) and the HUD clock shows the label under the block line; the Inspector explains it with the
+  block and the blocks left. The next season's name is unknowable until its block exists.
+- **The streak flame:** `PlayerRecord.current` (YUE mint logs by DysnomiaTime day, LEARNINGS §20/§24) was already a
+  tracker goal; now your own tower carries a flame from 3 days running (`BarColumns.set_streak`, `flame_for`). Only
+  yours: others' streaks would need their logs read.
+- **Ultra: the Core's light is a volume** (`territory_v2._add_core_fog`): a `FogVolume` cylinder (9 × 46 m) in the
+  territory's colour over the Heart; drawn only where the level's volumetric fog is on (Ultra), nothing elsewhere.
+- **Found on the way (fixed):** Ultra switched volumetric fog on with Godot's defaults (density 0.05, white albedo,
+  sky affect 1), which filled the whole territory with white haze: a "cloudy atmosphere" on any GPU that calibrated
+  to Ultra. `Config.apply()` now zeroes the global volumetric density, albedo, emission, sky affect and ambient
+  inject at Ultra, so only FogVolumes draw. Check it with `--quality=4 --view=core` (slow on lavapipe).
+- **Check:** `tests/test_season.gd`.

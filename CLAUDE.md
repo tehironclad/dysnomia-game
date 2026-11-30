@@ -275,6 +275,8 @@
 - Music (`scripts/audio/jukebox.gd`, autoload `Jukebox`, SERVER.md §8e): the player's own .ogg/.mp3/.wav from
   `user://music` + a chosen folder, keys `,` `;` `.`, the score ducks; song requests `NetJukebox` (C 60 / S 120,
   feature "jukebox"), shown as lines; direct audio links play only with the opt-in on. Settings › Music.
+- `Season` (100,000-block seasons named from their first block hash; the HUD clock, LEARNINGS §33), the streak flame
+  on your own tower (`BarColumns.set_streak`), the Core's `FogVolume` (Ultra only).
 - Settings has pages (`PAGES`; `--settings-tab=`), the Steward speaks (`VoiceLines.STEWARD`, `ActLoop.say_line`;
   recordings in `assets/audio/voices/steward/`), day and night follow `DeepFieldSky.night_changed` (towers' windows,
   the fair's lights, the aurora; LEARNINGS §32). Anything lit "at night" takes its night from the sky, never a clock.

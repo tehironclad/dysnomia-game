@@ -671,6 +671,15 @@ func apply() -> void:
 		_environment.ssil_enabled = p["ssil"]
 		_environment.glow_enabled = p["glow"]
 		_environment.volumetric_fog_enabled = p["volumetric_fog"]
+		if p["volumetric_fog"]:
+			# Ultra: volumetric fog is on only so FogVolumes (the Core's light, 2026-11-30) can draw. Godot's
+			# defaults (density 0.05, white albedo, sky affect 1) fill an airless moon with white haze: zero them.
+			_environment.volumetric_fog_density = 0.0
+			_environment.volumetric_fog_albedo = Color(0.02, 0.02, 0.03)
+			_environment.volumetric_fog_emission = Color.BLACK
+			_environment.volumetric_fog_sky_affect = 0.0
+			_environment.volumetric_fog_length = 96.0
+			_environment.volumetric_fog_ambient_inject = 0.0
 		if _outdoor and _environment.fog_enabled:
 			# A shortened view: depth fog over its last stretch hides the cut (the sky is unaffected).
 			var far := far_m()

@@ -22,6 +22,7 @@ var clock: Label
 var hint: HBoxContainer
 var ticker_box: VBoxContainer
 var compass: CompassStrip   # the places by bearing and distance (HudLayout "compass")
+var season := ""            # "season 281 · Quiet Lattice" (Season; SkyWeather reads its block)
 var where_box: PanelContainer
 var _facts := {}  # key → FactLabel
 var _fact_labels := {}  # key → its caption label (compact mode hides rows)
@@ -518,4 +519,5 @@ func _process(delta: float) -> void:
 	_clock_t = 0.25  # the clock text is rebuilt 4×/s, not every frame
 	var t := _sky.now_unix()
 	clock.text = (("block %s · %s" % [TokenFormat.group(str(Chain.head_block)), DysnomiaTime.format(t)]) if t >= 0 else "block — · time unknown") \
+		+ (("\n" + season) if season != "" else "") \
 		+ "\nWORLD " + {"latent": "not deployed yet", "stirring": "· deployer moved", "unverified": "· unverified code", "live": "LIVE", "unknown": "—"}.get(World.status, "—")

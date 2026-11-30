@@ -147,6 +147,8 @@ func _ready() -> void:
 	weather.name = "Weather"
 	add_child(weather)
 	weather.setup(sky, $WorldEnvironment.environment, hud, terrain.get_height_at, String(territory["address"]), terrain.material)
+	weather.season_changed.connect(func(t): hud.season = t)
+	_add_core_fog(DeepField.to_color(terrain.params["color"]), terrain.heightfield.core_height)
 	actions = CoreActions.new()
 	actions.name = "Actions"
 	add_child(actions)
@@ -498,6 +500,8 @@ func _on_state_changed() -> void:
 	terrain.set_activity(0.85 + 0.15 * minf(1.0, reactors / 8.0), state.lit_bands())
 	if state.total_hypobar.has_value():
 		columns.update_board(state.board, state.block, Session.wallet)
+	if Session.wallet != "":  # your streak (PlayerRecord, YUE mint logs): a flame on your tower from 3 days
+		columns.set_streak(Session.wallet, Session.record.current if Session.record != null and Session.record.ok else 0)
 		# Development: tier from the Hypobar total, energy from the Epibar total.
 		var hypo := BigInt.coerce(state.total_hypobar.value)
 		var epi := BigInt.coerce(state.total_epibar.value) if state.total_epibar.has_value() else PackedInt64Array()
@@ -1010,6 +1014,23 @@ func _toggle_monitor() -> void:
 		_monitor.visible = false
 		hud.add_child(_monitor)
 	_monitor.cycle()
+
+
+## Ultra: the Core's light becomes a volume (FogVolume in the territory's colour; drawn only where
+## the level's volumetric fog is on, nothing otherwise). Detail only.
+func _add_core_fog(tint: Color, core_y: float) -> void:
+	var fv := FogVolume.new()
+	fv.name = "CoreLightVolume"
+	fv.shape = RenderingServer.FOG_VOLUME_SHAPE_CYLINDER
+	fv.size = Vector3(9.0, 46.0, 9.0)
+	var m := FogMaterial.new()
+	m.density = 0.06
+	m.albedo = tint.lerp(Color.WHITE, 0.3)
+	m.emission = tint * 0.35
+	m.edge_fade = 0.25
+	fv.material = m
+	add_child(fv)
+	fv.position = Vector3(0.0, core_y + 23.0, 0.0)
 
 
 ## Day and night (DeepFieldSky.night_changed, from the block clock): what follows it.
