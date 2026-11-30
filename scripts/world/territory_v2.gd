@@ -31,6 +31,7 @@ var actions: CoreActions
 var lattice: WorldLattice
 var help: ControlsHelp
 var pause: PauseMenu  # Esc with nothing open (scripts/ui/pause_menu.gd)
+var tour: FirstLanding  # the first landing: a walk to the spots that matter (scripts/world/play/)
 var guide: GuidePanel
 var opportunities: OpportunitiesPanel
 var score: TerritoryScore
@@ -227,7 +228,7 @@ func _ready() -> void:
 	_panels.add_child(guide)
 	pause = PauseMenu.new()
 	_panels.add_child(pause)
-	pause.build(["resume", "controls", "guide", "settings", "field", "front_door", "quit"])
+	pause.build(["resume", "controls", "guide", "tour", "settings", "field", "front_door", "quit"])
 	pause.resumed.connect(_resume)
 	pause.picked.connect(_on_pause_pick)
 	if view == "":
@@ -315,6 +316,38 @@ func _ready() -> void:
 		_on_state_changed()
 	if _back_door != "":
 		_arrive_from(_back_door)
+	elif view == "":
+		_first_landing()
+
+
+## The first ever arrival (this machine): the tour, after the warp's card has gone.
+## Tools: --tour=N stands at step N with its card.
+func _first_landing() -> void:
+	var n := -1
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--tour="):
+			n = int(a.substr(7))
+	if n < 0 and (FirstLanding.toured() or not Config.is_interactive()):
+		return
+	tour = FirstLanding.new()
+	tour.name = "FirstLanding"
+	add_child(tour)
+	tour.setup(player, core, hud)
+	if n >= 0:
+		tour.preview(n)
+		return
+	await get_tree().create_timer(2.0).timeout
+	if is_inside_tree() and not DoorSequence.active_in(self) and player.process_mode == Node.PROCESS_MODE_INHERIT:
+		tour.start()
+
+
+func _start_tour() -> void:
+	if tour == null:
+		tour = FirstLanding.new()
+		tour.name = "FirstLanding"
+		add_child(tour)
+		tour.setup(player, core, hud)
+	tour.start()
 
 
 ## One stage done: timed (LoadProfile), reported (build_progress), and in a staged build
@@ -776,6 +809,9 @@ func _on_pause_pick(what: String) -> void:
 			_toggle_settings()
 		"field":
 			Travel.field(get_tree())
+		"tour":
+			_resume()
+			_start_tour()
 		"front_door":
 			get_tree().change_scene_to_file(FRONT_DOOR)
 

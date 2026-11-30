@@ -68,7 +68,7 @@ const F_SPEAKING := 16
 const F_FIRST_PERSON := 32
 
 ## Held animation (u8): 0 = follow movement; else a clip HumanAvatar knows.
-const ANIMS := ["", "Driving", "Sitting_Idle", "Sitting_Talking", "Idle_Talking", "Dance"]
+const ANIMS := ["", "Driving", "Sitting_Idle", "Sitting_Talking", "Idle_Talking", "Dance", "Interact"]  # Interact = a wave (Emotes)
 
 ## Positions are int32 centimetres (±21 km); yaw is u16 over a full turn.
 const POS_SCALE := 100.0

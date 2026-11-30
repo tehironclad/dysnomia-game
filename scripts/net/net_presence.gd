@@ -128,7 +128,8 @@ func _process(_delta: float) -> void:
 	if player and Net.is_online():
 		var model := player.get_node_or_null("PlayerModel") as Node3D
 		var yaw := model.global_rotation.y if model else player.global_rotation.y
-		Net.send_state(player.global_position, yaw, local_flags())
+		var em := player.get_node_or_null("Emotes")
+		Net.send_state(player.global_position, yaw, local_flags(), em.anim_index() if em else 0)
 	var now := float(Time.get_ticks_msec())
 	for id in remotes:
 		var r: RemotePlayer = remotes[id]

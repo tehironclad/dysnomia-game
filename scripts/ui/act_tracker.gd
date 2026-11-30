@@ -6,6 +6,8 @@ extends PanelContainer
 ## The last line is today's challenge (DailyRun: the day's game, your tries, time left; local facts).
 
 const SHOW_ACTS := 3
+## Plain words first: what each act gives (the calls are in the tooltip and the Guide).
+const REWARDS := "Su at a pylon: your bar here grows, +1 YUE · the Room: your words on the chain · Beat at the Heart: the land's heartbeat, yours"
 const SHOW_GOALS := 2  # the rest: the Steward at the Core, and the guide
 
 var _acts: VBoxContainer
@@ -28,6 +30,14 @@ func _ready() -> void:
 	head.add_theme_color_override("font_color", DeepFieldTheme.MUTED)
 	head.text = "WHAT TO DO HERE"
 	v.add_child(head)
+	var why := Label.new()  # the three rewards in plain words, before any number (IDEAS §1)
+	why.theme_type_variation = "MutedLabel"
+	why.add_theme_font_size_override("font_size", DeepFieldTheme.FS_CAPTION)
+	why.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	why.text = REWARDS
+	why.tooltip_text = "Su: CHEON.Su at this QING grows your Hypobar here and pays 1 YUE. The Room: CHOA.Chat, your line in this QING's log. Beat: META.Beat, gated by four holdings."
+	why.mouse_filter = Control.MOUSE_FILTER_PASS
+	v.add_child(why)
 	_acts = VBoxContainer.new()
 	_acts.add_theme_constant_override("separation", 3)
 	v.add_child(_acts)

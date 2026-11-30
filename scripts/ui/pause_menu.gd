@@ -16,6 +16,7 @@ const ROWS := {
 	"guide": ["Guide: the acts and money", "guide"],
 	"settings": ["Settings", "settings"],
 	"field": ["The Field: every territory", "open_field"],
+	"tour": ["Show me around (the first landing)", ""],
 	"front_door": ["Front door", ""],
 	"quit": ["Quit the game", ""],
 }

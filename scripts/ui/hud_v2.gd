@@ -94,6 +94,17 @@ func _build_where() -> void:
 		f.visible = shown
 		grid.add_child(f)
 		_facts[row[0]] = f
+	# Every number above has a source: the H chip beside them says so (IDEAS §1).
+	var how := HBoxContainer.new()
+	how.add_theme_constant_override("separation", 8)
+	how.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	col.add_child(how)
+	how.add_child(DeepFieldTheme.key_chip(ControlsHelp.key_of("inspect")))
+	var hl := Label.new()
+	hl.theme_type_variation = "MutedLabel"
+	hl.add_theme_font_size_override("font_size", DeepFieldTheme.FS_CAPTION)
+	hl.text = "how is this drawn: each number's source and block"
+	how.add_child(hl)
 
 
 ## Top-right: who you are (face, name, the notification slot), the clock, and

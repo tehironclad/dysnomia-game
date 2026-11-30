@@ -91,6 +91,7 @@ static func flags_for(wallet: String) -> Dictionary:
 	c.load(PROGRESS_PATH)
 	return {
 		"arrived": bool(c.get_value("local", "arrived", false)),
+		"toured": bool(c.get_value("local", "toured", false)),  # the first landing tour (FirstLanding)
 		"door": bool(c.get_value(wallet, "door", false)) if wallet != "" else false,
 		"beat": bool(c.get_value(wallet, "beat", false)) if wallet != "" else false,
 	}
@@ -99,5 +100,5 @@ static func flags_for(wallet: String) -> Dictionary:
 static func set_flag(wallet: String, flag: String) -> void:
 	var c := ConfigFile.new()
 	c.load(PROGRESS_PATH)
-	c.set_value("local" if flag == "arrived" else wallet, flag, true)
+	c.set_value("local" if flag in ["arrived", "toured"] else wallet, flag, true)
 	c.save(PROGRESS_PATH)
