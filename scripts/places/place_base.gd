@@ -122,6 +122,9 @@ func setup_hud(title: String) -> void:
 	_panels.layer = 26
 	add_child(_panels)
 	activity_feed = feed
+	var steps := player.get_node_or_null("Footsteps") if player else null
+	if steps:
+		steps.surface_fn = func() -> String: return "metal"  # every place has a metal floor
 	pause = PauseMenu.new()
 	_panels.add_child(pause)
 	pause.build(["resume", "leave", "controls", "settings", "front_door", "quit"])

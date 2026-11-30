@@ -20,6 +20,8 @@ const RAMP_S := 10.0
 const FOG_DENSITY_MAX := 0.02
 const FOG_DUST := Color(0.42, 0.37, 0.31)
 
+signal block_seen(number: int, hash: String)  ## a new head block, with its hash (the score's note)
+
 var address := ""
 var sky: DeepFieldSky
 var env: Environment
@@ -120,6 +122,7 @@ func _poll() -> void:
 		head = String(res.get("number", "0x0")).hex_to_int()
 		var h := String(res.get("hash", ""))
 		if h != _last_hash and _last_hash != "":  # the first read is not an event
+			block_seen.emit(head, h)
 			var sp := WeatherForecast.sparkle(h)
 			if not sp.is_empty() and enabled:
 				meteors.sparkle(sp)

@@ -132,6 +132,10 @@ func _ready() -> void:
 	close_btn.text = "Close"
 	close_btn.pressed.connect(func(): settings_closed.emit())
 	row.add_child(close_btn)
+	var keys_btn := Button.new()  # Controls: remap any key (KeyMap, ControlsPanel)
+	keys_btn.text = "Controls…"
+	keys_btn.pressed.connect(_open_controls)
+	row.add_child(keys_btn)
 	var net_btn := Button.new()  # Online & voice (Net): the game server, sign-in, mic, mutes
 	net_btn.text = "Online & voice…"
 	net_btn.pressed.connect(_open_net)
@@ -478,6 +482,19 @@ func _open_wallet_test() -> void:
 	await get_tree().process_frame
 	_wallet_test.global_position = ((get_viewport_rect().size - _wallet_test.size) * 0.5).max(Vector2.ZERO)
 	_wallet_test.run()
+
+
+var _controls: ControlsPanel
+
+
+func _open_controls() -> void:
+	if _controls == null:
+		_controls = ControlsPanel.new()
+		add_child(_controls)
+		_controls.top_level = true
+	_controls.visible = true
+	await get_tree().process_frame
+	_controls.global_position = ((get_viewport_rect().size - _controls.size) * 0.5).max(Vector2.ZERO)
 
 
 func _open_net() -> void:

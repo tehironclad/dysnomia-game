@@ -89,7 +89,7 @@ Every move previews from your wallet first. Nothing reports success until the ch
 | Gamepad | left stick move · right stick look · A jump · X use · Y fly · Start the menu (F1 lists the rest) |
 | , · ; · . | your own music: previous · pause/play · next (drop .ogg / .mp3 / .wav in Settings › Music › Open folder; request songs from others over the game server) |
 
-F1 in game lists the same controls, read from the input map.
+F1 in game lists the same controls, read from the input map. Any key can be changed in Settings › Controls…
 
 **Explore** lands where people are: the QING with the most players online by the game server's counts, else a developed one. **Your look** (a front door button; it opens by itself on the first launch) picks your head, outfit and body on this machine, with or without a wallet; a wallet's outfit is what everyone else sees.
 

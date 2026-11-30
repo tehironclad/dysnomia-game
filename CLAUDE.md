@@ -275,6 +275,9 @@
 - Music (`scripts/audio/jukebox.gd`, autoload `Jukebox`, SERVER.md §8e): the player's own .ogg/.mp3/.wav from
   `user://music` + a chosen folder, keys `,` `;` `.`, the score ducks; song requests `NetJukebox` (C 60 / S 120,
   feature "jukebox"), shown as lines; direct audio links play only with the opt-in on. Settings › Music.
+- Keys are remappable (`KeyMap`, `user://keys.cfg`, Settings › Controls… `ControlsPanel`, LEARNINGS §30): never read
+  a key literal, always `ControlsHelp.key_of`. `ScoreLife` adds a note per block, a swell on bars moved and a kick on
+  a Beat over the drone; `Footsteps` (player child) crunches regolith / taps metal per stride (`surface_fn`).
 - Photo mode (`PhotoMode`, F10, LEARNINGS §29: the HUD hidden, a free camera, a frame with the block, E saves to
   `user://photos`; shot `--photo`), the Esc menu's "You" (`IdentityCard` in play), `PlazaLife` (ambient visitors
   weighed toward real activity: server place events, room lines, players online; scenery, never a chain fact).

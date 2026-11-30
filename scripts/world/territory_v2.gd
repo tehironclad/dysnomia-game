@@ -210,6 +210,15 @@ func _ready() -> void:
 	add_child(score)
 	if view == "" or OS.get_cmdline_user_args().has("--score"):
 		score.play_for(String(territory["address"]), terrain.params, String(territory.get("entropy", "1")))
+		var life := ScoreLife.new()  # a note per block, a swell when bars move, a kick on a Beat
+		life.name = "ScoreLife"
+		add_child(life)
+		life.setup(terrain.params, String(territory.get("entropy", "1")), weather, state, actions)
+	var steps := player.get_node_or_null("Footsteps")
+	if steps:
+		steps.surface_fn = func() -> String:
+			var d := Vector2(player.global_position.x - core.global_position.x, player.global_position.z - core.global_position.z).length()
+			return Footsteps.surface_at(d, CoreDressing.PLAZA_R, false)
 	_panels = CanvasLayer.new()
 	_panels.name = "Panels"
 	_panels.layer = PANELS_LAYER
@@ -327,6 +336,9 @@ func _ready() -> void:
 		_first_landing()
 	if view == "" and OS.get_cmdline_user_args().has("--photo"):  # tools: photo mode's frame and strip
 		_toggle_photo()
+	if OS.get_cmdline_user_args().has("--controls"):  # tools: Settings › Controls… (the key remapper)
+		_toggle_settings()
+		_settings._open_controls()
 
 
 ## The first ever arrival (this machine): the tour, after the warp's card has gone.

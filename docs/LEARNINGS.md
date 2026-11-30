@@ -1333,3 +1333,20 @@ size rules for her files (68 KB sources, 256 KB "operator" PDFs), and the domain
   the next place by weight, never the one they stand at. They are scenery (the Inspector says so); they are bumpable
   like the fair's visitors. Hidden in headless runs.
 - **Check:** `tests/test_plaza_photo.gd`; shots `--photo`, `--view=core` (visitors on the plaza).
+
+## 30. Remappable keys, a score with movement, footsteps (2026-11-30)
+
+- **Keys** (`KeyMap`, `scripts/core/keymap.gd`; Settings › Controls… = `ControlsPanel`): every action F1 lists can be
+  rebound to any key; `user://keys.cfg` (section `keys`, action → physical keycode) is applied over the project's
+  InputMap at start (`Config._ready`) and on each change. Only keyboard events are replaced; mouse and gamepad stay.
+  Conflicts are shown in red with the other action. Reset all = `InputMap.load_from_project_settings()` and the file
+  removed. Every hint reads the InputMap (`ControlsHelp.key_of`), so a remapped key shows everywhere (the HUD's key row
+  and the compass are rebuilt on the next scene). Tool: `--controls` (a territory: Settings with the panel open).
+- **A score with movement** (`ScoreLife`, `scripts/audio/`): over the static drone, three sounds from live state:
+  a note per new head block, its pitch a step of an 8-note ladder over the drone's root picked by the block hash
+  (`SkyWeather.block_seen`, `note_freq`); a chord swell when bars move here (`TerritoryState.bars_moved`); a kick on
+  a confirmed Beat (`CoreActions.beat_confirmed`). Rendered once per pitch, cached, Music bus. Never per frame.
+- **Footsteps** (`Footsteps`, a child of the player): a regolith crunch every stride (1.3 m at a walk to 2.2 m at a
+  sprint, `stride_for`), a metal tap on the Core's plaza (`CoreDressing.PLAZA_R`) and in every place
+  (`surface_at`); three synthesised variants each, a little louder at a run, SFX bus; nothing while flying.
+- **Check:** `tests/test_keys_sound.gd`.

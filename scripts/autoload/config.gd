@@ -159,6 +159,7 @@ func first_run() -> bool:
 func _ready() -> void:
 	_first_run = not FileAccess.file_exists(SETTINGS_PATH)
 	load_settings()
+	KeyMap.apply(KeyMap.load_overrides())  # the player's own keys over the project's (user://keys.cfg)
 	# `-- --quality=0` (Potato) … 4 (Ultra) on the command line: applied and saved, and fixed for this session.
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--quality="):
