@@ -85,6 +85,7 @@ Every move previews from your wallet first. Nothing reports success until the ch
 | Esc | the menu: resume, controls, guide, "show me around" (the first landing tour), settings, the Field, front door, quit |
 | 5 · 6 · 7 · 8 | emotes: wave · dance · sit · talk (others online see them; moving ends one) |
 | F1 · F2 · F3 | controls · settings · performance overlay |
+| F10 | photo mode: a free camera, the HUD hidden, a framed picture with the block; E saves a PNG (Esc menu: Open the photos folder) |
 | Gamepad | left stick move · right stick look · A jump · X use · Y fly · Start the menu (F1 lists the rest) |
 | , · ; · . | your own music: previous · pause/play · next (drop .ogg / .mp3 / .wav in Settings › Music › Open folder; request songs from others over the game server) |
 

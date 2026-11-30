@@ -1313,3 +1313,23 @@ size rules for her files (68 KB sources, 256 KB "operator" PDFs), and the domain
   (`CompassStrip.place_clicked`) walks the body there (`auto_walk_to` at 4.6 m/s, a straight line: a wall can stop
   it; any move key or jump stops it, so does arriving within 4 m or 90 s). The menu's subtitle says so.
 - **Check:** `tests/test_weather.gd` (strikes, crater_count, dust_at), `tests/test_compass.gd` (hit).
+
+## 29. Photo mode, the You page in play, visitors with intent (2026-11-30)
+
+- **Photo mode** (`PhotoMode`, `scripts/ui/photo_mode.gd`; F10 = `photo_mode`, also the Esc menu): every CanvasLayer
+  is hidden (and shown again on leaving), a free camera takes the player's camera's place (WASD fly, mouse look, Space
+  up, Ctrl down, Shift fast, wheel = FOV 15-110 deg), F toggles depth of field (`CameraAttributesPractical`, far blur
+  from 18 m, near under 2 m), Z the frame. The frame is a hairline border, "DYSNOMIA · PULSECHAIN" and a caption with
+  the territory's name, its c, the head block and the DysnomiaTime: the HUD's own numbers, nothing invented. E saves
+  `user://photos/<slug>-<block>-<n>.png` (the strip and the note hidden for the capture; the Esc menu's "Open the
+  photos folder" opens it). The body is held, the world keeps living. Tool: `--photo` (no `--view`).
+- **You, in play:** the Esc menu's "You" shows the front door's `IdentityCard` (identity, holdings, head/outfit/body
+  pickers) centred over the world; Esc closes it. No new reads: the card refreshes from Session.
+- **Visitors with intent** (`PlazaLife`, `scripts/world/npc/`): `Shares.crowd(5, 2)` ambient visitors
+  (`AmbientNPC`) on the plaza walk between the Room's door, the Steward, the arcade/pub door, the fair, the pad and the
+  Swap Hall (the plaza-side edge of each). Every 20 s the places are weighed (`weigh`, pure): +3 per server "place"
+  event for this QING this session (`Net.activity.items`), +3 per room line in the last ~360 blocks at the door
+  (capped at 3), +4 per player online standing within 30 m of a place; nothing = an even wander. `pick` (pure) draws
+  the next place by weight, never the one they stand at. They are scenery (the Inspector says so); they are bumpable
+  like the fair's visitors. Hidden in headless runs.
+- **Check:** `tests/test_plaza_photo.gd`; shots `--photo`, `--view=core` (visitors on the plaza).

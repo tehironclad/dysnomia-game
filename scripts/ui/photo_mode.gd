@@ -139,7 +139,7 @@ func _build_overlay(host: Node) -> void:
 	_caption.add_theme_constant_override("outline_size", 6)
 	_caption.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
 	_caption.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	_caption.position = Vector2(34, -70)
+	_caption.position = Vector2(34, -104)  # two lines, clear of the controls strip
 	_frame.add_child(_caption)
 	var brand := Label.new()
 	brand.theme_type_variation = "DisplayLabel"
