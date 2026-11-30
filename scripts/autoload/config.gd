@@ -151,6 +151,11 @@ var _fog_density := 0.0
 var _hybrid_thread: Thread
 
 
+## True when settings.cfg did not exist when the game started: the first launch on this machine.
+func first_run() -> bool:
+	return _first_run
+
+
 func _ready() -> void:
 	_first_run = not FileAccess.file_exists(SETTINGS_PATH)
 	load_settings()

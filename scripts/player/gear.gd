@@ -108,6 +108,17 @@ func refresh() -> void:
 		model.set_head(pick if pick != "" else ps.head_kind(), AvatarHeads.accessories_for(ps.username, ps.lau_name, ps.lau_symbol))
 		# No bars anywhere: the bear is drawn grey (no colour until it has acted).
 		model.modulate_grey(Session.bars.is_empty())
+	elif model and w == "":
+		# A visitor: the look they picked at the front door (LookPicker), this machine only.
+		var vk := LookPicker.VISITOR
+		if model.has_method("set_body"):
+			model.set_body(AvatarHeads.local_body(vk))
+		var own := Outfits.local_choice(vk)
+		if own != "" and model.has_method("set_outfit"):
+			model.set_outfit(own, 0)
+		var pick := AvatarHeads.local_choice(vk)
+		if pick != "":
+			model.set_head(pick, [])
 
 
 func _apply(has_bars: bool, n: int, leads: bool, first: bool) -> void:

@@ -275,6 +275,11 @@
 - Music (`scripts/audio/jukebox.gd`, autoload `Jukebox`, SERVER.md §8e): the player's own .ogg/.mp3/.wav from
   `user://music` + a chosen folder, keys `,` `;` `.`, the score ducks; song requests `NetJukebox` (C 60 / S 120,
   feature "jukebox"), shown as lines; direct audio links play only with the opt-in on. Settings › Music.
+- First five minutes (LEARNINGS §27): `FirstLanding` (the first arrival's walk to the pylon, door, Heart, Steward;
+  Esc menu "Show me around"; shot `--tour=N`), `ActTracker.REWARDS` (plain words first), `LivelyPick` (Explore =
+  the QING with most players online by `Net.room_counts()`, else developed), `LookPicker` (front door "look",
+  `--open=look`; visitors' look under the key `visitor`), `Emotes` (5–8; anim byte over the server). Keep the first
+  minutes free of numbers and jargon; every new act gets its plain-words line.
 - Esc menu (`PauseMenu`; territory and places), gamepad bindings in `project.godot` (`ControlsHelp.pad_of`), the
   compass strip (`CompassStrip`, HudLayout "compass"; `territory_v2._compass_places()` lists the places: add a new
   building there). Shots: `--view=hud` (compass), `--toggle=pause`.

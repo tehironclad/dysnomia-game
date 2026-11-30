@@ -82,12 +82,15 @@ Every move previews from your wallet first. Nothing reports success until the ch
 | M | the Field |
 | G | Guide: the acts |
 | F | flashlight |
-| Esc | the menu: resume, controls, guide, settings, the Field, front door, quit |
+| Esc | the menu: resume, controls, guide, "show me around" (the first landing tour), settings, the Field, front door, quit |
+| 5 · 6 · 7 · 8 | emotes: wave · dance · sit · talk (others online see them; moving ends one) |
 | F1 · F2 · F3 | controls · settings · performance overlay |
 | Gamepad | left stick move · right stick look · A jump · X use · Y fly · Start the menu (F1 lists the rest) |
 | , · ; · . | your own music: previous · pause/play · next (drop .ogg / .mp3 / .wav in Settings › Music › Open folder; request songs from others over the game server) |
 
 F1 in game lists the same controls, read from the input map.
+
+**Explore** lands where people are: the QING with the most players online by the game server's counts, else a developed one. **Your look** (a front door button; it opens by itself on the first launch) picks your head, outfit and body on this machine, with or without a wallet; a wallet's outfit is what everyone else sees.
 
 ## Your avatar
 

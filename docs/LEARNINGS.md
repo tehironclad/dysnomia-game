@@ -1268,3 +1268,28 @@ size rules for her files (68 KB sources, 256 KB "operator" PDFs), and the domain
   adds itself there (and to `_road_places()`).
 - **Check:** `tests/test_weather.gd`, `tests/test_compass.gd`, `tests/test_jukebox.gd`; shots `--weather=…`,
   `--view=hud` (the compass), `--view=hud --toggle=pause`.
+
+## 27. First five minutes (2026-11-30)
+
+- **Explore lands somewhere alive** (`LivelyPick`, pure): the known QING with the most players online by the game
+  server's own counts (`C_INFO`/`S_INFO` `rooms`, asked once on welcome and every 60 s at the front door;
+  "<qing>/<place>" counts toward its QING; unknown rooms ignored), else the featured developed QING (tier ≥ 2), else
+  any; the door's subtitle says why ("3 players online now" / "developed · City"). No counts = no online claim.
+  **Your look** (`LookPicker`, front door panel "look", `--open=look`): head, outfit (3 palette swatches) and body,
+  saved by the existing local-choice setters under the wallet, or under the key `visitor` with no wallet (Gear and
+  `Net.profile()` honour it; a visitor never gets a name). Opens itself once on the first launch (`Config.first_run()`
+  + flag `look_seen` in `user://identity.cfg`), never in a tool run.
+- **The first landing** (`FirstLanding`, `scripts/world/play/`): on the first ever arrival on this machine (Acts
+  local flag `toured`; not after a door, not in a tool run) the body auto-walks (`auto_walk_to`, 2.8 m/s) to the
+  Rod pylon, the Room's door, the Heart and the Steward, with one card each (`steps()`: pure, the key names read
+  from the InputMap): any key = next, Esc = skip, a card moves on by itself after 9 s. The Esc menu's "Show me
+  around" replays it. Tool: `--tour=N` (no `--view`: the player's camera) stands at step N with its card.
+- **Plain words before numbers:** the act tracker's first line is what each act gives (`ActTracker.REWARDS`: Su = your
+  bar here grows, +1 YUE; the Room = your words on the chain; Beat = the land's heartbeat); the territory card's facts
+  end with an `H` chip line ("how is this drawn: each number's source and block"); the first H ever (local flag
+  `inspected`) puts a one-time line on the ticker.
+- **Emotes** (`Emotes`, a child of the player; keys 5 wave · 6 dance · 7 sit · 8 talk): a wave is the rig's
+  `Interact` one-shot (1.6 s), the others hold `HumanAvatar.hold_clip` until you move, jump or fly (or press again).
+  Not while typing (ChatInputGuard), auto-walking or seated. Over the server as the state's anim byte:
+  `NetProto.ANIMS` gained `"Interact"` (index 6; older clients clamp it to Dance). Nothing on chain.
+- **Check:** `tests/test_first_landing.gd`, `tests/test_front_door_picks.gd`; shots `--tour=N`, `--open=look`.

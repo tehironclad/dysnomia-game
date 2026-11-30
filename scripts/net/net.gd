@@ -243,6 +243,7 @@ func _on_status(s: String) -> void:
 		last_error = ""
 		_logged_offline = false
 		print("[Net] online: %s" % resolved_url)
+		client.ask_info()  # where people are (the front door's Explore)
 		if _room != "":
 			client.join(_room, profile())
 		_auto_key = ""
@@ -287,12 +288,30 @@ func profile() -> Dictionary:
 			var pick := AvatarHeads.local_choice(w)
 			p["head"] = pick if pick != "" else ps.head_kind()
 			p["acc"] = AvatarHeads.accessories_for(ps.username, ps.lau_name, ps.lau_symbol)
+	else:
+		# A visitor's own look on this machine (LookPicker): a head and body, never a name.
+		p["body"] = AvatarHeads.local_body(LookPicker.VISITOR)
+		var pick := AvatarHeads.local_choice(LookPicker.VISITOR)
+		if pick != "":
+			p["head"] = pick
 	return p
 
 
 func refresh_profile() -> void:
 	if is_online():
 		client.set_profile(profile())
+
+
+## The server's room counts ([{room, players}], busiest first) as last heard; [] offline or unasked.
+func room_counts() -> Array:
+	if client == null or not is_online() or not (client.last_info.get("rooms") is Array):
+		return []
+	return client.last_info["rooms"]
+
+
+func ask_info() -> void:
+	if client and is_online():
+		client.ask_info()
 
 
 func send_state(pos: Vector3, yaw: float, flags: int, anim: int = 0) -> void:
