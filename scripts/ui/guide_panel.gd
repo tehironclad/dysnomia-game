@@ -114,6 +114,7 @@ func refresh() -> void:
 			if l["code"] != "—":
 				t += "    [code]%s[/code]\n" % l["code"]
 			t += "    %s\n    [color=#8e97a9]%s[/color]\n" % [l["plain"], l["how"]]
+	t += "\n" + SkillCodex.summary(done)
 	t += "\n[color=#8e97a9]G again: Money[/color]"
 	_list.text = t
 
