@@ -8,10 +8,11 @@ extends PanelContainer
 ##   words). Prices come from `Prices`, tier names from `Development`: no literals.
 ## - "cascade" (WP 9.1): one Su → Beat as charge travelling QI → … → RING, every hop an eth_call
 ##   from your wallet at this territory, all at one block (Cascade). Read when the page opens.
-## In a territory G cycles: the acts → Money → the cascade → closed (`cycle`). The front door shows
+## - "notes" (WP 9.13, 9.14): Codex notes on contracts beside the core, each with how we know it.
+## In a territory G cycles: the acts → Money → the cascade → the notes → closed (`cycle`). The front door shows
 ## the pages as tabs (`set_page`).
 
-const PAGES := ["acts", "money", "cascade"]
+const PAGES := ["acts", "money", "cascade", "notes"]
 const CASCADE_FRESH_S := 20.0  ## re-read the cascade when the page opens after this long
 const MONEY_URL := "enterdysnomia.com/money"
 
@@ -45,7 +46,7 @@ func _init() -> void:
 	head.add_child(_title)
 	for p in PAGES:
 		var b := Button.new()
-		b.text = {"acts": "The acts", "money": "Money", "cascade": "Cascade"}[p]
+		b.text = {"acts": "The acts", "money": "Money", "cascade": "Cascade", "notes": "Notes"}[p]
 		b.toggle_mode = true
 		b.focus_mode = Control.FOCUS_NONE
 		b.add_theme_font_size_override("font_size", DeepFieldTheme.FS_CAPTION)
@@ -88,6 +89,8 @@ func cycle() -> void:
 		page = "money"
 	elif page == "money":
 		page = "cascade"
+	elif page == "cascade":
+		page = "notes"
 	else:
 		visible = false
 		return
@@ -108,6 +111,10 @@ func refresh() -> void:
 	if page == "cascade":
 		_title.text = "GUIDE · the cascade"
 		_cascade_page()
+		return
+	if page == "notes":
+		_title.text = "GUIDE · codex notes"
+		_list.text = CodexNotes.text() + "[color=#8e97a9]G again: close[/color]"
 		return
 	if page == "money":
 		_title.text = "GUIDE · money"
@@ -133,7 +140,7 @@ func refresh() -> void:
 				t += "    [code]%s[/code]\n" % l["code"]
 			t += "    %s\n    [color=#8e97a9]%s[/color]\n" % [l["plain"], l["how"]]
 	t += "\n" + SkillCodex.summary(done)
-	t += "\n[color=#8e97a9]G again: Money · then the cascade[/color]"
+	t += "\n[color=#8e97a9]G again: Money[/color]"
 	_list.text = t
 
 
@@ -178,7 +185,7 @@ static func money_text() -> String:
 	var t := ""
 	for i in pts.size():
 		t += "[color=%s]%d[/color]  %s\n" % [DIM, i + 1, pts[i]]
-	t += "\n[color=%s]More, with live figures: [/color][color=#a8e6ff]%s[/color]\n[color=%s]G again: close[/color]" % [DIM, MONEY_URL, DIM]
+	t += "\n[color=%s]More, with live figures: [/color][color=#a8e6ff]%s[/color]\n[color=%s]G again: the cascade[/color]" % [DIM, MONEY_URL, DIM]
 	return t
 
 
@@ -198,7 +205,7 @@ func _cascade_page() -> void:
 			if key != _cascade_key:
 				_cascade = {"ok": false, "error": "reading…"}
 	_cascade_view.apply(_cascade)
-	_list.text = Cascade.text(_cascade) + "\n[color=#8e97a9]G again: close[/color]"
+	_list.text = Cascade.text(_cascade) + "\n[color=#8e97a9]G again: the notes[/color]"
 
 
 func _read_cascade(key: String, lau: String, qing: String) -> void:
@@ -210,4 +217,4 @@ func _read_cascade(key: String, lau: String, qing: String) -> void:
 	_cascade = got
 	if visible and page == "cascade":
 		_cascade_view.apply(_cascade)
-		_list.text = Cascade.text(_cascade) + "\n[color=#8e97a9]G again: close[/color]"
+		_list.text = Cascade.text(_cascade) + "\n[color=#8e97a9]G again: the notes[/color]"

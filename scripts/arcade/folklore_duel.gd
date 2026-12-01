@@ -51,7 +51,7 @@ static func cards() -> Array:
 		if f:
 			var j = JSON.parse_string(f.get_as_text())
 			if j is Dictionary:
-				_deck = j.get("cards", [])
+				_deck = (j.get("cards", []) as Array).filter(func(c): return not Contracts.NEVER_TRADE.has(String(c.get("token", "")).to_lower()))
 	return _deck
 
 

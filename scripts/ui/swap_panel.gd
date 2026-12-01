@@ -25,6 +25,7 @@ var _mode: OptionButton
 var _target: OptionButton
 var _amount: LineEdit
 var _slip: OptionButton
+var _alias: LineEdit  ## your own name for the selected token (WP 9.15)
 var _approve_b: Button
 var _swap_b: Button
 var _quote: Dictionary = {}
@@ -76,6 +77,17 @@ func setup(p_qing: String, p_place: String, asset: String) -> void:
 	_slip.select(1)
 	_slip.item_selected.connect(func(_i): quote())
 	r2.add_child(_slip)
+	var r3 := row()
+	var nl := Label.new()
+	nl.text = "Your name for it"
+	r3.add_child(nl)
+	_alias = LineEdit.new()
+	_alias.placeholder_text = "this machine only; the chain's name stays beside it"
+	_alias.custom_minimum_size = Vector2(320, 0)
+	_alias.max_length = TokenAlias.MAX_LEN
+	_alias.text_submitted.connect(func(_t): _set_alias())
+	r3.add_child(_alias)
+	button("Call it that", _set_alias, r3)
 	finish_layout()
 	button("Quote", quote)
 	_approve_b = button("Approve", _do_approve)
@@ -159,17 +171,20 @@ func _on_change() -> void:
 	_swap_b.disabled = true
 	_approve_b.visible = false
 	result.text = ""
-	info.text = token_card(board, _sel, reader())
+	info.text = token_card(board, _sel, reader(), _alias_of_sel())
+	if _alias:
+		_alias.text = _alias_of_sel()
 	if _amount.text.strip_edges() != "":
 		quote()
 
 
 ## The selected token's facts: pools, reserves with their block, your balances.
-static func token_card(b: Dictionary, i: int, wallet: String) -> String:
+## `alias`: the player's own name for it (TokenAlias, WP 9.15), shown before the chain's, never instead.
+static func token_card(b: Dictionary, i: int, wallet: String, alias: String = "") -> String:
 	if b.is_empty() or i < 0:
 		return "—"
 	var t: Dictionary = b["tokens"][i]
-	var lines: Array = ["%s · %s (symbol() %s, decimals() %s)" % [t["name"], t["address"], t["symbol"], str(t["decimals"]) if t["decimals"] >= 0 else "—"]]
+	var lines: Array = ["%s · %s (symbol() %s, decimals() %s)" % [TokenAlias.label(alias, String(t["name"])), t["address"], t["symbol"], str(t["decimals"]) if t["decimals"] >= 0 else "—"]]
 	if t["pools"].is_empty():
 		lines.append("No pool on PulseX: getPair(WPLS, token) is 0x0 on both factories at %s. No price is shown." % blk(b["block"]))
 	for v in PulseX.VERSIONS:
@@ -411,3 +426,19 @@ static func pls_delta(wallet: String, block: int, rec: Dictionary) -> Variant:
 	var after := BigInt.add(BigInt.from_hex(String(b["result"])), gas)
 	var before := BigInt.from_hex(String(a["result"]))
 	return BigInt.sub(after, before) if BigInt.cmp(after, before) >= 0 else BigInt.zero()
+
+
+func _alias_of_sel() -> String:
+	if board.is_empty() or _sel < 0:
+		return ""
+	return TokenAlias.get_alias(String(board["tokens"][_sel]["address"]))
+
+
+## Saves (or clears) this machine's name for the selected token; the chain's name stays beside it.
+func _set_alias() -> void:
+	if board.is_empty() or _sel < 0:
+		return
+	var a := TokenAlias.set_alias(String(board["tokens"][_sel]["address"]), _alias.text)
+	_alias.text = a
+	info.text = token_card(board, _sel, reader(), a)
+	say(("Saved on this machine: you'll see “%s” beside its on-chain name." % a) if a != "" else "Cleared: just its on-chain name again.")
