@@ -1452,3 +1452,36 @@ wallet → sign → the receipt → read back.
   ("all", whole or decimal tokens, never over the balance).
 - **Check:** `tests/test_holdings.gd`; shots `--open=holdings` (the front door with `--session=`, or
   `--view=hud --session=0x… --open=holdings` in play).
+
+## 36. Galactic Golf on the sky deck (2026-12-01)
+
+The owner's ask: "a golf thing, something kinda funny like galactic golf, super fun, you make up the rules … on top
+of the big building." So it stands on the **sky deck of the skyline landmark** (`Landmark._build_golf`: developed
+QINGs only, tier ≥ 2; the glass lift's prompt says so), on the side with the most room from the lift and the plank,
+its far edge at the balustrade: the ball that goes over is "lost to the Void".
+- **`GolfSim`** (`scripts/world/golf/golf_sim.gd`, pure): the fair's mould (MidwaySim): HZ 60, an xorshift32 seeded
+  by the ticket, the only input a log of putts `[tick, ax, 0]` (ax = ±60° off straight; the power is the meter at the
+  press), `replay(seed, log)` = the score. Units mu = 0.1 mm on a 3 × 4.8 m lane (`HALF_W`, `TEE_Z`, `FAR_Z`).
+  Physics in `step_ball` (static: the aim preview runs the same code): gravity a = G·m/d² (G 1e8: a mass-1 planet
+  pulls 1 mu/tick² at 1 m), solid planets and asteroids (reflect, ×0.6 / ×0.9), rails (×0.7), friction 1.3 % a tick
+  (full power runs ~6 m), the cup takes the ball at any speed (`CUP_R`), wormholes keep the speed (`WORM_COOL` so the
+  exit does not re-enter), a halo pass (`HALO`) marks a slingshot.
+- **The rules** (the header of golf_sim.gd): six holes, one tee, the hole re-dressed from the ticket each time; the
+  cup is a black hole and drifts on the last hole; three putts: ACE 300 / ORBITAL BIRDIE 150 / PAR-SEC 60, +50 for a
+  slingshot that holes; lost balls return to the tee and count; streak ×2 ×3 (cap 3), the last hole ×2 (THE FINAL
+  FRONTIER); `max_score()` 4900, grand prize at `PAR` 2400. `tip(seed, hole)`: CADDIE-9000's jokes, labelled "do not
+  trust". The aim dots (`trace`) are honest: they bend with gravity.
+- **The place** (`GolfSite`, on the deck; `GolfLane` the 3D): Use at the tee → `TicketChoice`: one round = 1 Ⓐ to this
+  QING (`ArcadePay.buy(qing, label, TicketCode.GOLF, 1)`, item **11**, simulated → signed → the receipt's Transfer →
+  the QING re-read) or practice (no wallet / "Practice": seeded here, on no board). The round is seated (`TableSeat`:
+  the how-to card, the meter, call-outs, the controls strip), the eye behind the ball looking out over the roof's edge.
+  Result: this computer's board (`ArcadeScores` "golf") and the room's (`FairBoard`, game **"golf"**: the line is
+  `🎪 golf <score> <ticket> v1:<log>`; `fair_post` posts it through `TableBook.post`; verified by the ticket's receipt
+  (a GOLF item, no strips) and `GolfSim.replay`). `FairBoard.read` now runs one read per QING at a time (the fair and
+  the golf both read). Golf never counts toward the rocket (`FairProgress.code_of` keeps 1..7).
+- **Check:** `tests/test_golf.gd` (layout from the seed, a straight putt holes, the Void returns the ball, gravity/
+  rails/wormhole/bounce, the drift, replay + the compact log, bounds under random input, the room line and ticket
+  check). Shots: `--qing=<a developed QING> --golf=wide|aim|roll|hole|result|howto` (RatKing QING
+  0xe4169cf239e2fdc6e6e4a3a6fa0a703058ce400b has a Burj). `--view=tower|deck|jump|golf` now frame the tower when it
+  already stands from the development snapshot (before, only a rebuild fired `built`).
+

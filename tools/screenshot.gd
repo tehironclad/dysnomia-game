@@ -17,6 +17,7 @@ extends SceneTree
 ##       [--seat=pool|cards --seat-phase=aim|roll|overhead|seated|enter] (an arcade place or the pub:
 ##       sit at that table in first person, practice mode; nothing is posted or signed)
 ##       [--near=<arcade catalog id> --near-back=<m>] (stand in front of that cabinet: its floating title shows)
+##       [--golf=aim|roll|hole|result|howto|wide] (a developed QING's tower: Galactic Golf on the sky deck, a practice round held there)
 ##       [--fair=<midway game id>|rocket --fair-phase=aim|play|result|board|buy|strip] (a territory: play that fair game
 ##       in first person, a scripted practice round held mid-play or on its result screen; rocket: the
 ##       rocket's 7-light board, with --fair-codes=1,2,3 lit as a preview; buy: the stall's ticket choice;
@@ -68,6 +69,7 @@ var _near := ""
 var _near_back := 2.2  ## --near-back=<m>: how far in front of the cabinet to stand
 var _fair := ""
 var _fair_phase := "play"
+var _golf := ""  ## --golf=aim|roll|hole|result|howto|wide (with a developed QING: the tower's deck)
 var _fair_codes: Array = []
 var _chat := ""  # bar | history: the chat bar open (with --chat-text) or the history panel
 var _chat_text := ""
@@ -112,6 +114,8 @@ func _initialize() -> void:
 			_seat = a.substr(7)
 		elif a.begins_with("--seat-phase="):
 			_seat_phase = a.substr(13)
+		elif a.begins_with("--golf="):
+			_golf = a.substr(7)  # the territory reads it too (its --view becomes "golf")
 		elif a.begins_with("--fair="):
 			_fair = a.substr(7)
 		elif a.begins_with("--fair-phase="):

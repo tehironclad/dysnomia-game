@@ -98,6 +98,9 @@ func _ready() -> void:
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--qing="):
 			addr = a.substr(7)
+		elif a.begins_with("--golf="):
+			golf_preview = a.substr(7)
+			view = "golf"
 		elif a.begins_with("--view="):
 			view = a.substr(7)
 	if addr == "" and GameManager.is_chain_sourced:
@@ -484,7 +487,7 @@ func _frame(view: String) -> void:
 		terrain.frame_relief(camera)
 	elif (view.begins_with("swap") or view.begins_with("yue")) and exchanges:
 		exchanges.frame(view, camera)
-	elif view in ["tower", "deck", "jump"] and landmark:
+	elif view in ["tower", "deck", "jump", "golf"] and landmark:
 		_frame_landmark(view)
 	elif view == "sky":
 		camera.position = Vector3(0.0, core_h + 2.0, 0.0)
@@ -678,18 +681,31 @@ func _add_landmark(core_y: float) -> void:
 		func(x, z): return terrain.get_height_at(x, z), core, tint)
 
 
-## --view=tower|deck|jump: framed once the tower is built (it needs the chain read).
+var golf_preview := ""  ## tools: --golf=<phase>, run on the deck once the tower is built
+
+## --view=tower|deck|jump|golf: framed once the tower is built (it needs the chain read, or the
+## development snapshot: then it already stands when the view is placed).
 func _frame_landmark(view: String) -> void:
 	camera.position = Vector3(0.0, 330.0, 330.0)
 	camera.look_at(Vector3(0.0, 0.0, 10.0))
-	landmark.built.connect(func() -> void:
-		landmark.frame(view, camera)
-		if view == "jump":
-			var d := landmark.plank_dir()
-			var p := landmark.jump_preview_at()
-			player.process_mode = Node.PROCESS_MODE_ALWAYS
-			player.set_physics_process(false)
-			base_jump.preview(p, d, "wingsuit"), CONNECT_DEFERRED)
+	if landmark.has_tower():
+		_landmark_view.call_deferred(view)
+	else:
+		landmark.built.connect(_landmark_view.bind(view), CONNECT_DEFERRED | CONNECT_ONE_SHOT)
+
+
+func _landmark_view(view: String) -> void:
+	landmark.frame(view, camera)
+	if view == "golf" and golf_preview != "" and landmark.golf:
+		player.process_mode = Node.PROCESS_MODE_ALWAYS
+		player.global_position = landmark.golf.tee_global() + Vector3(0, 0.1, 0)
+		landmark.golf.preview(golf_preview)
+	if view == "jump":
+		var d := landmark.plank_dir()
+		var p := landmark.jump_preview_at()
+		player.process_mode = Node.PROCESS_MODE_ALWAYS
+		player.set_physics_process(false)
+		base_jump.preview(p, d, "wingsuit")
 
 
 ## Which live move is in reach of the player (positions relative to the Core).
