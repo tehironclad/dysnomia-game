@@ -256,7 +256,7 @@ func test_catalog_entries_load() -> void:
 		g.free()
 	eq(games, 8)
 	check(not ArcadeCatalog.find("bar_raiser").is_empty(), "find by id")
-	check(ArcadeCatalog.playable().size() == 8 + 4, "8 games + 4 game cartridges are playable")
+	check(ArcadeCatalog.playable().size() == 8 + 5, "8 games + 5 game cartridges (the author's 4, our Long Trail) are playable")
 
 
 func test_games_deterministic() -> void:

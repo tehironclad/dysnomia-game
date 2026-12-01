@@ -47,3 +47,19 @@ when the cartridge halts or after 120 seconds.
 
 `.fkc` is not a Godot resource type. An export preset must list `*.fkc` (and `*.json`) in its
 non-resource include filter, or these files will be missing from exported builds.
+
+## Ours (`ours.json`)
+
+Cartridges the game made itself are listed in `ours.json`, never in the author's `manifest.json`, so
+hers stay exactly as she made them. They use the I/O page above.
+
+| File | Title | Type | Source |
+|---|---|---|---|
+| `long-trail.fkc` | Long Trail | game | `tools/carts/long_trail.asm` (Phase 9 WP 9.11) |
+
+Long Trail is an original trail journey in the spirit of the author's note that her Yul 6502 runs a
+trail game; it is not that game and contains nothing of it. Up / down steer the wagon between three
+ruts; rocks roll in from the right; each step west is a mile (the score at `$E202`); a rock ends the
+journey (`BRK`). Rebuild with `node tools/carts/build_carts.js <path-to-entropy-ai-pulse>`, which
+assembles with the site's `cartridges/asm.js` and records a golden run from the site's CPU;
+`tests/test_carts_ours.gd` replays it on `fk6502.gd`.
