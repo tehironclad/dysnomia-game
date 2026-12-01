@@ -107,6 +107,7 @@ const SELECTORS := {
 	"Yan(address)": "0x18025d89",  # CHAN: wallet → YUE
 	"Username()": "0xc584460d",
 	"Saat(uint256)": "0x088aee78",  # 0 = Pole, 1 = Soul, 2 = Aura
+	"On()": "0x85bcb519",  # LAU → Bao (Phi, Mu, Xi, Pi, Shio, Ring, Omicron, Omega)
 	"Bar(address)": "0xc253aded",  # YUE → (Hypobar, Epibar)
 	"Waat()": "0xa138da0b",
 	"Entropy()": "0x40c48dfa",

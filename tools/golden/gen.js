@@ -36,7 +36,7 @@ const SIGNATURES = {
     'Alpha(uint64)', 'Beta(uint64)', 'Pi()', 'Rho()', 'Generate()', 'Upsilon(uint64,bool)',
     'Leave()', 'Void(bool,bool)', 'Withdraw(address,uint256)', 'Code(int256,int256,address)',
     'Faa(address,uint256)', 'GetUserTokenAddress(address)', 'Yan(address)', 'Username()',
-    'Saat(uint256)', 'Bar(address)', 'Waat()', 'Entropy()', 'Asset()', 'GWAT()', 'CoverCharge()',
+    'Saat(uint256)', 'On()', 'Bar(address)', 'Waat()', 'Entropy()', 'Asset()', 'GWAT()', 'CoverCharge()',
     'BouncerDivisor()', 'Admitted(address)', 'Compliment(uint256)', 'GetMapQing(int256,int256)',
     'GetQing(uint256)', 'Offset()', 'Cho()', 'Yuan(address)', 'Eta()', 'balanceOf(address)',
     'totalSupply()', 'decimals()', 'name()', 'symbol()', 'allowance(address,address)',

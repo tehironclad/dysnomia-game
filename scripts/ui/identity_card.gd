@@ -12,6 +12,8 @@ const VERDICT_COLOR := {"ok": Color("#64e3a8"), "thin": Color("#ffd27a"), "round
 	"low": Color("#ffb070"), "wrong-place": Color("#ff8fa0"), "missing": Color("#5d6578")}
 
 var emblem: DeepFieldView
+var sigil: LauSigilView  ## the LAU's YI sigil (WP 9.3): Shio, Rod, Cone
+var _sigil_lau := ""
 var _name: Label
 var _lines: Label
 var _state: Label
@@ -36,6 +38,8 @@ func _init() -> void:
 	emblem = DeepFieldView.new()
 	emblem.custom_minimum_size = Vector2(96, 96)
 	top.add_child(emblem)
+	sigil = LauSigilView.new()
+	top.add_child(sigil)
 	var info := VBoxContainer.new()
 	info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	top.add_child(info)
@@ -166,6 +170,7 @@ func refresh() -> void:
 		_state.text = ""
 		_reason.text = ""
 		emblem.visible = false
+		sigil.visible = false
 		for k in _bodies:
 			_bodies[k]["detail"].text = "—"
 		# Hide the whole rows (their labels too) and offer the one thing to do here.
@@ -186,6 +191,7 @@ func refresh() -> void:
 		return
 	_name.text = (ps.username if ps.username != "" else "(no username)").to_upper()
 	_fill_heads(w, ps)
+	_load_sigil(ps)
 	_lines.text = "wallet %s\nLAU    %s\nYUE    %s\nSoul %s · Aura %s\nblock %d" % [
 		w, ps.lau if ps.has_lau() else "— (none registered)", ps.yue if ps.has_yue() else "— (not started)",
 		ps.soul if ps.soul != "" else "—", ps.aura if ps.aura != "" else DeepField.aura(w), ps.block]
@@ -204,3 +210,15 @@ func refresh() -> void:
 			var b: Dictionary = _bodies[h[0]]
 			b["dot"].add_theme_color_override("font_color", VERDICT_COLOR.get(v["verdict"], DeepFieldTheme.MUTED))
 			b["detail"].text = "%s · %s" % [v["verdict"], v["detail"]]
+
+
+## Reads the LAU's Shio, Rod and Cone once per LAU and draws its sigil; no LAU, no sigil.
+func _load_sigil(ps: PlayerState) -> void:
+	sigil.visible = ps.has_lau()
+	if not ps.has_lau() or ps.lau == _sigil_lau:
+		return
+	_sigil_lau = ps.lau
+	sigil.apply({})
+	var got: Dictionary = await LauSigilReader.read(ps.lau, ps.wallet)
+	if is_instance_valid(sigil) and _sigil_lau == ps.lau:
+		sigil.apply(got)  # a failed read stays "—" until the LAU changes or the game restarts
