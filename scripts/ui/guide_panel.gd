@@ -1,21 +1,29 @@
 class_name GuidePanel
 extends PanelContainer
-## The Guide (WP 7.1), two pages:
+## The Guide (WP 7.1), three pages:
 ## - "acts": the acts, ticked only by chain predicates (or a local flag set after a
 ##   chain-verified event). The current level is expanded with its codex entry: the
 ##   call it is about, then plain words, then where to do it.
 ## - "money": how money works here, for newcomers (the site's /money in the game's
 ##   words). Prices come from `Prices`, tier names from `Development`: no literals.
-## In a territory G cycles: the acts → Money → closed (`cycle`). The front door shows
-## both as tabs (`set_page`).
+## - "cascade" (WP 9.1): one Su → Beat as charge travelling QI → … → RING, every hop an eth_call
+##   from your wallet at this territory, all at one block (Cascade). Read when the page opens.
+## In a territory G cycles: the acts → Money → the cascade → closed (`cycle`). The front door shows
+## the pages as tabs (`set_page`).
 
-const PAGES := ["acts", "money"]
+const PAGES := ["acts", "money", "cascade"]
+const CASCADE_FRESH_S := 20.0  ## re-read the cascade when the page opens after this long
 const MONEY_URL := "enterdysnomia.com/money"
 
 var page := "acts"
 var _title: Label
 var _tabs: Dictionary = {}
 var _list: RichTextLabel
+var _cascade_view: CascadeView
+var _cascade: Dictionary = {}
+var _cascade_key := ""
+var _cascade_at := -1000.0
+var _cascade_busy := false
 
 
 func _init() -> void:
@@ -37,13 +45,16 @@ func _init() -> void:
 	head.add_child(_title)
 	for p in PAGES:
 		var b := Button.new()
-		b.text = "The acts" if p == "acts" else "Money"
+		b.text = {"acts": "The acts", "money": "Money", "cascade": "Cascade"}[p]
 		b.toggle_mode = true
 		b.focus_mode = Control.FOCUS_NONE
 		b.add_theme_font_size_override("font_size", DeepFieldTheme.FS_CAPTION)
 		b.pressed.connect(set_page.bind(p))
 		head.add_child(b)
 		_tabs[p] = b
+	_cascade_view = CascadeView.new()
+	_cascade_view.visible = false
+	col.add_child(_cascade_view)
 	_list = RichTextLabel.new()
 	_list.bbcode_enabled = true
 	_list.fit_content = true
@@ -75,6 +86,8 @@ func cycle() -> void:
 		visible = true
 	elif page == "acts":
 		page = "money"
+	elif page == "money":
+		page = "cascade"
 	else:
 		visible = false
 		return
@@ -89,7 +102,12 @@ func set_page(p: String) -> void:
 func refresh() -> void:
 	for p in _tabs:
 		_tabs[p].set_pressed_no_signal(p == page)
+	_cascade_view.visible = visible and page == "cascade"
 	if not visible:
+		return
+	if page == "cascade":
+		_title.text = "GUIDE · the cascade"
+		_cascade_page()
 		return
 	if page == "money":
 		_title.text = "GUIDE · money"
@@ -115,7 +133,7 @@ func refresh() -> void:
 				t += "    [code]%s[/code]\n" % l["code"]
 			t += "    %s\n    [color=#8e97a9]%s[/color]\n" % [l["plain"], l["how"]]
 	t += "\n" + SkillCodex.summary(done)
-	t += "\n[color=#8e97a9]G again: Money[/color]"
+	t += "\n[color=#8e97a9]G again: Money · then the cascade[/color]"
 	_list.text = t
 
 
@@ -162,3 +180,34 @@ static func money_text() -> String:
 		t += "[color=%s]%d[/color]  %s\n" % [DIM, i + 1, pts[i]]
 	t += "\n[color=%s]More, with live figures: [/color][color=#a8e6ff]%s[/color]\n[color=%s]G again: close[/color]" % [DIM, MONEY_URL, DIM]
 	return t
+
+
+## The cascade page: the territory you stand in, read from your wallet (a fresh read when stale).
+func _cascade_page() -> void:
+	var qing := GameManager.territory_address
+	var ps: PlayerState = Session.player
+	if qing == "":
+		_cascade = {"ok": false, "error": "stand in a territory: the cascade runs at its QING"}
+	elif Session.wallet == "" or ps == null or not ps.has_lau():
+		_cascade = {"ok": false, "error": "connect a wallet with a LAU: the cascade starts from your Soul"}
+	else:
+		var key := "%s|%s" % [Session.wallet, qing]
+		var now := Time.get_ticks_msec() / 1000.0
+		if (key != _cascade_key or now - _cascade_at > CASCADE_FRESH_S) and not _cascade_busy:
+			_read_cascade(key, ps.lau, qing)
+			if key != _cascade_key:
+				_cascade = {"ok": false, "error": "reading…"}
+	_cascade_view.apply(_cascade)
+	_list.text = Cascade.text(_cascade) + "\n[color=#8e97a9]G again: close[/color]"
+
+
+func _read_cascade(key: String, lau: String, qing: String) -> void:
+	_cascade_busy = true
+	var got: Dictionary = await Cascade.read(Session.wallet, lau, qing)
+	_cascade_busy = false
+	_cascade_key = key
+	_cascade_at = Time.get_ticks_msec() / 1000.0
+	_cascade = got
+	if visible and page == "cascade":
+		_cascade_view.apply(_cascade)
+		_list.text = Cascade.text(_cascade) + "\n[color=#8e97a9]G again: close[/color]"

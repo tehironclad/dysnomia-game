@@ -108,6 +108,15 @@ const SELECTORS := {
 	"Username()": "0xc584460d",
 	"Saat(uint256)": "0x088aee78",  # 0 = Pole, 1 = Soul, 2 = Aura
 	"On()": "0x85bcb519",  # LAU → Bao (Phi, Mu, Xi, Pi, Shio, Ring, Omicron, Omega)
+	# the soeng cascade (WP 9.1), in the author's order; each read from the wallet (tx.origin)
+	"ReactSoul(uint64)": "0x6ba5a0d9",  # QI
+	"ReactWaat(uint256)": "0x48b582c7",  # QI
+	"React(uint64,uint256)": "0x743a3e5e",  # MAI
+	"Charge(uint256)": "0x43116354",  # XIA
+	"Power(uint256)": "0x07cd2de8",  # XIE → (Charge, Omicron, Omega)
+	"Spin(uint256)": "0x83cc3221",  # ZI → (Iota, Omicron, Omega, Eta)
+	"Push(uint256)": "0xd5220cc9",  # PANG → (Iota, Omicron, Eta, Omega, Charge)
+	"Moments(uint64)": "0x50acdbdc",  # RING
 	"Bar(address)": "0xc253aded",  # YUE → (Hypobar, Epibar)
 	"Waat()": "0xa138da0b",
 	"Entropy()": "0x40c48dfa",

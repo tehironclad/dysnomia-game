@@ -143,6 +143,7 @@ func _do_su(p: Dictionary) -> void:
 		return
 	var ps: PlayerState = Session.player
 	var r: Dictionary = await Chain.rpc.call_decoded(ps.yue, "Bar(address)", [qing], ["uint256", "uint256"], "", res["block"])
+	var lever: Array = []  ## [hypo before, after, epi before, after] for the card below
 	if r["ok"]:
 		var hb := BigInt.from_hex(r["values"][0])
 		var eb := BigInt.from_hex(r["values"][1])
@@ -154,12 +155,18 @@ func _do_su(p: Dictionary) -> void:
 			TokenFormat.group(BigInt.to_decimal(eb)), TokenFormat.group(BigInt.to_decimal(de))], Color("#64e3a8"))
 		hud.ticker("YOUR SU · +%s Hypobar · block %d" % [TokenFormat.group(BigInt.to_decimal(dh)), res["block"]], Color("#64e3a8"))
 		su_measured.emit(v["hypo_before"], hb, de, int(res["block"]))
+		lever = [v["hypo_before"], hb, v["epi_before"], eb]
 	else:
 		action.set_status("Mined in block %d (status 1), but the bar re-read failed: —. It will show on the next refresh." % res["block"], Color("#ffd27a"))
 	core.cascade(0.7)
 	Cues.play(self, "cascade")
 	state.refresh()
 	Session.refresh()
+	# Why they moved (WP 9.2): the two Fornax balances behind Omega and Omicron, at the receipt's block.
+	if not lever.is_empty():
+		var fx: Array = await BarLever.read_fornax(Session.wallet, ps.lau, qing, int(res["block"]))
+		if action.is_open():
+			action.set_body("\n".join(BarLever.card(_tname(), int(res["block"]), [lever[0], lever[1]], [lever[2], lever[3]], fx[0], fx[1])))
 
 
 func _hint(p: Dictionary) -> String:
