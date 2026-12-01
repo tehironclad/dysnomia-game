@@ -32,6 +32,7 @@ var howto: GameHowto
 var board_sign: Label3D
 var caddie_sign: Label3D
 var kiosk_sign: Label3D
+var place := "the sky deck"   ## where this course stands (the arcade's roof sets its own)
 
 var _qing := ""
 var _hud: Node
@@ -224,7 +225,7 @@ func _play(seed_v: int, p_paid: bool, p_note: String, p_ticket: Dictionary) -> v
 	seat = TableSeat.new()
 	add_child(seat)
 	_build_panel()
-	seat.title.text = "GALACTIC GOLF · the sky deck"
+	seat.title.text = "GALACTIC GOLF · %s" % place
 	seat.set_badge(note, paid)
 	seat.headline.text = "SCORE 0"
 	seat.status.text = ""
@@ -243,7 +244,7 @@ func _play(seed_v: int, p_paid: bool, p_note: String, p_ticket: Dictionary) -> v
 
 
 func howto_spec() -> Dictionary:
-	return {"title": "GALACTIC GOLF", "tag": "the sky deck · " + note,
+	return {"title": "GALACTIC GOLF", "tag": "%s · %s" % [place, note],
 		"rules": PackedStringArray([
 			"Six holes, one tee: every hole the roof re-dresses itself from your ticket.",
 			"The cup is a BLACK HOLE: it takes the ball at any speed. On hole 6 it drifts.",

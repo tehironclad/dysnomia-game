@@ -163,6 +163,12 @@ func test_random_input_stays_in_bounds() -> void:
 		check(s.done and s.score >= 0 and s.score <= GolfSim.max_score(), "seed %d: score %d" % [k, s.score])
 
 
+func test_the_lane_fits_the_arcade_roof() -> void:
+	check(ArcadeRoof.lane_fits(), "the lane's far edge at the roof's back edge, the tee and sign on the roof")
+	check(ArcadeRoof.roof_step().x < ArcadeRoof.BLOCK_HALF_W, "you step off the lift onto the roof")
+	check(ArcadeRoof.LIFT_X > ArcadeRoof.BLOCK_HALF_W + ArcadeRoof.LIP, "the lift runs up the outside")
+
+
 func test_tips_prizes_and_the_room_line() -> void:
 	eq(GolfSim.tip(5, 2), GolfSim.tip(5, 2))
 	var seen := {}

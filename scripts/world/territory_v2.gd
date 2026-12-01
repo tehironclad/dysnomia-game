@@ -101,6 +101,8 @@ func _ready() -> void:
 		elif a.begins_with("--golf="):
 			golf_preview = a.substr(7)
 			view = "golf"
+		elif a.begins_with("--golf-at="):
+			golf_at = a.substr(10)  # arcade | tower (default: the tower where one stands, else the arcade)
 		elif a.begins_with("--view="):
 			view = a.substr(7)
 	if addr == "" and GameManager.is_chain_sourced:
@@ -181,6 +183,10 @@ func _ready() -> void:
 	arcade.position = Vector3(ArcadeFront.AT.x, terrain.get_height_at(core.global_position.x + ArcadeFront.AT.x, core.global_position.z + ArcadeFront.AT.y) - core_y - 0.3, ArcadeFront.AT.y)
 	arcade.look_at(core.global_position + Vector3(0.0, arcade.global_position.y - core.global_position.y, 0.0), Vector3.UP, true)
 	CoreDressing.dress_arcade(arcade, DeepField.to_color(terrain.params["color"]))
+	arcade_roof = ArcadeRoof.new()  # Galactic Golf on the arcade's roof (every territory; LEARNINGS §36)
+	arcade_roof.name = "ArcadeRoof"
+	arcade.add_child(arcade_roof)
+	arcade_roof.setup(String(territory["address"]), hud, player, DeepField.to_color(terrain.params["color"]))
 	await _step("arcade", "The Affection Fair…")
 	# The Affection Fair: rides paid in Ⓐ to this QING, sized by Development
 	fair = FairSite.new()
@@ -487,6 +493,12 @@ func _frame(view: String) -> void:
 		terrain.frame_relief(camera)
 	elif (view.begins_with("swap") or view.begins_with("yue")) and exchanges:
 		exchanges.frame(view, camera)
+	elif view == "golf" and arcade_roof and (golf_at == "arcade" or landmark == null or not landmark.has_tower()):
+		_frame_arcade_golf.call_deferred()
+	elif view == "roof" and arcade:  # the arcade from its lift side: the roof lift, the parapet, the lane
+		camera.global_position = arcade.to_global(Vector3(15.0, 5.5, 7.0))
+		camera.look_at(arcade.to_global(Vector3(0.0, 6.2, -3.5)))
+		camera.fov = 58.0
 	elif view in ["tower", "deck", "jump", "golf"] and landmark:
 		_frame_landmark(view)
 	elif view == "sky":
@@ -681,7 +693,20 @@ func _add_landmark(core_y: float) -> void:
 		func(x, z): return terrain.get_height_at(x, z), core, tint)
 
 
-var golf_preview := ""  ## tools: --golf=<phase>, run on the deck once the tower is built
+var golf_preview := ""  ## tools: --golf=<phase>, run on the deck once the tower is built (or the arcade's roof)
+var golf_at := ""       ## tools: --golf-at=arcade|tower
+var arcade_roof: ArcadeRoof
+
+## --view=golf on the arcade's roof (no tower here, or --golf-at=arcade): the lane from the side, then the preview.
+func _frame_arcade_golf() -> void:
+	var g := arcade_roof.golf
+	camera.global_transform = g.lane.global_transform * g.lane.cheer_eye()
+	camera.fov = 62.0
+	if golf_preview != "":
+		player.process_mode = Node.PROCESS_MODE_ALWAYS
+		player.global_position = g.tee_global() + Vector3(0, 0.1, 0)
+		g.preview(golf_preview)
+
 
 ## --view=tower|deck|jump|golf: framed once the tower is built (it needs the chain read, or the
 ## development snapshot: then it already stands when the view is placed).

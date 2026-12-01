@@ -1484,4 +1484,10 @@ its far edge at the balustrade: the ball that goes over is "lost to the Void".
   check). Shots: `--qing=<a developed QING> --golf=wide|aim|roll|hole|result|howto` (RatKing QING
   0xe4169cf239e2fdc6e6e4a3a6fa0a703058ce400b has a Burj). `--view=tower|deck|jump|golf` now frame the tower when it
   already stands from the development snapshot (before, only a rebuild fired `built`).
+- **The arcade's roof** (`ArcadeRoof`, `scripts/world/golf/arcade_roof.gd`; every territory): the biggest building a
+  QING without a tower has. Built onto the `ArcadeFront` (11 × 7 m, roof at `ROOF_Y` 6.4): a floor collider at the lip,
+  a glass parapet (gaps at the lift and where the lane drops off the back), a roof lift up the +x side (Use at its
+  pad, free; `LandmarkPlan.lift_duration/travel`; at the top you step onto the roof: `roof_step`), and a `GolfSite` at
+  `LANE_AT` with its far edge at the roof's back edge (`lane_fits`, tested). The same rules, tickets and "golf" board;
+  a QING with a tower has both courses. Shots: `--view=roof` (outside), `--golf=… --golf-at=arcade`.
 
