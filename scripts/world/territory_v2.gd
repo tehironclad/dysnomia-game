@@ -700,7 +700,7 @@ var arcade_roof: ArcadeRoof
 ## --view=golf on the arcade's roof (no tower here, or --golf-at=arcade): the lane from the side, then the preview.
 func _frame_arcade_golf() -> void:
 	var g := arcade_roof.golf
-	camera.global_transform = g.lane.global_transform * g.lane.cheer_eye()
+	camera.global_transform = g.course.global_transform * g.course.cheer_eye()
 	camera.fov = 62.0
 	if golf_preview != "":
 		player.process_mode = Node.PROCESS_MODE_ALWAYS

@@ -52,7 +52,7 @@ static func title_of(game: String) -> String:
 ## {} if the text isn't a score line; else {game, score, ticket, index, version, log_text, log, log_ok}.
 static func parse(text: String) -> Dictionary:
 	if _re == null:
-		_re = RegEx.create_from_string("^🎪 (striker|entropy|regolith|crystal|motzkin|waat|saat|golf) ([0-9]{1,6}) (0x[0-9a-fA-F]{64})(?:#([0-9]{1,2}))? v([0-9]+):([0-9a-z.]*)\\s*$")
+		_re = RegEx.create_from_string("^🎪 (striker|entropy|regolith|crystal|motzkin|waat|saat|golf) ([0-9]{1,6}) (0x[0-9a-fA-F]{64})(?:#([0-9]{1,2}))? v([0-9]+):([0-9a-zA-Z.]*)\\s*$")  # golf logs are base 62; the fair's base 36 (upper case fails their decode)
 	var m := _re.search(text.strip_edges())
 	if m == null:
 		return {}

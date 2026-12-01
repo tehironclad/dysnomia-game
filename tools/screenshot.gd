@@ -17,7 +17,7 @@ extends SceneTree
 ##       [--seat=pool|cards --seat-phase=aim|roll|overhead|seated|enter] (an arcade place or the pub:
 ##       sit at that table in first person, practice mode; nothing is posted or signed)
 ##       [--near=<arcade catalog id> --near-back=<m>] (stand in front of that cabinet: its floating title shows)
-##       [--golf=aim|roll|hole|result|howto|wide [--golf-at=arcade|tower]] (Galactic Golf: the tower's sky deck where one stands,
+##       [--golf=aim|swing|fly|green|hole|result|howto|wide [--golf-at=arcade|tower]] (Galactic Golf: the tower's sky deck where one stands,
 ##       else the arcade's roof; a practice round held there) [--view=roof] (the arcade's roof lift and lane from outside)
 ##       [--fair=<midway game id>|rocket --fair-phase=aim|play|result|board|buy|strip] (a territory: play that fair game
 ##       in first person, a scripted practice round held mid-play or on its result screen; rocket: the
@@ -70,7 +70,7 @@ var _near := ""
 var _near_back := 2.2  ## --near-back=<m>: how far in front of the cabinet to stand
 var _fair := ""
 var _fair_phase := "play"
-var _golf := ""  ## --golf=aim|roll|hole|result|howto|wide (with a developed QING: the tower's deck)
+var _golf := ""  ## --golf=aim|swing|fly|green|hole|result|howto|wide (with a developed QING: the tower's deck)
 var _fair_codes: Array = []
 var _chat := ""  # bar | history: the chat bar open (with --chat-text) or the history panel
 var _chat_text := ""

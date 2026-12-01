@@ -396,7 +396,7 @@ func _build_deck(ms: Array) -> void:
 	_build_golf(deck, r)
 
 
-## Galactic Golf: one lane on the deck, running out to the roof's edge (its far edge is the drop),
+## Galactic Golf: the tee box at the deck's edge, the hologram hole running out over the territory,
 ## on the side farthest from the lift and the plank. The bearing with the most room wins.
 func _build_golf(deck: Node3D, r: float) -> void:
 	var lift_b := atan2(float(lift_info["z"]), float(lift_info["x"]))
@@ -409,7 +409,7 @@ func _build_golf(deck: Node3D, r: float) -> void:
 		if room > best_room:
 			best_room = room
 			best = a
-	var rc := r - 2.9  # the lane is 4.8 m long: its far edge at r − 0.4, inside the balustrade
+	var rc := r - 1.6  # the tee box at the balustrade; the sign and the caddie stand inboard
 	golf = GolfSite.new()
 	golf.name = "GalacticGolf"
 	golf.position = Vector3(cos(best) * rc, 0.03, sin(best) * rc)
@@ -882,7 +882,7 @@ func frame(view: String, camera: Camera3D) -> void:
 		"golf":
 			# Galactic Golf on the deck: from behind the tee, the lane and the drop beyond
 			if golf != null:
-				camera.global_transform = golf.lane.global_transform * golf.lane.cheer_eye()
+				camera.global_transform = golf.course.global_transform * golf.course.cheer_eye()
 				camera.fov = 62.0
 		"jump":
 			# Ahead of the jumper (BaseJump.preview puts them there), looking back at the tower

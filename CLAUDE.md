@@ -282,13 +282,15 @@
   tokens on wallet/LAU/YUE with Yuan weights ×1/×10/×40 and moves wallet→LAU, LAU→wallet (`LAU.Withdraw`), wallet→YUE
   (ONE WAY: a YUE gives nothing back to a player). Shot: `--open=holdings`. A new signature needs its selector in
   `Contracts.SELECTORS` AND `tests/golden/selectors.json` (gen.js, the site's keccak); `Abi.encode_call` looks it up.
-- Galactic Golf (`scripts/world/golf/`, LEARNINGS §36): on the sky deck of the skyline landmark (developed QINGs). `GolfSim`
-  (pure, integer, seeded by the ticket, `replay(seed, log)`; the rules in its header: a black-hole cup, planets that pull and
-  bounce, asteroids, a wormhole, the roof's edge = the Void, six holes, three putts, streaks, the last hole ×2),
-  `GolfLane` (3D, `trace` dots bend with gravity), `GolfSite` (Use at the tee: 1 Ⓐ `TicketCode.GOLF` 11 or practice;
-  `TableSeat`; result + `🎪 golf …` room line via `FairBoard`, never a rocket lamp). Every territory also has one on the
-  arcade's roof (`ArcadeRoof`: a roof lift on the arcade's side, a parapet, the lane's far edge at the back). Shots:
-  `--golf=wide|aim|roll|hole|result|howto [--golf-at=arcade|tower]`, `--view=roof`.
+- Galactic Golf (`scripts/world/golf/`, LEARNINGS §36): real golf on the moon, off a roof: the tee box on the landmark's
+  sky deck (developed QINGs) and on the arcade's roof (every territory: `ArcadeRoof`, a roof lift up its side); the hole a
+  hologram projected out over the territory (`GolfCourse`). `GolfSim` (pure, integer, seeded by the ticket; the rules in
+  its header: six holes 70–260 m par 3/4/5, a three-press swing (start · power · strike at the mark; early hooks, late
+  slices), clubs with real carries under the player's own 3.2 m/s², bounces and rolls, a black-hole cup, planets, dust
+  pools, asteroid fields, a wormhole, the hologram's edge; `tokens` = the 5-char-a-stroke room log, `replay`).
+  `GolfSite` (Use at the tee: 1 Ⓐ `TicketCode.GOLF` 11 or practice; `TableSeat` + `SwingBar`; result + `🎪 golf …`
+  room line via `FairBoard`, never a rocket lamp). Shots: `--golf=wide|aim|swing|fly|green|hole|result|howto
+  [--golf-at=arcade|tower]`, `--view=roof`.
 - `Season` (100,000-block seasons named from their first block hash; on the HUD clock only with Settings › "Season name on the clock", LEARNINGS §33), the streak flame
   on your own tower (`BarColumns.set_streak`), the Core's `FogVolume` (Ultra only).
 - Settings has pages (`PAGES`; `--settings-tab=`), the Steward speaks (`VoiceLines.STEWARD`, `ActLoop.say_line`;

@@ -2,9 +2,11 @@ class_name ArcadeRoof
 extends Node3D
 ## Galactic Golf on the roof of the arcade (every territory; LEARNINGS §36 "The arcade's roof"): the
 ## biggest building a QING without a skyline tower has. A roof lift on the arcade's side (Use at the
-## pad; free; LandmarkPlan's lift timing) takes you up to a parapeted roof, the lane runs out to the
-## roof's back edge (the far edge is the drop, 6 m here, not 300), and the same GolfSite plays it:
-## the same rules, the same tickets, the same "golf" room board. A QING with a tower has both.
+## pad; free; LandmarkPlan's lift timing) takes you up to a parapeted roof, the tee box stands at the
+## roof's back edge and the hologram hole runs out from it, and the same GolfSite plays it:
+## the same rules, the same tickets, the same "golf" room board. A QING with a tower has both. The
+## hologram fairway runs out over the back edge at the roof's height (the plaza is the Core's plain;
+## further out a hill may poke through a hole: it is a projection, the moon does not care).
 ## Local frame = the ArcadeFront's: +Z faces the Core (the door front at z = 0), the block spans
 ## x ±5.5, z −7…0, y 0…6; the roof lip tops out at ROOF_Y.
 
@@ -12,7 +14,7 @@ const ROOF_Y := 6.4
 const BLOCK_HALF_W := 5.5
 const BLOCK_DEPTH := 7.0
 const LIP := 0.3
-const LANE_AT := Vector3(0.0, ROOF_Y + 0.02, -4.4)   ## the lane's origin: its far edge (−2.5 m) at the roof's back edge
+const LANE_AT := Vector3(0.0, ROOF_Y + 0.02, -5.6)   ## the tee box: the hologram runs out over the roof's back edge
 const LIFT_X := 6.6                                  ## the platform's centre, just off the +x side
 const LIFT_Z := -3.5
 const LIFT_W := 1.6
@@ -59,12 +61,10 @@ static func roof_step() -> Vector3:
 	return Vector3(BLOCK_HALF_W - STEP_IN + 0.6, ROOF_Y, LIFT_Z)
 
 
-## Does the lane (3.2 × 4.8 m, GolfSim's units) fit on the roof, its far edge at the back? Pure.
+## Does the tee box (1.6 m square) with its sign (1.2 m behind) and the caddie and kiosk (±1.4 m) fit on
+## the roof, the hologram leaving over the back edge? Pure.
 static func lane_fits() -> bool:
-	var far_z := LANE_AT.z + GolfSim.FAR_Z * GolfLane.MU
-	var near_z := LANE_AT.z + GolfSim.NEAR_Z * GolfLane.MU
-	var half_w := GolfLane.HALF_W_M() + 0.1
-	return far_z >= -(BLOCK_DEPTH + LIP) - 0.05 and near_z + 1.3 < 0.0 and half_w + 0.6 < BLOCK_HALF_W
+	return LANE_AT.z - 0.8 >= -(BLOCK_DEPTH + LIP) and LANE_AT.z + 1.3 < 0.0 and 1.9 + 0.3 < BLOCK_HALF_W
 
 
 func _build(accent: Color) -> void:
@@ -76,7 +76,7 @@ func _build(accent: Color) -> void:
 	var x1 := BLOCK_HALF_W + LIP - 0.08
 	var z0 := LIP - 0.08
 	var z1 := -(BLOCK_DEPTH + LIP) + 0.08
-	var drop_half := GolfLane.HALF_W_M() + 0.3
+	var drop_half := 2.2  # the parapet opens behind the tee box: the ball leaves over the edge
 	_panel(glass, Vector3(0.0, 0.0, z0), Vector3(x1 * 2.0, PARAPET_H, 0.08))                       # front (toward the Core)
 	_panel(glass, Vector3(-x1, 0.0, (z0 + z1) * 0.5), Vector3(0.08, PARAPET_H, z0 - z1))          # the −x side
 	_panel(glass, Vector3(-(x1 + drop_half) * 0.5, 0.0, z1), Vector3(x1 - drop_half, PARAPET_H, 0.08))  # the back, left of the drop

@@ -68,7 +68,7 @@ It is built with **Godot 4.6** (GDScript). The specification is [`dysnomia-game-
 | the Fornax well | Fuel: Fornax to the QING raises Ω per Su for everyone (the owners can withdraw it) |
 | another player's tower | Tip 1 Ⓐ to its builder |
 | the Room's door, B | run the venue (bouncers only): the cover charge, the guest list, staff, the bouncer divisor |
-| the arcade's roof lift, or the tower's sky deck | Galactic Golf: six holes on the roof, 1 Ⓐ a round or practice; the far edge is the drop |
+| the arcade's roof lift, or the tower's sky deck | Galactic Golf: six holes projected out from the roof, a real swing (three presses), clubs, a black-hole cup; 1 Ⓐ a round or practice |
 | Esc → You → Where to keep it… | your tokens on wallet / LAU / YUE, what each place counts for, and moving them (a YUE is one way) |
 | the door | the Room |
 | the centre | Beat |
