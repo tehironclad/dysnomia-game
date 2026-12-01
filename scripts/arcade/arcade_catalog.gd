@@ -57,6 +57,12 @@ const GAMES := [
 		"script": "res://scripts/arcade/pact_forge.gd",
 		"world": "res://scripts/arcade/dive/pact_forge_world.gd",
 	},
+	{
+		"id": "folklore_duel", "title": "Folklore Duel",
+		"blurb": "NoNukes partners as folklore cards. Pick a stat, beat the Folklore. Game stats, not chain data.",
+		"script": "res://scripts/arcade/folklore_duel.gd",
+		"world": "res://scripts/arcade/dive/folklore_duel_world.gd",
+	},
 ]
 
 
