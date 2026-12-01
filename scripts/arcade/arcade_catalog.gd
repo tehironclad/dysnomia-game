@@ -51,6 +51,12 @@ const GAMES := [
 		"script": "res://scripts/arcade/yue_courier.gd",
 		"world": "res://scripts/arcade/dive/yue_courier_world.gd",
 	},
+	{
+		"id": "pact_forge", "title": "Pact Forge",
+		"blurb": "Forge base^signal mod P bit by bit. Up: square · Fire: square × base.",
+		"script": "res://scripts/arcade/pact_forge.gd",
+		"world": "res://scripts/arcade/dive/pact_forge_world.gd",
+	},
 ]
 
 
