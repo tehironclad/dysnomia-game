@@ -96,6 +96,9 @@ Wallet ─▶ LAUFactory.New(name,symbol) ─▶ LAU.Username(≤12 chars) ─�
 | **Multicall3** | `0xca11bde05977b3631167028862be2a173976ca11` | use `aggregate3` for batched reads |
 | WPLS | `0xa1077a294dde1b09bb078844df40758a5d0f9a27` | |
 | Dysnomia deployer (EOA) | `0x0474606332105A1dA6FC8EF7De2470551D389Cb9` | its nonce moving past 712 is the WORLD launch signal. Its CREATE addresses are precomputed in `assets/data/deployer_creates.json` (nonce 132 → MAP checks out); the game's World watch reads code there |
+| PKMinter | `0x9f4E1471e614747A9a56A33eb0338671ebA1dE2B` | code read 2026-12-01. Mints PK tokens and owns them, so creators **can't Rename** them (the author, 2026-06-05) |
+| ㊵ "PKI Tester" | `0x3827e9035D94Ad636d006288683ADE2294f210a5` | code, `name()`, `symbol()` read 2026-12-01. **Its 40 signer keys were published by its author**: a public demo token, never value. `Contracts.NEVER_TRADE`: never in a trade, a wager or a card |
+| Time Stamp (TS) | `0x380c3a6e2fD91CffB5a88BDeF9da85654A94F93D` | `eth_getCode`, `owner()`, `totalSupply()` read at block 28,200,708 (2026-12-01). `owner()` = `0x7a20…3414` (the author's `atropa`, MATH's owner too); supply 15,511 TS (a Motzkin prime). Deployed 2026-01-22 per the author. An AI-reported owner `0x217d…` is **wrong** |
 | WORLD / WAR / GWAT / VITUS / H2O | **none** | Never ship a guessed address. Clients have already sent `Code()` to WITHOUT by mistake, and a "GWAT address" with no code was once published. |
 
 Per-territory addresses (942 QINGs), LAUs and YUEs are discovered at runtime (§8).
@@ -1107,6 +1110,8 @@ Distilled from the site's audit rounds. Each was a real bug there, so each is a 
   `DailyChallenge.GAMES[days since 1970-01-01 % 6]` (the six original arcade games, never a cartridge; 2026-11-27 =
   Entropy Drift). The seed is the chain's: the **first PulseChain block whose timestamp is ≥ 00:00 UTC**, and
   seed = the first 12 hex digits of SHA-256(`"daily:<day>:<block hash>"`). Anyone can recompute both.
+  Phase 9's Pact Forge and Folklore Duel (2026-12-01) are **not** in the rotation: adding a game would change
+  which game every past day was, and the server replays past days' boards.
 - **Finding the block:** `DailyChallenge.Search` (pure) alternates an interpolation step (blocks are ~10 s) and halving
   between a block known to be before midnight and one at or after it; `DailySeed` drives it with `BlockClock.read`
   (`eth_getBlockByNumber`, one request at a time, never a batch) and caches the found block (session +
@@ -1216,3 +1221,33 @@ Fomalhaute = `Zhou.Xi.Shio` (`domain/soeng/03_xia.sol`), Eris = `Yang.Rho.Lai.Sh
 layout, CakeTeX/GASP IV/METAFONT specimen sheets and their "seals" and "IV&V" boxes, timing claims about her own code,
 size rules for her files (68 KB sources, 256 KB "operator" PDFs), and the domains `dysnomia.navy` / `dysnomia.airforce`
 (unknown; don't send players there). Her PDFs/EPS have so far contained no scripts or actions (checked each time).
+
+**Added 2026-12-01 from her 2026 emails (Phase 9; the site intake is
+`entropy-ai-pulse/docs/intake/maria-harvest-2026-12/`):**
+- **The cascade read order** [live, read 2026-12-01 from a public player wallet, all nine answer]:
+  `QI.ReactSoul(soul) → QI.ReactWaat(waat) → MAI.React(soul, waat) → XIA.Charge(waat) → XIE.Power(waat) →
+  ZI.Spin(waat) → PANG.Push(waat) → META.Beat(waat) → RING.Moments(soul)`. Every hop reads `tx.origin`: without
+  `from = wallet` they revert `SoulNotEntered` / `UserNotEntered` / `NotStarted`. XIA's Charge and XIE.Power's Charge
+  differ in one block (E_p is rewritten per lookup). The Guide's cascade page (`Cascade`) shows it.
+- **LAU.On()** = `(Phi, Mu, Xi, Pi, Shio, Ring, Omicron, Omega)`; read live: `Mu = SHIO.Rho().Rod`, and on that
+  LAU `Phi = Shio`. `SHIO.Rho()` = `(Rod, Cone, Barn)`. The YI sigil (`LauSigil`) draws Shio, Rod and Cone from these.
+- **Her LAU sigil rule** (2026-06-26): however a LAU is drawn, its owner must be able to make out their Shio and both Sha.
+- **Rings I–V** (her handbook Vol. 5): I VOID, YANG, SIU, ReactionsLib · II LAU, CHO, HECKE, MAP, QING ·
+  III QI…PANG, GWAT · IV CHAN, SEI, YUE, CHOA, CHEON, RING, META · V WORLD, WAR, VITUS, H2O. Orientation only.
+
+**Open questions from the same emails** (don't show as facts until checked):
+- **Day count.** She says 2026-06-28 = day 901 (epoch ≈ 2024-01-10); the site uses 2026-06-29 ≈ day 909. Reconcile
+  from the deploy block before showing a "Dysnomia day".
+- **Mint amounts.** One of her headers says `VOID.Chat` mints +2 VOID and `LAU.Chat` +2 VOID +1 LAU; §4 / `_mintToCap`
+  says 1 per call. [her source] Check with a simulated call's logs.
+- **"Saat" as a unit** (1x = 8M Saat; LAU 10x = 80M; YUE 40x = 320M) is her notation. On chain, Saat is LAU's
+  coordinate array (`Saat(0..2)` = Pole, Soul, Aura).
+- `0xAD4e1986…1D19FE4B` ("mariarahelLau" delegate) appears only as a localhost default in her frontend: not mainnet.
+
+**Watch list** (described, [not live]; don't build ahead, check at each deployer-nonce move): the Pledge Minter /
+Fed Paper "(E)" tokens (top pledge holds minting rights; a new paper costs 1 Scissors; mint per tx steps down with
+supply), the Transactional Filing minter (YU cost basis, per-receiver name/symbol, a `V(t,a)` hook), the BIN system
+(Yul objects by `staticcall`, a signature registry on CHO), the vault minter (`RETIREDNONCES`, `COMPLEXITY`), the
+terraforming roadmap (terra → firma → life), a "new user voting system", and at WORLD's launch: five kingdoms
+(PLANTAE, ANIMALIA, FUNGI, INSECTA, MACHINA; mask 0x1F), a possible YUE opt-in on `Distribute`, and her VITUS 15,999 /
+H2O 2,016 flavour numbers.

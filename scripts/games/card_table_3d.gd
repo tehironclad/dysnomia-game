@@ -30,6 +30,9 @@ var _buttons := {}  # "hit" | "stand" → {node, mat, label, rect: Rect2 in the 
 var _button_seat := -1
 var _face_mat: StandardMaterial3D
 var _back_mat: StandardMaterial3D
+## Optional: card id → [big text, corner text, ink Color] for decks other than Duel21's (the
+## Folklore Duel, WP 9.10). Unset, cards are Duel21 playing cards.
+var face_of: Callable = Callable()
 
 
 func build() -> void:
@@ -440,19 +443,33 @@ func _card(c: int, at: Vector3, seat: int, fly: bool, delay: float) -> void:
 	back.rotation_degrees.x = 90.0
 	back.position.y = -0.0005
 	n.add_child(back)
-	var red := c / 13 == 1 or c / 13 == 2
-	var ink := Color(0.75, 0.05, 0.08) if red else Color(0.05, 0.05, 0.05)
+	var ink: Color
+	var big: String
+	var small: String
+	var px: float
+	if face_of.is_valid():
+		var f: Array = face_of.call(c)
+		big = String(f[0])
+		small = String(f[1])
+		ink = f[2]
+		px = minf(0.00125, 0.085 / maxf(1.0, big.length() * 56 * 0.6))  # long symbols shrink to fit
+	else:
+		var red := c / 13 == 1 or c / 13 == 2
+		ink = Color(0.75, 0.05, 0.08) if red else Color(0.05, 0.05, 0.05)
+		big = Duel21.card_name(c)
+		small = Duel21.RANKS[c % 13]
+		px = 0.00125 if c % 13 != 9 else 0.00098  # "10" is a glyph wider
 	var l := Label3D.new()
-	l.text = Duel21.card_name(c)
+	l.text = big
 	l.font_size = 56
-	l.pixel_size = 0.00125 if c % 13 != 9 else 0.00098  # "10" is a glyph wider
+	l.pixel_size = px
 	l.modulate = ink
 	l.outline_size = 0
 	l.rotation_degrees.x = -90.0
 	l.position = Vector3(0, 0.0008, 0.005)
 	n.add_child(l)
 	var corner := Label3D.new()
-	corner.text = Duel21.RANKS[c % 13]
+	corner.text = small
 	corner.font_size = 40
 	corner.pixel_size = 0.0007
 	corner.modulate = ink

@@ -5,6 +5,7 @@ extends PlaceBase
 ## is the board: the room's own LogEvent lines (this QING's logs only), live.
 ## The territory's Julia set is inlaid in the floor; echoes of the latest
 ## speakers stand before the board.
+## The left computer by the door holds the room cipher (WP 9.12): a decode puzzle, local only.
 
 const CELL := 4.0
 const HALF := 10.0  # walls at ±10 m
@@ -12,6 +13,10 @@ const HALF := 10.0  # walls at ±10 m
 var territory: Dictionary = {}
 var _board_text: RichTextLabel
 var _board_vp: SubViewport
+const CIPHER_AT := Vector3(-3.2, 0, HALF - 2.4)  ## in front of the left computer by the door
+const CIPHER_REACH := 1.4
+var _cipher: CipherPanel
+var _near_cipher := false
 
 
 func _ready() -> void:
@@ -36,6 +41,12 @@ func _ready() -> void:
 	setup_hud("THE ROOM · %s" % String(territory.get("name", "")).to_upper())
 	info_label.text = "Lines on the board are this QING's own LogEvent logs, read from the chain. Reading the door…"
 	setup_chat("room", territory)
+	_cipher = CipherPanel.new()
+	_panels.add_child(_cipher)
+	_cipher.closed.connect(func():
+		player.process_mode = Node.PROCESS_MODE_INHERIT
+		Input.set_mouse_mode(Input.MOUSE_MODE_CAPTURED)
+		_near_cipher = false)
 	var arc: Array = []
 	for i in SpeakerEchoes.MAX:
 		var a := deg_to_rad(lerpf(205.0, 335.0, float(i) / float(SpeakerEchoes.MAX - 1)))
@@ -277,3 +288,26 @@ func _collisions() -> void:
 		cs.shape = sh
 		cs.position = b[0]
 		body.add_child(cs)
+
+
+func _process(delta: float) -> void:
+	super._process(delta)
+	if player == null or (_cipher and _cipher.is_open()) or (chat_ctl and chat_ctl.is_open()) or _near_exit:
+		return
+	var near := Vector2(player.global_position.x - CIPHER_AT.x, player.global_position.z - CIPHER_AT.z).length() < CIPHER_REACH
+	if near != _near_cipher:
+		_near_cipher = near
+		PromptFade.set_text(prompt_label, ("%s  the room cipher (a decode puzzle)" % ControlsHelp.key_of("interact")) if near else "")
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if _cipher and _cipher.is_open():
+		return
+	if _near_cipher and not _near_exit and event.is_action_pressed("interact") and not panel_open() and not (chat_ctl and chat_ctl.is_open()):
+		get_viewport().set_input_as_handled()
+		PromptFade.set_text(prompt_label, "")
+		player.process_mode = Node.PROCESS_MODE_DISABLED
+		Input.set_mouse_mode(Input.MOUSE_MODE_VISIBLE)
+		_cipher.open_for(territory)
+		return
+	super._unhandled_input(event)

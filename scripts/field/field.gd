@@ -23,6 +23,7 @@ enum ColorMode { RARITY, HEAT, AGE, DEVELOPMENT }
 @onready var camera: Camera3D = $Camera
 @onready var ui: Control = $UI/Root
 
+var _rings: RingsOverlay  ## Rings I–V (WP 9.9), key 5
 var globe: FieldGlobe
 var points: MultiMeshInstance3D   ## the dots (globe.dots)
 var territories: Array = []
@@ -245,6 +246,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		_zoom(0.85)
 	elif event.is_action_pressed("field_zoom_out"):
 		_zoom(1.18)
+	elif event.is_action_pressed("field_rings"):
+		get_viewport().set_input_as_handled()
+		_rings.toggle()
 	elif event.is_action_pressed("ui_cancel"):
 		if GameManager.is_chain_sourced and GameManager.territory_address != "":
 			Travel.go(get_tree(), GameManager.territory_address)
@@ -553,13 +557,15 @@ func _build_ui() -> void:
 	var legend := PanelContainer.new()
 	right.add_child(legend)
 	legend.add_child(_label("●  dot colour: %s\n◌  warm halo: a developed QING (bigger = higher tier)\n◯  ice ring: yours (founded, or your bars)\n◎  white ring: you are here" % "rarity / heat / age / development", "MutedLabel", 12))
-	var hint := _label("drag / arrows  turn   ·   wheel / %s %s  zoom   ·   click  select   ·   %s  search   ·   %s %s  next / previous   ·   Enter  fly · warp   ·   %s  warp   ·   Esc  back   ·   %s  how is this drawn" % [
+	var hint := _label("drag / arrows  turn   ·   wheel / %s %s  zoom   ·   click  select   ·   %s  search   ·   %s %s  next / previous   ·   Enter  fly · warp   ·   %s  warp   ·   %s  rings I–V   ·   Esc  back   ·   %s  how is this drawn" % [
 		key("field_zoom_in"), key("field_zoom_out"), key("field_search"),
-		key("field_prev"), key("field_next"), key("field_warp"), key("inspect")])
+		key("field_prev"), key("field_next"), key("field_warp"), key("field_rings"), key("inspect")])
 	hint.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
 	hint.position = Vector2(24, -34)
 	hint.autowrap_mode = TextServer.AUTOWRAP_OFF
 	ui.add_child(hint)
+	_rings = RingsOverlay.new()
+	ui.add_child(_rings)
 	_tip = PanelContainer.new()
 	_tip.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_tip.visible = false

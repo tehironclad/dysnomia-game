@@ -473,6 +473,28 @@ Effort tags are recommendations for the coding session: **[H]** high (protocol, 
 - Federal Worker newcomer quest.
 - A Nym hall (needs the contract address).
 
+### Phase 9 — Author material → game (2026-12-01) **[M]**
+From the contracts' author's 2026 emails (handoff: `entropy-ai-pulse/docs/handoff/DYSNOMIA_GAME_HANDOFF_2026-12.md`).
+Tags: [live] chain-verified · [local] a game mechanic that claims nothing about the chain.
+
+| WP | Work | Where |
+|---|---|---|
+| 9.1 | Cascade view: one Su → Beat in her read order, each hop an eth_call from the wallet at one block; "—" + the revert's name where a hop fails; the spark runs only as far as the chain answered [live] | `Cascade`, `CascadeView`, Guide page "cascade" |
+| 9.2 | "Why your bars moved": after a Su, bars before/after and the two Fornax balances (QING → Omega → Hypobar; LAU → Omicron → Epibar) at the receipt block; range copy points at the territory's token [live] | `BarLever`, `CoreActions._do_su` |
+| 9.3 | LAU YI sigil: Shio, Rod, Cone hypotrochoids from `LAU.On().Shio` and `SHIO.Rho()`, deterministic, each stroke identifiable; CPU preview [live] | `LauSigil`, `LauSigilReader`, `LauSigilView`, `tools/preview_sigil.gd` |
+| 9.4 | Seal, pick 3 of 9: original glyphs round an ouroboros, seeded per place, riddle inscription [local] | `SealPuzzle`, `SealPanel`, the Void |
+| 9.5 | Pact Forge cabinet: base^signal mod P by square-and-multiply, Wheatstone bridge every 4th pact; BigInt only [local] | `pact_forge.gd` + world |
+| 9.6 | 528-skill Codex: ids coprime to 805 as CRT triples, each earned by a real Act [local] | `SkillCodex`, Guide acts page |
+| 9.7 | Four roles (Guardians/LAU, Skills/QING, Motivations/YUE, Regimes/GWAT latent) framing the Codex | `SkillCodex.ROLES` |
+| 9.8 | Seven scenes, one per layer, at the Void's terminal; facts tested against §13 | `VoidFiction`, `FictionPanel` |
+| 9.9 | Rings I–V overlay in the Field (key 5); latent contracts dark until verified | `DysnomiaRings`, `RingsOverlay` |
+| 9.10 | Folklore Duel: NoNukes partners as cards; game stats labelled "not chain data"; no price/buy; reuses `CardTable3D` [local] | `folklore_duel.gd` + world, `assets/data/nonukes_cards.json` |
+| 9.11 | Long Trail: an original trail-journey 6502 cartridge (no ROM), golden-checked against the site CPU | `tools/carts/`, `ours.json` |
+| 9.12 | Room cipher: one modpow + one XOR per 256-bit block, a decode puzzle at the hall's computer; never privacy, nothing posted [local] | `RoomCipher`, `CipherPanel` |
+| 9.13 | Codex notes: PKMinter (no Rename), ㊵ (published keys; `NEVER_TRADE`) | `CodexNotes`, Guide page "notes" |
+| 9.14 | Time Stamp contract added to LEARNINGS §2 after a live code + owner read | LEARNINGS §2 |
+| 9.15 | Personal token aliases in the Swap Hall: this machine only, the chain name always beside [local] | `TokenAlias`, `SwapPanel` |
+
 ### Status board (coding sessions: tick these as WPs land)
 ```
 P0  [x] 0.1 [x] 0.2 [x] 0.3 [x] 0.4 [x] 0.5 [x] 0.6 [x] 0.7      (2026-11-22)
@@ -486,6 +508,7 @@ P7  [x] 7.1 [x] 7.2 [x] 7.3 [x] 7.4 [x] 7.5 [x] 7.6           ── M4 v2.0  (2
 P8  optional, not started. The .fkc cartridges are 6502 programs (some animated), so showing them
     needs a 6502 emulator. Nym has no known address. DEFCON and the Federal Worker quest need their
     source content first.
+P9  [x] 9.1 [x] 9.2 [x] 9.3 [x] 9.4 [x] 9.5 [x] 9.6 [x] 9.7 [x] 9.8 [x] 9.9 [x] 9.10 [x] 9.11 [x] 9.12 [x] 9.13 [x] 9.14 [x] 9.15   (2026-12-01; screenshot review still owed, §6.6)
 ```
 
 ---
