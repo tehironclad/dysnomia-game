@@ -57,6 +57,14 @@ static func for_npc(seed_value: int) -> Dictionary:
 	return _from(Qingdom.of(q), "npc")
 
 
+## A territory's own specimen, for the figures that stand for the land itself (the Steward at the Core): its
+## qingdom (Qingdom.of: her organism, the four kingdoms with Waat ÷ Offset on the north bank). Territory state only.
+static func for_territory(q: Dictionary) -> Dictionary:
+	if String(q.get("entropy", "")) == "":
+		return {}
+	return _from(Qingdom.of(q), "territory")
+
+
 static func _h(key: String) -> int:
 	var h := 0x811c9dc5
 	for b in key.to_utf8_buffer():

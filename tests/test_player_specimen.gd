@@ -254,3 +254,16 @@ func test_the_tag_names_the_specimen() -> void:
 	eq(rp.spec_text(), "", "a guest: no line")
 	eq(rp.avatar.specimen, {}, "a guest: no specimen")
 	rp.free()
+
+
+## The Steward wears its territory's own specimen: the territory's qingdom, with the north bank read (Waat ÷ Offset).
+func test_territory_specimen() -> void:
+	var q := {"entropy": "393752164582214", "waat": str(QfnPackage.OFFSET * 7), "address": "0xD127839B83CBF537C29B7D268C135F745A0DA2E8",
+		"creator": "0x18f621662d6a1f23700ea32d146b32195dc33111"}
+	var a := PlayerSpecimen.for_territory(q)
+	eq(a, PlayerSpecimen.for_territory(q), "same territory, same specimen")
+	eq(a.source, "territory")
+	eq(a.id, Qingdom.of(q).id)
+	check(a.bank.north >= 0.0, "the north bank is read for a territory (Waat ÷ Offset)")
+	eq(a.forms.north, "Chara", "7 mod 6 = 1 → her second plant segment")
+	eq(PlayerSpecimen.for_territory({}), {}, "no territory, no specimen")

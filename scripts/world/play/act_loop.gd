@@ -212,6 +212,8 @@ func _build_steward() -> void:
 	var model := npc.get_node_or_null("Model")
 	if model and model.has_method("set_outfit"):
 		model.set_outfit("robe", 3)
+	if model and model.has_method("set_specimen"):
+		model.set_specimen(PlayerSpecimen.for_territory(territory))  # the land's own specimen, not a seed's
 	npc.rotation.y = PI * 0.82  # turned towards the arrival point
 	var lectern := PlaceBase.load_piece("Prop_AccessPoint")
 	lectern.position = Vector3(-0.9, 0.0, -0.4)

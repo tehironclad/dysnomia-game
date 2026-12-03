@@ -279,6 +279,8 @@ func make_avatar() -> Node3D:
 		if "outfit_kind" in model and a.has_method("set_outfit"):
 			a.set_outfit(String(model.outfit_kind), int(model.outfit_seed))
 		a.set_head(String(model.head_kind))
+		if "specimen" in model and a.has_method("set_specimen"):
+			a.set_specimen(model.specimen)  # the same specimen as the player outside the cabinet
 	return a
 
 
