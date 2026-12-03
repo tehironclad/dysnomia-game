@@ -102,6 +102,8 @@ static func read_desk(qing: String, asset_hint: String, wallet: String = "", own
 	var asset := String(av[0]).to_lower() if av != null else asset_hint.to_lower()
 	if asset == "" or asset.trim_prefix("0x").replace("0", "") == "":
 		return {"ok": false, "block": head, "error": "QING.Asset() did not read"}
+	if Contracts.NEVER_TRADE.has(asset):
+		return {"ok": false, "block": head, "error": "this asset is a public demo token whose keys were published: never offered here"}
 	var assets: Array = [asset]
 	var up: Dictionary = Registry.get_territory(asset) if Registry.has_method("get_territory") else {}
 	if not up.is_empty() and String(up.get("asset", "")) != "":

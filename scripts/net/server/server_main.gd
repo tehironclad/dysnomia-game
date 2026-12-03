@@ -5,6 +5,8 @@ extends Node
 ## Options: --port=N  --bind=127.0.0.1  --name=<shown in the sign-in text>
 ##          --max-players=200  --room-cap=64  --voice-radius=40  --data=user://server  --quiet
 ##          --public-host=game.example.com[,other.example] (only if the tunnel rewrites Host)
+##          --proxy-ip-param=xip (only behind a proxy that SETS that query parameter to the
+##            player's address, e.g. the pBank box's Caddy from CF-Connecting-IP)
 
 var server: GameServer
 
@@ -25,6 +27,9 @@ func _ready() -> void:
 			"voice-radius": server.voice_radius = clampf(float(v), 5.0, 500.0)
 			"data": server.data_dir = v
 			"quiet": server.quiet = true
+			"proxy-ip-param":
+				# Only a plain name: it is matched against the URL's query keys.
+				server.proxy_ip_param = v if v.is_valid_identifier() else ""
 			"public-host":
 				for h in v.split(",", false):
 					var host := NetProto.login_host("wss://" + h.strip_edges())

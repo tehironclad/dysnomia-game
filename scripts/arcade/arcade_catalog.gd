@@ -13,6 +13,9 @@ extends RefCounted
 
 const CART_DIR := "res://assets/arcade/cartridges/"
 const CART_SCRIPT := "res://scripts/arcade/folklore_cart.gd"
+## manifest.json is the author's cartridges, copied unchanged; ours.json is the game's own
+## (tools/carts/build_carts.js), kept apart so hers stay exactly as she made them.
+const MANIFESTS := ["manifest.json", "ours.json"]
 
 const GAMES := [
 	{
@@ -51,6 +54,18 @@ const GAMES := [
 		"script": "res://scripts/arcade/yue_courier.gd",
 		"world": "res://scripts/arcade/dive/yue_courier_world.gd",
 	},
+	{
+		"id": "pact_forge", "title": "Pact Forge",
+		"blurb": "Forge base^signal mod P bit by bit. Up: square · Fire: square × base.",
+		"script": "res://scripts/arcade/pact_forge.gd",
+		"world": "res://scripts/arcade/dive/pact_forge_world.gd",
+	},
+	{
+		"id": "folklore_duel", "title": "Folklore Duel",
+		"blurb": "NoNukes partners as folklore cards. Pick a stat, beat the Folklore. Game stats, not chain data.",
+		"script": "res://scripts/arcade/folklore_duel.gd",
+		"world": "res://scripts/arcade/dive/folklore_duel_world.gd",
+	},
 ]
 
 
@@ -82,16 +97,18 @@ static func find(id: String) -> Dictionary:
 	return {}
 
 
-## Cartridge entries from the manifest (empty if it can't be read).
+## Cartridge entries from the manifests (empty if they can't be read).
 static func cartridges() -> Array:
 	var out: Array = []
-	var f := FileAccess.open(CART_DIR + "manifest.json", FileAccess.READ)
-	if f == null:
-		return out
-	var j = JSON.parse_string(f.get_as_text())
-	if not (j is Dictionary) or not (j.get("cartridges") is Array):
-		return out
-	for c in j["cartridges"]:
+	var all: Array = []
+	for name in MANIFESTS:
+		var f := FileAccess.open(CART_DIR + name, FileAccess.READ)
+		if f == null:
+			continue
+		var j = JSON.parse_string(f.get_as_text())
+		if j is Dictionary and j.get("cartridges") is Array:
+			all.append_array(j["cartridges"])
+	for c in all:
 		if not (c is Dictionary) or not c.has("file"):
 			continue
 		var cart_type := String(c.get("type", "sprite"))

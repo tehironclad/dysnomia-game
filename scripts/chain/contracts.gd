@@ -71,6 +71,12 @@ const DEPLOYER_NONCE_BASELINE := 712
 
 ## Latent layer: empty until verified on chain.
 const WORLD_ADDRESSES := {"WORLD": "", "WAR": "", "GWAT": "", "VITUS": "", "H2O": ""}
+## Read live 2026-12-01 (Phase 9 WP 9.13, 9.14): code present at each.
+const PKMINTER := "0x9f4e1471e614747a9a56a33eb0338671eba1de2b"  ## mints PK tokens; owns them, so creators can't Rename
+const PKI_TESTER := "0x3827e9035d94ad636d006288683ade2294f210a5"  ## ㊵ "PKI Tester": its 40 keys were published
+const TIME_STAMP := "0x380c3a6e2fd91cffb5a88bdef9da85654a94f93d"  ## "Time Stamp" (TS); owner() = the author's atropa address
+## Tokens the game never offers in a trade, a wager or a card: anyone holding the published keys can move them.
+const NEVER_TRADE := [PKI_TESTER]
 
 const VOID_CHAT_FROM_BLOCK := 21000000
 const MAP_FIRST_BLOCK := 22813947
@@ -107,6 +113,16 @@ const SELECTORS := {
 	"Yan(address)": "0x18025d89",  # CHAN: wallet → YUE
 	"Username()": "0xc584460d",
 	"Saat(uint256)": "0x088aee78",  # 0 = Pole, 1 = Soul, 2 = Aura
+	"On()": "0x85bcb519",  # LAU → Bao (Phi, Mu, Xi, Pi, Shio, Ring, Omicron, Omega)
+	# the soeng cascade (WP 9.1), in the author's order; each read from the wallet (tx.origin)
+	"ReactSoul(uint64)": "0x6ba5a0d9",  # QI
+	"ReactWaat(uint256)": "0x48b582c7",  # QI
+	"React(uint64,uint256)": "0x743a3e5e",  # MAI
+	"Charge(uint256)": "0x43116354",  # XIA
+	"Power(uint256)": "0x07cd2de8",  # XIE → (Charge, Omicron, Omega)
+	"Spin(uint256)": "0x83cc3221",  # ZI → (Iota, Omicron, Omega, Eta)
+	"Push(uint256)": "0xd5220cc9",  # PANG → (Iota, Omicron, Eta, Omega, Charge)
+	"Moments(uint64)": "0x50acdbdc",  # RING
 	"Bar(address)": "0xc253aded",  # YUE → (Hypobar, Epibar)
 	"Waat()": "0xa138da0b",
 	"Entropy()": "0x40c48dfa",

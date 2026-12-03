@@ -4,6 +4,8 @@ extends PlaceBase
 ## its heart; the lines drift around you in slow rings, the newest closest and
 ## brightest, each with its block. Echoes of the latest speakers stand at the
 ## rim. A portal at the edge takes you back to the territory you came from.
+## The seal (WP 9.4) stands off to the left: nine symbols round an ouroboros, pick the right three.
+## The terminal (WP 9.8) stands off to the right: seven scenes, one per layer of the contracts.
 
 const PLATFORM_R := 9.0
 const RINGS := [[12.5, 2.0, 6], [19.0, 4.2, 8], [27.0, 7.5, 10]]  # radius, height, how many lines
@@ -12,6 +14,15 @@ var _line_nodes: Array = []  # Label3D, newest first
 var _spin := 0.0
 var _ring_root: Node3D
 var _mono: VoidMonolith
+const SEAL_AT := Vector3(-5.6, 0, 1.2)
+const SEAL_REACH := 2.2
+const SEAL_REVEAL := "It opens. Behind it: every LAU.Chat line ever written stays in Fomalhaute's logs, for everyone."
+var _seal_ring: MeshInstance3D
+var _seal_panel: SealPanel
+var _near_seal := false
+const TERMINAL_AT := Vector3(5.6, 0, 1.2)
+var _fiction: FictionPanel
+var _near_terminal := false
 
 
 func _ready() -> void:
@@ -36,6 +47,8 @@ func _ready() -> void:
 	setup_hud("THE VOID")
 	info_label.text = "One board for everyone: Fomalhaute's lines from block %d, written by LAU.Chat. Reading…" % Contracts.VOID_CHAT_FROM_BLOCK
 	setup_chat("void", {})
+	_build_seal()
+	_build_terminal()
 	var rim: Array = []
 	for i in SpeakerEchoes.MAX:
 		var a := deg_to_rad(lerpf(200.0, 340.0, float(i) / float(SpeakerEchoes.MAX - 1)))
@@ -226,6 +239,95 @@ func _process(delta: float) -> void:
 	_spin += delta * 0.025
 	if _ring_root:
 		_ring_root.rotation.y = _spin
+	if _seal_ring:
+		_seal_ring.rotation.z = _spin * 4.0
+	if player == null or _side_open() or (chat_ctl and chat_ctl.is_open()) or _near_exit:
+		return
+	var near := Vector2(player.global_position.x - SEAL_AT.x, player.global_position.z - SEAL_AT.z).length() < SEAL_REACH
+	var near_t := Vector2(player.global_position.x - TERMINAL_AT.x, player.global_position.z - TERMINAL_AT.z).length() < SEAL_REACH
+	if near != _near_seal or near_t != _near_terminal:
+		_near_seal = near
+		_near_terminal = near_t
+		var k := ControlsHelp.key_of("interact")
+		PromptFade.set_text(prompt_label, ("%s  read the seal" % k) if near else (("%s  use the terminal" % k) if near_t else ""))
+
+
+func _side_open() -> bool:
+	return (_seal_panel and _seal_panel.is_open()) or (_fiction and _fiction.is_open())
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if _side_open():
+		return
+	if (_near_seal or _near_terminal) and not _near_exit and event.is_action_pressed("interact") and not panel_open() and not (chat_ctl and chat_ctl.is_open()):
+		get_viewport().set_input_as_handled()
+		if _near_seal:
+			_open_seal()
+		else:
+			_open_terminal()
+		return
+	super._unhandled_input(event)
+
+
+## The seal of this place: a ring of nine symbols on a stand, and the panel that reads it.
+func _build_seal() -> void:
+	var stand := Node3D.new()
+	stand.name = "Seal"
+	add_child(stand)
+	stand.position = SEAL_AT
+	stand.look_at_from_position(SEAL_AT, Vector3(0, 0, 0), Vector3.UP)
+	var ring_mat := StandardMaterial3D.new()
+	ring_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	ring_mat.albedo_color = Color(0.62, 0.55, 1.0)
+	var post := MeshInstance3D.new()
+	var pm := CylinderMesh.new()
+	pm.top_radius = 0.08
+	pm.bottom_radius = 0.14
+	pm.height = 1.1
+	post.mesh = pm
+	post.material_override = ring_mat
+	post.position.y = 0.55
+	stand.add_child(post)
+	_seal_ring = MeshInstance3D.new()
+	var tm := TorusMesh.new()
+	tm.inner_radius = 0.62
+	tm.outer_radius = 0.7
+	tm.rings = 48
+	_seal_ring.mesh = tm
+	_seal_ring.material_override = ring_mat
+	_seal_ring.rotation.x = PI * 0.5
+	_seal_ring.position.y = 1.85
+	stand.add_child(_seal_ring)
+	for i in SealPuzzle.SLOTS:
+		var dot := MeshInstance3D.new()
+		var sm := SphereMesh.new()
+		sm.radius = 0.07
+		sm.height = 0.14
+		dot.mesh = sm
+		dot.material_override = ring_mat
+		var a := TAU * i / SealPuzzle.SLOTS
+		dot.position = Vector3(sin(a) * 0.66, cos(a) * 0.66, 0)
+		_seal_ring.add_child(dot)
+	var lab := Label3D.new()
+	lab.text = "THE SEAL"
+	lab.font_size = 40
+	lab.pixel_size = 0.004
+	lab.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	lab.modulate = Color(0.75, 0.7, 1.0)
+	lab.position.y = 2.75
+	stand.add_child(lab)
+	_seal_panel = SealPanel.new()
+	_panels.add_child(_seal_panel)
+	_seal_panel.closed.connect(func():
+		player.process_mode = Node.PROCESS_MODE_INHERIT
+		Input.set_mouse_mode(Input.MOUSE_MODE_CAPTURED)
+		_near_seal = false)
+
+
+func _open_seal() -> void:
+	PromptFade.set_text(prompt_label, "")
+	player.process_mode = Node.PROCESS_MODE_DISABLED
+	_seal_panel.open_seal(SealPuzzle.for_place("void"), SEAL_REVEAL)
 
 
 func _collisions() -> void:
@@ -248,3 +350,54 @@ func _collisions() -> void:
 		w.position = Vector3(cos(a) * (PLATFORM_R + 0.1), 0.5, sin(a) * (PLATFORM_R + 0.1))
 		w.rotation.y = -a + PI * 0.5
 		body.add_child(w)
+
+
+## The terminal: a slab with a glowing screen, and the fiction panel it opens.
+func _build_terminal() -> void:
+	var t := Node3D.new()
+	t.name = "Terminal"
+	add_child(t)
+	t.look_at_from_position(TERMINAL_AT, Vector3(0, 0, 0), Vector3.UP)
+	var body := MeshInstance3D.new()
+	var bm := BoxMesh.new()
+	bm.size = Vector3(0.9, 1.3, 0.25)
+	body.mesh = bm
+	var dark := StandardMaterial3D.new()
+	dark.albedo_color = Color(0.05, 0.04, 0.09)
+	dark.metallic = 0.5
+	dark.roughness = 0.3
+	body.material_override = dark
+	body.position.y = 0.65
+	t.add_child(body)
+	var screen := MeshInstance3D.new()
+	var qm := QuadMesh.new()
+	qm.size = Vector2(0.72, 0.5)
+	screen.mesh = qm
+	var sm := StandardMaterial3D.new()
+	sm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	sm.albedo_color = Color(0.77, 0.42, 1.0)
+	screen.material_override = sm
+	screen.position = Vector3(0, 0.95, -0.13)
+	screen.rotation.y = PI
+	t.add_child(screen)
+	var lab := Label3D.new()
+	lab.text = "SEVEN SCENES"
+	lab.font_size = 40
+	lab.pixel_size = 0.004
+	lab.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	lab.modulate = Color(0.77, 0.6, 1.0)
+	lab.position.y = 1.75
+	t.add_child(lab)
+	_fiction = FictionPanel.new()
+	_panels.add_child(_fiction)
+	_fiction.closed.connect(func():
+		player.process_mode = Node.PROCESS_MODE_INHERIT
+		Input.set_mouse_mode(Input.MOUSE_MODE_CAPTURED)
+		_near_terminal = false)
+
+
+func _open_terminal() -> void:
+	PromptFade.set_text(prompt_label, "")
+	player.process_mode = Node.PROCESS_MODE_DISABLED
+	Input.set_mouse_mode(Input.MOUSE_MODE_VISIBLE)
+	_fiction.open_at(0)

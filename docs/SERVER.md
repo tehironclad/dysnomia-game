@@ -31,6 +31,7 @@ Options go after the file name, for example `server.bat --port=8787 --name=Sunny
 | `--room-cap=N` | 64 | players in one territory |
 | `--voice-radius=M` | 40 | metres within which voice is heard |
 | `--public-host=…` | (none) | only if your tunnel rewrites the `Host` header: the public name(s) players use, comma-separated. A sign-in signed for any other host is refused |
+| `--proxy-ip-param=…` | (none) | only behind a proxy that **sets** that URL query parameter to the player's address (the pBank box: Caddy sets `xip` from Cloudflare's `CF-Connecting-IP`, overwriting any value a client sent). Trusted only on a loopback connection. Turns on the per-address limits below for tunnelled players |
 
 **Firewall.** The server listens on `127.0.0.1` only, so nothing on your network can reach it directly. If
 Windows asks whether Godot may use the network, you can click *Cancel*: the tunnel connects from
@@ -276,19 +277,27 @@ Windows laptop (`server.bat`): put `set TELEGRAM_BOT_TOKEN=…` and `set TELEGRA
 
 | Limit | Value |
 |---|---|
-| connections | 200 total; 32 still handshaking; 8 per IP when not behind a tunnel |
-| message size | presence exactly 19 B, ping 5 B, voice 5–700 B, chat ≤ 1 KiB, score ≤ 16 KiB; anything else is a strike |
+| connections | 200 total; 32 still handshaking; 8 per address (not behind a tunnel, or behind one with `--proxy-ip-param`) |
+| message size | presence exactly 19 B, ping 5 B, voice ≤ one real frame (ADPCM 167 B, µ-law 324 B), chat ≤ 1 KiB, score ≤ 16 KiB; anything else is a strike |
+| voice | 60 frames/s per talker (burst 75); at most 8 people talking at once in a room (the 9th is told to wait for a gap): each frame is copied to every listener in range |
+| leaderboards | only `daily:<day>`, `<qing>/fair:<a midway game>` and `<qing>/arcade:<an arcade game>`, for a QING in the registry; a fair score must be for its board's own game; at most 300 arcade (unverified) boards, so they can never crowd out fair and daily ones |
+| sessions | a wallet keeps its 8 newest tokens; 20,000 in all (the soonest to expire go first) |
+| bumps | not relayed from a player placed or warped (> 250 m/s) in the last second: positions are the client's word |
+| log | client text in a log line can't break it: line breaks and control characters are written as `\n`, `\u001b` |
 | message content | every JSON field is read by type (`NetProto.str_of`/`int_of`): a wrong type is ignored or refused, never a script error |
 | per connection | 120 messages/s, 48 KB/s (bursts to 96 KB), presence 15/s, voice 60 frames/s, chat 1/s (burst 4), scores 1 every 2 s |
 | abuse | 20 malformed messages, or 400 throttled ones in 20 s, closes the connection |
 | invites | signed-in wallets only; 1 every 5 s (bursts of 3, answers included); 3 waiting per wallet; 90 s to answer; 2 live games per wallet |
 | game moves | signed-in players of that game only; 3/s (burst 8); known moves only (an unknown one is a strike); integer arguments within ±100,000; 600 moves a game; a game with no move for 30 min is abandoned |
-| sign-in | 5 tries per connection; 4 signature checks a second for the whole server (each takes ~0.1 s, on a worker thread); more wait their turn (18 at once: all signed in within 3.2 s) |
+| sign-in | 5 tries per connection; 4 signature checks a second for the whole server (each takes ~0.1 s, on a worker thread), and 1 a second (burst 4) per address the proxy named, so one address can't take the whole budget; more wait their turn (18 at once: all signed in within 3.2 s) |
 | timeouts | handshake 15 s, idle 75 s (clients ping every 15 s) |
 | Telegram (§5c) | writing: signed-in wallets only, 1 line / 10 s and 30 / hour per wallet, 18 / minute (1 / s) for the group, 8 waiting at most; the digest: 1 post / 2 min |
 
-Behind a tunnel, every connection arrives from `127.0.0.1`, so per-IP caps can't tell players apart.
-The per-connection token buckets do that work instead.
+Behind a tunnel, every connection arrives from `127.0.0.1`, so per-IP caps can't tell players apart,
+and the per-connection token buckets do that work instead. A proxy that names the player (the pBank box:
+Caddy writes Cloudflare's `CF-Connecting-IP` into the `xip` query parameter, pls-portfolio
+`deploy/box/install.sh` stage g) plus `--proxy-ip-param=xip` in `/etc/dysnomia-server/env` brings the
+per-address caps back. Without that flag the parameter is ignored.
 
 ## 7. Capacity and bandwidth (laptop on home internet)
 

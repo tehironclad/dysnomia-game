@@ -178,14 +178,17 @@ func _refresh_picture() -> void:
 	queue_redraw()
 
 
+## The author's manifest.json, then ours.json (the game's own cartridges, WP 9.11).
 func _manifest(dir: String) -> Array:
-	var f := FileAccess.open(dir.path_join("manifest.json"), FileAccess.READ)
-	if f == null:
-		return []
-	var j = JSON.parse_string(f.get_as_text())
-	if j is Dictionary and j.get("cartridges") is Array:
-		return j["cartridges"]
-	return []
+	var out: Array = []
+	for name in ArcadeCatalog.MANIFESTS:
+		var f := FileAccess.open(dir.path_join(name), FileAccess.READ)
+		if f == null:
+			continue
+		var j = JSON.parse_string(f.get_as_text())
+		if j is Dictionary and j.get("cartridges") is Array:
+			out.append_array(j["cartridges"])
+	return out
 
 
 # ── drawing ──────────────────────────────────────────────────────────────────

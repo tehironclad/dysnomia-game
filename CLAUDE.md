@@ -84,7 +84,7 @@
 - Games (`scripts/games/`, LEARNINGS §14): `ArcadePay` (1 Ⓐ a play → the QING, receipt-verified),
   `TableBook` (pool and Twenty-One as room lines; signer = tx.from; honour-bound wagers checked by
   Transfer logs), `PoolSim`/`EightBall` (integer physics), `Duel21` (cards from block hashes). The arcade
-  library is `scripts/arcade/` (ArcadeGame, six original games, the Folklore 6502 cart player,
+  library is `scripts/arcade/` (ArcadeGame, eight original games, the Folklore 6502 cart player,
   ArcadeCatalog). Places: `arcade_place.gd` (every territory, door `ArcadeFront` on the plaza) and
   `sunny_pub.gd` (TehSunFlowrScioety QING), both on `GamesPlace`. Cabinets are dived into
   (`scripts/arcade/dive/`: `ArcadeDive` transition + overlay, one `ArcadeWorld` per original game that
