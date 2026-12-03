@@ -39,6 +39,8 @@
   refreshes the development snapshot (`DevelopmentSnapshot`): the world builds at each territory's measured
   tier (labelled with its block) at once, before or without the live read, which replaces it when it lands.
 - `node tools/golden/gen.js <entropy-ai-pulse> <qing-registry.json>` regenerates the test goldens.
+- `node tools/golden/qfn_package.js <entropy-ai-pulse>` and `node tools/golden/qfn_reactor.js <entropy-ai-pulse>` regenerate the
+  QFN goldens from the site's own `lib/qfn.js` `of()` and `lib/qfn-reactor.js` `build()` (`tests/golden/qfn_*.json`).
 - `godot --headless --path . -s res://tools/boot_territory.gd` loads a real territory from the chain
   (read-only), enters the world headlessly and prints the HUD territory card. It catches runtime
   errors, and should print none.
@@ -284,6 +286,15 @@
   zip|installer). The front door's update notice is `UpdateCheck` (`scripts/core/update_check.gd`: strict x.y.z,
   the site's `/api/download-manifest` once per launch; Download opens the constant
   `https://enterdysnomia.com/download`, never a manifest URL). Shot: `--update=9.9.9` (PREVIEW).
+
+- QFN at the root (Phase 10, LEARNINGS §26): her QFN-16 package is the SHA reactor pair. `QfnReactor` (`scripts/qfn/`, port
+  of the site's `lib/qfn-reactor.js`: 16 pins Rod in/out, Cone in/out per bank; six checks Tune/Bond/Monopole/Polarize/
+  Foundation/Balance, null = not checked, never true; die in 24ths; organism from LAU/SHIO address mod P) and `QfnPackage`
+  (port of `lib/qfn.js` `of()`: a territory's derived package; "which number feeds which bank is ours" goes with it). The
+  territory is drawn as one: `QfnBody` (child of the Core; rim at 76 m, 16 pads lit by level in one MultiMesh, laminate
+  frame round the plaza, tie-bars, pin-1 dot NW, four bank gates outside the ring road, the organism's name once at the
+  Core; north = −Z = `Neighbours` "n"), a line on `TerritoryCard`. `QfnQuarters` records which bank each place stands in
+  (three differ from the design and are recorded, not moved). Shot: `--view=package`. Never feed a viewer's numbers in.
 
 **Research source:** `tehironclad/entropy-ai-pulse`. Attach it read-only when a WP says "port from …".
 Notes from the contracts' author (Maria), sorted into verified / her reading / not live / ignore: LEARNINGS §25.

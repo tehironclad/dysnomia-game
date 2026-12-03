@@ -1,0 +1,4229 @@
+{
+ "source": "lib/qfn-reactor.js build() from entropy-ai-pulse",
+ "generated": "2026-12-03",
+ "cases": [
+  {
+   "label": "fornax",
+   "in": {
+    "kind": "shio",
+    "lau": null,
+    "shio": "0xf6c50ffe7efbdee63a92e52a4d5e9aff7fb4a4d7",
+    "R": [
+     "19029859543390",
+     "274902141101654",
+     "62952655653620",
+     "940542432552592",
+     "549456986003078",
+     "0",
+     "153338595901865",
+     "741424998676738",
+     "824741897086056",
+     "506366151077134",
+     "233834251502080",
+     "765817648636867",
+     "16676320037461"
+    ],
+    "C": [
+     "19029859543390",
+     "247901504373546",
+     "433653073363119",
+     "791078485829458",
+     "424554871533723",
+     "0",
+     "153338595901865",
+     "741424998676738",
+     "824741897086056",
+     "506366151077134",
+     "233834251502080",
+     "649831894033165",
+     "914096132790245"
+    ],
+    "dynamo": {
+     "rod": "407618200662352",
+     "cone": "491291126593624"
+    }
+   },
+   "out": {
+    "id": "QFN-02",
+    "k": 2,
+    "name": "Cranchiid",
+    "foil": false,
+    "material": "copper",
+    "measured": true,
+    "rotor": 15,
+    "stator": 42,
+    "anchor": "0xf6c50ffe",
+    "hexagram": 55,
+    "passed": 6,
+    "checked": 6,
+    "pins": [
+     {
+      "pin": 1,
+      "side": "north",
+      "pole": "Rod",
+      "field": "Signal",
+      "dir": "in",
+      "value": "62952655653620",
+      "level": 0
+     },
+     {
+      "pin": 2,
+      "side": "north",
+      "pole": "Rod",
+      "field": "Channel",
+      "dir": "out",
+      "value": "940542432552592",
+      "level": 0
+     },
+     {
+      "pin": 3,
+      "side": "north",
+      "pole": "Cone",
+      "field": "Signal",
+      "dir": "in",
+      "value": "433653073363119",
+      "level": 3
+     },
+     {
+      "pin": 4,
+      "side": "north",
+      "pole": "Cone",
+      "field": "Channel",
+      "dir": "out",
+      "value": "791078485829458",
+      "level": 2
+     },
+     {
+      "pin": 5,
+      "side": "east",
+      "pole": "Rod",
+      "field": "Element",
+      "dir": "in",
+      "value": "824741897086056",
+      "level": 0
+     },
+     {
+      "pin": 6,
+      "side": "east",
+      "pole": "Rod",
+      "field": "Dynamo",
+      "dir": "out",
+      "value": "407618200662352",
+      "level": 0
+     },
+     {
+      "pin": 7,
+      "side": "east",
+      "pole": "Cone",
+      "field": "Element",
+      "dir": "in",
+      "value": "824741897086056",
+      "level": 0
+     },
+     {
+      "pin": 8,
+      "side": "east",
+      "pole": "Cone",
+      "field": "Dynamo",
+      "dir": "out",
+      "value": "491291126593624",
+      "level": 0
+     },
+     {
+      "pin": 9,
+      "side": "south",
+      "pole": "Rod",
+      "field": "Chin",
+      "dir": "in",
+      "value": "765817648636867",
+      "level": 3
+     },
+     {
+      "pin": 10,
+      "side": "south",
+      "pole": "Rod",
+      "field": "Monopole",
+      "dir": "out",
+      "value": "16676320037461",
+      "level": 1
+     },
+     {
+      "pin": 11,
+      "side": "south",
+      "pole": "Cone",
+      "field": "Chin",
+      "dir": "in",
+      "value": "649831894033165",
+      "level": 1
+     },
+     {
+      "pin": 12,
+      "side": "south",
+      "pole": "Cone",
+      "field": "Monopole",
+      "dir": "out",
+      "value": "914096132790245",
+      "level": 1
+     },
+     {
+      "pin": 13,
+      "side": "west",
+      "pole": "Rod",
+      "field": "Secret",
+      "dir": "in",
+      "value": "274902141101654",
+      "level": 2
+     },
+     {
+      "pin": 14,
+      "side": "west",
+      "pole": "Rod",
+      "field": "Coordinate",
+      "dir": "out",
+      "value": "506366151077134",
+      "level": 2
+     },
+     {
+      "pin": 15,
+      "side": "west",
+      "pole": "Cone",
+      "field": "Secret",
+      "dir": "in",
+      "value": "247901504373546",
+      "level": 2
+     },
+     {
+      "pin": 16,
+      "side": "west",
+      "pole": "Cone",
+      "field": "Coordinate",
+      "dir": "out",
+      "value": "506366151077134",
+      "level": 2
+     }
+    ],
+    "lanes": [
+     {
+      "key": "north",
+      "name": "Tune",
+      "ok": true,
+      "rod": {
+       "ok": true,
+       "want": "940542432552592",
+       "got": "940542432552592"
+      },
+      "cone": {
+       "ok": true,
+       "want": "791078485829458",
+       "got": "791078485829458"
+      }
+     },
+     {
+      "key": "east",
+      "name": "Bond",
+      "ok": true,
+      "rod": {
+       "ok": true,
+       "want": "407618200662352",
+       "got": "407618200662352"
+      },
+      "cone": {
+       "ok": true,
+       "want": "491291126593624",
+       "got": "491291126593624"
+      }
+     },
+     {
+      "key": "south",
+      "name": "Monopole",
+      "ok": true,
+      "rod": {
+       "ok": true,
+       "want": "16676320037461",
+       "got": "16676320037461"
+      },
+      "cone": {
+       "ok": true,
+       "want": "914096132790245",
+       "got": "914096132790245"
+      }
+     },
+     {
+      "key": "west",
+      "name": "Polarize",
+      "ok": true,
+      "rod": {
+       "ok": true,
+       "want": "506366151077134",
+       "got": "506366151077134",
+       "via": "shared key"
+      },
+      "cone": {
+       "ok": true,
+       "want": "506366151077134",
+       "got": "506366151077134",
+       "via": "shared key"
+      }
+     },
+     {
+      "key": "centre",
+      "name": "Foundation",
+      "ok": true,
+      "rod": {
+       "ok": true,
+       "want": "741424998676738",
+       "got": "741424998676738"
+      },
+      "cone": {
+       "ok": true,
+       "want": "741424998676738",
+       "got": "741424998676738"
+      }
+     },
+     {
+      "key": "balance",
+      "name": "Balance",
+      "ok": true,
+      "diff": []
+     }
+    ],
+    "centre": [
+     {
+      "field": "Base",
+      "rod": "19029859543390",
+      "cone": "19029859543390"
+     },
+     {
+      "field": "Identity",
+      "rod": "153338595901865",
+      "cone": "153338595901865"
+     },
+     {
+      "field": "Foundation",
+      "rod": "741424998676738",
+      "cone": "741424998676738"
+     }
+    ]
+   }
+  },
+  {
+   "label": "her_lau",
+   "in": {
+    "kind": "lau",
+    "lau": "0xd32c39fee49391c7952d1b30b15921b0d3b42e69",
+    "shio": "0xeebfcdfd97ac6f0f86dc724e774760c73c498f3d",
+    "R": [
+     "444832986301548",
+     "27728481091613",
+     "203299156381930",
+     "370237741492560",
+     "515080441878977",
+     "0",
+     "183821644493179",
+     "750914752357745",
+     "1380924964322766",
+     "752817159863359",
+     "663518563578422",
+     "822214695188353",
+     "427925246710971"
+    ],
+    "C": [
+     "444832986301548",
+     "143607003238285",
+     "51172171857921",
+     "214389970868031",
+     "138215785600191",
+     "0",
+     "183821644493179",
+     "750914752357745",
+     "1380924964322766",
+     "752817159863359",
+     "663518563578422",
+     "1276116669878757",
+     "714385921026446"
+    ],
+    "dynamo": {
+     "rod": "681454955760012",
+     "cone": "1152401670581616"
+    }
+   },
+   "out": {
+    "id": "QFN-04",
+    "k": 4,
+    "name": "Coscinodiscus",
+    "foil": false,
+    "material": "copper",
+    "measured": true,
+    "rotor": 30,
+    "stator": 45,
+    "anchor": "0xd32c39fe",
+    "hexagram": 61,
+    "passed": 6,
+    "checked": 6,
+    "pins": [
+     {
+      "pin": 1,
+      "side": "north",
+      "pole": "Rod",
+      "field": "Signal",
+      "dir": "in",
+      "value": "203299156381930",
+      "level": 2
+     },
+     {
+      "pin": 2,
+      "side": "north",
+      "pole": "Rod",
+      "field": "Channel",
+      "dir": "out",
+      "value": "370237741492560",
+      "level": 0
+     },
+     {
+      "pin": 3,
+      "side": "north",
+      "pole": "Cone",
+      "field": "Signal",
+      "dir": "in",
+      "value": "51172171857921",
+      "level": 1
+     },
+     {
+      "pin": 4,
+      "side": "north",
+      "pole": "Cone",
+      "field": "Channel",
+      "dir": "out",
+      "value": "214389970868031",
+      "level": 3
+     },
+     {
+      "pin": 5,
+      "side": "east",
+      "pole": "Rod",
+      "field": "Element",
+      "dir": "in",
+      "value": "1380924964322766",
+      "level": 2
+     },
+     {
+      "pin": 6,
+      "side": "east",
+      "pole": "Rod",
+      "field": "Dynamo",
+      "dir": "out",
+      "value": "681454955760012",
+      "level": 0
+     },
+     {
+      "pin": 7,
+      "side": "east",
+      "pole": "Cone",
+      "field": "Element",
+      "dir": "in",
+      "value": "1380924964322766",
+      "level": 2
+     },
+     {
+      "pin": 8,
+      "side": "east",
+      "pole": "Cone",
+      "field": "Dynamo",
+      "dir": "out",
+      "value": "1152401670581616",
+      "level": 0
+     },
+     {
+      "pin": 9,
+      "side": "south",
+      "pole": "Rod",
+      "field": "Chin",
+      "dir": "in",
+      "value": "822214695188353",
+      "level": 1
+     },
+     {
+      "pin": 10,
+      "side": "south",
+      "pole": "Rod",
+      "field": "Monopole",
+      "dir": "out",
+      "value": "427925246710971",
+      "level": 3
+     },
+     {
+      "pin": 11,
+      "side": "south",
+      "pole": "Cone",
+      "field": "Chin",
+      "dir": "in",
+      "value": "1276116669878757",
+      "level": 1
+     },
+     {
+      "pin": 12,
+      "side": "south",
+      "pole": "Cone",
+      "field": "Monopole",
+      "dir": "out",
+      "value": "714385921026446",
+      "level": 2
+     },
+     {
+      "pin": 13,
+      "side": "west",
+      "pole": "Rod",
+      "field": "Secret",
+      "dir": "in",
+      "value": "27728481091613",
+      "level": 1
+     },
+     {
+      "pin": 14,
+      "side": "west",
+      "pole": "Rod",
+      "field": "Coordinate",
+      "dir": "out",
+      "value": "752817159863359",
+      "level": 3
+     },
+     {
+      "pin": 15,
+      "side": "west",
+      "pole": "Cone",
+      "field": "Secret",
+      "dir": "in",
+      "value": "143607003238285",
+      "level": 1
+     },
+     {
+      "pin": 16,
+      "side": "west",
+      "pole": "Cone",
+      "field": "Coordinate",
+      "dir": "out",
+      "value": "752817159863359",
+      "level": 3
+     }
+    ],
+    "lanes": [
+     {
+      "key": "north",
+      "name": "Tune",
+      "ok": true,
+      "rod": {
+       "ok": true,
+       "want": "370237741492560",
+       "got": "370237741492560"
+      },
+      "cone": {
+       "ok": true,
+       "want": "214389970868031",
+       "got": "214389970868031"
+      }
+     },
+     {
+      "key": "east",
+      "name": "Bond",
+      "ok": true,
+      "rod": {
+       "ok": true,
+       "want": "681454955760012",
+       "got": "681454955760012"
+      },
+      "cone": {
+       "ok": true,
+       "want": "1152401670581616",
+       "got": "1152401670581616"
+      }
+     },
+     {
+      "key": "south",
+      "name": "Monopole",
+      "ok": true,
+      "rod": {
+       "ok": true,
+       "want": "427925246710971",
+       "got": "427925246710971"
+      },
+      "cone": {
+       "ok": true,
+       "want": "714385921026446",
+       "got": "714385921026446"
+      }
+     },
+     {
+      "key": "west",
+      "name": "Polarize",
+      "ok": true,
+      "rod": {
+       "ok": true,
+       "want": "752817159863359",
+       "got": "752817159863359",
+       "via": "shared key"
+      },
+      "cone": {
+       "ok": true,
+       "want": "752817159863359",
+       "got": "752817159863359",
+       "via": "shared key"
+      }
+     },
+     {
+      "key": "centre",
+      "name": "Foundation",
+      "ok": true,
+      "rod": {
+       "ok": true,
+       "want": "750914752357745",
+       "got": "750914752357745"
+      },
+      "cone": {
+       "ok": true,
+       "want": "750914752357745",
+       "got": "750914752357745"
+      }
+     },
+     {
+      "key": "balance",
+      "name": "Balance",
+      "ok": true,
+      "diff": []
+     }
+    ],
+    "centre": [
+     {
+      "field": "Base",
+      "rod": "444832986301548",
+      "cone": "444832986301548"
+     },
+     {
+      "field": "Identity",
+      "rod": "183821644493179",
+      "cone": "183821644493179"
+     },
+     {
+      "field": "Foundation",
+      "rod": "750914752357745",
+      "cone": "750914752357745"
+     }
+    ]
+   }
+  },
+  {
+   "label": "fomalhaute",
+   "in": {
+    "kind": "shio",
+    "lau": null,
+    "shio": "0x7ae73c498a308247be73688c09c96b3fd06ddb84",
+    "R": [
+     "116090639839261",
+     "32843035735782",
+     "459741852530060",
+     "898726642743495",
+     "299133451311239",
+     "0",
+     "495696996195700",
+     "631140034121167",
+     "1227200851862342",
+     "641810562023739",
+     "975809183231551",
+     "1064304604591205",
+     "753671359201560"
+    ],
+    "C": [
+     "116090639839261",
+     "277237113647924",
+     "367499224810978",
+     "518463821481030",
+     "135179778468836",
+     "0",
+     "495696996195700",
+     "631140034121167",
+     "1227200851862342",
+     "641810562023739",
+     "975809183231551",
+     "414287915901928",
+     "338852539014353"
+    ],
+    "dynamo": {
+     "rod": "144764879981955",
+     "cone": "90390010439691"
+    }
+   },
+   "out": {
+    "id": "QFN-01",
+    "k": 1,
+    "name": "Velella",
+    "foil": false,
+    "material": "gold",
+    "measured": true,
+    "rotor": 51,
+    "stator": 30,
+    "anchor": "0x7ae73c49",
+    "hexagram": 18,
+    "passed": 6,
+    "checked": 6,
+    "pins": [
+     {
+      "pin": 1,
+      "side": "north",
+      "pole": "Rod",
+      "field": "Signal",
+      "dir": "in",
+      "value": "459741852530060",
+      "level": 0
+     },
+     {
+      "pin": 2,
+      "side": "north",
+      "pole": "Rod",
+      "field": "Channel",
+      "dir": "out",
+      "value": "898726642743495",
+      "level": 3
+     },
+     {
+      "pin": 3,
+      "side": "north",
+      "pole": "Cone",
+      "field": "Signal",
+      "dir": "in",
+      "value": "367499224810978",
+      "level": 2
+     },
+     {
+      "pin": 4,
+      "side": "north",
+      "pole": "Cone",
+      "field": "Channel",
+      "dir": "out",
+      "value": "518463821481030",
+      "level": 2
+     },
+     {
+      "pin": 5,
+      "side": "east",
+      "pole": "Rod",
+      "field": "Element",
+      "dir": "in",
+      "value": "1227200851862342",
+      "level": 2
+     },
+     {
+      "pin": 6,
+      "side": "east",
+      "pole": "Rod",
+      "field": "Dynamo",
+      "dir": "out",
+      "value": "144764879981955",
+      "level": 3
+     },
+     {
+      "pin": 7,
+      "side": "east",
+      "pole": "Cone",
+      "field": "Element",
+      "dir": "in",
+      "value": "1227200851862342",
+      "level": 2
+     },
+     {
+      "pin": 8,
+      "side": "east",
+      "pole": "Cone",
+      "field": "Dynamo",
+      "dir": "out",
+      "value": "90390010439691",
+      "level": 3
+     },
+     {
+      "pin": 9,
+      "side": "south",
+      "pole": "Rod",
+      "field": "Chin",
+      "dir": "in",
+      "value": "1064304604591205",
+      "level": 1
+     },
+     {
+      "pin": 10,
+      "side": "south",
+      "pole": "Rod",
+      "field": "Monopole",
+      "dir": "out",
+      "value": "753671359201560",
+      "level": 0
+     },
+     {
+      "pin": 11,
+      "side": "south",
+      "pole": "Cone",
+      "field": "Chin",
+      "dir": "in",
+      "value": "414287915901928",
+      "level": 0
+     },
+     {
+      "pin": 12,
+      "side": "south",
+      "pole": "Cone",
+      "field": "Monopole",
+      "dir": "out",
+      "value": "338852539014353",
+      "level": 1
+     },
+     {
+      "pin": 13,
+      "side": "west",
+      "pole": "Rod",
+      "field": "Secret",
+      "dir": "in",
+      "value": "32843035735782",
+      "level": 2
+     },
+     {
+      "pin": 14,
+      "side": "west",
+      "pole": "Rod",
+      "field": "Coordinate",
+      "dir": "out",
+      "value": "641810562023739",
+      "level": 3
+     },
+     {
+      "pin": 15,
+      "side": "west",
+      "pole": "Cone",
+      "field": "Secret",
+      "dir": "in",
+      "value": "277237113647924",
+      "level": 0
+     },
+     {
+      "pin": 16,
+      "side": "west",
+      "pole": "Cone",
+      "field": "Coordinate",
+      "dir": "out",
+      "value": "641810562023739",
+      "level": 3
+     }
+    ],
+    "lanes": [
+     {
+      "key": "north",
+      "name": "Tune",
+      "ok": true,
+      "rod": {
+       "ok": true,
+       "want": "898726642743495",
+       "got": "898726642743495"
+      },
+      "cone": {
+       "ok": true,
+       "want": "518463821481030",
+       "got": "518463821481030"
+      }
+     },
+     {
+      "key": "east",
+      "name": "Bond",
+      "ok": true,
+      "rod": {
+       "ok": true,
+       "want": "144764879981955",
+       "got": "144764879981955"
+      },
+      "cone": {
+       "ok": true,
+       "want": "90390010439691",
+       "got": "90390010439691"
+      }
+     },
+     {
+      "key": "south",
+      "name": "Monopole",
+      "ok": true,
+      "rod": {
+       "ok": true,
+       "want": "753671359201560",
+       "got": "753671359201560"
+      },
+      "cone": {
+       "ok": true,
+       "want": "338852539014353",
+       "got": "338852539014353"
+      }
+     },
+     {
+      "key": "west",
+      "name": "Polarize",
+      "ok": true,
+      "rod": {
+       "ok": true,
+       "want": "641810562023739",
+       "got": "641810562023739",
+       "via": "shared key"
+      },
+      "cone": {
+       "ok": true,
+       "want": "641810562023739",
+       "got": "641810562023739",
+       "via": "shared key"
+      }
+     },
+     {
+      "key": "centre",
+      "name": "Foundation",
+      "ok": true,
+      "rod": {
+       "ok": true,
+       "want": "631140034121167",
+       "got": "631140034121167"
+      },
+      "cone": {
+       "ok": true,
+       "want": "631140034121167",
+       "got": "631140034121167"
+      }
+     },
+     {
+      "key": "balance",
+      "name": "Balance",
+      "ok": true,
+      "diff": []
+     }
+    ],
+    "centre": [
+     {
+      "field": "Base",
+      "rod": "116090639839261",
+      "cone": "116090639839261"
+     },
+     {
+      "field": "Identity",
+      "rod": "495696996195700",
+      "cone": "495696996195700"
+     },
+     {
+      "field": "Foundation",
+      "rod": "631140034121167",
+      "cone": "631140034121167"
+     }
+    ]
+   }
+  },
+  {
+   "label": "eris",
+   "in": {
+    "kind": "shio",
+    "lau": null,
+    "shio": "0xe843765114992e18061498aed708537ce9d924fa",
+    "R": [
+     "111217412042314",
+     "130750963327132",
+     "508678184116063",
+     "210747742550815",
+     "315625970532846",
+     "0",
+     "53978923710604",
+     "294348367029204",
+     "765024329927438",
+     "91927700858644",
+     "620582246516287",
+     "163782279343487",
+     "506313470655061"
+    ],
+    "C": [
+     "111217412042314",
+     "489244214241389",
+     "481227862149415",
+     "307704246458787",
+     "488283148676591",
+     "0",
+     "53978923710604",
+     "294348367029204",
+     "765024329927438",
+     "91927700858644",
+     "620582246516287",
+     "745684133995102",
+     "773089581395769"
+    ],
+    "dynamo": {
+     "rod": "190729817321768",
+     "cone": "100722565495472"
+    }
+   },
+   "out": {
+    "id": "QFN-01",
+    "k": 1,
+    "name": "Velella",
+    "foil": false,
+    "material": "gold",
+    "measured": true,
+    "rotor": 48,
+    "stator": 24,
+    "anchor": "0xe8437651",
+    "hexagram": 42,
+    "passed": 6,
+    "checked": 6,
+    "pins": [
+     {
+      "pin": 1,
+      "side": "north",
+      "pole": "Rod",
+      "field": "Signal",
+      "dir": "in",
+      "value": "508678184116063",
+      "level": 3
+     },
+     {
+      "pin": 2,
+      "side": "north",
+      "pole": "Rod",
+      "field": "Channel",
+      "dir": "out",
+      "value": "210747742550815",
+      "level": 3
+     },
+     {
+      "pin": 3,
+      "side": "north",
+      "pole": "Cone",
+      "field": "Signal",
+      "dir": "in",
+      "value": "481227862149415",
+      "level": 3
+     },
+     {
+      "pin": 4,
+      "side": "north",
+      "pole": "Cone",
+      "field": "Channel",
+      "dir": "out",
+      "value": "307704246458787",
+      "level": 3
+     },
+     {
+      "pin": 5,
+      "side": "east",
+      "pole": "Rod",
+      "field": "Element",
+      "dir": "in",
+      "value": "765024329927438",
+      "level": 2
+     },
+     {
+      "pin": 6,
+      "side": "east",
+      "pole": "Rod",
+      "field": "Dynamo",
+      "dir": "out",
+      "value": "190729817321768",
+      "level": 0
+     },
+     {
+      "pin": 7,
+      "side": "east",
+      "pole": "Cone",
+      "field": "Element",
+      "dir": "in",
+      "value": "765024329927438",
+      "level": 2
+     },
+     {
+      "pin": 8,
+      "side": "east",
+      "pole": "Cone",
+      "field": "Dynamo",
+      "dir": "out",
+      "value": "100722565495472",
+      "level": 0
+     },
+     {
+      "pin": 9,
+      "side": "south",
+      "pole": "Rod",
+      "field": "Chin",
+      "dir": "in",
+      "value": "163782279343487",
+      "level": 3
+     },
+     {
+      "pin": 10,
+      "side": "south",
+      "pole": "Rod",
+      "field": "Monopole",
+      "dir": "out",
+      "value": "506313470655061",
+      "level": 1
+     },
+     {
+      "pin": 11,
+      "side": "south",
+      "pole": "Cone",
+      "field": "Chin",
+      "dir": "in",
+      "value": "745684133995102",
+      "level": 2
+     },
+     {
+      "pin": 12,
+      "side": "south",
+      "pole": "Cone",
+      "field": "Monopole",
+      "dir": "out",
+      "value": "773089581395769",
+      "level": 1
+     },
+     {
+      "pin": 13,
+      "side": "west",
+      "pole": "Rod",
+      "field": "Secret",
+      "dir": "in",
+      "value": "130750963327132",
+      "level": 0
+     },
+     {
+      "pin": 14,
+      "side": "west",
+      "pole": "Rod",
+      "field": "Coordinate",
+      "dir": "out",
+      "value": "91927700858644",
+      "level": 0
+     },
+     {
+      "pin": 15,
+      "side": "west",
+      "pole": "Cone",
+      "field": "Secret",
+      "dir": "in",
+      "value": "489244214241389",
+      "level": 1
+     },
+     {
+      "pin": 16,
+      "side": "west",
+      "pole": "Cone",
+      "field": "Coordinate",
+      "dir": "out",
+      "value": "91927700858644",
+      "level": 0
+     }
+    ],
+    "lanes": [
+     {
+      "key": "north",
+      "name": "Tune",
+      "ok": true,
+      "rod": {
+       "ok": true,
+       "want": "210747742550815",
+       "got": "210747742550815"
+      },
+      "cone": {
+       "ok": true,
+       "want": "307704246458787",
+       "got": "307704246458787"
+      }
+     },
+     {
+      "key": "east",
+      "name": "Bond",
+      "ok": true,
+      "rod": {
+       "ok": true,
+       "want": "190729817321768",
+       "got": "190729817321768"
+      },
+      "cone": {
+       "ok": true,
+       "want": "100722565495472",
+       "got": "100722565495472"
+      }
+     },
+     {
+      "key": "south",
+      "name": "Monopole",
+      "ok": true,
+      "rod": {
+       "ok": true,
+       "want": "506313470655061",
+       "got": "506313470655061"
+      },
+      "cone": {
+       "ok": true,
+       "want": "773089581395769",
+       "got": "773089581395769"
+      }
+     },
+     {
+      "key": "west",
+      "name": "Polarize",
+      "ok": true,
+      "rod": {
+       "ok": true,
+       "want": "91927700858644",
+       "got": "91927700858644",
+       "via": "shared key"
+      },
+      "cone": {
+       "ok": true,
+       "want": "91927700858644",
+       "got": "91927700858644",
+       "via": "shared key"
+      }
+     },
+     {
+      "key": "centre",
+      "name": "Foundation",
+      "ok": true,
+      "rod": {
+       "ok": true,
+       "want": "294348367029204",
+       "got": "294348367029204"
+      },
+      "cone": {
+       "ok": true,
+       "want": "294348367029204",
+       "got": "294348367029204"
+      }
+     },
+     {
+      "key": "balance",
+      "name": "Balance",
+      "ok": true,
+      "diff": []
+     }
+    ],
+    "centre": [
+     {
+      "field": "Base",
+      "rod": "111217412042314",
+      "cone": "111217412042314"
+     },
+     {
+      "field": "Identity",
+      "rod": "53978923710604",
+      "cone": "53978923710604"
+     },
+     {
+      "field": "Foundation",
+      "rod": "294348367029204",
+      "cone": "294348367029204"
+     }
+    ]
+   }
+  },
+  {
+   "label": "her_lau no Dynamo",
+   "in": {
+    "kind": "lau",
+    "lau": "0xd32c39fee49391c7952d1b30b15921b0d3b42e69",
+    "shio": "0xeebfcdfd97ac6f0f86dc724e774760c73c498f3d",
+    "R": [
+     "444832986301548",
+     "27728481091613",
+     "203299156381930",
+     "370237741492560",
+     "515080441878977",
+     "0",
+     "183821644493179",
+     "750914752357745",
+     "1380924964322766",
+     "752817159863359",
+     "663518563578422",
+     "822214695188353",
+     "427925246710971"
+    ],
+    "C": [
+     "444832986301548",
+     "143607003238285",
+     "51172171857921",
+     "214389970868031",
+     "138215785600191",
+     "0",
+     "183821644493179",
+     "750914752357745",
+     "1380924964322766",
+     "752817159863359",
+     "663518563578422",
+     "1276116669878757",
+     "714385921026446"
+    ],
+    "dynamo": {
+     "rod": null,
+     "cone": null
+    }
+   },
+   "out": {
+    "id": "QFN-04",
+    "k": 4,
+    "name": "Coscinodiscus",
+    "foil": false,
+    "material": "copper",
+    "measured": true,
+    "rotor": 40,
+    "stator": 45,
+    "anchor": "0xd32c39fe",
+    "hexagram": 61,
+    "passed": 5,
+    "checked": 5,
+    "pins": [
+     {
+      "pin": 1,
+      "side": "north",
+      "pole": "Rod",
+      "field": "Signal",
+      "dir": "in",
+      "value": "203299156381930",
+      "level": 2
+     },
+     {
+      "pin": 2,
+      "side": "north",
+      "pole": "Rod",
+      "field": "Channel",
+      "dir": "out",
+      "value": "370237741492560",
+      "level": 0
+     },
+     {
+      "pin": 3,
+      "side": "north",
+      "pole": "Cone",
+      "field": "Signal",
+      "dir": "in",
+      "value": "51172171857921",
+      "level": 1
+     },
+     {
+      "pin": 4,
+      "side": "north",
+      "pole": "Cone",
+      "field": "Channel",
+      "dir": "out",
+      "value": "214389970868031",
+      "level": 3
+     },
+     {
+      "pin": 5,
+      "side": "east",
+      "pole": "Rod",
+      "field": "Element",
+      "dir": "in",
+      "value": "1380924964322766",
+      "level": 2
+     },
+     {
+      "pin": 6,
+      "side": "east",
+      "pole": "Rod",
+      "field": "Dynamo",
+      "dir": "out",
+      "value": null,
+      "level": null
+     },
+     {
+      "pin": 7,
+      "side": "east",
+      "pole": "Cone",
+      "field": "Element",
+      "dir": "in",
+      "value": "1380924964322766",
+      "level": 2
+     },
+     {
+      "pin": 8,
+      "side": "east",
+      "pole": "Cone",
+      "field": "Dynamo",
+      "dir": "out",
+      "value": null,
+      "level": null
+     },
+     {
+      "pin": 9,
+      "side": "south",
+      "pole": "Rod",
+      "field": "Chin",
+      "dir": "in",
+      "value": "822214695188353",
+      "level": 1
+     },
+     {
+      "pin": 10,
+      "side": "south",
+      "pole": "Rod",
+      "field": "Monopole",
+      "dir": "out",
+      "value": "427925246710971",
+      "level": 3
+     },
+     {
+      "pin": 11,
+      "side": "south",
+      "pole": "Cone",
+      "field": "Chin",
+      "dir": "in",
+      "value": "1276116669878757",
+      "level": 1
+     },
+     {
+      "pin": 12,
+      "side": "south",
+      "pole": "Cone",
+      "field": "Monopole",
+      "dir": "out",
+      "value": "714385921026446",
+      "level": 2
+     },
+     {
+      "pin": 13,
+      "side": "west",
+      "pole": "Rod",
+      "field": "Secret",
+      "dir": "in",
+      "value": "27728481091613",
+      "level": 1
+     },
+     {
+      "pin": 14,
+      "side": "west",
+      "pole": "Rod",
+      "field": "Coordinate",
+      "dir": "out",
+      "value": "752817159863359",
+      "level": 3
+     },
+     {
+      "pin": 15,
+      "side": "west",
+      "pole": "Cone",
+      "field": "Secret",
+      "dir": "in",
+      "value": "143607003238285",
+      "level": 1
+     },
+     {
+      "pin": 16,
+      "side": "west",
+      "pole": "Cone",
+      "field": "Coordinate",
+      "dir": "out",
+      "value": "752817159863359",
+      "level": 3
+     }
+    ],
+    "lanes": [
+     {
+      "key": "north",
+      "name": "Tune",
+      "ok": true,
+      "rod": {
+       "ok": true,
+       "want": "370237741492560",
+       "got": "370237741492560"
+      },
+      "cone": {
+       "ok": true,
+       "want": "214389970868031",
+       "got": "214389970868031"
+      }
+     },
+     {
+      "key": "east",
+      "name": "Bond",
+      "ok": null,
+      "rod": {
+       "ok": null,
+       "want": null,
+       "got": null
+      },
+      "cone": {
+       "ok": null,
+       "want": null,
+       "got": null
+      }
+     },
+     {
+      "key": "south",
+      "name": "Monopole",
+      "ok": true,
+      "rod": {
+       "ok": true,
+       "want": "427925246710971",
+       "got": "427925246710971"
+      },
+      "cone": {
+       "ok": true,
+       "want": "714385921026446",
+       "got": "714385921026446"
+      }
+     },
+     {
+      "key": "west",
+      "name": "Polarize",
+      "ok": true,
+      "rod": {
+       "ok": true,
+       "want": "752817159863359",
+       "got": "752817159863359",
+       "via": "shared key"
+      },
+      "cone": {
+       "ok": true,
+       "want": "752817159863359",
+       "got": "752817159863359",
+       "via": "shared key"
+      }
+     },
+     {
+      "key": "centre",
+      "name": "Foundation",
+      "ok": true,
+      "rod": {
+       "ok": true,
+       "want": "750914752357745",
+       "got": "750914752357745"
+      },
+      "cone": {
+       "ok": true,
+       "want": "750914752357745",
+       "got": "750914752357745"
+      }
+     },
+     {
+      "key": "balance",
+      "name": "Balance",
+      "ok": true,
+      "diff": []
+     }
+    ],
+    "centre": [
+     {
+      "field": "Base",
+      "rod": "444832986301548",
+      "cone": "444832986301548"
+     },
+     {
+      "field": "Identity",
+      "rod": "183821644493179",
+      "cone": "183821644493179"
+     },
+     {
+      "field": "Foundation",
+      "rod": "750914752357745",
+      "cone": "750914752357745"
+     }
+    ]
+   }
+  },
+  {
+   "label": "fornax Rod.Monopole + 1",
+   "in": {
+    "kind": "shio",
+    "shio": "0xf6c50ffe7efbdee63a92e52a4d5e9aff7fb4a4d7",
+    "R": [
+     "19029859543390",
+     "274902141101654",
+     "62952655653620",
+     "940542432552592",
+     "549456986003078",
+     "0",
+     "153338595901865",
+     "741424998676738",
+     "824741897086056",
+     "506366151077134",
+     "233834251502080",
+     "765817648636867",
+     "16676320037462"
+    ],
+    "C": [
+     "19029859543390",
+     "247901504373546",
+     "433653073363119",
+     "791078485829458",
+     "424554871533723",
+     "0",
+     "153338595901865",
+     "741424998676738",
+     "824741897086056",
+     "506366151077134",
+     "233834251502080",
+     "649831894033165",
+     "914096132790245"
+    ],
+    "dynamo": {
+     "rod": "407618200662352",
+     "cone": "491291126593624"
+    }
+   },
+   "out": {
+    "id": "QFN-02",
+    "k": 2,
+    "name": "Cranchiid",
+    "foil": false,
+    "material": "copper",
+    "measured": true,
+    "rotor": 15,
+    "stator": 45,
+    "anchor": "0xf6c50ffe",
+    "hexagram": 55,
+    "passed": 5,
+    "checked": 6,
+    "pins": [
+     {
+      "pin": 1,
+      "side": "north",
+      "pole": "Rod",
+      "field": "Signal",
+      "dir": "in",
+      "value": "62952655653620",
+      "level": 0
+     },
+     {
+      "pin": 2,
+      "side": "north",
+      "pole": "Rod",
+      "field": "Channel",
+      "dir": "out",
+      "value": "940542432552592",
+      "level": 0
+     },
+     {
+      "pin": 3,
+      "side": "north",
+      "pole": "Cone",
+      "field": "Signal",
+      "dir": "in",
+      "value": "433653073363119",
+      "level": 3
+     },
+     {
+      "pin": 4,
+      "side": "north",
+      "pole": "Cone",
+      "field": "Channel",
+      "dir": "out",
+      "value": "791078485829458",
+      "level": 2
+     },
+     {
+      "pin": 5,
+      "side": "east",
+      "pole": "Rod",
+      "field": "Element",
+      "dir": "in",
+      "value": "824741897086056",
+      "level": 0
+     },
+     {
+      "pin": 6,
+      "side": "east",
+      "pole": "Rod",
+      "field": "Dynamo",
+      "dir": "out",
+      "value": "407618200662352",
+      "level": 0
+     },
+     {
+      "pin": 7,
+      "side": "east",
+      "pole": "Cone",
+      "field": "Element",
+      "dir": "in",
+      "value": "824741897086056",
+      "level": 0
+     },
+     {
+      "pin": 8,
+      "side": "east",
+      "pole": "Cone",
+      "field": "Dynamo",
+      "dir": "out",
+      "value": "491291126593624",
+      "level": 0
+     },
+     {
+      "pin": 9,
+      "side": "south",
+      "pole": "Rod",
+      "field": "Chin",
+      "dir": "in",
+      "value": "765817648636867",
+      "level": 3
+     },
+     {
+      "pin": 10,
+      "side": "south",
+      "pole": "Rod",
+      "field": "Monopole",
+      "dir": "out",
+      "value": "16676320037462",
+      "level": 2
+     },
+     {
+      "pin": 11,
+      "side": "south",
+      "pole": "Cone",
+      "field": "Chin",
+      "dir": "in",
+      "value": "649831894033165",
+      "level": 1
+     },
+     {
+      "pin": 12,
+      "side": "south",
+      "pole": "Cone",
+      "field": "Monopole",
+      "dir": "out",
+      "value": "914096132790245",
+      "level": 1
+     },
+     {
+      "pin": 13,
+      "side": "west",
+      "pole": "Rod",
+      "field": "Secret",
+      "dir": "in",
+      "value": "274902141101654",
+      "level": 2
+     },
+     {
+      "pin": 14,
+      "side": "west",
+      "pole": "Rod",
+      "field": "Coordinate",
+      "dir": "out",
+      "value": "506366151077134",
+      "level": 2
+     },
+     {
+      "pin": 15,
+      "side": "west",
+      "pole": "Cone",
+      "field": "Secret",
+      "dir": "in",
+      "value": "247901504373546",
+      "level": 2
+     },
+     {
+      "pin": 16,
+      "side": "west",
+      "pole": "Cone",
+      "field": "Coordinate",
+      "dir": "out",
+      "value": "506366151077134",
+      "level": 2
+     }
+    ],
+    "lanes": [
+     {
+      "key": "north",
+      "name": "Tune",
+      "ok": true,
+      "rod": {
+       "ok": true,
+       "want": "940542432552592",
+       "got": "940542432552592"
+      },
+      "cone": {
+       "ok": true,
+       "want": "791078485829458",
+       "got": "791078485829458"
+      }
+     },
+     {
+      "key": "east",
+      "name": "Bond",
+      "ok": true,
+      "rod": {
+       "ok": true,
+       "want": "407618200662352",
+       "got": "407618200662352"
+      },
+      "cone": {
+       "ok": true,
+       "want": "491291126593624",
+       "got": "491291126593624"
+      }
+     },
+     {
+      "key": "south",
+      "name": "Monopole",
+      "ok": false,
+      "rod": {
+       "ok": false,
+       "want": "16676320037461",
+       "got": "16676320037462"
+      },
+      "cone": {
+       "ok": true,
+       "want": "914096132790245",
+       "got": "914096132790245"
+      }
+     },
+     {
+      "key": "west",
+      "name": "Polarize",
+      "ok": true,
+      "rod": {
+       "ok": true,
+       "want": "506366151077134",
+       "got": "506366151077134",
+       "via": "shared key"
+      },
+      "cone": {
+       "ok": true,
+       "want": "506366151077134",
+       "got": "506366151077134",
+       "via": "shared key"
+      }
+     },
+     {
+      "key": "centre",
+      "name": "Foundation",
+      "ok": true,
+      "rod": {
+       "ok": true,
+       "want": "741424998676738",
+       "got": "741424998676738"
+      },
+      "cone": {
+       "ok": true,
+       "want": "741424998676738",
+       "got": "741424998676738"
+      }
+     },
+     {
+      "key": "balance",
+      "name": "Balance",
+      "ok": true,
+      "diff": []
+     }
+    ],
+    "centre": [
+     {
+      "field": "Base",
+      "rod": "19029859543390",
+      "cone": "19029859543390"
+     },
+     {
+      "field": "Identity",
+      "rod": "153338595901865",
+      "cone": "153338595901865"
+     },
+     {
+      "field": "Foundation",
+      "rod": "741424998676738",
+      "cone": "741424998676738"
+     }
+    ]
+   }
+  },
+  {
+   "label": "fornax Rod.Channel + 1",
+   "in": {
+    "kind": "shio",
+    "shio": "0xf6c50ffe7efbdee63a92e52a4d5e9aff7fb4a4d7",
+    "R": [
+     "19029859543390",
+     "274902141101654",
+     "62952655653620",
+     "940542432552593",
+     "549456986003078",
+     "0",
+     "153338595901865",
+     "741424998676738",
+     "824741897086056",
+     "506366151077134",
+     "233834251502080",
+     "765817648636867",
+     "16676320037461"
+    ],
+    "C": [
+     "19029859543390",
+     "247901504373546",
+     "433653073363119",
+     "791078485829458",
+     "424554871533723",
+     "0",
+     "153338595901865",
+     "741424998676738",
+     "824741897086056",
+     "506366151077134",
+     "233834251502080",
+     "649831894033165",
+     "914096132790245"
+    ],
+    "dynamo": {
+     "rod": "407618200662352",
+     "cone": "491291126593624"
+    }
+   },
+   "out": {
+    "id": "QFN-02",
+    "k": 2,
+    "name": "Cranchiid",
+    "foil": false,
+    "material": "copper",
+    "measured": true,
+    "rotor": 18,
+    "stator": 42,
+    "anchor": "0xf6c50ffe",
+    "hexagram": 55,
+    "passed": 5,
+    "checked": 6,
+    "pins": [
+     {
+      "pin": 1,
+      "side": "north",
+      "pole": "Rod",
+      "field": "Signal",
+      "dir": "in",
+      "value": "62952655653620",
+      "level": 0
+     },
+     {
+      "pin": 2,
+      "side": "north",
+      "pole": "Rod",
+      "field": "Channel",
+      "dir": "out",
+      "value": "940542432552593",
+      "level": 1
+     },
+     {
+      "pin": 3,
+      "side": "north",
+      "pole": "Cone",
+      "field": "Signal",
+      "dir": "in",
+      "value": "433653073363119",
+      "level": 3
+     },
+     {
+      "pin": 4,
+      "side": "north",
+      "pole": "Cone",
+      "field": "Channel",
+      "dir": "out",
+      "value": "791078485829458",
+      "level": 2
+     },
+     {
+      "pin": 5,
+      "side": "east",
+      "pole": "Rod",
+      "field": "Element",
+      "dir": "in",
+      "value": "824741897086056",
+      "level": 0
+     },
+     {
+      "pin": 6,
+      "side": "east",
+      "pole": "Rod",
+      "field": "Dynamo",
+      "dir": "out",
+      "value": "407618200662352",
+      "level": 0
+     },
+     {
+      "pin": 7,
+      "side": "east",
+      "pole": "Cone",
+      "field": "Element",
+      "dir": "in",
+      "value": "824741897086056",
+      "level": 0
+     },
+     {
+      "pin": 8,
+      "side": "east",
+      "pole": "Cone",
+      "field": "Dynamo",
+      "dir": "out",
+      "value": "491291126593624",
+      "level": 0
+     },
+     {
+      "pin": 9,
+      "side": "south",
+      "pole": "Rod",
+      "field": "Chin",
+      "dir": "in",
+      "value": "765817648636867",
+      "level": 3
+     },
+     {
+      "pin": 10,
+      "side": "south",
+      "pole": "Rod",
+      "field": "Monopole",
+      "dir": "out",
+      "value": "16676320037461",
+      "level": 1
+     },
+     {
+      "pin": 11,
+      "side": "south",
+      "pole": "Cone",
+      "field": "Chin",
+      "dir": "in",
+      "value": "649831894033165",
+      "level": 1
+     },
+     {
+      "pin": 12,
+      "side": "south",
+      "pole": "Cone",
+      "field": "Monopole",
+      "dir": "out",
+      "value": "914096132790245",
+      "level": 1
+     },
+     {
+      "pin": 13,
+      "side": "west",
+      "pole": "Rod",
+      "field": "Secret",
+      "dir": "in",
+      "value": "274902141101654",
+      "level": 2
+     },
+     {
+      "pin": 14,
+      "side": "west",
+      "pole": "Rod",
+      "field": "Coordinate",
+      "dir": "out",
+      "value": "506366151077134",
+      "level": 2
+     },
+     {
+      "pin": 15,
+      "side": "west",
+      "pole": "Cone",
+      "field": "Secret",
+      "dir": "in",
+      "value": "247901504373546",
+      "level": 2
+     },
+     {
+      "pin": 16,
+      "side": "west",
+      "pole": "Cone",
+      "field": "Coordinate",
+      "dir": "out",
+      "value": "506366151077134",
+      "level": 2
+     }
+    ],
+    "lanes": [
+     {
+      "key": "north",
+      "name": "Tune",
+      "ok": false,
+      "rod": {
+       "ok": false,
+       "want": "940542432552592",
+       "got": "940542432552593"
+      },
+      "cone": {
+       "ok": true,
+       "want": "791078485829458",
+       "got": "791078485829458"
+      }
+     },
+     {
+      "key": "east",
+      "name": "Bond",
+      "ok": true,
+      "rod": {
+       "ok": true,
+       "want": "407618200662352",
+       "got": "407618200662352"
+      },
+      "cone": {
+       "ok": true,
+       "want": "491291126593624",
+       "got": "491291126593624"
+      }
+     },
+     {
+      "key": "south",
+      "name": "Monopole",
+      "ok": true,
+      "rod": {
+       "ok": true,
+       "want": "16676320037461",
+       "got": "16676320037461"
+      },
+      "cone": {
+       "ok": true,
+       "want": "914096132790245",
+       "got": "914096132790245"
+      }
+     },
+     {
+      "key": "west",
+      "name": "Polarize",
+      "ok": true,
+      "rod": {
+       "ok": true,
+       "want": "506366151077134",
+       "got": "506366151077134",
+       "via": "shared key"
+      },
+      "cone": {
+       "ok": true,
+       "want": "506366151077134",
+       "got": "506366151077134",
+       "via": "shared key"
+      }
+     },
+     {
+      "key": "centre",
+      "name": "Foundation",
+      "ok": true,
+      "rod": {
+       "ok": true,
+       "want": "741424998676738",
+       "got": "741424998676738"
+      },
+      "cone": {
+       "ok": true,
+       "want": "741424998676738",
+       "got": "741424998676738"
+      }
+     },
+     {
+      "key": "balance",
+      "name": "Balance",
+      "ok": true,
+      "diff": []
+     }
+    ],
+    "centre": [
+     {
+      "field": "Base",
+      "rod": "19029859543390",
+      "cone": "19029859543390"
+     },
+     {
+      "field": "Identity",
+      "rod": "153338595901865",
+      "cone": "153338595901865"
+     },
+     {
+      "field": "Foundation",
+      "rod": "741424998676738",
+      "cone": "741424998676738"
+     }
+    ]
+   }
+  },
+  {
+   "label": "fornax Cone.Coordinate + 1",
+   "in": {
+    "kind": "shio",
+    "shio": "0xf6c50ffe7efbdee63a92e52a4d5e9aff7fb4a4d7",
+    "R": [
+     "19029859543390",
+     "274902141101654",
+     "62952655653620",
+     "940542432552592",
+     "549456986003078",
+     "0",
+     "153338595901865",
+     "741424998676738",
+     "824741897086056",
+     "506366151077134",
+     "233834251502080",
+     "765817648636867",
+     "16676320037461"
+    ],
+    "C": [
+     "19029859543390",
+     "247901504373546",
+     "433653073363119",
+     "791078485829458",
+     "424554871533723",
+     "0",
+     "153338595901865",
+     "741424998676738",
+     "824741897086056",
+     "506366151077135",
+     "233834251502080",
+     "649831894033165",
+     "914096132790245"
+    ],
+    "dynamo": {
+     "rod": "407618200662352",
+     "cone": "491291126593624"
+    }
+   },
+   "out": {
+    "id": "QFN-02",
+    "k": 2,
+    "name": "Cranchiid",
+    "foil": false,
+    "material": "copper",
+    "measured": true,
+    "rotor": 15,
+    "stator": 45,
+    "anchor": "0xf6c50ffe",
+    "hexagram": 55,
+    "passed": 4,
+    "checked": 6,
+    "pins": [
+     {
+      "pin": 1,
+      "side": "north",
+      "pole": "Rod",
+      "field": "Signal",
+      "dir": "in",
+      "value": "62952655653620",
+      "level": 0
+     },
+     {
+      "pin": 2,
+      "side": "north",
+      "pole": "Rod",
+      "field": "Channel",
+      "dir": "out",
+      "value": "940542432552592",
+      "level": 0
+     },
+     {
+      "pin": 3,
+      "side": "north",
+      "pole": "Cone",
+      "field": "Signal",
+      "dir": "in",
+      "value": "433653073363119",
+      "level": 3
+     },
+     {
+      "pin": 4,
+      "side": "north",
+      "pole": "Cone",
+      "field": "Channel",
+      "dir": "out",
+      "value": "791078485829458",
+      "level": 2
+     },
+     {
+      "pin": 5,
+      "side": "east",
+      "pole": "Rod",
+      "field": "Element",
+      "dir": "in",
+      "value": "824741897086056",
+      "level": 0
+     },
+     {
+      "pin": 6,
+      "side": "east",
+      "pole": "Rod",
+      "field": "Dynamo",
+      "dir": "out",
+      "value": "407618200662352",
+      "level": 0
+     },
+     {
+      "pin": 7,
+      "side": "east",
+      "pole": "Cone",
+      "field": "Element",
+      "dir": "in",
+      "value": "824741897086056",
+      "level": 0
+     },
+     {
+      "pin": 8,
+      "side": "east",
+      "pole": "Cone",
+      "field": "Dynamo",
+      "dir": "out",
+      "value": "491291126593624",
+      "level": 0
+     },
+     {
+      "pin": 9,
+      "side": "south",
+      "pole": "Rod",
+      "field": "Chin",
+      "dir": "in",
+      "value": "765817648636867",
+      "level": 3
+     },
+     {
+      "pin": 10,
+      "side": "south",
+      "pole": "Rod",
+      "field": "Monopole",
+      "dir": "out",
+      "value": "16676320037461",
+      "level": 1
+     },
+     {
+      "pin": 11,
+      "side": "south",
+      "pole": "Cone",
+      "field": "Chin",
+      "dir": "in",
+      "value": "649831894033165",
+      "level": 1
+     },
+     {
+      "pin": 12,
+      "side": "south",
+      "pole": "Cone",
+      "field": "Monopole",
+      "dir": "out",
+      "value": "914096132790245",
+      "level": 1
+     },
+     {
+      "pin": 13,
+      "side": "west",
+      "pole": "Rod",
+      "field": "Secret",
+      "dir": "in",
+      "value": "274902141101654",
+      "level": 2
+     },
+     {
+      "pin": 14,
+      "side": "west",
+      "pole": "Rod",
+      "field": "Coordinate",
+      "dir": "out",
+      "value": "506366151077134",
+      "level": 2
+     },
+     {
+      "pin": 15,
+      "side": "west",
+      "pole": "Cone",
+      "field": "Secret",
+      "dir": "in",
+      "value": "247901504373546",
+      "level": 2
+     },
+     {
+      "pin": 16,
+      "side": "west",
+      "pole": "Cone",
+      "field": "Coordinate",
+      "dir": "out",
+      "value": "506366151077135",
+      "level": 3
+     }
+    ],
+    "lanes": [
+     {
+      "key": "north",
+      "name": "Tune",
+      "ok": true,
+      "rod": {
+       "ok": true,
+       "want": "940542432552592",
+       "got": "940542432552592"
+      },
+      "cone": {
+       "ok": true,
+       "want": "791078485829458",
+       "got": "791078485829458"
+      }
+     },
+     {
+      "key": "east",
+      "name": "Bond",
+      "ok": true,
+      "rod": {
+       "ok": true,
+       "want": "407618200662352",
+       "got": "407618200662352"
+      },
+      "cone": {
+       "ok": true,
+       "want": "491291126593624",
+       "got": "491291126593624"
+      }
+     },
+     {
+      "key": "south",
+      "name": "Monopole",
+      "ok": true,
+      "rod": {
+       "ok": true,
+       "want": "16676320037461",
+       "got": "16676320037461"
+      },
+      "cone": {
+       "ok": true,
+       "want": "914096132790245",
+       "got": "914096132790245"
+      }
+     },
+     {
+      "key": "west",
+      "name": "Polarize",
+      "ok": false,
+      "rod": {
+       "ok": true,
+       "want": "506366151077134",
+       "got": "506366151077134",
+       "via": "shared key"
+      },
+      "cone": {
+       "ok": false,
+       "want": "506366151077134",
+       "got": "506366151077135",
+       "via": "shared key"
+      }
+     },
+     {
+      "key": "centre",
+      "name": "Foundation",
+      "ok": true,
+      "rod": {
+       "ok": true,
+       "want": "741424998676738",
+       "got": "741424998676738"
+      },
+      "cone": {
+       "ok": true,
+       "want": "741424998676738",
+       "got": "741424998676738"
+      }
+     },
+     {
+      "key": "balance",
+      "name": "Balance",
+      "ok": false,
+      "diff": [
+       "Coordinate"
+      ]
+     }
+    ],
+    "centre": [
+     {
+      "field": "Base",
+      "rod": "19029859543390",
+      "cone": "19029859543390"
+     },
+     {
+      "field": "Identity",
+      "rod": "153338595901865",
+      "cone": "153338595901865"
+     },
+     {
+      "field": "Foundation",
+      "rod": "741424998676738",
+      "cone": "741424998676738"
+     }
+    ]
+   }
+  },
+  {
+   "label": "fornax Cone.Charge = 1",
+   "in": {
+    "kind": "shio",
+    "shio": "0xf6c50ffe7efbdee63a92e52a4d5e9aff7fb4a4d7",
+    "R": [
+     "19029859543390",
+     "274902141101654",
+     "62952655653620",
+     "940542432552592",
+     "549456986003078",
+     "0",
+     "153338595901865",
+     "741424998676738",
+     "824741897086056",
+     "506366151077134",
+     "233834251502080",
+     "765817648636867",
+     "16676320037461"
+    ],
+    "C": [
+     "19029859543390",
+     "247901504373546",
+     "433653073363119",
+     "791078485829458",
+     "424554871533723",
+     "0",
+     "153338595901865",
+     "741424998676738",
+     "824741897086056",
+     "506366151077134",
+     "1",
+     "649831894033165",
+     "914096132790245"
+    ],
+    "dynamo": {
+     "rod": "407618200662352",
+     "cone": "491291126593624"
+    }
+   },
+   "out": {
+    "id": "QFN-02",
+    "k": 2,
+    "name": "Cranchiid",
+    "foil": false,
+    "material": "copper",
+    "measured": true,
+    "rotor": 15,
+    "stator": 42,
+    "anchor": "0xf6c50ffe",
+    "hexagram": 55,
+    "passed": 5,
+    "checked": 6,
+    "pins": [
+     {
+      "pin": 1,
+      "side": "north",
+      "pole": "Rod",
+      "field": "Signal",
+      "dir": "in",
+      "value": "62952655653620",
+      "level": 0
+     },
+     {
+      "pin": 2,
+      "side": "north",
+      "pole": "Rod",
+      "field": "Channel",
+      "dir": "out",
+      "value": "940542432552592",
+      "level": 0
+     },
+     {
+      "pin": 3,
+      "side": "north",
+      "pole": "Cone",
+      "field": "Signal",
+      "dir": "in",
+      "value": "433653073363119",
+      "level": 3
+     },
+     {
+      "pin": 4,
+      "side": "north",
+      "pole": "Cone",
+      "field": "Channel",
+      "dir": "out",
+      "value": "791078485829458",
+      "level": 2
+     },
+     {
+      "pin": 5,
+      "side": "east",
+      "pole": "Rod",
+      "field": "Element",
+      "dir": "in",
+      "value": "824741897086056",
+      "level": 0
+     },
+     {
+      "pin": 6,
+      "side": "east",
+      "pole": "Rod",
+      "field": "Dynamo",
+      "dir": "out",
+      "value": "407618200662352",
+      "level": 0
+     },
+     {
+      "pin": 7,
+      "side": "east",
+      "pole": "Cone",
+      "field": "Element",
+      "dir": "in",
+      "value": "824741897086056",
+      "level": 0
+     },
+     {
+      "pin": 8,
+      "side": "east",
+      "pole": "Cone",
+      "field": "Dynamo",
+      "dir": "out",
+      "value": "491291126593624",
+      "level": 0
+     },
+     {
+      "pin": 9,
+      "side": "south",
+      "pole": "Rod",
+      "field": "Chin",
+      "dir": "in",
+      "value": "765817648636867",
+      "level": 3
+     },
+     {
+      "pin": 10,
+      "side": "south",
+      "pole": "Rod",
+      "field": "Monopole",
+      "dir": "out",
+      "value": "16676320037461",
+      "level": 1
+     },
+     {
+      "pin": 11,
+      "side": "south",
+      "pole": "Cone",
+      "field": "Chin",
+      "dir": "in",
+      "value": "649831894033165",
+      "level": 1
+     },
+     {
+      "pin": 12,
+      "side": "south",
+      "pole": "Cone",
+      "field": "Monopole",
+      "dir": "out",
+      "value": "914096132790245",
+      "level": 1
+     },
+     {
+      "pin": 13,
+      "side": "west",
+      "pole": "Rod",
+      "field": "Secret",
+      "dir": "in",
+      "value": "274902141101654",
+      "level": 2
+     },
+     {
+      "pin": 14,
+      "side": "west",
+      "pole": "Rod",
+      "field": "Coordinate",
+      "dir": "out",
+      "value": "506366151077134",
+      "level": 2
+     },
+     {
+      "pin": 15,
+      "side": "west",
+      "pole": "Cone",
+      "field": "Secret",
+      "dir": "in",
+      "value": "247901504373546",
+      "level": 2
+     },
+     {
+      "pin": 16,
+      "side": "west",
+      "pole": "Cone",
+      "field": "Coordinate",
+      "dir": "out",
+      "value": "506366151077134",
+      "level": 2
+     }
+    ],
+    "lanes": [
+     {
+      "key": "north",
+      "name": "Tune",
+      "ok": true,
+      "rod": {
+       "ok": true,
+       "want": "940542432552592",
+       "got": "940542432552592"
+      },
+      "cone": {
+       "ok": true,
+       "want": "791078485829458",
+       "got": "791078485829458"
+      }
+     },
+     {
+      "key": "east",
+      "name": "Bond",
+      "ok": true,
+      "rod": {
+       "ok": true,
+       "want": "407618200662352",
+       "got": "407618200662352"
+      },
+      "cone": {
+       "ok": true,
+       "want": "491291126593624",
+       "got": "491291126593624"
+      }
+     },
+     {
+      "key": "south",
+      "name": "Monopole",
+      "ok": true,
+      "rod": {
+       "ok": true,
+       "want": "16676320037461",
+       "got": "16676320037461"
+      },
+      "cone": {
+       "ok": true,
+       "want": "914096132790245",
+       "got": "914096132790245"
+      }
+     },
+     {
+      "key": "west",
+      "name": "Polarize",
+      "ok": true,
+      "rod": {
+       "ok": true,
+       "want": "506366151077134",
+       "got": "506366151077134",
+       "via": "shared key"
+      },
+      "cone": {
+       "ok": true,
+       "want": "506366151077134",
+       "got": "506366151077134",
+       "via": "shared key"
+      }
+     },
+     {
+      "key": "centre",
+      "name": "Foundation",
+      "ok": true,
+      "rod": {
+       "ok": true,
+       "want": "741424998676738",
+       "got": "741424998676738"
+      },
+      "cone": {
+       "ok": true,
+       "want": "741424998676738",
+       "got": "741424998676738"
+      }
+     },
+     {
+      "key": "balance",
+      "name": "Balance",
+      "ok": false,
+      "diff": [
+       "Charge"
+      ]
+     }
+    ],
+    "centre": [
+     {
+      "field": "Base",
+      "rod": "19029859543390",
+      "cone": "19029859543390"
+     },
+     {
+      "field": "Identity",
+      "rod": "153338595901865",
+      "cone": "153338595901865"
+     },
+     {
+      "field": "Foundation",
+      "rod": "741424998676738",
+      "cone": "741424998676738"
+     }
+    ]
+   }
+  },
+  {
+   "label": "fornax Cone.Dynamo = 1",
+   "in": {
+    "kind": "shio",
+    "shio": "0xf6c50ffe7efbdee63a92e52a4d5e9aff7fb4a4d7",
+    "R": [
+     "19029859543390",
+     "274902141101654",
+     "62952655653620",
+     "940542432552592",
+     "549456986003078",
+     "0",
+     "153338595901865",
+     "741424998676738",
+     "824741897086056",
+     "506366151077134",
+     "233834251502080",
+     "765817648636867",
+     "16676320037461"
+    ],
+    "C": [
+     "19029859543390",
+     "247901504373546",
+     "433653073363119",
+     "791078485829458",
+     "424554871533723",
+     "0",
+     "153338595901865",
+     "741424998676738",
+     "824741897086056",
+     "506366151077134",
+     "233834251502080",
+     "649831894033165",
+     "914096132790245"
+    ],
+    "dynamo": {
+     "rod": "407618200662352",
+     "cone": "1"
+    }
+   },
+   "out": {
+    "id": "QFN-02",
+    "k": 2,
+    "name": "Cranchiid",
+    "foil": false,
+    "material": "copper",
+    "measured": true,
+    "rotor": 18,
+    "stator": 42,
+    "anchor": "0xf6c50ffe",
+    "hexagram": 55,
+    "passed": 5,
+    "checked": 6,
+    "pins": [
+     {
+      "pin": 1,
+      "side": "north",
+      "pole": "Rod",
+      "field": "Signal",
+      "dir": "in",
+      "value": "62952655653620",
+      "level": 0
+     },
+     {
+      "pin": 2,
+      "side": "north",
+      "pole": "Rod",
+      "field": "Channel",
+      "dir": "out",
+      "value": "940542432552592",
+      "level": 0
+     },
+     {
+      "pin": 3,
+      "side": "north",
+      "pole": "Cone",
+      "field": "Signal",
+      "dir": "in",
+      "value": "433653073363119",
+      "level": 3
+     },
+     {
+      "pin": 4,
+      "side": "north",
+      "pole": "Cone",
+      "field": "Channel",
+      "dir": "out",
+      "value": "791078485829458",
+      "level": 2
+     },
+     {
+      "pin": 5,
+      "side": "east",
+      "pole": "Rod",
+      "field": "Element",
+      "dir": "in",
+      "value": "824741897086056",
+      "level": 0
+     },
+     {
+      "pin": 6,
+      "side": "east",
+      "pole": "Rod",
+      "field": "Dynamo",
+      "dir": "out",
+      "value": "407618200662352",
+      "level": 0
+     },
+     {
+      "pin": 7,
+      "side": "east",
+      "pole": "Cone",
+      "field": "Element",
+      "dir": "in",
+      "value": "824741897086056",
+      "level": 0
+     },
+     {
+      "pin": 8,
+      "side": "east",
+      "pole": "Cone",
+      "field": "Dynamo",
+      "dir": "out",
+      "value": "1",
+      "level": 1
+     },
+     {
+      "pin": 9,
+      "side": "south",
+      "pole": "Rod",
+      "field": "Chin",
+      "dir": "in",
+      "value": "765817648636867",
+      "level": 3
+     },
+     {
+      "pin": 10,
+      "side": "south",
+      "pole": "Rod",
+      "field": "Monopole",
+      "dir": "out",
+      "value": "16676320037461",
+      "level": 1
+     },
+     {
+      "pin": 11,
+      "side": "south",
+      "pole": "Cone",
+      "field": "Chin",
+      "dir": "in",
+      "value": "649831894033165",
+      "level": 1
+     },
+     {
+      "pin": 12,
+      "side": "south",
+      "pole": "Cone",
+      "field": "Monopole",
+      "dir": "out",
+      "value": "914096132790245",
+      "level": 1
+     },
+     {
+      "pin": 13,
+      "side": "west",
+      "pole": "Rod",
+      "field": "Secret",
+      "dir": "in",
+      "value": "274902141101654",
+      "level": 2
+     },
+     {
+      "pin": 14,
+      "side": "west",
+      "pole": "Rod",
+      "field": "Coordinate",
+      "dir": "out",
+      "value": "506366151077134",
+      "level": 2
+     },
+     {
+      "pin": 15,
+      "side": "west",
+      "pole": "Cone",
+      "field": "Secret",
+      "dir": "in",
+      "value": "247901504373546",
+      "level": 2
+     },
+     {
+      "pin": 16,
+      "side": "west",
+      "pole": "Cone",
+      "field": "Coordinate",
+      "dir": "out",
+      "value": "506366151077134",
+      "level": 2
+     }
+    ],
+    "lanes": [
+     {
+      "key": "north",
+      "name": "Tune",
+      "ok": true,
+      "rod": {
+       "ok": true,
+       "want": "940542432552592",
+       "got": "940542432552592"
+      },
+      "cone": {
+       "ok": true,
+       "want": "791078485829458",
+       "got": "791078485829458"
+      }
+     },
+     {
+      "key": "east",
+      "name": "Bond",
+      "ok": false,
+      "rod": {
+       "ok": true,
+       "want": "407618200662352",
+       "got": "407618200662352"
+      },
+      "cone": {
+       "ok": false,
+       "want": "491291126593624",
+       "got": "1"
+      }
+     },
+     {
+      "key": "south",
+      "name": "Monopole",
+      "ok": true,
+      "rod": {
+       "ok": true,
+       "want": "16676320037461",
+       "got": "16676320037461"
+      },
+      "cone": {
+       "ok": true,
+       "want": "914096132790245",
+       "got": "914096132790245"
+      }
+     },
+     {
+      "key": "west",
+      "name": "Polarize",
+      "ok": true,
+      "rod": {
+       "ok": true,
+       "want": "506366151077134",
+       "got": "506366151077134",
+       "via": "shared key"
+      },
+      "cone": {
+       "ok": true,
+       "want": "506366151077134",
+       "got": "506366151077134",
+       "via": "shared key"
+      }
+     },
+     {
+      "key": "centre",
+      "name": "Foundation",
+      "ok": true,
+      "rod": {
+       "ok": true,
+       "want": "741424998676738",
+       "got": "741424998676738"
+      },
+      "cone": {
+       "ok": true,
+       "want": "741424998676738",
+       "got": "741424998676738"
+      }
+     },
+     {
+      "key": "balance",
+      "name": "Balance",
+      "ok": true,
+      "diff": []
+     }
+    ],
+    "centre": [
+     {
+      "field": "Base",
+      "rod": "19029859543390",
+      "cone": "19029859543390"
+     },
+     {
+      "field": "Identity",
+      "rod": "153338595901865",
+      "cone": "153338595901865"
+     },
+     {
+      "field": "Foundation",
+      "rod": "741424998676738",
+      "cone": "741424998676738"
+     }
+    ]
+   }
+  },
+  {
+   "label": "fornax Rod.Element = 0",
+   "in": {
+    "kind": "shio",
+    "shio": "0xf6c50ffe7efbdee63a92e52a4d5e9aff7fb4a4d7",
+    "R": [
+     "19029859543390",
+     "274902141101654",
+     "62952655653620",
+     "940542432552592",
+     "549456986003078",
+     "0",
+     "153338595901865",
+     "741424998676738",
+     "0",
+     "506366151077134",
+     "233834251502080",
+     "765817648636867",
+     "16676320037461"
+    ],
+    "C": [
+     "19029859543390",
+     "247901504373546",
+     "433653073363119",
+     "791078485829458",
+     "424554871533723",
+     "0",
+     "153338595901865",
+     "741424998676738",
+     "824741897086056",
+     "506366151077134",
+     "233834251502080",
+     "649831894033165",
+     "914096132790245"
+    ],
+    "dynamo": {
+     "rod": "407618200662352",
+     "cone": "491291126593624"
+    }
+   },
+   "out": {
+    "id": "QFN-02",
+    "k": 2,
+    "name": "Cranchiid",
+    "foil": false,
+    "material": "copper",
+    "measured": true,
+    "rotor": 15,
+    "stator": 42,
+    "anchor": "0xf6c50ffe",
+    "hexagram": 55,
+    "passed": 4,
+    "checked": 6,
+    "pins": [
+     {
+      "pin": 1,
+      "side": "north",
+      "pole": "Rod",
+      "field": "Signal",
+      "dir": "in",
+      "value": "62952655653620",
+      "level": 0
+     },
+     {
+      "pin": 2,
+      "side": "north",
+      "pole": "Rod",
+      "field": "Channel",
+      "dir": "out",
+      "value": "940542432552592",
+      "level": 0
+     },
+     {
+      "pin": 3,
+      "side": "north",
+      "pole": "Cone",
+      "field": "Signal",
+      "dir": "in",
+      "value": "433653073363119",
+      "level": 3
+     },
+     {
+      "pin": 4,
+      "side": "north",
+      "pole": "Cone",
+      "field": "Channel",
+      "dir": "out",
+      "value": "791078485829458",
+      "level": 2
+     },
+     {
+      "pin": 5,
+      "side": "east",
+      "pole": "Rod",
+      "field": "Element",
+      "dir": "in",
+      "value": "0",
+      "level": 0
+     },
+     {
+      "pin": 6,
+      "side": "east",
+      "pole": "Rod",
+      "field": "Dynamo",
+      "dir": "out",
+      "value": "407618200662352",
+      "level": 0
+     },
+     {
+      "pin": 7,
+      "side": "east",
+      "pole": "Cone",
+      "field": "Element",
+      "dir": "in",
+      "value": "824741897086056",
+      "level": 0
+     },
+     {
+      "pin": 8,
+      "side": "east",
+      "pole": "Cone",
+      "field": "Dynamo",
+      "dir": "out",
+      "value": "491291126593624",
+      "level": 0
+     },
+     {
+      "pin": 9,
+      "side": "south",
+      "pole": "Rod",
+      "field": "Chin",
+      "dir": "in",
+      "value": "765817648636867",
+      "level": 3
+     },
+     {
+      "pin": 10,
+      "side": "south",
+      "pole": "Rod",
+      "field": "Monopole",
+      "dir": "out",
+      "value": "16676320037461",
+      "level": 1
+     },
+     {
+      "pin": 11,
+      "side": "south",
+      "pole": "Cone",
+      "field": "Chin",
+      "dir": "in",
+      "value": "649831894033165",
+      "level": 1
+     },
+     {
+      "pin": 12,
+      "side": "south",
+      "pole": "Cone",
+      "field": "Monopole",
+      "dir": "out",
+      "value": "914096132790245",
+      "level": 1
+     },
+     {
+      "pin": 13,
+      "side": "west",
+      "pole": "Rod",
+      "field": "Secret",
+      "dir": "in",
+      "value": "274902141101654",
+      "level": 2
+     },
+     {
+      "pin": 14,
+      "side": "west",
+      "pole": "Rod",
+      "field": "Coordinate",
+      "dir": "out",
+      "value": "506366151077134",
+      "level": 2
+     },
+     {
+      "pin": 15,
+      "side": "west",
+      "pole": "Cone",
+      "field": "Secret",
+      "dir": "in",
+      "value": "247901504373546",
+      "level": 2
+     },
+     {
+      "pin": 16,
+      "side": "west",
+      "pole": "Cone",
+      "field": "Coordinate",
+      "dir": "out",
+      "value": "506366151077134",
+      "level": 2
+     }
+    ],
+    "lanes": [
+     {
+      "key": "north",
+      "name": "Tune",
+      "ok": true,
+      "rod": {
+       "ok": true,
+       "want": "940542432552592",
+       "got": "940542432552592"
+      },
+      "cone": {
+       "ok": true,
+       "want": "791078485829458",
+       "got": "791078485829458"
+      }
+     },
+     {
+      "key": "east",
+      "name": "Bond",
+      "ok": false,
+      "rod": {
+       "ok": false,
+       "want": null,
+       "got": "407618200662352",
+       "error": "Element is 0"
+      },
+      "cone": {
+       "ok": true,
+       "want": "491291126593624",
+       "got": "491291126593624"
+      }
+     },
+     {
+      "key": "south",
+      "name": "Monopole",
+      "ok": true,
+      "rod": {
+       "ok": true,
+       "want": "16676320037461",
+       "got": "16676320037461"
+      },
+      "cone": {
+       "ok": true,
+       "want": "914096132790245",
+       "got": "914096132790245"
+      }
+     },
+     {
+      "key": "west",
+      "name": "Polarize",
+      "ok": true,
+      "rod": {
+       "ok": true,
+       "want": "506366151077134",
+       "got": "506366151077134",
+       "via": "shared key"
+      },
+      "cone": {
+       "ok": true,
+       "want": "506366151077134",
+       "got": "506366151077134",
+       "via": "shared key"
+      }
+     },
+     {
+      "key": "centre",
+      "name": "Foundation",
+      "ok": true,
+      "rod": {
+       "ok": true,
+       "want": "741424998676738",
+       "got": "741424998676738"
+      },
+      "cone": {
+       "ok": true,
+       "want": "741424998676738",
+       "got": "741424998676738"
+      }
+     },
+     {
+      "key": "balance",
+      "name": "Balance",
+      "ok": false,
+      "diff": [
+       "Element"
+      ]
+     }
+    ],
+    "centre": [
+     {
+      "field": "Base",
+      "rod": "19029859543390",
+      "cone": "19029859543390"
+     },
+     {
+      "field": "Identity",
+      "rod": "153338595901865",
+      "cone": "153338595901865"
+     },
+     {
+      "field": "Foundation",
+      "rod": "741424998676738",
+      "cone": "741424998676738"
+     }
+    ]
+   }
+  },
+  {
+   "label": "fornax Rod.Pole set",
+   "in": {
+    "kind": "shio",
+    "shio": "0xf6c50ffe7efbdee63a92e52a4d5e9aff7fb4a4d7",
+    "R": [
+     "19029859543390",
+     "274902141101654",
+     "62952655653620",
+     "940542432552592",
+     "549456986003078",
+     "423494247965967",
+     "153338595901865",
+     "741424998676738",
+     "824741897086056",
+     "506366151077134",
+     "233834251502080",
+     "765817648636867",
+     "16676320037461"
+    ],
+    "C": [
+     "19029859543390",
+     "247901504373546",
+     "433653073363119",
+     "791078485829458",
+     "424554871533723",
+     "0",
+     "153338595901865",
+     "741424998676738",
+     "824741897086056",
+     "506366151077134",
+     "233834251502080",
+     "649831894033165",
+     "914096132790245"
+    ],
+    "dynamo": {
+     "rod": "407618200662352",
+     "cone": "491291126593624"
+    }
+   },
+   "out": {
+    "id": "QFN-02",
+    "k": 2,
+    "name": "Cranchiid",
+    "foil": false,
+    "material": "copper",
+    "measured": true,
+    "rotor": 15,
+    "stator": 42,
+    "anchor": "0xf6c50ffe",
+    "hexagram": 55,
+    "passed": 6,
+    "checked": 6,
+    "pins": [
+     {
+      "pin": 1,
+      "side": "north",
+      "pole": "Rod",
+      "field": "Signal",
+      "dir": "in",
+      "value": "62952655653620",
+      "level": 0
+     },
+     {
+      "pin": 2,
+      "side": "north",
+      "pole": "Rod",
+      "field": "Channel",
+      "dir": "out",
+      "value": "940542432552592",
+      "level": 0
+     },
+     {
+      "pin": 3,
+      "side": "north",
+      "pole": "Cone",
+      "field": "Signal",
+      "dir": "in",
+      "value": "433653073363119",
+      "level": 3
+     },
+     {
+      "pin": 4,
+      "side": "north",
+      "pole": "Cone",
+      "field": "Channel",
+      "dir": "out",
+      "value": "791078485829458",
+      "level": 2
+     },
+     {
+      "pin": 5,
+      "side": "east",
+      "pole": "Rod",
+      "field": "Element",
+      "dir": "in",
+      "value": "824741897086056",
+      "level": 0
+     },
+     {
+      "pin": 6,
+      "side": "east",
+      "pole": "Rod",
+      "field": "Dynamo",
+      "dir": "out",
+      "value": "407618200662352",
+      "level": 0
+     },
+     {
+      "pin": 7,
+      "side": "east",
+      "pole": "Cone",
+      "field": "Element",
+      "dir": "in",
+      "value": "824741897086056",
+      "level": 0
+     },
+     {
+      "pin": 8,
+      "side": "east",
+      "pole": "Cone",
+      "field": "Dynamo",
+      "dir": "out",
+      "value": "491291126593624",
+      "level": 0
+     },
+     {
+      "pin": 9,
+      "side": "south",
+      "pole": "Rod",
+      "field": "Chin",
+      "dir": "in",
+      "value": "765817648636867",
+      "level": 3
+     },
+     {
+      "pin": 10,
+      "side": "south",
+      "pole": "Rod",
+      "field": "Monopole",
+      "dir": "out",
+      "value": "16676320037461",
+      "level": 1
+     },
+     {
+      "pin": 11,
+      "side": "south",
+      "pole": "Cone",
+      "field": "Chin",
+      "dir": "in",
+      "value": "649831894033165",
+      "level": 1
+     },
+     {
+      "pin": 12,
+      "side": "south",
+      "pole": "Cone",
+      "field": "Monopole",
+      "dir": "out",
+      "value": "914096132790245",
+      "level": 1
+     },
+     {
+      "pin": 13,
+      "side": "west",
+      "pole": "Rod",
+      "field": "Secret",
+      "dir": "in",
+      "value": "274902141101654",
+      "level": 2
+     },
+     {
+      "pin": 14,
+      "side": "west",
+      "pole": "Rod",
+      "field": "Coordinate",
+      "dir": "out",
+      "value": "506366151077134",
+      "level": 2
+     },
+     {
+      "pin": 15,
+      "side": "west",
+      "pole": "Cone",
+      "field": "Secret",
+      "dir": "in",
+      "value": "247901504373546",
+      "level": 2
+     },
+     {
+      "pin": 16,
+      "side": "west",
+      "pole": "Cone",
+      "field": "Coordinate",
+      "dir": "out",
+      "value": "506366151077134",
+      "level": 2
+     }
+    ],
+    "lanes": [
+     {
+      "key": "north",
+      "name": "Tune",
+      "ok": true,
+      "rod": {
+       "ok": true,
+       "want": "940542432552592",
+       "got": "940542432552592"
+      },
+      "cone": {
+       "ok": true,
+       "want": "791078485829458",
+       "got": "791078485829458"
+      }
+     },
+     {
+      "key": "east",
+      "name": "Bond",
+      "ok": true,
+      "rod": {
+       "ok": true,
+       "want": "407618200662352",
+       "got": "407618200662352"
+      },
+      "cone": {
+       "ok": true,
+       "want": "491291126593624",
+       "got": "491291126593624"
+      }
+     },
+     {
+      "key": "south",
+      "name": "Monopole",
+      "ok": true,
+      "rod": {
+       "ok": true,
+       "want": "16676320037461",
+       "got": "16676320037461"
+      },
+      "cone": {
+       "ok": true,
+       "want": "914096132790245",
+       "got": "914096132790245"
+      }
+     },
+     {
+      "key": "west",
+      "name": "Polarize",
+      "ok": true,
+      "rod": {
+       "ok": true,
+       "want": "423494247965967",
+       "got": "423494247965967",
+       "via": "Pole"
+      },
+      "cone": {
+       "ok": true,
+       "want": "506366151077134",
+       "got": "506366151077134",
+       "via": "shared key"
+      }
+     },
+     {
+      "key": "centre",
+      "name": "Foundation",
+      "ok": true,
+      "rod": {
+       "ok": true,
+       "want": "741424998676738",
+       "got": "741424998676738"
+      },
+      "cone": {
+       "ok": true,
+       "want": "741424998676738",
+       "got": "741424998676738"
+      }
+     },
+     {
+      "key": "balance",
+      "name": "Balance",
+      "ok": true,
+      "diff": []
+     }
+    ],
+    "centre": [
+     {
+      "field": "Base",
+      "rod": "19029859543390",
+      "cone": "19029859543390"
+     },
+     {
+      "field": "Identity",
+      "rod": "153338595901865",
+      "cone": "153338595901865"
+     },
+     {
+      "field": "Foundation",
+      "rod": "741424998676738",
+      "cone": "741424998676738"
+     }
+    ]
+   }
+  },
+  {
+   "label": "fornax Rod only, Rod Dynamo",
+   "in": {
+    "kind": "shio",
+    "shio": "0xf6c50ffe7efbdee63a92e52a4d5e9aff7fb4a4d7",
+    "R": [
+     "19029859543390",
+     "274902141101654",
+     "62952655653620",
+     "940542432552592",
+     "549456986003078",
+     "0",
+     "153338595901865",
+     "741424998676738",
+     "824741897086056",
+     "506366151077134",
+     "233834251502080",
+     "765817648636867",
+     "16676320037461"
+    ],
+    "C": null,
+    "dynamo": {
+     "rod": "407618200662352",
+     "cone": null
+    }
+   },
+   "out": {
+    "id": "QFN-02",
+    "k": 2,
+    "name": "Cranchiid",
+    "foil": false,
+    "material": "copper",
+    "measured": true,
+    "rotor": 0,
+    "stator": 48,
+    "anchor": "0xf6c50ffe",
+    "hexagram": 55,
+    "passed": 0,
+    "checked": 0,
+    "pins": [
+     {
+      "pin": 1,
+      "side": "north",
+      "pole": "Rod",
+      "field": "Signal",
+      "dir": "in",
+      "value": "62952655653620",
+      "level": 0
+     },
+     {
+      "pin": 2,
+      "side": "north",
+      "pole": "Rod",
+      "field": "Channel",
+      "dir": "out",
+      "value": "940542432552592",
+      "level": 0
+     },
+     {
+      "pin": 3,
+      "side": "north",
+      "pole": "Cone",
+      "field": "Signal",
+      "dir": "in",
+      "value": null,
+      "level": null
+     },
+     {
+      "pin": 4,
+      "side": "north",
+      "pole": "Cone",
+      "field": "Channel",
+      "dir": "out",
+      "value": null,
+      "level": null
+     },
+     {
+      "pin": 5,
+      "side": "east",
+      "pole": "Rod",
+      "field": "Element",
+      "dir": "in",
+      "value": "824741897086056",
+      "level": 0
+     },
+     {
+      "pin": 6,
+      "side": "east",
+      "pole": "Rod",
+      "field": "Dynamo",
+      "dir": "out",
+      "value": "407618200662352",
+      "level": 0
+     },
+     {
+      "pin": 7,
+      "side": "east",
+      "pole": "Cone",
+      "field": "Element",
+      "dir": "in",
+      "value": null,
+      "level": null
+     },
+     {
+      "pin": 8,
+      "side": "east",
+      "pole": "Cone",
+      "field": "Dynamo",
+      "dir": "out",
+      "value": null,
+      "level": null
+     },
+     {
+      "pin": 9,
+      "side": "south",
+      "pole": "Rod",
+      "field": "Chin",
+      "dir": "in",
+      "value": "765817648636867",
+      "level": 3
+     },
+     {
+      "pin": 10,
+      "side": "south",
+      "pole": "Rod",
+      "field": "Monopole",
+      "dir": "out",
+      "value": "16676320037461",
+      "level": 1
+     },
+     {
+      "pin": 11,
+      "side": "south",
+      "pole": "Cone",
+      "field": "Chin",
+      "dir": "in",
+      "value": null,
+      "level": null
+     },
+     {
+      "pin": 12,
+      "side": "south",
+      "pole": "Cone",
+      "field": "Monopole",
+      "dir": "out",
+      "value": null,
+      "level": null
+     },
+     {
+      "pin": 13,
+      "side": "west",
+      "pole": "Rod",
+      "field": "Secret",
+      "dir": "in",
+      "value": "274902141101654",
+      "level": 2
+     },
+     {
+      "pin": 14,
+      "side": "west",
+      "pole": "Rod",
+      "field": "Coordinate",
+      "dir": "out",
+      "value": "506366151077134",
+      "level": 2
+     },
+     {
+      "pin": 15,
+      "side": "west",
+      "pole": "Cone",
+      "field": "Secret",
+      "dir": "in",
+      "value": null,
+      "level": null
+     },
+     {
+      "pin": 16,
+      "side": "west",
+      "pole": "Cone",
+      "field": "Coordinate",
+      "dir": "out",
+      "value": null,
+      "level": null
+     }
+    ],
+    "lanes": [
+     {
+      "key": "north",
+      "name": "Tune",
+      "ok": null,
+      "rod": {
+       "ok": true,
+       "want": "940542432552592",
+       "got": "940542432552592"
+      },
+      "cone": {
+       "ok": null,
+       "want": null,
+       "got": null
+      }
+     },
+     {
+      "key": "east",
+      "name": "Bond",
+      "ok": null,
+      "rod": {
+       "ok": true,
+       "want": "407618200662352",
+       "got": "407618200662352"
+      },
+      "cone": {
+       "ok": null,
+       "want": null,
+       "got": null
+      }
+     },
+     {
+      "key": "south",
+      "name": "Monopole",
+      "ok": null,
+      "rod": {
+       "ok": true,
+       "want": "16676320037461",
+       "got": "16676320037461"
+      },
+      "cone": {
+       "ok": null,
+       "want": null,
+       "got": null
+      }
+     },
+     {
+      "key": "west",
+      "name": "Polarize",
+      "ok": null,
+      "rod": {
+       "ok": null,
+       "want": null,
+       "got": "506366151077134",
+       "via": "shared key"
+      },
+      "cone": {
+       "ok": null,
+       "want": null,
+       "got": null
+      }
+     },
+     {
+      "key": "centre",
+      "name": "Foundation",
+      "ok": null,
+      "rod": {
+       "ok": true,
+       "want": "741424998676738",
+       "got": "741424998676738"
+      },
+      "cone": {
+       "ok": null,
+       "want": null,
+       "got": null
+      }
+     },
+     {
+      "key": "balance",
+      "name": "Balance",
+      "ok": null,
+      "diff": [
+       "Base",
+       "Identity",
+       "Foundation",
+       "Element",
+       "Coordinate",
+       "Charge"
+      ]
+     }
+    ],
+    "centre": [
+     {
+      "field": "Base",
+      "rod": "19029859543390",
+      "cone": null
+     },
+     {
+      "field": "Identity",
+      "rod": "153338595901865",
+      "cone": null
+     },
+     {
+      "field": "Foundation",
+      "rod": "741424998676738",
+      "cone": null
+     }
+    ]
+   }
+  },
+  {
+   "label": "nothing read",
+   "in": {
+    "kind": null,
+    "shio": null,
+    "R": null,
+    "C": null,
+    "dynamo": {
+     "rod": null,
+     "cone": null
+    }
+   },
+   "out": {
+    "id": "ORIGO",
+    "k": 0,
+    "name": "ORIGO",
+    "foil": false,
+    "material": "copper",
+    "measured": false,
+    "rotor": 0,
+    "stator": 0,
+    "anchor": null,
+    "hexagram": null,
+    "passed": 0,
+    "checked": 0,
+    "pins": [
+     {
+      "pin": 1,
+      "side": "north",
+      "pole": "Rod",
+      "field": "Signal",
+      "dir": "in",
+      "value": null,
+      "level": null
+     },
+     {
+      "pin": 2,
+      "side": "north",
+      "pole": "Rod",
+      "field": "Channel",
+      "dir": "out",
+      "value": null,
+      "level": null
+     },
+     {
+      "pin": 3,
+      "side": "north",
+      "pole": "Cone",
+      "field": "Signal",
+      "dir": "in",
+      "value": null,
+      "level": null
+     },
+     {
+      "pin": 4,
+      "side": "north",
+      "pole": "Cone",
+      "field": "Channel",
+      "dir": "out",
+      "value": null,
+      "level": null
+     },
+     {
+      "pin": 5,
+      "side": "east",
+      "pole": "Rod",
+      "field": "Element",
+      "dir": "in",
+      "value": null,
+      "level": null
+     },
+     {
+      "pin": 6,
+      "side": "east",
+      "pole": "Rod",
+      "field": "Dynamo",
+      "dir": "out",
+      "value": null,
+      "level": null
+     },
+     {
+      "pin": 7,
+      "side": "east",
+      "pole": "Cone",
+      "field": "Element",
+      "dir": "in",
+      "value": null,
+      "level": null
+     },
+     {
+      "pin": 8,
+      "side": "east",
+      "pole": "Cone",
+      "field": "Dynamo",
+      "dir": "out",
+      "value": null,
+      "level": null
+     },
+     {
+      "pin": 9,
+      "side": "south",
+      "pole": "Rod",
+      "field": "Chin",
+      "dir": "in",
+      "value": null,
+      "level": null
+     },
+     {
+      "pin": 10,
+      "side": "south",
+      "pole": "Rod",
+      "field": "Monopole",
+      "dir": "out",
+      "value": null,
+      "level": null
+     },
+     {
+      "pin": 11,
+      "side": "south",
+      "pole": "Cone",
+      "field": "Chin",
+      "dir": "in",
+      "value": null,
+      "level": null
+     },
+     {
+      "pin": 12,
+      "side": "south",
+      "pole": "Cone",
+      "field": "Monopole",
+      "dir": "out",
+      "value": null,
+      "level": null
+     },
+     {
+      "pin": 13,
+      "side": "west",
+      "pole": "Rod",
+      "field": "Secret",
+      "dir": "in",
+      "value": null,
+      "level": null
+     },
+     {
+      "pin": 14,
+      "side": "west",
+      "pole": "Rod",
+      "field": "Coordinate",
+      "dir": "out",
+      "value": null,
+      "level": null
+     },
+     {
+      "pin": 15,
+      "side": "west",
+      "pole": "Cone",
+      "field": "Secret",
+      "dir": "in",
+      "value": null,
+      "level": null
+     },
+     {
+      "pin": 16,
+      "side": "west",
+      "pole": "Cone",
+      "field": "Coordinate",
+      "dir": "out",
+      "value": null,
+      "level": null
+     }
+    ],
+    "lanes": [
+     {
+      "key": "north",
+      "name": "Tune",
+      "ok": null,
+      "rod": {
+       "ok": null,
+       "want": null,
+       "got": null
+      },
+      "cone": {
+       "ok": null,
+       "want": null,
+       "got": null
+      }
+     },
+     {
+      "key": "east",
+      "name": "Bond",
+      "ok": null,
+      "rod": {
+       "ok": null,
+       "want": null,
+       "got": null
+      },
+      "cone": {
+       "ok": null,
+       "want": null,
+       "got": null
+      }
+     },
+     {
+      "key": "south",
+      "name": "Monopole",
+      "ok": null,
+      "rod": {
+       "ok": null,
+       "want": null,
+       "got": null
+      },
+      "cone": {
+       "ok": null,
+       "want": null,
+       "got": null
+      }
+     },
+     {
+      "key": "west",
+      "name": "Polarize",
+      "ok": null,
+      "rod": {
+       "ok": null,
+       "want": null,
+       "got": null
+      },
+      "cone": {
+       "ok": null,
+       "want": null,
+       "got": null
+      }
+     },
+     {
+      "key": "centre",
+      "name": "Foundation",
+      "ok": null,
+      "rod": {
+       "ok": null,
+       "want": null,
+       "got": null
+      },
+      "cone": {
+       "ok": null,
+       "want": null,
+       "got": null
+      }
+     },
+     {
+      "key": "balance",
+      "name": "Balance",
+      "ok": null,
+      "diff": [
+       "Base",
+       "Identity",
+       "Foundation",
+       "Element",
+       "Coordinate",
+       "Charge"
+      ]
+     }
+    ],
+    "centre": [
+     {
+      "field": "Base",
+      "rod": null,
+      "cone": null
+     },
+     {
+      "field": "Identity",
+      "rod": null,
+      "cone": null
+     },
+     {
+      "field": "Foundation",
+      "rod": null,
+      "cone": null
+     }
+    ]
+   }
+  }
+ ]
+}

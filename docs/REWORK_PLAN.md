@@ -495,6 +495,20 @@ Tags: [live] chain-verified · [local] a game mechanic that claims nothing about
 | 9.14 | Time Stamp contract added to LEARNINGS §2 after a live code + owner read | LEARNINGS §2 |
 | 9.15 | Personal token aliases in the Swap Hall: this machine only, the chain name always beside [local] | `TokenAlias`, `SwapPanel` |
 
+### Phase 10 — QFN at the root (2026-12-03) **[H]**
+The author's QFN-16 package is the anatomy of her reactor pair (LEARNINGS §26; the shared design is
+`entropy-ai-pulse/docs/QFN_ROOT_DESIGN.md`). The site and the game run one kernel, ported here and golden-checked
+against the site's own JS.
+
+| WP | Work | Where |
+|---|---|---|
+| 10.1 | Reactor package: a SHIO's 16 pins (Rod in, Rod out, Cone in, Cone out per bank), the six checks (Tune, Bond, Monopole, Polarize, Foundation, Balance; null when unread, never true), the die in 24ths, the organism from (LAU or SHIO address mod P). Port of `lib/qfn-reactor.js`; live fixtures Fornax, Fomalhaute, Eris, her LAU; tampered values fail their lane | `QfnReactor`, `tools/golden/qfn_reactor.js`, `tests/test_qfn_reactor.gd` |
+| 10.2 | Territory package: port of `lib/qfn.js` `of()` (organism from Entropy, banks fed by Waat / Entropy / address / founder, which is ours, laminate gold / copper-rose / platinum) | `QfnPackage`, `tools/golden/qfn_package.js`, `tests/test_qfn_package.gd` |
+| 10.3 | The territory is a package: QFN-16 body round the Core (rim, 16 pads in the bank colours lit by pin level, laminate die-paddle frame round the plaza, tie-bars, pin-1 dot), four bank gates on the ring road (bank, owner, verb, slope, rotor/stator, pin lamps), the organism's name once at the Core, a line on the HUD card. Viewer-independent; one MultiMesh, no shadows | `QfnBody`, `territory_v2.gd`, `TerritoryCard`; shot `--view=package` |
+| 10.4 | Quarters: which bank each place stands in, against the design (W Enter, E Start, S Play, N Join); mismatches recorded, nothing moved | `QfnQuarters`, `tests/test_qfn_quarters.gd`, Inspector "The package" |
+| 10.5 | Your package: the identity panel reads your LAU's Shio live (Rho, then both View()s and Dynamo()s in one Multicall3 call at one block) and shows the six checks; ✓ only after its read | — |
+| 10.6 | Her EDO-22 ramp (folio 193, paper #beb2a9 → copper #b2661a) in the terrain and the HUD | — |
+
 ### Status board (coding sessions: tick these as WPs land)
 ```
 P0  [x] 0.1 [x] 0.2 [x] 0.3 [x] 0.4 [x] 0.5 [x] 0.6 [x] 0.7      (2026-11-22)
@@ -509,6 +523,7 @@ P8  optional, not started. The .fkc cartridges are 6502 programs (some animated)
     needs a 6502 emulator. Nym has no known address. DEFCON and the Federal Worker quest need their
     source content first.
 P9  [x] 9.1 [x] 9.2 [x] 9.3 [x] 9.4 [x] 9.5 [x] 9.6 [x] 9.7 [x] 9.8 [x] 9.9 [x] 9.10 [x] 9.11 [x] 9.12 [x] 9.13 [x] 9.14 [x] 9.15   (2026-12-01; screenshot review still owed, §6.6)
+P10 [x] 10.1 [x] 10.2 [x] 10.3 [x] 10.4 [ ] 10.5 [ ] 10.6   (2026-12-03; 10.4 records 3 places outside their design quarter, LEARNINGS §26)
 ```
 
 ---

@@ -1,0 +1,3361 @@
+{
+ "source": "lib/qfn.js of() from entropy-ai-pulse",
+ "generated": "2026-12-03",
+ "cases": [
+  {
+   "in": {
+    "entropy": "393752164582214",
+    "waat": "378814830703436350975436945425663138519237484768630413256454076449062763743",
+    "address": "0xd127839b83cbf537c29b7d268c135f745a0da2e8",
+    "creator": "0x0474606332105a1da6fc8ef7de2470551d389cb9"
+   },
+   "out": {
+    "id": "QFN-01",
+    "k": 1,
+    "name": "Velella",
+    "p": 2,
+    "foil": false,
+    "material": "copper",
+    "rotor": 24,
+    "stator": 45,
+    "anchor": "0xd127839b",
+    "hexagram": 6,
+    "edo": 13,
+    "gwat": false,
+    "banks": [
+     {
+      "side": "north",
+      "levels": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "value": "false (withdrawable)"
+     },
+     {
+      "side": "east",
+      "levels": [
+       2,
+       1,
+       0,
+       1
+      ],
+      "value": "393752164582214"
+     },
+     {
+      "side": "south",
+      "levels": [
+       0,
+       2,
+       2,
+       3
+      ],
+      "value": "1194060264793336965523255956743354414695061496552"
+     },
+     {
+      "side": "west",
+      "levels": [
+       1,
+       2,
+       3,
+       2
+      ],
+      "value": "25431246060274988843079906135787861560775974073"
+     }
+    ]
+   }
+  },
+  {
+   "in": {
+    "entropy": "144204793029579",
+    "waat": "350911462406880420471245120597619308077144667251950165384200464401913020671",
+    "address": "0x1299bbac80f7038c19c20843f80608bd80c14a74",
+    "creator": "0x765414e37d836d3efde7613d2c576d063a8340be"
+   },
+   "out": {
+    "id": "QFN-02",
+    "k": 2,
+    "name": "Cranchiid",
+    "p": 3,
+    "foil": false,
+    "material": "gold",
+    "rotor": 48,
+    "stator": 45,
+    "anchor": "0x1299bbac",
+    "hexagram": 11,
+    "edo": 1,
+    "gwat": false,
+    "banks": [
+     {
+      "side": "north",
+      "levels": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "value": "false (withdrawable)"
+     },
+     {
+      "side": "east",
+      "levels": [
+       3,
+       2,
+       0,
+       3
+      ],
+      "value": "144204793029579"
+     },
+     {
+      "side": "south",
+      "levels": [
+       0,
+       1,
+       3,
+       1
+      ],
+      "value": "106190196587664399076060782060945734704014903924"
+     },
+     {
+      "side": "west",
+      "levels": [
+       2,
+       3,
+       3,
+       2
+      ],
+      "value": "675535993210541468596318965574995273920828096702"
+     }
+    ]
+   }
+  },
+  {
+   "in": {
+    "entropy": "339909976854071",
+    "waat": "255515103973042425857306479070101628303508166626303486299893946647355782459",
+    "address": "0x85e14bb47b22cf82a805b424ce605ea025ca751e",
+    "creator": "0x765414e37d836d3efde7613d2c576d063a8340be"
+   },
+   "out": {
+    "id": "QFN-06",
+    "k": 6,
+    "name": "Euplectella",
+    "p": 13,
+    "foil": false,
+    "material": "copper",
+    "rotor": 42,
+    "stator": 48,
+    "anchor": "0x85e14bb4",
+    "hexagram": 55,
+    "edo": 9,
+    "gwat": false,
+    "banks": [
+     {
+      "side": "north",
+      "levels": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "value": "false (withdrawable)"
+     },
+     {
+      "side": "east",
+      "levels": [
+       3,
+       1,
+       3,
+       0
+      ],
+      "value": "339909976854071"
+     },
+     {
+      "side": "south",
+      "levels": [
+       2,
+       3,
+       1,
+       0
+      ],
+      "value": "764320035025186765102459888799054008986628683038"
+     },
+     {
+      "side": "west",
+      "levels": [
+       2,
+       3,
+       3,
+       2
+      ],
+      "value": "675535993210541468596318965574995273920828096702"
+     }
+    ]
+   }
+  },
+  {
+   "in": {
+    "entropy": "322392479349767",
+    "waat": "546829064262391251537098066227732530583877587220478034621422139235989357736",
+    "address": "0xf56a48a8bff503d20745f2245ca1a208c870e787",
+    "creator": "0x3ec13d6bb18db629941399ee12b5b3a1ea281de6"
+   },
+   "out": {
+    "id": "QFN-17",
+    "k": 17,
+    "name": "Nanomia",
+    "p": 59,
+    "foil": true,
+    "material": "platinum",
+    "rotor": 24,
+    "stator": 42,
+    "anchor": "0xf56a48a8",
+    "hexagram": 7,
+    "edo": 4,
+    "gwat": false,
+    "banks": [
+     {
+      "side": "north",
+      "levels": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "value": "false (withdrawable)"
+     },
+     {
+      "side": "east",
+      "levels": [
+       3,
+       1,
+       0,
+       0
+      ],
+      "value": "322392479349767"
+     },
+     {
+      "side": "south",
+      "levels": [
+       3,
+       1,
+       0,
+       2
+      ],
+      "value": "1401072947350064396358197312842992737746806695815"
+     },
+     {
+      "side": "west",
+      "levels": [
+       2,
+       1,
+       2,
+       3
+      ],
+      "value": "358266822110058722487945874535377124567886077414"
+     }
+    ]
+   }
+  },
+  {
+   "in": {
+    "entropy": "363184402917787",
+    "waat": "137385129314869285550686632673013485416333346413901210928639944716451582742",
+    "address": "0x644aabeacd96938a7ea5910f0c5240d289b64cd1",
+    "creator": "0x765414e37d836d3efde7613d2c576d063a8340be"
+   },
+   "out": {
+    "id": "QFN-05",
+    "k": 5,
+    "name": "Bathysiphon",
+    "p": 11,
+    "foil": false,
+    "material": "gold",
+    "rotor": 48,
+    "stator": 45,
+    "anchor": "0x644aabea",
+    "hexagram": 27,
+    "edo": 6,
+    "gwat": false,
+    "banks": [
+     {
+      "side": "north",
+      "levels": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "value": "false (withdrawable)"
+     },
+     {
+      "side": "east",
+      "levels": [
+       3,
+       2,
+       1,
+       2
+      ],
+      "value": "363184402917787"
+     },
+     {
+      "side": "south",
+      "levels": [
+       1,
+       0,
+       1,
+       3
+      ],
+      "value": "572564308327316985189146464920492948412276559057"
+     },
+     {
+      "side": "west",
+      "levels": [
+       2,
+       3,
+       3,
+       2
+      ],
+      "value": "675535993210541468596318965574995273920828096702"
+     }
+    ]
+   }
+  },
+  {
+   "in": {
+    "entropy": "404985532028269",
+    "waat": "353749207938563450414113194755791026210375962462004180330342556316905427283",
+    "address": "0xa1ddbbcab4f62e7968cc4adbe8ca0634ee509956",
+    "creator": "0x6e8e8007d1a4024777513f3e53c7dafb2d0b6ec6"
+   },
+   "out": {
+    "id": "ORIGO",
+    "k": 0,
+    "name": "ORIGO",
+    "p": null,
+    "foil": false,
+    "material": "gold",
+    "rotor": 42,
+    "stator": 33,
+    "anchor": "0xa1ddbbca",
+    "hexagram": 45,
+    "edo": 1,
+    "gwat": false,
+    "banks": [
+     {
+      "side": "north",
+      "levels": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "value": "false (withdrawable)"
+     },
+     {
+      "side": "east",
+      "levels": [
+       1,
+       3,
+       2,
+       1
+      ],
+      "value": "404985532028269"
+     },
+     {
+      "side": "south",
+      "levels": [
+       2,
+       1,
+       1,
+       1
+      ],
+      "value": "924092337766560075189875368657088136469791414614"
+     },
+     {
+      "side": "west",
+      "levels": [
+       2,
+       1,
+       0,
+       3
+      ],
+      "value": "631166843642049763940676723458288433674976980678"
+     }
+    ]
+   }
+  },
+  {
+   "in": {
+    "entropy": "319575745131727",
+    "waat": "436951083272073559632939658601605473817694086446859456813018672932546245009",
+    "address": "0x6e1f57ece89acdc669017da539baac13c3d952d2",
+    "creator": "0x6e8e8007d1a4024777513f3e53c7dafb2d0b6ec6"
+   },
+   "out": {
+    "id": "QFN-04",
+    "k": 4,
+    "name": "Coscinodiscus",
+    "p": 7,
+    "foil": false,
+    "material": "gold",
+    "rotor": 54,
+    "stator": 36,
+    "anchor": "0x6e1f57ec",
+    "hexagram": 15,
+    "edo": 11,
+    "gwat": false,
+    "banks": [
+     {
+      "side": "north",
+      "levels": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "value": "false (withdrawable)"
+     },
+     {
+      "side": "east",
+      "levels": [
+       3,
+       3,
+       0,
+       3
+      ],
+      "value": "319575745131727"
+     },
+     {
+      "side": "south",
+      "levels": [
+       2,
+       0,
+       1,
+       3
+      ],
+      "value": "628687967276476135817926568145890524701677671122"
+     },
+     {
+      "side": "west",
+      "levels": [
+       2,
+       1,
+       0,
+       3
+      ],
+      "value": "631166843642049763940676723458288433674976980678"
+     }
+    ]
+   }
+  },
+  {
+   "in": {
+    "entropy": "87827057607853",
+    "waat": "224494515799075542100971455105644347659124364307605467453726358030055397259",
+    "address": "0x1ce307593cbe3c13b2624bc95aa7d10c9fb335b1",
+    "creator": "0x18f621662d6a1f23700ea32d146b32195dc33111"
+   },
+   "out": {
+    "id": "QFN-10",
+    "k": 10,
+    "name": "Ciona",
+    "p": 29,
+    "foil": false,
+    "material": "gold",
+    "rotor": 48,
+    "stator": 24,
+    "anchor": "0x1ce30759",
+    "hexagram": 45,
+    "edo": 7,
+    "gwat": false,
+    "banks": [
+     {
+      "side": "north",
+      "levels": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "value": "false (withdrawable)"
+     },
+     {
+      "side": "east",
+      "levels": [
+       1,
+       3,
+       2,
+       2
+      ],
+      "value": "87827057607853"
+     },
+     {
+      "side": "south",
+      "levels": [
+       1,
+       0,
+       3,
+       2
+      ],
+      "value": "164914650895007571072241452099104131092332098993"
+     },
+     {
+      "side": "west",
+      "levels": [
+       1,
+       0,
+       1,
+       0
+      ],
+      "value": "142504671293214130737965175464223848466280034577"
+     }
+    ]
+   }
+  },
+  {
+   "in": {
+    "entropy": "66143491082309",
+    "waat": "173598583886414227488768117340266835169469628373207936285480705090412727840",
+    "address": "0xbaae0ab51ff6c0ea1ed3cc64f981b662f6a8113f",
+    "creator": "0x18f621662d6a1f23700ea32d146b32195dc33111"
+   },
+   "out": {
+    "id": "QFN-07",
+    "k": 7,
+    "name": "Chironex",
+    "p": 17,
+    "foil": false,
+    "material": "copper",
+    "rotor": 18,
+    "stator": 33,
+    "anchor": "0xbaae0ab5",
+    "hexagram": 5,
+    "edo": 10,
+    "gwat": false,
+    "banks": [
+     {
+      "side": "north",
+      "levels": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "value": "false (withdrawable)"
+     },
+     {
+      "side": "east",
+      "levels": [
+       1,
+       1,
+       0,
+       1
+      ],
+      "value": "66143491082309"
+     },
+     {
+      "side": "south",
+      "levels": [
+       3,
+       3,
+       3,
+       0
+      ],
+      "value": "1065753545794233495894426817342871885894467981631"
+     },
+     {
+      "side": "west",
+      "levels": [
+       1,
+       0,
+       1,
+       0
+      ],
+      "value": "142504671293214130737965175464223848466280034577"
+     }
+    ]
+   }
+  },
+  {
+   "in": {
+    "entropy": "408561037860511",
+    "waat": "137763016417206712246247366867473925189575030700593595509569538524794992901",
+    "address": "0xf398c7aedd6af9f357325d6e402503cbc45ee698",
+    "creator": "0xf752ae4bc40ed2abf88a54092a18b753451d044f"
+   },
+   "out": {
+    "id": "QFN-11",
+    "k": 11,
+    "name": "Strongylocentrotus",
+    "p": 31,
+    "foil": false,
+    "material": "gold",
+    "rotor": 54,
+    "stator": 36,
+    "anchor": "0xf398c7ae",
+    "hexagram": 31,
+    "edo": 5,
+    "gwat": false,
+    "banks": [
+     {
+      "side": "north",
+      "levels": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "value": "false (withdrawable)"
+     },
+     {
+      "side": "east",
+      "levels": [
+       3,
+       3,
+       1,
+       2
+      ],
+      "value": "408561037860511"
+     },
+     {
+      "side": "south",
+      "levels": [
+       0,
+       2,
+       1,
+       2
+      ],
+      "value": "1390691865428716763773434695497354323859095873176"
+     },
+     {
+      "side": "west",
+      "levels": [
+       3,
+       3,
+       0,
+       1
+      ],
+      "value": "1411964564819303171197308805538642756138555999311"
+     }
+    ]
+   }
+  },
+  {
+   "in": {
+    "entropy": "138364461570805",
+    "waat": "593566505200076890738022584048661725326292740650618715691196051255751105165",
+    "address": "0x1fb8d93f7d7d49a6f8892137838add45c48793d0",
+    "creator": "0xce28607bb80a69c73173a933a25519e745b03ce9"
+   },
+   "out": {
+    "id": "QFN-03",
+    "k": 3,
+    "name": "Peridinium",
+    "p": 5,
+    "foil": false,
+    "material": "gold",
+    "rotor": 48,
+    "stator": 36,
+    "anchor": "0x1fb8d93f",
+    "hexagram": 53,
+    "edo": 9,
+    "gwat": false,
+    "banks": [
+     {
+      "side": "north",
+      "levels": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "value": "false (withdrawable)"
+     },
+     {
+      "side": "east",
+      "levels": [
+       1,
+       1,
+       3,
+       3
+      ],
+      "value": "138364461570805"
+     },
+     {
+      "side": "south",
+      "levels": [
+       0,
+       0,
+       1,
+       3
+      ],
+      "value": "181100975982708998327040991594184468121948492752"
+     },
+     {
+      "side": "west",
+      "levels": [
+       1,
+       2,
+       2,
+       3
+      ],
+      "value": "1176952533476464766804525333084220811254279716073"
+     }
+    ]
+   }
+  },
+  {
+   "in": {
+    "entropy": "354836090534327",
+    "waat": "171539435781969443765091641951064559933984510235955963342738276623482534820",
+    "address": "0x2dad80bccd63ae144aa84ce5cd110e24afd55fd7",
+    "creator": "0xb644ba4797c8eab1c5a33c41e00096eb4e06d465"
+   },
+   "out": {
+    "id": "QFN-08",
+    "k": 8,
+    "name": "Aulacantha",
+    "p": 19,
+    "foil": false,
+    "material": "gold",
+    "rotor": 54,
+    "stator": 39,
+    "anchor": "0x2dad80bc",
+    "hexagram": 55,
+    "edo": 10,
+    "gwat": false,
+    "banks": [
+     {
+      "side": "north",
+      "levels": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "value": "false (withdrawable)"
+     },
+     {
+      "side": "east",
+      "levels": [
+       3,
+       1,
+       3,
+       2
+      ],
+      "value": "354836090534327"
+     },
+     {
+      "side": "south",
+      "levels": [
+       3,
+       1,
+       1,
+       3
+      ],
+      "value": "260773828225112130113821393695493788791890862039"
+     },
+     {
+      "side": "west",
+      "levels": [
+       1,
+       1,
+       2,
+       1
+      ],
+      "value": "1040568998210426881480190960797095636747961160805"
+     }
+    ]
+   }
+  },
+  {
+   "in": {
+    "entropy": "218418586480481",
+    "waat": "519764125632094409671233873055410243743817517120317398741905403975944259178",
+    "address": "0xf0f5e1144dc80eae45a52c041411a830f5b07b1f",
+    "creator": "0x999208a2c838ba63e31671b93a3ddecffec38ecd"
+   },
+   "out": {
+    "id": "QFN-12",
+    "k": 12,
+    "name": "Bugula",
+    "p": 37,
+    "foil": false,
+    "material": "copper",
+    "rotor": 24,
+    "stator": 42,
+    "anchor": "0xf0f5e114",
+    "hexagram": 33,
+    "edo": 10,
+    "gwat": false,
+    "banks": [
+     {
+      "side": "north",
+      "levels": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "value": "false (withdrawable)"
+     },
+     {
+      "side": "east",
+      "levels": [
+       1,
+       0,
+       2,
+       1
+      ],
+      "value": "218418586480481"
+     },
+     {
+      "side": "south",
+      "levels": [
+       3,
+       3,
+       1,
+       0
+      ],
+      "value": "1375641074744732785768029903935141885425002511135"
+     },
+     {
+      "side": "west",
+      "levels": [
+       1,
+       3,
+       0,
+       3
+      ],
+      "value": "876732249025203961683455205921341330015194943181"
+     }
+    ]
+   }
+  },
+  {
+   "in": {
+    "entropy": "56872180210039",
+    "waat": "149504851500517867402512257848513237405317083731663779533954930242543651495",
+    "address": "0xb6b83367fa8bd49e369b70615030f28a095fe0d8",
+    "creator": "0x18f621662d6a1f23700ea32d146b32195dc33111"
+   },
+   "out": {
+    "id": "QFN-09",
+    "k": 9,
+    "name": "Gonium",
+    "p": 23,
+    "foil": false,
+    "material": "gold",
+    "rotor": 48,
+    "stator": 24,
+    "anchor": "0xb6b83367",
+    "hexagram": 55,
+    "edo": 13,
+    "gwat": false,
+    "banks": [
+     {
+      "side": "north",
+      "levels": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "value": "false (withdrawable)"
+     },
+     {
+      "side": "east",
+      "levels": [
+       3,
+       1,
+       3,
+       1
+      ],
+      "value": "56872180210039"
+     },
+     {
+      "side": "south",
+      "levels": [
+       0,
+       2,
+       1,
+       3
+      ],
+      "value": "1043144135515167781313066537874623215878600122584"
+     },
+     {
+      "side": "west",
+      "levels": [
+       1,
+       0,
+       1,
+       0
+      ],
+      "value": "142504671293214130737965175464223848466280034577"
+     }
+    ]
+   }
+  },
+  {
+   "in": {
+    "entropy": "155287229368591",
+    "waat": "603242322279279729656495418440169009844788476059192349142089214515663442097",
+    "address": "0x206a4f41c35f4fc6935f9ce3cb66f7ec86831bbc",
+    "creator": "0x6e8e8007d1a4024777513f3e53c7dafb2d0b6ec6"
+   },
+   "out": {
+    "id": "QFN-18",
+    "k": 18,
+    "name": "Mnemiopsis",
+    "p": 61,
+    "foil": true,
+    "material": "platinum",
+    "rotor": 36,
+    "stator": 42,
+    "anchor": "0x206a4f41",
+    "hexagram": 15,
+    "edo": 1,
+    "gwat": false,
+    "banks": [
+     {
+      "side": "north",
+      "levels": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "value": "false (withdrawable)"
+     },
+     {
+      "side": "east",
+      "levels": [
+       3,
+       3,
+       0,
+       0
+      ],
+      "value": "155287229368591"
+     },
+     {
+      "side": "south",
+      "levels": [
+       0,
+       3,
+       3,
+       2
+      ],
+      "value": "185058487906043915171712754068941418085790981052"
+     },
+     {
+      "side": "west",
+      "levels": [
+       2,
+       1,
+       0,
+       3
+      ],
+      "value": "631166843642049763940676723458288433674976980678"
+     }
+    ]
+   }
+  },
+  {
+   "in": {
+    "entropy": "186543594154793",
+    "waat": "272631572358216631043936024854266246475968905071129733423577125709535154993",
+    "address": "0x8e1ba8235768f5e58a58d1dd9c51d5d624e4e246",
+    "creator": "0x6e8e8007d1a4024777513f3e53c7dafb2d0b6ec6"
+   },
+   "out": {
+    "id": "QFN-13",
+    "k": 13,
+    "name": "Dunkleosteus",
+    "p": 41,
+    "foil": false,
+    "material": "copper",
+    "rotor": 30,
+    "stator": 30,
+    "anchor": "0x8e1ba823",
+    "hexagram": 41,
+    "edo": 13,
+    "gwat": false,
+    "banks": [
+     {
+      "side": "north",
+      "levels": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "value": "false (withdrawable)"
+     },
+     {
+      "side": "east",
+      "levels": [
+       1,
+       2,
+       2,
+       0
+      ],
+      "value": "186543594154793"
+     },
+     {
+      "side": "south",
+      "levels": [
+       2,
+       1,
+       0,
+       1
+      ],
+      "value": "811293456467452739103204470405749076841749340742"
+     },
+     {
+      "side": "west",
+      "levels": [
+       2,
+       1,
+       0,
+       3
+      ],
+      "value": "631166843642049763940676723458288433674976980678"
+     }
+    ]
+   }
+  },
+  {
+   "in": {
+    "entropy": "402952224531679",
+    "waat": "488889015394894385463564537277012949033292086863487895883260741950994704843",
+    "address": "0xa4d4f9512c7b79eea1d39dd1eaca4141ad8795cb",
+    "creator": "0x6e8e8007d1a4024777513f3e53c7dafb2d0b6ec6"
+   },
+   "out": {
+    "id": "QFN-14",
+    "k": 14,
+    "name": "Lithothamnion",
+    "p": 43,
+    "foil": false,
+    "material": "gold",
+    "rotor": 60,
+    "stator": 42,
+    "anchor": "0xa4d4f951",
+    "hexagram": 31,
+    "edo": 11,
+    "gwat": false,
+    "banks": [
+     {
+      "side": "north",
+      "levels": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "value": "false (withdrawable)"
+     },
+     {
+      "side": "east",
+      "levels": [
+       3,
+       3,
+       1,
+       3
+      ],
+      "value": "402952224531679"
+     },
+     {
+      "side": "south",
+      "levels": [
+       3,
+       2,
+       0,
+       3
+      ],
+      "value": "941023962978394060383755435783100972754799138251"
+     },
+     {
+      "side": "west",
+      "levels": [
+       2,
+       1,
+       0,
+       3
+      ],
+      "value": "631166843642049763940676723458288433674976980678"
+     }
+    ]
+   }
+  },
+  {
+   "in": {
+    "entropy": "181816690236198",
+    "waat": "546076857050387070169172437346246747552937669132898852294332676898372438558",
+    "address": "0xe41165bfd2c38a682289b2783d1e6e2e39e3766a",
+    "creator": "0x765414e37d836d3efde7613d2c576d063a8340be"
+   },
+   "out": {
+    "id": "QFN-01",
+    "k": 1,
+    "name": "Velella",
+    "p": 2,
+    "foil": false,
+    "material": "copper",
+    "rotor": 30,
+    "stator": 51,
+    "anchor": "0xe41165bf",
+    "hexagram": 38,
+    "edo": 16,
+    "gwat": false,
+    "banks": [
+     {
+      "side": "north",
+      "levels": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "value": "false (withdrawable)"
+     },
+     {
+      "side": "east",
+      "levels": [
+       2,
+       1,
+       2,
+       0
+      ],
+      "value": "181816690236198"
+     },
+     {
+      "side": "south",
+      "levels": [
+       2,
+       2,
+       2,
+       1
+      ],
+      "value": "1302037872031174806027910527948807160491594184298"
+     },
+     {
+      "side": "west",
+      "levels": [
+       2,
+       3,
+       3,
+       2
+      ],
+      "value": "675535993210541468596318965574995273920828096702"
+     }
+    ]
+   }
+  },
+  {
+   "in": {
+    "entropy": "265358076064064",
+    "waat": "640143373986615809159499647483593418540271447070992989199050972594447234817",
+    "address": "0xbfaa31c5eab4fcb21fe7cafcbbacb35593594589",
+    "creator": "0x765414e37d836d3efde7613d2c576d063a8340be"
+   },
+   "out": {
+    "id": "QFN-01",
+    "k": 1,
+    "name": "Velella",
+    "p": 2,
+    "foil": false,
+    "material": "copper",
+    "rotor": 6,
+    "stator": 45,
+    "anchor": "0xbfaa31c5",
+    "hexagram": 0,
+    "edo": 3,
+    "gwat": false,
+    "banks": [
+     {
+      "side": "north",
+      "levels": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "value": "false (withdrawable)"
+     },
+     {
+      "side": "east",
+      "levels": [
+       0,
+       0,
+       0,
+       1
+      ],
+      "value": "265358076064064"
+     },
+     {
+      "side": "south",
+      "levels": [
+       1,
+       2,
+       0,
+       2
+      ],
+      "value": "1094212699760719584467468426363188165288402699657"
+     },
+     {
+      "side": "west",
+      "levels": [
+       2,
+       3,
+       3,
+       2
+      ],
+      "value": "675535993210541468596318965574995273920828096702"
+     }
+    ]
+   }
+  },
+  {
+   "in": {
+    "entropy": "263507710311906",
+    "waat": "593152642529088888538122909822181441386633626073694153204318413175802417175",
+    "address": "0xd0ccbb3e2aad138c4e7e8727887557823f3c296c",
+    "creator": "0x796fd5276943ebb97473cefe4a1d243e22d3c99c"
+   },
+   "out": {
+    "id": "QFN-01",
+    "k": 1,
+    "name": "Velella",
+    "p": 2,
+    "foil": false,
+    "material": "gold",
+    "rotor": 42,
+    "stator": 36,
+    "anchor": "0xd0ccbb3e",
+    "hexagram": 34,
+    "edo": 21,
+    "gwat": false,
+    "banks": [
+     {
+      "side": "north",
+      "levels": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "value": "false (withdrawable)"
+     },
+     {
+      "side": "east",
+      "levels": [
+       2,
+       0,
+       2,
+       3
+      ],
+      "value": "263507710311906"
+     },
+     {
+      "side": "south",
+      "levels": [
+       0,
+       3,
+       2,
+       1
+      ],
+      "value": "1192035743503561096087185873396541270577444039020"
+     },
+     {
+      "side": "west",
+      "levels": [
+       0,
+       3,
+       1,
+       2
+      ],
+      "value": "693281834314558860956501868398327351204312762780"
+     }
+    ]
+   }
+  },
+  {
+   "in": {
+    "entropy": "95378448866934",
+    "waat": "591415833170571632084785854552737737152143495689876223041808504500913100199",
+    "address": "0xf2efa194b5571e407790998b14ed82bced2be3b1",
+    "creator": "0xf3195bd69dd492ffe2cc3d2d6b6c97566e807458"
+   },
+   "out": {
+    "id": "QFN-01",
+    "k": 1,
+    "name": "Velella",
+    "p": 2,
+    "foil": false,
+    "material": "gold",
+    "rotor": 42,
+    "stator": 30,
+    "anchor": "0xf2efa194",
+    "hexagram": 54,
+    "edo": 7,
+    "gwat": false,
+    "banks": [
+     {
+      "side": "north",
+      "levels": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "value": "false (withdrawable)"
+     },
+     {
+      "side": "east",
+      "levels": [
+       2,
+       1,
+       3,
+       1
+      ],
+      "value": "95378448866934"
+     },
+     {
+      "side": "south",
+      "levels": [
+       1,
+       0,
+       3,
+       2
+      ],
+      "value": "1386919720322685912137506894158279493853398164401"
+     },
+     {
+      "side": "west",
+      "levels": [
+       0,
+       2,
+       1,
+       1
+      ],
+      "value": "1387850276188395125007883650972205395316282782808"
+     }
+    ]
+   }
+  },
+  {
+   "in": {
+    "entropy": "361086624282410",
+    "waat": "370870650961247816321875321541150867093543576038260237735902674237279343297",
+    "address": "0xf628ddf33e97cfe53826e839241200e148394b16",
+    "creator": "0x765414e37d836d3efde7613d2c576d063a8340be"
+   },
+   "out": {
+    "id": "QFN-01",
+    "k": 1,
+    "name": "Velella",
+    "p": 2,
+    "foil": false,
+    "material": "copper",
+    "rotor": 36,
+    "stator": 42,
+    "anchor": "0xf628ddf3",
+    "hexagram": 42,
+    "edo": 9,
+    "gwat": false,
+    "banks": [
+     {
+      "side": "north",
+      "levels": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "value": "false (withdrawable)"
+     },
+     {
+      "side": "east",
+      "levels": [
+       2,
+       2,
+       2,
+       0
+      ],
+      "value": "361086624282410"
+     },
+     {
+      "side": "south",
+      "levels": [
+       2,
+       1,
+       1,
+       0
+      ],
+      "value": "1405323094017612217873289259279512281603429190422"
+     },
+     {
+      "side": "west",
+      "levels": [
+       2,
+       3,
+       3,
+       2
+      ],
+      "value": "675535993210541468596318965574995273920828096702"
+     }
+    ]
+   }
+  },
+  {
+   "in": {
+    "entropy": "258612290046862",
+    "waat": "492949442022473791469763783856224230088470721664587259636490793380677679868",
+    "address": "0xb0ba7d36b7f0505879179ece7401f24eb653c6e1",
+    "creator": "0x765414e37d836d3efde7613d2c576d063a8340be"
+   },
+   "out": {
+    "id": "QFN-01",
+    "k": 1,
+    "name": "Velella",
+    "p": 2,
+    "foil": false,
+    "material": "copper",
+    "rotor": 42,
+    "stator": 48,
+    "anchor": "0xb0ba7d36",
+    "hexagram": 14,
+    "edo": 18,
+    "gwat": false,
+    "banks": [
+     {
+      "side": "north",
+      "levels": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "value": "false (withdrawable)"
+     },
+     {
+      "side": "east",
+      "levels": [
+       2,
+       3,
+       0,
+       2
+      ],
+      "value": "258612290046862"
+     },
+     {
+      "side": "south",
+      "levels": [
+       1,
+       0,
+       2,
+       3
+      ],
+      "value": "1008941221927408240007877619286490115492187195105"
+     },
+     {
+      "side": "west",
+      "levels": [
+       2,
+       3,
+       3,
+       2
+      ],
+      "value": "675535993210541468596318965574995273920828096702"
+     }
+    ]
+   }
+  },
+  {
+   "in": {
+    "entropy": "90677386321228",
+    "waat": "333487648580847751087422886849524464797918849408568496133399599945491793883",
+    "address": "0xa43f71ac277022a547c56706fbbc5d93f88c3467",
+    "creator": "0x18f621662d6a1f23700ea32d146b32195dc33111"
+   },
+   "out": {
+    "id": "QFN-01",
+    "k": 1,
+    "name": "Velella",
+    "p": 2,
+    "foil": false,
+    "material": "copper",
+    "rotor": 24,
+    "stator": 27,
+    "anchor": "0xa43f71ac",
+    "hexagram": 12,
+    "edo": 1,
+    "gwat": false,
+    "banks": [
+     {
+      "side": "north",
+      "levels": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "value": "false (withdrawable)"
+     },
+     {
+      "side": "east",
+      "levels": [
+       0,
+       3,
+       0,
+       1
+      ],
+      "value": "90677386321228"
+     },
+     {
+      "side": "south",
+      "levels": [
+       3,
+       1,
+       2,
+       1
+      ],
+      "value": "937689335631916642321992169775523186909857461351"
+     },
+     {
+      "side": "west",
+      "levels": [
+       1,
+       0,
+       1,
+       0
+      ],
+      "value": "142504671293214130737965175464223848466280034577"
+     }
+    ]
+   }
+  },
+  {
+   "in": {
+    "entropy": "86272335005259",
+    "waat": "700650426328054649351375444373792826539643033049039031850919787060118060489",
+    "address": "0x2245e41d46f6ebd511bc09e5330dda30fc19ea18",
+    "creator": "0x18f621662d6a1f23700ea32d146b32195dc33111"
+   },
+   "out": {
+    "id": "QFN-02",
+    "k": 2,
+    "name": "Cranchiid",
+    "p": 3,
+    "foil": false,
+    "material": "gold",
+    "rotor": 36,
+    "stator": 15,
+    "anchor": "0x2245e41d",
+    "hexagram": 11,
+    "edo": 21,
+    "gwat": false,
+    "banks": [
+     {
+      "side": "north",
+      "levels": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "value": "false (withdrawable)"
+     },
+     {
+      "side": "east",
+      "levels": [
+       3,
+       2,
+       0,
+       1
+      ],
+      "value": "86272335005259"
+     },
+     {
+      "side": "south",
+      "levels": [
+       0,
+       2,
+       1,
+       0
+      ],
+      "value": "195664309190418286843631449423964791339751172632"
+     },
+     {
+      "side": "west",
+      "levels": [
+       1,
+       0,
+       1,
+       0
+      ],
+      "value": "142504671293214130737965175464223848466280034577"
+     }
+    ]
+   }
+  },
+  {
+   "in": {
+    "entropy": "268953834687610",
+    "waat": "178805118751645241630635939756672937150383591217226477529438221398674066937",
+    "address": "0x5ae65a18c06011daab861106983cf72c153ad1fe",
+    "creator": "0x18f621662d6a1f23700ea32d146b32195dc33111"
+   },
+   "out": {
+    "id": "QFN-01",
+    "k": 1,
+    "name": "Velella",
+    "p": 2,
+    "foil": false,
+    "material": "gold",
+    "rotor": 48,
+    "stator": 39,
+    "anchor": "0x5ae65a18",
+    "hexagram": 58,
+    "edo": 21,
+    "gwat": false,
+    "banks": [
+     {
+      "side": "north",
+      "levels": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "value": "false (withdrawable)"
+     },
+     {
+      "side": "east",
+      "levels": [
+       2,
+       2,
+       3,
+       1
+      ],
+      "value": "268953834687610"
+     },
+     {
+      "side": "south",
+      "levels": [
+       2,
+       3,
+       3,
+       3
+      ],
+      "value": "518946189298028862843167377855524819112126239230"
+     },
+     {
+      "side": "west",
+      "levels": [
+       1,
+       0,
+       1,
+       0
+      ],
+      "value": "142504671293214130737965175464223848466280034577"
+     }
+    ]
+   }
+  },
+  {
+   "in": {
+    "entropy": "397505544001482",
+    "waat": "782581851146017531735898225832686953001075465123080754863826893187332971760",
+    "address": "0x4d8a456a18ae141b04a983389409038ea1fc709d",
+    "creator": "0x6e8e8007d1a4024777513f3e53c7dafb2d0b6ec6"
+   },
+   "out": {
+    "id": "QFN-01",
+    "k": 1,
+    "name": "Velella",
+    "p": 2,
+    "foil": false,
+    "material": "gold",
+    "rotor": 42,
+    "stator": 39,
+    "anchor": "0x4d8a456a",
+    "hexagram": 10,
+    "edo": 0,
+    "gwat": false,
+    "banks": [
+     {
+      "side": "north",
+      "levels": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "value": "false (withdrawable)"
+     },
+     {
+      "side": "east",
+      "levels": [
+       2,
+       2,
+       0,
+       3
+      ],
+      "value": "397505544001482"
+     },
+     {
+      "side": "south",
+      "levels": [
+       1,
+       3,
+       1,
+       2
+      ],
+      "value": "442675839041298393776998121930939545953777774749"
+     },
+     {
+      "side": "west",
+      "levels": [
+       2,
+       1,
+       0,
+       3
+      ],
+      "value": "631166843642049763940676723458288433674976980678"
+     }
+    ]
+   }
+  },
+  {
+   "in": {
+    "entropy": "286920136042092",
+    "waat": "272740888449586801404104322171557867984490147950118543986932612135029514128",
+    "address": "0x4c74302e0c64d2f03cf93135ae1d70f3487cd7ee",
+    "creator": "0x6e8e8007d1a4024777513f3e53c7dafb2d0b6ec6"
+   },
+   "out": {
+    "id": "QFN-01",
+    "k": 1,
+    "name": "Velella",
+    "p": 2,
+    "foil": false,
+    "material": "copper",
+    "rotor": 36,
+    "stator": 48,
+    "anchor": "0x4c74302e",
+    "hexagram": 44,
+    "edo": 8,
+    "gwat": false,
+    "banks": [
+     {
+      "side": "north",
+      "levels": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "value": "false (withdrawable)"
+     },
+     {
+      "side": "east",
+      "levels": [
+       0,
+       3,
+       2,
+       1
+      ],
+      "value": "286920136042092"
+     },
+     {
+      "side": "south",
+      "levels": [
+       2,
+       3,
+       2,
+       3
+      ],
+      "value": "436474382084829202956064034311156732188103071726"
+     },
+     {
+      "side": "west",
+      "levels": [
+       2,
+       1,
+       0,
+       3
+      ],
+      "value": "631166843642049763940676723458288433674976980678"
+     }
+    ]
+   }
+  },
+  {
+   "in": {
+    "entropy": "104626562273834",
+    "waat": "267303455178599405448572544499172397531874405638472356036964402089309901910",
+    "address": "0xbc8faad427d17ae6ae386bb073d3ad10b50eb91b",
+    "creator": "0x6e8e8007d1a4024777513f3e53c7dafb2d0b6ec6"
+   },
+   "out": {
+    "id": "QFN-01",
+    "k": 1,
+    "name": "Velella",
+    "p": 2,
+    "foil": false,
+    "material": "copper",
+    "rotor": 36,
+    "stator": 36,
+    "anchor": "0xbc8faad4",
+    "hexagram": 42,
+    "edo": 12,
+    "gwat": false,
+    "banks": [
+     {
+      "side": "north",
+      "levels": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "value": "false (withdrawable)"
+     },
+     {
+      "side": "east",
+      "levels": [
+       2,
+       2,
+       2,
+       0
+      ],
+      "value": "104626562273834"
+     },
+     {
+      "side": "south",
+      "levels": [
+       3,
+       2,
+       1,
+       0
+      ],
+      "value": "1076494152759669470755367958942541271544640747803"
+     },
+     {
+      "side": "west",
+      "levels": [
+       2,
+       1,
+       0,
+       3
+      ],
+      "value": "631166843642049763940676723458288433674976980678"
+     }
+    ]
+   }
+  },
+  {
+   "in": {
+    "entropy": "163339377915073",
+    "waat": "278851801388474673796233488250188808817852906175725120273266597394061289846",
+    "address": "0x9cfac9d4db9a166d2c5aee14b6ab796382a9eda8",
+    "creator": "0x6e8e8007d1a4024777513f3e53c7dafb2d0b6ec6"
+   },
+   "out": {
+    "id": "ORIGO",
+    "k": 0,
+    "name": "ORIGO",
+    "p": null,
+    "foil": false,
+    "material": "copper",
+    "rotor": 24,
+    "stator": 36,
+    "anchor": "0x9cfac9d4",
+    "hexagram": 1,
+    "edo": 4,
+    "gwat": false,
+    "banks": [
+     {
+      "side": "north",
+      "levels": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "value": "false (withdrawable)"
+     },
+     {
+      "side": "east",
+      "levels": [
+       1,
+       0,
+       0,
+       3
+      ],
+      "value": "163339377915073"
+     },
+     {
+      "side": "south",
+      "levels": [
+       0,
+       2,
+       2,
+       2
+      ],
+      "value": "896195328549386692270003802217378459154779860392"
+     },
+     {
+      "side": "west",
+      "levels": [
+       2,
+       1,
+       0,
+       3
+      ],
+      "value": "631166843642049763940676723458288433674976980678"
+     }
+    ]
+   }
+  },
+  {
+   "in": {
+    "entropy": "412490103962309",
+    "waat": "628751239181779374509968369436952859707422267895782226342547208490084608974",
+    "address": "0xcbfca49631570387cb04577b82d55be67b316c74",
+    "creator": "0x6e8e8007d1a4024777513f3e53c7dafb2d0b6ec6"
+   },
+   "out": {
+    "id": "ORIGO",
+    "k": 0,
+    "name": "ORIGO",
+    "p": null,
+    "foil": false,
+    "material": "copper",
+    "rotor": 30,
+    "stator": 33,
+    "anchor": "0xcbfca496",
+    "hexagram": 5,
+    "edo": 6,
+    "gwat": false,
+    "banks": [
+     {
+      "side": "north",
+      "levels": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "value": "false (withdrawable)"
+     },
+     {
+      "side": "east",
+      "levels": [
+       1,
+       1,
+       0,
+       3
+      ],
+      "value": "412490103962309"
+     },
+     {
+      "side": "south",
+      "levels": [
+       0,
+       1,
+       3,
+       1
+      ],
+      "value": "1164559251790100960498229638001345094702360259700"
+     },
+     {
+      "side": "west",
+      "levels": [
+       2,
+       1,
+       0,
+       3
+      ],
+      "value": "631166843642049763940676723458288433674976980678"
+     }
+    ]
+   }
+  },
+  {
+   "in": {
+    "entropy": "320556627726248",
+    "waat": "465805447867593285540692165092550443124022818562389354094114645877816234971",
+    "address": "0xec9925a808ddfe4ebd283759489c03cbba9dc181",
+    "creator": "0x6e8e8007d1a4024777513f3e53c7dafb2d0b6ec6"
+   },
+   "out": {
+    "id": "QFN-01",
+    "k": 1,
+    "name": "Velella",
+    "p": 2,
+    "foil": false,
+    "material": "gold",
+    "rotor": 36,
+    "stator": 27,
+    "anchor": "0xec9925a8",
+    "hexagram": 40,
+    "edo": 5,
+    "gwat": false,
+    "banks": [
+     {
+      "side": "north",
+      "levels": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "value": "false (withdrawable)"
+     },
+     {
+      "side": "east",
+      "levels": [
+       0,
+       2,
+       2,
+       2
+      ],
+      "value": "320556627726248"
+     },
+     {
+      "side": "south",
+      "levels": [
+       1,
+       0,
+       0,
+       2
+      ],
+      "value": "1350737116263604910448857519779463605957791957377"
+     },
+     {
+      "side": "west",
+      "levels": [
+       2,
+       1,
+       0,
+       3
+      ],
+      "value": "631166843642049763940676723458288433674976980678"
+     }
+    ]
+   }
+  },
+  {
+   "in": {
+    "entropy": "26708536394214",
+    "waat": "768660102706338939811728390593786285791837634602082621751860733705463196254",
+    "address": "0x015a15727d5b21f58b5ab56a86959a3b32849ba9",
+    "creator": "0x18f621662d6a1f23700ea32d146b32195dc33111"
+   },
+   "out": {
+    "id": "QFN-01",
+    "k": 1,
+    "name": "Velella",
+    "p": 2,
+    "foil": false,
+    "material": "gold",
+    "rotor": 48,
+    "stator": 27,
+    "anchor": "0x015a1572",
+    "hexagram": 38,
+    "edo": 18,
+    "gwat": false,
+    "banks": [
+     {
+      "side": "north",
+      "levels": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "value": "false (withdrawable)"
+     },
+     {
+      "side": "east",
+      "levels": [
+       2,
+       1,
+       2,
+       3
+      ],
+      "value": "26708536394214"
+     },
+     {
+      "side": "south",
+      "levels": [
+       1,
+       2,
+       2,
+       2
+      ],
+      "value": "7717926155512678819921738778308371216230292393"
+     },
+     {
+      "side": "west",
+      "levels": [
+       1,
+       0,
+       1,
+       0
+      ],
+      "value": "142504671293214130737965175464223848466280034577"
+     }
+    ]
+   }
+  },
+  {
+   "in": {
+    "entropy": "280112749212750",
+    "waat": "212634086428229114231748220396077994465602602963497442821936189861341713483",
+    "address": "0x83ec6acdfd04c7fdc98403937f8a18f7a8cd8399",
+    "creator": "0x18f621662d6a1f23700ea32d146b32195dc33111"
+   },
+   "out": {
+    "id": "QFN-01",
+    "k": 1,
+    "name": "Velella",
+    "p": 2,
+    "foil": false,
+    "material": "gold",
+    "rotor": 36,
+    "stator": 24,
+    "anchor": "0x83ec6acd",
+    "hexagram": 14,
+    "edo": 21,
+    "gwat": false,
+    "banks": [
+     {
+      "side": "north",
+      "levels": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "value": "false (withdrawable)"
+     },
+     {
+      "side": "east",
+      "levels": [
+       2,
+       3,
+       0,
+       1
+      ],
+      "value": "280112749212750"
+     },
+     {
+      "side": "south",
+      "levels": [
+       1,
+       2,
+       1,
+       2
+      ],
+      "value": "753150070841289698542094009645731844411062322073"
+     },
+     {
+      "side": "west",
+      "levels": [
+       1,
+       0,
+       1,
+       0
+      ],
+      "value": "142504671293214130737965175464223848466280034577"
+     }
+    ]
+   }
+  },
+  {
+   "in": {
+    "entropy": "47929626570730",
+    "waat": "506826430066579885548465008096391192904248416706893743413782213578305205593",
+    "address": "0x4dd0371c02631bfd17ad10ab7c0e35a047ff2d20",
+    "creator": "0x18f621662d6a1f23700ea32d146b32195dc33111"
+   },
+   "out": {
+    "id": "QFN-01",
+    "k": 1,
+    "name": "Velella",
+    "p": 2,
+    "foil": false,
+    "material": "gold",
+    "rotor": 54,
+    "stator": 12,
+    "anchor": "0x4dd0371c",
+    "hexagram": 42,
+    "edo": 11,
+    "gwat": false,
+    "banks": [
+     {
+      "side": "north",
+      "levels": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "value": "false (withdrawable)"
+     },
+     {
+      "side": "east",
+      "levels": [
+       2,
+       2,
+       2,
+       3
+      ],
+      "value": "47929626570730"
+     },
+     {
+      "side": "south",
+      "levels": [
+       0,
+       0,
+       2,
+       0
+      ],
+      "value": "444235645061535594636910621779008370804061580576"
+     },
+     {
+      "side": "west",
+      "levels": [
+       1,
+       0,
+       1,
+       0
+      ],
+      "value": "142504671293214130737965175464223848466280034577"
+     }
+    ]
+   }
+  },
+  {
+   "in": {
+    "entropy": "84873232671603",
+    "waat": "264758316280648743929196087233531588626194212188847279179335319728108243326",
+    "address": "0xcaea70828578ed9dc2d68d0aa1f3755edc153385",
+    "creator": "0x18f621662d6a1f23700ea32d146b32195dc33111"
+   },
+   "out": {
+    "id": "QFN-02",
+    "k": 2,
+    "name": "Cranchiid",
+    "p": 3,
+    "foil": false,
+    "material": "gold",
+    "rotor": 42,
+    "stator": 18,
+    "anchor": "0xcaea7082",
+    "hexagram": 51,
+    "edo": 0,
+    "gwat": false,
+    "banks": [
+     {
+      "side": "north",
+      "levels": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "value": "false (withdrawable)"
+     },
+     {
+      "side": "east",
+      "levels": [
+       3,
+       0,
+       3,
+       1
+      ],
+      "value": "84873232671603"
+     },
+     {
+      "side": "south",
+      "levels": [
+       1,
+       1,
+       0,
+       2
+      ],
+      "value": "1158444311073019025072454132184006312282224407429"
+     },
+     {
+      "side": "west",
+      "levels": [
+       1,
+       0,
+       1,
+       0
+      ],
+      "value": "142504671293214130737965175464223848466280034577"
+     }
+    ]
+   }
+  },
+  {
+   "in": {
+    "entropy": "277712060974180",
+    "waat": "377092279420218405026903657587546412757431485945570996541282474194490534751",
+    "address": "0x0a2f46d1d07ea169acea81bdc6d73ed0f5812634",
+    "creator": "0x18f621662d6a1f23700ea32d146b32195dc33111"
+   },
+   "out": {
+    "id": "QFN-01",
+    "k": 1,
+    "name": "Velella",
+    "p": 2,
+    "foil": false,
+    "material": "gold",
+    "rotor": 24,
+    "stator": 18,
+    "anchor": "0x0a2f46d1",
+    "hexagram": 36,
+    "edo": 3,
+    "gwat": false,
+    "banks": [
+     {
+      "side": "north",
+      "levels": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "value": "false (withdrawable)"
+     },
+     {
+      "side": "east",
+      "levels": [
+       0,
+       1,
+       2,
+       1
+      ],
+      "value": "277712060974180"
+     },
+     {
+      "side": "south",
+      "levels": [
+       0,
+       1,
+       3,
+       0
+      ],
+      "value": "58144211988736170591243809834032907846938601012"
+     },
+     {
+      "side": "west",
+      "levels": [
+       1,
+       0,
+       1,
+       0
+      ],
+      "value": "142504671293214130737965175464223848466280034577"
+     }
+    ]
+   }
+  },
+  {
+   "in": {
+    "entropy": "132738746049753",
+    "waat": "238721483038319673295128701941882893782723339014768392276009408573670139268",
+    "address": "0xfb1d79843b4be8c9fc244f54ee965d051261bb4b",
+    "creator": "0x18f621662d6a1f23700ea32d146b32195dc33111"
+   },
+   "out": {
+    "id": "QFN-02",
+    "k": 2,
+    "name": "Cranchiid",
+    "p": 3,
+    "foil": false,
+    "material": "gold",
+    "rotor": 42,
+    "stator": 24,
+    "anchor": "0xfb1d7984",
+    "hexagram": 25,
+    "edo": 8,
+    "gwat": false,
+    "banks": [
+     {
+      "side": "north",
+      "levels": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "value": "false (withdrawable)"
+     },
+     {
+      "side": "east",
+      "levels": [
+       1,
+       2,
+       1,
+       3
+      ],
+      "value": "132738746049753"
+     },
+     {
+      "side": "south",
+      "levels": [
+       3,
+       2,
+       0,
+       1
+      ],
+      "value": "1433613990670229880744968047380778286469743754059"
+     },
+     {
+      "side": "west",
+      "levels": [
+       1,
+       0,
+       1,
+       0
+      ],
+      "value": "142504671293214130737965175464223848466280034577"
+     }
+    ]
+   }
+  },
+  {
+   "in": {
+    "entropy": "426782066447636",
+    "waat": "240958890986326796611609754193525301530704942662529872427661872940400829640",
+    "address": "0x561854662df671890b8fba538dedbd2cddcf7e32",
+    "creator": "0x18f621662d6a1f23700ea32d146b32195dc33111"
+   },
+   "out": {
+    "id": "QFN-01",
+    "k": 1,
+    "name": "Velella",
+    "p": 2,
+    "foil": false,
+    "material": "copper",
+    "rotor": 12,
+    "stator": 21,
+    "anchor": "0x56185466",
+    "hexagram": 20,
+    "edo": 0,
+    "gwat": false,
+    "banks": [
+     {
+      "side": "north",
+      "levels": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "value": "false (withdrawable)"
+     },
+     {
+      "side": "east",
+      "levels": [
+       0,
+       1,
+       1,
+       0
+      ],
+      "value": "426782066447636"
+     },
+     {
+      "side": "south",
+      "levels": [
+       2,
+       0,
+       3,
+       0
+      ],
+      "value": "491515776377529495443531170772912332469389196850"
+     },
+     {
+      "side": "west",
+      "levels": [
+       1,
+       0,
+       1,
+       0
+      ],
+      "value": "142504671293214130737965175464223848466280034577"
+     }
+    ]
+   }
+  },
+  {
+   "in": {
+    "entropy": "334574564048674",
+    "waat": "1276466117449434986907291948957013764456967787612505881676454407839159377",
+    "address": "0x2554a08e8467701f826708095fbd968989fc1da8",
+    "creator": "0x18f621662d6a1f23700ea32d146b32195dc33111"
+   },
+   "out": {
+    "id": "QFN-01",
+    "k": 1,
+    "name": "Velella",
+    "p": 2,
+    "foil": false,
+    "material": "copper",
+    "rotor": 24,
+    "stator": 24,
+    "anchor": "0x2554a08e",
+    "hexagram": 34,
+    "edo": 5,
+    "gwat": false,
+    "banks": [
+     {
+      "side": "north",
+      "levels": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "value": "false (withdrawable)"
+     },
+     {
+      "side": "east",
+      "levels": [
+       2,
+       0,
+       2,
+       0
+      ],
+      "value": "334574564048674"
+     },
+     {
+      "side": "south",
+      "levels": [
+       0,
+       2,
+       2,
+       2
+      ],
+      "value": "213119907578998995299584833422912084740532870568"
+     },
+     {
+      "side": "west",
+      "levels": [
+       1,
+       0,
+       1,
+       0
+      ],
+      "value": "142504671293214130737965175464223848466280034577"
+     }
+    ]
+   }
+  },
+  {
+   "in": {
+    "entropy": "215215017772181",
+    "waat": "281119826076252326867802153903229949230588363899180379496000020459780354041",
+    "address": "0x872739df73cad8ec87418bc0b00eb9925bbf6971",
+    "creator": "0x18f621662d6a1f23700ea32d146b32195dc33111"
+   },
+   "out": {
+    "id": "QFN-04",
+    "k": 4,
+    "name": "Coscinodiscus",
+    "p": 7,
+    "foil": false,
+    "material": "gold",
+    "rotor": 30,
+    "stator": 21,
+    "anchor": "0x872739df",
+    "hexagram": 21,
+    "edo": 19,
+    "gwat": false,
+    "banks": [
+     {
+      "side": "north",
+      "levels": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "value": "false (withdrawable)"
+     },
+     {
+      "side": "east",
+      "levels": [
+       1,
+       1,
+       1,
+       2
+      ],
+      "value": "215215017772181"
+     },
+     {
+      "side": "south",
+      "levels": [
+       1,
+       0,
+       3,
+       1
+      ],
+      "value": "771588524561141426998200345569824775710586136945"
+     },
+     {
+      "side": "west",
+      "levels": [
+       1,
+       0,
+       1,
+       0
+      ],
+      "value": "142504671293214130737965175464223848466280034577"
+     }
+    ]
+   }
+  },
+  {
+   "in": {
+    "entropy": "394849517173531",
+    "waat": "135021676953857755486565490107646533298040323781163344253414431904668718201",
+    "address": "0xa55441e74cb64f9de4a80183d435b05b30b0d9a2",
+    "creator": "0x18f621662d6a1f23700ea32d146b32195dc33111"
+   },
+   "out": {
+    "id": "QFN-04",
+    "k": 4,
+    "name": "Coscinodiscus",
+    "p": 7,
+    "foil": false,
+    "material": "gold",
+    "rotor": 36,
+    "stator": 24,
+    "anchor": "0xa55441e7",
+    "hexagram": 27,
+    "edo": 9,
+    "gwat": false,
+    "banks": [
+     {
+      "side": "north",
+      "levels": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "value": "false (withdrawable)"
+     },
+     {
+      "side": "east",
+      "levels": [
+       3,
+       2,
+       1,
+       0
+      ],
+      "value": "394849517173531"
+     },
+     {
+      "side": "south",
+      "levels": [
+       2,
+       0,
+       2,
+       2
+      ],
+      "value": "943862480788390357523027667886260826584795634082"
+     },
+     {
+      "side": "west",
+      "levels": [
+       1,
+       0,
+       1,
+       0
+      ],
+      "value": "142504671293214130737965175464223848466280034577"
+     }
+    ]
+   }
+  },
+  {
+   "in": {
+    "entropy": "175530401674000",
+    "waat": "288052145492804942489086003376138918531208257787657095150161728317163259783",
+    "address": "0xed65c29cc739402db87b1befe12679402199d5d5",
+    "creator": "0x18f621662d6a1f23700ea32d146b32195dc33111"
+   },
+   "out": {
+    "id": "QFN-01",
+    "k": 1,
+    "name": "Velella",
+    "p": 2,
+    "foil": false,
+    "material": "copper",
+    "rotor": 6,
+    "stator": 24,
+    "anchor": "0xed65c29c",
+    "hexagram": 16,
+    "edo": 3,
+    "gwat": false,
+    "banks": [
+     {
+      "side": "north",
+      "levels": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "value": "false (withdrawable)"
+     },
+     {
+      "side": "east",
+      "levels": [
+       0,
+       0,
+       1,
+       0
+      ],
+      "value": "175530401674000"
+     },
+     {
+      "side": "south",
+      "levels": [
+       1,
+       1,
+       1,
+       3
+      ],
+      "value": "1355300141082635195113510714249918043270206313941"
+     },
+     {
+      "side": "west",
+      "levels": [
+       1,
+       0,
+       1,
+       0
+      ],
+      "value": "142504671293214130737965175464223848466280034577"
+     }
+    ]
+   }
+  },
+  {
+   "in": {
+    "entropy": "209711740410039",
+    "waat": "41972142719567362803570261331865981718873280708604600020800065476663941263",
+    "address": "0x829f778b5857eca60c4c44f187a92395f453b4da",
+    "creator": "0x18f621662d6a1f23700ea32d146b32195dc33111"
+   },
+   "out": {
+    "id": "QFN-02",
+    "k": 2,
+    "name": "Cranchiid",
+    "p": 3,
+    "foil": false,
+    "material": "gold",
+    "rotor": 54,
+    "stator": 30,
+    "anchor": "0x829f778b",
+    "hexagram": 55,
+    "edo": 17,
+    "gwat": false,
+    "banks": [
+     {
+      "side": "north",
+      "levels": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "value": "false (withdrawable)"
+     },
+     {
+      "side": "east",
+      "levels": [
+       3,
+       1,
+       3,
+       2
+      ],
+      "value": "209711740410039"
+     },
+     {
+      "side": "south",
+      "levels": [
+       2,
+       2,
+       1,
+       3
+      ],
+      "value": "745725032472368981969722843010025454500958155994"
+     },
+     {
+      "side": "west",
+      "levels": [
+       1,
+       0,
+       1,
+       0
+      ],
+      "value": "142504671293214130737965175464223848466280034577"
+     }
+    ]
+   }
+  },
+  {
+   "in": {
+    "entropy": "166882207137021",
+    "waat": "387520750213091351941772005703597260751575986996376781281806193769147985600",
+    "address": "0xa65ac1bf7e70f8545575c50f40c43f3c898389b4",
+    "creator": "0x18f621662d6a1f23700ea32d146b32195dc33111"
+   },
+   "out": {
+    "id": "QFN-02",
+    "k": 2,
+    "name": "Cranchiid",
+    "p": 3,
+    "foil": false,
+    "material": "gold",
+    "rotor": 60,
+    "stator": 24,
+    "anchor": "0xa65ac1bf",
+    "hexagram": 61,
+    "edo": 2,
+    "gwat": false,
+    "banks": [
+     {
+      "side": "north",
+      "levels": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "value": "false (withdrawable)"
+     },
+     {
+      "side": "east",
+      "levels": [
+       1,
+       3,
+       3,
+       3
+      ],
+      "value": "166882207137021"
+     },
+     {
+      "side": "south",
+      "levels": [
+       0,
+       1,
+       3,
+       2
+      ],
+      "value": "949716412857811330168540676512176186849306577332"
+     },
+     {
+      "side": "west",
+      "levels": [
+       1,
+       0,
+       1,
+       0
+      ],
+      "value": "142504671293214130737965175464223848466280034577"
+     }
+    ]
+   }
+  },
+  {
+   "in": {
+    "entropy": "109634576780938",
+    "waat": "769303309496873153337789986063458554387102224788888442044024415685110715449",
+    "address": "0xa03d1569bb76fb23c0d2779866e6e80871d64b58",
+    "creator": "0x6e8e8007d1a4024777513f3e53c7dafb2d0b6ec6"
+   },
+   "out": {
+    "id": "QFN-01",
+    "k": 1,
+    "name": "Velella",
+    "p": 2,
+    "foil": false,
+    "material": "gold",
+    "rotor": 36,
+    "stator": 30,
+    "anchor": "0xa03d1569",
+    "hexagram": 10,
+    "edo": 13,
+    "gwat": false,
+    "banks": [
+     {
+      "side": "north",
+      "levels": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "value": "false (withdrawable)"
+     },
+     {
+      "side": "east",
+      "levels": [
+       2,
+       2,
+       0,
+       2
+      ],
+      "value": "109634576780938"
+     },
+     {
+      "side": "south",
+      "levels": [
+       0,
+       2,
+       1,
+       1
+      ],
+      "value": "914800734125761205511213085560987271204730981208"
+     },
+     {
+      "side": "west",
+      "levels": [
+       2,
+       1,
+       0,
+       3
+      ],
+      "value": "631166843642049763940676723458288433674976980678"
+     }
+    ]
+   }
+  },
+  {
+   "in": {
+    "entropy": "120042068328227",
+    "waat": "755236864547274672273490130083592543815204403031998437410522870219319957152",
+    "address": "0xd70acfbb2a88bfddc2e26f937a138616226552bc",
+    "creator": "0x2112416e880dc1aced7dd9d507fcb22409ad3980"
+   },
+   "out": {
+    "id": "ORIGO",
+    "k": 0,
+    "name": "ORIGO",
+    "p": null,
+    "foil": false,
+    "material": "copper",
+    "rotor": 30,
+    "stator": 30,
+    "anchor": "0xd70acfbb",
+    "hexagram": 35,
+    "edo": 0,
+    "gwat": false,
+    "banks": [
+     {
+      "side": "north",
+      "levels": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "value": "false (withdrawable)"
+     },
+     {
+      "side": "east",
+      "levels": [
+       3,
+       0,
+       2,
+       0
+      ],
+      "value": "120042068328227"
+     },
+     {
+      "side": "south",
+      "levels": [
+       0,
+       3,
+       3,
+       2
+      ],
+      "value": "1227674119111638912233789062092171889855519085244"
+     },
+     {
+      "side": "west",
+      "levels": [
+       0,
+       0,
+       0,
+       2
+      ],
+      "value": "188803808761252616727211462859231466254641215872"
+     }
+    ]
+   }
+  },
+  {
+   "in": {
+    "entropy": "129484666390354",
+    "waat": "669289147838051760508685683358990392711961456569805493610244768921601068950",
+    "address": "0xeb818b831dfdfee90e3a036456dfeaa012fce9ef",
+    "creator": "0x771a6f6ebe92fe647e657b8cefc58faaf1778a65"
+   },
+   "out": {
+    "id": "QFN-01",
+    "k": 1,
+    "name": "Velella",
+    "p": 2,
+    "foil": false,
+    "material": "copper",
+    "rotor": 24,
+    "stator": 48,
+    "anchor": "0xeb818b83",
+    "hexagram": 18,
+    "edo": 18,
+    "gwat": false,
+    "banks": [
+     {
+      "side": "north",
+      "levels": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "value": "false (withdrawable)"
+     },
+     {
+      "side": "east",
+      "levels": [
+       2,
+       0,
+       1,
+       1
+      ],
+      "value": "129484666390354"
+     },
+     {
+      "side": "south",
+      "levels": [
+       3,
+       3,
+       2,
+       3
+      ],
+      "value": "1344501780498813753076845502268978770067188410863"
+     },
+     {
+      "side": "west",
+      "levels": [
+       1,
+       1,
+       2,
+       1
+      ],
+      "value": "679959428251314040510486282189479869812397541989"
+     }
+    ]
+   }
+  },
+  {
+   "in": {},
+   "out": {
+    "id": "ORIGO",
+    "k": 0,
+    "name": "ORIGO",
+    "p": null,
+    "foil": false,
+    "material": "copper",
+    "rotor": 0,
+    "stator": 0,
+    "anchor": null,
+    "hexagram": null,
+    "edo": null,
+    "gwat": false,
+    "banks": [
+     {
+      "side": "north",
+      "levels": null,
+      "value": null
+     },
+     {
+      "side": "east",
+      "levels": null,
+      "value": null
+     },
+     {
+      "side": "south",
+      "levels": null,
+      "value": null
+     },
+     {
+      "side": "west",
+      "levels": null,
+      "value": null
+     }
+    ]
+   }
+  },
+  {
+   "in": {
+    "entropy": "393752164582214",
+    "address": "0xd127839b83cbf537c29b7d268c135f745a0da2e8",
+    "creator": "0x0474606332105a1da6fc8ef7de2470551d389cb9"
+   },
+   "out": {
+    "id": "QFN-01",
+    "k": 1,
+    "name": "Velella",
+    "p": 2,
+    "foil": false,
+    "material": "copper",
+    "rotor": 24,
+    "stator": 45,
+    "anchor": "0xd127839b",
+    "hexagram": 6,
+    "edo": null,
+    "gwat": false,
+    "banks": [
+     {
+      "side": "north",
+      "levels": null,
+      "value": null
+     },
+     {
+      "side": "east",
+      "levels": [
+       2,
+       1,
+       0,
+       1
+      ],
+      "value": "393752164582214"
+     },
+     {
+      "side": "south",
+      "levels": [
+       0,
+       2,
+       2,
+       3
+      ],
+      "value": "1194060264793336965523255956743354414695061496552"
+     },
+     {
+      "side": "west",
+      "levels": [
+       1,
+       2,
+       3,
+       2
+      ],
+      "value": "25431246060274988843079906135787861560775974073"
+     }
+    ]
+   }
+  },
+  {
+   "in": {
+    "entropy": "393752164582214",
+    "waat": "378814830703436350975436945425663138519237484768630413256454076449062763743",
+    "address": "0xd127839b83cbf537c29b7d268c135f745a0da2e8"
+   },
+   "out": {
+    "id": "QFN-01",
+    "k": 1,
+    "name": "Velella",
+    "p": 2,
+    "foil": false,
+    "material": "copper",
+    "rotor": 24,
+    "stator": 42,
+    "anchor": "0xd127839b",
+    "hexagram": 6,
+    "edo": 13,
+    "gwat": false,
+    "banks": [
+     {
+      "side": "north",
+      "levels": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "value": "false (withdrawable)"
+     },
+     {
+      "side": "east",
+      "levels": [
+       2,
+       1,
+       0,
+       1
+      ],
+      "value": "393752164582214"
+     },
+     {
+      "side": "south",
+      "levels": [
+       0,
+       2,
+       2,
+       3
+      ],
+      "value": "1194060264793336965523255956743354414695061496552"
+     },
+     {
+      "side": "west",
+      "levels": null,
+      "value": null
+     }
+    ]
+   }
+  },
+  {
+   "in": {
+    "entropy": "7",
+    "waat": "1430201931171537",
+    "address": "0xd127839b83cbf537c29b7d268c135f745a0da2e8",
+    "creator": "0x0474606332105a1da6fc8ef7de2470551d389cb9"
+   },
+   "out": {
+    "id": "QFN-04",
+    "k": 4,
+    "name": "Coscinodiscus",
+    "p": 7,
+    "foil": false,
+    "material": "copper",
+    "rotor": 24,
+    "stator": 45,
+    "anchor": "0xd127839b",
+    "hexagram": 7,
+    "edo": 7,
+    "gwat": false,
+    "banks": [
+     {
+      "side": "north",
+      "levels": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "value": "false (withdrawable)"
+     },
+     {
+      "side": "east",
+      "levels": [
+       3,
+       1,
+       0,
+       0
+      ],
+      "value": "7"
+     },
+     {
+      "side": "south",
+      "levels": [
+       0,
+       2,
+       2,
+       3
+      ],
+      "value": "1194060264793336965523255956743354414695061496552"
+     },
+     {
+      "side": "west",
+      "levels": [
+       1,
+       2,
+       3,
+       2
+      ],
+      "value": "25431246060274988843079906135787861560775974073"
+     }
+    ]
+   }
+  },
+  {
+   "in": {
+    "entropy": "61",
+    "waat": "22",
+    "address": "0xffffffffffffffffffffffffffffffffffffffff",
+    "creator": "0x0000000000000000000000000000000000000000"
+   },
+   "out": {
+    "id": "QFN-18",
+    "k": 18,
+    "name": "Mnemiopsis",
+    "p": 61,
+    "foil": true,
+    "material": "platinum",
+    "rotor": 33,
+    "stator": 36,
+    "anchor": "0xffffffff",
+    "hexagram": 61,
+    "edo": 0,
+    "gwat": true,
+    "banks": [
+     {
+      "side": "north",
+      "levels": [
+       2,
+       1,
+       1,
+       0
+      ],
+      "value": "true"
+     },
+     {
+      "side": "east",
+      "levels": [
+       1,
+       3,
+       3,
+       0
+      ],
+      "value": "61"
+     },
+     {
+      "side": "south",
+      "levels": [
+       3,
+       3,
+       3,
+       3
+      ],
+      "value": "1461501637330902918203684832716283019655932542975"
+     },
+     {
+      "side": "west",
+      "levels": [
+       0,
+       0,
+       0,
+       0
+      ],
+      "value": "0"
+     }
+    ]
+   }
+  }
+ ]
+}

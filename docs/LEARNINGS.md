@@ -1217,7 +1217,11 @@ Fomalhaute = `Zhou.Xi.Shio` (`domain/soeng/03_xia.sol`), Eris = `Yang.Rho.Lai.Sh
 - **WORLD / WAR / GWAT** are the next big change; she keeps describing them. The deployer nonce (712) is the launch
   signal (`tools/live_smoke.gd`); when it moves, the latent territory layer (§1, §16) needs real work.
 
-**Hers, not ours (ignore for the game):** QFN "chips", PITCHFORK, CTC spools, TaiChi/Akiko matrices, the Vera Rubin
+**Revised 2026-12-03:** her QFN-16 package and the four Akiko/4 slopes are no longer "hers, not ours": her QFN.md §5.1
+pin map turned out to be the anatomy of the SHA reactor pair, checked on chain, and the game is now laid out on it (§26).
+The rest of the list below still stands.
+
+**Hers, not ours (ignore for the game):** PITCHFORK, CTC spools, the TaiChi matrices (her Akiko/4 slopes excepted, §26), the Vera Rubin
 layout, CakeTeX/GASP IV/METAFONT specimen sheets and their "seals" and "IV&V" boxes, timing claims about her own code,
 size rules for her files (68 KB sources, 256 KB "operator" PDFs), and the domains `dysnomia.navy` / `dysnomia.airforce`
 (unknown; don't send players there). Her PDFs/EPS have so far contained no scripts or actions (checked each time).
@@ -1251,3 +1255,55 @@ supply), the Transactional Filing minter (YU cost basis, per-receiver name/symbo
 terraforming roadmap (terra → firma → life), a "new user voting system", and at WORLD's launch: five kingdoms
 (PLANTAE, ANIMALIA, FUNGI, INSECTA, MACHINA; mask 0x1F), a possible YUE opt-in on `Distribute`, and her VITUS 15,999 /
 H2O 2,016 flavour numbers.
+
+## 26. The package is the reactor pair (2026-12-03)
+
+Her QFN-16 package (QFN.md §1 and §5.1 in her tsfi/2 notebook; the body proof, folios 187–194) is not decoration: **its
+sixteen pads are the sixteen numbers of a SHIO.** Each bank names one modular exponentiation of the SHA contract (`Fa`),
+and a SHIO (Rod + Cone) fills the pads exactly: 4 banks × Rod and Cone × input and output. Shared design (site +
+game): `entropy-ai-pulse/docs/QFN_ROOT_DESIGN.md`; the site's kernel `lib/qfn-reactor.js` (`/package`); ours
+`QfnReactor` (a port, golden-checked). P = MotzkinPrime = 953,467,954,114,363.
+
+| Bank | Side · role | Verb (her 2026-11-30 emails) | Pins: Rod in, Rod out, Cone in, Cone out | Check |
+|---|---|---|---|---|
+| rsm · GWAT 71,280 | north · rotor (GT) | Join · `QING.Join(LAU)` | 1–4 Signal, Channel | Tune: `Channel = Base^Signal mod P` |
+| mtr · YUE 22,528 | east · rotor (GT) | Start · `SEI.Start` | 5–8 Element, Dynamo (`SHA.Dynamo()`) | Bond: `Dynamo = Base^Signal mod Element`; Element 0 fails |
+| mrt · QING 42,768 | south · stator (GE) | Play · `CHOA.Play` | 9–12 Chin, Monopole | `Monopole = Chin^Identity mod P` |
+| msr · LAU 9,152 | west · stator (GE) | Enter · `CHO.Enter(LAU)` | 13–16 Secret, Coordinate | Polarize: `Pole = Base^Secret mod P` when Pole ≠ 0; Pole reads 0 on a paired SHIO, so `Coordinate = (Base^Secret_other)^Secret_self mod P` |
+| Pin 0 · 유 | the die paddle | — | Base, Identity, Foundation | Foundation: `Foundation = Base^Identity mod P`; Balance: Rod and Cone equal on Base, Identity, Foundation, Element, Coordinate, Charge |
+
+- **Verified live** (2026-12-03, blocks 28,209,739–28,209,806): all six checks pass on Fornax `0xF6C5…A4D7` (YI.Psi),
+  Fomalhaute `0x7aE7…DB84` (YANG.Rho, the Bang/Le Shio), Eris `0xe843…24fa` (YANG.Rho, the Lai Shio) and the Shio of
+  her LAU `0xd32c…2e69`. Chin and Element can exceed P (her Element 1.38e15 is its own modulus). Her CHO.Join does
+  not exist: Join is the room join. GWAT is not deployed: the north bank is live through Join, GWAT latent beside it.
+- **Reads** (for 10.5): `SHIO.Rho()` (a4566950) → (Rod, Cone, Barn), exactly 3 words (YANG.Rho() also answers: not a
+  SHIO); `SHA.View()` (1686f265) → 13 uint64 in Fa order: Base, Secret, Signal, Channel, Contour, Pole, Identity,
+  Foundation, Element, Coordinate, Charge, Chin, Monopole; `SHA.Dynamo()` (9b3d54e4); `LAU.On()` (85bcb519) 5th word =
+  Shio; a wallet resolves through `CHO.GetUserTokenAddress` (e80c28bf). Rho first, then both View()s and both
+  Dynamo()s in one Multicall3 call pinned to the first call's block.
+- **Rules (the site's, ported exactly):** pad level = that pad's own number & 3; a number not read is null and a check on
+  it is null, never true; rotor = mean level of the north + east pads read, stator = south + west, exact in 24ths;
+  laminate platinum for a foil organism, else gold when rotor > stator (her GT), else copper-rose (GE); nothing read =
+  no die ("—"). Organism = the first of her 18 tally-stick primes (2…61) dividing (LAU address mod P), else the SHIO's
+  (her LAU: QFN-04 Coscinodiscus, copper). **One difference:** our port takes words as int64, so a word ≥ 2^63 makes
+  the whole View() unusable ("—") where the site keeps BigInt; no live word is near that (all < 2^51).
+- **A territory has no poles** (`QING.On()` and `Rho()` revert), so its package is the derived one of `lib/qfn.js`
+  (`QfnPackage`): organism from `Entropy()`, banks fed by Waat mod Offset (north, GWAT), Entropy (east), the address
+  (south) and the founder (west). **Which number feeds which bank is ours**, and the card and the Inspector say so.
+- **In the world** (`QfnBody`, child of the Core): her 200-unit drawing at 1.15 m a unit, so the edge is at 76 m, beyond
+  the ring road (60 m) and the vehicle pad's preferred terrace (≤ 65 m); 13.8 m pads straddle it in her pin order (north
+  1–4 west→east, east 5–8 north→south, south 9–12 east→west, west 13–16 south→north; pin-1 dot north-west). Pads use
+  her neon theme: the bank colour over the dark body at 0.22 + 0.26·level, rimmed in the bank colour; unread = dim
+  outline; a GWAT-false north bank is hollow. The die paddle is a laminate frame just outside the plaza's kerb (23.4 m):
+  **not her proportion** (hers would put it at 37 m, through the skyline towers), because nothing of the Core moves.
+  Gates stand 6 m outside the ring road on each axis. North is −Z, the same as `Neighbours.outward("n")` (tested). Only
+  the territory's own numbers go in, so every viewer sees the same body. Cost: two meshes (5 surfaces) and one MultiMesh
+  for every pad and rim (6 draws), five labels; no shadows, no collider (walk and drive over it); about 14 ms of build.
+- **Quarters vs the design** (`QfnQuarters`; tested at the preferred spots, shown per territory in the Inspector's "The
+  package"). In their design quarter: the Void monolith (west, Enter), the Swap Hall (east, Start), the fair (south,
+  Play). **Not in their design quarter (recorded, not moved):** the Room's door opens **south** (+Z, onto the arrival),
+  not north; the skyline tower that holds the YUE Exchange's sky lobby stands **north** (so it is ahead of you on
+  arrival), not east; the arcade/pub door (26, 18) is **east** of the Room, mirroring the monolith, not south. The design
+  doc's "north: the Room door" should read: the Room sits on the die and its door faces south; north holds the WORLD
+  plinth and the latent GWAT. Searched sites can also land in another quarter on some territories (the boot run's
+  Illinois tower stood at (−144, −208): still north).

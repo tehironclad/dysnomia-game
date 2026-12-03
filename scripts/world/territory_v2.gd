@@ -25,6 +25,7 @@ var garage: GarageSite
 var landmark: Landmark      # skyline landmark + base jumping (scripts/world/skyline/)
 var base_jump: BaseJump
 var exchanges: Exchanges    # the Swap Hall and the YUE Exchange (scripts/world/exchange/)
+var qfn_body: QfnBody       # the territory as her QFN-16 package round the Core (LEARNINGS §26)
 var phenomena: Phenomena
 var actions: CoreActions
 var lattice: WorldLattice
@@ -107,6 +108,11 @@ func _ready() -> void:
 	LoadProfile.mark("sky")
 	Config.auto_changed.connect(func(t): hud.ticker(t, DeepFieldTheme.ICE, 14.0))
 	core.build(terrain.params, territory, terrain.heightfield.core_height)
+	# The package (WP 10.3): body, sixteen pads, die paddle and bank gates, from the territory's numbers only.
+	qfn_body = QfnBody.new()
+	qfn_body.name = "QfnBody"
+	core.add_child(qfn_body)
+	qfn_body.build(territory, func(x, z): return terrain.get_height_at(core.global_position.x + x, core.global_position.z + z) - terrain.heightfield.core_height)
 	await _step("core", "Reading the territory…")
 	state = TerritoryState.new()
 	state.name = "State"
@@ -177,6 +183,7 @@ func _ready() -> void:
 		DeepField.to_color(terrain.params["color"]), terrain.material,
 		[[Vector2(fair.position.x, fair.position.z), FairSite.RADIUS], [Vector2(garage.position.x, garage.position.z), GarageSite.RADIUS]], landmark)
 	# --- end Exchanges
+	qfn_body.set_quarters(QfnQuarters.audit(_qfn_sites()))
 	await _step("exchanges", "Development…")
 	chat_life = ChatLife.new()
 	chat_life.name = "ChatLife"
@@ -360,6 +367,11 @@ func _frame(view: String) -> void:
 		camera.position = Vector3(6.0, core_h + 4.0, 34.0)
 		camera.look_at(Vector3(0.0, core_h + 8.0, 0.0))
 		camera.fov = 60.0
+	elif view == "package":
+		# The QFN-16 package (QfnBody): the south bank's gate, its lamps and pads, the rim beyond
+		camera.position = Vector3(16.0, core_h + 9.0, 34.0)
+		camera.look_at(Vector3(0.0, core_h + 5.0, 70.0))
+		camera.fov = 60.0
 	elif view == "skyline":
 		# The skyline's tower names from mid range (LabelDeclutter keeps them apart)
 		camera.position = Vector3(8.0, core_h + 6.0, 24.0)
@@ -501,6 +513,23 @@ static func _tok(v) -> String:
 
 ## The places a road reaches (Core-relative = world x, z: the Core stands at the
 ## origin). A new building adds itself here: {name, at, r[, from]}.
+## Where each place stands now, for the package's quarters (QfnQuarters; recorded, never moved).
+func _qfn_sites() -> Dictionary:
+	var out := {
+		"room_door": Vector2(0.0, TerritoryCore.ROOM_RADIUS),
+		"void_monolith": MONOLITH_AT,
+		"fair": Vector2(fair.position.x, fair.position.z),
+		"arcade_door": ArcadeFront.AT,
+		"garage": Vector2(garage.position.x, garage.position.z),
+	}
+	if exchanges and exchanges.hall:
+		var h := exchanges.position + exchanges.hall.position
+		out["swap_hall"] = Vector2(h.x, h.z)
+	if landmark:
+		out["tower"] = Vector2(landmark.position.x, landmark.position.z)
+	return out
+
+
 func _road_places() -> Array:
 	var out: Array = [
 		{"name": "vehicle pad", "at": Vector2(garage.position.x, garage.position.z), "r": GarageSite.RADIUS},
