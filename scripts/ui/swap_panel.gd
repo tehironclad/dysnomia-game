@@ -26,6 +26,8 @@ var _target: OptionButton
 var _amount: LineEdit
 var _slip: OptionButton
 var _alias: LineEdit  ## your own name for the selected token (WP 9.15)
+var _plate: SpecimenPlate  ## Phase 11: the selected token's package (an artifact: Qingdom.contract)
+var _plate_line: Label
 var _approve_b: Button
 var _swap_b: Button
 var _quote: Dictionary = {}
@@ -88,6 +90,19 @@ func setup(p_qing: String, p_place: String, asset: String) -> void:
 	_alias.text_submitted.connect(func(_t): _set_alias())
 	r3.add_child(_alias)
 	button("Call it that", _set_alias, r3)
+	# Phase 11: the selected token as an artifact, drawn as its package (Qingdom.contract: its address mod P)
+	var r4 := row()
+	_plate = SpecimenPlate.new()
+	_plate.custom_minimum_size = Vector2(64, 64)
+	_plate.apply(null)
+	r4.add_child(_plate)
+	_plate_line = Label.new()
+	_plate_line.theme_type_variation = "MutedLabel"
+	_plate_line.add_theme_font_size_override("font_size", DeepFieldTheme.FS_CAPTION)
+	_plate_line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_plate_line.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_plate_line.text = "Its package: —"
+	r4.add_child(_plate_line)
 	finish_layout()
 	button("Quote", quote)
 	_approve_b = button("Approve", _do_approve)
@@ -172,6 +187,13 @@ func _on_change() -> void:
 	_approve_b.visible = false
 	result.text = ""
 	info.text = token_card(board, _sel, reader(), _alias_of_sel())
+	if _plate and _sel >= 0 and _sel < board["tokens"].size():
+		var addr := String(board["tokens"][_sel]["address"])
+		var art = Qingdom.contract(addr)
+		_plate.apply(art)
+		_plate_line.text = "Its package: %s · %s\n(the token's address mod P picks her organism, as the site's /mirror draws a contract; the kingdoms on the banks are ours)" % [
+			SpecimenPlate.short_line(art), SpecimenPlate.quarters_line(art)]
+		_plate.tooltip_text = SpecimenPlate.how(art, "The token %s" % addr, "its address mod P")
 	if _alias:
 		_alias.text = _alias_of_sel()
 	if _amount.text.strip_edges() != "":

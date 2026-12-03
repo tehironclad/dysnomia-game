@@ -1,20 +1,24 @@
 class_name IdentityCard
 extends PanelContainer
-## The connected player's face (WP 4.2/4.3): their Aura drawn as a Deep Field
-## picture (Aura = uint160(wallet) % MotzkinPrime, the contract's own formula),
-## LAU, Username, Soul, Aura, YUE, and WORLD readiness with per-holding
-## verdicts, which are also shown as the four bodies (Fomalhaute, Fornax,
-## Tethys, Phobos) lighting up.
+## The connected player's face (WP 4.2/4.3; Phase 11 plates): their package drawn as her specimen plate
+## (Qingdom.player: the LAU's address mod P picks the organism, as the site's /identity draws it; with no LAU, the
+## wallet's), LAU, Username, Soul, Aura, YUE, and WORLD readiness with per-holding verdicts, which are also shown as
+## the four bodies (Fomalhaute, Fornax, Tethys, Phobos) lighting up. Each body is an artifact drawn as its contract's
+## package (Qingdom.contract, as /mirror draws it), named with its organism; the addresses are Contracts' own.
 
 const HOLDINGS := [["fomalhaute", "FOMALHAUTE", "on your LAU"], ["fornax", "FORNAX", "on your LAU"],
 	["tethys", "TETHYS", "anywhere"], ["qzu", "PHOBOS · qZů", "anywhere"]]
+## The four bodies' contracts (Contracts; LEARNINGS: Tethys is CHO's token, Phobos the Zürich QING's own token qZů).
+const ARTIFACTS := {"fomalhaute": Contracts.FOMALHAUTE, "fornax": Contracts.FORNAX, "tethys": Contracts.TETHYS,
+	"qzu": Contracts.PHOBOS_QING}
 const VERDICT_COLOR := {"ok": Color("#64e3a8"), "thin": Color("#ffd27a"), "round": Color("#ffd27a"),
 	"low": Color("#ffb070"), "wrong-place": Color("#ff8fa0"), "missing": Color("#5d6578")}
 
-var emblem: DeepFieldView
+var emblem: SpecimenPlate  ## your package: Qingdom.player(LAU, wallet)
+var _emblem_for := ""
 var sigil: LauSigilView  ## the LAU's YI sigil (WP 9.3): Shio, Rod, Cone
 var _sigil_lau := ""
-var package_view: QfnPackageView  ## WP 10.5: the LAU's reactor pair as her QFN-16 package, read live
+var package_view: SpecimenPlate  ## WP 10.5: the LAU's reactor pair as her QFN-16 package, read live (her plate since Phase 11)
 var _pkg_row: HBoxContainer
 var _pkg_title: Label
 var _pkg_lanes: Label
@@ -40,8 +44,8 @@ func _init() -> void:
 	var top := HBoxContainer.new()
 	top.add_theme_constant_override("separation", 12)
 	col.add_child(top)
-	emblem = DeepFieldView.new()
-	emblem.custom_minimum_size = Vector2(96, 96)
+	emblem = SpecimenPlate.new()
+	emblem.custom_minimum_size = Vector2(110, 110)
 	top.add_child(emblem)
 	sigil = LauSigilView.new()
 	top.add_child(sigil)
@@ -63,24 +67,54 @@ func _init() -> void:
 	_reason.theme_type_variation = "MutedLabel"
 	_reason.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	col.add_child(_reason)
-	var grid := GridContainer.new()
+	var grid := GridContainer.new()  # the four bodies, two by two: each its contract's package, name, organism, verdict
 	grid.columns = 2
+	grid.add_theme_constant_override("h_separation", 14)
+	grid.add_theme_constant_override("v_separation", 4)
 	col.add_child(grid)
 	for h in HOLDINGS:
+		var art = Qingdom.contract(ARTIFACTS[h[0]])
+		var cell := HBoxContainer.new()
+		cell.add_theme_constant_override("separation", 8)
+		cell.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		grid.add_child(cell)
+		var plate := SpecimenPlate.new()
+		plate.custom_minimum_size = Vector2(44, 44)
+		plate.apply(art)
+		plate.tooltip_text = SpecimenPlate.how(art, "%s (the contract %s)" % [h[1], ARTIFACTS[h[0]]], "its address mod P")
+		cell.add_child(plate)
+		var names := VBoxContainer.new()
+		names.add_theme_constant_override("separation", 0)
+		names.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		cell.add_child(names)
+		var line := HBoxContainer.new()
+		line.add_theme_constant_override("separation", 8)
+		names.add_child(line)
 		var l := Label.new()
 		l.theme_type_variation = "MonoLabel"
 		l.add_theme_font_size_override("font_size", DeepFieldTheme.FS_CAPTION)
 		l.text = "●  " + h[1]
-		grid.add_child(l)
+		line.add_child(l)
 		var d := Label.new()
 		d.theme_type_variation = "MutedLabel"
 		d.add_theme_font_size_override("font_size", DeepFieldTheme.FS_CAPTION)
-		grid.add_child(d)
-		_bodies[h[0]] = {"dot": l, "detail": d}
+		d.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		d.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		line.add_child(d)
+		var org := Label.new()
+		org.theme_type_variation = "MutedLabel"
+		org.add_theme_font_size_override("font_size", DeepFieldTheme.FS_CAPTION)
+		org.text = SpecimenPlate.short_line(art, false)
+		org.clip_text = true
+		org.tooltip_text = SpecimenPlate.short_line(art)
+		org.mouse_filter = Control.MOUSE_FILTER_PASS
+		names.add_child(org)
+		_bodies[h[0]] = {"dot": l, "detail": d, "plate": plate}
 	_pkg_row = HBoxContainer.new()
 	_pkg_row.add_theme_constant_override("separation", 12)
 	col.add_child(_pkg_row)
-	package_view = QfnPackageView.new()
+	package_view = SpecimenPlate.new()
+	package_view.custom_minimum_size = Vector2(110, 110)
 	_pkg_row.add_child(package_view)
 	var pcol := VBoxContainer.new()
 	pcol.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -198,6 +232,7 @@ func refresh() -> void:
 		_pkg_row.visible = false
 		for k in _bodies:
 			_bodies[k]["detail"].text = "—"
+			_bodies[k]["plate"].modulate = Color(1, 1, 1, 0.45)
 		# Hide the whole rows (their labels too) and offer the one thing to do here.
 		_head_pick.get_parent().visible = false
 		_body_pick.get_parent().visible = false
@@ -206,9 +241,8 @@ func refresh() -> void:
 		return
 	emblem.visible = true
 	_connect.visible = false
-	var p := DeepField.for_identity(w)
-	emblem.apply_params(p, "Your Aura, %s = uint160(%s) %% 953,467,954,114,363 (the contract's formula), drawn as a Julia set." % [DeepField.aura(w), w])
 	var ps: PlayerState = Session.player
+	_show_emblem(w, ps)
 	if ps == null:
 		_name.text = "READING…"
 		_lines.text = w
@@ -235,7 +269,26 @@ func refresh() -> void:
 			var v: Dictionary = rd.holdings.get(h[0], {"verdict": "missing", "detail": "—"})
 			var b: Dictionary = _bodies[h[0]]
 			b["dot"].add_theme_color_override("font_color", VERDICT_COLOR.get(v["verdict"], DeepFieldTheme.MUTED))
+			b["plate"].modulate = Color(1, 1, 1, 1.0 if v["verdict"] in ["ok", "thin", "round"] else 0.45)  # lit when held
 			b["detail"].text = "%s · %s" % [v["verdict"], v["detail"]]
+
+
+## Your package (Qingdom.player): the LAU's once it is read, the wallet's when there is no LAU; "—" while reading
+## (never the wallet's in place of a LAU not read yet).
+func _show_emblem(w: String, ps: PlayerState) -> void:
+	var who := ""
+	var k = null
+	if ps != null and ps.ok:
+		who = ("lau:" + ps.lau) if ps.has_lau() else ("wallet:" + w)
+		k = Qingdom.player(ps.lau if ps.has_lau() else "", w)
+	if who == _emblem_for and who != "":
+		return
+	_emblem_for = who
+	emblem.apply(k)
+	var subject := ("Your LAU %s" % ps.lau) if ps != null and ps.ok and ps.has_lau() else ("Your wallet %s (no LAU yet)" % w)
+	var why := SpecimenPlate.how(k, subject, "(the address mod 953,467,954,114,363)")
+	emblem.tooltip_text = why
+	Inspector.register(emblem, "Your package", why)
 
 
 ## Reads the LAU's Shio, Rod and Cone once per LAU and draws its sigil; no LAU, no sigil.
@@ -282,7 +335,8 @@ func show_package(d: Dictionary, note: String = "") -> void:
 		"west Secret · Coordinate (Rod in, Rod out, Cone in, Cone out); Pin 0 Base · Identity · Foundation.\n" +
 		"Each check is redone here in exact integer maths, P = 953,467,954,114,363. A pad lights by its number's two low bits.\n" +
 		"The organism is the first of her 18 primes dividing (LAU address mod P), as the site draws it; the laminate is gold when " +
-		"the rotor pads (north + east) outshine the stator (south + west), else copper-rose. The pin map is hers; the organism, " +
-		"the pad lighting and the laminate rule are ours.") % [
+		"the rotor pads (north + east) outshine the stator (south + west), else copper-rose. Drawn as her specimen plate (lib/qfn.js " +
+		"svg(), ported: SpecimenPlate). The pin map and the plate are hers; the organism rule, the pad lighting and the laminate rule " +
+		"are the site's; the kingdom sigils on the banks are ours.") % [
 		String(d.shio), int(d.block)]
 

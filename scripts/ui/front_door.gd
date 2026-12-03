@@ -2,7 +2,8 @@ extends Control
 ## The front door: the title screen. Behind it, the moon Dysnomia carrying every
 ## QING at its chain coordinates (FieldGlobe: warm halos are developed QINGs), under
 ## a sky whose faint Mandelbrot Field marks the featured QING's c; the featured
-## QING's own Julia set sits in the corner card. Everything drawn is a real number.
+## QING's specimen plate (Phase 11: her QFN-16 package, Qingdom) sits in the corner card, and
+## who-you-are carries your package (Qingdom.player). Everything drawn is a real number.
 ##
 ## Four doors, in this order: Connect wallet · Explore without a wallet · Continue to
 ## my QING · The Field. Then a territory search, the Void (identity), opportunities,
@@ -29,7 +30,7 @@ var _globe: FieldGlobe
 var _vp: SubViewport
 var _cam: Camera3D
 var _sky_mat: ShaderMaterial
-var _emblem: DeepFieldView
+var _emblem: SpecimenPlate  ## the featured QING's plate
 var _search: LineEdit
 var _status: Label
 var _news: Label
@@ -38,7 +39,7 @@ var _btn := {}
 var _right: VBoxContainer
 var _panels := {}
 var _summary: VBoxContainer
-var _sum_emblem: DeepFieldView
+var _sum_emblem: SpecimenPlate  ## your package (Qingdom.player: your LAU's, else your wallet's)
 var _sum_name: Label
 var _sum_face: HeadBadge  # your LAU's creature head, beside your name
 var _sum_lines: Label
@@ -159,6 +160,7 @@ func _build_backdrop() -> void:
 	_globe = FieldGlobe.new()
 	_vp.add_child(_globe)
 	_globe.set_moon_tone(0.42)
+	_globe.set_die_strength(0.75)  # her dies under the dots, quieter behind the doors
 	_globe.setup(Registry.all(), rows)
 	var cols := PackedColorArray()
 	for r in rows:
@@ -370,8 +372,8 @@ func _build_right() -> void:
 	var top := HBoxContainer.new()
 	top.add_theme_constant_override("separation", 14)
 	col.add_child(top)
-	_sum_emblem = DeepFieldView.new()
-	_sum_emblem.custom_minimum_size = Vector2(104, 104)
+	_sum_emblem = SpecimenPlate.new()
+	_sum_emblem.custom_minimum_size = Vector2(112, 112)
 	_sum_emblem.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	top.add_child(_sum_emblem)
 	var info := VBoxContainer.new()
@@ -510,7 +512,7 @@ func _refresh_identity() -> void:
 	_path.visible = not complete
 	if not connected:
 		return
-	_sum_emblem.apply_params(DeepField.for_identity(w), "Your Aura, uint160(wallet) % 953,467,954,114,363 (the contract's formula), drawn as a Julia set.")
+	_show_sum_emblem(w, ps)
 	if ps == null:
 		_sum_name.text = "READING…"
 		_sum_lines.text = "wallet %s\nLAU    checking…\nYUE    checking…" % AccessGates.short(w)
@@ -744,7 +746,7 @@ func _dismiss_update() -> void:
 # --- Bottom: news, the featured QING, the status strip ------------------------------
 
 func _build_bottom() -> void:
-	# The featured QING (its own Julia set), bottom right
+	# The featured QING (its specimen plate), bottom right
 	var fc := PanelContainer.new()
 	# Grows upward from above the strip: a two-line name pushed it onto the strip.
 	fc.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
@@ -760,7 +762,7 @@ func _build_bottom() -> void:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 14)
 	fc.add_child(row)
-	_emblem = DeepFieldView.new()
+	_emblem = SpecimenPlate.new()
 	_emblem.custom_minimum_size = Vector2(118, 118)
 	_emblem.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	row.add_child(_emblem)
@@ -772,16 +774,22 @@ func _build_bottom() -> void:
 	col.add_child(k)
 	var nm := _label(String(featured.get("name", "—")).to_upper(), "DisplayLabel", 17)
 	col.add_child(nm)
-	var p := DeepField.for_territory(featured) if not featured.is_empty() else {}
 	var facts := _label("", "MonoLabel", DeepFieldTheme.FS_CAPTION)
 	if not featured.is_empty():
-		facts.tooltip_text = "The sky's faint Field marks its c; its Julia set is this picture and its ground."
+		var kq := Qingdom.of(featured)
+		var tier := DeepField.tier_of(BigInt.from_decimal(String(featured["entropy"])))  # the site's rarity cut-offs
+		var why := SpecimenPlate.how(kq, String(featured.get("name", "This QING")), "QING.Entropy() = %s" % String(featured["entropy"]))
+		facts.tooltip_text = why
 		facts.mouse_filter = Control.MOUSE_FILTER_PASS
-		facts.text = "%s · %s · reactors %s%s" % [
-			String(p["tier"]), FieldIndex.tier_text(featured_row), FieldIndex.reactors_text(featured_row),
+		facts.text = "%s · %s\n%s · reactors %s%s" % [SpecimenPlate.short_line(kq), tier,
+			FieldIndex.tier_text(featured_row), FieldIndex.reactors_text(featured_row),
 			(" (snapshot block %d)" % int(featured_row["dev_block"])) if int(featured_row["dev_block"]) > 0 else ""]
-		_emblem.apply_params(p, DeepField.describe(p, "QING.Entropy()", String(featured["entropy"]), String(featured["address"])))
-		nm.add_theme_color_override("font_color", DeepFieldTheme.rarity_color(String(p["tier"])))
+		_emblem.apply(kq)
+		_emblem.tooltip_text = why
+		Inspector.register(_emblem, "In the sky tonight", why)
+		nm.add_theme_color_override("font_color", DeepFieldTheme.rarity_color(tier))
+	else:
+		_emblem.apply(null)
 	col.add_child(facts)
 	var go := Button.new()
 	go.text = "Explore it"
@@ -923,6 +931,17 @@ func _fit_news() -> void:
 	_news.visible = lines >= 1
 
 
+## Who you are: your package (Qingdom.player), the LAU's once it is read, the wallet's when there is none; "—"
+## while reading or when the read failed (never a guess in place of a LAU not read yet).
+func _show_sum_emblem(w: String, ps: PlayerState) -> void:
+	var k = null
+	if ps != null and ps.ok and ps.error == "":
+		k = Qingdom.player(ps.lau if ps.has_lau() else "", w)
+	_sum_emblem.apply(k)
+	_sum_emblem.tooltip_text = SpecimenPlate.how(k, ("Your LAU %s" % ps.lau) if k != null and ps.has_lau() else "Your wallet %s" % w,
+		"(the address mod 953,467,954,114,363)")
+
+
 func _read_head() -> void:
 	await Chain.refresh_head()
 	_refresh_strip()
@@ -937,6 +956,3 @@ func _process(delta: float) -> void:
 	if _head_timer > 10.0:
 		_head_timer = 0.0
 		_read_head()
-	if _emblem and not _emblem.params.is_empty():
-		var p: Dictionary = _emblem.params
-		_emblem.set_view(Vector2.ZERO, float(p["extent"]) * (1.0 + 0.1 * sin(_t * 0.09)), float(p["rotation"]) + _t * 0.012)

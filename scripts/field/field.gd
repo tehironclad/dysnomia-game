@@ -5,7 +5,7 @@ extends Node3D
 ##
 ## Finding a QING: search as you type (name, symbol, #n, 0x…), a results list
 ## (name, symbol, development tier, reactors), filters (mine, joined, developed ≥ N,
-## a fair with rides, trades on YUE, near me), hover tooltips, keyboard ([ ] to step
+## a fair with rides, trades on YUE, near me, and (Phase 11) her organism), hover tooltips, keyboard ([ ] to step
 ## through results, Enter to fly, G to warp). Data: the Registry, the development
 ## snapshot (with its block), Session (your bars), and two live reads made only
 ## when their filter is used (Admitted(LAU) at the covered rooms; YUE market rates).
@@ -18,7 +18,7 @@ const RESULTS_MAX := 80
 const FILTERS := ["mine", "joined", "fair", "yue", "near"]
 const FILTER_LABELS := {"mine": "Mine", "joined": "Joined", "fair": "Has a fair", "yue": "Trades on YUE", "near": "Near me"}
 
-enum ColorMode { RARITY, HEAT, AGE, DEVELOPMENT }
+enum ColorMode { RARITY, HEAT, AGE, DEVELOPMENT, LAMINATE }
 
 @onready var camera: Camera3D = $Camera
 @onready var ui: Control = $UI/Root
@@ -64,6 +64,7 @@ var _note: Label
 var _warp_btn: Button
 var _chips := {}
 var _tier_pick: OptionButton
+var _org_pick: OptionButton  ## Phase 11: filter by her organism (the package each QING's Entropy chooses)
 var _tip: PanelContainer
 var _tip_label: Label
 var _params_cache := {}
@@ -94,7 +95,7 @@ func _ready() -> void:
 		_refresh_results()
 		_apply_colors())
 	Inspector.register(self, "The Field",
-		"Each point is a QING at its HECKE.Compliment(Waat) coordinates, projected as the Entropy site does (lon = w0 mod 360e6 / 1e6 − 180, lat = w1 mod 180e6 / 1e6 − 90). The projection is a modular hash: nearness on this globe means nothing on chain.\nColour: rarity (Entropy against the site's cut-offs), heat (log Entropy), age (founding block) or development. A warm halo is a developed QING (tier from the Hypobar total in the development snapshot, block %d); an ice ring is yours (founded by your wallet, or your bars there); the white ring is where you are." % DevelopmentSnapshot.shipped_block())
+		"Each point is a QING at its HECKE.Compliment(Waat) coordinates, projected as the Entropy site does (lon = w0 mod 360e6 / 1e6 − 180, lat = w1 mod 180e6 / 1e6 − 90). The projection is a modular hash: nearness on this globe means nothing on chain.\nColour: rarity (Entropy against the site's cut-offs), heat (log Entropy), age (founding block) or development. A warm halo is a developed QING (tier from the Hypobar total in the development snapshot, block %d); an ice ring is yours (founded by your wallet, or your bars there); the white ring is where you are.\nUnder each dot, its organism's die (Phase 11): her package for its numbers, the first of her 18 tally-stick primes dividing its Entropy (else ORIGO), drawn as the site draws the die she describes, tinted by its laminate (her gold, copper-rose, or RED FOIL for a platinum package; the rotor/stator rule is the site's). A QING's own plate, with its four kingdoms on its banks (which kingdom on which bank is ours), is on its card. The Organism list filters by her catalogue." % DevelopmentSnapshot.shipped_block())
 
 
 func _load_rows() -> void:
@@ -113,6 +114,8 @@ func _reload() -> void:
 		if territories[i]["address"] == sel_addr:
 			selected = i
 	_on_filter(rarity_filter if rarity_filter != "" else "All")
+	if _org_pick:
+		_fill_organisms()
 	_refresh_results()
 
 
@@ -138,6 +141,8 @@ func _color(i: int) -> Color:
 			var b0 := float(Contracts.MAP_FIRST_BLOCK)
 			var t2 := clampf((float(q["block"]) - b0) / maxf(1.0, float(Registry.cursor_block) - b0), 0.0, 1.0)
 			return DeepFieldTheme.ICE.lerp(Color("#ffb070"), t2)
+		ColorMode.LAMINATE:
+			return FieldGlobe.LAMINATE_TINT.get(String(rows[i].get("material", "")), DeepFieldTheme.DIM)
 		ColorMode.DEVELOPMENT:
 			var td := int(rows[i]["tier"])
 			if td < 0:
@@ -288,6 +293,9 @@ func _tip_text(i: int) -> String:
 	var lines: PackedStringArray = []
 	lines.append("%s  %s" % [String(r["name"]), String(r["symbol"])])
 	lines.append("#%d · %s · %s" % [int(r["n"]), _tier(i), AccessGates.short(a)])
+	var kq := Qingdom.of(territories[i]) if String(territories[i].get("entropy", "")) != "" else {}
+	lines.append("package      %s" % SpecimenPlate.short_line(kq if not kq.is_empty() else null))
+	lines.append("quarters     %s" % SpecimenPlate.quarters_line(kq if not kq.is_empty() else null))
 	lines.append("development  %s%s" % [FieldIndex.tier_text(r), (" · snapshot block %d" % int(r["dev_block"])) if int(r["dev_block"]) > 0 else " · not measured"])
 	lines.append("reactors     %s%s" % [FieldIndex.reactors_text(r), " (known players)" if int(r["reactors"]) >= 0 else ""])
 	lines.append("cover        %s" % ("yes: Join to post" if r["cover"] else "none: open to all"))
@@ -469,6 +477,21 @@ func _build_ui() -> void:
 		_refresh_results())
 	_tier_pick.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	trow.add_child(_tier_pick)
+	var orow := HBoxContainer.new()
+	left.add_child(orow)
+	orow.add_child(_inline("Organism"))
+	_org_pick = OptionButton.new()
+	_org_pick.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_org_pick.tooltip_text = "Her organism: the first of her 18 tally-stick primes (2 … 61) that divides the QING's Entropy, else ORIGO, the bare die (QfnPackage, as the site files it)."
+	_fill_organisms()
+	_org_pick.item_selected.connect(func(ix):
+		var kk := int(_org_pick.get_item_metadata(ix))
+		if kk >= 0:
+			filters["organism"] = kk
+		else:
+			filters.erase("organism")
+		_refresh_results())
+	orow.add_child(_org_pick)
 	_results_head = _label("", "MonoLabel", 12)
 	left.add_child(_results_head)
 	_results = Tree.new()
@@ -502,7 +525,7 @@ func _build_ui() -> void:
 	modes.add_theme_constant_override("separation", 6)
 	left.add_child(modes)
 	modes.add_child(_inline("Colour"))
-	for m in [["Rarity", ColorMode.RARITY], ["Heat", ColorMode.HEAT], ["Age", ColorMode.AGE], ["Development", ColorMode.DEVELOPMENT]]:
+	for m in [["Rarity", ColorMode.RARITY], ["Heat", ColorMode.HEAT], ["Age", ColorMode.AGE], ["Development", ColorMode.DEVELOPMENT], ["Laminate", ColorMode.LAMINATE]]:
 		var b := Button.new()
 		b.text = m[0]
 		b.pressed.connect(func():
@@ -556,7 +579,7 @@ func _build_ui() -> void:
 	right.add_child(_warp_btn)
 	var legend := PanelContainer.new()
 	right.add_child(legend)
-	legend.add_child(_label("●  dot colour: %s\n◌  warm halo: a developed QING (bigger = higher tier)\n◯  ice ring: yours (founded, or your bars)\n◎  white ring: you are here" % "rarity / heat / age / development", "MutedLabel", 12))
+	legend.add_child(_label("●  dot colour: %s\n◇  under it: its organism's die, in its laminate's colour\n◌  warm halo: a developed QING (bigger = higher tier)\n◯  ice ring: yours (founded, or your bars)\n◎  white ring: you are here" % "rarity / heat / age / development / laminate", "MutedLabel", 12))
 	var hint := _label("drag / arrows  turn   ·   wheel / %s %s  zoom   ·   click  select   ·   %s  search   ·   %s %s  next / previous   ·   Enter  fly · warp   ·   %s  warp   ·   %s  rings I–V   ·   Esc  back   ·   %s  how is this drawn" % [
 		key("field_zoom_in"), key("field_zoom_out"), key("field_search"),
 		key("field_prev"), key("field_next"), key("field_warp"), key("field_rings"), key("inspect")])
@@ -577,6 +600,21 @@ func _build_ui() -> void:
 	_tip.add_child(_tip_label)
 	ui.add_child(_tip)
 	_update_chips()
+
+
+## The organism list: "any organism", then each of her packages that files at least one QING, with its count.
+func _fill_organisms() -> void:
+	var sel := int(filters.get("organism", -1))
+	_org_pick.clear()
+	_org_pick.add_item("any organism")
+	_org_pick.set_item_metadata(0, -1)
+	var counts := FieldIndex.organism_counts(rows)
+	for kk in range(1, 19) + [0]:
+		if counts.has(kk):
+			_org_pick.add_item("%s · %d" % [FieldIndex.organism_name(kk), int(counts[kk])])
+			_org_pick.set_item_metadata(_org_pick.item_count - 1, kk)
+			if kk == sel:
+				_org_pick.select(_org_pick.item_count - 1)
 
 
 func _update_chips() -> void:
@@ -719,6 +757,8 @@ func _active_filters() -> Dictionary:
 		f["yue"] = yue if yue_state == "ok" else {}
 	if filters.has("near"):
 		f["neighbours"] = near
+	if filters.has("organism"):
+		f["organism"] = filters["organism"]
 	return f
 
 
@@ -783,6 +823,8 @@ func _filter_note() -> String:
 		parts.append("Near %s: the nearest QING in each quarter of the raw HECKE plane." % String(Registry.get_territory(near_anchor).get("name", "—")))
 	if filters.has("mine"):
 		parts.append("Mine: founded by %s, or bars at block %d." % [AccessGates.short(Session.wallet), Session.bars_block] if Session.bars_block > 0 else "Mine: founded by your wallet (your bars: checking…).")
+	if filters.has("organism"):
+		parts.append("Organism: %s, the first of her 18 primes dividing the QING's Entropy (QfnPackage)." % FieldIndex.organism_name(int(filters["organism"])))
 	if filters.has("fair") or filters.has("min_tier"):
 		parts.append("Development: snapshot block %d; QINGs founded later show —." % DevelopmentSnapshot.shipped_block())
 	return "\n".join(parts)
@@ -864,6 +906,11 @@ func preview(text: String, fs: Array) -> void:
 		if s.begins_with("tier:"):
 			_tier_pick.select(int(s.substr(5)))
 			_tier_pick.item_selected.emit(int(s.substr(5)))
+		elif s.begins_with("organism:"):
+			for ix in _org_pick.item_count:
+				if int(_org_pick.get_item_metadata(ix)) == int(s.substr(9)):
+					_org_pick.select(ix)
+					_org_pick.item_selected.emit(ix)
 		elif _chips.has(s) and not _chips[s].disabled:
 			_chips[s].button_pressed = true
 	_search.text = text

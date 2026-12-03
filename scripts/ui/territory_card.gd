@@ -1,13 +1,14 @@
 class_name TerritoryCard
 extends PanelContainer
-## A territory's face: its Deep Field picture (drawn live from its Entropy()
-## and address), name, rarity and the numbers behind them, each with its
-## source. Registers "How is this drawn?" with the Inspector.
+## A territory's face: its specimen plate (Phase 11: her QFN-16 package for its numbers, Qingdom.of), name,
+## rarity, its organism and its four quarters, and the numbers behind them, each with its source. Registers
+## "How is this drawn?" with the Inspector.
 
-var emblem: DeepFieldView
+var emblem: SpecimenPlate
 var _name: Label
 var _rarity: Label
 var _package: Label  # the QFN-16 package: organism · laminate · the honesty note (QfnPackage, LEARNINGS §26)
+var _quarters: Label  # Phase 11: the four kingdoms' forms, north to west (Qingdom)
 var _edo: EdoStrip  # WP 10.6: her EDO-22 table with this territory's detent (Waat mod 22) framed
 var _entropy: FactLabel
 var _coords: FactLabel
@@ -22,7 +23,7 @@ func _init() -> void:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 12)
 	add_child(row)
-	emblem = DeepFieldView.new()
+	emblem = SpecimenPlate.new()
 	emblem.custom_minimum_size = Vector2(112, 112)
 	emblem.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	row.add_child(emblem)
@@ -43,6 +44,11 @@ func _init() -> void:
 	_package.add_theme_font_size_override("font_size", DeepFieldTheme.FS_CAPTION)
 	_package.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	col.add_child(_package)
+	_quarters = Label.new()
+	_quarters.theme_type_variation = "MutedLabel"
+	_quarters.add_theme_font_size_override("font_size", DeepFieldTheme.FS_CAPTION)
+	_quarters.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	col.add_child(_quarters)
 	_edo = EdoStrip.new()
 	_edo.visible = false
 	col.add_child(_edo)
@@ -82,19 +88,24 @@ func show_territory(address: String) -> bool:
 		_name.text = "UNKNOWN TERRITORY"
 		_rarity.text = ""
 		_package.text = ""
+		_quarters.text = ""
 		_edo.set_detent(null)
 		_entropy.set_fact(Fact.unavailable("QING.Entropy()", "not in the registry yet"))
 		_coords.set_fact(Fact.unavailable("HECKE.Compliment(Waat)", "not in the registry yet"))
 		emblem.visible = false
 		return false
-	var p := DeepField.for_territory(q)
+	var kq := Qingdom.of(q)
 	emblem.visible = true
-	var why := DeepField.describe(p, "QING.Entropy()", String(q["entropy"]), _address)
-	emblem.apply_params(p, why)
+	var why := SpecimenPlate.how(kq, "This territory", "QING.Entropy() = %s" % String(q["entropy"]))
+	emblem.apply(kq)
+	emblem.tooltip_text = why
+	Inspector.register(emblem, "Specimen plate", why)
 	_name.text = String(q.get("name", "")).to_upper()
-	_rarity.text = "%s · %s · z^%d" % [p["tier"].to_upper(), p["style"], p["power"]]
-	_rarity.add_theme_color_override("font_color", DeepFieldTheme.rarity_color(p["tier"]))
-	var pkg := QfnPackage.of(q)
+	var tier := DeepField.tier_of(BigInt.from_decimal(String(q["entropy"])))  # the site's rarity cut-offs (lib/rarity.js)
+	_rarity.text = tier.to_upper()
+	_rarity.add_theme_color_override("font_color", DeepFieldTheme.rarity_color(tier))
+	_quarters.text = SpecimenPlate.quarters_line(kq)
+	var pkg: Dictionary = kq.d
 	_package.text = QfnPackage.card_line(pkg)
 	_package.add_theme_color_override("font_color", QfnPackage.FOIL[pkg.material][1])
 	_edo.set_detent(pkg.edo)
@@ -106,6 +117,6 @@ func show_territory(address: String) -> bool:
 	else:
 		_coords.set_fact(Fact.unavailable("HECKE.Compliment(Waat)", "not resolved yet"))
 	Inspector.register(self, "Territory card · %s" % q.get("name", _address),
-		"Picture: %s\nRarity from Entropy against the site's cut-offs (lib/rarity.js).\nPackage: %s (organism: the first of her 18 tally-stick primes dividing Entropy; laminate from the pads' rotor/stator balance)\nEDO-22: %s (her folio 193 table; the detent is Waat mod 22)\nEntropy: %s (QING.Entropy(), fixed at founding; registry, founded block %d)\nMap: %s (HECKE.Compliment(Waat), projected; display only)" % [
-			why, _package.text, ("detent %d of 22" % int(pkg.edo)) if pkg.edo != null else "—", String(q["entropy"]), int(q["block"]), _coords.text])
+		"Plate: %s\nQuarters: %s\nRarity from Entropy against the site's cut-offs (lib/rarity.js).\nPackage: %s (organism: the first of her 18 tally-stick primes dividing Entropy; laminate from the pads' rotor/stator balance)\nEDO-22: %s (her folio 193 table; the detent is Waat mod 22)\nEntropy: %s (QING.Entropy(), fixed at founding; registry, founded block %d)\nMap: %s (HECKE.Compliment(Waat), projected; display only)" % [
+			why, _quarters.text, _package.text, ("detent %d of 22" % int(pkg.edo)) if pkg.edo != null else "—", String(q["entropy"]), int(q["block"]), _coords.text])
 	return true

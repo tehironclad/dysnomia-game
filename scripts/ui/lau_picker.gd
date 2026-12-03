@@ -2,7 +2,8 @@ class_name LauPicker
 extends PanelContainer
 ## Your LAUs: every one this wallet owns (LauFinder: OwnershipUpdate logs, each
 ## proven by Saat(2)), the current one marked, and "Use this LAU" on the others
-## (CHO.Enter, one approval, re-read after the receipt).
+## (CHO.Enter, one approval, re-read after the receipt). Phase 11: each LAU is drawn as its
+## package (Qingdom.player, her specimen plate), named with its organism.
 
 signal switched(lau: String)
 
@@ -79,6 +80,13 @@ func _fill(laus: Array, status: String) -> void:
 		var row := HBoxContainer.new()
 		row.add_theme_constant_override("separation", 10)
 		_list.add_child(row)
+		# Phase 11: each LAU as its package (Qingdom.player: the LAU's address mod P, as the site's /identity draws it)
+		var pk = Qingdom.player(String(l["address"]), Session.wallet)
+		var plate := SpecimenPlate.new()
+		plate.custom_minimum_size = Vector2(44, 44)
+		plate.apply(pk)
+		plate.tooltip_text = SpecimenPlate.short_line(pk)
+		row.add_child(plate)
 		var name := Label.new()
 		name.text = LauFinder.label(l)
 		name.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -90,7 +98,7 @@ func _fill(laus: Array, status: String) -> void:
 		addr.theme_type_variation = "MonoLabel"
 		addr.add_theme_font_size_override("font_size", DeepFieldTheme.FS_CAPTION)
 		addr.add_theme_color_override("font_color", DeepFieldTheme.MUTED)
-		addr.text = ArcadeScores.short(String(l["address"]))
+		addr.text = "%s\n%s" % [ArcadeScores.short(String(l["address"])), SpecimenPlate.short_line(pk)]
 		row.add_child(addr)
 		if l["current"]:
 			var cur := Label.new()

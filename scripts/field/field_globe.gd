@@ -8,6 +8,9 @@ extends Node3D
 ##   tier (city lights; DevelopmentSnapshot, with its block). Unmeasured = no halo.
 ## - your QINGs (founded or with your bars): an ice ring;
 ## - where you are: a larger white ring that breathes, and "YOU ARE HERE".
+## - dies (Phase 11): under each dot, its organism's die (her package: the first of her 18 tally-stick
+##   primes dividing its Entropy; PlateDraw.die, the site's drawing of the die she describes), tinted by its
+##   laminate (her gold, copper-rose, or the RED FOIL of a platinum package). A QING with no Entropy has none.
 ## Everything drawn is a real number: a dot's place is its Compliment, its halo its
 ## Hypobar total's tier. Nothing is placed or sized by the viewer.
 
@@ -15,12 +18,20 @@ const RADIUS := 1.0
 const POINT_SIZE := 0.0075
 const HALO := Color("#ffd27a")
 const MINE := Color("#a8e6ff")
+const DIE_SIZE := POINT_SIZE * 6.0  ## a die billboard's side (the dot's diameter is 2 × POINT_SIZE)
+const DIE_SHADER := preload("res://assets/shaders/field_die.gdshader")
+const ATLAS_GRID := Vector2i(5, 4)  ## 19 cells: ORIGO (0) and her 18 organisms, in her order
+const ATLAS_CELL := 128
+## Her laminates as marker tints (QfnPackage.FOIL's light stops; a foil package's platinum die wears her RED FOIL).
+const LAMINATE_TINT := {"gold": Color("#f7de7a"), "copper": Color("#f09c8b"), "platinum": Color("#db2e5c")}
 
 var territories: Array = []
 var rows: Array = []
 var dots: MultiMeshInstance3D
 var halos: MultiMeshInstance3D
 var rings: MultiMeshInstance3D
+var dies: MultiMeshInstance3D  ## Phase 11: each QING's die (its organism), tinted by its laminate
+var die_strength := 1.0  ## how strongly the dies show (the front door keeps them quiet)
 var moon: MeshInstance3D
 var here_label: Label3D
 var _here_i := -1
@@ -60,6 +71,9 @@ func _init() -> void:
 	dots = _multi("Dots", _dot_mesh())
 	halos = _multi("Halos", _billboard(_radial(false), true))
 	rings = _multi("Rings", _billboard(_radial(true), true))
+	dies = _multi("Dies", _die_mesh())
+	dies.multimesh.use_custom_data = true
+	dies.visible = false  # until the atlas is drawn (never, headless)
 	here_label = Label3D.new()
 	here_label.text = "YOU ARE HERE"
 	here_label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
@@ -81,6 +95,8 @@ func _multi(n: String, mesh: Mesh) -> MultiMeshInstance3D:
 	var mm := MultiMesh.new()
 	mm.transform_format = MultiMesh.TRANSFORM_3D
 	mm.use_colors = true
+	if n == "Dies":
+		mm.use_custom_data = true
 	mm.mesh = mesh
 	mmi.multimesh = mm
 	mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -137,6 +153,66 @@ func _billboard(tex: Texture2D, additive: bool) -> Mesh:
 	return q
 
 
+func _die_mesh() -> Mesh:
+	var q := QuadMesh.new()
+	q.size = Vector2(1, 1)
+	var mat := ShaderMaterial.new()
+	mat.shader = DIE_SHADER
+	mat.set_shader_parameter("grid", Vector2(ATLAS_GRID))
+	q.material = mat
+	return q
+
+
+## Draws her 19 dies into one atlas (once), then hands it to the die markers as a mipmapped texture. Headless (no
+## renderer) there is no image and the dies stay hidden.
+func _draw_atlas() -> void:
+	if DisplayServer.get_name() == "headless":
+		return
+	var vp := SubViewport.new()
+	vp.size = ATLAS_GRID * ATLAS_CELL
+	vp.transparent_bg = true
+	vp.disable_3d = true
+	vp.msaa_2d = Viewport.MSAA_4X
+	vp.render_target_update_mode = SubViewport.UPDATE_ONCE
+	var sheet := DieAtlas.new()
+	sheet.size = Vector2(vp.size)
+	vp.add_child(sheet)
+	add_child(vp)
+	await RenderingServer.frame_post_draw
+	await RenderingServer.frame_post_draw
+	if not is_instance_valid(vp):
+		return
+	var img := vp.get_texture().get_image()
+	vp.queue_free()
+	if img == null or img.is_empty():
+		return
+	img.generate_mipmaps()
+	var tex := ImageTexture.create_from_image(img)
+	(dies.multimesh.mesh.surface_get_material(0) as ShaderMaterial).set_shader_parameter("atlas", tex)
+	dies.visible = true
+
+
+## The atlas: each cell her die for one package (PlateDraw.die), in white on a faint paddle, to be tinted.
+class DieAtlas extends Control:
+	func _draw() -> void:
+		var cell := float(FieldGlobe.ATLAS_CELL)
+		for k in 19:
+			var g := FieldGlobe.ATLAS_GRID.x
+			var at := Vector2(k % g, floorf(float(k) / g)) * cell
+			var paddle := PlateDraw.rrect(Rect2(16, 16, 168, 168), 14.0)
+			var pts := PackedVector2Array()
+			for p in paddle:
+				pts.append(at + p * cell / 200.0)
+			draw_colored_polygon(pts, Color(1, 1, 1, 0.2))
+			pts.append(pts[0])
+			draw_polyline(pts, Color(1, 1, 1, 0.9), 6.0, true)
+			var ops := PlateDraw.die(k, Color.WHITE, Vector2(100, 100), 3.0)
+			for op in ops:  # bolder than on a plate: each die is seen a few pixels wide
+				if op.has("w"):
+					op.w = float(op.w) * 2.0
+			SpecimenPlate.paint(self, ops, at, cell / 200.0)
+
+
 ## How light the regolith reads (albedo multiplier): dim on the Field, so the dots
 ## lead; brighter under the front door's low sun.
 func set_moon_tone(v: float) -> void:
@@ -153,8 +229,15 @@ func setup(p_territories: Array, p_rows: Array) -> void:
 	dots.multimesh.instance_count = n
 	halos.multimesh.instance_count = n
 	rings.multimesh.instance_count = n
+	dies.multimesh.instance_count = n
 	for i in n:
 		dots.multimesh.set_instance_transform(i, Transform3D(Basis(), pos(i)))
+		var r: Dictionary = rows[i] if i < rows.size() else {}
+		var k := int(r.get("organism", -1))
+		dies.multimesh.set_instance_custom_data(i, Color(float(maxi(k, 0)), 0, 0, 0))
+		dies.multimesh.set_instance_color(i, LAMINATE_TINT.get(String(r.get("material", "")), Color(1, 1, 1, 0)))
+	if dies.multimesh.mesh.surface_get_material(0).get_shader_parameter("atlas") == null:
+		_draw_atlas.call_deferred()
 
 
 func pos(i: int, lift: float = 0.5) -> Vector3:
@@ -187,6 +270,9 @@ func paint(colors: PackedColorArray, visible_mask: PackedByteArray, selected: in
 			s *= 1.5
 		dots.multimesh.set_instance_color(i, c)
 		dots.multimesh.set_instance_transform(i, Transform3D(Basis().scaled(Vector3.ONE * s), pos(i)))
+		var has_die := i < rows.size() and int(rows[i].get("organism", -1)) >= 0
+		var ds := DIE_SIZE * (1.0 + 0.25 * maxf(0.0, float(int(rows[i]["tier"]) if i < rows.size() else 0))) if shown and has_die else 0.0
+		dies.multimesh.set_instance_transform(i, Transform3D(Basis().scaled(Vector3.ONE * ds), pos(i, 0.3)))
 		var t := int(rows[i]["tier"]) if i < rows.size() else -1
 		var hp := pos(i, 3.0)
 		if t >= 1 and shown:
@@ -209,6 +295,12 @@ func paint(colors: PackedColorArray, visible_mask: PackedByteArray, selected: in
 	here_label.visible = _here_i >= 0
 	if _here_i >= 0:
 		here_label.position = pos(_here_i, 1.0) * 1.0 + pos(_here_i).normalized() * 0.06
+
+
+## How strongly the dies show (1 on the Field; the front door keeps them quiet).
+func set_die_strength(v: float) -> void:
+	die_strength = v
+	(dies.multimesh.mesh.surface_get_material(0) as ShaderMaterial).set_shader_parameter("strength", v)
 
 
 func _process(delta: float) -> void:
