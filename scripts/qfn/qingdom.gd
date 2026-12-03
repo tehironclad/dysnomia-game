@@ -11,7 +11,9 @@ extends RefCounted
 ##   forms     = each quarter takes one of her segment packages of its kingdom (QFN_SEGMENTS.md) by its bank's own
 ##               number mod 6; her Machine kingdom has no segment set, so one of the three machines she names (vol. I
 ##               p. 3) by the number mod 3. A bank with no number has no form (null), never a guessed one.
-##   levels    = the bank's four pin levels (QfnPackage) set the quarter's sizes.
+##   levels    = four 2-bit levels from the bank number's low bits (as QfnPackage reads a bank) set the sizes. The north
+##               (GWAT) bank reads Waat ÷ Offset: every Waat on the chain is a whole multiple of Offset (2026-12-03, all
+##               940 territories), so QfnPackage's north number, Waat mod Offset, is 0 everywhere (GWAT() false).
 ## Pure and viewer-independent.
 
 const P := 953467954114363
@@ -110,14 +112,26 @@ static func _big(v):
 	return BigInt.coerce(v)
 
 
+## Four 2-bit levels from a number's low bits (QfnPackage's pin rule), or null.
+static func pins(n) -> Variant:
+	if n == null:
+		return null
+	var out := []
+	for j in 4:
+		out.append(BigInt.mod_int(n, 4) if not (n is int) else (n >> (2 * j)) & 3)
+		if not (n is int):
+			n = BigInt.divmod(n, BigInt.from_int(4))[0]
+	return out
+
+
 ## q: {entropy, waat, address, creator} as QfnPackage.of takes it. → {pkg, id, material, organism, quarters, d}
 static func of(q: Dictionary) -> Dictionary:
 	var d := QfnPackage.of(q)
 	var waat = _big(q.get("waat"))
-	var rem = null
+	var quo = null
 	if waat != null:
-		rem = BigInt.mod_int(waat, QfnPackage.OFFSET)
-	var nums := {"north": rem, "east": _big(q.get("entropy")), "south": _big(q.get("address")), "west": _big(q.get("creator"))}
+		quo = BigInt.divmod(waat, BigInt.from_int(QfnPackage.OFFSET))[0]
+	var nums := {"north": quo, "east": _big(q.get("entropy")), "south": _big(q.get("address")), "west": _big(q.get("creator"))}
 	var quarters := []
 	for b in d.banks:
 		var side: String = b.side
@@ -126,8 +140,8 @@ static func of(q: Dictionary) -> Dictionary:
 		var num_s = null
 		if n != null:
 			num_s = str(n) if n is int else BigInt.to_decimal(n)
-		quarters.append({"side": side, "kingdom": k, "sigil": KINGDOMS[k].sigil, "form": form(k, n), "levels": b.levels,
-			"number": num_s, "live": side != "north" or d.gwat})
+		quarters.append({"side": side, "kingdom": k, "sigil": KINGDOMS[k].sigil, "form": form(k, n), "levels": pins(n),
+			"number": num_s})
 	return {"pkg": d.pkg, "id": d.id, "material": d.material, "organism": ORGANISMS[int(d.pkg.get("k", 0))],
 		"quarters": quarters, "d": d}
 
