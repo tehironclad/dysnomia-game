@@ -1,9 +1,10 @@
 class_name TerritoryCore
 extends Node3D
 ## The Core at a territory's centre (WP 2.4), built from its numbers:
-## - Rod & Cone: twin pylons; each carries a plate drawing the territory's
-##   Julia set, the Rod for c and the Cone for its mirror c̄ (the Rod/Cone
-##   pairing that must mirror or a reaction reverts). Inscribed with the values.
+## - Rod & Cone: twin pylons (the Rod/Cone pairing that must mirror or a reaction
+##   reverts). Phase 11: the Rod carries her specimen plate of this territory (its
+##   QFN-16 package, night book), the Cone its organism's die on her paper proof
+##   with the four quarters' forms (PlateTextures; ours: the banner). Inscribed.
 ## - The Room: a ring wall between them with a door (the QING's chat room;
 ##   admission rules bind to the door in WP 5.3).
 ## - The Heart: floating above, where Beat happens.
@@ -50,10 +51,13 @@ func build(p: Dictionary, q: Dictionary, ground_y: float) -> void:
 	_build_heart(col)
 	for w in WELLS:
 		_build_well(w)
-	var c: Array = p["c"]
+	var kq := Qingdom.of(q)
 	Inspector.register(self, "The Core",
-		"Rod plate: Julia set at c = %.6f %+.6fi; Cone plate: its mirror c̄ = %.6f %+.6fi (Rod and Cone must mirror).\nPylon height from log10(Entropy) = %.2f; %d-sided from the set's %d arms.\nWells: Fornax, Eris and Tethys held by this QING (balanceOf(QING)); '—' until read." % [
-			c[0], c[1], c[0], -c[1], _log_entropy(), _sides(), int(p["arms"])])
+		("Rod plate: %s\nCone plate (ours, from her parts): the die of %s as she describes it (%s), on her paper proof, with the four " +
+		"quarters' forms (Qingdom: %s).\nPylon height from log10(Entropy) = %.2f; %d-sided (the Deep Field arm count, kept for the " +
+		"pylons' shape).\nWells: Fornax, Eris and Tethys held by this QING (balanceOf(QING)); '—' until read.") % [
+			SpecimenPlate.how(kq, "This territory", "QING.Entropy() = %s" % String(q.get("entropy", "—"))), SpecimenPlate.short_line(kq),
+			Qingdom.ORGANISMS[int(kq.pkg.get("k", 0))][1], SpecimenPlate.quarters_line(kq), _log_entropy(), _sides()])
 
 
 func _log_entropy() -> float:
@@ -151,35 +155,27 @@ func _build_pylon(pname: String, at: Vector3, mirror: bool, tint: Color) -> void
 		collar.material_override = metal
 		collar.position.y = height * f
 		root.add_child(collar)
-	# The plate: the territory's Julia set (c on the Rod, c̄ on the Cone).
-	var vp := SubViewport.new()
-	vp.size = Vector2i(256, 256)
-	vp.transparent_bg = false
-	var view := DeepFieldView.new()
-	view.size = Vector2(256, 256)
-	view.max_iter = 120
-	vp.add_child(view)
-	root.add_child(vp)
-	view.apply_params(params)
-	view.set_mirror(mirror)
-	DeepFieldView.throttle(vp, 6.0)
+	# The plate (Phase 11): her specimen plate of this territory on the Rod (her night book), its organism's die on
+	# the Cone (her paper proof; the banner is ours). Drawn once into a cached texture (PlateTextures).
+	var kq := Qingdom.of(territory)
+	var tex := PlateTextures.texture(kq, {"ground": true}, 1024, "plate") if not mirror \
+		else PlateTextures.texture(kq, {"theme": "ink"}, 1024, "banner")
 	var plate := MeshInstance3D.new()
+	plate.name = "Plate"
 	var quad := QuadMesh.new()
 	quad.size = Vector2(5.0, 5.0)
 	plate.mesh = quad
-	var pm := StandardMaterial3D.new()
-	pm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	pm.albedo_texture = vp.get_texture()
-	pm.emission_enabled = true
-	pm.emission_texture = vp.get_texture()
-	pm.emission_energy_multiplier = 1.6
-	pm.cull_mode = BaseMaterial3D.CULL_DISABLED
-	plate.material_override = pm
+	var pmat := PlateTextures.material(tex, 1.0, false)
+	if mirror:
+		pmat.albedo_color = Color(0.78, 0.78, 0.8)  # her paper, not a lamp: keep it under the night's brightest
+	plate.material_override = pmat
+	plate.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	plate.position = Vector3(0.0, height + 3.4, 0.0)
 	plate.rotation_degrees.y = 18.0 if not mirror else -18.0  # face the approach (+Z), turned slightly inward
 	root.add_child(plate)
-	var c: Array = params["c"]
-	var tag := "ROD · c\n%.5f %+.5fi" % [c[0], c[1]] if not mirror else "CONE · c̄\n%.5f %+.5fi" % [c[0], -c[1]]
+	var pkg: Dictionary = kq.pkg
+	var tag := ("ROD · %s %s\nher plate" % [kq.id, String(pkg.name).to_upper()]) if not mirror \
+		else ("CONE · THE DIE\n%s" % String(Qingdom.ORGANISMS[int(pkg.get("k", 0))][0]))
 	var lab := _label(tag, 72)
 	lab.position = Vector3(0.0, height + 6.4, 0.0)
 	root.add_child(lab)

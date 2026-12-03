@@ -1,7 +1,7 @@
 class_name Warp
 extends CanvasLayer
-## The warp (WP 3.2): a dive into the destination territory's Julia set
-## (the site's endless-dive idea), then the territory loads underneath.
+## The warp (WP 3.2): a dive into the destination territory's specimen plate (Phase 11:
+## PlateDive, her QFN-16 package for its numbers), then the territory loads underneath.
 ## Lives on the root so it survives the scene change, then fades out.
 ##
 ## Loading (2026-11-24): the destination's ground (JuliaHeightfield, cached on disk
@@ -17,7 +17,7 @@ extends CanvasLayer
 ## territory builds in stages behind the card (TerritoryV2.build_progress: the card names
 ## each stage), the overlay holds until the frame time settles (shaders compiled), and on
 ## a first launch (Config.calibration_due) the card measures this computer's graphics
-## (CalibrationRun) before it fades, over a plain backdrop so the dive's fractal shader
+## (CalibrationRun) before it fades, over a plain backdrop so the dive's picture
 ## isn't measured.
 
 const DURATION := 1.4
@@ -41,15 +41,15 @@ const TIPS := [
 	"The skyline grows from the Hypobar total: bars never shrink, so neither does the city.",
 ]
 
-var _view: DeepFieldView
+var _view: PlateDive  ## the picture: the destination's plate (Phase 11)
 var _label: Label
 var _card: PanelContainer
 var _stage: Label
 var _bar: ProgressBar
 var _pct: Label
 var _tip: Label
-var _p: Dictionary
-var _dive = null
+var _k: Dictionary  ## the destination as a qingdom (Qingdom.of): its plate
+var _clock := 0.0
 var _t := 0.0
 var _tip_t := 0.0
 var _tip_i := 0
@@ -82,10 +82,7 @@ static func to(tree: SceneTree, address: String) -> void:
 	var w := Warp.new()
 	w.name = "Warp"
 	w._address = String(q["address"])
-	w._p = DeepField.for_territory(q)
-	w._dive = DeepField.dive_point(w._p, w._address)
-	if w._dive == null:  # power > 2: dive toward a boundary point instead
-		w._dive = {"z": DeepField.boundary_point(w._p, float(w._p["hue"]) * TAU), "arg": 0.6}
+	w._k = Qingdom.of(q)
 	w._q = q.duplicate()
 	tree.root.add_child(w)
 	w._label.text = "→ %s" % String(q.get("name", "")).to_upper()
@@ -131,15 +128,15 @@ func _build(q: Dictionary, nbs: Array) -> void:
 
 func _init() -> void:
 	layer = 100
-	_view = DeepFieldView.new()
+	_view = PlateDive.new()
 	_view.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_view.mouse_filter = Control.MOUSE_FILTER_STOP
 	add_child(_view)
 	_label = Label.new()
 	_label.theme = DeepFieldTheme.get_theme()
 	_label.theme_type_variation = "DisplayLabel"
-	_label.set_anchors_preset(Control.PRESET_CENTER)
-	_label.position = Vector2(-300, -20)
+	_label.set_anchors_preset(Control.PRESET_CENTER_TOP)  # above the plate: its slug carries its own words
+	_label.position = Vector2(-300, 28)
 	_label.size = Vector2(600, 40)
 	_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_label.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.8))
@@ -201,22 +198,17 @@ func _build_card() -> void:
 
 
 func _ready() -> void:
-	_view.max_iter = int(Config.preset().get("warp_iter", 160))
-	_view.apply_params(_p)
+	_view.apply(_k)
 
 
 func _process(delta: float) -> void:
 	_t += delta
+	_clock += delta
 	var k := clampf(_t / DURATION, 0.0, 1.0)
-	var ext := float(_p["extent"])
-	var center := Vector2.ZERO
-	var angle := float(_p["rotation"])
-	if _dive != null:
-		center = Vector2(_dive["z"][0], _dive["z"][1])
-		angle += float(_dive["arg"]) * k * 2.0
 	var ease := k * k * (3.0 - 2.0 * k)
 	if not _changed:
-		_view.set_view(center * ease, ext * lerpf(1.0, 0.04, ease), angle)
+		# into her plate, closing on the die paddle (Pin 0), turning slowly while the ground is built
+		_view.set_view(lerpf(1.0, 4.2, ease), -0.3 * ease - 0.025 * maxf(0.0, _clock - DURATION))
 	if not _ground_ready and _thread != null:
 		_show_progress(delta)
 		if not _thread.is_alive():
@@ -296,7 +288,7 @@ func _start_calibration() -> void:
 	if run == null:
 		_calibrating = false
 		return
-	# A flat backdrop instead of the dive: the fractal shader would be measured too.
+	# A flat backdrop instead of the dive: the plate's drawing would be measured too.
 	_plain = ColorRect.new()
 	_plain.color = Color(0.012, 0.016, 0.03, 1.0)
 	_plain.set_anchors_preset(Control.PRESET_FULL_RECT)

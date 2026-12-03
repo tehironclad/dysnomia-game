@@ -423,7 +423,7 @@ func bind_feed(f: RoomFeed) -> void:
 	_register()
 
 
-## The QING's own colour (its Deep Field picture's hue), or ice when unknown.
+## The QING's own colour (its Deep Field hue, kept as a tint; its picture is its plate), or ice when unknown.
 static func room_tint(t: Dictionary) -> Color:
 	if t.is_empty() or String(t.get("entropy", "")) == "":
 		return DeepFieldTheme.ICE

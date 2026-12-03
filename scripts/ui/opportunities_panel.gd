@@ -92,7 +92,16 @@ func _section(title: String, note: String) -> void:
 
 func _row(text: String, address: String) -> void:
 	var r := HBoxContainer.new()
+	r.add_theme_constant_override("separation", 8)
 	_body.add_child(r)
+	if address != "":
+		# Phase 11: each territory listed with its specimen plate (her package for its numbers, Qingdom.of)
+		var q: Dictionary = Registry.get_territory(address)
+		var plate := SpecimenPlate.new()
+		plate.custom_minimum_size = Vector2(40, 40)
+		plate.apply(Qingdom.of(q) if not q.is_empty() else null)
+		plate.tooltip_text = SpecimenPlate.short_line(Qingdom.of(q)) if not q.is_empty() else "—"
+		r.add_child(plate)
 	var l := Label.new()
 	l.theme_type_variation = "MonoLabel"
 	l.add_theme_font_size_override("font_size", DeepFieldTheme.FS_CAPTION)
@@ -126,7 +135,8 @@ func _render() -> void:
 		_row(rec.describe() if rec != null else "Reading your record…", "")
 		var tiers := {}
 		for a in Session.bars:
-			var t := String(DeepField.for_territory(Registry.get_territory(a)).get("tier", "?"))
+			var e := String(Registry.get_territory(a).get("entropy", ""))
+			var t := DeepField.tier_of(BigInt.from_decimal(e)) if e != "" else "?"  # the site's rarity cut-offs
 			tiers[t] = tiers.get(t, 0) + 1
 		var by_tier: PackedStringArray = []
 		for t in tiers:

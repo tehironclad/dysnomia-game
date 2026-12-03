@@ -3,8 +3,8 @@ extends PlaceBase
 ## (Quaternius, CC0) on its 4 m grid: a 5×5-cell chamber with rounded
 ## corners, columns, wall lights and the door you came through. The back wall
 ## is the board: the room's own LogEvent lines (this QING's logs only), live.
-## The territory's Julia set is inlaid in the floor; echoes of the latest
-## speakers stand before the board.
+## The territory's specimen plate (Phase 11: her QFN-16 package for its numbers, north
+## toward the board) is inlaid in the floor; echoes of the latest speakers stand before the board.
 ## The left computer by the door holds the room cipher (WP 9.12): a decode puzzle, local only.
 
 const CELL := 4.0
@@ -247,27 +247,24 @@ static func board_bbcode(lines: Array, loaded: bool, history_ok: bool, head: int
 	return t
 
 
-## The territory's own Julia set, inlaid at the centre of the floor.
+## The territory's own specimen plate (Phase 11), inlaid at the centre of the floor: her plate on her night
+## ground, north (her pins 1–4) toward the board (−Z), drawn once into a cached texture (PlateTextures).
 func _build_emblem() -> void:
 	if territory.is_empty():
 		return
-	var vp := SubViewport.new()
-	vp.size = Vector2i(512, 512)
-	add_child(vp)
-	var view := DeepFieldView.new()
-	view.size = Vector2(512, 512)
-	vp.add_child(view)
-	view.apply_params(DeepField.for_territory(territory))
-	DeepFieldView.throttle(vp, 4.0)
+	var kq := Qingdom.of(territory)
+	var tex := PlateTextures.texture(kq, {"ground": true}, 1024, "plate")
 	var disc := MeshInstance3D.new()
+	disc.name = "Plate"
 	var pm := PlaneMesh.new()
 	pm.size = Vector2(7.6, 7.6)
 	disc.mesh = pm
 	var m := StandardMaterial3D.new()
-	m.albedo_texture = vp.get_texture()
+	m.albedo_texture = tex
 	m.emission_enabled = true
-	m.emission_texture = vp.get_texture()
+	m.emission_texture = tex
 	m.emission_energy_multiplier = 0.7
+	m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
 	m.roughness = 0.15
 	m.metallic = 0.4
 	disc.material_override = m
