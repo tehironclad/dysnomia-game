@@ -8,13 +8,31 @@ class_name OutfitTailor
 ##
 ## All parts are on the Universal rig (65 bones, the UAL1 clips play on it);
 ## mesh space is the skeleton's rest space (Y up, +Z forward, +X = left).
+##
+## The specimen (Phase 11): every surface carries CUSTOM0 = the vertex's rest
+## position and rest normal z, so outfit.gdshader prints the wearer's package on
+## the cloth (back print, sleeve stripes) without a texture per wearer; and the
+## tailored surface carries the chest plate (slots BADGE, BADGE_EDGE): a thin
+## slab on the left chest, rigid on spine_03, whose face the shader draws as her
+## QFN-16 package. The mesh stays one per (body, design): who wears it is only
+## uniforms (PlayerSpecimen.shader_params).
 
 const DIR := "res://assets/characters/outfits/"
 ## A skeleton for each body (any part's glTF carries the full rig).
 const RIG := {"male": DIR + "Male_Peasant_Legs.gltf", "female": DIR + "Female_Peasant_Legs.gltf"}
 const ATLASES := ["Peasant", "Ranger", "skin", "tailored"]
 ## Tailored slots (outfit.gdshader: COLOR.r × 15).
-enum Slot { MAIN, LIGHT, BOTTOM, LEATHER, BOOTS, METAL, ACCENT, SKIN, TRIM }
+enum Slot { MAIN, LIGHT, BOTTOM, LEATHER, BOOTS, METAL, ACCENT, SKIN, TRIM, BADGE, BADGE_EDGE }
+## The chest plate: its face's side (m), its thickness, where it sits (left chest, wearer's left = +X, above the
+## chest bone) and how far it stands off the cloth under it.
+const BADGE_SIZE := 0.1
+const BADGE_THICK := 0.004
+const BADGE_X := 0.072
+const BADGE_UP := 0.06
+const BADGE_GAP := 0.004
+## The back print: a square of this half-size (m) centred on the chest bone's height, behind the spine.
+const PRINT_HALF := 0.12
+const CUSTOM0_FORMAT := Mesh.ARRAY_CUSTOM_RGBA_FLOAT << Mesh.ARRAY_FORMAT_CUSTOM0_SHIFT
 
 static var _cache := {}
 static var _scenes := {}  # part path -> PackedScene
@@ -100,6 +118,7 @@ func _sew(body: String, kind: String) -> Dictionary:
 		scene.free()
 	_tail = _acc()
 	_tailor(body, d.get("extras", []))
+	var badge := _badge()
 	var mesh := ArrayMesh.new()
 	var atlases := []
 	for atlas in ATLASES:
@@ -117,9 +136,27 @@ func _sew(body: String, kind: String) -> Dictionary:
 		arr[Mesh.ARRAY_BONES] = g["b"]
 		arr[Mesh.ARRAY_WEIGHTS] = g["w"]
 		arr[Mesh.ARRAY_INDEX] = g["i"]
-		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr, [], _lods(g))
+		arr[Mesh.ARRAY_CUSTOM0] = _rest_channel(g["v"], g["n"])
+		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr, [], _lods(g), CUSTOM0_FORMAT)
 		atlases.append(atlas)
-	return {"mesh": mesh, "skin": _skin, "atlases": atlases, "anchors": _anchors()}
+	var anchors := _anchors()
+	anchors["badge"] = badge
+	anchors["print"] = Vector4(0.0, _bone("spine_03").y, PRINT_HALF, _bone("spine_03").z - 0.03)
+	anchors["arm_band"] = Vector4(_bone("upperarm_l").x, _bone("lowerarm_l").x, _bone("upperarm_l").y, _bone("upperarm_l").z)
+	return {"mesh": mesh, "skin": _skin, "atlases": atlases, "anchors": anchors}
+
+
+## CUSTOM0 per vertex: its rest position and rest normal z (outfit.gdshader's `rest`).
+static func _rest_channel(verts: PackedVector3Array, normals: PackedVector3Array) -> PackedFloat32Array:
+	var out := PackedFloat32Array()
+	out.resize(verts.size() * 4)
+	for k in verts.size():
+		var v := verts[k]
+		out[k * 4] = v.x
+		out[k * 4 + 1] = v.y
+		out[k * 4 + 2] = v.z
+		out[k * 4 + 3] = normals[k].normalized().z if k < normals.size() else 0.0
+	return out
 
 
 ## HOOD_SCALE: a hood is cut for a human head; the creature heads are bigger.
@@ -552,3 +589,105 @@ func _limb_band(a: String, b: String, t: float, slot: int) -> void:
 	for j in r.size():
 		r[j] += 0.005
 	_tube([_ring(c - axis * 0.014, r, [[a, 1.0]], u, v), _ring(c + axis * 0.014, r, [[a, 1.0]], u, v)], slot)
+
+
+# --- The chest plate (Phase 11) ----------------------------------------------------
+
+## The chest plate: a BADGE_SIZE square slab on the left chest, fitted to the cloth under it (a plane through the
+## front-most points of each cell of its footprint, pushed out until nothing pokes through), rigid on spine_03.
+## Its face (slot BADGE, UV 0–1, u toward the wearer's left = the viewer's right, v down) is drawn by the shader;
+## its edge is slot BADGE_EDGE. Returns {centre, normal, right, up, size} at rest.
+func _badge() -> Dictionary:
+	var h := BADGE_SIZE * 0.5
+	var cx := BADGE_X
+	var cy := _bone("spine_03").y + BADGE_UP
+	var front_of := _bone("spine_03").z
+	var pts := PackedVector3Array()
+	var cand := PackedVector3Array(_pts)
+	cand.append_array(_tail["v"])
+	for p in cand:
+		if absf(p.x - cx) < h + 0.012 and absf(p.y - cy) < h + 0.012 and p.z > front_of:
+			pts.append(p)
+	# The front surface per cell of a 5 × 5 grid, then a least-squares plane z = z0 + gx·dx + gy·dy through it.
+	var n := 5
+	var best := {}
+	for p in pts:
+		var i := clampi(int((p.x - cx + h) / BADGE_SIZE * n), 0, n - 1)
+		var j := clampi(int((p.y - cy + h) / BADGE_SIZE * n), 0, n - 1)
+		var key := i * n + j
+		if not best.has(key) or p.z > (best[key] as Vector3).z:
+			best[key] = p
+	var gx := 0.0
+	var gy := 0.0
+	var z0 := _surface_z(cy, true)
+	if best.size() >= 4:
+		var sx := 0.0
+		var sy := 0.0
+		var sz := 0.0
+		for p in best.values():
+			sx += p.x - cx
+			sy += p.y - cy
+			sz += p.z
+		var m := float(best.size())
+		var mx := sx / m
+		var my := sy / m
+		var mz := sz / m
+		var sxx := 0.0
+		var syy := 0.0
+		var sxy := 0.0
+		var sxz := 0.0
+		var syz := 0.0
+		for p in best.values():
+			var dx: float = p.x - cx - mx
+			var dy: float = p.y - cy - my
+			var dz: float = p.z - mz
+			sxx += dx * dx
+			syy += dy * dy
+			sxy += dx * dy
+			sxz += dx * dz
+			syz += dy * dz
+		var det := sxx * syy - sxy * sxy
+		if absf(det) > 1e-12:
+			gx = clampf((sxz * syy - syz * sxy) / det, -0.7, 0.7)
+			gy = clampf((syz * sxx - sxz * sxy) / det, -0.7, 0.7)
+		z0 = mz - gx * mx - gy * my
+	# Out until nothing in the footprint pokes through the back of the plate.
+	var lift := 0.0
+	for p in pts:
+		lift = maxf(lift, p.z - (z0 + gx * (p.x - cx) + gy * (p.y - cy)))
+	var normal := Vector3(-gx, -gy, 1.0).normalized()
+	var right := Vector3(1.0, 0.0, gx).normalized()
+	var up := normal.cross(right).normalized()
+	var centre := Vector3(cx, cy, z0 + lift) + normal * (BADGE_GAP + BADGE_THICK)
+	var g := _tail
+	var w := [["spine_03", 1.0]]
+	var face := [centre - right * h + up * h, centre + right * h + up * h, centre + right * h - up * h, centre - right * h - up * h]
+	var uvs := [Vector2(0, 0), Vector2(1, 0), Vector2(1, 1), Vector2(0, 1)]
+	var back := []
+	for p in face:
+		back.append(p - normal * BADGE_THICK)
+	# The face: two triangles, clockwise as seen from the front.
+	var base := (g["v"] as PackedVector3Array).size()
+	var col := Color(float(Slot.BADGE) / 15.0, 0, 0, 1)
+	for k in 4:
+		g["v"].append(face[k])
+		g["n"].append(normal)
+		g["uv"].append(uvs[k])
+		g["c"].append(col)
+		_weights(g, w)
+	g["i"].append_array(PackedInt32Array([base, base + 1, base + 2, base, base + 2, base + 3]))
+	# The edge: four thin sides.
+	col = Color(float(Slot.BADGE_EDGE) / 15.0, 0, 0, 1)
+	for k in 4:
+		var a: Vector3 = face[k]
+		var b: Vector3 = face[(k + 1) % 4]
+		var out := ((a + b) * 0.5 - centre).normalized()
+		var s := (g["v"] as PackedVector3Array).size()
+		for p in [a, b, back[(k + 1) % 4], back[k]]:
+			g["v"].append(p)
+			g["n"].append(out)
+			g["uv"].append(Vector2(-1, -1))
+			g["c"].append(col)
+			_weights(g, w)
+		g["i"].append_array(PackedInt32Array([s, s + 1, s + 2, s, s + 2, s + 3]))
+	return {"centre": centre, "normal": normal, "right": right, "up": up, "size": BADGE_SIZE}

@@ -2,13 +2,18 @@ class_name RemotePlayer
 extends Node3D
 ## Another player in this territory (Net): a HumanAvatar driven by the
 ## interpolated pose, a name tag, a speaking mark, and their voice played at
-## the avatar (AudioStreamPlayer3D + AudioStreamGenerator). A signed-in player
+## the avatar (AudioStreamPlayer3D + AudioStreamGenerator). The avatar wears
+## the wallet's specimen (PlayerSpecimen, Phase 11), and under the name the tag
+## says which: "QFN-07 Chironex  ❖◈▲✦" (her organism and the four kingdoms). A signed-in player
 ## registers with ChatFeed as a speaker, so ChatLife floats their chat bubbles
 ## (free "say" lines and on-chain lines) over this avatar.
 ## Uses HumanAvatar's public API only (set_head, set_body, update_movement,
 ## set_seated). Someone driving or on a ride is drawn seated (simplified).
 
 const TAG_Y := 2.02
+## The specimen line under the name: small (never under DeepFieldTheme.FS_MIN), the name lifted above it.
+const SPEC_PX := DeepFieldTheme.FS_CAPTION
+const NAME_PX := 26
 const VOICE_RATE := 16000.0
 const PREFILL_S := 0.08  ## voice queued before playback starts (the jitter buffer)
 
@@ -20,6 +25,7 @@ var is_crouching := false
 
 var avatar: HumanAvatar
 var tag: Label3D
+var spec_tag: Label3D
 var voice: AudioStreamPlayer3D
 var _playback: AudioStreamGeneratorPlayback
 var _voice_t := 0.0
@@ -41,10 +47,16 @@ func setup(info: Dictionary) -> void:
 	# Bumps (NetBump): run into them and they stumble (never fall); they knock props too.
 	Stumble.attach(avatar, {"peer_id": peer_id, "max_level": BumpMath.STUMBLE})
 	add_to_group("knock_bumper")
-	# One line, a fixed size on screen (readable far off), just under ChatLife's bubbles (2.55 m).
-	tag = _label(26, Color(0.86, 0.93, 1.0))
+	# A fixed size on screen (readable far off), just under ChatLife's bubbles (2.55 m): the name, and under it
+	# the specimen line (both anchored at TAG_Y; the name's offset lifts it one small line in screen pixels).
+	tag = _label(NAME_PX, Color(0.86, 0.93, 1.0))
 	tag.position.y = TAG_Y
 	tag.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
+	spec_tag = _label(SPEC_PX, Color(0.7, 0.74, 0.8))
+	spec_tag.font = DeepFieldTheme.body_font()  # her sigils: Inter, then the system's fonts (DejaVu, Noto…)
+	spec_tag.position.y = TAG_Y
+	spec_tag.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
+	spec_tag.outline_size = 8
 	voice = AudioStreamPlayer3D.new()
 	var gen := AudioStreamGenerator.new()
 	gen.mix_rate = VOICE_RATE
@@ -109,6 +121,12 @@ func apply_info(info: Dictionary) -> void:
 	display_name = NetNames.shown(wallet, rec) if not guest else ""
 	_tag_text = NetNames.tag(wallet, guest, rec)
 	_tag_col = Color(0.7, 0.74, 0.8) if guest else Color(0.86, 0.93, 1.0)
+	# What the avatar wears and the tag names: the wallet's package (a guest's {}: none, no line).
+	var spec := PlayerSpecimen.for_wallet(wallet) if not guest else {}
+	spec_tag.text = PlayerSpecimen.tag_line(spec)
+	spec_tag.modulate = PlayerSpecimen.tag_color(spec)
+	spec_tag.visible = spec_tag.text != ""
+	tag.offset = Vector2(0, SPEC_PX + 6) if spec_tag.visible else Vector2.ZERO
 	_speaking = not _speaking  # force a refresh
 	_show_speaking(not _speaking)
 	var head := NetNames.head(String(info.get("head", "")), rec, func(k): return AvatarHeads.KINDS.has(k))
@@ -123,8 +141,10 @@ func apply_info(info: Dictionary) -> void:
 	if avatar.is_inside_tree():
 		# The outfit everyone sees comes from the wallet alone (Outfits.for_identity);
 		# a synced "outfit" kind (the player's own pick) wins once the server carries one.
+		# The specimen printed on it is the wallet's whatever the cut (a guest: none).
 		var o := Outfits.for_identity(wallet)
 		var synced := String(info.get("outfit", ""))
+		avatar.set_specimen(o["specimen"] if not guest else {})
 		avatar.set_outfit(synced if Outfits.DESIGNS.has(synced) else String(o["kind"]), int(o["seed"]))
 
 
@@ -137,6 +157,11 @@ func _on_name(w: String) -> void:
 ## The tag's text (tests and tools).
 func tag_text() -> String:
 	return _tag_text
+
+
+## The tag's specimen line ("" for none).
+func spec_text() -> String:
+	return spec_tag.text if spec_tag else ""
 
 
 ## A pose from NetInterp.sample().

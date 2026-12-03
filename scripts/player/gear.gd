@@ -5,16 +5,16 @@ extends Node3D
 ##   bars at 3+ territories → an orbiting spark;  at 10+ → an orbit ring
 ##   leading any territory → a halo (a floor: among known players)
 ##   ladder rank 1         → a crown (only if the site's ladder confirms it)
-## Plus the player's Aura fractal as a patch on the left arm (the chest carries
-## every suit's Ⓐ), the head their LAU's name/symbol asks for (AvatarHeads) and
-## the outfit their wallet draws (Outfits), or the ones they picked locally.
+## Plus the head their LAU's name/symbol asks for (AvatarHeads), the outfit their
+## wallet draws (Outfits), or the ones they picked locally, and, printed on it
+## whatever they picked, their specimen: her QFN-16 package for the wallet
+## (PlayerSpecimen, Phase 11) on the chest plate, the back print, the sleeves and
+## the jetpack's panel. (The Aura fractal patch it replaced is gone: no Deep Field.)
 
 var _spark: MeshInstance3D
 var _ring: MeshInstance3D
 var _halo: MeshInstance3D
 var _crown: MeshInstance3D
-var _patch_tex: Texture2D  # the Aura fractal, worn as the left-arm patch
-var _view: DeepFieldView
 var _t := 0.0
 
 
@@ -64,16 +64,6 @@ func _ready() -> void:
 	_crown.material_override = _glow(Color("#ffd59a"), 3.0)
 	_crown.position.y = 1.92
 	add_child(_crown)
-	# Aura emblem on the chest.
-	var vp := SubViewport.new()
-	vp.size = Vector2i(128, 128)
-	_view = DeepFieldView.new()
-	_view.size = Vector2(128, 128)
-	_view.max_iter = 100
-	vp.add_child(_view)
-	add_child(vp)
-	DeepFieldView.throttle(vp, 4.0)
-	_patch_tex = vp.get_texture()
 	_apply(false, 0, false, false)
 	Session.changed.connect(refresh)
 	refresh()
@@ -81,12 +71,11 @@ func _ready() -> void:
 
 func refresh() -> void:
 	var w := Session.wallet
-	if w != "":
-		_view.apply_params(DeepField.for_identity(w))
 	_apply(Session.bars.size() > 0, Session.bars.size(), Session.leading.size() > 0, Session.ladder_rank == 1)
 	var model := get_parent().get_node_or_null("PlayerModel")
-	if model and model.has_method("set_arm_patch"):
-		model.set_arm_patch(_patch_tex if w != "" else null)
+	if model and model.has_method("set_specimen"):
+		# What every viewer sees on this avatar: the wallet's package ({} with no wallet: an unread plate).
+		model.set_specimen(PlayerSpecimen.for_wallet(w))
 	if model and Session.player != null:
 		if Session.player.soul != "":
 			model.apply_appearance(PlayerAppearance.from_identity(Session.player.soul, Session.player.aura))

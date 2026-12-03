@@ -2,10 +2,14 @@ extends SceneTree
 ## Renders the avatar in a lit studio: every head in a line-up, or one head in
 ## a strip of animation poses. Needs a renderer (Xvfb + lavapipe):
 ##   xvfb-run … godot --path . --resolution 1600x900 -s res://tools/avatar_sheet.gd -- \
-##       --out=/abs/sheet.png [--mode=heads|poses|closeup|outfits] [--head=rat] [--acc=crown,halo]
-##       [--body=male|female] [--outfit=pilot] [--seed=3] [--pose=idle|run|walk] [--wallet=0x…]
-## `outfits`: every design (Outfits.KINDS), male and female, in one line-up.
-## Nothing here touches the chain.
+##       --out=/abs/sheet.png [--mode=heads|poses|closeup|outfits|specimens] [--head=rat] [--acc=crown,halo]
+##       [--body=male|female] [--outfit=pilot] [--seed=3] [--pose=idle|run|walk] [--wallet=0x…[,0x…]] [--npc=<seed>]
+##       [--fov=<deg>] (zoom)
+## `outfits`: every design (Outfits.KINDS), male and female, in one line-up; with --wallet, every design
+## printed with that wallet's specimen. `specimens`: one avatar per --wallet (each wearing its own identity:
+## design, colours and specimen, PlayerSpecimen), facing you above and turned away below (the back print).
+## `closeup`: the first wallet (or --npc seed) front and back, near. --civilian drops the Ⓐ and jetpack.
+## Nothing here touches the chain: a specimen is pure (the wallet's Aura picks it).
 
 var _out := ""
 var _mode := "heads"
@@ -16,6 +20,9 @@ var _outfit := ""
 var _seed := 0
 var _pose := "idle"
 var _wallet := ""
+var _wallets: Array = []
+var _npc := -1
+var _fov := 0.0
 var _only: Array = []
 var _civilian := false
 
@@ -41,7 +48,12 @@ func _initialize() -> void:
 		elif a.begins_with("--only="):
 			_only = Array(a.substr(7).split(",", false))
 		elif a.begins_with("--wallet="):
-			_wallet = a.substr(9)
+			_wallets = Array(a.substr(9).split(",", false))
+			_wallet = String(_wallets[0]) if not _wallets.is_empty() else ""
+		elif a.begins_with("--npc="):
+			_npc = int(a.substr(6))
+		elif a.begins_with("--fov="):
+			_fov = float(a.substr(6))  # zoom: a narrower lens at the same spot
 		elif a.begins_with("--acc="):
 			_acc = Array(a.substr(6).split(",", false))
 	_run.call_deferred()
@@ -88,11 +100,15 @@ func _model(kind: String, acc: Array, at: Vector3) -> Node3D:
 	m.set("civilian", _civilian)
 	m.position = at
 	current_scene.add_child(m)
+	if _npc >= 0:
+		m.set_specimen(PlayerSpecimen.for_npc(_npc))
 	m.set_body(_body)
-	if _wallet != "":
+	if _wallet != "" and _mode != "outfits":
 		m.wear_identity(_wallet)
 	elif _outfit != "":
 		m.set_outfit(_outfit, _seed)
+		if _wallet != "":
+			m.set_specimen(PlayerSpecimen.for_wallet(_wallet))
 	m.set_head(kind, acc)
 	return m
 
@@ -100,7 +116,8 @@ func _model(kind: String, acc: Array, at: Vector3) -> Node3D:
 func _label(text: String, at: Vector3) -> void:
 	var l := Label3D.new()
 	l.text = text
-	l.font_size = 48
+	l.font = DeepFieldTheme.body_font()  # her kingdom sigils fall back to the system's fonts
+	l.font_size = 48 if _mode != "specimens" else 24
 	l.pixel_size = 0.004
 	l.position = at
 	l.modulate = Color(0.85, 0.9, 1.0)
@@ -145,21 +162,36 @@ func _run() -> void:
 		cam.position = Vector3(0.25, 1.5, 1.2 + kinds.size() * 1.15)
 		cam.look_at(Vector3(0.25, 0.9, -0.7))
 	elif _mode == "closeup":
-		models.append(_model(_head, _acc, Vector3(-0.55, 0, 0)))
-		var side := _model(_head, _acc, Vector3(0.75, 0, 0))
-		side.rotation_degrees.y = -65  # the left arm (and its Aura patch) toward the camera
-		# A stand-in for the Aura fractal patch (Gear draws the real one).
-		var g := GradientTexture2D.new()
-		g.gradient = Gradient.new()
-		g.gradient.set_color(0, Color(0.1, 0.2, 0.6))
-		g.gradient.set_color(1, Color(0.6, 1.0, 0.9))
-		g.fill = GradientTexture2D.FILL_RADIAL
-		g.fill_from = Vector2(0.5, 0.5)
-		for m in [models[0], side]:
-			m.set_arm_patch(g)
-		cam.fov = 35
-		cam.position = Vector3(0, 1.45, 4.2)
-		cam.look_at(Vector3(0.1, 1.15, 0))
+		# Front (the chest plate) and back (the print, or the jetpack's panel), near.
+		var front := _model(_head, _acc, Vector3(-0.42, 0, 0))
+		front.rotation_degrees.y = 12
+		var back := _model(_head, _acc, Vector3(0.42, 0, 0))
+		back.rotation_degrees.y = 180 + 25  # turned away, the left arm's stripes toward the camera
+		models.append_array([front, back])
+		var sp: Dictionary = front.specimen
+		_label(PlayerSpecimen.tag_line(sp) if not sp.is_empty() else "no specimen", Vector3(0, 1.98, 0.3))
+		cam.fov = 30
+		cam.position = Vector3(0, 1.42, 2.55)
+		cam.look_at(Vector3(0, 1.22, 0))
+	elif _mode == "specimens":
+		var ws: Array = _wallets if not _wallets.is_empty() else ["0x%040x" % 1]
+		var gap := 1.2
+		for row in 2:
+			_civilian = _civilian or row == 1  # turned away: off duty, so the back print shows (no jetpack)
+			for i in ws.size():
+				_wallet = String(ws[i])
+				var x := (i - (ws.size() - 1) * 0.5) * gap
+				var m := _model(_head, _acc, Vector3(x + row * gap * 0.5, 0, -row * 1.3))
+				m.rotation_degrees.y = 12 if row == 0 else 192
+				models.append(m)
+				if row == 0:
+					var sp: Dictionary = m.specimen
+					var who := "%s %s" % [sp.get("id", "—"), sp.get("name", "")] if not sp.is_empty() else "no specimen"
+					_label("%s\n%s %s · %s" % [who, PlayerSpecimen.sigils(), String(sp.get("material", "—")), _wallet.left(8)],
+						Vector3(x, 2.2 + 0.3 * (i % 2), 0.3))
+		cam.fov = 34
+		cam.position = Vector3(gap * 0.25, 1.75, 2.2 + ws.size() * 1.25)
+		cam.look_at(Vector3(gap * 0.25, 1.15, -0.65))
 	else:  # poses: idle, walk ×3, sprint ×2, falling, flying
 		var poses := [["idle", Vector3.ZERO, true, false], ["walk", Vector3(0, 0, 6), true, false], ["walk", Vector3(0, 0, 6), true, false],
 			["walk", Vector3(0, 0, 6), true, false], ["sprint", Vector3(0, 0, 14), true, false], ["sprint", Vector3(0, 0, 14), true, false],
@@ -175,6 +207,8 @@ func _run() -> void:
 		cam.fov = 36
 		cam.position = Vector3(0, 1.3, 13.5)
 		cam.look_at(Vector3(0, 1.0, 0))
+	if _fov > 0.0:
+		cam.fov = _fov
 	# Let the animation run; poses get staggered phases.
 	for f in 90:
 		for m in models:

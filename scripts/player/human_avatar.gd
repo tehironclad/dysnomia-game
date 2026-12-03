@@ -11,12 +11,21 @@ extends Node3D
 ## wallet alone, so every viewer sees the same; set_outfit(kind, seed) wears a
 ## given design (a player's own pick, an NPC's, or one the network syncs).
 ##
+## The specimen (Phase 11, Qingdoms): every outfit is printed with its wearer's
+## QFN-16 package (PlayerSpecimen: her organism, laminate and sixteen pads):
+## the chest plate (in the outfit mesh, rigid on spine_03), the back print, the
+## sleeve stripes and bank-colour trims, the laminate as the metal. A player
+## wears their WALLET's package (wear_identity / set_specimen), whatever design
+## they picked; an NPC (civilian, never given one) wears the package of the seed
+## it was first dressed with (PlayerSpecimen.for_npc); anyone else wears none
+## (the plate shows an unread package). Only uniforms change per wearer.
+##
 ## Locomotion picks Idle / Walk / Jog / Sprint by speed, matching playback to
 ## the ground speed so the feet don't skate; Crouch, Jump (start, loop, land)
 ## and a swimming stroke for jetpack flight. Blends are crossfades.
 ##
 ## Interface used by the controller, Gear, NPCs and the territory scene:
-## update_movement, set_head, set_body, set_outfit, wear_identity,
+## update_movement, set_head, set_body, set_outfit, wear_identity, set_specimen,
 ## set_suit_colors, apply_appearance, modulate_grey, set_crow, set_flying,
 ## set_territory_power, set_seated, set_air_pose, set_arm_patch.
 
@@ -25,6 +34,7 @@ const DIR := "res://assets/characters/quaternius/"
 const BODIES := OutfitTailor.RIG
 const ANIMS := DIR + "UAL1_Standard.glb"
 const SHADER := "res://assets/shaders/outfit.gdshader"
+const BADGE_SHADER := "res://assets/shaders/qfn_badge.gdshader"
 const LOOPS := ["Idle", "Walk", "Jog_Fwd", "Sprint", "Crouch_Idle", "Crouch_Fwd", "Jump", "Swim_Fwd", "Swim_Idle",
 	"Driving", "Sitting_Idle", "Sitting_Talking", "Idle_Talking", "Dance"]
 ## Ground speed (m/s) at which each clip plays at 1×.
@@ -36,12 +46,17 @@ const XFADE := 0.22
 
 static var _library: AnimationLibrary
 static var _shader: Shader
+static var _badge_shader: Shader
 
 var body_kind := "male"
 var head_kind := "bear"
 ## The outfit design (Outfits.KINDS) and the seed that picks its colours.
 var outfit_kind := DEFAULT_OUTFIT
 var outfit_seed := 0
+## The package worn (PlayerSpecimen; {} = none) and where it came from: "wallet" or "given" (set_specimen),
+## "npc" (an NPC's seed, decided once at its first dressing), "" (not decided yet).
+var specimen: Dictionary = {}
+var specimen_source := ""
 var body: Node3D
 var skeleton: Skeleton3D
 var anim: AnimationPlayer
@@ -88,6 +103,7 @@ var _overrides := {}
 var _boot_mat: StandardMaterial3D
 var _trim_mat: StandardMaterial3D
 var _trim_color := Color(0.45, 0.85, 1.0)
+var _jet_mat: ShaderMaterial  # the jetpack's back panel: the specimen's plate (qfn_badge.gdshader)
 ## The AFFECTION token's symbol (AFFECTION.symbol() reads "Ⓐ"), worn on every suit's chest.
 const AFFECTION_GLOW := Color(1.0, 0.56, 0.78)
 var _patch_tex: Texture2D  # the player's Aura fractal, worn as a patch on the left arm
@@ -135,6 +151,7 @@ func _build(kind: String) -> void:
 		_back = null
 		_badge = null
 		_patch = null
+		_jet_mat = null
 		outfit_mesh = null
 	body_kind = kind if BODIES.has(kind) else "male"
 	body = OutfitTailor.rig(body_kind)
@@ -180,10 +197,20 @@ func set_outfit(kind: String, seed_value: int = -1) -> void:
 		_redress()
 
 
-## The outfit an identity wears for every viewer: from the wallet address only.
+## The outfit an identity wears for every viewer: from the wallet address only
+## (the design, its colours and the wallet's specimen).
 func wear_identity(wallet: String) -> void:
 	var o := Outfits.for_identity(wallet)
+	set_specimen(o["specimen"])
 	set_outfit(o["kind"], o["seed"])
+
+
+## Wears `spec` (PlayerSpecimen.for_wallet / for_npc; {} = none) on whatever design is worn.
+func set_specimen(spec: Dictionary) -> void:
+	specimen = spec
+	specimen_source = "given" if spec.is_empty() else String(spec.get("source", "given"))
+	if skeleton:
+		_apply_colors()
 
 
 func _redress() -> void:
@@ -197,6 +224,7 @@ func _redress() -> void:
 	_back = null
 	_badge = null
 	_patch = null
+	_jet_mat = null
 	_dress()
 	if _grey:
 		_grey = false
@@ -233,6 +261,10 @@ func _material(atlas: String) -> Material:
 func _dress() -> void:
 	var o := OutfitTailor.build(body_kind, outfit_kind)
 	_anchors = o["anchors"]
+	if specimen_source == "" and civilian:
+		# An NPC nobody named: the package of the seed it is first dressed with (pure), kept through re-dressing.
+		specimen = PlayerSpecimen.for_npc(outfit_seed)
+		specimen_source = "npc"
 	_outfit_mats.clear()
 	_skin_mat = null
 	outfit_mesh = MeshInstance3D.new()
@@ -266,6 +298,12 @@ func _dress() -> void:
 func _apply_colors() -> void:
 	var c := _colors.duplicate()
 	c.merge(_overrides, true)
+	var sp := PlayerSpecimen.shader_params(specimen)
+	sp["motif_atlas"] = SpecimenMotif.atlas()
+	sp["back_print"] = _anchors.get("print", Vector4(0.0, 1.31, OutfitTailor.PRINT_HALF, -0.03))
+	sp["arm_band"] = _anchors.get("arm_band", Vector4(0.19, 0.44, 1.455, -0.07))
+	if sp.has("col_metal"):
+		c["metal"] = sp["col_metal"]  # the laminate is the metal, whatever else is overridden
 	for m in _outfit_mats:
 		var sm := m as ShaderMaterial
 		for slot in Outfits.SLOTS:
@@ -273,6 +311,13 @@ func _apply_colors() -> void:
 		sm.set_shader_parameter("col_skin", c["skin"])
 		sm.set_shader_parameter("col_trim", _trim_color)
 		sm.set_shader_parameter("grey", 1.0 if _grey else 0.0)
+		for k in sp:
+			sm.set_shader_parameter(k, sp[k])
+	if _jet_mat:
+		for k in sp:
+			_jet_mat.set_shader_parameter(k, sp[k])
+		_jet_mat.set_shader_parameter("col_metal", c["metal"])
+		_jet_mat.set_shader_parameter("grey", 1.0 if _grey else 0.0)
 	if _skin_mat:
 		var s: Color = c["skin"]
 		if _grey:
@@ -286,10 +331,18 @@ func outfit_color(slot: String) -> Color:
 	return _overrides.get(slot, _colors.get(slot, Color.GRAY))
 
 
+## The Ⓐ: on the right chest, the plate's mirror image (the plate is the left chest's: OutfitTailor._badge).
 func _affection_badge() -> void:
 	var h := Node3D.new()
-	h.scale = Vector3.ONE * 1.1
-	_badge = _attach("spine_03", _anchors.get("chest", Vector3(0, 1.4, 0.13)) - _rest_origin("spine_03"))
+	h.scale = Vector3.ONE * 0.85
+	var at: Vector3 = _anchors.get("chest", Vector3(0, 1.4, 0.13))
+	var plate: Dictionary = _anchors.get("badge", {})
+	if not plate.is_empty():
+		var pc: Vector3 = plate["centre"]
+		var pn: Vector3 = plate["normal"]
+		at = Vector3(-pc.x, pc.y, pc.z - OutfitTailor.BADGE_THICK)
+		h.basis = Basis(Quaternion(Vector3.BACK, Vector3(-pn.x, pn.y, pn.z).normalized()))
+	_badge = _attach("spine_03", at - _rest_origin("spine_03"))
 	_badge.get_node("Holder").add_child(h)
 	var glow := StandardMaterial3D.new()
 	glow.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
@@ -426,6 +479,22 @@ func _build_back() -> void:
 	strip.material_override = trim
 	strip.position = Vector3(0, 0.09, -0.052)
 	h.add_child(strip)
+	# Its back panel: the wearer's package (the back print is under the jetpack).
+	if _badge_shader == null:
+		_badge_shader = load(BADGE_SHADER)
+	_jet_mat = ShaderMaterial.new()
+	_jet_mat.shader = _badge_shader
+	var panel := MeshInstance3D.new()
+	panel.name = "SpecimenPanel"
+	var pq := QuadMesh.new()
+	pq.size = Vector2(0.19, 0.19)
+	panel.mesh = pq
+	panel.material_override = _jet_mat
+	panel.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	panel.position = Vector3(0, -0.018, -0.0512)
+	panel.rotation_degrees.y = 180.0
+	h.add_child(panel)
+	_apply_colors()
 	for sx in [-1.0, 1.0]:
 		var noz := MeshInstance3D.new()
 		var c := CylinderMesh.new()

@@ -10,6 +10,11 @@ class_name Outfits
 ## their own choice and only their own screen shows it until the network
 ## carries it (HumanAvatar.set_outfit is the hook: call it with the synced
 ## kind instead of wear_identity).
+##
+## Phase 11 (Qingdoms): the identity also carries the wearer's specimen, her
+## QFN-16 package for the wallet (PlayerSpecimen.for_wallet: the wallet's Aura,
+## wallet mod P, picks the organism). It is printed on whatever design they wear
+## (HumanAvatar.set_specimen), so a local pick changes the cut, never the specimen.
 
 const LOCAL_PATH := "user://identity.cfg"
 
@@ -142,17 +147,22 @@ static func hash32(key: String) -> int:
 	return h
 
 
-## The outfit an identity wears for everyone: {kind, seed}. `key` is the
-## wallet address (the same key the Aura patch and Deep Field picture use).
+## The outfit an identity wears for everyone: {kind, seed, specimen}. `key` is
+## the wallet address; `specimen` is its package (PlayerSpecimen.for_wallet; {}
+## when `key` is not an address).
 static func for_identity(key: String) -> Dictionary:
 	var h := hash32(key)
-	return {"kind": KINDS[h % KINDS.size()], "seed": (h >> 8) & 0xffffff}
+	return {"kind": KINDS[h % KINDS.size()], "seed": (h >> 8) & 0xffffff,
+		"specimen": PlayerSpecimen.for_wallet(key)}
 
 
-## An NPC's outfit from its seed (crowds lean casual).
+## An NPC's outfit from its seed (crowds lean casual), with the specimen of the
+## outfit's seed (PlayerSpecimen.for_npc): the one a HumanAvatar dressed with
+## that seed and no wallet wears, so either way an NPC wears the same.
 static func for_npc(seed_value: int) -> Dictionary:
 	var h := hash32("npc:%d" % seed_value)
-	return {"kind": CROWD[h % CROWD.size()], "seed": (h >> 8) & 0xffffff}
+	var s := (h >> 8) & 0xffffff
+	return {"kind": CROWD[h % CROWD.size()], "seed": s, "specimen": PlayerSpecimen.for_npc(s)}
 
 
 ## Slot colours for a design and seed: {main, light, …, skin}.
