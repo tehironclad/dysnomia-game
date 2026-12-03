@@ -525,7 +525,12 @@ the shared design is `entropy-ai-pulse/docs/QINGDOM_DESIGN.md`). One kernel, por
 | 11.W3 | The chest plate: her QFN-16 badge in the outfit mesh (rigid on `spine_03`), sixteen pads lit by level, the pin-1 dot, the die in the laminate; the jetpack's panel | `OutfitTailor`, `qfn_badge.gdshader`, `HumanAvatar` |
 | 11.W4 | Name tags name the specimen (organism and the four kingdom sigils); gear's Deep Field patch retired | `RemotePlayer`, `PlayerGear` |
 | 11.W5 | Tests and sheets | `tests/test_player_specimen.gd`, `tools/avatar_sheet.gd --mode=specimens` |
-| 11.L | The land: her specimen in relief (organism die + four quarters' segment chains), the ground light her plate, the sky her night; the same kernel as the site's map | (in progress) |
+| 11.L1 | The land kernel on the site: her organism's die at territory scale and a chain of four segment units per quarter sized by its pin levels, in plateau / rounded / cut channels with slope caps; Core plain, 0 m border; ink distances; node tests (determinism, flat Core, border, slopes on real territories, 21 forms + 19 organisms distinct) | entropy-ai-pulse `lib/qingdom-land.js`, `api/tests/qingdom-land.test.js` |
+| 11.L2 | The GDScript port, golden-checked to 1e-6 m (territories, every form, every organism, plan signatures), binned grids equal to the pure heights | `QingdomLand`, `tools/golden/qingdom_land.js`, `tests/test_qingdom_land.gd` |
+| 11.L3 | The Julia ground replaced: `JuliaHeightfield` samples the qingdom land (API kept, `compute(q, n)`), the ink field baked and cached, `inside` = raised forms; 725² in ≈ 1.5 s (was ≈ 5.4 s); `VERSION` 5, roads `VERSION` 2 | `heightfield.gd`, `territory_roads.gd`, tests (heightfield, fair, skyline, loading) |
+| 11.L4 | The ground shader draws her plate: night body, kingdom tints, organism and segment ink lit by level, woodcut grain (her package's grain lines + hatching), EDO-22 contours; roads, city lights along her outlines, regolith, relief light; the neighbours beyond the border the same way | `deep_field_terrain.gdshader`, `DeepFieldTerrain.set_plate/explain`, `border_ring.gd` |
+| 11.L5 | Her night sky: her colours in the nebula, no Mandelbrot field, the organism as a constellation | `deep_field_sky.gd`, `deep_field_sky.gdshader` |
+| 11.L6 | Tools: `preview_terrain.gd` (her plate + relief, forms and slope stats) | `tools/preview_terrain.gd` |
 
 ### Status board (coding sessions: tick these as WPs land)
 ```
@@ -542,7 +547,7 @@ P8  optional, not started. The .fkc cartridges are 6502 programs (some animated)
     source content first.
 P9  [x] 9.1 [x] 9.2 [x] 9.3 [x] 9.4 [x] 9.5 [x] 9.6 [x] 9.7 [x] 9.8 [x] 9.9 [x] 9.10 [x] 9.11 [x] 9.12 [x] 9.13 [x] 9.14 [x] 9.15   (2026-12-01; screenshot review still owed, §6.6)
 P10 [x] 10.1 [x] 10.2 [x] 10.3 [x] 10.4 [x] 10.5 [x] 10.6   (2026-12-03; 10.4 records 3 places outside their design quarter; eight checks, two pair states, LEARNINGS §26)
-P11 [x] 11.K [x] 11.P1 [x] 11.P2 [x] 11.P3 [x] 11.P4 [x] 11.W1 [x] 11.W2 [x] 11.W3 [x] 11.W4 [x] 11.W5 [ ] 11.L   (2026-12-03; the land stream is in progress)
+P11 [x] 11.K [x] 11.P1 [x] 11.P2 [x] 11.P3 [x] 11.P4 [x] 11.W1 [x] 11.W2 [x] 11.W3 [x] 11.W4 [x] 11.W5 [x] 11.L1 [x] 11.L2 [x] 11.L3 [x] 11.L4 [x] 11.L5 [x] 11.L6   (2026-12-03; no fractals left in the ground, sky, pictures or players)
 ```
 
 ---

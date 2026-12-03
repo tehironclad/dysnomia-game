@@ -88,7 +88,6 @@ frame-rate target before any level changes. Levels change detail only: every lev
 | view distance | 800 m, depth fog over its last half | 1000 m, depth fog | the setting (1300 m) | the setting | ≥ 1800 m |
 | ground mesh (collider stays 1 m) | 4 m (182²), no shadow proxy | 4 m, no shadow proxy | 2 m (363²) + proxy | 2 m + proxy | 2 m + proxy |
 | neighbours' ground mesh | 8 m (91²) | 8 m | 4 m (181²) | 4 m | 4 m |
-| fractal iterations (ground / dive) | 24 / 40 | 40 / 70 | 64 / 110 | 96 / 160 | 128 / 200 |
 | sky | stars, Eris, sun | full | full | full | full |
 | visitors, dancers, particles (`Config.crowd/particles`) | 35 % (rave: 4) | 50 % (rave: 6) | 75 % | 100 % | 100 % |
 | DetailCull K (props end at ≈ K × size) | 70 | 100 | 170 | 240 | 400 |

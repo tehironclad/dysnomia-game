@@ -18,7 +18,7 @@ func test_road_cache_keys() -> void:
 
 
 func test_ground_mesh_arrays() -> void:
-	var hf := JuliaHeightfield.compute(DeepField.for_territory(Registry.get_territory(ILLINOIS)), ILLINOIS, 33)
+	var hf := JuliaHeightfield.compute(Registry.get_territory(ILLINOIS), 33)
 	var fine := DeepFieldTerrain.grid_arrays(hf, 2)
 	var coarse := DeepFieldTerrain.grid_arrays(hf, 4)
 	eq((fine[Mesh.ARRAY_VERTEX] as PackedVector3Array).size(), 17 * 17, "step 2 over 33 samples: 17²")

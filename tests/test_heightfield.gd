@@ -1,14 +1,11 @@
 extends TestCase
-## The ground must be a pure function of the territory's numbers.
+## The ground must be a pure function of the territory's numbers: her specimen in relief (QingdomLand, Phase 11),
+## sampled on a grid, with its ink field.
 
 const ILLINOIS := "0xd127839b83cbf537c29b7d268c135f745a0da2e8"
-## Pinned at n=33. If the mapping changes on purpose, bump
-## JuliaHeightfield.VERSION (invalidates caches) and update this.
-## v3 (2026-11-24): SIZE_M 512 → 724 m. The chain → shape mapping (Deep Field
-## params, relief_params, the Julia frame) is unchanged; the frame is drawn over
-## the larger square, so the same samples land on different metres. v4: the
-## Core's flat plain 120/190 m (was 90/160), room for the spread-out places.
-const PINNED := {"0xd127839b83cbf537c29b7d268c135f745a0da2e8": -5627870978467576679}
+## Pinned at n=33. If the land changes on purpose, bump JuliaHeightfield.VERSION (invalidates caches) and update this.
+## v5 (2026-12-03): the qingdom land replaces the Julia set (QingdomLand v1, matched to the site's lib/qingdom-land.js).
+const PINNED := {"0xd127839b83cbf537c29b7d268c135f745a0da2e8": -3474164953704130315}
 
 
 func _q(addr: String) -> Dictionary:
@@ -17,34 +14,49 @@ func _q(addr: String) -> Dictionary:
 
 func test_deterministic() -> void:
 	var q := _q(ILLINOIS)
-	var p := DeepField.for_territory(q)
-	var a := JuliaHeightfield.compute(p, ILLINOIS, 33)
-	var b := JuliaHeightfield.compute(p, ILLINOIS, 33)
+	var a := JuliaHeightfield.compute(q, 33)
+	var b := JuliaHeightfield.compute(q, 33)
 	eq(a.fingerprint(), b.fingerprint(), "same input, same ground")
 	eq(a.heights.size(), 33 * 33)
+	eq(a.ink, b.ink, "same ink")
+	eq(a.ink_n, 33, "ink at the grid's size below 512")
 
 
 func test_pinned_fingerprint() -> void:
-	var a := JuliaHeightfield.compute(DeepField.for_territory(_q(ILLINOIS)), ILLINOIS, 33)
+	var a := JuliaHeightfield.compute(_q(ILLINOIS), 33)
 	if PINNED[ILLINOIS] == 0:
 		fail("pin me: fingerprint = %d" % a.fingerprint())
 		return
-	eq(a.fingerprint(), PINNED[ILLINOIS], "mapping changed without a VERSION bump?")
+	eq(a.fingerprint(), PINNED[ILLINOIS], "land changed without a VERSION bump?")
 
 
-func test_core_is_flat_and_on_the_plateau() -> void:
-	var hf := JuliaHeightfield.compute(DeepField.for_territory(_q(ILLINOIS)), ILLINOIS, 65)
+func test_grid_is_the_kernel() -> void:
+	# Every stored height is QingdomLand.height() at its grid point (the threads and bins change nothing).
+	var q := _q(ILLINOIS)
+	var hf := JuliaHeightfield.compute(q, 65)
+	var sp := JuliaHeightfield.sample_spacing(65)
+	var worst := 0.0
+	for r in range(0, 65, 4):
+		for c in range(0, 65, 3):
+			var x := -JuliaHeightfield.SIZE_M * 0.5 + c * sp
+			var z := -JuliaHeightfield.SIZE_M * 0.5 + r * sp
+			worst = maxf(worst, absf(hf.heights[r * 65 + c] - QingdomLand.height(hf.plan, x, z)))
+	check(worst < 1e-5, "grid = kernel (worst %s m)" % str(worst))
+	eq(hf.plan.id, Qingdom.of(q).id, "the organism is Qingdom's")
+
+
+func test_core_is_flat_on_the_plain() -> void:
+	var hf := JuliaHeightfield.compute(_q(ILLINOIS), 65)
 	near(hf.height_at(0.0, 0.0), hf.core_height, 1e-4, "centre")
 	near(hf.height_at(10.0, -12.0), hf.core_height, 1e-4, "inside the core disc")
-	check(hf.core_height > JuliaHeightfield.PLATEAU_M * 0.9, "core sits on the plateau: %f" % hf.core_height)
+	near(hf.height_at(-70.0, 80.0), hf.core_height, 1e-4, "the plain reaches 120 m")
+	near(hf.core_height, JuliaHeightfield.PLATEAU_M, 1e-6, "the Core sits on the plain's height")
 
 
 func test_different_territories_differ() -> void:
 	var all: Array = Registry.all()
-	var a = all[0]
-	var b = all[1]
-	var ha := JuliaHeightfield.compute(DeepField.for_territory(a), a["address"], 33)
-	var hb := JuliaHeightfield.compute(DeepField.for_territory(b), b["address"], 33)
+	var ha := JuliaHeightfield.compute(all[0], 33)
+	var hb := JuliaHeightfield.compute(all[1], 33)
 	check(ha.fingerprint() != hb.fingerprint(), "two territories, two grounds")
 
 
@@ -57,50 +69,25 @@ func test_cache_roundtrip() -> void:
 	check(FileAccess.file_exists(path), "cached to disk")
 	var cached := JuliaHeightfield.for_territory(q, 33)
 	eq(cached.fingerprint(), fresh.fingerprint(), "cache returns identical heights")
+	eq(cached.ink, fresh.ink, "and the same ink")
+	eq(cached.plan.id, fresh.plan.id, "and its plan")
 
 
-# --- Relief v2: landforms from the territory's own numbers ---------------------------
-
-func test_relief_params_are_pure_and_in_range() -> void:
-	var all: Array = Registry.all()
-	for i in range(0, all.size(), maxi(1, all.size() / 60)):
-		var a := JuliaHeightfield.relief_params(DeepField.for_territory(all[i]))
-		eq(a, JuliaHeightfield.relief_params(DeepField.for_territory(all[i])), "same numbers, same landforms")
-		var r := float(a["relief"])
-		check(r >= 10.0 and r <= 27.0, "relief %f m" % r)
-		check(float(a["terrace"]) >= 2.0 and float(a["terrace"]) <= 3.5, "terrace step")
-		check(float(a["crater"]) >= 0.08 and float(a["crater"]) <= 0.2, "crater reach")
-		check(int(a["rays"]) >= 3, "canyon rays")
-		check(float(a["canyon"]) >= 5.0 and float(a["canyon"]) <= 10.0, "canyon depth")
-
-
-func test_terraces_have_flat_treads() -> void:
-	near(JuliaHeightfield.terrace(2.2, 2.0), 2.0, 1e-9, "on a tread")
-	near(JuliaHeightfield.terrace(3.2, 2.0), 2.0, 1e-9, "still the same tread")
-	near(JuliaHeightfield.terrace(4.0, 2.0), 4.0, 1e-9, "next step")
-	var last := -1.0
-	for i in 200:
-		var h := JuliaHeightfield.terrace(i * 0.05, 2.5)
-		check(h >= last - 1e-9, "never goes down")
-		last = h
-
-
-func test_ground_has_real_relief_not_flat() -> void:
-	# Several territories: land rises well above the Core's plain, canyons stay
-	# bounded, the Core stays on the plateau, and every border sits at 0 m.
+func test_ground_has_real_relief_and_meets_the_border() -> void:
+	# Several territories: the forms rise over the Core's plain, cuts stay above 0 m, the Core stays on the
+	# plain, and every border sits at 0 m.
 	var all: Array = Registry.all()
 	for a in [ILLINOIS, all[1]["address"], all[7]["address"], all[200]["address"]]:
 		var q := _q(a)
-		var hf := JuliaHeightfield.compute(DeepField.for_territory(q), a, 65)
+		var hf := JuliaHeightfield.compute(q, 65)
 		var lo := INF
 		var hi := -INF
 		for h in hf.heights:
 			lo = minf(lo, h)
 			hi = maxf(hi, h)
-		check(hi - hf.core_height >= 4.0, "%s: highlands rise %.1f m over the Core" % [q["name"], hi - hf.core_height])
-		check(hi <= JuliaHeightfield.PLATEAU_M + 40.0, "%s: bounded (%.1f m)" % [q["name"], hi])
-		check(lo >= -12.0, "%s: canyons bounded (%.1f m)" % [q["name"], lo])
-		near(hf.core_height, JuliaHeightfield.PLATEAU_M, 0.5, "the Core sits on the plateau's plain")
+		check(hi - hf.core_height >= 4.0, "%s: forms rise %.1f m over the Core" % [q["name"], hi - hf.core_height])
+		check(hi <= JuliaHeightfield.PLATEAU_M + 24.0, "%s: bounded (%.1f m)" % [q["name"], hi])
+		check(lo >= 0.0, "%s: no pit under the border's level (%.1f m)" % [q["name"], lo])
 		for i in hf.n:
 			near(hf.heights[i], 0.0, 1e-6, "north border at 0 m")
 			near(hf.heights[(hf.n - 1) * hf.n + i], 0.0, 1e-6, "south border at 0 m")
@@ -108,21 +95,51 @@ func test_ground_has_real_relief_not_flat() -> void:
 			near(hf.heights[i * hf.n + hf.n - 1], 0.0, 1e-6, "east border at 0 m")
 
 
-func test_external_angle_matches_arg_far_away() -> void:
-	# Far from the set Böttcher's coordinate is ≈ z, so the angle is ≈ arg z.
-	var p := DeepField.for_territory(_q(ILLINOIS))
-	for k in 8:
-		var a := -PI + 0.3 + k * 0.75
-		var g := JuliaHeightfield.external_angle(p, 40.0 * cos(a), 40.0 * sin(a), 3)
-		near(angle_difference(g, a), 0.0, 0.01, "angle %f" % a)
+func test_walkable_at_full_resolution() -> void:
+	# 1 m samples, as the collider: the slopes stay walkable (only terrace risers are steep, on purpose).
+	for a in [ILLINOIS, "0xe4169cf239e2fdc6e6e4a3a6fa0a703058ce400b"]:
+		var hf := JuliaHeightfield.compute(_q(a), 363)
+		var st := hf.slope_stats()
+		check(float(st["p95"]) < 30.0, "%s: p95 %.1f°" % [a, float(st["p95"])])
+		check(float(st["max"]) < 62.0, "%s: max %.1f°" % [a, float(st["max"])])
+		check(float(st["steep_pct"]) < 2.0, "%s: %.2f%% over 40°" % [a, float(st["steep_pct"])])
+
+
+func test_inside_marks_the_raised_forms() -> void:
+	var hf := JuliaHeightfield.compute(_q(ILLINOIS), 65)
+	var on := 0
+	for k in hf.inside.size():
+		on += hf.inside[k]
+		if hf.inside[k] == 1:
+			check(hf.heights[k] > 0.5, "a raised form stands above the border's level")
+	check(on > 0 and on < hf.inside.size() / 2, "the forms cover part of the land (%d of %d)" % [on, hf.inside.size()])
+	var c := 32 * 65 + 32
+	eq(hf.inside[c], 0, "the Core plain is not a form")
+
+
+func test_ink_field() -> void:
+	var hf := JuliaHeightfield.compute(_q(ILLINOIS), 129)
+	eq(hf.ink.size(), 129 * 129 * 3)
+	var img := hf.ink_image()
+	check(img != null and img.get_width() == 129, "an RGB image for the shader")
+	var near_o := 0
+	var near_s := 0
+	for k in 129 * 129:
+		if hf.ink[k * 3] < 40:
+			near_o += 1
+		if hf.ink[k * 3 + 1] < 40:
+			near_s += 1
+			check(hf.ink[k * 3 + 2] > 0, "segment ink carries its unit's level")
+	check(near_o > 50, "the organism's outlines are drawn (%d texels)" % near_o)
+	check(near_s > 50, "the segments' outlines are drawn (%d texels)" % near_s)
 
 
 func test_progress_clears_when_done() -> void:
 	var q := _q(ILLINOIS)
 	eq(JuliaHeightfield.progress_of(ILLINOIS, 65), -1.0, "nothing running")
-	var hf := JuliaHeightfield.compute(DeepField.for_territory(q), ILLINOIS, 65)
+	var hf := JuliaHeightfield.compute(q, 65)
 	eq(JuliaHeightfield.progress_of(ILLINOIS, 65), -1.0, "cleared when the compute returns")
-	eq(hf.fingerprint(), JuliaHeightfield.compute(DeepField.for_territory(q), ILLINOIS, 65).fingerprint(), "progress tracking leaves the result alone")
+	eq(hf.fingerprint(), JuliaHeightfield.compute(q, 65).fingerprint(), "progress tracking leaves the result alone")
 
 
 func test_loading_bar_overall() -> void:

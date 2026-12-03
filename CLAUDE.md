@@ -46,8 +46,9 @@
   errors, and should print none.
 - `godot --headless --path . -s res://tools/preview_emblems.gd -- --out=<abs dir>` CPU-renders Deep
   Field pictures to PNG. You can view them without a GPU.
-- `godot --headless --path . -s res://tools/preview_terrain.gd -- --out=<abs dir>` writes Julia-heightfield
-  previews and prints slope stats per territory.
+- `godot --headless --path . -s res://tools/preview_terrain.gd -- --out=<abs dir> [--n=257] [--qing=0x…,…]` writes
+  previews of the qingdom land (her plate's look + a relief sheet) and prints each territory's organism, four forms
+  with their pin levels, compute time and slope stats.
 - If a headless run hangs with no output, a script probably failed to parse: run `tools/check.sh`
   first. A class that doesn't compile makes `-s` tools hang instead of erroring.
 - In `-s` tool scripts, don't reference by name any class that uses autoloads (Chain, Registry…). At
@@ -166,7 +167,7 @@
 - Borders (`scripts/world/border/`): `Neighbours` picks the nearest QING in each quarter of the raw HECKE
   plane (BigInt, LEARNINGS §6); `BorderRing` draws force fields (`border_field.gdshader`), the neighbours'
   ground at 181² and their names, and runs the crossing (Admitted(LAU) read back; Join if not admitted).
-  Terrain relief model: LEARNINGS §11 "Relief". Shots: `--view=relief` and `--view=border_n|e|s|w`.
+  Terrain relief model: LEARNINGS §27d (the qingdom land). Shots: `--view=relief` and `--view=border_n|e|s|w`.
 - Size and layout: a territory is 724 m square (`JuliaHeightfield.SIZE_M`; LEARNINGS §11 "Size"). Place
   new buildings with `LandmarkPlan.find_site` inside `TerritoryLayout.BORDER_KEEP_M`, clear of the sites
   already placed, and add them to `territory_v2._road_places()` so a road (`scripts/world/roads/`) reaches them.
@@ -327,6 +328,14 @@
   (`SpecimenMotif`, from `PlateDraw.die`; `tools/bake_motifs.gd` after a die change). Remote tags add
   `QFN-07 Chironex  ❖◈▲✦` under the name. Sheets: `avatar_sheet.gd -- --mode=specimens --wallet=0x…,0x…`
   (`--mode=closeup`, `--npc=<seed>`, `--fov=`). Tests: `tests/test_player_specimen.gd`.
+  The land (LEARNINGS §27d): the ground is her specimen in relief. `QingdomLand` (`scripts/qfn/qingdom_land.gd`, port of
+  the site's `lib/qingdom-land.js`; goldens `node tools/golden/qingdom_land.js <entropy-ai-pulse>`,
+  `tests/test_qingdom_land.gd`): `plan(q)` → organism die (12.8 m a unit) + four segment chains (124–318 m on each
+  axis, unit size by `quarter.levels`) as primitives; `height/sample(plan, x, z)`; `bins` + `grid_rows`/`ink_rows` for
+  fast grids. `JuliaHeightfield` (name kept) samples it at 725² with an ink field (`ink`, `ink_image()`); Core plain
+  16 m to 120 m, border 0 m. The ground shader draws her plate (night body, kingdom tints, ink by level, woodcut grain,
+  EDO contours); the sky draws the organism as a constellation (`DeepFieldSky.constellation`). The site's Land tab
+  (`qing.html`, `lib/qingdom-chart.js`) draws the same map. Shots: `--view=aerial|relief|ground|border_n --qing=0x…`.
 
 **Research source:** `tehironclad/entropy-ai-pulse`. Attach it read-only when a WP says "port from …".
 Notes from the contracts' author (Maria), sorted into verified / her reading / not live / ignore: LEARNINGS §25.

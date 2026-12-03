@@ -2,8 +2,9 @@ class_name BorderRing
 extends Node3D
 ## A territory's four borders (WP: neighbours). On each side stands a
 ## translucent force field; beyond it lies the neighbouring QING's own ground
-## (its Deep Field heightfield at 181², drawn in its own colours) under its
-## real name, or nothing at all where no QING lies that way (the edge of the map).
+## (its own qingdom land, the same QingdomLand kernel at 181², drawn as its own plate:
+## its kingdoms, its laminate, its ink) under its real name, or nothing at all where
+## no QING lies that way (the edge of the map).
 ## Which QING is next door comes from Neighbours (HECKE coordinates, checked
 ## against MAP.GetMapQing). Everything drawn depends only on territory state.
 ##

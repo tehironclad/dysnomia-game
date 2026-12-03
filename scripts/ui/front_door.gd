@@ -177,14 +177,21 @@ func _build_backdrop() -> void:
 	_vp.add_child(_cam)
 	_cam.current = true
 	if not featured.is_empty():
-		var p := DeepField.for_territory(featured)
-		var c: Array = p["c"]
-		_sky_mat.set_shader_parameter("c", Vector2(c[0], c[1]))
+		# Her night (Phase 11, the land stream): no Mandelbrot field; her night colours, and the featured QING's
+		# organism as a constellation (the same plan as its ground; DeepFieldSky.constellation).
 		_sky_mat.set_shader_parameter("star_seed", float(BigInt.mod_int(BigInt.from_hex(String(featured["address"])), 9973)))
-		_sky_mat.set_shader_parameter("field_strength", 0.2)
-		_sky_mat.set_shader_parameter("field_dir", Vector3(-0.62, 0.42, -0.66).normalized())
-		_sky_mat.set_shader_parameter("neb_a", Vector3(p["color"][0], p["color"][1], p["color"][2]) * 0.6)
-		_sky_mat.set_shader_parameter("neb_b", Vector3(p["color2"][0], p["color2"][1], p["color2"][2]) * 0.6)
+		_sky_mat.set_shader_parameter("field_strength", 0.0)
+		_sky_mat.set_shader_parameter("base_color", DeepFieldSky.NIGHT_BASE)
+		_sky_mat.set_shader_parameter("neb_a", DeepFieldSky.NEB_A)
+		_sky_mat.set_shader_parameter("neb_b", DeepFieldSky.NEB_B)
+		var con := DeepFieldSky.constellation(QingdomLand.plan(featured))
+		_sky_mat.set_shader_parameter("con_lines", con.lines)
+		_sky_mat.set_shader_parameter("con_line_n", (con.lines as PackedVector4Array).size())
+		_sky_mat.set_shader_parameter("con_stars", con.stars)
+		_sky_mat.set_shader_parameter("con_star_n", (con.stars as PackedVector3Array).size())
+		_sky_mat.set_shader_parameter("con_dir", Vector3(-0.5, 0.35, -0.79).normalized())
+		_sky_mat.set_shader_parameter("con_color", DeepFieldTerrain.LAMINATE.get(String(QfnPackage.of(featured).material), DeepFieldTerrain.LAMINATE["gold"]))
+		_sky_mat.set_shader_parameter("con_strength", 0.9)
 		_sky_mat.set_shader_parameter("eris_dir", Vector3(0.75, 0.55, -0.35).normalized())
 	# Readability: a dark wash under the doors (left) and the strip (bottom).
 	add_child(_wash(Vector2(1, 0), [0.0, 0.42, 0.62], [0.9, 0.55, 0.0]))

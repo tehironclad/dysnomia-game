@@ -4,8 +4,10 @@
 // - Eris: fixed in the sky (Dysnomia is tidally locked), true angular size,
 //   lit by the far sun with a real terminator;
 // - the sun: a point (96 AU away it is "just another star"), brightest one;
-// - "you are here": the Mandelbrot set drawn faintly across the sky, with this
-//   territory's c marked; its Julia set is the ground underfoot.
+// - "you are here": the Mandelbrot set drawn faintly across the sky, with a c marked (the front door and
+//   the Field still use it; a territory's sky turns it off);
+// - her night (Phase 11, a territory's sky): her book's night colours in the nebula, and her organism's die
+//   drawn faintly as a constellation (con_*), from the same plan as the ground (QingdomLand).
 shader_type sky;
 
 
@@ -31,6 +33,16 @@ uniform float aurora = 0.0;
 uniform float sky_time = 0.0;
 // Potato quality: stars, Eris and the sun only (no nebula, no Mandelbrot field).
 uniform bool simple = false;
+// Her organism as a constellation: up to 48 lines (x1, y1, x2, y2) and 48 stars (x, y, brightness) in a plane
+// of about ±1, drawn round con_dir across con_span_deg, in her laminate's colour.
+uniform int con_line_n = 0;
+uniform vec4 con_lines[48];
+uniform int con_star_n = 0;
+uniform vec3 con_stars[48];
+uniform vec3 con_dir = vec3(-0.45, 0.55, -0.7);   // north-west, 33° up: clear of Eris (north-east)
+uniform float con_span_deg = 46.0;
+uniform vec3 con_color : source_color = vec3(0.93, 0.77, 0.3);
+uniform float con_strength = 0.0;
 
 float n_hash(vec3 p) {
 	p = fract(p * 0.1031);
@@ -140,6 +152,39 @@ void sky() {
 			float dc = length(p - c);
 			float ring = exp(-pow((dc - 0.035) / 0.006, 2.0)) + exp(-dc * dc / 0.00008) * 1.5;
 			col += mark_color * ring * 0.9 * fade;
+		}
+	}
+
+	// Her organism as a constellation: the die's lines faint, its stars a little brighter.
+	if (con_strength > 0.0 && !simple) {
+		vec3 cf = normalize(con_dir);
+		float cc = dot(d, cf);
+		if (cc > 0.5) {
+			vec3 cr = normalize(cross(cf, vec3(0.0, 1.0, 0.0)));
+			vec3 cu = cross(cr, cf);
+			vec2 cq = vec2(dot(d, cr), dot(d, cu)) / cc / tan(radians(con_span_deg * 0.5));
+			if (max(abs(cq.x), abs(cq.y)) < 1.25) {
+				float px_c = 2.0 / 900.0;
+				float lines = 0.0;
+				for (int i = 0; i < 48; i++) {
+					if (i >= con_line_n) { break; }
+					vec4 L = con_lines[i];
+					vec2 a = L.xy;
+					vec2 e = L.zw - a;
+					float t = clamp(dot(cq - a, e) / max(dot(e, e), 1e-8), 0.0, 1.0);
+					float dl = length(cq - a - e * t);
+					lines = max(lines, exp(-dl * dl / (px_c * px_c * 1.6)));
+				}
+				float st = 0.0;
+				for (int i = 0; i < 48; i++) {
+					if (i >= con_star_n) { break; }
+					vec3 S = con_stars[i];
+					float ds = length(cq - S.xy);
+					st += S.z * (exp(-ds * ds / (px_c * px_c * 2.0)) * 1.6 + exp(-ds / (px_c * 6.0)) * 0.12);
+				}
+				float cfade = 1.0 - smoothstep(1.0, 1.25, max(abs(cq.x), abs(cq.y)));
+				col += con_color * (lines * 0.07 + st * 0.8) * con_strength * cfade * smoothstep(-0.02, 0.15, d.y);
+			}
 		}
 	}
 

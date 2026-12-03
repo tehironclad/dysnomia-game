@@ -470,7 +470,7 @@ Distilled from the site's audit rounds. Each was a real bug there, so each is a 
   - outside: distance estimate `de = .5|z|ln|z|/|dz|` gives a bright filament core `e^{−de/1.6px}` and a
     halo `e^{−de/22px}`, plus style bands from the smooth iteration `ν`.
   - The GLSL ports almost one-to-one to Godot shaders.
-- **Relief** (the ground, `JuliaHeightfield` v2, 2026-11-24). Every landform is a function of the
+- **Relief** (RETIRED 2026-12-03: the ground is now her specimen in relief, §27d; kept here as history). (The ground, `JuliaHeightfield` v2, 2026-11-24.) Every landform is a function of the
   territory's Deep Field numbers (`relief_params`), never of the viewer:
   - inside the set: the plateau (22 m) rises into **terraced mesas** with distance from the coast
     (`1 − e^{−coast/mesa_w}`), plus a **dome over the orbit trap** s; a **summit crater** where s → 0
@@ -1428,3 +1428,107 @@ is the large form, the sixteen pads are lit by level, and the laminate is the fi
 
 | Where | What | Whose |
 |
+
+### 27d. The land is her specimen in relief (replaces §11 "Relief")
+
+The Julia-set ground (§11 "Relief", `JuliaHeightfield` v2–v4, the maintainer's idea) is retired. Every territory's
+ground is now its qingdom drawn as one of her specimens, in relief. One pure height kernel, the site's
+`lib/qingdom-land.js`, ported to `QingdomLand` (`scripts/qfn/qingdom_land.gd`) and matched by goldens to 1e-6 m, so the
+site's chart and the game's ground are the same map.
+
+**The body** (x east, z south, north = −Z, the Core at the centre, 724 m square):
+- The Core plain: flat at **16 m** (`QingdomLand.CORE_H`; it was 22 m, the old plateau; every place reads heights
+  relative to the Core, so nothing else moved) to 120 m from the Core; the forms fade in between 120 and 190 m
+  (`PLAIN_IN_M`/`PLAIN_OUT_M`, as before).
+- The body's edge: from the border inward the land rises from 0 to 16 m over 56 m (`BEVEL_M`), and the forms fade in
+  over 8–60 m. Every border is exactly 0 m, so a neighbour meets this land level at the force field, with a shallow
+  moat between two specimens.
+
+**The large form: her organism's die** (`Qingdom.of(q).pkg.k`, 0–18). Her drawing (`lib/qfn.js` `die()`, centred on
+(100, 95) of its viewBox, after her descriptions in vol. I pp. 9–10) at **12.8 m per unit**, so its 22-unit radius
+reaches 282 m. What she strokes is a ridge (rims, walls, needles, conduits), what she cuts is a cut (siphons, canals,
+grooves, slits, pores), what she fills is a plateau (lobes, cells, chambers, snap-valves). Inside the Core plain her
+inner marks (Velella's drain, Cranchiid's statocyst, Aulacantha's capsule…) are ink only. How each reads:
+`QingdomLand.ORGANISM_RELIEF` (Velella: float rings at 192 and 282 m, four siphon canals cut along the diagonals;
+Cranchiid: four broad rimmed lobes on the axes; ORIGO: one ring round the plain at 154 m; …).
+
+**The quarters: her segment chains.** Each quarter (the wedge between the diagonals; north/south where |z| ≥ |x|, as
+the borders and `QfnQuarters`) holds a chain of four units of its form (`Qingdom`: one of her six segments of that
+kingdom by the bank's number mod 6, or one of her three machines in the east by Entropy mod 3), running outward along
+its axis from 124 to 318 m "like syllables of a word". Each unit carries one of the quarter's four pin levels
+(`quarter.levels`, two bits each of the quarter's own number; since the coordinator's merge the north reads
+Waat ÷ Offset): its length is (2 + level) shares of the run, its half-width 40/56/72/88 m (never past 0.62 of its
+distance from the Core), its height 4/7/10/13 m before the slope cap. A level-0 unit is the dim pad: small and low,
+but drawn. A quarter with no number has no form and stays the bare body. The west quarter is the founder's mark: one
+founder made 559 territories, and they share it. How each form reads: `QingdomLand.FORM_RELIEF` (Equisetum: a hollow
+ribbed stem with a toothed nodal collar per unit; Chara: a streaming causeway with the cyclosis loop cut on each cell;
+Lemna: oval frond pads budding daughters on alternate sides; Marchantia: hexagonal chambers with a pore; Salicornia:
+barrels joined by collars; Utricularia: rimmed bladder basins with trigger hairs; Chaetopterus: a tube with paddle-fan
+pairs; Tomopteris: flapper pairs on a cut canal; Milnesium: somite barrels with clawed legs; Colossendeis: a thin trunk
+with long jointed legs; Acanthopleura: eight overlapping plates in a girdle; Membranipora: box zooids two abreast;
+Neurospora: septa with pores and Woronin plugs; Rhizoctonia: dolipore barrels between curved caps; Coprinopsis: clamp
+arches; Geotrichum: blocks breaking apart; Cladonia: scyphus cups; Pilobolus: discharge bulbs; MONIAC: walled tanks
+with weirs; Whirlwind: a solder-ball grid; VSEn CTC: crossbars).
+
+**How relief is made** (all ours): every form is a list of primitives (ring, stroke, disc, rounded box, ellipse,
+triangle; `QingdomLand.STRIDE` = 18 doubles each) with a compact support, in three channels: **plateaus** (terraced,
+2.5 m steps, riser 45 % of a step; the highest wins), **rounded forms** on top (added; the highest wins) and **cuts**
+(subtracted; the deepest wins). Each primitive's height is capped by its own width (rounded forms ≤ 0.62 grade,
+plateaus ≤ 0.45 before terracing), so the land stays walkable; only terrace risers are steeper, on purpose. Slopes at
+1 m (the collider's resolution): p50 ≈ 6°, p95 ≈ 23°, max ≈ 58° on risers, < 1 % over 40° (the Julia ground: p95
+24–33°, max 36–57°, up to 2.8 % over 40°). Heights 0–35 m.
+
+**The ink field.** With the heights, `JuliaHeightfield` bakes an ink field (`ink`, `ink_n`² RGB, `ink_n` = the samples
+up to 725, so ≈ 1 m texels on the main ground and 4 m on a neighbour's): R = distance to the nearest outline of the
+organism's form, G = of the segments' forms (0…16 m → 0…255), B = that segment unit's pin level ((L + 1)·64 − 1, 0 = no
+segment near). Strokes draw on their line, fills on their outline; `ink: false` keeps a helper out of the drawing.
+`JuliaHeightfield.inside` now marks the raised forms (more than 0.75 m above the body).
+
+**Exactness.** Doubles everywhere, the same operations in the same order as the JS (min/max combinations, so the order
+of primitives does not matter; quadratic Béziers and arcs are short strokes). The grid is fast because primitives are
+binned in 16 m cells (`QingdomLand.bins`, conservative: every distance is 1-Lipschitz), and the binned grid equals the
+pure `height()` (tested). Goldens: `node tools/golden/qingdom_land.js <entropy-ai-pulse>` → `tests/golden/
+qingdom_land.json` (62 territories × 40 points, each of the 21 forms alone, each of the 19 organisms alone, plan
+signatures); `tests/test_qingdom_land.gd` matches heights, ink and levels to 1e-6.
+
+**Cost.** A 725² compute (heights + ink, 3 threads on this 4-core box) takes ≈ 1.25–1.45 s; the Julia ground took
+≈ 5.4 s here ("~8 s" in the docs). `tools/load_time.gd` on Illinois (High, headless, other sessions sharing the box):
+cold build 7,122 → 3,177 ms (heightfield 5,399 → 1,248 ms), the frozen frame 7,698 → 3,658 ms; warm build 1,799 →
+1,716 ms. Cached on disk (`user://cache/terrain/v5_*`: heights 2.1 MB + ink 1.6 MB at 725²). `JuliaHeightfield.VERSION`
+5, `TerritoryRoads.VERSION` 2. The places still find flat land (Illinois: the fair at (−32, 112), the pad at (0, 50),
+the tower at (48, −128) with its ring at (−80, −48), the Swap Hall at (224, −80)); the fair, skyline and loading tests
+run on the new land unchanged in intent.
+
+**Light (the ground shader, `deep_field_terrain.gdshader`).** Her plate on the night body: her book's night ground
+(`#2e1065 → #0e0520`), each quarter faintly in its kingdom's night tint (`Qingdom.KINGDOMS`, a soft seam on the
+diagonals), the organism's outlines as glowing ink in the die's laminate (gold `#edc44c`, platinum, copper-rose
+`#f09c8b`; `QfnPackage.of(q).material`), the segments' in their kingdom's colour, brighter for a higher pin level, a
+halo that widens with the territory's activity (`lit_bands`). Woodcut grain: her package's own eight grain lines at
+territory scale (as `lib/qfn.js` draws them, phased by the organism) and a fine engraved hatching near the eye,
+heavier on slopes (her grain ink `#bb97d8`). Her EDO-22 step: a contour every terrace step above the plain, in her
+ramp's colour at the territory's detent (Waat mod 22), the quarter's tint when unread. Roads, city lights (now along
+her outlines), regolith detail and the relief light as before. No Julia set per pixel any more (the old shader ran up to
+96 iterations a pixel). The neighbours beyond the border are drawn the same way from their own records.
+
+**Sky (`deep_field_sky.gd`).** Her night: no Mandelbrot field in a territory's sky (`field_strength` 0), the nebula in
+her night colours (`#2e1065`, Dysnomia cyan), and the organism's die drawn faintly as a constellation to the north-west
+(≈ 33° up, clear of Eris) in the laminate's colour: `DeepFieldSky.constellation(plan)` (≤ 48 lines, ≤ 48 stars; the
+same plan as the ground). The shader keeps its Mandelbrot code for any caller that still sets `field_strength`.
+
+**Julia remnants cleared** (after the plates stream merged): the front door's sky shows her night and the featured
+QING's organism as a constellation instead of marking its Julia parameter (only its sky lines in `front_door.gd`); the
+warp's loading tip describes the specimen land; `Config` loses `iter` (the ground's fractal iterations) and `warp_iter`
+(the old dive), and `docs/BUILDING.md` its "fractal iterations" row. Still mentioning the Julia set, outside this
+stream: `tests/test_vehicles.gd` (a comment on the skimmer's crest hop; the test still holds), `DeepField`/`Julia` (the
+emblem maths `gear.gd` still uses), LEARNINGS §11 "Relief" (replace with section A).
+
+**Hers / ours.**
+
+| Hers | Ours (this stream) |
+|---|---|
+| The 18 organisms and ORIGO, the dies she describes and their drawings (`die()`, after her), her 18 segment packages and their names, the three machines she names, the four kingdoms, her night colours, laminates, grain ink, EDO-22 ramp | Which kingdom sits on which bank and which number picks which form (`Qingdom.OURS`); the scale (12.8 m a unit), the chain (124–318 m, unit size by pin level), every form's relief (`FORM_RELIEF`, `ORGANISM_RELIEF`), the channels, terraces, caps, the body's bevel, the ink field, the shader's tints and the constellation. The Inspector says so (`DeepFieldTerrain.explain`). |
+
+**Kept names.** The class is still `JuliaHeightfield` (about twenty scripts read it: player, vehicles, jumps, roads,
+sites, border, warp); its API is unchanged except `compute(q, samples)` (it took Deep Field params) and `params` →
+`plan`. `probe()` stays for `DeepField`'s emblem framing. A rename is one mechanical commit once the streams have
+merged.

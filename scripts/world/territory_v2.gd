@@ -103,7 +103,7 @@ func _ready() -> void:
 	terrain.build(territory)
 	Config.register_terrain(terrain.material)
 	await _step("ground", "Raising the Core…")
-	sky.setup(terrain.params, String(territory["address"]))
+	sky.setup(terrain.params, String(territory["address"]), territory)
 	Config.register_sky(sky.material)
 	LoadProfile.mark("sky")
 	Config.auto_changed.connect(func(t): hud.ticker(t, DeepFieldTheme.ICE, 14.0))

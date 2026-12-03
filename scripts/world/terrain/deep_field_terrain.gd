@@ -1,13 +1,15 @@
 class_name DeepFieldTerrain
 extends Node3D
-## A territory's walkable ground (WP 2.2). Heights: JuliaHeightfield at 725²
-## (1 m spacing over 724 m, the collider's native resolution). Mesh: every `mesh_step`-th
-## sample. Light: deep_field_terrain.gdshader, the Julia set per pixel in
-## world space. Everything derives from the territory's Entropy() + address.
+## A territory's walkable ground (WP 2.2; the qingdom land since Phase 11). Heights: JuliaHeightfield at 725²
+## (1 m spacing over 724 m, the collider's native resolution), her specimen in relief (QingdomLand). Mesh: every
+## `mesh_step`-th sample. Light: deep_field_terrain.gdshader, her plate on the night body: the quarters' kingdom tints,
+## her ink from the heightfield's ink field, the woodcut grain, the EDO-22 contours. Everything derives from the
+## territory's own record (Entropy, Waat, address, founder), never from the viewer.
 
 const SHADER := preload("res://assets/shaders/deep_field_terrain.gdshader")
-const STYLE_INDEX := {"glow": 0, "duo": 1, "bands": 2, "ember": 3, "gilded": 4, "prism": 5}
 const SAMPLES := int(JuliaHeightfield.SIZE_M) + 1  ## 1 m spacing (725 over 724 m)
+## Her laminate colours for the organism's ink (lib/qfn.js THEMES.neon: gold, platinum, copper-rose).
+const LAMINATE := {"gold": Color("#edc44c"), "platinum": Color("#d6e0f0"), "copper": Color("#f09c8b")}
 
 @export var mesh_step := 2  ## 2 → 363² mesh vertices (2 m); 4 → 182² (4 m) on Potato/Low (Config preset "mesh_step")
 var heightfield: JuliaHeightfield
@@ -27,13 +29,14 @@ var _is_main := false
 
 
 ## Builds ground for a Registry territory record. Blocks while the heightfield
-## computes the first time (~8 s at 725²); later loads come from the disk cache.
+## computes the first time (~1.5 s at 725²); later loads come from the disk cache.
 func build(q: Dictionary) -> void:
 	params = DeepField.for_territory(q)
 	heightfield = JuliaHeightfield.for_territory(q, SAMPLES)
 	LoadProfile.mark("heightfield")
 	_is_main = true
 	_build_material()
+	set_plate(q)
 	set_edo(q)
 	mesh_step = _step_for_level()
 	_start_mesh()
@@ -42,25 +45,33 @@ func build(q: Dictionary) -> void:
 	var cfg := _config()
 	if cfg and cfg.has_signal("applied") and not cfg.applied.is_connected(_on_config):
 		cfg.applied.connect(_on_config)
-	Inspector.register(self, "Ground",
-		"Heights: the filled Julia set of %s — inside the set is a plateau, its boundary a crest, outside the land falls away with the distance estimate (JuliaHeightfield v%d).\nLight: the same set computed per pixel in world space; filaments glow where the land meets the set." % [
-			DeepField.describe(params, "QING.Entropy()", String(q["entropy"]), String(q["address"])),
-			JuliaHeightfield.VERSION])
+	Inspector.register(self, "Ground", explain(heightfield.plan))
 
 
-## A neighbour's ground seen beyond the border (BorderRing): its own heightfield
-## at a low resolution, drawn with its own Deep Field numbers, no collider.
+## The Inspector's words for the ground: what is hers and what is ours.
+static func explain(pl: Dictionary) -> String:
+	var lines := PackedStringArray()
+	lines.append("This land is her specimen in relief: %s." % QingdomLand.describe(pl))
+	lines.append("Hers: the organism %s and its die (The QFNs Book vol. I pp. 9–10, her drawing), the four kingdoms and her segment and machine forms with their names (QFN_SEGMENTS.md), her ink and night colours, the EDO-22 ramp." % String(pl.organism))
+	lines.append("Ours: which number picks which form (Qingdom: the bank's number mod 6, or mod 3 for her machines), which kingdom sits on which bank, the scale (12.8 m to one unit of her drawing), and how each form becomes relief (QingdomLand v%d, the same kernel as the site's lib/qingdom-land.js)." % QingdomLand.VERSION)
+	lines.append("The Core plain is flat to 120 m; each quarter's chain of four units runs outward along its axis, each unit sized by one of the bank's pin levels; the land falls to 0 m at the border. Light: the night body, each quarter in its kingdom's tint, her ink lit by level, woodcut grain. (JuliaHeightfield v%d)" % JuliaHeightfield.VERSION)
+	return "\n".join(lines)
+
+
+## A neighbour's ground seen beyond the border (BorderRing): its own qingdom land
+## at a low resolution, drawn as its own plate (its kingdoms, its laminate, its ink), no collider.
 ## `centre` is where this node sits in the world (the shader's pattern origin).
-func build_distant(q: Dictionary, hf: JuliaHeightfield, centre: Vector3, iterations: int = 40) -> void:
+func build_distant(q: Dictionary, hf: JuliaHeightfield, centre: Vector3) -> void:
 	params = DeepField.for_territory(q)
 	heightfield = hf
 	var cfg := _config()
 	mesh_step = int(cfg.preset().get("nb_step", 1)) if cfg else 1  # 181² (4 m), or 91² on Potato/Low
 	_build_material()
+	set_plate(q)
 	set_edo(q)
 	material.set_shader_parameter("centre", Vector2(centre.x, centre.z))
-	material.set_shader_parameter("max_iter", iterations)
 	material.set_shader_parameter("detail_strength", 0.5)
+	material.set_shader_parameter("grain_strength", 0.6)
 	_build_mesh(false)
 	_mesh_instance.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
@@ -95,20 +106,32 @@ func get_height_at(x: float, z: float) -> float:
 func _build_material() -> void:
 	material = ShaderMaterial.new()
 	material.shader = SHADER
-	var c: Array = params["c"]
-	material.set_shader_parameter("c", Vector2(c[0], c[1]))
-	material.set_shader_parameter("power", int(params["power"]))
-	material.set_shader_parameter("extent", float(params["extent"]))
-	material.set_shader_parameter("rotation", float(params["rotation"]))
 	material.set_shader_parameter("half_size", JuliaHeightfield.SIZE_M * 0.5)
-	material.set_shader_parameter("color", Vector3(params["color"][0], params["color"][1], params["color"][2]))
-	material.set_shader_parameter("color2", Vector3(params["color2"][0], params["color2"][1], params["color2"][2]))
-	material.set_shader_parameter("hue", float(params["hue"]))
+	material.set_shader_parameter("core_h", JuliaHeightfield.PLATEAU_M)
+	material.set_shader_parameter("contour_step", QingdomLand.TERRACE)
+	material.set_shader_parameter("ink_m", QingdomLand.INK_M)
 	var rd := "res://assets/textures/polyhaven/moon_dusted_02/moon_dusted_02_"
 	material.set_shader_parameter("regolith_albedo", load(rd + "diff_1k.jpg"))
 	material.set_shader_parameter("regolith_normal", load(rd + "nor_gl_1k.jpg"))
 	material.set_shader_parameter("regolith_rough", load(rd + "rough_1k.jpg"))
-	material.set_shader_parameter("style", STYLE_INDEX.get(String(params["style"]), 0))
+
+
+## Her plate on this ground, from the territory's own record: the four kingdoms' night tints on their quarters
+## (Qingdom: which kingdom sits on which bank is ours), the die's laminate for the organism's ink (QfnPackage), and
+## the ink field baked with the heights (JuliaHeightfield.ink).
+func set_plate(q: Dictionary) -> void:
+	if material == null:
+		return
+	for side in ["north", "east", "south", "west"]:
+		var c: Color = Qingdom.KINGDOMS[Qingdom.BANK_KINGDOM[side]].night
+		material.set_shader_parameter("k_" + side, c)
+	material.set_shader_parameter("laminate", LAMINATE.get(String(QfnPackage.of(q).material), LAMINATE["gold"]))
+	var img := heightfield.ink_image() if heightfield else null
+	material.set_shader_parameter("has_ink", img != null)
+	if img != null:
+		material.set_shader_parameter("ink_field", ImageTexture.create_from_image(img))
+		material.set_shader_parameter("ink_texel", JuliaHeightfield.SIZE_M / heightfield.ink_n)
+	material.set_shader_parameter("organism_k", float(heightfield.plan.get("k", 0)) if heightfield else 0.0)
 
 
 ## WP 10.6: the plateau's contour lines take her EDO-22 colour (folio 193) at this territory's detent (Waat mod 22,

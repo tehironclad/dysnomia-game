@@ -82,8 +82,8 @@ const QUALITY_NAMES := ["Potato (no GPU)", "Low", "Medium", "High", "Ultra"]
 ## territory state, never the level).
 ##   scale / scale_min / scale_max: 3D render scale (nominal, and the dynamic range; FSR1 upscales on
 ##     Forward+/Mobile, bilinear on Compatibility) · budget_mp: rendered megapixels the scale is capped
-##     to on big windows (4K, Retina) · iter: fractal iterations on the ground · simple_sky: stars/Eris/sun
-##     only · detail: regolith + city lights on the ground · warp_iter: the dive · shadow_distance /
+##     to on big windows (4K, Retina) · simple_sky: stars/Eris/sun
+##     only · detail: regolith + city lights on the ground · shadow_distance /
 ##     shadow_splits: the sun's shadow reach and cascades · far: the camera's far plane cap (m; depth fog
 ##     hides the cut where `fog_far`) · crowd / particles: share of ambient visitors and particle counts ·
 ##     mesh_step: ground mesh spacing (m; the collider stays 1 m) · nb_step: the neighbours' ground mesh
@@ -93,19 +93,19 @@ const QUALITY_NAMES := ["Potato (no GPU)", "Low", "Medium", "High", "Ultra"]
 ## (MSAA was never on below High; now also shorter view, coarser ground, fewer visitors and particles).
 const QUALITY_PRESETS: Array[Dictionary] = [
 	{"ssao": false, "ssil": false, "glow": false, "volumetric_fog": false, "shadow_distance": 60.0, "shadow_splits": 2, "msaa": Viewport.MSAA_DISABLED,
-		"scale": 0.5, "scale_min": 0.4, "scale_max": 0.67, "budget_mp": 0.55, "iter": 24, "shadows": false, "simple_sky": true, "detail": 0.0, "warp_iter": 40,
+		"scale": 0.5, "scale_min": 0.4, "scale_max": 0.67, "budget_mp": 0.55, "shadows": false, "simple_sky": true, "detail": 0.0,
 		"far": 800.0, "fog_far": true, "crowd": 0.35, "particles": 0.35, "mesh_step": 4, "nb_step": 2, "shadow_atlas": 1024},
 	{"ssao": false, "ssil": false, "glow": true, "volumetric_fog": false, "shadow_distance": 90.0, "shadow_splits": 2, "msaa": Viewport.MSAA_DISABLED,
-		"scale": 0.67, "scale_min": 0.5, "scale_max": 0.85, "budget_mp": 1.0, "iter": 40, "shadows": false, "simple_sky": false, "detail": 0.6, "warp_iter": 70,
+		"scale": 0.67, "scale_min": 0.5, "scale_max": 0.85, "budget_mp": 1.0, "shadows": false, "simple_sky": false, "detail": 0.6,
 		"far": 1000.0, "fog_far": true, "crowd": 0.5, "particles": 0.5, "mesh_step": 4, "nb_step": 2, "shadow_atlas": 1024},
 	{"ssao": false, "ssil": false, "glow": true, "volumetric_fog": false, "shadow_distance": 90.0, "shadow_splits": 2, "msaa": Viewport.MSAA_DISABLED,
-		"scale": 0.8, "scale_min": 0.6, "scale_max": 1.0, "budget_mp": 2.1, "iter": 64, "shadows": true, "simple_sky": false, "detail": 1.0, "warp_iter": 110,
+		"scale": 0.8, "scale_min": 0.6, "scale_max": 1.0, "budget_mp": 2.1, "shadows": true, "simple_sky": false, "detail": 1.0,
 		"far": 0.0, "fog_far": false, "crowd": 0.75, "particles": 0.75, "mesh_step": 2, "nb_step": 1},
 	{"ssao": true, "ssil": true, "glow": true, "volumetric_fog": false, "shadow_distance": 120.0, "shadow_splits": 4, "msaa": Viewport.MSAA_2X,
-		"scale": 1.0, "scale_min": 0.7, "scale_max": 1.0, "budget_mp": 3.7, "iter": 96, "shadows": true, "simple_sky": false, "detail": 1.0, "warp_iter": 160,
+		"scale": 1.0, "scale_min": 0.7, "scale_max": 1.0, "budget_mp": 3.7, "shadows": true, "simple_sky": false, "detail": 1.0,
 		"far": 0.0, "fog_far": false, "crowd": 1.0, "particles": 1.0, "mesh_step": 2, "nb_step": 1},
 	{"ssao": true, "ssil": true, "glow": true, "volumetric_fog": true, "shadow_distance": 320.0, "shadow_splits": 4, "msaa": Viewport.MSAA_4X,
-		"scale": 1.0, "scale_min": 0.85, "scale_max": 1.0, "budget_mp": 8.3, "iter": 128, "shadows": true, "simple_sky": false, "detail": 1.0, "warp_iter": 200,
+		"scale": 1.0, "scale_min": 0.85, "scale_max": 1.0, "budget_mp": 8.3, "shadows": true, "simple_sky": false, "detail": 1.0,
 		"far": 0.0, "fog_far": false, "crowd": 1.0, "particles": 1.0, "mesh_step": 2, "nb_step": 1, "far_min": 1800.0, "shadow_atlas": 8192, "ultra_fx": true},
 ]
 
@@ -465,7 +465,7 @@ func register_scene(env: Environment, sun: DirectionalLight3D, outdoor: bool = f
 	apply()
 
 
-## The territory's ground shader: its fractal iteration count follows quality.
+## The territory's ground shader: its regolith detail and lighting follow quality.
 func register_terrain(m: ShaderMaterial) -> void:
 	_terrain_material = m
 	apply()
@@ -686,7 +686,6 @@ func apply() -> void:
 		RenderingServer.environment_set_ssao_quality(RenderingServer.ENV_SSAO_QUALITY_HIGH if ultra else RenderingServer.ENV_SSAO_QUALITY_MEDIUM, not ultra, 0.5, 2, 50.0, 300.0)
 		RenderingServer.environment_set_ssil_quality(RenderingServer.ENV_SSIL_QUALITY_HIGH if ultra else RenderingServer.ENV_SSIL_QUALITY_MEDIUM, not ultra, 0.5, 4, 50.0, 300.0)
 	if is_instance_valid(_terrain_material):
-		_terrain_material.set_shader_parameter("max_iter", int(p["iter"]))
 		_terrain_material.set_shader_parameter("detail_strength", float(p["detail"]))
 		_terrain_material.set_shader_parameter("ground_lift", 4.0 if compat else 1.0)
 	if is_instance_valid(_sky_material):

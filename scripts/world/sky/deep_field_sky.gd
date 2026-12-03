@@ -1,15 +1,21 @@
 class_name DeepFieldSky
 extends Node
-## Drives the Deep Field sky and the sun from real numbers (WP 2.3):
-## stars seeded from the territory's address, the territory's c marked on the
-## Mandelbrot set, and the sun placed by DysnomiaTime from the latest block's
-## timestamp (advanced locally between reads).
+## Drives the territory's sky and the sun from real numbers (WP 2.3; her night since Phase 11):
+## stars seeded from the territory's address, her book's night colours in the nebula, her organism's
+## die drawn faintly as a constellation (the same plan as the ground, QingdomLand), and the sun placed
+## by DysnomiaTime from the latest block's timestamp (advanced locally between reads).
 
 const SHADER := preload("res://assets/shaders/deep_field_sky.gdshader")
 ## Dysnomia orbits ~37,350 km from Eris (radius ~1,163 km): ~3.6° across.
 const ERIS_ANGULAR_DIAMETER_DEG := 3.57
 const RESYNC_S := 600.0
 const SUN_MAX_ENERGY := 1.15  ## ~1/9,000 of Earth's daylight is still ~100–250× a full moon; eyes adapt
+## Her book's night (lib/qfn.js THEMES.neon): the ground #2e1065 → #0e0520, her grain ink #bb97d8, Dysnomia cyan.
+const NIGHT_BASE := Color("#05020c")
+const NEB_A := Color("#2e1065")
+const NEB_B := Color("#0adbfa")
+const CON_SCALE := 300.0  ## metres of ground to one unit of the constellation's plane
+const CON_MAX := 48
 
 @export var environment_path: NodePath
 @export var sun_path: NodePath
@@ -22,7 +28,8 @@ var _last_fraction := -1.0
 var _sun: DirectionalLight3D
 
 
-func setup(params: Dictionary, address: String) -> void:
+## `q`: the territory's record (for her organism's constellation); without it the sky has no constellation.
+func setup(params: Dictionary, address: String, q: Dictionary = {}) -> void:
 	var env: WorldEnvironment = get_node(environment_path)
 	_sun = get_node(sun_path)
 	material = ShaderMaterial.new()
@@ -32,13 +39,24 @@ func setup(params: Dictionary, address: String) -> void:
 	sky.process_mode = Sky.PROCESS_MODE_INCREMENTAL
 	env.environment.background_mode = Environment.BG_SKY
 	env.environment.sky = sky
-	var c: Array = params["c"]
-	material.set_shader_parameter("c", Vector2(c[0], c[1]))
 	material.set_shader_parameter("star_seed", float(BigInt.mod_int(BigInt.from_hex(address), 100003)))
 	material.set_shader_parameter("eris_radius_deg", ERIS_ANGULAR_DIAMETER_DEG * 0.5)
-	material.set_shader_parameter("mark_color", Vector3(params["color"][0], params["color"][1], params["color"][2]))
-	material.set_shader_parameter("neb_a", Vector3(params["color"][0], params["color"][1], params["color"][2]))
-	material.set_shader_parameter("neb_b", Vector3(params["color2"][0], params["color2"][1], params["color2"][2]))
+	# Her night: no Mandelbrot field (the fractals are retired), her night colours in the nebula.
+	material.set_shader_parameter("field_strength", 0.0)
+	material.set_shader_parameter("base_color", NIGHT_BASE)
+	material.set_shader_parameter("neb_a", NEB_A)
+	material.set_shader_parameter("neb_b", NEB_B)
+	material.set_shader_parameter("neb_strength", 0.2)
+	_plan = QingdomLand.plan(q) if not q.is_empty() else {}
+	if not _plan.is_empty():
+		var con := constellation(_plan)
+		material.set_shader_parameter("con_lines", con.lines)
+		material.set_shader_parameter("con_line_n", (con.lines as PackedVector4Array).size())
+		material.set_shader_parameter("con_stars", con.stars)
+		material.set_shader_parameter("con_star_n", (con.stars as PackedVector3Array).size())
+		var lam := String(QfnPackage.of(q).material)
+		material.set_shader_parameter("con_color", DeepFieldTerrain.LAMINATE.get(lam, DeepFieldTerrain.LAMINATE["gold"]))
+		material.set_shader_parameter("con_strength", 1.0)
 	_explain(params)
 	sync_time()
 
@@ -54,6 +72,67 @@ func set_aurora(strength: float) -> void:
 
 var _aurora := 0.0
 var _aurora_t := 0.0
+var _plan: Dictionary = {}
+
+
+## Her organism's die as a constellation: the plan's organism primitives as faint lines and stars in a plane of
+## about ±1 (CON_SCALE metres of ground to one unit; north up). Pure: {lines: PackedVector4Array (x1, y1, x2, y2),
+## stars: PackedVector3Array (x, y, brightness)}, at most CON_MAX of each, in the plan's order.
+static func constellation(pl: Dictionary) -> Dictionary:
+	var P: PackedFloat64Array = pl.prims
+	var lines := []
+	var stars := []
+	var star := func(x: float, z: float, b: float) -> void:
+		var p := Vector2(x, -z) / CON_SCALE
+		for st in stars:
+			if Vector2(st[0], st[1]).distance_to(p) < 0.03:
+				st[2] = maxf(st[2], b)
+				return
+		if stars.size() < CON_MAX:
+			stars.append([p.x, p.y, b])
+	var line := func(x1: float, z1: float, x2: float, z2: float) -> void:
+		if lines.size() < CON_MAX:
+			lines.append(Vector4(x1 / CON_SCALE, -z1 / CON_SCALE, x2 / CON_SCALE, -z2 / CON_SCALE))
+	for i in P.size() / QingdomLand.STRIDE:
+		var o := i * QingdomLand.STRIDE
+		if int(P[o + QingdomLand.F_SRC]) != QingdomLand.SRC_ORGANISM:
+			continue
+		var g := o + QingdomLand.F_G
+		var t := int(P[o + QingdomLand.F_T])
+		if t == QingdomLand.T_SEG:
+			line.call(P[g], P[g + 1], P[g + 2], P[g + 3])
+			star.call(P[g], P[g + 1], 0.6)
+			star.call(P[g + 2], P[g + 3], 0.6)
+		elif t == QingdomLand.T_DISC or (t == QingdomLand.T_RING and P[g + 2] < 30.0):
+			star.call(P[g], P[g + 1], clampf(0.4 + P[g + 2] / 60.0, 0.4, 1.0))
+		elif t == QingdomLand.T_RING:
+			var pts := []
+			for k in 8:
+				var a := TAU * k / 8.0
+				pts.append(Vector2(P[g] + P[g + 2] * cos(a), P[g + 1] + P[g + 2] * sin(a)))
+			for k in 8:
+				line.call(pts[k].x, pts[k].y, pts[(k + 1) % 8].x, pts[(k + 1) % 8].y)
+				star.call(pts[k].x, pts[k].y, 0.5)
+		elif t == QingdomLand.T_BOX or t == QingdomLand.T_ELL:
+			var ca := P[g + 5] if t == QingdomLand.T_BOX else P[g + 4]
+			var sa := P[g + 6] if t == QingdomLand.T_BOX else P[g + 5]
+			var pts := []
+			var nk := 4 if t == QingdomLand.T_BOX else 8
+			for k in nk:
+				var lu := P[g + 2] * (1.0 if k == 0 or k == 3 else -1.0) if nk == 4 else P[g + 2] * cos(TAU * k / nk)
+				var lv := P[g + 3] * (1.0 if k < 2 else -1.0) if nk == 4 else P[g + 3] * sin(TAU * k / nk)
+				pts.append(Vector2(P[g] + lu * ca - lv * sa, P[g + 1] + lu * sa + lv * ca))
+			for k in nk:
+				line.call(pts[k].x, pts[k].y, pts[(k + 1) % nk].x, pts[(k + 1) % nk].y)
+				star.call(pts[k].x, pts[k].y, 0.5)
+		elif t == QingdomLand.T_TRI:
+			for k in 3:
+				line.call(P[g + 2 * k], P[g + 2 * k + 1], P[g + (2 * k + 2) % 6], P[g + (2 * k + 3) % 6])
+				star.call(P[g + 2 * k], P[g + 2 * k + 1], 0.5)
+	var out_s := PackedVector3Array()
+	for st in stars:
+		out_s.append(Vector3(st[0], st[1], st[2]))
+	return {"lines": PackedVector4Array(lines), "stars": out_s}
 
 
 func sync_time() -> void:
@@ -115,10 +194,12 @@ func _place_sun(frac: float) -> void:
 	_sun.visible = elev > -0.05
 
 
-func _explain(params: Dictionary) -> void:
+func _explain(_params: Dictionary) -> void:
+	var con := "The faint figure to the north-west: %s %s, this territory's organism, her die drawn as a constellation in its laminate's colour (hers: the organism and its drawing; ours: drawing it in the sky). The ground underfoot is the same specimen in relief." % [
+		String(_plan.get("id", "")), String(_plan.get("organism", ""))] if not _plan.is_empty() else "No constellation: the territory's record was not given."
 	Inspector.register(self, "Sky",
-		"Stars: hashed per direction, seeded from the territory's address.\nThe faint figure: the Mandelbrot set; the marked point is this territory's c = %.5f %+.5fi — its Julia set is the ground.\nEris: fixed (Dysnomia is tidally locked), %.2f° across (radius ~1,163 km at ~37,350 km)." % [
-			params["c"][0], params["c"][1], ERIS_ANGULAR_DIAMETER_DEG])
+		"Stars: hashed per direction, seeded from the territory's address.\nHer night: the nebula in her book's night colours (#2e1065, Dysnomia cyan).\n%s\nEris: fixed (Dysnomia is tidally locked), %.2f° across (radius ~1,163 km at ~37,350 km)." % [
+			con, ERIS_ANGULAR_DIAMETER_DEG])
 
 
 func _explain_time() -> void:

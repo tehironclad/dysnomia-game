@@ -218,13 +218,13 @@ func test_orient_points_the_plank_at_the_ring() -> void:
 
 
 func test_real_relief_has_tower_and_ring_sites() -> void:
-	# The v2 relief (terraced highlands round the Core's plain) must leave flat land
-	# for the tower's plaza and the landing ring, clear of the fair and the vehicle pad.
+	# The qingdom land (her organism's die and the quarters' segment chains round the Core's plain) must leave flat
+	# land for the tower's plaza and the landing ring, clear of the fair and the vehicle pad.
 	var F = load("res://scripts/world/funfair/fair_site.gd")
 	var G = load("res://scripts/world/garage/garage_site.gd")
 	for a in ["0xe4169cf239e2fdc6e6e4a3a6fa0a703058ce400b", "0xd127839b83cbf537c29b7d268c135f745a0da2e8", "0x2b78b345880807ac9be28c1309ab55d6fa8796de"]:
 		var q: Dictionary = Registry.get_territory(a)
-		var hf := JuliaHeightfield.compute(DeepField.for_territory(q), a, 129)
+		var hf := JuliaHeightfield.compute(q, 129)
 		var core := hf.core_height
 		var h := func(x: float, z: float) -> float: return hf.height_at(x, z) - core
 		var fair: Dictionary = F.find_site(h)
