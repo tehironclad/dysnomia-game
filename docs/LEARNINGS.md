@@ -1327,3 +1327,104 @@ east lane follows each pole's own state (named Bond, or Dynamo when both are sat
   step by step). A territory's detent (her card field, Waat mod 22) picks one: the plateau's contour lines in the terrain
   take it (`deep_field_terrain.gdshader` `edo_tint`/`edo_on`, set by `DeepFieldTerrain.set_edo`; no Waat → the Deep Field
   tint, as before), and the HUD card shows the strip with that step framed (`EdoStrip`). Territory state only.
+
+## 27. Qingdoms: every map, plate, artifact and player from her catalogue (2026-12-03)
+
+Asked for by the maintainer: every map redesigned around the qingdoms, every mechanic pulled from her files, "down to the
+artifacts and the players". The fractals (the Julia-set ground and pictures, the site's noise-relief cards) are retired.
+Shared design: `entropy-ai-pulse/docs/QINGDOM_DESIGN.md`. Kernel: the site's `lib/qingdom.js`, ported as `Qingdom`
+(`scripts/qfn/qingdom.gd`), golden-checked on all 942 territories (`tests/golden/qingdom.json`).
+
+### 27a. The rule
+
+- **Organism** (hers): `QfnPackage.of(q).pkg`, the first of her 18 tally-stick primes dividing Entropy (else ORIGO), with the
+  die she describes (`Qingdom.ORGANISMS`, vol. I pp. 9–10). Distribution today: 473 of 940 Velella, 157 Cranchiid,
+  116 ORIGO, the rest rarer.
+- **Kingdoms on the banks** (`Qingdom.BANK_KINGDOM`; which kingdom sits on which bank is OURS, `Qingdom.OURS`): north ❖ Plant
+  (Join; the site's Field), east ◈ Machine (Start; Economy), south ▲ Animal (Play; Ranks), west ✦ Fungal (Enter; the Void).
+  The site already tags its sections this way.
+- **Each quarter's form**: her segment package of that kingdom (`Qingdom.SEGMENTS`, QFN_SEGMENTS.md, SEG-01…18) by the
+  bank's number mod 6, or for Machine one of the three machines she names (MONIAC, Whirlwind LFBGA, VSEn CTC) by mod 3.
+  Levels: four 2-bit levels from the number's low bits (`Qingdom.pins`). A bank with no number has no form, never a guess.
+- **Numbers**: east Entropy, south the address, west the founder, and **north Waat ÷ Offset**. Every Waat on chain is a whole
+  multiple of Offset (476,733,977,057,179; all 940 territories, 2026-12-03), so Waat mod Offset, QfnPackage's north number,
+  is 0 everywhere (`QING.GWAT()` false) and gave every territory one plant form; the quotient spreads all six (144–175
+  each). One founder made 559 territories: their fungal quarters share that founder's form (the founder's mark).
+- **Players** `Qingdom.player(lau, wallet)` (LAU mod P, else the wallet's Aura); **contracts** `Qingdom.contract(addr)`; the
+  territory's own figure (the Steward) wears `PlayerSpecimen.for_territory(q)`.
+
+### 27b. Plates: every picture is her specimen plate
+
+The game's Deep Field (Julia) pictures in the UI, the Core and the rooms are gone. Each is now her **specimen plate**: a
+QFN-16 package drawn exactly as the site's `lib/qfn.js` `svg()` draws it, with the die motifs of `die()`.
+
+**The port.** `PlateDraw` (pure, `scripts/ui/plates/plate_draw.gd`) builds a display list in her 200 × 200 viewBox
+units, op for op from `svg()`. `SpecimenPlate` (`scripts/ui/specimen_plate.gd`, a Control) replays it with Godot draw
+calls at its size, square and centred. `PlateTextures` (`scripts/ui/plates/plate_textures.gd`) draws the same Control
+once into a cached SubViewport for 3-D.
+- **Geometry** (her constants): body B0 = 34 … B1 = 166, corner 9; pads 12 square, standing out 4.4 from the edge;
+  paddle P0 = 68 … P1 = 132. Pad *i* of a bank: t = 100 + 25.3·(i − 1.5). Wire ends: s = 100 + 12·(i − 1.5), on the
+  paddle 3 inside its edge. Pin order: north 1–4 left→right, east 5–8 top→bottom, south 9–12 right→left, west 13–16
+  bottom→top (`PlateDraw.pad_geometry`, tested against these formulas).
+- **Lighting**: a pad with a level is filled in its bank colour at opacity 0.22 + 0.26·level, with a white shine
+  0.12 + 0.08·level when rich. A bank with no number shows outlines in her pinDim `#73668f`. While `QING.GWAT()` is
+  false the north bank is dashed, with dashed wires. Every Waat on chain is a whole multiple of Offset, so this is
+  every territory today.
+- **Wires**: her Rule 10 FET Verlet discharge, N = 14, dt = 0.45. Each step: vel += (−1.6·pos − 0.35·vel)·dt,
+  pos += vel·dt, offset = nx·pos·sin(π·u). The swing nx = (0.9 + 0.6·level)·(±1 alternating) is the site's.
+- **Rich / labels**: wires, grain, shine, seal ring and slug text from 110 px; her labels from 220 px (her thresholds).
+- **Foil**: a RED FOIL package (Myxobolus, Syringammina, Nanomia, Mnemiopsis) has a 2.4-wide ruby holo rim
+  (`#db2e5c` sweep) and a platinum die with her prismatic sheen. Its own bank (Foil#1 West, #2 East, #3 South, #4 North)
+  takes the holo stroke on its pads.
+- **Themes**: `neon` (her night book: `#2e1065 → #0e0520`, Dysnomia cyan rim, the brightest bank colours) and `ink`
+  (the lithographic body proof: pale body `#e6f0fc`, mint pads, the paddle cream). Colours come from `lib/qfn.js`
+  THEMES and `QfnPackage` (BANK_NEON/BANK_INK, FOIL).
+- **Type floor**: text inside a plate is drawn only where it reads at `DeepFieldTheme.FS_MIN` (19 px). A small plate
+  leaves its text out and the card's labels carry the names. A 1024 px texture keeps all of her labels.
+- **The die**: where the slug's text would not read (`motif` "auto", any plate under about 600 px), the organism's die
+  motif stands on the paddle in its place (ours). At a large size it is her 유, "PACKAGE YU · PIN 0", "2,150 mg" and
+  the organism's name. The 유 is drawn as strokes (ㅇ over ㅠ), because no Hangul face ships with the game.
+- **Unread**: `apply(null)` gives the empty plate (dashed outline and "—"). A reactor that was not measured gets a
+  dashed paddle and no laminate.
+
+**Hers / the site's / ours.**
+
+| Hers (her drawings and catalogue) | The site's (`lib/qfn.js`, kept as is) | Ours (this stream) |
+|
+
+### 27c. Players: everyone wears their specimen
+
+Every avatar wears its owner's **specimen**: her QFN-16 package, printed on whatever outfit design it wears. The organism
+is the large form, the sixteen pads are lit by level, and the laminate is the finish.
+
+**Who wears what (decided).**
+- **A player wears the package of their WALLET**: `PlayerSpecimen.for_wallet(w)` = `Qingdom.player("", w)`. The kernel
+  takes the wallet's Aura, wallet mod P (P = 953,467,954,114,363), as the number whose first dividing prime of her 18
+  picks the organism. On chain the Rod of a player's reactor pair holds that Aura as its Identity (71 of 72 players'
+  pairs). The wallet is the one thing every viewer knows of every networked player, so everyone draws the same.
+  The LAU's package (`Qingdom.player(lau, wallet)`) belongs to the local player's own UI (the identity card); avatars
+  never use it.
+- **The numbers, for a player**: east (◈ Machine) = wallet mod P; south (▲ Animal) = the wallet; west (✦ Fungal) = the
+  wallet. A player has **no Waat**, so the north (❖ Plant, GWAT) bank has no number. Its four pads are drawn as unread
+  outlines (her pinDim `#73668f`), its sleeve stripe is a dark band, and its quarter has no form. Nothing is guessed.
+  South and west read the same number, so a player's south and west pads always match.
+- **Laminate**: the kernel's rule (`QfnPackage.of`). Platinum for a foil organism; else gold when the rotor's mean pin
+  level is strictly above the stator's, else copper-rose. With no Waat the rotor is the east bank alone.
+- **A local outfit pick changes the cut only.** `Outfits.local_choice` is this machine's; the specimen printed on it
+  is still the wallet's (`HumanAvatar.set_specimen` is separate from `set_outfit`).
+- **NPCs** (the rave crowd and DJ, the pub's regulars, ambient locals) have no wallet. A civilian
+  `HumanAvatar` that nobody named wears `PlayerSpecimen.for_npc(seed)`, taken from the outfit seed it is first dressed
+  with and kept through re-dressing (the Steward's robe). It feeds the kernel three 32-bit FNV-1a hashes of
+  `"npc:<seed>:e|s|w"` (ours). That is not chain data and is never shown as such. `Outfits.for_npc(seed).specimen` is the
+  same specimen.
+- **The Steward** wears its territory's own specimen, `PlayerSpecimen.for_territory(q)` (the land's qingdom, north read).
+  **The arcade dive's copy of the player** wears the player's specimen (`arcade_world.gd` `make_avatar`).
+- **Nobody** (a guest, a player before they connect): `{}`. The plate shows an
+  unread package (outlines, an empty paddle) and nothing is printed.
+- Real wallets (creators in `assets/data/territories.json`, 120 unique): ORIGO 20, Velella 57, Cranchiid 26,
+  Peridinium 4, Coscinodiscus 5, Euplectella 1, Chironex 2, Aulacantha 2, Bugula 2, Lithothamnion 1.
+
+**What is worn** (all in `outfit.gdshader` + `qfn_plate.gdshaderinc`, from uniforms only):
+
+| Where | What | Whose |
+|

@@ -301,5 +301,32 @@
   EDO-22 (10.6): `QfnPackage.EDO22` (folio 193); the detent (Waat mod 22) tints the plateau contours (`DeepFieldTerrain.set_edo`)
   and shows as `EdoStrip` on the HUD card.
 
+- Qingdoms (Phase 11, LEARNINGS §27; design `entropy-ai-pulse/docs/QINGDOM_DESIGN.md`): no fractals anywhere. `Qingdom`
+  (`scripts/qfn/qingdom.gd`, port of the site's `lib/qingdom.js`, golden `tools/golden/qingdom.js`): `of(q)` → her organism and
+  four quarters (north ❖ Plant, east ◈ Machine, south ▲ Animal, west ✦ Fungal; ours), each with her segment package or
+  machine (`form`), `levels` and `number` (north = Waat ÷ Offset); `player(lau, wallet)`, `contract(addr)`.
+  Plates (LEARNINGS §27b): every picture is her specimen plate. `PlateDraw` (pure display list,
+  port of `lib/qfn.js` `svg()` + `die()`, her 200-unit viewBox) → `SpecimenPlate` (Control: `apply(Qingdom.of(q) |
+  Qingdom.player(lau, wallet) | Qingdom.contract(addr) | QfnReactor.build(r) | null, {theme: neon|ink, labels, motif,
+  ground})`, `mode = "banner"` for the die banner) → `PlateTextures.texture(k, opts, px, mode)` for 3-D (cached
+  SubViewports). Text is never drawn under FS_MIN: small plates show the die motif instead of the slug's text. The
+  four kingdom sigils on the banks are ours (say so). `SpecimenPlate.how(k, subject, number)` is the Inspector text
+  (hers / the site's / ours). Warp: `PlateDive`. Field: dies under the dots (`field_die.gdshader`), Organism filter,
+  Laminate colours. Preview: `tools/preview_plates.gd -- --out=<abs png> [--qing=…] [--big]` (xvfb + lavapipe).
+  Tests: `tests/test_plates.gd`.
+  Players wear their specimen (LEARNINGS §27c): an avatar wears its WALLET's package,
+  `PlayerSpecimen.for_wallet(w)` = `Qingdom.player("", w)`. A player has no Waat, so the north pads are unread outlines.
+  NPCs wear `PlayerSpecimen.for_npc(seed)` (a civilian avatar nobody named, from its first outfit seed), the Steward
+  `PlayerSpecimen.for_territory(q)` (its land's own); nobody wears
+  `{}`. `Outfits.for_identity(w)` / `for_npc(seed)` carry `specimen`; `HumanAvatar.set_specimen(s)` prints it on
+  whatever design (a local pick changes the cut only). It is drawn by `outfit.gdshader` + `qfn_plate.gdshaderinc` from
+  uniforms (`PlayerSpecimen.shader_params`): the chest plate (a slab in the tailored surface, slots 9/10, rigid on
+  `spine_03`, left chest; the Ⓐ moved right), the back print, four bank-colour stripes per upper arm, bank-colour
+  trims, the laminate as metal, and the jetpack panel (`qfn_badge.gdshader`). `CUSTOM0` = rest position + normal z
+  on every outfit surface. No draw calls or textures per wearer: the die motifs are one baked atlas
+  (`SpecimenMotif`, from `PlateDraw.die`; `tools/bake_motifs.gd` after a die change). Remote tags add
+  `QFN-07 Chironex  ❖◈▲✦` under the name. Sheets: `avatar_sheet.gd -- --mode=specimens --wallet=0x…,0x…`
+  (`--mode=closeup`, `--npc=<seed>`, `--fov=`). Tests: `tests/test_player_specimen.gd`.
+
 **Research source:** `tehironclad/entropy-ai-pulse`. Attach it read-only when a WP says "port from …".
 Notes from the contracts' author (Maria), sorted into verified / her reading / not live / ignore: LEARNINGS §25.

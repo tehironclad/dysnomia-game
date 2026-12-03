@@ -509,6 +509,24 @@ against the site's own JS.
 | 10.5 | Your package: the identity panel reads your LAU's Shio live (Rho, then both View()s and Dynamo()s in one Multicall3 call at one block) and shows the eight checks (both pair states: bonded, or saturated before Bond); ✓ only after its read | `QfnReader`, `QfnPackageView`, `IdentityCard`, `tools/live_package.gd`, `tests/test_qfn_reader.gd` |
 | 10.6 | Her EDO-22 ramp (folio 193, paper #beb2a9 → copper #b2661a) in the terrain and the HUD: the territory's detent (Waat mod 22) tints the plateau's contour lines; the HUD card shows the strip with the step framed | `QfnPackage.EDO22`, `DeepFieldTerrain.set_edo`, `deep_field_terrain.gdshader`, `EdoStrip`, `TerritoryCard` |
 
+### Phase 11 — Qingdoms: every map, plate, artifact and player from her catalogue (2026-12-03) **[H]**
+The maintainer asked for every map, mechanic, artifact and player to be drawn from her files, not fractals (LEARNINGS §27;
+the shared design is `entropy-ai-pulse/docs/QINGDOM_DESIGN.md`). One kernel, ported and golden-checked.
+
+| WP | Work | Where |
+|---|---|---|
+| 11.K | The kernel: her organism, her four kingdoms on the banks (ours), each quarter's segment package or machine by its bank's number, levels from its low bits; the north bank reads Waat ÷ Offset; players and contracts | `Qingdom`, `tools/golden/qingdom.js`, `tests/test_qingdom.gd` |
+| 11.P1 | Her specimen plate: a faithful port of `lib/qfn.js` `svg()` and the 19 dies of `die()` (pads, wires, foil, themes, labels), the kingdom sigils on the banks (ours, labelled), the type floor, the die banner, a cached texture for 3-D | `PlateDraw`, `SpecimenPlate`, `PlateTextures`, `tests/test_plates.gd`, `tools/preview_plates.gd` |
+| 11.P2 | Every Deep Field picture becomes a plate: territory card, identity card (your package; 10.5's live row kept), front door, warp (`PlateDive`), the Core's Rod (plate) and Cone (die banner), the room's floor | `TerritoryCard`, `IdentityCard`, `front_door.gd`, `Warp`, `TerritoryCore`, `qing_hall.gd` |
+| 11.P3 | Artifacts as packages: the four bodies from `Contracts` addresses only, named with their organisms; LAU picker, Opportunities rows, the Swap Hall token card | `IdentityCard`, `LauPicker`, `OpportunitiesPanel`, `SwapPanel` |
+| 11.P4 | The Field: each marker's die tinted by its laminate, an Organism filter, a Laminate colour mode, organism and quarters in tooltips | `FieldGlobe`, `field_die.gdshader`, `FieldIndex`, `field.gd` |
+| 11.W1 | The specimen an avatar wears: the wallet's package, NPCs' from their seeds, the Steward its territory's, none for nobody; a local pick changes the cut only | `PlayerSpecimen`, `Outfits`, `HumanAvatar.set_specimen`, `act_loop.gd`, `arcade_world.gd` |
+| 11.W2 | Printed on every outfit from uniforms: the back print, bank-colour sleeve stripes and trims, the laminate as metal; one motif atlas from `PlateDraw.die` | `outfit.gdshader`, `qfn_plate.gdshaderinc`, `SpecimenMotif`, `tools/bake_motifs.gd`, `OutfitTailor` |
+| 11.W3 | The chest plate: her QFN-16 badge in the outfit mesh (rigid on `spine_03`), sixteen pads lit by level, the pin-1 dot, the die in the laminate; the jetpack's panel | `OutfitTailor`, `qfn_badge.gdshader`, `HumanAvatar` |
+| 11.W4 | Name tags name the specimen (organism and the four kingdom sigils); gear's Deep Field patch retired | `RemotePlayer`, `PlayerGear` |
+| 11.W5 | Tests and sheets | `tests/test_player_specimen.gd`, `tools/avatar_sheet.gd --mode=specimens` |
+| 11.L | The land: her specimen in relief (organism die + four quarters' segment chains), the ground light her plate, the sky her night; the same kernel as the site's map | (in progress) |
+
 ### Status board (coding sessions: tick these as WPs land)
 ```
 P0  [x] 0.1 [x] 0.2 [x] 0.3 [x] 0.4 [x] 0.5 [x] 0.6 [x] 0.7      (2026-11-22)
@@ -524,6 +542,7 @@ P8  optional, not started. The .fkc cartridges are 6502 programs (some animated)
     source content first.
 P9  [x] 9.1 [x] 9.2 [x] 9.3 [x] 9.4 [x] 9.5 [x] 9.6 [x] 9.7 [x] 9.8 [x] 9.9 [x] 9.10 [x] 9.11 [x] 9.12 [x] 9.13 [x] 9.14 [x] 9.15   (2026-12-01; screenshot review still owed, §6.6)
 P10 [x] 10.1 [x] 10.2 [x] 10.3 [x] 10.4 [x] 10.5 [x] 10.6   (2026-12-03; 10.4 records 3 places outside their design quarter; eight checks, two pair states, LEARNINGS §26)
+P11 [x] 11.K [x] 11.P1 [x] 11.P2 [x] 11.P3 [x] 11.P4 [x] 11.W1 [x] 11.W2 [x] 11.W3 [x] 11.W4 [x] 11.W5 [ ] 11.L   (2026-12-03; the land stream is in progress)
 ```
 
 ---
