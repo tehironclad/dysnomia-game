@@ -239,6 +239,8 @@ func test_the_tag_names_the_specimen() -> void:
 	eq(PlayerSpecimen.sigils(), "❖◈▲✦", "her four kingdoms, north east south west")
 	eq(PlayerSpecimen.tag_line(PlayerSpecimen.for_wallet(W1)), "QFN-07 Chironex  ❖◈▲✦")
 	eq(PlayerSpecimen.tag_line(PlayerSpecimen.for_wallet("0x796fd5276943ebb97473cefe4a1d243e22d3c99c")), "ORIGO  ❖◈▲✦", "the bare die")
+	eq(PlayerSpecimen.title(PlayerSpecimen.for_wallet(W1)), "QFN-07 Chironex")
+	eq(PlayerSpecimen.title({}), "")
 	check(RemotePlayer.SPEC_PX >= DeepFieldTheme.FS_MIN, "the specimen line is never under FS_MIN")
 	var net := (Engine.get_main_loop() as SceneTree).root.get_node_or_null("Net")
 	if net and net.get("names"):

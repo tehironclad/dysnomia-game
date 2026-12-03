@@ -186,7 +186,7 @@ func _run() -> void:
 				models.append(m)
 				if row == 0:
 					var sp: Dictionary = m.specimen
-					var who := "%s %s" % [sp.get("id", "—"), sp.get("name", "")] if not sp.is_empty() else "no specimen"
+					var who := PlayerSpecimen.title(sp) if not sp.is_empty() else "no specimen"
 					_label("%s\n%s %s · %s" % [who, PlayerSpecimen.sigils(), String(sp.get("material", "—")), _wallet.left(8)],
 						Vector3(x, 2.2 + 0.3 * (i % 2), 0.3))
 		cam.fov = 34

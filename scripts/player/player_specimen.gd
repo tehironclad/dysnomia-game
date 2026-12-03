@@ -208,12 +208,18 @@ static func sigils() -> String:
 	return s
 
 
-## The name tag's specimen line: "QFN-07 Chironex  ❖◈▲✦" ("ORIGO" for the bare die), or "" with no specimen.
+## The package's title: "QFN-07 Chironex", "ORIGO" for the bare die, "" with no specimen.
+static func title(spec: Dictionary) -> String:
+	if spec.is_empty():
+		return ""
+	return String(spec.id) if int(spec.k) == 0 else "%s %s" % [spec.id, spec.name]
+
+
+## The name tag's specimen line: "QFN-07 Chironex  ❖◈▲✦" ("ORIGO  ❖◈▲✦" for the bare die), or "" with no specimen.
 static func tag_line(spec: Dictionary) -> String:
 	if spec.is_empty():
 		return ""
-	var who := String(spec.id) if int(spec.k) == 0 else "%s %s" % [spec.id, spec.name]
-	return "%s  %s" % [who, sigils()]
+	return "%s  %s" % [title(spec), sigils()]
 
 
 ## The colour the tag's specimen line is written in: the laminate, lifted for night reading.

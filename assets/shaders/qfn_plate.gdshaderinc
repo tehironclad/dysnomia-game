@@ -137,10 +137,11 @@ void qfn_plate(vec2 p, vec2 dpx, vec2 dpy, int mode, out vec4 col, out vec3 emit
 			float u = clamp((p.x + p.y - 136.0) / 128.0, 0.0, 1.0);
 			vec3 fc = u < 0.5 ? mix(foil_0, foil_1, u * 2.0) : mix(foil_1, foil_2, (u - 0.5) * 2.0);
 			c = mix(c, fc, f);
-			metal = 0.85 * f;
 			float m = qfn_motif(p, 1.0, dpx, dpy) * f;
 			c = mix(c, qfn_ink, m);
-			metal *= 1.0 - m;
+			// Half metal, with a faint glow of its foil: a fully metallic paddle reflects a night sky as black.
+			metal = 0.55 * f * (1.0 - m);
+			emit += fc * f * (1.0 - m) * 0.15;
 		} else {
 			c = mix(c, qfn_dim, qfn_stroke(dd, 1.4, px));
 		}
