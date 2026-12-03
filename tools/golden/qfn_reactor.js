@@ -17,7 +17,7 @@ const X = require(path.resolve(repo, 'lib/qfn-reactor.js'));
 const root = path.resolve(__dirname, '..', '..');
 
 // Live SHA.View() words (Fa order) and SHA.Dynamo() reads. Fornax and her LAU at blocks ≈ 28,209,739;
-// Fomalhaute and Eris pinned to block 28,209,806.
+// Fomalhaute and Eris pinned to block 28,209,806; a saturated and a degenerate player pair at ≈ 28,210,032–054.
 const LIVE = {
   fornax: { kind: 'shio', shio: '0xf6c50ffe7efbdee63a92e52a4d5e9aff7fb4a4d7', from: 'YI.Psi()',
     rod: '0xe933f32bc3250c18a69f77775652e5c473c77f23', cone: '0x6db334e06ce501df6f5f2c4f94bf74cfccc65c89', barn: '101714949815872',
@@ -39,6 +39,17 @@ const LIVE = {
     R: [111217412042314, 130750963327132, 508678184116063, 210747742550815, 315625970532846, 0, 53978923710604, 294348367029204, 765024329927438, 91927700858644, 620582246516287, 163782279343487, 506313470655061],
     C: [111217412042314, 489244214241389, 481227862149415, 307704246458787, 488283148676591, 0, 53978923710604, 294348367029204, 765024329927438, 91927700858644, 620582246516287, 745684133995102, 773089581395769],
     dynamo: ['190729817321768', '100722565495472'] },
+  // A player's pair before Bond (wallet 0x18f6…3111, block 28,210,032): Pole set, Saturate's shared Dynamo.
+  saturated: { kind: 'wallet', lau: '0xcce83cff8b531eaddcf11ab414c59dc046d1aac7', shio: '0x4f4860e2e08819a14b3dbee8f3348692c91fee3c', from: 'CHO.GetUserTokenAddress → LAU.On().Shio',
+    rod: '0x07512e3576344d8a54fd81fb1481eb0175293830', cone: '0x7538630bc21f7fd19824d2b9f20fc799d891d70e', barn: '487135385126502',
+    R: [21803881131170, 537591257924889, 428079975645666, 508049255206243, 60209063539891, 256526227521257, 121088110619490, 193639504624230, 2085812372527517, 153147106082366, 1237862558969317, 1239461075695393, 597656119925992],
+    C: [21803881131170, 432511136037973, 227996201576430, 625307228727762, 803435842837590, 448126216340117, 345758206497486, 170601338801413, 2085812372527517, 153147106082366, 1237862558969317, 1694301110390324, 671676601102732],
+    dynamo: ['87141682732809', '87141682732809'] },
+  // A degenerate pair on chain (wallet 0x6d93…829e's LAU, block 28,210,054): Base 1; the Rod bonded, the Cone not.
+  degenerate: { kind: 'wallet', lau: '0x40daa09334d4e7788830b2d53c8ccbcda60b2364', shio: null, from: 'CHO.GetUserTokenAddress → LAU.On().Shio',
+    R: [1, 148615066915458, 377234498768359, 1, 1, 0, 782667393310832, 539358398498829, 3, 1, 2, 2, 486199314306050],
+    C: [1, 143237926197803, 521840316071109, 1, 1, 1, 0, 1, 272737399434857, 1, 272737399434856, 272737399434856, 1],
+    dynamo: ['1', '1'] },
 };
 const FA = X.FA;
 const tamper = (words, field, delta) => words.map((w, i) => (FA[i] === field ? String(BigInt(w) + BigInt(delta)) : String(w)));
@@ -63,7 +74,7 @@ cases.push({ label: 'nothing read', in: { kind: null, shio: null, R: null, C: nu
 
 const view = (w) => (w == null ? null : Object.fromEntries(FA.map((f, i) => [f, BigInt(w[i])])));
 const s = (v) => (v == null ? null : String(v));
-const side = (x) => (x == null ? null : Object.assign({ ok: x.ok, want: s(x.want), got: s(x.got) }, x.via ? { via: x.via } : {}, x.error ? { error: x.error } : {}));
+const side = (x) => (x == null ? null : Object.assign({ ok: x.ok, want: s(x.want), got: s(x.got) }, x.via ? { via: x.via } : {}, x.error ? { error: x.error } : {}, x.wrong && x.wrong.length ? { wrong: x.wrong } : {}));
 for (const c of cases) {
   const i = c.in;
   const d = X.build({ kind: i.kind, lau: i.lau || null, shio: i.shio, R: view(i.R), C: view(i.C),
@@ -71,6 +82,7 @@ for (const c of cases) {
   c.out = {
     id: d.id, k: d.pkg.k, name: d.pkg.name, foil: !!d.pkg.foil, material: d.material, measured: d.measured,
     rotor: d.balance.rotor, stator: d.balance.stator, anchor: d.anchor, hexagram: d.hexagram, passed: d.passed, checked: d.checked,
+    state: d.state, states: d.states,
     pins: d.pins.map((p) => ({ pin: p.pin, side: p.side, pole: p.pole, field: p.field, dir: p.dir, value: s(p.value), level: p.level })),
     lanes: d.lanes.map((l) => Object.assign({ key: l.key, name: l.name, ok: l.ok }, l.rod ? { rod: side(l.rod), cone: side(l.cone) } : {}, l.diff ? { diff: l.diff } : {})),
     centre: d.centre.map((x) => ({ field: x.field, rod: s(x.rod), cone: s(x.cone) })),

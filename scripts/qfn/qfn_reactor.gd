@@ -13,7 +13,11 @@ extends RefCounted
 ##   west  msr LAU   pins 13–16 Secret · Coordinate  Pole     = Base^Secret mod P      (Polarize) when Pole ≠ 0;
 ##                                                   else Coordinate = (Base^Secret_other)^Secret_self mod P
 ##   Pin 0 (centre)  Base · Identity · Foundation   Foundation = Base^Identity mod P
-##   + the balance: Rod and Cone hold the same Base, Identity, Foundation, Element, Coordinate, Charge
+##   + Form: Base = Contour_other^Secret_self mod P; Saturate: Charge, Chin and Element from the other pole's
+##     Channel and Foundation; the balance: Rod and Cone hold the same Base, Element, Coordinate, Charge
+##
+## A pole's state comes from its own Pole: Bond() zeroes it (bonded: Dynamo = Base^Signal mod Element). Before Bond
+## the pole is as SHIO.Generate() left it (saturated): Saturate made Dynamo = Channel_other^Signal_self mod P.
 ##
 ## Each check has a Rod side and a Cone side, {ok, want, got}; a lane's ok is true / false / null. A number
 ## not read is null and a check on it is null (not checked), never true. Pad level = that pad's own number & 3.
@@ -25,20 +29,25 @@ extends RefCounted
 const P := 953467954114363  ## MotzkinPrime = M₃₆, the 36th Motzkin number (prime)
 const FA := ["Base", "Secret", "Signal", "Channel", "Contour", "Pole", "Identity", "Foundation",
 	"Element", "Coordinate", "Charge", "Chin", "Monopole"]  ## SHA.View(): 13 uint64 words, in this order
-const SHARED := ["Base", "Identity", "Foundation", "Element", "Coordinate", "Charge"]
+## What Rod and Cone hold in common on every pair read (2026-12-03: 72 players' pairs, Fornax, Fomalhaute, Eris);
+## Identity and Foundation are shared once bonded, and before Bond the Rod's Identity is the owner's Aura.
+const SHARED := ["Base", "Element", "Coordinate", "Charge"]
 ## The site's lane keys and names, in its order.
 const LANES := [["north", "Tune"], ["east", "Bond"], ["south", "Monopole"], ["west", "Polarize"],
-	["centre", "Foundation"], ["balance", "Balance"]]
+	["centre", "Foundation"], ["form", "Form"], ["saturate", "Saturate"], ["balance", "Balance"]]
 const IO := {"north": ["Signal", "Channel"], "east": ["Element", "Dynamo"], "south": ["Chin", "Monopole"],
 	"west": ["Secret", "Coordinate"]}
 const CENTRE := ["Base", "Identity", "Foundation"]
 const FORMULA := {
 	"north": "Channel = Base^Signal mod P",
-	"east": "Dynamo = Base^Signal mod Element",
+	"east": "Dynamo = Base^Signal mod Element (Bond)",
 	"south": "Monopole = Chin^Identity mod P",
-	"west": "Pole = Base^Secret mod P; paired: Coordinate = (Base^Secret_other)^Secret_self mod P",
+	"west": "Pole = Base^Secret mod P; bonded (Pole 0): Coordinate = (Base^Secret_other)^Secret_self mod P",
 	"centre": "Foundation = Base^Identity mod P",
+	"form": "Base = Contour_other^Secret_self mod P",
+	"saturate": "Charge = Channel_o^Identity + Foundation_o^Signal; Chin = Foundation_o^Identity + Foundation_o^Signal; Element = Chin + Channel_o^Identity (each term mod P)",
 }
+const EAST_SATURATE := "Dynamo = Channel_other^Signal_self mod P (Saturate, before Bond)"
 
 
 ## a·b mod m, exact for 0 < m < 2^63 and 0 ≤ a, b. Below 2^55 it stays in plain ints (Horner over b's bytes:
@@ -133,12 +142,53 @@ static func _tune(x) -> Dictionary:
 	return _cmp(powmod(x.Base, x.Signal, P) if _has(x, ["Base", "Signal"]) else null, _field(x, "Channel"))
 
 
-static func _bond(x, d) -> Dictionary:
-	if not _has(x, ["Base", "Signal", "Element"]) or d == null:
-		return _cmp(null, d)
+## A pole's state from its own Pole: "bonded" (Bond() zeroed it), "saturated" (as Generate() left it), or null.
+static func state(x):
+	if x == null or (x as Dictionary).get("Pole") == null:
+		return null
+	return "bonded" if x.Pole == 0 else "saturated"
+
+
+## East: bonded, Dynamo = Base^Signal mod Element; before Bond, Saturate's Dynamo = Channel_other^Signal_self mod P.
+static func _east(x, y, d) -> Dictionary:
+	var st = state(x)
+	var c: Dictionary
+	if st == "saturated":
+		c = _cmp(powmod(y.Channel, x.Signal, P) if _has(x, ["Signal"]) and _has(y, ["Channel"]) else null, d)
+		c["via"] = "Saturate"
+		return c
+	if not _has(x, ["Base", "Signal", "Element"]) or d == null or st == null:
+		c = _cmp(null, d)
+		if st == "bonded":
+			c["via"] = "Bond"
+		return c
 	if x.Element <= 0:
-		return {"ok": false, "want": null, "got": d, "error": "Element is 0"}
-	return _cmp(powmod(x.Base, x.Signal, x.Element), d)
+		return {"ok": false, "want": null, "got": d, "error": "Element is 0", "via": "Bond"}
+	c = _cmp(powmod(x.Base, x.Signal, x.Element), d)
+	c["via"] = "Bond"
+	return c
+
+
+## Form: each pole's Base from the other's Contour, Base = Contour_other^Secret_self mod P.
+static func _form(x, y) -> Dictionary:
+	return _cmp(powmod(y.Contour, x.Secret, P) if _has(x, ["Secret"]) and _has(y, ["Contour"]) else null, _field(x, "Base"))
+
+
+## Saturate(·, Foundation_other, Channel_other): Beta = Fo^Id, Rho = Co^Id, Eta = Fo^Sig (mod P), then
+## Charge = Rho + Eta, Chin = Beta + Eta, Element = Beta + Charge; all three must match. Sums < 3P < 2^63.
+static func _sat(x, y) -> Dictionary:
+	if not _has(x, ["Identity", "Signal", "Charge", "Chin", "Element"]) or not _has(y, ["Foundation", "Channel"]):
+		return _cmp(null, null)
+	var beta := powmod(y.Foundation, x.Identity, P)
+	var rho := powmod(y.Channel, x.Identity, P)
+	var eta := powmod(y.Foundation, x.Signal, P)
+	var want := [rho + eta, beta + eta, beta + rho + eta]
+	var got := [x.Charge, x.Chin, x.Element]
+	var wrong := []
+	for i in 3:
+		if want[i] != got[i]:
+			wrong.append(["Charge", "Chin", "Element"][i])
+	return {"ok": wrong.is_empty(), "want": want[2], "got": got[2], "wrong": wrong}
 
 
 static func _mono(x) -> Dictionary:
@@ -166,16 +216,18 @@ static func _west(x, y) -> Dictionary:
 	return c
 
 
-## The six checks. `r`, `c`: parsed View()s (or null); `dyn`: {rod, cone} Dynamo() answers (int or null).
+## The eight checks. `r`, `c`: parsed View()s (or null); `dyn`: {rod, cone} Dynamo() answers (int or null).
 static func lanes(r, c, dyn: Dictionary = {}) -> Array:
 	var dr = num(dyn.get("rod"))
 	var dc = num(dyn.get("cone"))
 	var sides := {
 		"north": [_tune(r), _tune(c)],
-		"east": [_bond(r, dr), _bond(c, dc)],
+		"east": [_east(r, c, dr), _east(c, r, dc)],
 		"south": [_mono(r), _mono(c)],
 		"west": [_west(r, c), _west(c, r)],
 		"centre": [_found(r), _found(c)],
+		"form": [_form(r, c), _form(c, r)],
+		"saturate": [_sat(r, c), _sat(c, r)],
 	}
 	var out := []
 	for l in LANES:
@@ -189,7 +241,21 @@ static func lanes(r, c, dyn: Dictionary = {}) -> Array:
 				"ok": diff.is_empty() if r != null and c != null else null, "diff": diff})
 		else:
 			var s: Array = sides[key]
-			out.append({"key": key, "name": l[1], "formula": FORMULA[key], "rod": s[0], "cone": s[1], "ok": _both(s[0], s[1])})
+			var name: String = l[1]
+			var formula: String = FORMULA[key]
+			if key == "east":
+				var vias := []
+				for x in s:
+					if x.get("via") != null:
+						vias.append(x.via)
+				var all_sat: bool = not vias.is_empty() and vias.count("Saturate") == vias.size()
+				if all_sat:
+					name = "Dynamo"
+					formula = EAST_SATURATE
+				elif vias.has("Saturate"):
+					name = "Bond / Dynamo"
+					formula = FORMULA.east + "; before Bond: " + EAST_SATURATE
+			out.append({"key": key, "name": name, "formula": formula, "rod": s[0], "cone": s[1], "ok": _both(s[0], s[1])})
 	return out
 
 
@@ -266,11 +332,15 @@ static func build(read: Dictionary) -> Dictionary:
 	var centre := []
 	for f in CENTRE:
 		centre.append({"field": f, "rod": _field(r, f), "cone": _field(c, f)})
+	var sr = state(r)
+	var sc = state(c)
+	var st = null if sr == null or sc == null else (sr if sr == sc else "mixed")
 	return {
 		"material": material if material != null else "copper", "measured": material != null,
 		"balance": {"rotor": rotor if rotor != null else 0, "stator": stator if stator != null else 0},
 		"anchor": base.anchor, "pkg": base.pkg, "id": base.id, "hexagram": base.hexagram, "edo": null, "gwat": true,
 		"banks": banks, "pins": pins, "lanes": l, "centre": centre, "passed": passed, "checked": checked,
+		"state": st, "states": {"rod": sr, "cone": sc},
 		"all_pass": checked == l.size() and passed == checked,
 		"block": read.get("block"), "kind": read.get("kind"), "lau": read.get("lau"), "shio": read.get("shio"),
 	}

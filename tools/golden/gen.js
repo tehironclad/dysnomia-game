@@ -41,7 +41,7 @@ const SIGNATURES = {
     'BouncerDivisor()', 'Admitted(address)', 'Compliment(uint256)', 'GetMapQing(int256,int256)',
     'GetQing(uint256)', 'Offset()', 'Cho()', 'Yuan(address)', 'Eta()', 'balanceOf(address)',
     'totalSupply()', 'decimals()', 'name()', 'symbol()', 'allowance(address,address)',
-    'maxSupply()', 'owner(address)', 'aggregate3((address,bool,bytes)[])', 'View()', 'Type()',
+    'maxSupply()', 'owner(address)', 'aggregate3((address,bool,bytes)[])', 'View()', 'Dynamo()', 'Type()',
     'Vitus()', 'Water()', 'Gwat(address,uint256)', 'War()', 'World()', 'Cheon()', 'Meta()', 'Map()',
     // PulseX router / factory / pair, Multicall3.getEthBalance
     'factory()', 'WPLS()', 'getPair(address,address)', 'getReserves()', 'token0()',

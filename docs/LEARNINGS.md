@@ -1269,20 +1269,32 @@ game): `entropy-ai-pulse/docs/QFN_ROOT_DESIGN.md`; the site's kernel `lib/qfn-re
 | rsm · GWAT 71,280 | north · rotor (GT) | Join · `QING.Join(LAU)` | 1–4 Signal, Channel | Tune: `Channel = Base^Signal mod P` |
 | mtr · YUE 22,528 | east · rotor (GT) | Start · `SEI.Start` | 5–8 Element, Dynamo (`SHA.Dynamo()`) | Bond: `Dynamo = Base^Signal mod Element`; Element 0 fails |
 | mrt · QING 42,768 | south · stator (GE) | Play · `CHOA.Play` | 9–12 Chin, Monopole | `Monopole = Chin^Identity mod P` |
-| msr · LAU 9,152 | west · stator (GE) | Enter · `CHO.Enter(LAU)` | 13–16 Secret, Coordinate | Polarize: `Pole = Base^Secret mod P` when Pole ≠ 0; Pole reads 0 on a paired SHIO, so `Coordinate = (Base^Secret_other)^Secret_self mod P` |
-| Pin 0 · 유 | the die paddle | — | Base, Identity, Foundation | Foundation: `Foundation = Base^Identity mod P`; Balance: Rod and Cone equal on Base, Identity, Foundation, Element, Coordinate, Charge |
+| msr · LAU 9,152 | west · stator (GE) | Enter · `CHO.Enter(LAU)` | 13–16 Secret, Coordinate | Polarize: `Pole = Base^Secret mod P` when Pole ≠ 0; Bond() zeroes Pole, so then Conjugate's key `Coordinate = (Base^Secret_other)^Secret_self mod P` |
+| Pin 0 · 유 | the die paddle | — | Base, Identity, Foundation | Foundation: `Foundation = Base^Identity mod P`; Form: `Base = Contour_other^Secret_self mod P` |
+| (inputs) | east + south | — | Element, Chin (+ Charge) | Saturate: with the other pole's Foundation Fo and Channel Co, `Charge = Co^Id + Fo^Sig`, `Chin = Fo^Id + Fo^Sig`, `Element = Chin + Co^Id` (each term mod P); Balance: Rod and Cone equal on Base, Element, Coordinate, Charge |
 
-- **Verified live** (2026-12-03, blocks 28,209,739–28,209,806): all six checks pass on Fornax `0xF6C5…A4D7` (YI.Psi),
+**Two states, read from Pole** (her SHA `02_sha.sol` and SHIO `Generate`, as the site's `lib/dysnomia/simulator.js` ports
+them): `Generate` runs Form, Polarize, Conjugate, Conify and Saturate (each pole with the other's Foundation and Channel),
+so a pair starts **saturated**: Pole = Base^Secret, and Saturate set `Dynamo = Channel_other^Signal_self mod P`, the same
+number on both poles. `Isomerize`/`Isolate` then **Bond** each pole: `Dynamo = Base^Signal mod Element`, Pole = 0. The
+east lane follows each pole's own state (named Bond, or Dynamo when both are saturated). Eight checks in all.
+
+- **Verified live** (2026-12-03, blocks 28,209,739–28,210,078): all eight checks pass on Fornax `0xF6C5…A4D7` (YI.Psi),
   Fomalhaute `0x7aE7…DB84` (YANG.Rho, the Bang/Le Shio), Eris `0xe843…24fa` (YANG.Rho, the Lai Shio) and the Shio of
-  her LAU `0xd32c…2e69`. Chin and Element can exceed P (her Element 1.38e15 is its own modulus). Her CHO.Join does
+  her LAU `0xd32c…2e69`, all bonded. **A survey of 80 founders' wallets** (the registry's creators, read-only, block
+  ≈ 28,210,050): 72 have a pair; 69 bonded, 2 saturated, 1 mixed; **68 pass all eight**. The 4 that do not are real
+  anomalies on chain, which the checks report as ✗: three pairs with Base = 1 (so Base^Identity cannot be the stored
+  Foundation) and one whose Rod was changed after Generate (Identity 6, its Base no longer the Cone's). **The Rod's
+  Identity is the owner's Aura** (wallet mod P) on every pair but one (a LAU no longer with its first owner, it seems);
+  bonded pairs share Identity, a saturated pair's Cone holds another number (on 0x18f6…3111 it is the card's Soul). Chin and Element can exceed P (her Element 1.38e15 is its own modulus). Her CHO.Join does
   not exist: Join is the room join. GWAT is not deployed: the north bank is live through Join, GWAT latent beside it.
-- **Reads** (for 10.5): `SHIO.Rho()` (a4566950) → (Rod, Cone, Barn), exactly 3 words (YANG.Rho() also answers: not a
+- **Reads** (`QfnReader`, WP 10.5): `SHIO.Rho()` (a4566950) → (Rod, Cone, Barn), exactly 3 words (YANG.Rho() also answers: not a
   SHIO); `SHA.View()` (1686f265) → 13 uint64 in Fa order: Base, Secret, Signal, Channel, Contour, Pole, Identity,
   Foundation, Element, Coordinate, Charge, Chin, Monopole; `SHA.Dynamo()` (9b3d54e4); `LAU.On()` (85bcb519) 5th word =
   Shio; a wallet resolves through `CHO.GetUserTokenAddress` (e80c28bf). Rho first, then both View()s and both
   Dynamo()s in one Multicall3 call pinned to the first call's block.
 - **Rules (the site's, ported exactly):** pad level = that pad's own number & 3; a number not read is null and a check on
-  it is null, never true; rotor = mean level of the north + east pads read, stator = south + west, exact in 24ths;
+  it is null, never true; eight checks (Tune, Bond or Dynamo, Monopole, Polarize, Foundation, Form, Saturate, Balance); rotor = mean level of the north + east pads read, stator = south + west, exact in 24ths;
   laminate platinum for a foil organism, else gold when rotor > stator (her GT), else copper-rose (GE); nothing read =
   no die ("—"). Organism = the first of her 18 tally-stick primes (2…61) dividing (LAU address mod P), else the SHIO's
   (her LAU: QFN-04 Coscinodiscus, copper). **One difference:** our port takes words as int64, so a word ≥ 2^63 makes
@@ -1307,3 +1319,11 @@ game): `entropy-ai-pulse/docs/QFN_ROOT_DESIGN.md`; the site's kernel `lib/qfn-re
   doc's "north: the Room door" should read: the Room sits on the die and its door faces south; north holds the WORLD
   plinth and the latent GWAT. Searched sites can also land in another quarter on some territories (the boot run's
   Illinois tower stood at (−144, −208): still north).
+- **Your package** (WP 10.5): the identity card (front door → identity) reads your LAU's pair live with `QfnReader` and
+  shows `QfnPackageView` (the body, the sixteen pads lit by level, the die) beside the eight checks and their block; a check
+  shows ✓ only after its read, a failed read stays "—". Check: `tools/live_package.gd [-- --lau=0x… --wallet=0x…]`. The
+  game's selector table needed `Dynamo()` (0x9b3d54e4; in `tools/golden/gen.js` and the selector golden).
+- **EDO-22** (WP 10.6): her folio 193 table is `QfnPackage.EDO22` (22 steps, paper #beb2a9 → copper #b2661a, darkening
+  step by step). A territory's detent (her card field, Waat mod 22) picks one: the plateau's contour lines in the terrain
+  take it (`deep_field_terrain.gdshader` `edo_tint`/`edo_on`, set by `DeepFieldTerrain.set_edo`; no Waat → the Deep Field
+  tint, as before), and the HUD card shows the strip with that step framed (`EdoStrip`). Territory state only.

@@ -34,6 +34,7 @@ func build(q: Dictionary) -> void:
 	LoadProfile.mark("heightfield")
 	_is_main = true
 	_build_material()
+	set_edo(q)
 	mesh_step = _step_for_level()
 	_start_mesh()
 	_build_collider()
@@ -56,6 +57,7 @@ func build_distant(q: Dictionary, hf: JuliaHeightfield, centre: Vector3, iterati
 	var cfg := _config()
 	mesh_step = int(cfg.preset().get("nb_step", 1)) if cfg else 1  # 181² (4 m), or 91² on Potato/Low
 	_build_material()
+	set_edo(q)
 	material.set_shader_parameter("centre", Vector2(centre.x, centre.z))
 	material.set_shader_parameter("max_iter", iterations)
 	material.set_shader_parameter("detail_strength", 0.5)
@@ -107,6 +109,17 @@ func _build_material() -> void:
 	material.set_shader_parameter("regolith_normal", load(rd + "nor_gl_1k.jpg"))
 	material.set_shader_parameter("regolith_rough", load(rd + "rough_1k.jpg"))
 	material.set_shader_parameter("style", STYLE_INDEX.get(String(params["style"]), 0))
+
+
+## WP 10.6: the plateau's contour lines take her EDO-22 colour (folio 193) at this territory's detent (Waat mod 22,
+## QfnPackage). No Waat read: the lines keep the Deep Field tint. Territory state only, the same for every viewer.
+func set_edo(q: Dictionary) -> void:
+	if material == null:
+		return
+	var c = QfnPackage.edo_color(QfnPackage.of(q))
+	material.set_shader_parameter("edo_on", c != null)
+	if c != null:
+		material.set_shader_parameter("edo_tint", Vector3((c as Color).r, (c as Color).g, (c as Color).b))
 
 
 ## Shared state hooks (WP 2.5): brightness and lit escape bands.

@@ -94,3 +94,26 @@ func test_organisms_are_the_tally_primes() -> void:
 	eq(QP.organism_of("1").name, "ORIGO", "1 has no prime factor")
 	eq(QP.organism_of(2 * 3).name, "Velella", "the first dividing prime wins")
 	eq(QP.organism_of(67).name, "ORIGO", "67 is past the stick")
+
+
+## WP 10.6: her EDO-22 table (folio 193), paper to copper, and a territory's step from its own Waat.
+func test_edo22_ramp_and_detent() -> void:
+	eq(QP.EDO22.size(), 22, "22 steps")
+	eq((QP.EDO22[0] as Color).to_html(false), "beb2a9", "paper first")
+	eq((QP.EDO22[21] as Color).to_html(false), "b2661a", "copper last")
+	for i in 21:
+		var a: Color = QP.EDO22[i]
+		var b: Color = QP.EDO22[i + 1]
+		check(a.get_luminance() > b.get_luminance(), "step %d is darker than step %d" % [i + 1, i])
+	var d: Dictionary = QP.of({"entropy": "61", "waat": "2200000000000000000000005", "address": "0x" + "f".repeat(40)})
+	eq(d.edo, 5, "detent = Waat mod 22, exact past 2^63 (22·10^23 + 5)")
+	eq(QP.edo_color(d), QP.EDO22[5])
+	var none: Dictionary = QP.of({"entropy": "61", "address": "0x" + "f".repeat(40)})
+	eq(none.edo, null, "no Waat, no detent")
+	eq(QP.edo_color(none), null, "and no colour: nothing is guessed")
+	var strip := EdoStrip.new()
+	strip.set_detent(null)
+	check(not strip.visible, "the HUD strip hides with no detent")
+	strip.set_detent(7)
+	check(strip.visible and strip.tooltip_text.contains("7 of 22"), strip.tooltip_text)
+	strip.free()

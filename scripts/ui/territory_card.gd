@@ -8,6 +8,7 @@ var emblem: DeepFieldView
 var _name: Label
 var _rarity: Label
 var _package: Label  # the QFN-16 package: organism · laminate · the honesty note (QfnPackage, LEARNINGS §26)
+var _edo: EdoStrip  # WP 10.6: her EDO-22 table with this territory's detent (Waat mod 22) framed
 var _entropy: FactLabel
 var _coords: FactLabel
 var _address := ""
@@ -42,6 +43,9 @@ func _init() -> void:
 	_package.add_theme_font_size_override("font_size", DeepFieldTheme.FS_CAPTION)
 	_package.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	col.add_child(_package)
+	_edo = EdoStrip.new()
+	_edo.visible = false
+	col.add_child(_edo)
 	_entropy = _fact_row(col, "ENTROPY")
 	_coords = _fact_row(col, "MAP")
 
@@ -78,6 +82,7 @@ func show_territory(address: String) -> bool:
 		_name.text = "UNKNOWN TERRITORY"
 		_rarity.text = ""
 		_package.text = ""
+		_edo.set_detent(null)
 		_entropy.set_fact(Fact.unavailable("QING.Entropy()", "not in the registry yet"))
 		_coords.set_fact(Fact.unavailable("HECKE.Compliment(Waat)", "not in the registry yet"))
 		emblem.visible = false
@@ -92,6 +97,7 @@ func show_territory(address: String) -> bool:
 	var pkg := QfnPackage.of(q)
 	_package.text = QfnPackage.card_line(pkg)
 	_package.add_theme_color_override("font_color", QfnPackage.FOIL[pkg.material][1])
+	_edo.set_detent(pkg.edo)
 	_entropy.set_fact(Fact.ok(String(q["entropy"]), "QING.Entropy() (fixed at founding; registry, founded block %d)" % int(q["block"])))
 	if q.has("lat") and q.has("lon"):
 		_coords.set_fact(Fact.ok([float(q["lat"]), float(q["lon"])],
@@ -100,6 +106,6 @@ func show_territory(address: String) -> bool:
 	else:
 		_coords.set_fact(Fact.unavailable("HECKE.Compliment(Waat)", "not resolved yet"))
 	Inspector.register(self, "Territory card · %s" % q.get("name", _address),
-		"Picture: %s\nRarity from Entropy against the site's cut-offs (lib/rarity.js).\nPackage: %s (organism: the first of her 18 tally-stick primes dividing Entropy; laminate from the pads' rotor/stator balance)\nEntropy: %s (QING.Entropy(), fixed at founding; registry, founded block %d)\nMap: %s (HECKE.Compliment(Waat), projected; display only)" % [
-			why, _package.text, String(q["entropy"]), int(q["block"]), _coords.text])
+		"Picture: %s\nRarity from Entropy against the site's cut-offs (lib/rarity.js).\nPackage: %s (organism: the first of her 18 tally-stick primes dividing Entropy; laminate from the pads' rotor/stator balance)\nEDO-22: %s (her folio 193 table; the detent is Waat mod 22)\nEntropy: %s (QING.Entropy(), fixed at founding; registry, founded block %d)\nMap: %s (HECKE.Compliment(Waat), projected; display only)" % [
+			why, _package.text, ("detent %d of 22" % int(pkg.edo)) if pkg.edo != null else "—", String(q["entropy"]), int(q["block"]), _coords.text])
 	return true

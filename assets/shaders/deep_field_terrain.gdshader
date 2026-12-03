@@ -21,6 +21,9 @@ uniform int max_iter = 96;
 uniform float glow = 1.0;
 uniform float lit_bands = 2.0;       // escape bands lit around the set (grows with activity)
 uniform float phase = 0.0;
+// WP 10.6: her EDO-22 lookup table (folio 193) at the territory's detent, Waat mod 22 (QfnPackage); off when unread.
+uniform bool edo_on = false;
+uniform vec3 edo_tint : source_color = vec3(0.7, 0.62, 0.5);
 // Surface detail: scanned lunar regolith (Poly Haven, CC0), tiled in world space
 // at two scales so it never repeats visibly. Visual only; the same everywhere.
 uniform sampler2D regolith_albedo : source_color, filter_linear_mipmap_anisotropic, repeat_enable;
@@ -118,7 +121,8 @@ void fragment() {
 		if (style == 5) { rings = pow(max(0.0, cos(st * 46.0)), 10.0); }
 		if (style == 3) { rings = 0.5 * exp(-st * 4.0); }
 		albedo = GROUND * 1.15 * grain;
-		light = tint * (0.025 * v + 0.10 * contour + 0.28 * rings) * glow;
+		vec3 ctint = edo_on ? edo_tint : tint;   // the contour lines in her EDO-22 step
+		light = (tint * (0.025 * v + 0.28 * rings) + ctint * 0.10 * contour) * glow;
 	} else {
 		float rr = sqrt(m);
 		float de_m = 0.5 * rr * log(rr) / length(dz) * mpu;   // distance to the set, metres

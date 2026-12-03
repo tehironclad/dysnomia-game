@@ -14,6 +14,11 @@ const VERDICT_COLOR := {"ok": Color("#64e3a8"), "thin": Color("#ffd27a"), "round
 var emblem: DeepFieldView
 var sigil: LauSigilView  ## the LAU's YI sigil (WP 9.3): Shio, Rod, Cone
 var _sigil_lau := ""
+var package_view: QfnPackageView  ## WP 10.5: the LAU's reactor pair as her QFN-16 package, read live
+var _pkg_row: HBoxContainer
+var _pkg_title: Label
+var _pkg_lanes: Label
+var _pkg_lau := ""
 var _name: Label
 var _lines: Label
 var _state: Label
@@ -72,6 +77,25 @@ func _init() -> void:
 		d.add_theme_font_size_override("font_size", DeepFieldTheme.FS_CAPTION)
 		grid.add_child(d)
 		_bodies[h[0]] = {"dot": l, "detail": d}
+	_pkg_row = HBoxContainer.new()
+	_pkg_row.add_theme_constant_override("separation", 12)
+	col.add_child(_pkg_row)
+	package_view = QfnPackageView.new()
+	_pkg_row.add_child(package_view)
+	var pcol := VBoxContainer.new()
+	pcol.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_pkg_row.add_child(pcol)
+	_pkg_title = Label.new()
+	_pkg_title.theme_type_variation = "MonoLabel"
+	_pkg_title.add_theme_font_size_override("font_size", DeepFieldTheme.FS_CAPTION)
+	_pkg_title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	pcol.add_child(_pkg_title)
+	_pkg_lanes = Label.new()
+	_pkg_lanes.theme_type_variation = "MutedLabel"
+	_pkg_lanes.add_theme_font_size_override("font_size", DeepFieldTheme.FS_CAPTION)
+	_pkg_lanes.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	pcol.add_child(_pkg_lanes)
+	_pkg_row.visible = false
 	var hrow := HBoxContainer.new()
 	col.add_child(hrow)
 	var hl := Label.new()
@@ -171,6 +195,7 @@ func refresh() -> void:
 		_reason.text = ""
 		emblem.visible = false
 		sigil.visible = false
+		_pkg_row.visible = false
 		for k in _bodies:
 			_bodies[k]["detail"].text = "—"
 		# Hide the whole rows (their labels too) and offer the one thing to do here.
@@ -192,6 +217,7 @@ func refresh() -> void:
 	_name.text = (ps.username if ps.username != "" else "(no username)").to_upper()
 	_fill_heads(w, ps)
 	_load_sigil(ps)
+	_load_package(ps)
 	_lines.text = "wallet %s\nLAU    %s\nYUE    %s\nSoul %s · Aura %s\nblock %d" % [
 		w, ps.lau if ps.has_lau() else "— (none registered)", ps.yue if ps.has_yue() else "— (not started)",
 		ps.soul if ps.soul != "" else "—", ps.aura if ps.aura != "" else DeepField.aura(w), ps.block]
@@ -222,3 +248,41 @@ func _load_sigil(ps: PlayerState) -> void:
 	var got: Dictionary = await LauSigilReader.read(ps.lau, ps.wallet)
 	if is_instance_valid(sigil) and _sigil_lau == ps.lau:
 		sigil.apply(got)  # a failed read stays "—" until the LAU changes or the game restarts
+
+
+## WP 10.5: reads the LAU's reactor pair once per LAU (QfnReader: On → Rho → both View()s and Dynamo()s in one
+## Multicall3 call, one block) and lays it on her pin map (QfnReactor.build). A check shows ✓ only after its read.
+func _load_package(ps: PlayerState) -> void:
+	_pkg_row.visible = ps.has_lau()
+	if not ps.has_lau() or ps.lau == _pkg_lau:
+		return
+	_pkg_lau = ps.lau
+	show_package({}, "reading your LAU's reactor pair…")
+	var r: Dictionary = await QfnReader.read(ps.lau, ps.wallet)
+	if is_instance_valid(package_view) and _pkg_lau == ps.lau:
+		show_package(QfnReactor.build(r), String(r.get("error", "")))  # a failed read stays "—" until the LAU changes
+
+
+## Shows a built package (or {} before a read) with a note (the read's error, or what is happening).
+func show_package(d: Dictionary, note: String = "") -> void:
+	package_view.apply(d)
+	if d.is_empty() or not bool(d.get("measured", false)):
+		_pkg_title.text = "YOUR PACKAGE · —"
+		_pkg_lanes.text = note if note != "" else "—"
+		package_view.tooltip_text = "Your LAU's reactor pair as her QFN-16 package: — (%s)" % (note if note != "" else "not read yet")
+		return
+	var lam := {"gold": "gold", "platinum": "platinum", "copper": "copper-rose"}[String(d.material)] as String
+	var organism: String = ("%s %s" % [d.id, d.pkg.name]) if int(d.pkg.k) else "ORIGO, the bare die"
+	var st := {"bonded": "bonded", "saturated": "before Bond", "mixed": "half bonded"}.get(d.get("state"), "") as String
+	_pkg_title.text = "YOUR PACKAGE · %s · %s%s" % [organism, lam, (" · " + st) if st != "" else ""]
+	_pkg_title.add_theme_color_override("font_color", QfnPackage.FOIL[String(d.material)][1])
+	_pkg_lanes.text = QfnReader.lanes_line(d) + (("\n" + note) if note != "" else "")
+	package_view.tooltip_text = ("Your LAU's Shio %s, its Rod and Cone (SHIO.Rho()), both SHA.View()s and Dynamo()s read at block %d, " +
+		"laid on her QFN-16 pin map (QFN.md §5.1): north Signal · Channel, east Element · Dynamo, south Chin · Monopole, " +
+		"west Secret · Coordinate (Rod in, Rod out, Cone in, Cone out); Pin 0 Base · Identity · Foundation.\n" +
+		"Each check is redone here in exact integer maths, P = 953,467,954,114,363. A pad lights by its number's two low bits.\n" +
+		"The organism is the first of her 18 primes dividing (LAU address mod P), as the site draws it; the laminate is gold when " +
+		"the rotor pads (north + east) outshine the stator (south + west), else copper-rose. The pin map is hers; the organism, " +
+		"the pad lighting and the laminate rule are ours.") % [
+		String(d.shio), int(d.block)]
+

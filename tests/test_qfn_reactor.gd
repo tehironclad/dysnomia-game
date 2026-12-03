@@ -36,6 +36,7 @@ func _side_eq(ours: Dictionary, want: Dictionary, tag: String) -> void:
 	check(_same(ours.got, want.got), "%s got %s vs %s" % [tag, str(ours.got), str(want.got)])
 	eq(ours.get("via"), want.get("via"), tag + " via")
 	eq(ours.has("error"), want.has("error"), tag + " error")
+	eq(ours.get("wrong", []), want.get("wrong", []), tag + " wrong")
 
 
 func test_matches_site_golden_exactly() -> void:
@@ -56,6 +57,8 @@ func test_matches_site_golden_exactly() -> void:
 		check(_same(d.hexagram, w.hexagram), tag + " hexagram")
 		eq(d.passed, int(w.passed), tag + " passed")
 		eq(d.checked, int(w.checked), tag + " checked")
+		eq(d.state, w.state, tag + " state")
+		eq(d.states, w.states, tag + " states")
 		eq(d.pins.size(), 16, tag + " sixteen pins")
 		for k in 16:
 			var p: Dictionary = d.pins[k]
@@ -64,7 +67,7 @@ func test_matches_site_golden_exactly() -> void:
 			eq("%s %s %s %s" % [p.side, p.pole, p.field, p.dir], "%s %s %s %s" % [wp.side, wp.pole, wp.field, wp.dir], tag + " pin map")
 			check(_same(p.value, wp.value), "%s pin %d value" % [tag, p.pin])
 			check(_same(p.level, wp.level), "%s pin %d level" % [tag, p.pin])
-		eq(d.lanes.size(), w.lanes.size(), tag + " six checks")
+		eq(d.lanes.size(), w.lanes.size(), tag + " eight checks")
 		for k in d.lanes.size():
 			var l: Dictionary = d.lanes[k]
 			var wl: Dictionary = w.lanes[k]
@@ -85,9 +88,20 @@ func test_live_reactors_pass_every_check() -> void:
 	for label in ["fornax", "her_lau", "fomalhaute", "eris"]:
 		var i: Dictionary = _case(label)["in"]
 		var d: Dictionary = QR.build(i)
-		eq(d.passed, 6, label + ": all six checks pass")
+		eq(d.passed, 8, label + ": all eight checks pass")
 		check(d.all_pass, label)
-		eq(QR.lane(d, "west").rod.via, "shared key", label + ": a paired SHIO reads Pole = 0")
+		eq(d.state, "bonded", label + " is bonded")
+		eq(QR.lane(d, "west").rod.via, "shared key", label + ": Bond zeroes Pole, so the shared key")
+		eq(QR.lane(d, "east").rod.via, "Bond", label)
+	var sat: Dictionary = QR.build(_case("saturated")["in"])
+	eq(sat.state, "saturated", "a player's pair before Bond")
+	eq(sat.passed, 8, "all eight checks pass before Bond too")
+	eq(QR.lane(sat, "east").name, "Dynamo", "the east lane checks Saturate's Dynamo")
+	eq(QR.lane(sat, "east").rod.via, "Saturate")
+	eq(QR.lane(sat, "west").rod.via, "Pole", "Pole is set before Bond")
+	var deg: Dictionary = QR.build(_case("degenerate")["in"])
+	eq(QR.lane(deg, "centre").ok, false, "a degenerate pair on chain (Base 1) fails Foundation")
+	eq(deg.state, "mixed")
 	var her: Dictionary = QR.build(_case("her_lau")["in"])
 	eq(her.id + " " + her.pkg.name + " " + her.material, "QFN-04 Coscinodiscus copper", "her LAU's package (as /identity)")
 	eq(her.pins[5].value, 681454955760012, "pin 6 = Rod.Dynamo")
@@ -114,7 +128,7 @@ func test_tampered_value_fails_only_its_lane() -> void:
 	eq(south.ok, false, "a wrong Monopole fails the south lane")
 	eq(south.rod.ok, false)
 	eq(south.cone.ok, true, "the Cone side still holds")
-	for k in ["north", "east", "west", "centre", "balance"]:
+	for k in ["north", "east", "west", "centre", "form", "saturate", "balance"]:
 		eq(QR.lane(d, k).ok, true, "and only that lane: " + k)
 	check(not d.all_pass)
 
@@ -123,7 +137,7 @@ func test_unread_is_never_a_pass() -> void:
 	var i: Dictionary = _case("fornax")["in"]
 	var d: Dictionary = QR.build({"shio": i.shio, "R": i.R, "C": i.C, "dynamo": {"rod": null, "cone": null}})
 	eq(QR.lane(d, "east").ok, null, "no Dynamo read: the east lane is not checked, not passed")
-	eq(d.checked, 5)
+	eq(d.checked, 7)
 	check(not d.all_pass)
 	eq(d.pins[5].level, null, "an unread pad has no level")
 	var none: Dictionary = QR.build({})

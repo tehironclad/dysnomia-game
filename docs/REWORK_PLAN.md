@@ -506,8 +506,8 @@ against the site's own JS.
 | 10.2 | Territory package: port of `lib/qfn.js` `of()` (organism from Entropy, banks fed by Waat / Entropy / address / founder, which is ours, laminate gold / copper-rose / platinum) | `QfnPackage`, `tools/golden/qfn_package.js`, `tests/test_qfn_package.gd` |
 | 10.3 | The territory is a package: QFN-16 body round the Core (rim, 16 pads in the bank colours lit by pin level, laminate die-paddle frame round the plaza, tie-bars, pin-1 dot), four bank gates on the ring road (bank, owner, verb, slope, rotor/stator, pin lamps), the organism's name once at the Core, a line on the HUD card. Viewer-independent; one MultiMesh, no shadows | `QfnBody`, `territory_v2.gd`, `TerritoryCard`; shot `--view=package` |
 | 10.4 | Quarters: which bank each place stands in, against the design (W Enter, E Start, S Play, N Join); mismatches recorded, nothing moved | `QfnQuarters`, `tests/test_qfn_quarters.gd`, Inspector "The package" |
-| 10.5 | Your package: the identity panel reads your LAU's Shio live (Rho, then both View()s and Dynamo()s in one Multicall3 call at one block) and shows the six checks; ✓ only after its read | — |
-| 10.6 | Her EDO-22 ramp (folio 193, paper #beb2a9 → copper #b2661a) in the terrain and the HUD | — |
+| 10.5 | Your package: the identity panel reads your LAU's Shio live (Rho, then both View()s and Dynamo()s in one Multicall3 call at one block) and shows the eight checks (both pair states: bonded, or saturated before Bond); ✓ only after its read | `QfnReader`, `QfnPackageView`, `IdentityCard`, `tools/live_package.gd`, `tests/test_qfn_reader.gd` |
+| 10.6 | Her EDO-22 ramp (folio 193, paper #beb2a9 → copper #b2661a) in the terrain and the HUD: the territory's detent (Waat mod 22) tints the plateau's contour lines; the HUD card shows the strip with the step framed | `QfnPackage.EDO22`, `DeepFieldTerrain.set_edo`, `deep_field_terrain.gdshader`, `EdoStrip`, `TerritoryCard` |
 
 ### Status board (coding sessions: tick these as WPs land)
 ```
@@ -523,7 +523,7 @@ P8  optional, not started. The .fkc cartridges are 6502 programs (some animated)
     needs a 6502 emulator. Nym has no known address. DEFCON and the Federal Worker quest need their
     source content first.
 P9  [x] 9.1 [x] 9.2 [x] 9.3 [x] 9.4 [x] 9.5 [x] 9.6 [x] 9.7 [x] 9.8 [x] 9.9 [x] 9.10 [x] 9.11 [x] 9.12 [x] 9.13 [x] 9.14 [x] 9.15   (2026-12-01; screenshot review still owed, §6.6)
-P10 [x] 10.1 [x] 10.2 [x] 10.3 [x] 10.4 [ ] 10.5 [ ] 10.6   (2026-12-03; 10.4 records 3 places outside their design quarter, LEARNINGS §26)
+P10 [x] 10.1 [x] 10.2 [x] 10.3 [x] 10.4 [x] 10.5 [x] 10.6   (2026-12-03; 10.4 records 3 places outside their design quarter; eight checks, two pair states, LEARNINGS §26)
 ```
 
 ---

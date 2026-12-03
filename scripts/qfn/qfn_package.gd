@@ -78,6 +78,12 @@ const BODY := [Color("#2e1065"), Color("#0e0520")]  ## her night ground
 const EDGE := Color("#0adbfa")  ## Dysnomia cyan rim
 const PIN1 := Color("#f2c733")  ## her HASP yellow
 const RUBY := Color("#db2e5c")  ## AuncientRubyFoil
+## Her EDO-22 lookup table (folio 193, 2026-12-02: a /FunctionType 0 sampled function, 22 samples from paper to
+## copper; the site's MariaPalette.edo22). A territory's EDO-22 detent (her card field, Waat mod 22) picks one step.
+const EDO22 := [Color("#beb2a9"), Color("#bdad9d"), Color("#bda992"), Color("#bca587"), Color("#bca17d"), Color("#bb9d73"),
+	Color("#bb996a"), Color("#ba9561"), Color("#b99259"), Color("#b98e51"), Color("#b88a4a"), Color("#b88744"), Color("#b7833e"),
+	Color("#b68038"), Color("#b67c33"), Color("#b5792e"), Color("#b57629"), Color("#b47326"), Color("#b36f22"), Color("#b36c1f"),
+	Color("#b2691c"), Color("#b2661a")]
 ## Her foil sweeps, stop by stop (the HASP proof; folio 192 for copper).
 const FOIL := {
 	"gold": [Color("#b28221"), Color("#fcf2a6"), Color("#c9962b"), Color("#f7de7a"), Color("#bd8c26")],
@@ -204,6 +210,12 @@ static func _mean24(banks: Array, sides: Array, gwat: bool) -> int:
 			sum += l
 		n += 4
 	return sum * 24 / n if n > 0 else 0
+
+
+## The package's EDO-22 colour (her folio 193 step at its detent, Waat mod 22), or null when Waat was not read.
+static func edo_color(d: Dictionary):
+	var e = d.get("edo")
+	return null if e == null else EDO22[int(e)]
 
 
 ## One line for the territory card: organism · laminate · the honesty note.

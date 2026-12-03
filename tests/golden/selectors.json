@@ -61,6 +61,7 @@
   "owner(address)": "0x666e1b39",
   "aggregate3((address,bool,bytes)[])": "0x82ad56cb",
   "View()": "0x1686f265",
+  "Dynamo()": "0x9b3d54e4",
   "Type()": "0xff762044",
   "Vitus()": "0xce29ab3c",
   "Water()": "0x6e69adcf",
