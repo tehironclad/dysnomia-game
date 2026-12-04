@@ -1343,15 +1343,28 @@ Shared design: `entropy-ai-pulse/docs/QINGDOM_DESIGN.md`. Kernel: the site's `li
 - **Kingdoms on the banks** (`Qingdom.BANK_KINGDOM`; which kingdom sits on which bank is OURS, `Qingdom.OURS`): north ❖ Plant
   (Join; the site's Field), east ◈ Machine (Start; Economy), south ▲ Animal (Play; Ranks), west ✦ Fungal (Enter; the Void).
   The site already tags its sections this way.
-- **Each quarter's form**: her segment package of that kingdom (`Qingdom.SEGMENTS`, QFN_SEGMENTS.md, SEG-01…18) by the
-  bank's number mod 6, or for Machine one of the three machines she names (MONIAC, Whirlwind LFBGA, VSEn CTC) by mod 3.
-  Levels: four 2-bit levels from the number's low bits (`Qingdom.pins`). A bank with no number has no form, never a guess.
+- **Her pair** (hers, added 2026-12-04; entropy-ai-pulse `docs/intake/maria-notebook-deep-2026-12-04.md`): she pairs every
+  organism QFN-k with her segment QFN-SEG-k, k = 1..18. Her QFN-44 canon's directory lists the pairs, and her newer
+  QFN_SEGMENTS.md says "pairs 1-to-1 with QFN-k" in every section. `Qingdom.pair(k)` returns {segment, side, tier 1–6,
+  guardian Gk, ogham U+1680+k, ogham_name}. Organisms 1–6 pair with Plantae (north), 7–12 with Animalia (south), 13–18
+  with Fungi (west): that quarter takes her pair (`by: "pair"`). ORIGO has none. Registry: 824 of 940 territories have
+  a pair, 768 of them in the north (Equisetum then covers 499 north quarters). The game UI shows the Ogham letter's NAME,
+  never the glyph: the bundled fonts (Inter, Archivo, JetBrains Mono) have no Ogham.
+- **Each other quarter's form**: her segment package of that kingdom (`Qingdom.SEGMENTS`, QFN_SEGMENTS.md, SEG-01…18) by the
+  bank's number mod 6, or for Machine one of the three machines she names (MONIAC, Whirlwind LFBGA, VSEn CTC) by mod 3 (`by:
+  "number"`, ours). Levels: four 2-bit levels from the number's low bits (`Qingdom.pins`). A bank with no number and no
+  pair has no form, never a guess; a pair quarter with no number keeps her form with unread pads (a player's north).
 - **Numbers**: east Entropy, south the address, west the founder, and **north Waat ÷ Offset**. Every Waat on chain is a whole
   multiple of Offset (476,733,977,057,179; all 940 territories, 2026-12-03), so Waat mod Offset, QfnPackage's north number,
   is 0 everywhere (`QING.GWAT()` false) and gave every territory one plant form; the quotient spreads all six (144–175
   each). One founder made 559 territories: their fungal quarters share that founder's form (the founder's mark).
 - **Players** `Qingdom.player(lau, wallet)` (LAU mod P, else the wallet's Aura); **contracts** `Qingdom.contract(addr)`; the
   territory's own figure (the Steward) wears `PlayerSpecimen.for_territory(q)`.
+- **Her SHA steps and pin letters** (§26, added 2026-12-04): `QfnReactor.STEPS` names her SHA.Fa step behind each check.
+  Our Foundation check is her **Conify**; Monopole is written by Saturate; a saturated pair's Dynamo is Saturate's.
+  `QfnReactor.PIN_LETTERS` gives her Newtonian letters, two a bank: A F (north), S M (east), P R (south), C Q (west),
+  O (Pin 0). `QfnReader.lanes_line` prints "✓ Foundation (her Conify)". Her notes hold a second, conflicting 16-pin
+  scheme (Kronecker graphs §5.1), which is not used.
 
 ### 27b. Plates: every picture is her specimen plate
 

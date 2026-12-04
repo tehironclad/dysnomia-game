@@ -53,7 +53,8 @@ static func explain(pl: Dictionary) -> String:
 	var lines := PackedStringArray()
 	lines.append("This land is her specimen in relief: %s." % QingdomLand.describe(pl))
 	lines.append("Hers: the organism %s and its die (The QFNs Book vol. I pp. 9–10, her drawing), the four kingdoms and her segment and machine forms with their names (QFN_SEGMENTS.md), her ink and night colours, the EDO-22 ramp." % String(pl.organism))
-	lines.append("Ours: which number picks which form (Qingdom: the bank's number mod 6, or mod 3 for her machines), which kingdom sits on which bank, the scale (12.8 m to one unit of her drawing), and how each form becomes relief (QingdomLand v%d, the same kernel as the site's lib/qingdom-land.js)." % QingdomLand.VERSION)
+	lines.append("Hers: her pairs. She pairs every organism QFN-k with her segment QFN-SEG-k (her QFN-44 canon), so the quarter of that segment's kingdom takes her pair.")
+	lines.append("Ours: which number picks each other form (Qingdom: the bank's number mod 6, or mod 3 for her machines), which kingdom sits on which bank, the scale (12.8 m to one unit of her drawing), and how each form becomes relief (QingdomLand v%d, the same kernel as the site's lib/qingdom-land.js)." % QingdomLand.VERSION)
 	lines.append("The Core plain is flat to 120 m; each quarter's chain of four units runs outward along its axis, each unit sized by one of the bank's pin levels; the land falls to 0 m at the border. Light: the night body, each quarter in its kingdom's tint, her ink lit by level, woodcut grain. (JuliaHeightfield v%d)" % JuliaHeightfield.VERSION)
 	return "\n".join(lines)
 

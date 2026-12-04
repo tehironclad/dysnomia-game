@@ -305,7 +305,9 @@
 - Qingdoms (Phase 11, LEARNINGS §27; design `entropy-ai-pulse/docs/QINGDOM_DESIGN.md`): no fractals anywhere. `Qingdom`
   (`scripts/qfn/qingdom.gd`, port of the site's `lib/qingdom.js`, golden `tools/golden/qingdom.js`): `of(q)` → her organism and
   four quarters (north ❖ Plant, east ◈ Machine, south ▲ Animal, west ✦ Fungal; ours), each with her segment package or
-  machine (`form`), `levels` and `number` (north = Waat ÷ Offset); `player(lau, wallet)`, `contract(addr)`.
+  machine (`form`; `by` "pair" or "number"), `levels` and `number` (north = Waat ÷ Offset); `pair(k)` = her pair QFN-k ↔
+  QFN-SEG-k, which takes its kingdom's quarter (LEARNINGS §27a); `player(lau, wallet)`, `contract(addr)`. Her SHA steps and
+  pin letters: `QfnReactor.STEPS` / `PIN_LETTERS` (Foundation = her Conify). Show Ogham letters by NAME in the UI (no font has them).
   Plates (LEARNINGS §27b): every picture is her specimen plate. `PlateDraw` (pure display list,
   port of `lib/qfn.js` `svg()` + `die()`, her 200-unit viewBox) → `SpecimenPlate` (Control: `apply(Qingdom.of(q) |
   Qingdom.player(lau, wallet) | Qingdom.contract(addr) | QfnReactor.build(r) | null, {theme: neon|ink, labels, motif,

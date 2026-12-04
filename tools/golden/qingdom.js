@@ -22,7 +22,8 @@ const list = Array.isArray(snap) ? snap : (snap.territories || snap.qings || Obj
 
 const pick = (k) => (k == null ? null : {
   id: k.id, material: k.material,
-  quarters: k.quarters.map((x) => ({ side: x.side, kingdom: x.kingdom, form: x.form ? x.form.id : null, number: x.number, levels: x.levels })),
+  pair: k.pair ? { k: k.pair.k, segment: k.pair.segment.id, side: k.pair.side, tier: k.pair.tier, guardian: k.pair.guardian, ogham: k.pair.ogham, ogham_name: k.pair.oghamName } : null,
+  quarters: k.quarters.map((x) => ({ side: x.side, kingdom: x.kingdom, form: x.form ? x.form.id : null, by: x.by || null, number: x.number, levels: x.levels })),
 });
 const input = (q) => ({ entropy: q.entropy, waat: q.waat, address: q.address, creator: q.creator });
 const territories = list.map((q) => ({ address: q.address, in: input(q), out: pick(K.of(input(q))) }));

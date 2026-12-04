@@ -48,6 +48,33 @@ const FORMULA := {
 	"saturate": "Charge = Channel_o^Identity + Foundation_o^Signal; Chin = Foundation_o^Identity + Foundation_o^Signal; Element = Chin + Channel_o^Identity (each term mod P)",
 }
 const EAST_SATURATE := "Dynamo = Channel_other^Signal_self mod P (Saturate, before Bond)"
+## Her SHA.Fa steps (her TSVOS packaging book §18, the QFN-44 canon's Prion LISP doc §8): Seed / Form / Fuse set Base,
+## Secret, Signal; then Tune, Polarize, Conify (Foundation), Saturate (Element, Chin, Monopole) and Bond (Dynamo, Pole ← 0).
+## The step that writes the value each check reads; Balance is ours. Same table as the site's lib/qfn-reactor.js STEPS.
+const STEPS := {"north": "Tune", "east": "Bond", "south": "Saturate", "west": "Polarize", "centre": "Conify",
+	"form": "Form", "saturate": "Saturate", "balance": null}
+## Her sixteen pins as Newtonian letters (her QFN_MOTRIX_TRIPARTITE.md §5.1), two a bank, each with its SHA step; Pin 0
+## is O. The site's lib/qfn-reactor.js PIN_LETTERS. (Her notes hold another, conflicting pin scheme; this one agrees
+## with QFN.md's banks and the lanes.)
+const PIN_LETTERS := [
+	{"pins": [1, 2], "side": "north", "letter": "A", "name": "Actio", "step": "Seed / Fuse (Signal)"},
+	{"pins": [3, 4], "side": "north", "letter": "F", "name": "Vis Motrix", "step": "Tune: Channel = Base^Signal mod P"},
+	{"pins": [5, 6], "side": "east", "letter": "S", "name": "Spatium", "step": "Saturate: Element = Beta + Charge"},
+	{"pins": [7, 8], "side": "east", "letter": "M", "name": "Massa", "step": "Bond: Dynamo = Base^Signal mod Element"},
+	{"pins": [9, 10], "side": "south", "letter": "P", "name": "Pondus", "step": "−Y Monopole (Chin)"},
+	{"pins": [11, 12], "side": "south", "letter": "R", "name": "Resistentia", "step": "Monopole = Chin^Identity mod P"},
+	{"pins": [13, 14], "side": "west", "letter": "C", "name": "Celeritas", "step": "Polarize: Pole = Base^Secret mod P"},
+	{"pins": [15, 16], "side": "west", "letter": "Q", "name": "Quantitas Motus", "step": "Form: Base = Chi^Secret mod P"},
+	{"pins": [0], "side": "centre", "letter": "O", "name": "ORIGO", "step": "Conify: Foundation = Base^Identity mod P"},
+]
+
+
+## Her step for a lane (by key and its name; a saturated east lane's Dynamo came from Saturate), or "".
+static func step_of(key: String, name: String) -> String:
+	if key == "east" and name == "Dynamo":
+		return "Saturate"
+	var s = STEPS.get(key)
+	return "" if s == null else String(s)
 
 
 ## a·b mod m, exact for 0 < m < 2^63 and 0 ≤ a, b. Below 2^55 it stays in plain ints (Horner over b's bytes:

@@ -21,7 +21,7 @@ extends RefCounted
 ## OURS: which number picks which form (Qingdom), the scale, and how each form becomes relief (FORM_RELIEF).
 ## Pure and viewer-independent: 64-bit doubles, the same plan and heights on every machine.
 
-const VERSION := 1
+const VERSION := 2  ## 2: her organism–segment pairs (Qingdom.pair)
 const OURS := "how a form becomes relief is ours; the forms and their names are hers"
 const SIZE_M := 724.0
 const HALF := 362.0
@@ -703,7 +703,7 @@ static func _js_round(x: float) -> float:
 # --- The plan --------------------------------------------------------------------------------
 
 ## q: a territory record {entropy, waat, address, creator} (Qingdom reads it), or a Qingdom.of() result.
-## → {version, k, id, organism, quarters: [{side, kingdom, form, name, levels}], prims: PackedFloat64Array, count}
+## → {version, k, id, organism, quarters: [{side, kingdom, form, name, by, levels}], prims: PackedFloat64Array, count}
 static func plan(q: Dictionary) -> Dictionary:
 	var k: Dictionary = q if q.has("quarters") else Qingdom.of(q)
 	var kk := int(k.pkg.get("k", 0))
@@ -719,7 +719,7 @@ static func plan(q: Dictionary) -> Dictionary:
 		var f = x.get("form")
 		var lv = x.get("levels")
 		quarters.append({"side": side, "kingdom": x.get("kingdom", ""), "form": f.id if f != null else null,
-			"name": f.name if f != null else null, "levels": lv})
+			"name": f.name if f != null else null, "by": x.get("by"), "levels": lv})
 		if f != null and lv != null:
 			var top := 0
 			for l in lv:

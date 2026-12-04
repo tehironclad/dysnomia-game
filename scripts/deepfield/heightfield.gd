@@ -26,7 +26,7 @@ const INK_TEX := 725  ## ink texels per side at most (≈ 1 m at the territory's
 const CACHE_DIR := "user://cache/terrain"
 ## Bump when the land changes (invalidates caches). 3: SIZE_M 512 → 724; 4: the Core plain 120/190 m;
 ## 5: the qingdom land (QingdomLand v1) replaces the Julia set, with the ink field.
-const VERSION := 5
+const VERSION := 6  ## 6: her organism–segment pairs in the land (QingdomLand v2)
 
 ## Progress of computes in flight, for a loading screen (Warp): cache path → 0..1. Written by
 ## the compute's own threads under the lock; read with progress_of(). No effect on the result.

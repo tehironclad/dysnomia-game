@@ -239,7 +239,7 @@ static func quarters_line(k) -> String:
 		return "—"
 	var parts: PackedStringArray = []
 	for q in n.quarters:
-		parts.append("%s %s" % [q.sigil, String(q.form.name) if q.form is Dictionary else "—"])
+		parts.append("%s %s%s" % [q.sigil, String(q.form.name) if q.form is Dictionary else "—", " (her pair)" if q.get("by") == "pair" else ""])
 	return " · ".join(parts)
 
 
@@ -259,8 +259,11 @@ static func how(k, subject: String, number: String) -> String:
 	var qs: PackedStringArray = []
 	for q in n.quarters:
 		var f = q.form
-		qs.append("%s %s %s · %s" % [String(q.side).capitalize(), q.sigil, Qingdom.KINGDOMS[q.kingdom].name,
-			("%s %s" % [f.id, f.name]) if f is Dictionary else "—"])
+		qs.append("%s %s %s · %s%s" % [String(q.side).capitalize(), q.sigil, Qingdom.KINGDOMS[q.kingdom].name,
+			("%s %s" % [f.id, f.name]) if f is Dictionary else "—", " (her pair)" if q.get("by") == "pair" else ""])
+	var pr = n.get("pair")
+	var pair_line := ("Hers: her pair. She pairs %s %s with her segment %s %s (her QFN-44 canon: organism QFN-k, segment QFN-SEG-k; guardian %s, Ogham %s, tier %d), so the %s quarter takes it.\n" % [
+		pr.organism, pkg.name, pr.segment.id, pr.segment.name, pr.guardian, pr.ogham_name, int(pr.tier), String(pr.side)]) if pr is Dictionary else ""
 	return ("%s as her specimen plate: %s. Laminate: %s.\n" +
 		"Hers (ported from the site's lib/qfn.js svg(), drawn after her body proof, HASP proof and Basel atlas): the QFN-16 body, the " +
 		"sixteen pads in her bank colours and pin order, the gold bond wires bent by her FET Verlet discharge, the tie-bars, the pin-1 dot, " +
@@ -269,6 +272,7 @@ static func how(k, subject: String, number: String) -> String:
 		"The site's, kept: which number feeds which bank (%s), each pad lit by its number's two low bits (fill 0.22 + 0.26·level; an outline " +
 		"where a bank has no number; the north bank dashed while QING.GWAT() is false), the wires' swing, the laminate rule, and the die " +
 		"motifs drawn after her descriptions.\n" +
-		"Ours: which kingdom sits on which bank and each quarter's form by its number (%s)%s; the kingdom sigils on the banks; the die motif " +
+		"%s" +
+		"Ours: which kingdom sits on which bank and each other quarter's form by its number (%s)%s; the kingdom sigils on the banks; the die motif " +
 		"on the paddle where the slug's text would be too small to read (text is never drawn under the type floor).") % [
-		subject, org, lam, QfnPackage.OURS, Qingdom.OURS, (": " + "; ".join(qs)) if not qs.is_empty() else ""]
+		subject, org, lam, QfnPackage.OURS, pair_line, Qingdom.OURS, (": " + "; ".join(qs)) if not qs.is_empty() else ""]

@@ -21,12 +21,23 @@ func _same(ours, want: Dictionary, tag: String) -> void:
 		return
 	eq(ours.id, want.id, tag + " organism")
 	eq(ours.material, want.material, tag + " material")
+	if want.get("pair") == null:
+		eq(ours.pair, null, tag + " no pair")
+	else:
+		var pr: Dictionary = want.pair
+		eq(ours.pair.k, int(pr.k), tag + " pair k")
+		eq(ours.pair.segment.id, pr.segment, tag + " pair segment")
+		eq(ours.pair.side, pr.side, tag + " pair side")
+		eq(ours.pair.tier, int(pr.tier), tag + " pair tier")
+		eq(ours.pair.ogham, pr.ogham, tag + " pair ogham")
+		eq(ours.pair.ogham_name, pr.ogham_name, tag + " pair ogham name")
 	for i in 4:
 		var a: Dictionary = ours.quarters[i]
 		var b: Dictionary = want.quarters[i]
 		eq(a.side, b.side, tag + " side order")
 		eq(a.kingdom, b.kingdom, tag + " kingdom")
 		eq(a.form.id if a.form != null else null, b.form, "%s %s form" % [tag, a.side])
+		eq(a.by, b.get("by"), "%s %s by" % [tag, a.side])
 		eq(a.number, b.number, "%s %s number" % [tag, a.side])
 		eq(a.levels, _ints(b.levels), "%s %s levels" % [tag, a.side])
 
@@ -73,3 +84,23 @@ func test_north_reads_waat_over_offset() -> void:
 	eq(Qingdom.quarter(k, "north").number, "7")
 	eq(Qingdom.quarter(k, "north").form.id, "SEG-02", "7 mod 6 = 1 → Chara")
 	eq(Qingdom.quarter(k, "north").levels, [3, 1, 0, 0], "7 = 0b0111")
+
+
+func test_her_pairs() -> void:
+	# her QFN-44 canon: organism QFN-k with segment QFN-SEG-k, in the quarter of the segment's kingdom
+	for k in range(1, 19):
+		var p: Dictionary = Qingdom.pair(k)
+		eq(p.segment.id, "SEG-%02d" % k)
+		eq(p.side, "north" if k <= 6 else ("south" if k <= 12 else "west"), "pair %d side" % k)
+		eq(p.tier, int(ceil(k / 3.0)))
+		eq(p.ogham.unicode_at(0), 0x1680 + k, "Ogham U+1681..U+1692")
+	eq(Qingdom.pair(0), null, "ORIGO has no pair")
+	eq(Qingdom.pair(19), null)
+	eq(Qingdom.pair(null), null)
+	eq(Qingdom.pair(2).ogham_name, "Luis")
+	# a territory of QFN-18 (61 divides its number) takes Pilobolus in the west even with no founder: her pair
+	var k := Qingdom.of({"entropy": "61", "address": "0x" + "f".repeat(40)})
+	eq(Qingdom.quarter(k, "west").form.id, "SEG-18")
+	eq(Qingdom.quarter(k, "west").by, "pair")
+	eq(Qingdom.quarter(k, "west").levels, null, "her form, pads unread")
+	eq(Qingdom.quarter(k, "north").form, null, "no number, no pair: no form")

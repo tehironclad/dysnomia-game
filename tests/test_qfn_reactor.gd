@@ -147,3 +147,22 @@ func test_unread_is_never_a_pass() -> void:
 		check(l.ok != true, "nothing read: %s is not true" % l.key)
 	eq(QR.parse_view([1, 2, 3]), null, "a short View() is unusable")
 	eq(QR.parse_view(["0x" + "f".repeat(17)] + (i.R as Array).slice(1)), null, "a word past int64 is unusable, not rounded")
+
+
+func test_her_letters_and_steps() -> void:
+	# the site's lib/qfn-reactor.js tables: sixteen pins and Pin 0 once each, two letters a bank; our Foundation is her Conify
+	var seen := []
+	for r in QfnReactor.PIN_LETTERS:
+		seen.append_array(r.pins)
+	seen.sort()
+	var want := []
+	for i in 17:
+		want.append(i)
+	eq(seen, want)
+	var letters := ""
+	for r in QfnReactor.PIN_LETTERS:
+		letters += String(r.letter)
+	eq(letters, "AFSMPRCQO")
+	eq(QfnReactor.step_of("centre", "Foundation"), "Conify")
+	eq(QfnReactor.step_of("east", "Dynamo"), "Saturate", "a saturated east lane: Dynamo from Saturate")
+	eq(QfnReactor.step_of("balance", "Balance"), "", "Balance is ours")

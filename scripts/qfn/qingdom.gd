@@ -8,9 +8,15 @@ extends RefCounted
 ##   kingdoms  = one per bank. WHICH kingdom sits on WHICH bank is ours (OURS): the site tags its sections Field ❖ Plant,
 ##               Economy ◈ Machine, Ranks ▲ Animal, Void ✦ Fungal, and the quarters carry the same places
 ##               (north Join, east Start, south Play, west Enter)
-##   forms     = each quarter takes one of her segment packages of its kingdom (QFN_SEGMENTS.md) by its bank's own
-##               number mod 6; her Machine kingdom has no segment set, so one of the three machines she names (vol. I
-##               p. 3) by the number mod 3. A bank with no number has no form (null), never a guessed one.
+##   pair      = HERS: every organism QFN-k (her stator) pairs with her segment QFN-SEG-k (her rotor), k = 1..18, on
+##               guardian Gk under the Ogham letter U+1680+k (her QFN-44 canon's package directory; "pairs 1-to-1 with
+##               QFN-k" in every section of her newer QFN_SEGMENTS.md). Organisms 1–6 pair with Plantae, 7–12 with
+##               Animalia, 13–18 with Fungi, so the quarter of the pair's kingdom takes her pair ("by": "pair").
+##               ORIGO has no pair.
+##   forms     = each other quarter takes one of her segment packages of its kingdom (QFN_SEGMENTS.md) by its bank's own
+##               number mod 6 (ours); her Machine kingdom has no segment set, so one of the three machines she names
+##               (vol. I p. 3) by the number mod 3. A bank with no number and no pair has no form (null), never a guessed
+##               one; a pair quarter whose number is unread keeps her form with unread levels.
 ##   levels    = four 2-bit levels from the bank number's low bits (as QfnPackage reads a bank) set the sizes. The north
 ##               (GWAT) bank reads Waat ÷ Offset: every Waat on the chain is a whole multiple of Offset (2026-12-03, all
 ##               940 territories), so QfnPackage's north number, Waat mod Offset, is 0 everywhere (GWAT() false).
@@ -59,6 +65,11 @@ const MACHINES := [
 	{"id": "M-2", "hex": null, "kingdom": "machine", "name": "Whirlwind", "what": "LFBGA Core"},
 	{"id": "M-3", "hex": null, "kingdom": "machine", "name": "VSEn CTC", "what": "Crossbar"},
 ]
+## Her pairs' Ogham letters, U+1681 (k = 1) .. U+1692 (k = 18). She names Luis (k = 2) through Úr pair by pair; Beith
+## (k = 1) follows her sequence.
+const OGHAM := ["Beith", "Luis", "Fearn", "Sail", "Nion", "Uath", "Dair", "Tinne", "Coll", "Ceirt", "Muin", "Gort",
+	"nGéadal", "Straif", "Ruis", "Ailm", "Onn", "Úr"]
+const KINGDOM_BANK := {"plant": "north", "machine": "east", "animal": "south", "fungal": "west"}
 ## Her organisms (vol. I pp. 9–10): what each is, and the die she describes. 0 is the bare die, ORIGO.
 const ORGANISMS := {
 	0: ["the bare die", "the exposed slug alone: ORIGO, 2,150 mg, the centre every package shares"],
@@ -104,6 +115,17 @@ static func form(kingdom: String, n) -> Variant:
 	return segments_of(kingdom)[BigInt.mod_int(n, 6)]
 
 
+## Her pair for organism k (1..18): {k, organism "QFN-kk", segment, kingdom, side, tier 1..6, guardian "Gkk", ogham,
+## ogham_name}. null for ORIGO or anything else. Her tiers hold three pairs each (her TSVOS TYPE rows; their names
+## are lore, and four name undeployed contracts, so only the number is shown).
+static func pair(k) -> Variant:
+	if not (k is int) or k < 1 or k > 18:
+		return null
+	var s: Dictionary = SEGMENTS[k - 1]
+	return {"k": k, "organism": "QFN-%02d" % k, "segment": s, "kingdom": s.kingdom, "side": KINGDOM_BANK[s.kingdom],
+		"tier": int(ceil(k / 3.0)), "guardian": "G%02d" % k, "ogham": String.chr(0x1680 + k), "ogham_name": OGHAM[k - 1]}
+
+
 static func _big(v):
 	if v == null or (v is String and (v as String).strip_edges() == ""):
 		return null
@@ -132,6 +154,7 @@ static func of(q: Dictionary) -> Dictionary:
 	if waat != null:
 		quo = BigInt.divmod(waat, BigInt.from_int(QfnPackage.OFFSET))[0]
 	var nums := {"north": quo, "east": _big(q.get("entropy")), "south": _big(q.get("address")), "west": _big(q.get("creator"))}
+	var pr = pair(int(d.pkg.get("k", 0)))
 	var quarters := []
 	for b in d.banks:
 		var side: String = b.side
@@ -140,10 +163,12 @@ static func of(q: Dictionary) -> Dictionary:
 		var num_s = null
 		if n != null:
 			num_s = str(n) if n is int else BigInt.to_decimal(n)
-		quarters.append({"side": side, "kingdom": k, "sigil": KINGDOMS[k].sigil, "form": form(k, n), "levels": pins(n),
-			"number": num_s})
+		var hers: bool = pr != null and pr.side == side
+		var by = "pair" if hers else ("number" if n != null else null)
+		quarters.append({"side": side, "kingdom": k, "sigil": KINGDOMS[k].sigil, "form": pr.segment if hers else form(k, n),
+			"by": by, "levels": pins(n), "number": num_s})
 	return {"pkg": d.pkg, "id": d.id, "material": d.material, "organism": ORGANISMS[int(d.pkg.get("k", 0))],
-		"quarters": quarters, "d": d}
+		"pair": pr, "quarters": quarters, "d": d}
 
 
 ## A quarter by side.

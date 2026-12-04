@@ -531,6 +531,8 @@ the shared design is `entropy-ai-pulse/docs/QINGDOM_DESIGN.md`). One kernel, por
 | 11.L4 | The ground shader draws her plate: night body, kingdom tints, organism and segment ink lit by level, woodcut grain (her package's grain lines + hatching), EDO-22 contours; roads, city lights along her outlines, regolith, relief light; the neighbours beyond the border the same way | `deep_field_terrain.gdshader`, `DeepFieldTerrain.set_plate/explain`, `border_ring.gd` |
 | 11.L5 | Her night sky: her colours in the nebula, no Mandelbrot field, the organism as a constellation | `deep_field_sky.gd`, `deep_field_sky.gdshader` |
 | 11.L6 | Tools: `preview_terrain.gd` (her plate + relief, forms and slope stats) | `tools/preview_terrain.gd` |
+| 11.H1 | Her pairs (her QFN-44 canon, read 2026-12-04): organism QFN-k with segment QFN-SEG-k takes its kingdom's quarter; `Qingdom.pair`, golden; `QingdomLand` v2, `JuliaHeightfield` v6 (caches and roads re-keyed); plate texts and the Inspector name the pair | `Qingdom`, `QingdomLand`, `heightfield.gd`, `specimen_plate.gd`, tests |
+| 11.H2 | Her SHA steps and pin letters: `QfnReactor.STEPS` / `PIN_LETTERS` (Foundation = her Conify), the identity card's lane line | `qfn_reactor.gd`, `qfn_reader.gd`, `tests/test_qfn_reactor.gd` |
 
 ### Status board (coding sessions: tick these as WPs land)
 ```
@@ -548,6 +550,7 @@ P8  optional, not started. The .fkc cartridges are 6502 programs (some animated)
 P9  [x] 9.1 [x] 9.2 [x] 9.3 [x] 9.4 [x] 9.5 [x] 9.6 [x] 9.7 [x] 9.8 [x] 9.9 [x] 9.10 [x] 9.11 [x] 9.12 [x] 9.13 [x] 9.14 [x] 9.15   (2026-12-01; screenshot review still owed, §6.6)
 P10 [x] 10.1 [x] 10.2 [x] 10.3 [x] 10.4 [x] 10.5 [x] 10.6   (2026-12-03; 10.4 records 3 places outside their design quarter; eight checks, two pair states, LEARNINGS §26)
 P11 [x] 11.K [x] 11.P1 [x] 11.P2 [x] 11.P3 [x] 11.P4 [x] 11.W1 [x] 11.W2 [x] 11.W3 [x] 11.W4 [x] 11.W5 [x] 11.L1 [x] 11.L2 [x] 11.L3 [x] 11.L4 [x] 11.L5 [x] 11.L6   (2026-12-03; no fractals left in the ground, sky, pictures or players)
+    [x] 11.H1 [x] 11.H2   (2026-12-04; her pairs and SHA steps, from her notebook read in full)
 ```
 
 ---

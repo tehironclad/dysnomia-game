@@ -50,7 +50,9 @@ func test_north_has_no_number_for_a_player() -> void:
 		for i in 4:
 			eq(float(s.pads[i]), -1.0, "%s pin %d unread" % [w.left(8), i + 1])
 		eq(float(s.bank.north), -1.0, "north bank: no number")
-		eq(String(s.forms.north), "", "north: no form")
+		# no number, so no form by number; a Plant organism (QFN-01..06) still shows her pair there, pads unread
+		var pr = Qingdom.pair(int(Qingdom.player("", w).pkg.get("k", 0)))
+		eq(String(s.forms.north), String(pr.segment.name) if pr != null and pr.side == "north" else "", "north: her pair or no form")
 		for i in range(4, 16):
 			check(float(s.pads[i]) >= 0.0 and float(s.pads[i]) <= 3.0, "pin %d read" % (i + 1))
 
@@ -265,5 +267,6 @@ func test_territory_specimen() -> void:
 	eq(a.source, "territory")
 	eq(a.id, Qingdom.of(q).id)
 	check(a.bank.north >= 0.0, "the north bank is read for a territory (Waat ÷ Offset)")
-	eq(a.forms.north, "Chara", "7 mod 6 = 1 → her second plant segment")
+	eq(a.id, "QFN-01", "an even number: Velella")
+	eq(a.forms.north, "Equisetum", "her pair: QFN-01 Velella with SEG-01 Equisetum (by number it would be Chara, 7 mod 6 = 1)")
 	eq(PlayerSpecimen.for_territory({}), {}, "no territory, no specimen")

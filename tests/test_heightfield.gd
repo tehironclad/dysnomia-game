@@ -5,7 +5,7 @@ extends TestCase
 const ILLINOIS := "0xd127839b83cbf537c29b7d268c135f745a0da2e8"
 ## Pinned at n=33. If the land changes on purpose, bump JuliaHeightfield.VERSION (invalidates caches) and update this.
 ## v5 (2026-12-03): the qingdom land replaces the Julia set (QingdomLand v1, matched to the site's lib/qingdom-land.js).
-const PINNED := {"0xd127839b83cbf537c29b7d268c135f745a0da2e8": -3474164953704130315}
+const PINNED := {"0xd127839b83cbf537c29b7d268c135f745a0da2e8": -3640964597094835478}  # v6: her pairs
 
 
 func _q(addr: String) -> Dictionary:

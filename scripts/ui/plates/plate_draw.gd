@@ -71,7 +71,7 @@ static func normalize(k) -> Dictionary:
 	if not (k is Dictionary) or (k as Dictionary).is_empty():
 		return {}
 	if k.has("d") and k.d is Dictionary and k.d.has("banks"):
-		return {"d": k.d, "quarters": k.get("quarters", [])}
+		return {"d": k.d, "quarters": k.get("quarters", []), "pair": k.get("pair")}
 	if k.has("banks"):
 		return {"d": k, "quarters": k.get("quarters", [])}
 	return {}
