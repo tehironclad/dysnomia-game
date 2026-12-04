@@ -1669,6 +1669,15 @@ Shared design: `entropy-ai-pulse/docs/QINGDOM_DESIGN.md`. Kernel: the site's `li
   (`lift`, `lift_hinge`, `lift_axis`) and draws the plate from the flat position, ink wider and brighter there), so its
   specimen reads from inside the territory. From above, the neighbours rise round the land like a bowl.
 
+- **Her QFNs as objects** (2026-12-04; entropy-ai-pulse `docs/intake/maria-auncient-assets-2026-12-04.md`). Her
+  auncient files draw QFN chips as **characters** (the repro proof's "uwu" mascots: a peach chip, gold pin legs, a kawaii
+  face; her Cedar Bog Lake ecosystem as Sun / Plant / Herbivore / Carnivore chips), the die as an object (charcoal body,
+  gold Pin 0 slug, diagonal tie-bars; broadsheet III's pads alternate magenta odd / cyan even by its print process), her
+  finishes (gold and platinum foil, ruby seals, prismatic holo foil, deboss, raised hubs, Brewster shading) and four
+  engraving stages (keyblock 48 → hatching 96 → cross-hatch 144 → rubricated 184). None of it is in the game yet; the
+  proposals are in the intake. **Recorded, not used:** her Froben 1578 plates put LAU north (Ox), GWAT east (Fire), YUE
+  south (Mav'eh), QING west (Pit); her QFN.md (and the Basel atlas's south = QING) give GWAT / YUE / QING / LAU, which is
+  what the game and site build on.
 - **Rarity is how many share its organism** (2026-12-04, game `OrganismRarity` = site `lib/rarity.js`). Maria ranks no
   QINGs anywhere. The old Common → Mythic bands were the site's cut-offs on the SIZE of Entropy (percentiles of the first
   374 territories): Entropy divides every Su (Ω = Fornax ÷ Entropy), so a "Mythic" grew slowest, and 16 of 28 "Mythic"
