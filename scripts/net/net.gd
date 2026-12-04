@@ -161,7 +161,9 @@ func can_talk() -> bool:
 	return is_online() and client.wallet != ""
 
 
-func status_text() -> String:
+## `with_who` false: the connection facts only (server · people here · ping), for a place where the activity
+## feed's header already says who you are online as ("Online as a guest · sign in…"): one line, not two.
+func status_text(with_who: bool = true) -> String:
 	if client == null:
 		return "—"
 	if not online_enabled:
@@ -169,8 +171,10 @@ func status_text() -> String:
 	match client.status:
 		"online":
 			var who := ("signed in as " + NetNames.tag(client.wallet, false, names.record(client.wallet))) if client.wallet != "" else "guest (sign in so others see your name)"
-			return "Online · %s · %d here · %s%s" % [client.server_name, client.peers.size() + 1, who,
-				(" · %d ms" % client.rtt_ms) if client.rtt_ms >= 0 else ""]
+			var ping := (" · %d ms" % client.rtt_ms) if client.rtt_ms >= 0 else ""
+			if not with_who:
+				return "%s · %d here%s" % [client.server_name, client.peers.size() + 1, ping]
+			return "Online · %s · %d here · %s%s" % [client.server_name, client.peers.size() + 1, who, ping]
 		"connecting":
 			return "Connecting to %s…" % resolved_url
 	return "Offline (single-player)%s" % ((" · " + last_error) if last_error != "" else "")

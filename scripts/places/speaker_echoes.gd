@@ -7,6 +7,10 @@ extends Node3D
 ## visible, not live players: the label says when they spoke.
 
 const MAX := 6
+## The echo's label: its speaker, block and the start of the line (the board above carries the whole line). Short,
+## and low in front of the figure's shins, so it never lies over the board's bottom lines (2026-12-04).
+const LABEL_CHARS := 40
+const LABEL_AT := Vector3(0, 0.55, 0.4)
 
 var spots: Array = []  # [Transform3D] where echoes stand, filled in order
 var _figures := {}  # speaker key → {node, label}
@@ -54,7 +58,7 @@ func update_from(lines: Array) -> void:
 		(f["node"] as Node3D).transform = spots[i]
 		var nm: String = l["name"] if l["name"] != "" else "?"
 		var badge := " ✓" if l.get("badge", "") == "og" else (" ⚠" if l.get("badge", "") == "imposter" else "")
-		(f["label"] as Label3D).text = "%s%s · block %d\n%s" % [nm, badge, l["block"], String(l["text"]).left(80)]
+		(f["label"] as Label3D).text = "%s%s · block %d\n%s" % [nm, badge, l["block"], ChatLines.clean_text(String(l["text"]), LABEL_CHARS)]
 
 
 ## The echo standing for this line's speaker (after update_from), or null.
@@ -82,12 +86,12 @@ func _make(l: Dictionary) -> Dictionary:
 	lab.font = DeepFieldTheme.mono_font()
 	lab.font_size = 26
 	lab.pixel_size = 0.0042
-	lab.width = 460.0
+	lab.width = 380.0
 	lab.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	lab.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	lab.modulate = Color(0.75, 0.92, 1.0)
 	lab.outline_size = 6
 	lab.outline_modulate = Color(0, 0, 0, 0.8)
-	lab.position = Vector3(0, 2.05, 0)
+	lab.position = LABEL_AT  # the figure's +Z faces the room, so this stands just in front of it
 	root.add_child(lab)
 	return {"node": root, "label": lab}

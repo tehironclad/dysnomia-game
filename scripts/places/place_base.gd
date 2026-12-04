@@ -63,7 +63,7 @@ func setup_hud(title: String) -> void:
 	where.name = "Where"
 	where.position = Vector2(HudLayout.MARGIN, HudLayout.MARGIN)
 	where.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	where.add_theme_stylebox_override("panel", DeepFieldTheme.accent_style(place_tint(), 0.72))
+	where.add_theme_stylebox_override("panel", DeepFieldTheme.accent_style(place_tint(), 0.92))  # solid: world text never shows through
 	root.add_child(where)
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 4)

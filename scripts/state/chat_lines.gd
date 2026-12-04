@@ -114,6 +114,9 @@ static func clean_text(text: String, max_chars: int = FEED_CHARS) -> String:
 		return "(private message)"
 	if t.begins_with("[ENABLE_DM:"):
 		return "(turned on private messages)"
+	var score := score_text(t)
+	if score != "":
+		return score
 	var out := ""
 	for ch in t:
 		var c := ch.unicode_at(0)
@@ -125,9 +128,38 @@ static func clean_text(text: String, max_chars: int = FEED_CHARS) -> String:
 			out += ch
 	while out.contains("  "):
 		out = out.replace("  ", " ")
-	if out.length() > max_chars:
-		out = out.left(max_chars - 1).strip_edges() + "…"
-	return out
+	return clip_words(out, max_chars)
+
+
+## Pure: `text` cut to at most `n` characters at a word, with "…" when anything was cut (never mid-word, unless one
+## word is longer than half the allowance). Every chat surface cuts through here ("intelli…" read as a typo).
+static func clip_words(text: String, n: int) -> String:
+	if text.length() <= n:
+		return text
+	var cut := text.left(n - 1)
+	var sp := cut.rfind(" ")
+	if sp >= n / 2:
+		cut = cut.left(sp)
+	return cut.strip_edges().trim_suffix(",").trim_suffix(";").trim_suffix(":") + "…"
+
+
+static var _score_re: RegEx
+
+## Pure: a fair or golf score line (FairBoard's "🎪 <game> <score> <ticket>[#i] v2:<log>") in words:
+## "🎪 Regolith · 550 · ticket 0x176d…8981 #1". The replay code is for checking, not reading; the full line stays
+## in the log (and FairBoard still verifies it from there). Not checked here: a claim until FairBoard says ✓.
+## "" when the text is not a score line.
+static func score_text(t: String) -> String:
+	if not t.begins_with("🎪"):
+		return ""
+	if _score_re == null:
+		_score_re = RegEx.create_from_string("^🎪 ([a-z]+) ([0-9]{1,6}) (0x[0-9a-fA-F]{64})(?:#([0-9]{1,2}))? v[0-9]+:[0-9a-zA-Z.]*\\s*$")
+	var m := _score_re.search(t)
+	if m == null:
+		return ""
+	var tx := m.get_string(3).to_lower()
+	var play := (" #%s" % m.get_string(4)) if m.get_string(4) != "" else ""
+	return "🎪 %s · %s · ticket %s…%s%s" % [m.get_string(1).capitalize(), m.get_string(2), tx.left(6), tx.right(4), play]
 
 
 static func _size(bytes: int) -> String:

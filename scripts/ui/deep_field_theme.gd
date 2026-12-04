@@ -107,6 +107,19 @@ static func key_chip(text: String, size: int = FS_CAPTION) -> Label:
 	return k
 
 
+## A dark strip behind a loose HUD line (the activity header, the online status): floating world text (the Void's
+## lines, labels) passes behind the HUD, and bare outlined text over it was hard to read (2026-12-04).
+static func backing_style(alpha: float = 0.72) -> StyleBoxFlat:
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color(PANEL.r, PANEL.g, PANEL.b, alpha)
+	sb.set_corner_radius_all(4)
+	sb.content_margin_left = 6
+	sb.content_margin_right = 6
+	sb.content_margin_top = 1
+	sb.content_margin_bottom = 2
+	return sb
+
+
 static func panel_style(accent: Color = HAIRLINE_STRONG) -> StyleBoxFlat:
 	var sb := StyleBoxFlat.new()
 	sb.bg_color = PANEL

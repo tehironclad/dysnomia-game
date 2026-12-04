@@ -8,7 +8,11 @@ extends PlaceBase
 ## The terminal (WP 9.8) stands off to the right: seven scenes, one per layer of the contracts.
 
 const PLATFORM_R := 9.0
-const RINGS := [[12.5, 2.0, 6], [19.0, 4.2, 8], [27.0, 7.5, 10]]  # radius, height, how many lines
+## radius, height, how many lines. Four a ring, each ring turned a third of a step from the last, so the twelve
+## newest lines stand every 30° round the platform at three heights and never stack on one another from the middle
+## (2026-12-04: 24 lines on 6/8/10 overlapped and ran under the HUD).
+const RINGS := [[12.5, 2.4, 4], [19.0, 4.8, 4], [27.0, 7.8, 4]]
+const LINE_CHARS := 84  ## a line's text is cut at a word before this, with "…"
 
 var _line_nodes: Array = []  # Label3D, newest first
 var _spin := 0.0
@@ -203,10 +207,14 @@ func on_lines(lines: Array, _fresh: Array) -> void:
 	_line_nodes.clear()
 	if not lines.is_empty():
 		_mono.show_line(lines[-1])
-	var newest: Array = lines.slice(maxi(0, lines.size() - 24))
+	var shown := 0
+	for ring in RINGS:
+		shown += int(ring[2])
+	var newest: Array = lines.slice(maxi(0, lines.size() - shown))
 	newest.reverse()
 	var idx := 0
-	for ring in RINGS:
+	for ri in RINGS.size():
+		var ring: Array = RINGS[ri]
 		var r: float = ring[0]
 		var h: float = ring[1]
 		var n: int = ring[2]
@@ -214,7 +222,7 @@ func on_lines(lines: Array, _fresh: Array) -> void:
 			if idx >= newest.size():
 				return
 			var l: Dictionary = newest[idx]
-			var a := TAU * float(k) / float(n) + float(RINGS.find(ring)) * 0.4
+			var a := TAU * (float(k) + float(ri) / float(RINGS.size())) / float(n)
 			var lab := Label3D.new()
 			lab.font = DeepFieldTheme.mono_font()
 			lab.font_size = 30
@@ -224,14 +232,15 @@ func on_lines(lines: Array, _fresh: Array) -> void:
 			lab.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 			lab.outline_size = 8
 			lab.outline_modulate = Color(0, 0, 0, 0.7)
-			var fade := 1.0 - float(idx) / 28.0
+			var fade := 1.0 - float(idx) / float(shown + 4)
 			lab.modulate = Color(0.78, 0.72, 1.0, clampf(fade, 0.25, 1.0))
 			var badge := " ✓" if l.get("badge", "") == "og" else (" ⚠" if l.get("badge", "") == "imposter" else "")
-			lab.text = "%s%s\n%s\nblock %d" % [l["name"] if l["name"] != "" else "?", badge, String(l["text"]).left(70), l["block"]]
-			lab.position = Vector3(cos(a) * r, h + 0.4 * sin(a * 3.0), sin(a) * r)
+			lab.text = "%s%s\n%s\nblock %d" % [l["name"] if l["name"] != "" else "?", badge, ChatLines.clean_text(String(l["text"]), LINE_CHARS), l["block"]]
+			lab.position = Vector3(cos(a) * r, h, sin(a) * r)
 			_ring_root.add_child(lab)
 			_line_nodes.append(lab)
 			idx += 1
+
 
 
 func _process(delta: float) -> void:

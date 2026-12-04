@@ -24,6 +24,7 @@ func setup(p_qing: String, p_player: Node3D, p_hud: CanvasLayer, p_activity: Act
 		feed = NetChatFeed.new()
 		var af = p_activity if p_activity else hud.get("activity")
 		if af is ActivityFeed:
+			feed.under_header = true  # its header says who you are online as; the status line keeps to the facts
 			(af as ActivityFeed).slot.add_child(feed)  # the online notices under the activity feed's header
 		else:
 			feed.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)

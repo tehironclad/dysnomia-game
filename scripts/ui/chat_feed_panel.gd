@@ -68,7 +68,7 @@ func _init() -> void:
 	theme = DeepFieldTheme.get_theme()
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	custom_minimum_size = Vector2(WIDTH, 0)
-	_style = DeepFieldTheme.accent_style(tint, 0.62)
+	_style = DeepFieldTheme.accent_style(tint, 0.9)  # nearly solid: floating world labels behind it made the lines hard to read
 	_style.content_margin_top = 8
 	_style.content_margin_bottom = 8
 	add_theme_stylebox_override("panel", _style)

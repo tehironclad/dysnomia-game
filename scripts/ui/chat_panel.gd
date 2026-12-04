@@ -135,7 +135,7 @@ func _render(note: String) -> void:
 		elif l.get("badge", "") == "imposter":
 			badge = " [color=#ff8fa0]⚠ imposter[/color]"
 		var nm: String = l["name"] if l["name"] != "" else "?"
-		_list.append_text("[color=#5d6578]%d[/color]  [color=#a8e6ff]%s[/color]%s  %s\n" % [l["block"], _esc(nm), badge, _esc(l["text"])])
+		_list.append_text("[color=#5d6578]%d[/color]  [color=#a8e6ff]%s[/color]%s  %s\n" % [l["block"], _esc(nm), badge, _esc(ChatLines.clean_text(String(l["text"]), 280))])
 
 
 static func _esc(s: String) -> String:

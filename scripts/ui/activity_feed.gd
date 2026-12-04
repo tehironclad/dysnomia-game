@@ -38,6 +38,7 @@ func _init() -> void:
 	header.add_theme_constant_override("outline_size", 5)
 	header.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	header.custom_minimum_size = Vector2(HudLayout.COL_W, 0)
+	header.add_theme_stylebox_override("normal", DeepFieldTheme.backing_style())
 	add_child(header)
 	slot = VBoxContainer.new()
 	slot.mouse_filter = Control.MOUSE_FILTER_IGNORE

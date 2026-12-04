@@ -117,6 +117,17 @@ func test_clean_text() -> void:
 	eq(ChatLines.clean_text("data:image/webp;base64," + "A".repeat(4096)), "[image · 3.0 kB]")
 	eq(ChatLines.clean_text("[DM:0xc2f4:0xb314:0x8105:abc]"), "(private message)")
 	eq(ChatLines.clean_text("[ENABLE_DM:0xb314:1Te/OQB2=]"), "(turned on private messages)")
+	# cut at a word, never mid-word ("intelli…"), with the dangling punctuation dropped
+	eq(ChatLines.clean_text("being alive is not necessarily the highest form of existence, intelligence is", 50),
+		"being alive is not necessarily the highest form…")
+	eq(ChatLines.clip_words("short", 10), "short")
+	eq(ChatLines.clip_words("a" + "b".repeat(40), 20).length(), 20, "one long word: cut inside it")
+	# a fair score line reads as words; the replay code stays in the log
+	var tx := "0x176da42217aa325e390c504f5f4795c5bca6972120e9a18a478207df7a1ba4fa"
+	eq(ChatLines.clean_text("🎪 regolith 550 %s#1 v2:19hwia.58jwql.3gixw5.4aisqu.3rg3u1.35favk" % tx),
+		"🎪 Regolith · 550 · ticket 0x176d…a4fa #1")
+	eq(ChatLines.clean_text("🎪 golf 34 %s v2:aZ09" % tx), "🎪 Golf · 34 · ticket 0x176d…a4fa")
+	eq(ChatLines.score_text("🎪 hello"), "", "not a score line: shown as typed")
 	eq(ChatLines.clean_text("[DM] plain"), "[DM] plain")
 	eq(ChatLines.clean_text("data:audio/webm;codecs=opus;base64,AAAA"), "[audio · 3 B]")
 	var long := ChatLines.clean_text("x".repeat(300), 20)

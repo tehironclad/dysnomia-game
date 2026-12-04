@@ -9,6 +9,9 @@ const KEEP := 4
 const LINE_S := 14.0
 
 var status: Label
+## Set when this feed sits under an ActivityFeed, whose header already says "Online as a guest…" or "signed in":
+## the status line then gives only the connection facts, so the HUD never shows two "online as" lines.
+var under_header := false
 var _lines: VBoxContainer
 var _talk: Label
 var _st := 0.0
@@ -33,6 +36,7 @@ func _init() -> void:
 	status.theme_type_variation = "MutedLabel"
 	status.add_theme_font_size_override("font_size", DeepFieldTheme.FS_CAPTION)
 	status.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	status.add_theme_stylebox_override("normal", DeepFieldTheme.backing_style())
 	add_child(status)
 
 
@@ -60,7 +64,8 @@ func add_line(text: String, col: Color) -> void:
 
 
 func _refresh_status() -> void:
-	status.text = Net.status_text() if Net.client and Net.client.status != "offline" else ""
+	status.text = Net.status_text(not under_header) if Net.client and Net.client.status != "offline" else ""
+	status.visible = status.text != ""  # no empty backing strip when offline
 
 
 func _process(delta: float) -> void:
