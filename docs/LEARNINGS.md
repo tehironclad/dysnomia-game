@@ -1366,6 +1366,18 @@ Shared design: `entropy-ai-pulse/docs/QINGDOM_DESIGN.md`. Kernel: the site's `li
   O (Pin 0). `QfnReader.lanes_line` prints "✓ Foundation (her Conify)". Her notes hold a second, conflicting 16-pin
   scheme (Kronecker graphs §5.1), which is not used.
 
+- **Seen from outside** (2026-12-04): the **Field** draws each QING as its organism's die in its laminate (the mark;
+  `FieldGlobe.DIE_SIZE` = 8.5 × POINT_SIZE, a faint paddle) with a small dot in the colour mode, and opens on **Organism**
+  (`Field.organism_color`: the kingdom her pair belongs to, foils lighter, ORIGO violet), not on our Entropy-size rarity
+  (still a button, while the ranking question is open). The **warp** opens on the destination's whole land
+  (`LandChart`: vectors from `QingdomLand.plan`, the same map as the ground and the site's Land tab, quarters labelled,
+  "her pair" marked), falls to its QFN-16 body and crossfades into its plate there (`PlateDive.set_dive`, the plate's body
+  where the land's was: `BODY_ZOOM`), then closes on Pin 0; `Warp.DURATION` 2.6 s (was 1.4). **Borders**: the field is
+  faint and in the neighbour's laminate (`BorderRing.laminate_color`), the subtitle names its organism, and its land is
+  tipped up 20° about the shared border (`BorderRing.LIFT`; display only: the ground shader shows it lifted
+  (`lift`, `lift_hinge`, `lift_axis`) and draws the plate from the flat position, ink wider and brighter there), so its
+  specimen reads from inside the territory. From above, the neighbours rise round the land like a bowl.
+
 ### 27b. Plates: every picture is her specimen plate
 
 The game's Deep Field (Julia) pictures in the UI, the Core and the rooms are gone. Each is now her **specimen plate**: a

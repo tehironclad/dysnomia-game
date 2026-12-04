@@ -77,6 +77,22 @@ func build_distant(q: Dictionary, hf: JuliaHeightfield, centre: Vector3) -> void
 	_mesh_instance.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 
+## A neighbour's land tipped up about the shared border (BorderRing.LIFT), display only: the shader shows it lifted and
+## draws it flat (the plate, ink and contours stay on the land). `hinge` and `axis` are in this node's space.
+func set_lift(angle: float, hinge: Vector3, axis: Vector3) -> void:
+	if material == null:
+		return
+	material.set_shader_parameter("lift", angle)
+	material.set_shader_parameter("lift_hinge", hinge)
+	material.set_shader_parameter("lift_axis", axis.normalized())
+	# seen from afar and at a slant: her ink drawn wider and brighter so the specimen reads through the wall
+	material.set_shader_parameter("ink_px", 1.6 if angle != 0.0 else 0.9)
+	material.set_shader_parameter("glow", 1.3 if angle != 0.0 else 1.0)
+	if _mesh_instance:
+		# the lifted far side rises up to SIZE_M · sin(angle) above the flat mesh's bounds
+		_mesh_instance.extra_cull_margin = JuliaHeightfield.SIZE_M * absf(sin(angle)) + 20.0
+
+
 ## Preview camera (--view=relief): from the highest ground, looking back over
 ## the terraces toward the Core.
 func frame_relief(cam: Camera3D) -> void:

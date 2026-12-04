@@ -1,7 +1,9 @@
 // The force field on a territory's border (BorderRing). Translucent and
-// additive, so the neighbour's land shows through it. Tint: the neighbour's own
-// Deep Field colour, or a dim neutral where no QING lies beyond. The look is
-// the same for every viewer (it depends only on which QING is next door).
+// additive, so the neighbour's land shows through it. Tint: the neighbour's die
+// laminate (her gold, copper-rose or platinum foil), or a dim neutral where no QING
+// lies beyond. The look is the same for every viewer (it depends only on which
+// QING is next door). Kept faint (2026-12-04): the neighbour's land, lifted behind
+// it, is the thing to see; the lines thicken near the ground where you walk up to it.
 shader_type spatial;
 render_mode unshaded, blend_add, cull_disabled, depth_draw_never, shadows_disabled;
 
@@ -35,10 +37,10 @@ void fragment() {
 	float e = hex_edge(p);
 	float lines = smoothstep(0.045, 0.0, e);
 	float rise = max(0.0, world_pos.y - base_y);
-	float fade = exp(-rise / 26.0);                 // bright at the ground, gone by ~80 m
+	float fade = exp(-rise / 14.0);                 // bright at the ground, gone by ~45 m
 	float sweep = 0.5 + 0.5 * sin(world_pos.y * 0.35 - TIME * 1.4 + along * 0.02);
 	float foot = exp(-rise / 0.45);                  // a glowing seam where it meets the ground
-	float a = (0.03 + 0.26 * lines * (0.5 + 0.5 * sweep)) * fade + 0.6 * foot;
+	float a = (0.008 + 0.16 * lines * (0.5 + 0.5 * sweep)) * fade + 0.5 * foot;
 
 	ALBEDO = tint * a * strength;
 }

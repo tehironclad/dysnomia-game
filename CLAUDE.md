@@ -167,6 +167,8 @@
 - Borders (`scripts/world/border/`): `Neighbours` picks the nearest QING in each quarter of the raw HECKE
   plane (BigInt, LEARNINGS §6); `BorderRing` draws force fields (`border_field.gdshader`), the neighbours'
   ground at 181² and their names, and runs the crossing (Admitted(LAU) read back; Join if not admitted).
+  The field is faint, in the neighbour's laminate (`laminate_color`); its land is tipped up `LIFT` (20°) about the shared
+  border by the ground shader (`DeepFieldTerrain.set_lift`; drawn from the flat position) so it reads from inside.
   Terrain relief model: LEARNINGS §27d (the qingdom land). Shots: `--view=relief` and `--view=border_n|e|s|w`.
 - Size and layout: a territory is 724 m square (`JuliaHeightfield.SIZE_M`; LEARNINGS §11 "Size"). Place
   new buildings with `LandmarkPlan.find_site` inside `TerritoryLayout.BORDER_KEEP_M`, clear of the sites
@@ -273,6 +275,9 @@
 - LAU picker: `LauFinder` (every LAU a wallet owns: address-less OwnershipUpdate logs, each proven by Saat(2) = wallet %
   Motzkin; switching = `CHO.Enter(lau)`, re-read via GetUserTokenAddress at the receipt block) + `LauPicker` (front door →
   "Switch LAU…", `--open=laus`). Read-only check: `tools/live_laus.gd [-- --wallet=0x…]`.
+- The Field's marks are each QING's die in its laminate; colour modes Organism (default) / Tier / Laminate / Age / Heat / Rarity.
+  The warp (`Warp`, `PlateDive.set_dive`) opens on the destination's land (`LandChart`, vectors from `QingdomLand.plan`), then
+  its plate to Pin 0. Shot a warp: `--scene=res://scenes/field/field.tscn --warp=0x… --frames=3|9|16` (land, crossfade, slug).
 - The Field finder: `FieldIndex` (pure rows/search/filters; development from `DevelopmentSnapshot`, unmeasured = "—"),
   chips mine/joined/fair/YUE/near, keys `field_*`. Shot: `--scene=res://scenes/field/field.tscn --field-search=…
   --field-filter=mine,yue,fair,near,tier:2`.

@@ -1,9 +1,10 @@
 class_name BorderRing
 extends Node3D
 ## A territory's four borders (WP: neighbours). On each side stands a
-## translucent force field; beyond it lies the neighbouring QING's own ground
+## faint force field in the neighbour's laminate; beyond it lies the neighbouring QING's own ground
 ## (its own qingdom land, the same QingdomLand kernel at 181², drawn as its own plate:
-## its kingdoms, its laminate, its ink) under its real name, or nothing at all where
+## its kingdoms, its laminate, its ink), tipped up about the shared border (LIFT) so it
+## reads from the ground, under its real name and organism, or nothing at all where
 ## no QING lies that way (the edge of the map).
 ## Which QING is next door comes from Neighbours (HECKE coordinates, checked
 ## against MAP.GetMapQing). Everything drawn depends only on territory state.
@@ -90,6 +91,18 @@ func place_arrival() -> bool:
 	return true
 
 
+## The neighbour's die laminate as a colour (her foils, QfnPackage.FOIL: gold, copper-rose or platinum, from its own
+## numbers): the wall and the name carry it. Territory state only.
+static func laminate_color(q: Dictionary) -> Color:
+	var mat := String(QfnPackage.of(q).get("material", ""))
+	return (QfnPackage.FOIL[mat][2] as Color) if QfnPackage.FOIL.has(mat) else Color(0.45, 0.5, 0.62)
+
+
+## How far a neighbour's land is tipped up, about the shared border, so its specimen (organism, quarters, ink) reads
+## from the ground through the faint wall instead of lying edge-on (radians; display only: the land itself is flat).
+const LIFT := deg_to_rad(20.0)
+
+
 static func qname(q: Dictionary) -> String:
 	var n := String(q.get("name", "")).strip_edges()
 	if n == "":
@@ -117,7 +130,7 @@ func _build_wall(side: String) -> void:
 	var m := ShaderMaterial.new()
 	m.shader = SHADER
 	var has := sides.has(side)
-	var col := DeepField.to_color(DeepField.for_territory(sides[side]["q"])["color"]) if has else Color(0.45, 0.5, 0.62)
+	var col := laminate_color(sides[side]["q"]) if has else Color(0.45, 0.5, 0.62)
 	m.set_shader_parameter("tint", Vector3(col.r, col.g, col.b))
 	m.set_shader_parameter("strength", 1.0 if has else 0.35)
 	m.set_shader_parameter("along_x", side == "n" or side == "s")
@@ -152,12 +165,12 @@ func _build_label(side: String) -> void:
 	add_child(big)
 	if sides.has(side):
 		var q: Dictionary = sides[side]["q"]
-		var col := DeepField.to_color(DeepField.for_territory(q)["color"]).lightened(0.25)
+		var col := laminate_color(q).lightened(0.25)
 		big.text = qname(q).to_upper()
 		big.modulate = col
 		big.font_size = 160
 		big.pixel_size = 0.09
-		big.position = Vector3(o.x * (half + 70.0), 46.0, o.y * (half + 70.0))
+		big.position = Vector3(o.x * (half + 30.0), 66.0, o.y * (half + 30.0))  # above the lifted land's near edge
 		var sub := Label3D.new()
 		sub.name = "Sub_" + side
 		sub.billboard = BaseMaterial3D.BILLBOARD_FIXED_Y
@@ -168,7 +181,9 @@ func _build_label(side: String) -> void:
 		sub.modulate = col.darkened(0.15)
 		sub.outline_size = 8
 		sub.outline_modulate = Color(0, 0, 0, 0.7)
-		sub.text = "%s · NEXT QING %s · JOIN TO CROSS" % [String(q.get("symbol", "")), Neighbours.NAMES[side].to_upper()]
+		var kq := Qingdom.of(q)
+		var org := ("%s %s" % [kq.id, String(kq.pkg.name)]).to_upper() if int(kq.pkg.get("k", 0)) else "ORIGO"
+		sub.text = "%s · %s · NEXT QING %s · JOIN TO CROSS" % [String(q.get("symbol", "")), org, Neighbours.NAMES[side].to_upper()]
 		sub.position = big.position + Vector3(0.0, -11.0, 0.0)
 		add_child(sub)
 	else:
@@ -213,6 +228,10 @@ func _attach_grounds(max_n: int = 1) -> void:
 		g.position = at
 		add_child(g)
 		g.build_distant(sides[side]["q"], ready[side], global_position + at)
+		# tip it up about the shared border (in its own space: the hinge is its edge facing us), far side rising
+		var out := Neighbours.outward(side)
+		var half := JuliaHeightfield.SIZE_M * 0.5
+		g.set_lift(LIFT, Vector3(-out.x * half, 0.0, -out.y * half), Vector3(-out.y, 0.0, out.x))
 		if main_terrain and main_terrain.material:
 			g.material.set_shader_parameter("ground_lift", main_terrain.material.get_shader_parameter("ground_lift"))
 		_ground[side] = g

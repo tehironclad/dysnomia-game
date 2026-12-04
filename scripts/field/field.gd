@@ -18,7 +18,7 @@ const RESULTS_MAX := 80
 const FILTERS := ["mine", "joined", "fair", "yue", "near"]
 const FILTER_LABELS := {"mine": "Mine", "joined": "Joined", "fair": "Has a fair", "yue": "Trades on YUE", "near": "Near me"}
 
-enum ColorMode { RARITY, HEAT, AGE, DEVELOPMENT, LAMINATE }
+enum ColorMode { RARITY, HEAT, AGE, DEVELOPMENT, LAMINATE, ORGANISM }
 
 @onready var camera: Camera3D = $Camera
 @onready var ui: Control = $UI/Root
@@ -29,7 +29,8 @@ var points: MultiMeshInstance3D   ## the dots (globe.dots)
 var territories: Array = []
 var rows: Array = []
 var visible_mask := PackedByteArray()
-var color_mode := ColorMode.RARITY
+## 2026-12-04: the Field opens on her organisms (the kingdom each one pairs with), not on our Entropy-size rarity.
+var color_mode := ColorMode.ORGANISM
 var rarity_filter := ""
 var selected := -1
 var hovered := -1
@@ -143,12 +144,26 @@ func _color(i: int) -> Color:
 			return DeepFieldTheme.ICE.lerp(Color("#ffb070"), t2)
 		ColorMode.LAMINATE:
 			return FieldGlobe.LAMINATE_TINT.get(String(rows[i].get("material", "")), DeepFieldTheme.DIM)
+		ColorMode.ORGANISM:
+			return organism_color(int(rows[i].get("organism", -1)))
 		ColorMode.DEVELOPMENT:
 			var td := int(rows[i]["tier"])
 			if td < 0:
 				return DeepFieldTheme.DIM
 			return Color("#3a4258").lerp(Color("#ffd27a"), float(td) / 5.0) if td > 0 else Color("#3a4258")
 	return DeepFieldTheme.rarity_color(_tier(i))
+
+
+## Her organism as a colour: the kingdom of her pair (QFN-01…06 pair with Plantae, 07…12 Animalia, 13…18 Fungi; her
+## QFN-44 canon), the four foil primes (QFN-15…18) lighter; ORIGO (no prime divides) a dim violet; "—" unread.
+static func organism_color(k: int) -> Color:
+	if k < 0:
+		return DeepFieldTheme.DIM
+	var pr = Qingdom.pair(k)
+	if pr == null:
+		return Color("#6b5a8e")
+	var c: Color = Qingdom.KINGDOMS[String(pr.kingdom)].night
+	return c.lightened(0.35) if k >= 15 else c
 
 
 func _apply_colors() -> void:
@@ -525,7 +540,7 @@ func _build_ui() -> void:
 	modes.add_theme_constant_override("separation", 6)
 	left.add_child(modes)
 	modes.add_child(_inline("Colour"))
-	for m in [["Rarity", ColorMode.RARITY], ["Heat", ColorMode.HEAT], ["Age", ColorMode.AGE], ["Development", ColorMode.DEVELOPMENT], ["Laminate", ColorMode.LAMINATE]]:
+	for m in [["Organism", ColorMode.ORGANISM], ["Tier", ColorMode.DEVELOPMENT], ["Laminate", ColorMode.LAMINATE], ["Age", ColorMode.AGE], ["Heat", ColorMode.HEAT], ["Rarity", ColorMode.RARITY]]:
 		var b := Button.new()
 		b.text = m[0]
 		b.pressed.connect(func():
@@ -579,7 +594,7 @@ func _build_ui() -> void:
 	right.add_child(_warp_btn)
 	var legend := PanelContainer.new()
 	right.add_child(legend)
-	legend.add_child(_label("●  dot colour: %s\n◇  under it: its organism's die, in its laminate's colour\n◌  warm halo: a developed QING (bigger = higher tier)\n◯  ice ring: yours (founded, or your bars)\n◎  white ring: you are here" % "rarity / heat / age / development / laminate", "MutedLabel", 12))
+	legend.add_child(_label("◇  each mark: its organism's die (her drawing), in its laminate's colour\n●  the dot in it: %s\n◌  warm halo: a developed QING (bigger = higher tier)\n◯  ice ring: yours (founded, or your bars)\n◎  white ring: you are here" % "organism (the kingdom she pairs it with) / development / laminate / age / heat / rarity", "MutedLabel", 12))
 	var hint := _label("drag / arrows  turn   ·   wheel / %s %s  zoom   ·   click  select   ·   %s  search   ·   %s %s  next / previous   ·   Enter  fly · warp   ·   %s  warp   ·   %s  rings I–V   ·   Esc  back   ·   %s  how is this drawn" % [
 		key("field_zoom_in"), key("field_zoom_out"), key("field_search"),
 		key("field_prev"), key("field_next"), key("field_warp"), key("field_rings"), key("inspect")])

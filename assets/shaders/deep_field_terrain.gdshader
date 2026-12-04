@@ -50,6 +50,7 @@ uniform float relief_light = 1.0;    // faint light on risers and walls, so the 
 uniform float grain_strength = 1.0;  // the woodcut grain (0 = off)
 uniform float organism_k = 0.0;      // her organism's number (0–18): it phases the plate's grain, as in lib/qfn.js
 uniform float ink_texel = 1.0;       // metres per ink texel: lines never thinner than the field can hold
+uniform float ink_px = 0.9;          // the ink's least width in pixels (wider on a lifted neighbour, seen from afar)
 // Roads (TerritoryRoads): distance to the nearest road, 0..1 = 0..road_field_m metres,
 // over the territory square. Routed from the territory's own ground and places.
 uniform bool has_roads = false;
@@ -58,7 +59,15 @@ uniform float road_field_m = 12.0;
 uniform float road_half_w = 4.5;
 uniform float road_lit = 0.25;      // edge-line light: faint markers when Wild, brighter from Settlement
 
-varying vec3 world_pos;
+// A neighbour's land tipped up about the shared border (BorderRing.LIFT), display only: everything is drawn from the
+// flat position (world_pos), so the plate, its ink and its contours stay where they belong on the land.
+uniform float lift = 0.0;            // radians; 0 = flat (the territory's own ground)
+uniform vec3 lift_hinge = vec3(0.0); // model space: a point on the hinge (the edge facing the viewer's territory)
+uniform vec3 lift_axis = vec3(1.0, 0.0, 0.0);
+
+varying vec3 world_pos;   // the flat ground's position: what the plate is drawn from
+varying vec3 shown_pos;   // where it is shown (lifted for a neighbour): fog and distance
+varying vec3 flat_n;      // the flat ground's world normal (steepness)
 
 const vec3 ICE = vec3(0.66, 0.9, 1.0);
 const vec3 GRAIN = vec3(0.733, 0.592, 0.847);   // her grain ink on the night body (#bb97d8)
@@ -84,17 +93,30 @@ vec3 kingdom_tint(vec2 rel) {
 	return mix(ew, ns, smoothstep(-3.0, 3.0, s));
 }
 
+vec3 lift_rot(vec3 v) {
+	float c = cos(lift), s = sin(lift);
+	return v * c + cross(lift_axis, v) * s + lift_axis * dot(lift_axis, v) * (1.0 - c);
+}
+
 void vertex() {
 	world_pos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	flat_n = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz);
+	if (lift != 0.0) {
+		VERTEX = lift_hinge + lift_rot(VERTEX - lift_hinge);
+		NORMAL = lift_rot(NORMAL);
+		TANGENT = lift_rot(TANGENT);
+		BINORMAL = lift_rot(BINORMAL);
+	}
+	shown_pos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 }
 
 void fragment() {
 	vec2 rel = world_pos.xz - centre;
 	vec3 kt = kingdom_tint(rel);
 	float r = length(rel);
-	float dist = length(world_pos - CAMERA_POSITION_WORLD);
+	float dist = length(shown_pos - CAMERA_POSITION_WORLD);
 	float px = max(fwidth(world_pos.x), fwidth(world_pos.z));   // metres per pixel here
-	vec3 wn = normalize((INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).xyz);
+	vec3 wn = normalize(flat_n);
 	float steep = smoothstep(0.12, 0.55, 1.0 - wn.y);
 
 	// The night body, higher land a shade lighter, each quarter faintly in its kingdom's tint.
@@ -133,8 +155,8 @@ void fragment() {
 		float d_o = ik.r * ink_m;
 		float d_s = ik.g * ink_m;
 		float lvl = ik.b > 0.01 ? clamp((ik.b * 255.0 + 1.0) / 64.0 - 1.0, 0.0, 3.0) : 0.0;
-		float wo = max(max(0.55, ink_texel * 0.6), px * 0.9);
-		float ws = max(max(0.45, ink_texel * 0.55), px * 0.8);
+		float wo = max(max(0.55, ink_texel * 0.6), px * ink_px);
+		float ws = max(max(0.45, ink_texel * 0.55), px * ink_px * 0.89);
 		float co = 1.0 - smoothstep(wo - px * 0.5, wo + px * 0.5, d_o);
 		float cs = 1.0 - smoothstep(ws - px * 0.5, ws + px * 0.5, d_s);
 		float halo_w = 1.6 + 0.4 * lit_bands;

@@ -20,7 +20,7 @@ extends CanvasLayer
 ## (CalibrationRun) before it fades, over a plain backdrop so the dive's picture
 ## isn't measured.
 
-const DURATION := 1.4
+const DURATION := 2.6  ## over the land (≈ 1.2 s), then into its package (2026-12-04; was 1.4, the package only)
 const WARM_FRAMES := 12   ## frames the new scene renders behind the overlay before it fades
 const TIP_S := 5.5
 ## Lore and how-to, curated (LEARNINGS §12, the game's own rules). Nothing chain-shaped.
@@ -208,7 +208,7 @@ func _process(delta: float) -> void:
 	var ease := k * k * (3.0 - 2.0 * k)
 	if not _changed:
 		# into her plate, closing on the die paddle (Pin 0), turning slowly while the ground is built
-		_view.set_view(lerpf(1.0, 4.2, ease), -0.3 * ease - 0.025 * maxf(0.0, _clock - DURATION))
+		_view.set_dive(ease, -0.3 * ease - 0.025 * maxf(0.0, _clock - DURATION))
 	if not _ground_ready and _thread != null:
 		_show_progress(delta)
 		if not _thread.is_alive():

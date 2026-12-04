@@ -18,7 +18,7 @@ const RADIUS := 1.0
 const POINT_SIZE := 0.0075
 const HALO := Color("#ffd27a")
 const MINE := Color("#a8e6ff")
-const DIE_SIZE := POINT_SIZE * 6.0  ## a die billboard's side (the dot's diameter is 2 × POINT_SIZE)
+const DIE_SIZE := POINT_SIZE * 8.5  ## a die billboard's side (the dot's diameter is 2 × POINT_SIZE): the die is the mark
 const DIE_SHADER := preload("res://assets/shaders/field_die.gdshader")
 const ATLAS_GRID := Vector2i(5, 4)  ## 19 cells: ORIGO (0) and her 18 organisms, in her order
 const ATLAS_CELL := 128
@@ -203,13 +203,13 @@ class DieAtlas extends Control:
 			var pts := PackedVector2Array()
 			for p in paddle:
 				pts.append(at + p * cell / 200.0)
-			draw_colored_polygon(pts, Color(1, 1, 1, 0.2))
+			draw_colored_polygon(pts, Color(1, 1, 1, 0.06))
 			pts.append(pts[0])
-			draw_polyline(pts, Color(1, 1, 1, 0.9), 6.0, true)
+			draw_polyline(pts, Color(1, 1, 1, 0.3), 3.0, true)  # a faint paddle: her die's own shape is the mark
 			var ops := PlateDraw.die(k, Color.WHITE, Vector2(100, 100), 3.0)
 			for op in ops:  # bolder than on a plate: each die is seen a few pixels wide
 				if op.has("w"):
-					op.w = float(op.w) * 2.0
+					op.w = float(op.w) * 3.0
 			SpecimenPlate.paint(self, ops, at, cell / 200.0)
 
 
@@ -269,7 +269,9 @@ func paint(colors: PackedColorArray, visible_mask: PackedByteArray, selected: in
 		elif i == hovered:
 			s *= 1.5
 		dots.multimesh.set_instance_color(i, c)
-		dots.multimesh.set_instance_transform(i, Transform3D(Basis().scaled(Vector3.ONE * s), pos(i)))
+		# the dot (the colour mode) sits small at the die's centre; the die (her organism) is the mark
+		var has_die0 := i < rows.size() and int(rows[i].get("organism", -1)) >= 0
+		dots.multimesh.set_instance_transform(i, Transform3D(Basis().scaled(Vector3.ONE * s * (0.7 if has_die0 and i != selected else 1.0)), pos(i)))
 		var has_die := i < rows.size() and int(rows[i].get("organism", -1)) >= 0
 		var ds := DIE_SIZE * (1.0 + 0.25 * maxf(0.0, float(int(rows[i]["tier"]) if i < rows.size() else 0))) if shown and has_die else 0.0
 		dies.multimesh.set_instance_transform(i, Transform3D(Basis().scaled(Vector3.ONE * ds), pos(i, 0.3)))
