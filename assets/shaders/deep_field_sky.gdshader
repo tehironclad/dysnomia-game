@@ -15,6 +15,10 @@ uniform float star_seed = 0.0;
 uniform vec3 eris_dir = vec3(0.35, 0.42, -0.84);
 uniform float eris_radius_deg = 1.8;          // half of the ~3.6° disc
 uniform vec3 eris_color : source_color = vec3(0.72, 0.70, 0.68);
+// Where the sun is (toward it), set by DeepFieldSky even while the sun is below the horizon. Eris is lit
+// from here: LIGHT0 is only valid while the sun light is on, and at night it is off, so a full Eris read a
+// stale direction and blew up into a white glare over the plaza (2026-12-04). (0,0,0) = not set: use LIGHT0.
+uniform vec3 sun_dir = vec3(0.0);
 uniform vec2 c = vec2(-0.75, 0.1);            // this territory's parameter
 uniform vec3 mark_color : source_color = vec3(0.66, 0.9, 1.0);
 uniform vec3 field_dir = vec3(-0.55, 0.62, 0.55);
@@ -198,7 +202,8 @@ void sky() {
 		float r2 = dot(s, s);
 		if (r2 < 1.0) {
 			vec3 nrm = normalize(s.x * er + s.y * eu - sqrt(1.0 - r2) * e);
-			float lit = max(0.0, dot(nrm, LIGHT0_DIRECTION));
+			vec3 to_sun = dot(sun_dir, sun_dir) > 0.25 ? normalize(sun_dir) : (LIGHT0_ENABLED ? normalize(LIGHT0_DIRECTION) : vec3(0.0));
+			float lit = clamp(dot(nrm, to_sun), 0.0, 1.0);
 			col = eris_color * (0.015 + lit * 0.9);
 		}
 	}

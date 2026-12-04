@@ -225,6 +225,8 @@ func _place_sun(frac: float) -> void:
 	# airless sunlight (black sky, sharp shadows). Night falls to the filaments.
 	# A dust storm veils the sun: down to a third of its light at full strength.
 	_sun.light_energy = clampf(elev * 3.0, 0.0, 1.0) * SUN_MAX_ENERGY * (1.0 - 0.65 * _storm)
+	if material:
+		material.set_shader_parameter("sun_dir", dir)  # Eris is lit by the sun even while it is below our horizon
 	_sun.visible = elev > -0.05
 	var n := night_of(elev)
 	if absf(n - _night) > 0.02:

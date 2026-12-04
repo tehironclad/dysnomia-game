@@ -1426,6 +1426,11 @@ H2O 2,016 flavour numbers.
   the fair alone and in tools; `FairSite.set_night`), and a City's aurora is a night thing (×0.15 by day). The
   time is DysnomiaTime from block timestamps: the same day for everyone. Shots: `--view=fair --day-fraction=0.5|0.0`.
 - **Check:** `tests/test_steward_night.gd`.
+- **Eris at night (fixed 2026-12-04).** Eris is lit by the sky's `sun_dir` uniform, which `DeepFieldSky._place_sun`
+  sets at every hour, the sun below the horizon included. Before, it read `LIGHT0_DIRECTION`, which is only valid
+  while the sun light is on: at night (day fraction ≈ 0.85–0.15) the light is off, a full Eris read a stale direction,
+  went far over 1.0, bloomed into a white disc and whitened the plaza through its reflection. Now a full Eris at
+  midnight is a grey disc (`eris_color` × 0.92 at most). Shots: `--view=core --day-fraction=0.0|0.12|0.5`.
 
 ## 33. Seasons, the streak flame, the Core's light as a volume (2026-11-30)
 
