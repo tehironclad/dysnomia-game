@@ -103,6 +103,12 @@ func _ready() -> void:
 	floor_snap_length = 0.4
 	_create_flashlight()
 	_create_ceiling_ray()
+	var em := Emotes.new()  # 5–8: wave, dance, sit, talk (scripts/player/emotes.gd)
+	em.name = "Emotes"
+	add_child(em)
+	var fs := Footsteps.new()  # regolith crunch / metal tap per stride (scripts/player/footsteps.gd)
+	fs.name = "Footsteps"
+	add_child(fs)
 
 
 func set_terrain_generator(gen: Node3D) -> void:

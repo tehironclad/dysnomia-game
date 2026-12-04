@@ -2,7 +2,7 @@ class_name QfnReactor
 extends RefCounted
 ## A reactor pair (SHIO: Rod + Cone) read as the author's QFN-16 package: a faithful port of the site's
 ## lib/qfn-reactor.js (`lanes()`, `build()`; entropy-ai-pulse), checked against tests/golden/qfn_reactor.json
-## (`node tools/golden/qfn_reactor.js <entropy-ai-pulse>`). LEARNINGS §26; docs/QFN_ROOT_DESIGN.md §2 there.
+## (`node tools/golden/qfn_reactor.js <entropy-ai-pulse>`). LEARNINGS §37; docs/QFN_ROOT_DESIGN.md §2 there.
 ##
 ## Her table (QFN.md §5.1) binds each bank to one SHA operation; a SHIO fills the sixteen pads exactly, each
 ## bank's four pins in the order Rod in, Rod out, Cone in, Cone out:

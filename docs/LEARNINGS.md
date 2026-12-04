@@ -122,6 +122,7 @@ Per-territory addresses (942 QINGs), LAUs and YUEs are discovered at runtime (§
 | `META.Beat(uint256 waat)` | `0xd5215e06` | takes a **Waat**, not an address → (Dione, Charge, Deimos, Yeo) |
 | ERC-20 `approve(address,uint256)` / `transfer(address,uint256)` | `0x095ea7b3` / `0xa9059cbb` | moving holdings onto your LAU; Join allowance |
 | AFFECTION `Alpha(uint64)` `Beta(uint64)` `Pi()` `Rho()` `Generate()` `Upsilon(uint64,bool)` | `0xe95b237f` `0x7ab0960d` `0x5c13dbf0` `0xa4566950` `0xd805b650` `0xdf4c7406` | reserve mints only (§1) |
+| `QING.setCoverCharge(uint256)` / `setGuestlist(address)` / `removeGuest(address)` / `setStaff(address,bool)` / `setBouncerDivisor(uint16)` | `0x7dfe96f3` / `0x0d4ec845` / `0x5256bfe7` / `0x328d13e3` / `0x3c7e0c00` | bouncers only (`BouncerUnauthorized(address,address,address)` `0xb6c14f53`); guest list and admission are keyed to the **LAU**. Read `QING.bouncer(address)` `0x37d74ffe` with `from` = wallet, `NoCROWS()` `0xd5ca77c4`. Selectors by the site's own keccak (tools/golden). |
 | `LAU.Leave()` / `LAU.Void(bool,bool)` | `0xac8f5ead` / `0x414c3935` | Leave only writes a log line. **Void(true,true) is not a reset**: a live simulation kept the same Soul. |
 | *(latent)* `WORLD.Code(int256,int256,address)` | `0x99790fb6` | not deployed |
 | *(latent)* `WAR.Faa(address,uint256)` | `0xe24893a2` | not deployed |
@@ -470,7 +471,7 @@ Distilled from the site's audit rounds. Each was a real bug there, so each is a 
   - outside: distance estimate `de = .5|z|ln|z|/|dz|` gives a bright filament core `e^{−de/1.6px}` and a
     halo `e^{−de/22px}`, plus style bands from the smooth iteration `ν`.
   - The GLSL ports almost one-to-one to Godot shaders.
-- **Relief** (RETIRED 2026-12-03: the ground is now her specimen in relief, §27d; kept here as history). (The ground, `JuliaHeightfield` v2, 2026-11-24.) Every landform is a function of the
+- **Relief** (RETIRED 2026-12-03: the ground is now her specimen in relief, §38d; kept here as history). (The ground, `JuliaHeightfield` v2, 2026-11-24.) Every landform is a function of the
   territory's Deep Field numbers (`relief_params`), never of the viewer:
   - inside the set: the plateau (22 m) rises into **terraced mesas** with distance from the coast
     (`1 − e^{−coast/mesa_w}`), plus a **dome over the orbit trap** s; a **summit crater** where s → 0
@@ -1218,10 +1219,10 @@ Fomalhaute = `Zhou.Xi.Shio` (`domain/soeng/03_xia.sol`), Eris = `Yang.Rho.Lai.Sh
   signal (`tools/live_smoke.gd`); when it moves, the latent territory layer (§1, §16) needs real work.
 
 **Revised 2026-12-03:** her QFN-16 package and the four Akiko/4 slopes are no longer "hers, not ours": her QFN.md §5.1
-pin map turned out to be the anatomy of the SHA reactor pair, checked on chain, and the game is now laid out on it (§26).
+pin map turned out to be the anatomy of the SHA reactor pair, checked on chain, and the game is now laid out on it (§37).
 The rest of the list below still stands.
 
-**Hers, not ours (ignore for the game):** PITCHFORK, CTC spools, the TaiChi matrices (her Akiko/4 slopes excepted, §26), the Vera Rubin
+**Hers, not ours (ignore for the game):** PITCHFORK, CTC spools, the TaiChi matrices (her Akiko/4 slopes excepted, §37), the Vera Rubin
 layout, CakeTeX/GASP IV/METAFONT specimen sheets and their "seals" and "IV&V" boxes, timing claims about her own code,
 size rules for her files (68 KB sources, 256 KB "operator" PDFs), and the domains `dysnomia.navy` / `dysnomia.airforce`
 (unknown; don't send players there). Her PDFs/EPS have so far contained no scripts or actions (checked each time).
@@ -1256,7 +1257,293 @@ terraforming roadmap (terra → firma → life), a "new user voting system", and
 (PLANTAE, ANIMALIA, FUNGI, INSECTA, MACHINA; mask 0x1F), a possible YUE opt-in on `Distribute`, and her VITUS 15,999 /
 H2O 2,016 flavour numbers.
 
-## 26. The package is the reactor pair (2026-12-03)
+## 26. Clear skies, weather from the chain, your own music, the Esc menu (2026-11-29)
+
+- **The sky is clear.** The sky shader's nebula (the territory's two colours as drifting patches; players read it as
+  "a cloudy atmosphere") is gone: §11 had already rejected the cosmic look. What stays: stars hashed from the
+  address, Eris at its true size, the sun as a point, the Mandelbrot figure with this c marked, a City's aurora
+  (now in the territory's second colour, `aurora_color`). Dysnomia has no air: no clouds, no blue, no haze. The only
+  fog is the level's depth fog over a shortened view (Potato/Low) and a storm's.
+- **Weather is a number the chain rolled.** `WeatherForecast` (pure, `scripts/world/sky/`): time is cut into windows
+  of **180 blocks** (~30 min). The hash of a window's first block, mixed with the territory's address
+  (`DeepField.mix` = the Deep Field's FNV-1a + murmur finaliser, salted per field, XOR of the two mixes), decides the
+  window: **clear 54 %, a dust storm 18 %, a meteor shower 28 %**; the start (never in the first 12 blocks, always
+  over 40 blocks before the window ends), the length (storm 14–26 blocks, shower 9–18), the strength (0.5–1.0) and the
+  direction (0–359°, a shower's radiant 25–65° up). Every machine reads the same two blocks, so every player at a
+  territory sees the same storm at the same blocks, and different territories read different weather from one hash.
+  One block in 4 also throws a single shooting star (`sparkle`, from the block's hash alone). Bad or missing hashes
+  = clear. `SkyWeather` polls `eth_getBlockByNumber("latest")` every 12 s (one more read per window for its first
+  block); the ticker says "FORECAST · … at block N (~12 min) · from block K's hash", then "DUST STORM · from the SW ·
+  blocks N–M · decided by block K's hash"; the Inspector (H) shows the rule and the deciding block. The intensity
+  ramps locally over 10 s (the blocks say when; the ramp only hides the 12 s poll). Settings → "Weather from the
+  chain" off keeps the sky clear (the forecast is still shown).
+- **What a storm is:** lofted regolith (electrostatic dust is real on airless moons; here it is scaled up): the sky
+  shader's `storm` veil (fbm sheets blowing downwind, thick at the horizon, sunlit by day, a dark veil over the
+  stars by night; `sky_time` re-renders the sky 4 Hz only while it lasts), the sun to a third of its light, the
+  environment's exponential fog up to +0.02 density tinted dust (re-applied after every `Config.apply()`, restored
+  after), `DustStorm`: 1400 thin wind-aligned CPU streaks + 36 big soft gusts around the camera
+  (`Shares.particles` scales them), and a looped brown-noise rumble on SFX. A shower: `MeteorShower` streaks from the
+  radiant every 0.3–1.3 s (by strength), a third strike the ground (OmniLight flash, `LandDust`, an ember, cue
+  "meteor" within 160 m), the rest burn up. Cues: "storm", "shower", "meteor". Nothing per frame but the spawn clock
+  and the particle emitters.
+- **Previews:** `screenshot.gd -- --weather=storm|meteors[:strength]` holds the weather at full strength (meteors
+  held mid-flight: a software renderer's frames are seconds long), labelled PREVIEW in the Inspector; never the chain.
+- **Your own music** (`MusicJukebox`, autoload `Jukebox`, SERVER.md §8e): every .ogg/.mp3/.wav in `user://music`
+  (Settings › Music › Open folder) and one folder of your choice, on the Music bus; `,` `;` `.` previous / pause /
+  next; the territory score ducks under it. **Song requests** over the game server: `C_SONG` 60 / `S_SONG` 120
+  (feature `"jukebox"`), signed-in only, ≤ 160 chars, one per 30 s a connection, relayed to the sender's QING room,
+  shown as "♪ <chain name> requests: …" (activity feed + Settings › Music). A direct https .ogg/.mp3 link is
+  downloaded (25 MB cap, cached) and queued **only** with "Play song links others request" on (default off). The
+  server never stores or serves audio; no stream, no copyright position taken: the player chooses what to play.
+- **Esc is a menu** (`PauseMenu`): resume · controls · guide · settings · the Field · front door · quit (a place:
+  leave instead of the Field), each row with its key; the player is held and the mouse shown while it is open; Esc
+  again resumes. It replaced "Esc releases the mouse" (a click still captures it). **Gamepad** (project.godot, beside
+  the keys): left stick move, right stick look (deadzone 0.2), A jump, X use, Y fly, LS sprint, RS camera, LB
+  crouch, RB flashlight, D-pad guide / controls / how drawn / opportunities, Back the Field, Start the menu
+  (`ui_cancel`: Esc, B, Start), B back. `ControlsHelp.pad_of(action)`; typing stays the keyboard's.
+- **The compass strip** (`CompassStrip`, HudLayout "compass": 560×44 under the wallet chip; the ticker moved to 92):
+  the cardinal points and the places (CORE, VOID, ARCADE/PUB, PAD, FAIR, TOWER, SWAP) by bearing from the camera's
+  heading (0 = north = -Z, 90 = east = +X, Neighbours' axes) with their distance; nearest wins where labels would
+  overlap; redrawn ≤ 10×/s and only when the view moved. `territory_v2._compass_places()` feeds it; a new building
+  adds itself there (and to `_road_places()`).
+- **Check:** `tests/test_weather.gd`, `tests/test_compass.gd`, `tests/test_jukebox.gd`; shots `--weather=…`,
+  `--view=hud` (the compass), `--view=hud --toggle=pause`.
+
+## 27. First five minutes (2026-11-30)
+
+- **Explore lands somewhere alive** (`LivelyPick`, pure): the known QING with the most players online by the game
+  server's own counts (`C_INFO`/`S_INFO` `rooms`, asked once on welcome and every 60 s at the front door;
+  "<qing>/<place>" counts toward its QING; unknown rooms ignored), else the featured developed QING (tier ≥ 2), else
+  any; the door's subtitle says why ("3 players online now" / "developed · City"). No counts = no online claim.
+  **Your look** (`LookPicker`, front door panel "look", `--open=look`): head, outfit (3 palette swatches) and body,
+  saved by the existing local-choice setters under the wallet, or under the key `visitor` with no wallet (Gear and
+  `Net.profile()` honour it; a visitor never gets a name). Opens itself once on the first launch (`Config.first_run()`
+  + flag `look_seen` in `user://identity.cfg`), never in a tool run.
+- **The first landing** (`FirstLanding`, `scripts/world/play/`): on the first ever arrival on this machine (Acts
+  local flag `toured`; not after a door, not in a tool run) the body auto-walks (`auto_walk_to`, 2.8 m/s) to the
+  Rod pylon, the Room's door, the Heart and the Steward, with one card each (`steps()`: pure, the key names read
+  from the InputMap): any key = next, Esc = skip, a card moves on by itself after 9 s. The Esc menu's "Show me
+  around" replays it. Tool: `--tour=N` (no `--view`: the player's camera) stands at step N with its card.
+- **Plain words before numbers:** the act tracker's first line is what each act gives (`ActTracker.REWARDS`: Su = your
+  bar here grows, +1 YUE; the Room = your words on the chain; Beat = the land's heartbeat); the territory card's facts
+  end with an `H` chip line ("how is this drawn: each number's source and block"); the first H ever (local flag
+  `inspected`) puts a one-time line on the ticker.
+- **Emotes** (`Emotes`, a child of the player; keys 5 wave · 6 dance · 7 sit · 8 talk): a wave is the rig's
+  `Interact` one-shot (1.6 s), the others hold `HumanAvatar.hold_clip` until you move, jump or fly (or press again).
+  Not while typing (ChatInputGuard), auto-walking or seated. Over the server as the state's anim byte:
+  `NetProto.ANIMS` gained `"Interact"` (index 6; older clients clamp it to Dance). Nothing on chain.
+- **Check:** `tests/test_first_landing.gd`, `tests/test_front_door_picks.gd`; shots `--tour=N`, `--open=look`.
+
+## 28. Chain life, storm aftermath, click-to-walk (2026-11-30)
+
+- **A block, seen.** Every time `Chain.head_block` advances (the pollers read it: Phenomena every 12 s, the weather,
+  the state refresh) a band of light climbs every skyline tower (`BarColumns.pulse()`, `tower.gdshader` `pulse` +
+  `tower_h`, 1.4 s). Nothing is read for it; it is the head block the game already has. A tower that *grew* still
+  flashes (`flash`), the Heart still ticks per block read.
+- **A shower leaves craters** (`Crater`, `scripts/world/sky/`): the window's strike points are the forecast's
+  (`WeatherForecast.strikes`: 12 points inside ±230 m, from the window hash and the address, index by index), so
+  every machine has the same craters. How many are down follows the blocks (`crater_count`: none before, a share by
+  elapsed blocks while it rains, all after); while the shower rains the meteors land on the next points in order
+  (`MeteorShower.targets`, `struck` → the crater, with an ember and a light that cool over 150 s); a machine arriving
+  later places them at once (no ember). All gone when the window changes. Burn-ups still fall around the camera.
+- **A storm leaves dust** (`deep_field_terrain.gdshader` `dust_settled`): from the storm's end, the ground wears a
+  pale film at the storm's strength (`WeatherForecast.dust_at`), fading to nothing by the window's end, by block, the
+  same for everyone; the ticker says "STORM OVER · the dust settles until block N". Preview: `--weather=dust:0.9`.
+- **Click to walk:** with the mouse free (the Esc menu), clicking a place's label on the compass strip
+  (`CompassStrip.place_clicked`) walks the body there (`auto_walk_to` at 4.6 m/s, a straight line: a wall can stop
+  it; any move key or jump stops it, so does arriving within 4 m or 90 s). The menu's subtitle says so.
+- **Check:** `tests/test_weather.gd` (strikes, crater_count, dust_at), `tests/test_compass.gd` (hit).
+
+## 29. Photo mode, the You page in play, visitors with intent (2026-11-30)
+
+- **Photo mode** (`PhotoMode`, `scripts/ui/photo_mode.gd`; F10 = `photo_mode`, also the Esc menu): every CanvasLayer
+  is hidden (and shown again on leaving), a free camera takes the player's camera's place (WASD fly, mouse look, Space
+  up, Ctrl down, Shift fast, wheel = FOV 15-110 deg), F toggles depth of field (`CameraAttributesPractical`, far blur
+  from 18 m, near under 2 m), Z the frame. The frame is a hairline border, "DYSNOMIA · PULSECHAIN" and a caption with
+  the territory's name, its c, the head block and the DysnomiaTime: the HUD's own numbers, nothing invented. E saves
+  `user://photos/<slug>-<block>-<n>.png` (the strip and the note hidden for the capture; the Esc menu's "Open the
+  photos folder" opens it). The body is held, the world keeps living. Tool: `--photo` (no `--view`).
+- **You, in play:** the Esc menu's "You" shows the front door's `IdentityCard` (identity, holdings, head/outfit/body
+  pickers) centred over the world; Esc closes it. No new reads: the card refreshes from Session.
+- **Visitors with intent** (`PlazaLife`, `scripts/world/npc/`): `Shares.crowd(5, 2)` ambient visitors
+  (`AmbientNPC`) on the plaza walk between the Room's door, the Steward, the arcade/pub door, the fair, the pad and the
+  Swap Hall (the plaza-side edge of each). Every 20 s the places are weighed (`weigh`, pure): +3 per server "place"
+  event for this QING this session (`Net.activity.items`), +3 per room line in the last ~360 blocks at the door
+  (capped at 3), +4 per player online standing within 30 m of a place; nothing = an even wander. `pick` (pure) draws
+  the next place by weight, never the one they stand at. They are scenery (the Inspector says so); they are bumpable
+  like the fair's visitors. Hidden in headless runs.
+- **Check:** `tests/test_plaza_photo.gd`; shots `--photo`, `--view=core` (visitors on the plaza).
+
+## 30. Remappable keys, a score with movement, footsteps (2026-11-30)
+
+- **Keys** (`KeyMap`, `scripts/core/keymap.gd`; Settings › Controls… = `ControlsPanel`): every action F1 lists can be
+  rebound to any key; `user://keys.cfg` (section `keys`, action → physical keycode) is applied over the project's
+  InputMap at start (`Config._ready`) and on each change. Only keyboard events are replaced; mouse and gamepad stay.
+  Conflicts are shown in red with the other action. Reset all = `InputMap.load_from_project_settings()` and the file
+  removed. Every hint reads the InputMap (`ControlsHelp.key_of`), so a remapped key shows everywhere (the HUD's key row
+  and the compass are rebuilt on the next scene). Tool: `--controls` (a territory: Settings with the panel open).
+- **A score with movement** (`ScoreLife`, `scripts/audio/`): over the static drone, three sounds from live state:
+  a note per new head block, its pitch a step of an 8-note ladder over the drone's root picked by the block hash
+  (`SkyWeather.block_seen`, `note_freq`); a chord swell when bars move here (`TerritoryState.bars_moved`); a kick on
+  a confirmed Beat (`CoreActions.beat_confirmed`). Rendered once per pitch, cached, Music bus. Never per frame.
+- **Footsteps** (`Footsteps`, a child of the player): a regolith crunch every stride (1.3 m at a walk to 2.2 m at a
+  sprint, `stride_for`), a metal tap on the Core's plaza (`CoreDressing.PLAZA_R`) and in every place
+  (`surface_at`); three synthesised variants each, a little louder at a run, SFX bus; nothing while flying.
+- **Check:** `tests/test_keys_sound.gd`.
+
+## 31. Weather across every QING, the compact HUD, the long-trip hint (2026-11-30)
+
+- **"Weather now" on the front door** (`WeatherBoard`, pure, `scripts/world/sky/`): the current window's first block
+  hash + every registry address = every QING's forecast at once (`WeatherForecast.decide` per address, ~1 ms each);
+  the sky card lists up to 3: raining/blowing now first (least blocks left), then the soonest, yours (★) first in
+  each group, with a Go button (Warp). Reads: the head and the window block (two calls, every 30 s; the window
+  block once per window). **Only the current window is knowable**: the next window's first block does not exist
+  yet, so the card promises nothing beyond block (window + 1) × 180; "clear skies everywhere until block N"
+  otherwise, "—" when the head can't be read. Tool: `--weather-board` on the front door (tool runs skip the read).
+- **Compact HUD** (Settings; `Config.compact_hud`; tool `--compact`): the territory card keeps Ω per Su and
+  Hypobar, the H line, the activity feed, the rewards line, the goals, the foot and the daily line go
+  (`HudV2._apply_compact`, `ActTracker.set_compact`); the compass and the acts stay. Applied on `Config.applied`.
+- **The long trip:** click-to-walk to a place over 250 m away, with the pad within 120 m, says so in the prompt
+  ("… 410 m: the pad is 38 m away (V)"). Vehicles already unlock from real state (`VehicleUnlocks`).
+- **Check:** `tests/test_weather_board.gd`.
+
+## 32. Tabbed Settings, the Steward's voice, day and night (2026-11-30)
+
+- **Settings has pages** (`settings_menu.gd` `PAGES`): Graphics (quality, auto, performance, dynamic resolution,
+  target, render distance, fullscreen, V-Sync, compact HUD, weather, the status block), Controls (mouse, invert,
+  FOV, Change keys… = `ControlsPanel`, the gamepad line), Audio & music (buses + the jukebox block), Online (the
+  Online & voice panel), Chain (RPC, site accelerator, wallet port and browser, Test my wallet…), About (version,
+  the community notice). Apply/Close stay under every page. Tool: `--settings-tab=<page>` (a territory).
+- **The Steward speaks** (`VoiceLines.STEWARD`, `ActLoop.say_line`): a greeting the first time you walk up, a line
+  when the panel opens (Su ready / no wallet / opened), the tour's "tour" line, the weather's storm / shower /
+  storm-over lines (SkyWeather asks the territory's `act_loop`), and an idle line every 90–180 s within 40 m of
+  the Core. Subtitles over the figure (a Label3D) and in a `SubtitleBar` on the acts layer; a recording in
+  `assets/audio/voices/steward/<id>.ogg` plays from the figure (README lists every line; a test checks it).
+  Never in view-only tools.
+- **Day and night from the block clock** (`DeepFieldSky.night_changed`, `night_of(elevation)`: 1 with the sun
+  down, 0 once it is a third of the way up): the towers' lit-window share follows (`tower.gdshader` `night`,
+  `BarColumns.set_night`), the fair's bulbs/neon/searchlights dim by day (`Funfair.set_night`, default night for
+  the fair alone and in tools; `FairSite.set_night`), and a City's aurora is a night thing (×0.15 by day). The
+  time is DysnomiaTime from block timestamps: the same day for everyone. Shots: `--view=fair --day-fraction=0.5|0.0`.
+- **Check:** `tests/test_steward_night.gd`.
+
+## 33. Seasons, the streak flame, the Core's light as a volume (2026-11-30)
+
+- **Seasons** (`Season`, pure, `scripts/state/`): every 100,000 blocks (~11.6 days) is a season, named from its
+  first block's hash (two words from fixed lists by the Deep Field mix: "season 281 · Quiet Lattice"). A shared name
+  for a stretch of the chain; nothing resets, nothing is awarded. `SkyWeather` reads the season's first block once
+  per season (one call) and the HUD clock shows the label under the block line; the Inspector explains it with the
+  block and the blocks left. The next season's name is unknowable until its block exists.
+- **The streak flame:** `PlayerRecord.current` (YUE mint logs by DysnomiaTime day, LEARNINGS §20/§24) was already a
+  tracker goal; now your own tower carries a flame from 3 days running (`BarColumns.set_streak`, `flame_for`). Only
+  yours: others' streaks would need their logs read.
+- **Ultra: the Core's light is a volume** (`territory_v2._add_core_fog`): a `FogVolume` cylinder (9 × 46 m) in the
+  territory's colour over the Heart; drawn only where the level's volumetric fog is on (Ultra), nothing elsewhere.
+- **Found on the way (fixed):** Ultra switched volumetric fog on with Godot's defaults (density 0.05, white albedo,
+  sky affect 1), which filled the whole territory with white haze: a "cloudy atmosphere" on any GPU that calibrated
+  to Ultra. `Config.apply()` now zeroes the global volumetric density, albedo, emission, sky affect and ambient
+  inject at Ultra, so only FogVolumes draw. Check it with `--quality=4 --view=core` (slow on lavapipe).
+- **Check:** `tests/test_season.gd`.
+
+## 34. Three more things to do on chain: fuel, tip, run your venue (2026-11-30)
+
+`VenueActions` (`scripts/world/core/venue_actions.gd`), the same write rule as every move: simulate from the
+wallet → sign → the receipt → read back.
+- **Fuel** (Use at the Fornax well, Core-local 210° on `WELL_RADIUS`): an ERC-20 `transfer` of Fornax to the QING.
+  Ω per Su here is ⌊Fornax(QING) ÷ Entropy⌋ for everyone (§4), so the amount offered is exact: `fuel_amount` =
+  k·E − (Fornax(QING) mod E) for +1 Ω and +5 Ω (pure, tested). The panel shows Ω now, the wallet's Fornax, and
+  says plainly that the owners can withdraw it (GWAT false on every MAP territory). After the receipt it re-reads
+  Fornax(QING) at that block and shows Ω before → after; the ticker says FUELLED; `state.refresh()`.
+- **Tip** (Use at the foot of another player's tower; `_tip_zone`, `TIP_REACH` 3.4 m past the tower's width): 1 Ⓐ
+  (`Prices.TIP`) to the tower's wallet. The payee is the board's wallet (YUE.Bar over known players, read from the
+  chain), shown in full in the panel; never a name from chat, the server or the site (§22). `ArcadePay.transfer_to`
+  = the arcade's pipeline (funds from the LAU if the wallet is short, the Transfer log checked in the receipt); a
+  "paid" line in the activity feed.
+- **Venue** (B at the Room's door, offered only when `QING.bouncer(wallet)` read true with `from` = wallet; read once
+  per session wallet, `check_bouncer`): set the cover charge (a whole number of the room's asset token, decimals
+  read from the asset; `cover_wei`) or guest-list a LAU address for a day (`setGuestlist`; admission is keyed to
+  the LAU, not the wallet). Each is simulated first; a `BouncerUnauthorized` revert decodes with a hint. Re-read:
+  `CoverCharge()` / `Admitted(LAU)` at the receipt block. Not offered to non-bouncers (the panel explains who is).
+- **Not done, on purpose:** `Withdraw`/`AllowCROWS` (owners only). Staff, the divisor and `removeGuest` landed in §35.
+- **Check:** `tests/test_venue.gd`; shots `--view=hud --session=0x… --open=fuel|venue` (read-only previews).
+
+## 35. Where to keep it, and the rest of the venue (2026-11-30)
+
+- **The rest of the venue** (`VenueActions.open_venue`, one line + Apply, parsed by the pure `venue_command`):
+  `12` → `setCoverCharge` (whole tokens of the room's asset) · `0x…` → `setGuestlist` (a LAU, a day) · `remove 0x…` →
+  `removeGuest` (ends an admission, paid ones too: guests and payers share one list) · `staff 0x…` / `unstaff 0x…` →
+  `setStaff(address,bool)` (staff are bouncers; any bouncer can make more) · `divisor N` → `setBouncerDivisor(uint16)`
+  (1–65535; 1/N of the token's supply makes a holder a bouncer; 32 by default). The panel shows `BouncerDivisor()`
+  now. Re-reads at the receipt block: `CoverCharge()`, `Admitted(LAU)`, `BouncerDivisor()`; there is no Staff view,
+  so staff is re-read as `bouncer(addr)` with `from` = that address.
+- **Where to keep it** (`HoldingsMoves`, pure; `HoldingsPanel` under the identity card's "Where to keep it…", at the
+  front door and in the Esc menu's You): the five tokens (Fomalhaute, Fornax, Tethys, qZů, AFFECTION; CROWS shown
+  only) on wallet / LAU / YUE, as `PlayerState` reads them (one Multicall, one block, shown; AFFECTION joined
+  `PlayerState.TOKENS`), with Yuan = wallet + 10·LAU + 40·YUE, and advice that names its rule: Fomalhaute/Fornax
+  belong on the LAU (Readiness), qZů on the LAU above 3e13 wei shrinks Yeo, anything on a YUE counts ×40 **and is
+  for sale through Hung**. A failed read is "—", never 0.
+- **Moves**, each simulate → sign → receipt → the token's own Transfer(from → to, ≥ amount) log
+  (`verify_transfer`) → `Session.refresh()`: wallet → LAU = `token.transfer(LAU, amount)`; LAU → wallet =
+  `LAU.Withdraw(token, amount)` (the LAU's owner; the LAU transfers to its owner); wallet → YUE =
+  `token.transfer(YUE, amount)`, **one way**: the deployed YUE has no Deposit and its `Withdraw` takes only game
+  tokens, through CHAN (§25: every token tried was refused as not a game token), so nothing a player sends there
+  comes back; the button asks twice. YUE → anywhere is refused by `plan` for that reason. Amounts: `amount_wei`
+  ("all", whole or decimal tokens, never over the balance).
+- **Check:** `tests/test_holdings.gd`; shots `--open=holdings` (the front door with `--session=`, or
+  `--view=hud --session=0x… --open=holdings` in play).
+
+## 36. Galactic Golf (2026-12-01): real golf, on the moon, off a roof
+
+The owner's asks: "a golf thing, something kinda funny like galactic golf … you make up the rules … on top of the big
+building … like the real golf game with a swing and everything". It stands on the **sky deck of the skyline landmark**
+(`Landmark._build_golf`, developed QINGs, the glass lift's prompt says so) and on the **arcade's roof** on every
+territory (`ArcadeRoof`: a free roof lift up the arcade's +x side, a parapet with a gap behind the tee, the tee box
+at the roof's back edge). The hole itself is a HOLOGRAM projected out from the tee over the territory (a QING
+without a tower plays at 6.4 m; the Burj's course flies at 444 m).
+- **`GolfSim`** (`scripts/world/golf/golf_sim.gd`, pure, v2): the fair's mould (MidwaySim): HZ 60, an xorshift32
+  seeded by the ticket, `replay(seed, log)` = the score. Units u = 10 µm (`M` per metre), +z down the fairway, y up.
+  Six holes 70–260 m (`LENGTHS`; par 3/4/5 by `par_of`), `FAIRWAY_W` 24 m, a green `GREEN_R` 7 m at the end, the cup
+  a black hole (`CUP_R` 0.35 m: it takes a ball on the ground at any speed; on hole 6 it drifts on the stroke's own
+  clock, `cup_at(roll_t)`). From the ticket: planets on and around the green (`G_PLANET` 1/d² pull across the ground,
+  solid to a rolling ball, a `HALO` pass = SLINGSHOT +50 when that stroke holes), DUST POOLS (land or roll in: drop
+  at the last lie, +1), ASTEROID FIELDS (rough: `FRICTION` 45‰, `BOUNCE` 12 %), a WORMHOLE pair from hole 3 (a ball
+  under `WORM_H` goes through, speed kept), the hologram's edge (`on_holo`: over it = LOST TO THE VOID, +1).
+- **The swing** (three presses): press 1 at the lie carries the aim (±`AIM_DEG` 45° off the fairway's axis) and the
+  club; the meter rises 0→1000 over `BACK_T` 48 ticks; press 2 = the power (none: an overswing, 1000); the meter
+  sweeps down at the same rate (`DOWN_T`) through 0 and on to −`MISS_MAX`; press 3 at 0 = straight, early hooks,
+  late slices (`CURVE` 30 u/tick² sideways per 100 of miss, while airborne; none = a full slice). Clubs (`CLUBS`,
+  speed m/s at full and loft): DRIVER 40/14° … WEDGE 14/52°, PUTTER 8 m/s rolling; carries 234, 200, 157, 131, 98,
+  59 m (`carry` = v² sin 2θ / g, exact in the sim: no air). Gravity `GRAV` = 3.2 m/s², the player's own. Landing:
+  `BOUNCE` % of the vertical speed, `BOUNCE_KEEP` 55 % of the horizontal; under `ROLL_AT` it rolls; `STOP_V`;
+  `ROLL_MAX` 15 s a stroke. `suggest(dist, on_green)` is the caddie's honest club; `TIPS` are its jokes.
+- **Scoring** by strokes vs par: ACE 500 (holed in one) · ALBATROSS 400 · EAGLE 300 · BIRDIE 200 · PAR 100 · BOGEY 40 ·
+  DOUBLE 10; par or better keeps the streak (×2, ×3 cap); hole 6 ×2; `pick_up_at` = par + 3 (0). `max_score()` 7700,
+  `PAR` (the grand prize) 2000.
+- **The log** (`tokens`, one a stroke, 5 base-62 chars: ax+AIM, club, d2, d3; Z = the sweep launched it; "ZZ0ZZ" = a
+  hole lost to the clock): when the backswing began is not kept (it changes nothing: the cup drifts on the stroke's
+  clock), so a round of up to ~39 strokes fits a 280-character room line. `replay` drives the sim by those phase
+  ticks and demands the sim's own tokens equal the log. `FairBoard`'s regex takes A–Z for golf (the fair's base-36
+  decode refuses them).
+- **The 3D** (`GolfCourse`): the tee box at the origin, the hologram (`_holo`, turned by the hole's `bearing`): a
+  translucent strip with rails and 50-m marks, the green, the cup with its accretion ring and a flag with a light
+  up to the sky, planets, rough, pools, wormholes; the ball with a shadow (its size says the height) and a trail;
+  while aiming the full-swing flight as dots + the landing ring (`trace`, honest) and the aim line. The eye: behind
+  the ball toward the pin (lower on the green), a chase camera in flight, over the cup at a hole-out.
+- **The place** (`GolfSite`): Use at the tee → `TicketChoice`: a round = 1 Ⓐ to this QING (`ArcadePay.buy`, item
+  `TicketCode.GOLF` 11, simulated → signed → the receipt's Transfer → the QING re-read) or practice. Seated
+  (`TableSeat`): the how-to card, the `SwingBar` (the mark, the power zone, the late zone; the needle), W/S the club,
+  the mouse or A/D the aim, the one button three times; the HUD says the hole, par, metres to the pin, the club and
+  its carry, the lie. Result: this computer's board (`ArcadeScores` "golf") and the room's (`FairBoard`, game
+  "golf": `🎪 golf <score> <ticket> v2:<tokens>`; `fair_post` posts it through `TableBook.post`). Golf never counts
+  toward the rocket. `FairBoard.read` runs one read per QING at a time (the fair and the golf both read).
+- **Check:** `tests/test_golf.gd` (holes from the seed, the meter and the strike, a full driver's carry and roll, a
+  slice's curve, a putt's ace, the Void and a pool's drop, the pick-up, planets/rough/wormhole, the drift, clubs
+  and the suggestion, replay + the token log, bounds under random input, the tee box on the arcade's roof, the room
+  line and ticket check). Shots: `--golf=wide|aim|swing|fly|green|hole|result|howto [--golf-at=arcade|tower]`
+  (the tower where one stands, else the arcade; RatKing QING 0xe4169cf239e2fdc6e6e4a3a6fa0a703058ce400b has a
+  Burj), `--view=roof`. `--view=tower|deck|jump|golf` frame the tower when it already stands from the snapshot.
+
+## 37. The package is the reactor pair (2026-12-03)
 
 Her QFN-16 package (QFN.md §1 and §5.1 in her tsfi/2 notebook; the body proof, folios 187–194) is not decoration: **its
 sixteen pads are the sixteen numbers of a SHIO.** Each bank names one modular exponentiation of the SHA contract (`Fa`),
@@ -1328,14 +1615,14 @@ east lane follows each pole's own state (named Bond, or Dynamo when both are sat
   take it (`deep_field_terrain.gdshader` `edo_tint`/`edo_on`, set by `DeepFieldTerrain.set_edo`; no Waat → the Deep Field
   tint, as before), and the HUD card shows the strip with that step framed (`EdoStrip`). Territory state only.
 
-## 27. Qingdoms: every map, plate, artifact and player from her catalogue (2026-12-03)
+## 38. Qingdoms: every map, plate, artifact and player from her catalogue (2026-12-03)
 
 Asked for by the maintainer: every map redesigned around the qingdoms, every mechanic pulled from her files, "down to the
 artifacts and the players". The fractals (the Julia-set ground and pictures, the site's noise-relief cards) are retired.
 Shared design: `entropy-ai-pulse/docs/QINGDOM_DESIGN.md`. Kernel: the site's `lib/qingdom.js`, ported as `Qingdom`
 (`scripts/qfn/qingdom.gd`), golden-checked on all 942 territories (`tests/golden/qingdom.json`).
 
-### 27a. The rule
+### 38a. The rule
 
 - **Organism** (hers): `QfnPackage.of(q).pkg`, the first of her 18 tally-stick primes dividing Entropy (else ORIGO), with the
   die she describes (`Qingdom.ORGANISMS`, vol. I pp. 9–10). Distribution today: 473 of 940 Velella, 157 Cranchiid,
@@ -1360,7 +1647,7 @@ Shared design: `entropy-ai-pulse/docs/QINGDOM_DESIGN.md`. Kernel: the site's `li
   each). One founder made 559 territories: their fungal quarters share that founder's form (the founder's mark).
 - **Players** `Qingdom.player(lau, wallet)` (LAU mod P, else the wallet's Aura); **contracts** `Qingdom.contract(addr)`; the
   territory's own figure (the Steward) wears `PlayerSpecimen.for_territory(q)`.
-- **Her SHA steps and pin letters** (§26, added 2026-12-04): `QfnReactor.STEPS` names her SHA.Fa step behind each check.
+- **Her SHA steps and pin letters** (§37, added 2026-12-04): `QfnReactor.STEPS` names her SHA.Fa step behind each check.
   Our Foundation check is her **Conify**; Monopole is written by Saturate; a saturated pair's Dynamo is Saturate's.
   `QfnReactor.PIN_LETTERS` gives her Newtonian letters, two a bank: A F (north), S M (east), P R (south), C Q (west),
   O (Pin 0). `QfnReader.lanes_line` prints "✓ Foundation (her Conify)". Her notes hold a second, conflicting 16-pin
@@ -1378,7 +1665,7 @@ Shared design: `entropy-ai-pulse/docs/QINGDOM_DESIGN.md`. Kernel: the site's `li
   (`lift`, `lift_hinge`, `lift_axis`) and draws the plate from the flat position, ink wider and brighter there), so its
   specimen reads from inside the territory. From above, the neighbours rise round the land like a bowl.
 
-### 27b. Plates: every picture is her specimen plate
+### 38b. Plates: every picture is her specimen plate
 
 The game's Deep Field (Julia) pictures in the UI, the Core and the rooms are gone. Each is now her **specimen plate**: a
 QFN-16 package drawn exactly as the site's `lib/qfn.js` `svg()` draws it, with the die motifs of `die()`.
@@ -1417,7 +1704,7 @@ once into a cached SubViewport for 3-D.
 | Hers (her drawings and catalogue) | The site's (`lib/qfn.js`, kept as is) | Ours (this stream) |
 |
 
-### 27c. Players: everyone wears their specimen
+### 38c. Players: everyone wears their specimen
 
 Every avatar wears its owner's **specimen**: her QFN-16 package, printed on whatever outfit design it wears. The organism
 is the large form, the sixteen pads are lit by level, and the laminate is the finish.
@@ -1454,7 +1741,7 @@ is the large form, the sixteen pads are lit by level, and the laminate is the fi
 | Where | What | Whose |
 |
 
-### 27d. The land is her specimen in relief (replaces §11 "Relief")
+### 38d. The land is her specimen in relief (replaces §11 "Relief")
 
 The Julia-set ground (§11 "Relief", `JuliaHeightfield` v2–v4, the maintainer's idea) is retired. Every territory's
 ground is now its qingdom drawn as one of her specimens, in relief. One pure height kernel, the site's

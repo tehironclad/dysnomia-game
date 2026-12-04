@@ -41,6 +41,11 @@ var _steward: Node3D
 var _near_steward := false
 var _layer: CanvasLayer
 var _panel: ActionPanel
+var _subtitles: SubtitleBar
+var _speech: Label3D       ## the Steward's line over the figure
+var _speech_t := 0.0
+var _greeted := false
+var _idle_t := 40.0
 var view_only := false
 
 
@@ -69,6 +74,8 @@ func setup(q: Dictionary, p_state: TerritoryState, p_core: TerritoryCore, p_hud:
 	_panel = ActionPanel.new()
 	center.add_child(_panel)
 	_panel.closed.connect(_on_panel_closed)
+	_subtitles = SubtitleBar.new()
+	_layer.add_child(_subtitles)
 	if actions:
 		actions.su_measured.connect(_on_su_measured)
 		actions.beat_confirmed.connect(_on_beat_confirmed)
@@ -92,8 +99,20 @@ func _process(delta: float) -> void:
 		_near_steward = near
 		if near:
 			hud.show_prompt("%s  Steward: what this land asks of you" % ControlsHelp.key_of("interact"))
+			if not _greeted:
+				_greeted = true
+				say_line("greeting")
 		else:
 			hud.hide_prompt()
+	if _speech_t > 0.0:
+		_speech_t -= delta
+		if _speech_t <= 0.0 and _speech:
+			_speech.visible = false
+	_idle_t -= delta
+	if _idle_t <= 0.0:
+		_idle_t = randf_range(90.0, 180.0)
+		if lp.length() < 40.0:  # within earshot of the Core
+			say_line(VoiceLines.IDLE_STEWARD[randi() % VoiceLines.IDLE_STEWARD.size()])
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -304,6 +323,35 @@ static func room_words(loaded: bool, history_ok: bool, ls: Array, head: int) -> 
 	return out
 
 
+## The Steward says a line (VoiceLines.STEWARD): over the figure, in the subtitle bar, and from a
+## recording when one is in assets/audio/voices/steward/.
+func say_line(id: String, detail: String = "") -> void:
+	if _steward == null or view_only:
+		return
+	var r := VoiceLines.say(_steward, "steward", id, detail)
+	var words := String(r["text"])
+	if words == "":
+		return
+	if _speech == null:
+		_speech = Label3D.new()
+		_speech.font = DeepFieldTheme.body_font()
+		_speech.font_size = 34
+		_speech.pixel_size = 0.006
+		_speech.outline_size = 10
+		_speech.outline_modulate = Color(0.01, 0.015, 0.03, 0.9)
+		_speech.modulate = DeepFieldTheme.INK
+		_speech.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+		_speech.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		_speech.width = 520.0
+		_speech.position = Vector3(0.0, 2.95, 0.0)
+		_steward.add_child(_speech)
+	_speech.text = words
+	_speech.visible = true
+	_speech_t = float(r["seconds"]) + 1.0
+	if _subtitles:
+		_subtitles.show_line(VoiceLines.NAMES["steward"], words, float(r["seconds"]) + 1.0)
+
+
 func open_steward() -> void:
 	_panel.show_panel("STEWARD · %s" % String(territory.get("name", "")).to_upper(), steward_text())
 	Input.set_mouse_mode(Input.MOUSE_MODE_VISIBLE)
@@ -316,6 +364,7 @@ func open_steward() -> void:
 			break
 	var ps: PlayerState = Session.player
 	var identity_ready := Session.wallet != "" and ps != null and ps.ok and ps.has_lau() and ps.has_yue()
+	say_line("su_ready" if top == "su" else ("no_wallet" if Session.wallet == "" else "opened"))
 	if top == "su" and actions:
 		_panel.set_primary("Su here now (simulate first)", true, func(): _panel.close(); actions.open_su())
 	elif top == "beat" and actions:

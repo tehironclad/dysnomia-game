@@ -1,6 +1,6 @@
 class_name QfnQuarters
 extends RefCounted
-## Which quarter (bank) each place of a territory stands in (WP 10.4, LEARNINGS §26), against the
+## Which quarter (bank) each place of a territory stands in (WP 10.4, LEARNINGS §37), against the
 ## quarters of docs/QFN_ROOT_DESIGN.md §6 in entropy-ai-pulse: west Enter, east Start, south Play,
 ## north Join. Pure: it records and reports; it moves nothing.
 ##
@@ -21,7 +21,7 @@ const ORDER := ["room_door", "void_monolith", "swap_hall", "tower", "fair", "arc
 
 ## Where the code puts them today (their preferred spots) and the design disagrees. Recorded, not moved:
 ## the Room's door opens south (+Z) onto the arrival; the arcade door mirrors the monolith east of the
-## Room; the tower is north so that it stands ahead of you on arrival. See LEARNINGS §26.
+## Room; the tower is north so that it stands ahead of you on arrival. See LEARNINGS §37.
 const KNOWN_MISMATCH := ["room_door", "tower", "arcade_door"]
 
 

@@ -6,7 +6,7 @@ extends RefCounted
 ##
 ## The vocabulary, the layout, the 18 organisms, the bank formulas and the four verbs are the author's
 ## (QFN.md §1 and §5.1 of her tsfi/2 notebook; her emails of 2026-11-30). WHICH territory number feeds
-## WHICH bank is ours, and says so (`OURS`): a QING exposes no reactor poles (LEARNINGS §26), so the
+## WHICH bank is ours, and says so (`OURS`): a QING exposes no reactor poles (LEARNINGS §37), so the
 ## real pin map of docs/QFN_ROOT_DESIGN.md §2 is only readable for a reactor pair (`QfnReactor`).
 ##
 ##   organism  = the first of the 18 tally-stick primes 2…61 that divides Entropy(), else ORIGO (bare die)

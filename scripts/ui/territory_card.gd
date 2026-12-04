@@ -7,7 +7,7 @@ extends PanelContainer
 var emblem: SpecimenPlate
 var _name: Label
 var _rarity: Label
-var _package: Label  # the QFN-16 package: organism · laminate · the honesty note (QfnPackage, LEARNINGS §26)
+var _package: Label  # the QFN-16 package: organism · laminate · the honesty note (QfnPackage, LEARNINGS §37)
 var _quarters: Label  # Phase 11: the four kingdoms' forms, north to west (Qingdom)
 var _edo: EdoStrip  # WP 10.6: her EDO-22 table with this territory's detent (Waat mod 22) framed
 var _entropy: FactLabel

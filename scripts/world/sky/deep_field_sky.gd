@@ -1,7 +1,7 @@
 class_name DeepFieldSky
 extends Node
 ## Drives the territory's sky and the sun from real numbers (WP 2.3; her night since Phase 11):
-## stars seeded from the territory's address, her book's night colours in the nebula, her organism's
+## stars seeded from the territory's address, her book's night ground (no nebula: no air), her organism's
 ## die drawn faintly as a constellation (the same plan as the ground, QingdomLand), and the sun placed
 ## by DysnomiaTime from the latest block's timestamp (advanced locally between reads).
 
@@ -12,10 +12,12 @@ const RESYNC_S := 600.0
 const SUN_MAX_ENERGY := 1.15  ## ~1/9,000 of Earth's daylight is still ~100–250× a full moon; eyes adapt
 ## Her book's night (lib/qfn.js THEMES.neon): the ground #2e1065 → #0e0520, her grain ink #bb97d8, Dysnomia cyan.
 const NIGHT_BASE := Color("#05020c")
-const NEB_A := Color("#2e1065")
-const NEB_B := Color("#0adbfa")
+const NEB_B := Color("#0adbfa")  ## Dysnomia cyan: a City's aurora
 const CON_SCALE := 300.0  ## metres of ground to one unit of the constellation's plane
 const CON_MAX := 48
+
+## 0 = full day (the sun high), 1 = night (the sun down); from the block clock, the same for everyone.
+signal night_changed(night: float)
 
 @export var environment_path: NodePath
 @export var sun_path: NodePath
@@ -41,12 +43,10 @@ func setup(params: Dictionary, address: String, q: Dictionary = {}) -> void:
 	env.environment.sky = sky
 	material.set_shader_parameter("star_seed", float(BigInt.mod_int(BigInt.from_hex(address), 100003)))
 	material.set_shader_parameter("eris_radius_deg", ERIS_ANGULAR_DIAMETER_DEG * 0.5)
-	# Her night: no Mandelbrot field (the fractals are retired), her night colours in the nebula.
+	# Her night: no Mandelbrot field (the fractals are retired), her book's night ground, no nebula (no air).
 	material.set_shader_parameter("field_strength", 0.0)
 	material.set_shader_parameter("base_color", NIGHT_BASE)
-	material.set_shader_parameter("neb_a", NEB_A)
-	material.set_shader_parameter("neb_b", NEB_B)
-	material.set_shader_parameter("neb_strength", 0.2)
+	material.set_shader_parameter("aurora_color", NEB_B)  # a City's aurora in Dysnomia cyan
 	_plan = QingdomLand.plan(q) if not q.is_empty() else {}
 	if not _plan.is_empty():
 		var con := constellation(_plan)
@@ -67,7 +67,7 @@ func setup(params: Dictionary, address: String, q: Dictionary = {}) -> void:
 func set_aurora(strength: float) -> void:
 	_aurora = strength
 	if material:
-		material.set_shader_parameter("aurora", strength)
+		material.set_shader_parameter("aurora", strength * (0.15 + 0.85 * maxf(_night, 0.0)))
 
 
 var _aurora := 0.0
@@ -135,6 +135,39 @@ static func constellation(pl: Dictionary) -> Dictionary:
 	return {"lines": PackedVector4Array(lines), "stars": out_s}
 
 
+var _storm := 0.0
+var _storm_wind := Vector3.RIGHT
+
+
+## A dust storm's veil (SkyWeather): 0 = clear. `wind` is where the dust blows to
+## (horizontal). The sun dims behind it, as it is placed.
+func set_storm(strength: float, wind: Vector3) -> void:
+	var v := clampf(strength, 0.0, 1.0)
+	if is_equal_approx(v, _storm) and wind.is_equal_approx(_storm_wind):
+		return
+	_storm = v
+	if wind.length() > 0.001:
+		_storm_wind = Vector3(wind.x, 0.0, wind.z).normalized()
+	if material:
+		material.set_shader_parameter("storm", _storm)
+		material.set_shader_parameter("storm_wind", _storm_wind)
+	if _last_fraction >= 0.0:
+		_place_sun(_last_fraction)
+
+
+func storm() -> float:
+	return _storm
+
+
+## How much of its full daylight the sun gives now (0 at night), before any storm dims it.
+func sun_fraction() -> float:
+	if _sun == null or _last_fraction < 0.0:
+		return 0.0
+	var angle := (_last_fraction - 0.5) * TAU
+	var dir := Vector3(sin(angle), cos(angle), 0.0).rotated(Vector3.RIGHT, deg_to_rad(-28.0))
+	return clampf(dir.y * 3.0, 0.0, 1.0)
+
+
 func sync_time() -> void:
 	var r := await Chain.rpc.get_block("latest")
 	if r.get("ok", false) and r["result"] is Dictionary:
@@ -162,9 +195,9 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
-	if _aurora > 0.0 and material:
+	if (_aurora > 0.0 or _storm > 0.0) and material:
 		_aurora_t += delta
-		if fmod(_aurora_t, 0.25) < delta:  # 4 Hz: the curtains drift, the sky isn't redrawn every frame
+		if fmod(_aurora_t, 0.25) < delta:  # 4 Hz: the curtains / dust sheets drift, the sky isn't redrawn every frame
 			material.set_shader_parameter("sky_time", _aurora_t)
 	var ts := now_unix()
 	var frac := 0.3 if ts < 0 else float(DysnomiaTime.from_unix(ts)["fraction"])
@@ -190,15 +223,35 @@ func _place_sun(frac: float) -> void:
 	# ~96 AU from the Sun, daylight is ~1/9,000 of Earth's — yet that is still far
 	# brighter than a full moon, and eyes adapt: by day the land gets real, hard,
 	# airless sunlight (black sky, sharp shadows). Night falls to the filaments.
-	_sun.light_energy = clampf(elev * 3.0, 0.0, 1.0) * SUN_MAX_ENERGY
+	# A dust storm veils the sun: down to a third of its light at full strength.
+	_sun.light_energy = clampf(elev * 3.0, 0.0, 1.0) * SUN_MAX_ENERGY * (1.0 - 0.65 * _storm)
 	_sun.visible = elev > -0.05
+	var n := night_of(elev)
+	if absf(n - _night) > 0.02:
+		_night = n
+		if material:
+			material.set_shader_parameter("aurora", _aurora * (0.15 + 0.85 * n))  # an aurora is a night thing
+		night_changed.emit(n)
+
+
+var _night := -1.0
+
+
+## Pure: how much night it is for a sun elevation (the sun's direction's y): 1 below the horizon,
+## 0 once the sun is a third of the way up, in between across dawn and dusk.
+static func night_of(sun_elevation: float) -> float:
+	return clampf(1.0 - sun_elevation / 0.33, 0.0, 1.0)
+
+
+func night() -> float:
+	return maxf(_night, 0.0)
 
 
 func _explain(_params: Dictionary) -> void:
 	var con := "The faint figure to the north-west: %s %s, this territory's organism, her die drawn as a constellation in its laminate's colour (hers: the organism and its drawing; ours: drawing it in the sky). The ground underfoot is the same specimen in relief." % [
 		String(_plan.get("id", "")), String(_plan.get("organism", ""))] if not _plan.is_empty() else "No constellation: the territory's record was not given."
 	Inspector.register(self, "Sky",
-		"Stars: hashed per direction, seeded from the territory's address.\nHer night: the nebula in her book's night colours (#2e1065, Dysnomia cyan).\n%s\nEris: fixed (Dysnomia is tidally locked), %.2f° across (radius ~1,163 km at ~37,350 km)." % [
+		"Stars: hashed per direction, seeded from the territory's address. No air: no clouds, no nebula, no blue; the sky is clear unless the chain rolls a storm (see Weather).\nHer night: her book's night ground (#05020c).\n%s\nEris: fixed (Dysnomia is tidally locked), %.2f° across (radius ~1,163 km at ~37,350 km)." % [
 			con, ERIS_ANGULAR_DIAMETER_DEG])
 
 

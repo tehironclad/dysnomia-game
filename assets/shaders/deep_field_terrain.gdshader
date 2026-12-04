@@ -51,6 +51,7 @@ uniform float grain_strength = 1.0;  // the woodcut grain (0 = off)
 uniform float organism_k = 0.0;      // her organism's number (0–18): it phases the plate's grain, as in lib/qfn.js
 uniform float ink_texel = 1.0;       // metres per ink texel: lines never thinner than the field can hold
 uniform float ink_px = 0.9;          // the ink's least width in pixels (wider on a lifted neighbour, seen from afar)
+uniform float dust_settled = 0.0;    // 0..1: regolith a storm lofted, settled over everything (SkyWeather; fades by block)
 // Roads (TerritoryRoads): distance to the nearest road, 0..1 = 0..road_field_m metres,
 // over the territory square. Routed from the territory's own ground and places.
 uniform bool has_roads = false;
@@ -225,6 +226,8 @@ void fragment() {
 	// so the land's shape reads at night.
 	light += kt * steep * 0.05 * relief_light * glow;
 	albedo *= 1.0 - 0.3 * steep;
+	// Settled storm dust: a pale, dull film over everything but the steepest faces.
+	albedo = mix(albedo, vec3(0.60, 0.55, 0.48) * grain, dust_settled * 0.4 * (1.0 - steep));
 	ALBEDO = albedo * ground_lift;
 	ROUGHNESS = mix(mix(0.92, texture(regolith_rough, uv1).r, near_f * 0.6), 0.7, on_road);
 	SPECULAR = 0.05;

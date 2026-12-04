@@ -1,6 +1,6 @@
 extends TestCase
 ## QfnQuarters (WP 10.4): which bank's quarter each place stands in, against docs/QFN_ROOT_DESIGN.md §6.
-## Reports the mismatches at the places' preferred spots; moves nothing (LEARNINGS §26).
+## Reports the mismatches at the places' preferred spots; moves nothing (LEARNINGS §37).
 
 
 func test_north_is_the_n_border() -> void:
@@ -32,7 +32,7 @@ func test_quarters_of_the_places() -> void:
 	eq(rows.size(), QfnQuarters.ORDER.size(), "every place is recorded")
 	print("  QFN quarters at the preferred spots (design: W Enter · E Start · S Play · N Join):\n" + QfnQuarters.describe(rows))
 	var miss := QfnQuarters.mismatches(rows)
-	# A change here means a place moved (or the design did): update KNOWN_MISMATCH and LEARNINGS §26 together.
+	# A change here means a place moved (or the design did): update KNOWN_MISMATCH and LEARNINGS §37 together.
 	eq(miss, QfnQuarters.KNOWN_MISMATCH, "the recorded mismatches")
 	for r in rows:
 		if r.id in ["void_monolith", "swap_hall", "fair"]:

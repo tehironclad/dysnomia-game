@@ -99,3 +99,17 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("inspect"):
 		toggle()
 		get_viewport().set_input_as_handled()
+		_first_tip()
+
+
+## The first H ever (this machine): one line on the HUD about what H is.
+func _first_tip() -> void:
+	var c := ConfigFile.new()
+	c.load(Acts.PROGRESS_PATH)
+	if bool(c.get_value("local", "inspected", false)):
+		return
+	c.set_value("local", "inspected", true)
+	c.save(Acts.PROGRESS_PATH)
+	var hud := get_tree().get_first_node_in_group("hud")
+	if hud and hud.has_method("ticker"):
+		hud.ticker("Every number in this game names its source and block. H works anywhere: the ground, the sky, the weather, a tower.", DeepFieldTheme.ICE, 20.0)

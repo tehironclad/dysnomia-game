@@ -25,11 +25,21 @@ var garage: GarageSite
 var landmark: Landmark      # skyline landmark + base jumping (scripts/world/skyline/)
 var base_jump: BaseJump
 var exchanges: Exchanges    # the Swap Hall and the YUE Exchange (scripts/world/exchange/)
-var qfn_body: QfnBody       # the territory as her QFN-16 package round the Core (LEARNINGS §26)
+var qfn_body: QfnBody       # the territory as her QFN-16 package round the Core (LEARNINGS §37)
 var phenomena: Phenomena
+var weather: SkyWeather  # dust storms and meteor showers the chain's block hashes roll (scripts/world/sky/)
 var actions: CoreActions
+var venue: VenueActions   # fuel the land, tip a builder, run the venue (scripts/world/core/venue_actions.gd)
+var _tip_wallet := ""
+var _tip_name := ""
 var lattice: WorldLattice
 var help: ControlsHelp
+var pause: PauseMenu  # Esc with nothing open (scripts/ui/pause_menu.gd)
+var tour: FirstLanding  # the first landing: a walk to the spots that matter (scripts/world/play/)
+var photo: PhotoMode    # F10: a free camera and a framed PNG (scripts/ui/photo_mode.gd)
+var plaza: PlazaLife    # ambient visitors who walk to where the activity is (scripts/world/npc/)
+var _you: IdentityCard  # the Esc menu's "You": identity, holdings, look
+var _presence: NetPresence
 var guide: GuidePanel
 var opportunities: OpportunitiesPanel
 var score: TerritoryScore
@@ -70,7 +80,15 @@ const PROMPTS := {
 	"world": "WORLD: your range here (latent until deployed)",
 	"arcade": "go into the arcade: cabinets, pool and cards",
 	"pub": "go into Sunny's Pub: the bar, the arcade, pool and cards",
+	"fuel": "Fuel: Fornax to this QING raises Ω per Su for everyone",
+	"tip": "Tip 1 Ⓐ to this tower's builder",
 }
+const TIP_REACH := 3.4
+
+
+## The Fornax well's spot (Core-local): TerritoryCore.WELLS "fornax" at 210° on WELL_RADIUS.
+static func fuel_at() -> Vector2:
+	return Vector2(cos(deg_to_rad(210.0)) * TerritoryCore.WELL_RADIUS, sin(deg_to_rad(210.0)) * TerritoryCore.WELL_RADIUS)
 
 
 func _ready() -> void:
@@ -81,6 +99,11 @@ func _ready() -> void:
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--qing="):
 			addr = a.substr(7)
+		elif a.begins_with("--golf="):
+			golf_preview = a.substr(7)
+			view = "golf"
+		elif a.begins_with("--golf-at="):
+			golf_at = a.substr(10)  # arcade | tower (default: the tower where one stands, else the arcade)
 		elif a.begins_with("--view="):
 			view = a.substr(7)
 	if addr == "" and GameManager.is_chain_sourced:
@@ -142,10 +165,22 @@ func _ready() -> void:
 	phenomena.name = "Phenomena"
 	add_child(phenomena)
 	phenomena.setup(String(territory["address"]), core, hud, monolith, state, terrain.heightfield.core_height)
+	weather = SkyWeather.new()
+	weather.name = "Weather"
+	add_child(weather)
+	weather.setup(sky, $WorldEnvironment.environment, hud, terrain.get_height_at, String(territory["address"]), terrain.material)
+	weather.season_changed.connect(func(t): hud.season = t)
+	_add_core_fog(DeepField.to_color(terrain.params["color"]), terrain.heightfield.core_height)
 	actions = CoreActions.new()
 	actions.name = "Actions"
 	add_child(actions)
 	actions.setup(territory, state, core, hud, phenomena, monolith)
+	venue = VenueActions.new()
+	venue.name = "Venue"
+	add_child(venue)
+	venue.setup(territory, state, hud)
+	venue.opened.connect(func(): player.process_mode = Node.PROCESS_MODE_DISABLED)
+	venue.closed.connect(func(): if view_mode == "": player.process_mode = Node.PROCESS_MODE_INHERIT)
 	await _step("monolith+actions", "The arcade…")
 	arcade = ArcadeFront.new()
 	arcade.name = "Arcade"
@@ -154,6 +189,10 @@ func _ready() -> void:
 	arcade.position = Vector3(ArcadeFront.AT.x, terrain.get_height_at(core.global_position.x + ArcadeFront.AT.x, core.global_position.z + ArcadeFront.AT.y) - core_y - 0.3, ArcadeFront.AT.y)
 	arcade.look_at(core.global_position + Vector3(0.0, arcade.global_position.y - core.global_position.y, 0.0), Vector3.UP, true)
 	CoreDressing.dress_arcade(arcade, DeepField.to_color(terrain.params["color"]))
+	arcade_roof = ArcadeRoof.new()  # Galactic Golf on the arcade's roof (every territory; LEARNINGS §36)
+	arcade_roof.name = "ArcadeRoof"
+	arcade.add_child(arcade_roof)
+	arcade_roof.setup(String(territory["address"]), hud, player, DeepField.to_color(terrain.params["color"]))
 	await _step("arcade", "The Affection Fair…")
 	# The Affection Fair: rides paid in Ⓐ to this QING, sized by Development
 	fair = FairSite.new()
@@ -206,6 +245,15 @@ func _ready() -> void:
 	add_child(score)
 	if view == "" or OS.get_cmdline_user_args().has("--score"):
 		score.play_for(String(territory["address"]), terrain.params, String(territory.get("entropy", "1")))
+		var life := ScoreLife.new()  # a note per block, a swell when bars move, a kick on a Beat
+		life.name = "ScoreLife"
+		add_child(life)
+		life.setup(terrain.params, String(territory.get("entropy", "1")), weather, state, actions)
+	var steps := player.get_node_or_null("Footsteps")
+	if steps:
+		steps.surface_fn = func() -> String:
+			var d := Vector2(player.global_position.x - core.global_position.x, player.global_position.z - core.global_position.z).length()
+			return Footsteps.surface_at(d, CoreDressing.PLAZA_R, false)
 	_panels = CanvasLayer.new()
 	_panels.name = "Panels"
 	_panels.layer = PANELS_LAYER
@@ -226,6 +274,11 @@ func _ready() -> void:
 	guide.set_anchors_preset(Control.PRESET_TOP_RIGHT)
 	guide.position = Vector2(-560, 130)
 	_panels.add_child(guide)
+	pause = PauseMenu.new()
+	_panels.add_child(pause)
+	pause.build(["resume", "you", "controls", "guide", "tour", "photo", "photos", "settings", "field", "front_door", "quit"])
+	pause.resumed.connect(_resume)
+	pause.picked.connect(_on_pause_pick)
 	if view == "":
 		Acts.set_flag("", "arrived")
 	actions.opened.connect(func(): player.process_mode = Node.PROCESS_MODE_DISABLED)
@@ -259,6 +312,7 @@ func _ready() -> void:
 	# --- Online (Net): other players here, free chat and voice; nothing when offline.
 	if view == "":
 		var presence := NetPresence.new()
+		_presence = presence
 		presence.name = "NetPresence"
 		add_child(presence)
 		presence.setup(String(territory["address"]), player, hud)
@@ -301,6 +355,12 @@ func _ready() -> void:
 		player.process_mode = Node.PROCESS_MODE_DISABLED
 		player.visible = false
 		hud.visible = view == "hud"
+	hud.compass.set_places(_compass_places())
+	hud.compass.place_clicked.connect(_walk_to)
+	_add_plaza_life()
+	# Day and night (the block clock): the towers' windows, the fair's lights and the aurora follow.
+	sky.night_changed.connect(_on_night)
+	_on_night(sky.night())
 	LoadProfile.report(String(territory.get("name", "")))
 	is_built = true
 	get_viewport().disable_3d = false
@@ -310,6 +370,47 @@ func _ready() -> void:
 		_on_state_changed()
 	if _back_door != "":
 		_arrive_from(_back_door)
+	elif view == "":
+		_first_landing()
+	if view == "" and OS.get_cmdline_user_args().has("--photo"):  # tools: photo mode's frame and strip
+		_toggle_photo()
+	if OS.get_cmdline_user_args().has("--controls"):  # tools: Settings › Controls… (the key remapper)
+		_toggle_settings()
+		_settings._open_controls()
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--settings-tab="):  # tools: Settings open on that page
+			_toggle_settings()
+			_settings.show_tab(a.substr(15))
+
+
+## The first ever arrival (this machine): the tour, after the warp's card has gone.
+## Tools: --tour=N stands at step N with its card.
+func _first_landing() -> void:
+	var n := -1
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--tour="):
+			n = int(a.substr(7))
+	if n < 0 and (FirstLanding.toured() or not Config.is_interactive()):
+		return
+	tour = FirstLanding.new()
+	tour.name = "FirstLanding"
+	add_child(tour)
+	tour.setup(player, core, hud)
+	if n >= 0:
+		tour.preview(n)
+		return
+	await get_tree().create_timer(2.0).timeout
+	if is_inside_tree() and not DoorSequence.active_in(self) and player.process_mode == Node.PROCESS_MODE_INHERIT:
+		tour.start()
+
+
+func _start_tour() -> void:
+	if tour == null:
+		tour = FirstLanding.new()
+		tour.name = "FirstLanding"
+		add_child(tour)
+		tour.setup(player, core, hud)
+	tour.start()
 
 
 ## One stage done: timed (LoadProfile), reported (build_progress), and in a staged build
@@ -404,7 +505,13 @@ func _frame(view: String) -> void:
 		terrain.frame_relief(camera)
 	elif (view.begins_with("swap") or view.begins_with("yue")) and exchanges:
 		exchanges.frame(view, camera)
-	elif view in ["tower", "deck", "jump"] and landmark:
+	elif view == "golf" and arcade_roof and (golf_at == "arcade" or landmark == null or not landmark.has_tower()):
+		_frame_arcade_golf.call_deferred()
+	elif view == "roof" and arcade:  # the arcade from its lift side: the roof lift, the parapet, the lane
+		camera.global_position = arcade.to_global(Vector3(15.0, 5.5, 7.0))
+		camera.look_at(arcade.to_global(Vector3(0.0, 6.2, -3.5)))
+		camera.fov = 58.0
+	elif view in ["tower", "deck", "jump", "golf"] and landmark:
 		_frame_landmark(view)
 	elif view == "sky":
 		camera.position = Vector3(0.0, core_h + 2.0, 0.0)
@@ -437,6 +544,8 @@ func _on_state_changed() -> void:
 	terrain.set_activity(0.85 + 0.15 * minf(1.0, reactors / 8.0), state.lit_bands())
 	if state.total_hypobar.has_value():
 		columns.update_board(state.board, state.block, Session.wallet)
+	if Session.wallet != "":  # your streak (PlayerRecord, YUE mint logs): a flame on your tower from 3 days
+		columns.set_streak(Session.wallet, Session.record.current if Session.record != null and Session.record.ok else 0)
 		# Development: tier from the Hypobar total, energy from the Epibar total.
 		var hypo := BigInt.coerce(state.total_hypobar.value)
 		var epi := BigInt.coerce(state.total_epibar.value) if state.total_epibar.has_value() else PackedInt64Array()
@@ -546,6 +655,46 @@ func _road_places() -> Array:
 	return out
 
 
+## Ambient visitors on the plaza who walk to where the activity is (PlazaLife).
+func _add_plaza_life() -> void:
+	var n := Shares.crowd(5, 2)
+	var pl: Array = []
+	var h := func(x: float, z: float) -> Vector3: return Vector3(x, terrain.get_height_at(x, z), z)
+	pl.append({"name": "the Room", "key": "hall", "at": h.call(0.0, TerritoryCore.ROOM_RADIUS + 3.0)})
+	pl.append({"name": "the Steward", "key": "steward", "at": h.call(ActLoop.STEWARD_AT.x + 2.5, ActLoop.STEWARD_AT.z + 1.0)})
+	if arcade:
+		var d := arcade_door()
+		pl.append({"name": "the pub" if arcade.is_pub else "the arcade", "key": "pub" if arcade.is_pub else "arcade", "at": h.call(d.x, d.y)})
+	for p in _road_places():
+		var key: String = {"vehicle pad": "pad", "Affection Fair": "fair", "Swap Hall": "swap"}.get(String(p["name"]), "")
+		if key != "":
+			var at: Vector2 = p["at"]
+			var edge := at - at.normalized() * (float(p["r"]) + 3.0)  # on the plaza side of the place
+			pl.append({"name": String(p["name"]), "key": key, "at": h.call(edge.x, edge.y)})
+	plaza = PlazaLife.new()
+	plaza.name = "PlazaLife"
+	add_child(plaza)
+	var feed: RoomFeed = ChatFeed.feed_for(String(territory["address"]), territory)
+	plaza.setup(String(territory["address"]), pl, n, func(): return feed.lines if feed else [],
+		func(): return _presence.remotes.values() if _presence else [], func(): return Chain.head_block)
+
+
+## The compass strip's places (world x, z): the Core and every door and building.
+func _compass_places() -> Array:
+	var out: Array = [{"name": "CORE", "at": Vector2(core.global_position.x, core.global_position.z)}]
+	if monolith:
+		out.append({"name": "VOID", "at": Vector2(monolith.global_position.x, monolith.global_position.z)})
+	if arcade:
+		out.append({"name": "PUB" if arcade.is_pub else "ARCADE", "at": Vector2(arcade.global_position.x, arcade.global_position.z)})
+	for p in _road_places():
+		var nm := String(p["name"])
+		if nm == "landing ring":
+			continue
+		out.append({"name": {"vehicle pad": "PAD", "Affection Fair": "FAIR", "skyline landmark": "TOWER", "Swap Hall": "SWAP"}.get(nm, nm.to_upper()),
+			"at": Vector2(core.global_position.x, core.global_position.z) + p["at"]})
+	return out
+
+
 func _build_roads() -> void:
 	var gates: Array = []
 	for side in Neighbours.SIDES:
@@ -573,18 +722,44 @@ func _add_landmark(core_y: float) -> void:
 		func(x, z): return terrain.get_height_at(x, z), core, tint)
 
 
-## --view=tower|deck|jump: framed once the tower is built (it needs the chain read).
+var golf_preview := ""  ## tools: --golf=<phase>, run on the deck once the tower is built (or the arcade's roof)
+var golf_at := ""       ## tools: --golf-at=arcade|tower
+var arcade_roof: ArcadeRoof
+
+## --view=golf on the arcade's roof (no tower here, or --golf-at=arcade): the lane from the side, then the preview.
+func _frame_arcade_golf() -> void:
+	var g := arcade_roof.golf
+	camera.global_transform = g.course.global_transform * g.course.cheer_eye()
+	camera.fov = 62.0
+	if golf_preview != "":
+		player.process_mode = Node.PROCESS_MODE_ALWAYS
+		player.global_position = g.tee_global() + Vector3(0, 0.1, 0)
+		g.preview(golf_preview)
+
+
+## --view=tower|deck|jump|golf: framed once the tower is built (it needs the chain read, or the
+## development snapshot: then it already stands when the view is placed).
 func _frame_landmark(view: String) -> void:
 	camera.position = Vector3(0.0, 330.0, 330.0)
 	camera.look_at(Vector3(0.0, 0.0, 10.0))
-	landmark.built.connect(func() -> void:
-		landmark.frame(view, camera)
-		if view == "jump":
-			var d := landmark.plank_dir()
-			var p := landmark.jump_preview_at()
-			player.process_mode = Node.PROCESS_MODE_ALWAYS
-			player.set_physics_process(false)
-			base_jump.preview(p, d, "wingsuit"), CONNECT_DEFERRED)
+	if landmark.has_tower():
+		_landmark_view.call_deferred(view)
+	else:
+		landmark.built.connect(_landmark_view.bind(view), CONNECT_DEFERRED | CONNECT_ONE_SHOT)
+
+
+func _landmark_view(view: String) -> void:
+	landmark.frame(view, camera)
+	if view == "golf" and golf_preview != "" and landmark.golf:
+		player.process_mode = Node.PROCESS_MODE_ALWAYS
+		player.global_position = landmark.golf.tee_global() + Vector3(0, 0.1, 0)
+		landmark.golf.preview(golf_preview)
+	if view == "jump":
+		var d := landmark.plank_dir()
+		var p := landmark.jump_preview_at()
+		player.process_mode = Node.PROCESS_MODE_ALWAYS
+		player.set_physics_process(false)
+		base_jump.preview(p, d, "wingsuit")
 
 
 ## Which live move is in reach of the player (positions relative to the Core).
@@ -602,6 +777,8 @@ static func zone_at(local: Vector3, monolith_local: Vector3) -> String:
 		return "world"
 	if xz.distance_to(arcade_door()) < ArcadeFront.DOOR_REACH:
 		return "arcade"
+	if xz.distance_to(fuel_at()) < 3.2:
+		return "fuel"
 	return ""
 
 
@@ -675,18 +852,102 @@ static func arcade_door() -> Vector2:
 	return ArcadeFront.AT - ArcadeFront.AT.normalized() * 4.2
 
 
-func _process(_delta: float) -> void:
-	if not is_built or view_mode != "" or actions == null or actions.is_open() or not _can_use_doors():
+var _last_head := -1
+var _walk_name := ""   ## click-to-walk (the compass strip): the place walked to, "" = none
+var _walk_at := Vector2.ZERO
+var _walk_t := 0.0
+const WALK_SPEED := 4.6
+const WALK_TIMEOUT_S := 90.0
+const LONG_TRIP_M := 250.0  ## farther than this: the prompt offers the pad (a vehicle) when it is near
+
+
+## A new block (Chain.head_block, read by the pollers): a band of light climbs every tower.
+func _chain_life() -> void:
+	if Chain.head_block != _last_head:
+		if _last_head > 0 and columns:
+			columns.pulse()
+		_last_head = Chain.head_block
+
+
+## The compass strip: click a place (with the mouse free: the Esc menu) and walk there.
+func _walk_to(place: String, at: Vector2) -> void:
+	if view_mode != "" or player == null or not player.has_method("auto_walk_to"):
+		return
+	_close_panels()
+	_resume()
+	_walk_name = place
+	_walk_at = at
+	_walk_t = 0.0
+	player.auto_walk_to(Vector3(at.x, player.global_position.y, at.y), WALK_SPEED)
+	var here := Vector2(player.global_position.x, player.global_position.z)
+	var far := here.distance_to(at) > LONG_TRIP_M
+	var pad_d := Vector2(garage.position.x, garage.position.z).distance_to(here) if garage else 1e9
+	var tip := (" · %s m: the pad is %d m away (%s)" % [int(here.distance_to(at)), int(pad_d), ControlsHelp.key_of("vehicle_enter")]) if far and pad_d < 120.0 else ""
+	hud.show_prompt("%s  walking to %s · any move key stops%s" % [ControlsHelp.key_of("move_forward"), place, tip])
+
+
+func _walk_stop() -> void:
+	if _walk_name == "":
+		return
+	_walk_name = ""
+	if player.has_method("auto_walk_stop"):
+		player.auto_walk_stop()
+	hud.hide_prompt()
+
+
+func _walk_step(delta: float) -> void:
+	if _walk_name == "":
+		return
+	_walk_t += delta
+	var d := Vector2(player.global_position.x, player.global_position.z).distance_to(_walk_at)
+	if d < 4.0 or _walk_t > WALK_TIMEOUT_S or not player.is_physics_processing():
+		_walk_stop()
+
+
+func _process(delta: float) -> void:
+	if is_built and view_mode == "":
+		_chain_life()
+		_walk_step(delta)
+	if not is_built or view_mode != "" or actions == null or actions.is_open() or (venue and venue.is_open()) or not _can_use_doors():
 		_near = ""  # re-offered (and re-shown) once the player is free again
 		return
 	var z := zone_at(player.global_position - core.global_position, monolith.global_position - core.global_position)
+	if z == "":
+		z = _tip_zone()
 	if z != _near:
 		_near = z
 		if z == "":
 			hud.hide_prompt()
 		else:
 			var key := "pub" if z == "arcade" and arcade and arcade.is_pub else z
-			hud.show_prompt("%s  %s" % [ControlsHelp.key_of("interact"), PROMPTS[key]])
+			var extra := ""
+			if z == "room" and venue and venue.is_bouncer:
+				extra = "  ·  %s  venue: cover and guest list (you are a bouncer)" % ControlsHelp.key_of("bar_menu")
+			if z == "tip":
+				hud.show_prompt("%s  Tip 1 Ⓐ to %s, who built this tower" % [ControlsHelp.key_of("interact"), _tip_name])
+			else:
+				hud.show_prompt("%s  %s%s" % [ControlsHelp.key_of("interact"), PROMPTS[key], extra])
+
+
+## Near a tower's foot: "tip:<wallet>" (the board's wallet, read from the chain).
+func _tip_zone() -> String:
+	if columns == null or state == null:
+		return ""
+	var p := Vector2(player.global_position.x, player.global_position.z)
+	for row in state.board:
+		var w := String(row.get("wallet", "")).to_lower()
+		if w == "" or w == Session.wallet:
+			continue
+		var t := columns.tower_of(w)
+		if t.is_empty():
+			continue
+		var root: Node3D = t["root"]
+		var d := p.distance_to(Vector2(root.global_position.x, root.global_position.z))
+		if d < float(t["width"]) * 0.5 + TIP_REACH:
+			_tip_wallet = w
+			_tip_name = BarColumns.short(w)
+			return "tip"
+	return ""
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -694,7 +955,13 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if actions != null and actions.is_open():
 		return
+	if venue != null and venue.is_open():
+		return
 	if DoorSequence.active_in(self):
+		return
+	if _walk_name != "" and (event.is_action_pressed("move_forward") or event.is_action_pressed("move_back")
+			or event.is_action_pressed("move_left") or event.is_action_pressed("move_right") or event.is_action_pressed("jump")):
+		_walk_stop()  # the key then moves the body as usual (not handled here)
 		return
 	if event.is_action_pressed("interact") and _near != "" and _can_use_doors():
 		get_viewport().set_input_as_handled()
@@ -704,14 +971,31 @@ func _unhandled_input(event: InputEvent) -> void:
 			"room", "void", "arcade": _enter_door(_near)
 			"beat": actions.open_beat()
 			"world": actions.open_world()
+			"fuel": venue.open_fuel()
+			"tip": venue.open_tip(_tip_wallet, _tip_name)
 		_near = ""
 		return
-	if event.is_action_pressed("open_field"):
+	if event.is_action_pressed("bar_menu") and _near == "room" and venue and venue.is_bouncer and _can_use_doors():
+		get_viewport().set_input_as_handled()
+		hud.hide_prompt()
+		venue.open_venue()
+		_near = ""
+		return
+	if photo != null and photo.active:
+		return  # photo mode has the keys
+	if event.is_action_pressed("photo_mode") and view_mode == "":
+		get_viewport().set_input_as_handled()
+		_toggle_photo()
+	elif event.is_action_pressed("open_field"):
 		get_viewport().set_input_as_handled()
 		Travel.field(get_tree())
 	elif event.is_action_pressed("ui_cancel") and _close_panels():
 		get_viewport().set_input_as_handled()
 		Input.set_mouse_mode(Input.MOUSE_MODE_CAPTURED)
+	elif event.is_action_pressed("ui_cancel") and view_mode == "":
+		# Nothing was open: the menu (Esc again, or Resume, goes back to play).
+		get_viewport().set_input_as_handled()
+		_open_pause()
 	elif event.is_action_pressed("controls_help"):
 		_close_panels(help)
 		help.toggle()
@@ -739,12 +1023,93 @@ func _close_panels(keep: Control = null) -> bool:
 		if p != null and p != keep and p.visible:
 			p.toggle()
 			closed = true
+	if pause != null and pause != keep and pause.is_open():
+		pause.close()
+		closed = true
+	if _you != null and _you != keep and _you.visible:
+		_you.visible = false
+		closed = true
 	if _settings != null and _settings != keep and _settings.visible:
 		_settings.hide_menu()
 		closed = true
 	if closed:
 		player.process_mode = Node.PROCESS_MODE_INHERIT
 	return closed
+
+
+func _open_pause() -> void:
+	_walk_stop()
+	pause.open(String(territory.get("name", "")), "Esc resumes. Click a place on the compass strip (top) to walk there. %s" % (weather.describe() if weather else ""))
+	player.process_mode = Node.PROCESS_MODE_DISABLED
+
+
+func _resume() -> void:
+	if view_mode == "":
+		player.process_mode = Node.PROCESS_MODE_INHERIT
+	Input.set_mouse_mode(Input.MOUSE_MODE_CAPTURED)
+
+
+func _on_pause_pick(what: String) -> void:
+	match what:
+		"controls":
+			help.toggle()
+			Input.set_mouse_mode(Input.MOUSE_MODE_VISIBLE)
+		"guide":
+			guide.cycle()
+			Input.set_mouse_mode(Input.MOUSE_MODE_VISIBLE)
+		"settings":
+			_toggle_settings()
+		"field":
+			Travel.field(get_tree())
+		"tour":
+			_resume()
+			_start_tour()
+		"you":
+			_open_you()
+		"photo":
+			_resume()
+			_toggle_photo()
+		"photos":
+			DirAccess.make_dir_recursive_absolute(PhotoMode.DIR)
+			OS.shell_open(ProjectSettings.globalize_path(PhotoMode.DIR))
+			_resume()
+		"front_door":
+			get_tree().change_scene_to_file(FRONT_DOOR)
+
+
+const FRONT_DOOR := "res://scenes/ui/front_door.tscn"
+
+
+## The Esc menu's "You": the identity card (the front door's), here.
+func _open_you() -> void:
+	if _you == null:
+		_you = IdentityCard.new()
+		_you.set_anchors_preset(Control.PRESET_CENTER)
+		_you.grow_horizontal = Control.GROW_DIRECTION_BOTH
+		_you.grow_vertical = Control.GROW_DIRECTION_BOTH
+		_you.visible = false
+		_panels.add_child(_you)
+	_you.refresh()
+	_you.visible = true
+	player.process_mode = Node.PROCESS_MODE_DISABLED
+	Input.set_mouse_mode(Input.MOUSE_MODE_VISIBLE)
+
+
+## F10: photo mode (the HUD hidden, a free camera, E saves a framed PNG).
+func _toggle_photo() -> void:
+	if photo == null:
+		photo = PhotoMode.new()
+		photo.name = "PhotoMode"
+		add_child(photo)
+		photo.left.connect(func(): if view_mode == "": player.process_mode = Node.PROCESS_MODE_INHERIT)
+		photo.saved.connect(func(path): hud.ticker("PHOTO · saved %s" % path.get_file(), DeepFieldTheme.ICE, 10.0))
+	if photo.active:
+		photo.exit()
+		return
+	_close_panels()
+	_walk_stop()
+	photo.enter(self, player, {"name": String(territory.get("name", "")), "c": terrain.params["c"],
+		"block_fn": func(): return Chain.head_block, "time_fn": func(): return DysnomiaTime.format(sky.now_unix()) if sky.now_unix() >= 0 else ""})
 
 
 func _toggle_settings() -> void:
@@ -777,3 +1142,28 @@ func _toggle_monitor() -> void:
 		_monitor.visible = false
 		hud.add_child(_monitor)
 	_monitor.cycle()
+
+
+## Ultra: the Core's light becomes a volume (FogVolume in the territory's colour; drawn only where
+## the level's volumetric fog is on, nothing otherwise). Detail only.
+func _add_core_fog(tint: Color, core_y: float) -> void:
+	var fv := FogVolume.new()
+	fv.name = "CoreLightVolume"
+	fv.shape = RenderingServer.FOG_VOLUME_SHAPE_CYLINDER
+	fv.size = Vector3(9.0, 46.0, 9.0)
+	var m := FogMaterial.new()
+	m.density = 0.06
+	m.albedo = tint.lerp(Color.WHITE, 0.3)
+	m.emission = tint * 0.35
+	m.edge_fade = 0.25
+	fv.material = m
+	add_child(fv)
+	fv.position = Vector3(0.0, core_y + 23.0, 0.0)
+
+
+## Day and night (DeepFieldSky.night_changed, from the block clock): what follows it.
+func _on_night(n: float) -> void:
+	if columns:
+		columns.set_night(n)
+	if fair and fair.has_method("set_night"):
+		fair.set_night(n)

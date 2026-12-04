@@ -159,6 +159,7 @@ class Peer:
 	var bumped_at := -100.0
 	var b_event := TokenBucket.new(NetEvents.SENDER_RATE, NetEvents.SENDER_BURST)  # C_PLACE / C_CLAIM (NetEvents)
 	var b_daily := TokenBucket.new(NetDaily.SENDER_RATE, NetDaily.SENDER_BURST)  # C_DAILY_* (NetDaily)
+	var b_song := TokenBucket.new(NetJukebox.SENDER_RATE, NetJukebox.SENDER_BURST)  # C_SONG (NetJukebox)
 
 
 func _now() -> float:
@@ -411,7 +412,7 @@ func _poll_peer(p: Peer, now: float) -> void:
 		# current clients build the text themselves from nonce + issued and their own host.
 		_send(p, NetProto.json_msg(NetProto.S_WELCOME, {"id": p.id, "nonce": p.nonce, "issued": p.issued, "server": NetProto.login_name(server_name),
 			"v": NetProto.VERSION, "login": NetProto.login_message(server_name, p.host, p.nonce, p.issued), "voice_radius": voice_radius, "boot": boot_id,
-			"features": NetProto.FEATURES + NetBump.FEATURES + NetEvents.FEATURES + NetDaily.FEATURES + _tg_features()}))
+			"features": NetProto.FEATURES + NetBump.FEATURES + NetEvents.FEATURES + NetDaily.FEATURES + NetJukebox.FEATURES + _tg_features()}))
 		if telegram and telegram.enabled():
 			_send(p, NetTg.history_msg(telegram.history))
 	var n := 0
@@ -556,6 +557,8 @@ func _handle(p: Peer, msg: PackedByteArray, now: float) -> void:
 			_place(p, msg, now)
 		NetEvents.C_CLAIM:
 			_claim(p, msg, now)
+		NetJukebox.C_SONG:
+			_song(p, msg, now)
 		NetDaily.C_DAILY_START, NetDaily.C_DAILY_SUBMIT, NetDaily.C_DAILY_BOARD:
 			daily.handle(p, msg, now)
 		NetTg.C_TG:
@@ -1438,6 +1441,24 @@ func _place(p: Peer, msg: PackedByteArray, now: float) -> void:
 		return
 	_placed[key] = now
 	_event({"k": "place", "w": p.wallet, "n": p.name, "room": d["room"], "place": d["place"]}, "room", String(d["room"]), p.id)
+
+
+## C_SONG: a signed-in player asks the room for a song (NetJukebox); players in that QING's
+## room get it as words. One per 30 s per connection, a few a second server-wide.
+var _song_server := TokenBucket.new(NetJukebox.SERVER_RATE, NetJukebox.SERVER_BURST)
+
+
+func _song(p: Peer, msg: PackedByteArray, now: float) -> void:
+	if not p.b_song.take(now):
+		stats["throttled"] += 1
+		return
+	var d := NetJukebox.parse_song(msg)
+	if d.is_empty():
+		_strike(p, "bad song request")
+		return
+	if p.wallet == "" or not _song_server.take(now):
+		return
+	_room_send(String(d["room"]), NetJukebox.song_event_msg(p.wallet, p.name, String(d["text"]), String(d["room"])), -1)
 
 
 ## C_CLAIM: relayed as a claim, once an hour per wallet, claim and QING.

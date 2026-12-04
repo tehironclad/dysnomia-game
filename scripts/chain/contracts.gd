@@ -131,6 +131,14 @@ const SELECTORS := {
 	"CoverCharge()": "0xfbe5a232",
 	"BouncerDivisor()": "0x0aae7978",
 	"Admitted(address)": "0xdfffcc74",
+	# The venue (bouncers; LEARNINGS §34, the site's contract guide; selectors by its keccak, golden-checked)
+	"bouncer(address)": "0x37d74ffe",
+	"NoCROWS()": "0xd5ca77c4",
+	"setCoverCharge(uint256)": "0x7dfe96f3",
+	"setGuestlist(address)": "0x0d4ec845",
+	"removeGuest(address)": "0x5256bfe7",
+	"setStaff(address,bool)": "0x328d13e3",
+	"setBouncerDivisor(uint16)": "0x3c7e0c00",
 	"Compliment(uint256)": "0x3353268d",  # HECKE → (int256 lon, int256 lat)
 	"GetMapQing(int256,int256)": "0xb93ae85f",  # MAP(lat, lon): pass Compliment words swapped
 	"GetQing(uint256)": "0x20bc1aa2",
@@ -148,7 +156,7 @@ const SELECTORS := {
 	"owner(address)": "0x666e1b39",
 	"aggregate3((address,bool,bytes)[])": "0x82ad56cb",
 	"View()": "0x1686f265",  # AFFECTION; returns 48 words
-	"Dynamo()": "0x9b3d54e4",  # SHA → uint64 (the east bank's output, LEARNINGS §26)
+	"Dynamo()": "0x9b3d54e4",  # SHA → uint64 (the east bank's output, LEARNINGS §37)
 	"Type()": "0xff762044",  # Dysnomia contracts name their class, e.g. "LAU"
 	# WORLD family (latent): identify a deploy by its dispatcher's PUSH4 selectors.
 	"Vitus()": "0xce29ab3c", "Water()": "0x6e69adcf", "Gwat(address,uint256)": "0x6912b95f",
@@ -220,6 +228,7 @@ const ERRORS := {
 	"0x464460b9": ["ExchangeRateNotFound", ["address", "address"]],
 	"0x90b23441": ["MarketRateNotFound", ["address"]],
 	"0xd65928ec": ["OnlyGameTokens", ["address"]],
+	"0xb6c14f53": ["BouncerUnauthorized", ["address", "address", "address"]],  # QING bouncer-only calls (origin, account, what)
 }
 
 ## Plain-language explanations for reverts players will actually hit.
@@ -240,6 +249,7 @@ const ERROR_HINTS := {
 	"ExchangeRateNotFound": "This territory has set no market rate for that asset, so no YUE will exchange it.",
 	"MarketRateNotFound": "This contract sells for no such token.",
 	"OnlyGameTokens": "Only game tokens can leave a YUE that way.",
+	"BouncerUnauthorized": "Not a bouncer here: staff, the creator, 25 CROWS, or 1/BouncerDivisor of the room's token.",
 }
 
 const PANIC_CODES := {

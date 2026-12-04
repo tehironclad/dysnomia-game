@@ -1,6 +1,6 @@
 extends SceneTree
 ## Read-only (WP 10.5): a LAU's reactor pair read live (QfnReader) and laid on her QFN-16 pin map (QfnReactor),
-## the same as the identity panel shows it. LEARNINGS §26.
+## the same as the identity panel shows it. LEARNINGS §37.
 ##   godot --headless --path . -s res://tools/live_package.gd [-- --lau=0x… --wallet=0x…]
 var _lau := "0xd32c39fee49391c7952d1b30b15921b0d3b42e69"  ## the author's own LAU
 var _wallet := ""

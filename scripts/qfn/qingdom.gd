@@ -1,6 +1,6 @@
 class_name Qingdom
 extends RefCounted
-## A territory as a qingdom (Phase 11, LEARNINGS §27): her four kingdoms on its four banks. A faithful port of the
+## A territory as a qingdom (Phase 11, LEARNINGS §38): her four kingdoms on its four banks. A faithful port of the
 ## site's lib/qingdom.js (entropy-ai-pulse), checked against tests/golden/qingdom.json
 ## (`node tools/golden/qingdom.js <entropy-ai-pulse>`). The shared design: entropy-ai-pulse docs/QINGDOM_DESIGN.md.
 ##

@@ -496,7 +496,7 @@ Tags: [live] chain-verified · [local] a game mechanic that claims nothing about
 | 9.15 | Personal token aliases in the Swap Hall: this machine only, the chain name always beside [local] | `TokenAlias`, `SwapPanel` |
 
 ### Phase 10 — QFN at the root (2026-12-03) **[H]**
-The author's QFN-16 package is the anatomy of her reactor pair (LEARNINGS §26; the shared design is
+The author's QFN-16 package is the anatomy of her reactor pair (LEARNINGS §37; the shared design is
 `entropy-ai-pulse/docs/QFN_ROOT_DESIGN.md`). The site and the game run one kernel, ported here and golden-checked
 against the site's own JS.
 
@@ -510,7 +510,7 @@ against the site's own JS.
 | 10.6 | Her EDO-22 ramp (folio 193, paper #beb2a9 → copper #b2661a) in the terrain and the HUD: the territory's detent (Waat mod 22) tints the plateau's contour lines; the HUD card shows the strip with the step framed | `QfnPackage.EDO22`, `DeepFieldTerrain.set_edo`, `deep_field_terrain.gdshader`, `EdoStrip`, `TerritoryCard` |
 
 ### Phase 11 — Qingdoms: every map, plate, artifact and player from her catalogue (2026-12-03) **[H]**
-The maintainer asked for every map, mechanic, artifact and player to be drawn from her files, not fractals (LEARNINGS §27;
+The maintainer asked for every map, mechanic, artifact and player to be drawn from her files, not fractals (LEARNINGS §38;
 the shared design is `entropy-ai-pulse/docs/QINGDOM_DESIGN.md`). One kernel, ported and golden-checked.
 
 | WP | Work | Where |
@@ -549,7 +549,7 @@ P8  optional, not started. The .fkc cartridges are 6502 programs (some animated)
     needs a 6502 emulator. Nym has no known address. DEFCON and the Federal Worker quest need their
     source content first.
 P9  [x] 9.1 [x] 9.2 [x] 9.3 [x] 9.4 [x] 9.5 [x] 9.6 [x] 9.7 [x] 9.8 [x] 9.9 [x] 9.10 [x] 9.11 [x] 9.12 [x] 9.13 [x] 9.14 [x] 9.15   (2026-12-01; screenshot review still owed, §6.6)
-P10 [x] 10.1 [x] 10.2 [x] 10.3 [x] 10.4 [x] 10.5 [x] 10.6   (2026-12-03; 10.4 records 3 places outside their design quarter; eight checks, two pair states, LEARNINGS §26)
+P10 [x] 10.1 [x] 10.2 [x] 10.3 [x] 10.4 [x] 10.5 [x] 10.6   (2026-12-03; 10.4 records 3 places outside their design quarter; eight checks, two pair states, LEARNINGS §37)
 P11 [x] 11.K [x] 11.P1 [x] 11.P2 [x] 11.P3 [x] 11.P4 [x] 11.W1 [x] 11.W2 [x] 11.W3 [x] 11.W4 [x] 11.W5 [x] 11.L1 [x] 11.L2 [x] 11.L3 [x] 11.L4 [x] 11.L5 [x] 11.L6   (2026-12-03; no fractals left in the ground, sky, pictures or players)
     [x] 11.H1 [x] 11.H2 [x] 11.O   (2026-12-04; her pairs and SHA steps, from her notebook read in full; seen from outside)
 ```

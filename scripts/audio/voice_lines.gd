@@ -34,8 +34,23 @@ const SUNNY := {
 	"idle_quiet": "Quiet night. I like a quiet night.",
 }
 const IDLE_SUNNY := ["idle_bottles", "idle_taps", "idle_sunflowers", "idle_pool", "idle_quiet"]
-const SPEAKERS := {"sunny": SUNNY}
-const NAMES := {"sunny": "Sunny"}
+## The Steward at every Core (ActLoop): subtitles always; recordings in assets/audio/voices/steward/.
+const STEWARD := {
+	"greeting": "Welcome. This land computes itself from its numbers; I keep the ledger of what it asks.",
+	"opened": "Here is what this land asks of you. Every line is read from the chain, with its block.",
+	"tour": "The pylons, the Room, the Heart. Act at any of them and the chain remembers it.",
+	"su_ready": "A pylon is waiting. Su there, and your bar here grows.",
+	"no_wallet": "Looking is free. To act, connect a wallet; I will show you the steps.",
+	"storm": "A dust storm. The block hash rolled it; it passes when the blocks say.",
+	"shower": "Meteors tonight. Mind the craters; they are the same for everyone.",
+	"storm_over": "The storm is over. The dust settles until the window ends.",
+	"idle_numbers": "Every number here names its source. Press H and it tells you.",
+	"idle_towers": "Each tower is a player's bar. The tallest leads.",
+	"idle_block": "Another block. The towers felt it.",
+}
+const IDLE_STEWARD := ["idle_numbers", "idle_towers", "idle_block"]
+const SPEAKERS := {"sunny": SUNNY, "steward": STEWARD}
+const NAMES := {"sunny": "Sunny", "steward": "The Steward"}
 
 static var _streams := {}  # "speaker/id" → AudioStream, or null once looked for and not found
 

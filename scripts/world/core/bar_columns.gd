@@ -20,6 +20,8 @@ var _tint := Color("#7fd3ff")
 var _height_at: Callable  # (x, z) → ground height in this node's space
 var energy := 0.0
 var _declutter: LabelDeclutter  # the names don't pile up on screen at mid range
+var _pulse_t := -1.0  ## a new block's band climbing every tower (ChainLife); <0 none
+const PULSE_S := 1.4
 
 
 func _init() -> void:
@@ -111,6 +113,7 @@ func update_board(board: Array, block: int, me: String = "") -> void:
 		if not keep.has(w):
 			(_cols[w]["root"] as Node).queue_free()
 			_cols.erase(w)
+	_apply_flames()
 
 
 ## Pure: a tower's name tag. The podium (#1–#3) and your own tower say their
@@ -146,6 +149,7 @@ func _make(wallet: String) -> Dictionary:
 	mat.shader = TOWER_SHADER
 	mat.set_shader_parameter("tint", _tint)
 	mat.set_shader_parameter("energy", energy)
+	mat.set_shader_parameter("night", _night)
 	mat.set_shader_parameter("seed", float(BigInt.mod_int(BigInt.from_hex(wallet), 997)))
 	body.material_override = mat
 	root.add_child(body)
@@ -195,10 +199,96 @@ func _make(wallet: String) -> Dictionary:
 	return {"root": root, "body": body, "solid": solid, "mat": mat, "label": lab, "crown": crown, "beacon": beacon, "last": PackedInt64Array(), "flash": 0.0}
 
 
+## Pure: a tower carries a flame from this many days running (PlayerRecord's streak).
+const FLAME_FROM_DAYS := 3
+
+
+static func flame_for(days: int) -> bool:
+	return days >= FLAME_FROM_DAYS
+
+
+## Your own streak (PlayerRecord.current, from YUE mint logs): a flame on your tower from 3 days.
+## Only yours: others' streaks would need their logs read.
+func set_streak(wallet: String, days: int) -> void:
+	_streaks[wallet.to_lower()] = days
+	_apply_flames()
+
+
+var _streaks := {}
+
+
+func _apply_flames() -> void:
+	for w in _cols:
+		var c: Dictionary = _cols[w]
+		var on := flame_for(int(_streaks.get(w, 0)))
+		if on and not c.has("flame"):
+			var f := CPUParticles3D.new()
+			f.amount = Shares.particles(28)
+			f.lifetime = 0.9
+			f.emission_shape = CPUParticles3D.EMISSION_SHAPE_SPHERE
+			f.emission_sphere_radius = 0.35
+			f.direction = Vector3.UP
+			f.spread = 12.0
+			f.initial_velocity_min = 1.2
+			f.initial_velocity_max = 2.2
+			f.gravity = Vector3(0.0, 1.5, 0.0)
+			f.scale_amount_min = 0.3
+			f.scale_amount_max = 0.7
+			var g := Gradient.new()
+			g.set_color(0, Color("#ffe29a"))
+			g.add_point(0.4, Color("#ff9a3c"))
+			g.set_color(g.get_point_count() - 1, Color(0.6, 0.1, 0.05, 0.0))
+			f.color_ramp = g
+			var q := QuadMesh.new()
+			q.size = Vector2(0.5, 0.5)
+			var m := StandardMaterial3D.new()
+			m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+			m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+			m.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+			m.vertex_color_use_as_albedo = true
+			m.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+			q.material = m
+			f.mesh = q
+			(c["root"] as Node3D).add_child(f)
+			c["flame"] = f
+		if c.has("flame"):
+			var fl: CPUParticles3D = c["flame"]
+			fl.emitting = on
+			fl.visible = on
+			fl.position.y = (c["body"] as Node3D).scale.y + 0.4
+
+
+## Night (DeepFieldSky.night_changed): more windows lit after dark, fewer by day.
+func set_night(n: float) -> void:
+	_night = n
+	for w in _cols:
+		(_cols[w]["mat"] as ShaderMaterial).set_shader_parameter("night", n)
+
+
+var _night := 1.0
+
+
+## A new block: one band of light climbs every tower (the chain's heartbeat, seen).
+func pulse() -> void:
+	_pulse_t = 0.0
+
+
 func _process(delta: float) -> void:
+	var pulsing := _pulse_t >= 0.0
+	if pulsing:
+		_pulse_t += delta
 	for w in _cols:
 		var c: Dictionary = _cols[w]
 		if c["flash"] > 0.0:
 			c["flash"] = maxf(0.0, c["flash"] - delta * 0.6)
 			(c["mat"] as ShaderMaterial).set_shader_parameter("flash", c["flash"])
+		if pulsing:
+			var m := c["mat"] as ShaderMaterial
+			if _pulse_t >= PULSE_S:
+				m.set_shader_parameter("pulse", -1.0)
+			else:
+				m.set_shader_parameter("tower_h", (c["body"] as Node3D).scale.y)
+				m.set_shader_parameter("pulse", _pulse_t / PULSE_S)
 		(c["crown"] as Node3D).rotation.y += delta * 0.8
+	if pulsing and _pulse_t >= PULSE_S:
+		_pulse_t = -1.0

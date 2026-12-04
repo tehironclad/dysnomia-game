@@ -1,5 +1,5 @@
 extends TestCase
-## QfnReactor: the author's QFN-16 pin map on real reactor pairs (LEARNINGS §26), against the site's own
+## QfnReactor: the author's QFN-16 pin map on real reactor pairs (LEARNINGS §37), against the site's own
 ## lib/qfn-reactor.js build() (tests/golden/qfn_reactor.json, `node tools/golden/qfn_reactor.js
 ## <entropy-ai-pulse>`). The fixtures are live SHA.View() / SHA.Dynamo() reads (PulseChain, 2026-12-03):
 ## Fornax (YI.Psi), the Shio on the author's own LAU, Fomalhaute and Eris (YANG.Rho()).

@@ -20,7 +20,8 @@ const SETTINGS := preload("res://scripts/ui/settings_menu.gd")
 const RIGHT_W := 680  # the right column (who you are, the sky card): the access steps wrap less
 const SKY := preload("res://assets/shaders/deep_field_sky.gdshader")
 const LAST_PATH := "user://travel.cfg"
-const PANELS := ["summary", "void", "identity", "guide", "opps", "laus", "daily"]
+const PANELS := ["summary", "void", "identity", "guide", "opps", "laus", "daily", "look"]
+const INFO_EVERY_S := 60.0  ## the server's counts (where people are) are asked this often here
 const DAILY_SCENE := "res://scenes/ui/daily_play.tscn"
 
 var rows: Array = []
@@ -67,6 +68,13 @@ var _daily_card: DailyCard
 var _daily_board: DailyBoard
 var _away: AwayCard  ## "while you were away" (Alerts), top of the right column
 var _featured: PanelContainer  ## the sky's QING card: hidden while the away card shows (room for it)
+var _weather_box: VBoxContainer  ## under it: this window's storms and showers across the QINGs (WeatherBoard)
+var _weather_t := 0.0
+var _weather_hash := ""
+var _weather_start := -1
+var _weather_reading := false
+const WEATHER_EVERY_S := 30.0
+const WEATHER_ROWS := 2
 
 
 func _ready() -> void:
@@ -98,12 +106,17 @@ func _ready() -> void:
 	_read_head()
 	_check_update()
 	_start_net_soon()
+	if Net.client and Net.client.has_signal("info_received"):
+		Net.client.info_received.connect(func(_i): _refresh_identity())  # Explore: where people are now
 	# Arrival: fade the doors in; a step elsewhere may have asked for a panel
 	_left.modulate.a = 0.0
 	create_tween().tween_property(_left, "modulate:a", 1.0, 0.7).set_delay(0.15)
 	if AccessSteps.front_door_open != "":
 		open_panel(AccessSteps.front_door_open)
 		AccessSteps.front_door_open = ""
+	elif Config.first_run() and not LookPicker.seen() and not _tool_run():
+		LookPicker.mark_seen()
+		open_panel("look")  # the first launch: choose your look once
 	(func(): _primary_button().grab_focus()).call_deferred()
 
 
@@ -182,8 +195,6 @@ func _build_backdrop() -> void:
 		_sky_mat.set_shader_parameter("star_seed", float(BigInt.mod_int(BigInt.from_hex(String(featured["address"])), 9973)))
 		_sky_mat.set_shader_parameter("field_strength", 0.0)
 		_sky_mat.set_shader_parameter("base_color", DeepFieldSky.NIGHT_BASE)
-		_sky_mat.set_shader_parameter("neb_a", DeepFieldSky.NEB_A)
-		_sky_mat.set_shader_parameter("neb_b", DeepFieldSky.NEB_B)
 		var con := DeepFieldSky.constellation(QingdomLand.plan(featured))
 		_sky_mat.set_shader_parameter("con_lines", con.lines)
 		_sky_mat.set_shader_parameter("con_line_n", (con.lines as PackedVector4Array).size())
@@ -325,7 +336,8 @@ func _build_left() -> void:
 	more.add_theme_constant_override("separation", 8)
 	_left.add_child(more)
 	for m in [["The Void · identity", func(): open_panel("void")], ["Opportunities", func(): open_panel("opps")],
-			["Guide", func(): open_panel("guide")], ["Money", func(): open_panel("money")], ["Settings", _toggle_settings], ["Quit", func(): get_tree().quit()]]:
+			["Guide", func(): open_panel("guide")], ["Money", func(): open_panel("money")], ["Your look", func(): open_panel("look")],
+			["Settings", _toggle_settings], ["Quit", func(): get_tree().quit()]]:
 		var b := Button.new()
 		b.text = m[0]
 		b.custom_minimum_size = Vector2(0, 38)
@@ -433,6 +445,7 @@ func _build_right() -> void:
 	_panels["summary"] = _summary
 	_card = IdentityCard.new()
 	_card.visible = false
+	_card.holdings_toggled.connect(func(_o): _sync_featured())
 	_right.add_child(_card)
 	_panels["identity"] = _card
 	_onboarding = OnboardingPanel.new()
@@ -457,6 +470,12 @@ func _build_right() -> void:
 	_daily_board.practice_pressed.connect(_play_daily)
 	_right.add_child(_daily_board)
 	_panels["daily"] = _daily_board
+	_look = LookPicker.new()
+	_look.visible = false
+	_look.custom_minimum_size = Vector2(RIGHT_W, 0)
+	_look.done.connect(func(): open_panel("summary"))
+	_right.add_child(_look)
+	_panels["look"] = _look
 	# Their own Close buttons: back to the summary, not an empty column with "← Back".
 	for pk in ["guide", "opps"]:
 		var pc: Control = _panels[pk]
@@ -471,6 +490,11 @@ func open_panel(which: String) -> void:
 	if which == "guide" or which == "money":  # one panel, two pages
 		_guide.set_page("money" if which == "money" else "acts")
 		which = "guide"
+	if which == "holdings":  # the identity card with "Where to keep it" unfolded (HoldingsPanel)
+		_card.toggle_holdings(1)
+		which = "identity"
+	if which != "identity" and _card != null:
+		_card.toggle_holdings(0)
 	_current = which
 	for k in PANELS:
 		var p: Control = _panels[k]
@@ -484,6 +508,8 @@ func open_panel(which: String) -> void:
 		_laus.refresh()
 	if which == "daily":
 		_daily_board.refresh()
+	if which == "look":
+		_look.refresh()
 	_sync_featured()
 	_back.visible = which != "summary"
 	if which == "summary":
@@ -504,7 +530,8 @@ func _refresh_identity() -> void:
 	_btn["wallet"].text = "   " + ("WALLET  " + AccessGates.short(w) if connected else "CONNECT WALLET")
 	_set_sub("wallet", "disconnect" if connected else "MetaMask, Rabby… · a small window")
 	_btn["explore"].text = "   " + ("EXPLORE" if connected else "EXPLORE WITHOUT A WALLET")
-	_set_sub("explore", ("%s · %s" % [String(featured.get("name", "—")), FieldIndex.tier_text(featured_row)]) if not featured.is_empty() else "—")
+	var lively := _explore_target()
+	_set_sub("explore", ("%s · %s" % [String(lively.get("name", "—")), String(lively.get("why", ""))]) if not lively.is_empty() else "—")
 	var tgt := _continue_target()
 	_btn["continue"].disabled = tgt.is_empty()
 	_set_sub("continue", ("%s · %s" % [String(Registry.get_territory(tgt["address"]).get("name", "—")), tgt["why"]]) if not tgt.is_empty()
@@ -597,11 +624,29 @@ func preview_daily(which: String) -> void:
 		open_panel("daily")
 
 
+## Where Explore lands: the busiest known QING by the game server's counts, else a
+## developed one (the featured QING, tier ≥ 2), else any (LivelyPick).
+func _explore_target() -> Dictionary:
+	var dev := FieldIndex.query(rows, "", {"min_tier": 2})
+	var pick := LivelyPick.pick(Net.room_counts(), Registry.all(), dev, _explore_pick)
+	if int(pick.get("players", 0)) == 0 and not featured.is_empty():
+		# No one online anywhere the server knows: the QING in the sky (developed when there is one).
+		pick = {"address": String(featured["address"]).to_lower(), "name": String(featured.get("name", "")), "players": 0,
+			"why": ("developed · %s" % FieldIndex.tier_text(featured_row)) if int(featured_row.get("tier", -1)) >= 2 else "a QING to walk"}
+	return pick
+
+
+var _explore_pick := randi()
+var _info_t := 0.0
+var _look: LookPicker
+
+
 func _explore() -> void:
-	if featured.is_empty():
+	var t := _explore_target()
+	if t.is_empty():
 		_set_status("The registry is empty: —")
 		return
-	Warp.to(get_tree(), String(featured["address"]))
+	Warp.to(get_tree(), String(t["address"]))
 
 
 static func _last_visited() -> String:
@@ -803,6 +848,11 @@ func _build_bottom() -> void:
 	go.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	go.pressed.connect(_explore)
 	col.add_child(go)
+	# The weather this window, across every QING (WeatherBoard): where to go for a storm or a shower.
+	_weather_box = VBoxContainer.new()
+	_weather_box.add_theme_constant_override("separation", 2)
+	col.add_child(_weather_box)
+	_refresh_weather()
 	# News, bottom left
 	_news = _label("", "MonoLabel", DeepFieldTheme.FS_CAPTION)
 	# As wide as the doors (it ran under the globe's labels) and growing upward from the strip.
@@ -897,10 +947,73 @@ func _refresh_news() -> void:
 
 ## The sky's QING card gives the right column up to the daily board (it needs the height) and
 ## to the away card (room for it).
+## Reads the head and the window's first block (one or two calls), then every QING's weather is pure.
+func _refresh_weather() -> void:
+	if _weather_box == null or _weather_reading or _tool_run() and not OS.get_cmdline_user_args().has("--weather-board"):
+		if _weather_box and _weather_box.get_child_count() == 0 and _tool_run():
+			_show_weather([], -1)
+		return
+	_weather_reading = true
+	var r: Dictionary = await Chain.rpc.get_block("latest")
+	if not is_inside_tree():
+		return
+	var head := -1
+	if r.get("ok", false) and r["result"] is Dictionary:
+		head = String(r["result"].get("number", "0x0")).hex_to_int()
+	var evs: Array = []
+	if head >= 0:
+		var start := WeatherForecast.window_start(head)
+		if start != _weather_start:
+			var rb: Dictionary = await Chain.rpc.get_block(start)
+			if not is_inside_tree():
+				return
+			if rb.get("ok", false) and rb["result"] is Dictionary:
+				_weather_hash = String(rb["result"].get("hash", ""))
+				_weather_start = start
+		if _weather_start == start:
+			evs = WeatherBoard.events(_weather_hash, _weather_start, head, Registry.all(), _mine())
+	_show_weather(evs, head)
+	_weather_reading = false
+
+
+func _show_weather(evs: Array, head: int) -> void:
+	for c in _weather_box.get_children():
+		c.queue_free()
+	var k := _label("WEATHER NOW · %s" % (("%d QINGs this half hour" % evs.size()) if not evs.is_empty() else "every QING, this half hour"), "MutedLabel", DeepFieldTheme.FS_CAPTION, false)
+	k.add_theme_color_override("font_color", DeepFieldTheme.ICE)
+	k.tooltip_text = "Block hashes roll the weather (H in a territory explains). The current window's first block decides every QING's; the next window isn't known yet."
+	k.mouse_filter = Control.MOUSE_FILTER_PASS
+	_weather_box.add_child(k)
+	if head < 0:
+		_weather_box.add_child(_label("— (the chain's head block not read)", "MonoLabel", DeepFieldTheme.FS_CAPTION))
+		return
+	if evs.is_empty():
+		_weather_box.add_child(_label("clear skies everywhere until block %d" % ((WeatherForecast.window_of(head) + 1) * WeatherForecast.WINDOW_BLOCKS), "MonoLabel", DeepFieldTheme.FS_CAPTION))
+		return
+	for ev in evs.slice(0, WEATHER_ROWS):
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 8)
+		_weather_box.add_child(row)
+		var l := _label(("★ " if ev["mine"] else "") + WeatherBoard.short_line(ev), "MonoLabel", DeepFieldTheme.FS_CAPTION, false)
+		l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		l.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		l.tooltip_text = WeatherBoard.line(ev)
+		l.mouse_filter = Control.MOUSE_FILTER_PASS
+		l.add_theme_color_override("font_color", Color("#e0c9a8") if ev["kind"] == "storm" else Color("#ffe9b0"))
+		row.add_child(l)
+		var b := Button.new()
+		b.text = "Go"
+		b.add_theme_font_size_override("font_size", DeepFieldTheme.FS_CAPTION)
+		var addr := String(ev["address"])
+		b.pressed.connect(func(): Warp.to(get_tree(), addr))
+		row.add_child(b)
+
+
 func _sync_featured() -> void:
 	if _featured == null:
 		return
-	_featured.visible = _current != "daily" and not (_away != null and _away.visible)
+	_featured.visible = _current != "daily" and not (_away != null and _away.visible) \
+		and not (_current == "identity" and _card != null and _card.holdings_open())  # the holdings need the column
 
 
 ## "While you were away" (Alerts): reading → the card → hidden once dismissed. The sky's
@@ -954,8 +1067,21 @@ func _read_head() -> void:
 	_refresh_strip()
 
 
+## A -s tool (screenshots, probes): no first-run panel opens by itself.
+static func _tool_run() -> bool:
+	return not OS.get_cmdline_user_args().is_empty() or DisplayServer.get_name() == "headless"
+
+
 func _process(delta: float) -> void:
 	_t += delta
+	_info_t += delta
+	if _info_t >= INFO_EVERY_S:
+		_info_t = 0.0
+		Net.ask_info()
+	_weather_t += delta
+	if _weather_t >= WEATHER_EVERY_S:
+		_weather_t = 0.0
+		_refresh_weather()
 	_fit_news()
 	if _globe:
 		_globe.rotation.y = _t * 0.025

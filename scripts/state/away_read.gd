@@ -101,8 +101,11 @@ static func _players_node() -> Node:
 
 
 ## A YUE.Bar result: [hypo, epi] decimals; [0, 0] when the YUE had no code at that
-## block (it did not exist yet: no bars, a fact); null when the read failed.
-static func _bar_pair(res: Dictionary) -> Variant:
+## block (it did not exist yet: no bars, a fact); null when the read failed (a chunk that never
+## answered leaves no Dictionary at all: that is a failed read too, never 0).
+static func _bar_pair(res) -> Variant:
+	if not (res is Dictionary):
+		return null
 	var v = Multicall.value(res, ["uint256", "uint256"])
 	if v != null:
 		return [BigInt.to_decimal(BigInt.from_hex(v[0])), BigInt.to_decimal(BigInt.from_hex(v[1]))]

@@ -9,6 +9,13 @@
   "Chat(address,string)": "0xb340a780",
   "Join(address)": "0x0764c80c",
   "Chat(string)": "0x21516fc4",
+  "bouncer(address)": "0x37d74ffe",
+  "NoCROWS()": "0xd5ca77c4",
+  "setCoverCharge(uint256)": "0x7dfe96f3",
+  "setGuestlist(address)": "0x0d4ec845",
+  "removeGuest(address)": "0x5256bfe7",
+  "setStaff(address,bool)": "0x328d13e3",
+  "setBouncerDivisor(uint16)": "0x3c7e0c00",
   "Beat(uint256)": "0xd5215e06",
   "approve(address,uint256)": "0x095ea7b3",
   "transfer(address,uint256)": "0xa9059cbb",
@@ -110,7 +117,8 @@
   "InvalidPair(address,address)": "0xd9a764d9",
   "ExchangeRateNotFound(address,address)": "0x464460b9",
   "MarketRateNotFound(address)": "0x90b23441",
-  "OnlyGameTokens(address)": "0xd65928ec"
+  "OnlyGameTokens(address)": "0xd65928ec",
+  "BouncerUnauthorized(address,address,address)": "0xb6c14f53"
  },
  "topics": {
   "LogEvent(string,uint64,uint64,string)": "0xb916a3aaef1d0f80cd78f5fca0067f557f3db4a63748929d2e5e8d0014549374",

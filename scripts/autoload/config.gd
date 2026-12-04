@@ -51,6 +51,13 @@ var hybrid_hint := ""
 var mouse_sensitivity: float = 0.003
 var invert_y: bool = false
 var fov: float = 70.0
+## Weather from the chain (SkyWeather): dust storms and meteor showers that block
+## hashes roll. Off = the sky stays clear (the forecast is still shown).
+var weather_enabled: bool = true
+## A smaller HUD: the territory card's first facts and the acts only (no activity feed, goals, rewards line).
+var compact_hud: bool = false
+## The season's name on the HUD clock (Season); off unless wanted.
+var season_on_clock: bool = false
 
 # Audio (linear 0..1; buses "Music" and "SFX" are created under Master)
 var master_volume: float = 0.8
@@ -148,9 +155,15 @@ var _fog_density := 0.0
 var _hybrid_thread: Thread
 
 
+## True when settings.cfg did not exist when the game started: the first launch on this machine.
+func first_run() -> bool:
+	return _first_run
+
+
 func _ready() -> void:
 	_first_run = not FileAccess.file_exists(SETTINGS_PATH)
 	load_settings()
+	KeyMap.apply(KeyMap.load_overrides())  # the player's own keys over the project's (user://keys.cfg)
 	# `-- --quality=0` (Potato) … 4 (Ultra) on the command line: applied and saved, and fixed for this session.
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--quality="):
@@ -660,6 +673,15 @@ func apply() -> void:
 		_environment.ssil_enabled = p["ssil"]
 		_environment.glow_enabled = p["glow"]
 		_environment.volumetric_fog_enabled = p["volumetric_fog"]
+		if p["volumetric_fog"]:
+			# Ultra: volumetric fog is on only so FogVolumes (the Core's light, 2026-11-30) can draw. Godot's
+			# defaults (density 0.05, white albedo, sky affect 1) fill an airless moon with white haze: zero them.
+			_environment.volumetric_fog_density = 0.0
+			_environment.volumetric_fog_albedo = Color(0.02, 0.02, 0.03)
+			_environment.volumetric_fog_emission = Color.BLACK
+			_environment.volumetric_fog_sky_affect = 0.0
+			_environment.volumetric_fog_length = 96.0
+			_environment.volumetric_fog_ambient_inject = 0.0
 		if _outdoor and _environment.fog_enabled:
 			# A shortened view: depth fog over its last stretch hides the cut (the sky is unaffected).
 			var far := far_m()
@@ -745,6 +767,9 @@ func save_settings() -> void:
 	c.set_value("controls", "mouse_sensitivity", mouse_sensitivity)
 	c.set_value("controls", "invert_y", invert_y)
 	c.set_value("controls", "fov", fov)
+	c.set_value("world", "weather", weather_enabled)
+	c.set_value("display", "compact_hud", compact_hud)
+	c.set_value("display", "season_on_clock", season_on_clock)
 	c.set_value("audio", "master_volume", master_volume)
 	c.set_value("audio", "music_volume", music_volume)
 	c.set_value("audio", "sfx_volume", sfx_volume)
@@ -781,6 +806,9 @@ func load_settings() -> void:
 	mouse_sensitivity = float(c.get_value("controls", "mouse_sensitivity", mouse_sensitivity))
 	invert_y = bool(c.get_value("controls", "invert_y", invert_y))
 	fov = float(c.get_value("controls", "fov", fov))
+	weather_enabled = bool(c.get_value("world", "weather", weather_enabled))
+	compact_hud = bool(c.get_value("display", "compact_hud", compact_hud))
+	season_on_clock = bool(c.get_value("display", "season_on_clock", season_on_clock))
 	master_volume = float(c.get_value("audio", "master_volume", master_volume))
 	music_volume = float(c.get_value("audio", "music_volume", music_volume))
 	sfx_volume = float(c.get_value("audio", "sfx_volume", sfx_volume))

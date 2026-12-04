@@ -15,6 +15,7 @@ extends Node
 
 signal status_changed(status: String)          # offline | connecting | online
 signal welcomed(id: int)
+signal info_received(info: Dictionary)           # S_INFO: the server's counts (rooms, players; no wallets)
 signal auth_changed(wallet: String)              # "" = guest
 signal auth_failed(reason: String)
 signal peer_joined(id: int, info: Dictionary)    # also when a peer's profile changes
@@ -31,6 +32,7 @@ signal refused(what: String, error: String)       # S_REFUSED: an invite, answer
 
 signal bump_received(from_id: int, target_id: int, yaw: float, level: int)  # NetBump
 signal event(ev: Dictionary)                      # NetEvents.S_EVENT, cleaned (the activity feed)
+signal song_requested(wallet: String, name: String, text: String)  # NetJukebox.S_SONG, cleaned
 signal tg_line(line: Dictionary)                  # NetTg.S_TG: one Telegram line (an edit replaces its id), cleaned
 signal tg_history(lines: Array)                   # NetTg.S_TG_HISTORY: the last lines, after the welcome
 signal tg_status(d: Dictionary)                   # NetTg.S_TG_STATUS: {what: send|prefs, ok, error, retry_s, moments}
@@ -163,6 +165,12 @@ func _clear_peers() -> void:
 	for id in peers.keys():
 		peers.erase(id)
 		peer_left.emit(id)
+
+
+## Asks for the server's counts (S_INFO: connections, players, rooms with their player
+## counts; guests may ask). The front door's Explore lands where people are.
+func ask_info() -> bool:
+	return _send(NetProto.json_msg(NetProto.C_INFO, {"req": 1}))
 
 
 func set_profile(p_profile: Dictionary) -> void:
@@ -478,6 +486,10 @@ func _handle(m: PackedByteArray) -> void:
 			var ev := NetEvents.clean_event(NetProto.json_body(m).get("ev"))
 			if not ev.is_empty():
 				event.emit(ev)
+		NetJukebox.S_SONG:
+			var sr := NetJukebox.clean_song(NetProto.json_body(m))
+			if not sr.is_empty():
+				song_requested.emit(String(sr["w"]), String(sr["n"]), String(sr["text"]))
 		NetTg.S_TG:
 			var l := NetTg.clean_line(NetProto.json_body(m).get("line"))
 			if not l.is_empty():
@@ -530,7 +542,8 @@ func _handle(m: PackedByteArray) -> void:
 			if b.get("move") is Dictionary:
 				match_move.emit(NetProto.str_of(b.get("match", "")), b["move"])
 		NetProto.S_INFO:
-			last_info = NetProto.json_body(m)  # counts only (tools/net_load.gd reads it)
+			last_info = NetProto.json_body(m)  # counts only (tools/net_load.gd, the front door's Explore)
+			info_received.emit(last_info)
 		NetProto.S_REFUSED:
 			var b := NetProto.json_body(m)
 			refused.emit(NetProto.clean_text(NetProto.str_of(b.get("what", "")), 24), NetProto.clean_text(NetProto.str_of(b.get("error", "")), 200))
@@ -619,6 +632,19 @@ func send_tg_prefs(moments: bool) -> bool:
 	if not has_telegram() or wallet == "":
 		return false
 	return _send(NetTg.prefs_msg(moments))
+
+
+## True when this server relays song requests (S_WELCOME "jukebox").
+func has_jukebox() -> bool:
+	return is_online() and features.has("jukebox")
+
+
+## A song request to the players in QING `p_room` (signed-in only: the server checks).
+func send_song(text: String, p_room: String) -> bool:
+	text = NetProto.clean_text(text, NetJukebox.TEXT_MAX)
+	if text == "" or not has_jukebox() or wallet == "":
+		return false
+	return _send(NetJukebox.song_msg(text, NetProto.clean_room(p_room)))
 
 
 ## A claim the server relays to everyone; each receiver checks it on the chain before showing it.

@@ -1,5 +1,14 @@
 class_name FairSite
 extends Node3D
+
+var _night_pending := 1.0
+
+
+## The territory's day and night (DeepFieldSky.night_changed): the fair's lights follow.
+func set_night(n: float) -> void:
+	_night_pending = n
+	if _fair and _fair.has_method("set_night"):
+		_fair.set_night(n)
 ## The Affection Fair in a v2 territory. Sits on its own deck (the Julia terrain is
 ## never flattened), sized by the territory's Development tier, and sells ride tickets
 ## through ArcadePay: Prices.RIDE Ⓐ (the rocket: Prices.ROCKET, coded) to this territory's QING, simulated,
@@ -136,6 +145,7 @@ func set_dev_tier(dev_tier: int) -> void:
 	_focus_game = ""
 	_fair = Funfair.new()
 	_fair.name = "Funfair"
+	_fair.set_night(_night_pending)
 	add_child(_fair)
 	_fair.pace_budget_us = pace_budget_us
 	_building = true

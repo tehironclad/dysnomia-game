@@ -65,6 +65,11 @@ It is built with **Godot 4.6** (GDScript). The specification is [`dysnomia-game-
 | Spot | Move |
 |---|---|
 | a pylon | Su |
+| the Fornax well | Fuel: Fornax to the QING raises Ω per Su for everyone (the owners can withdraw it) |
+| another player's tower | Tip 1 Ⓐ to its builder |
+| the Room's door, B | run the venue (bouncers only): the cover charge, the guest list, staff, the bouncer divisor |
+| the arcade's roof lift, or the tower's sky deck | Galactic Golf: six holes projected out from the roof, a real swing (three presses), clubs, a black-hole cup; 1 Ⓐ a round or practice |
+| Esc → You → Where to keep it… | your tokens on wallet / LAU / YUE, what each place counts for, and moving them (a YUE is one way) |
 | the door | the Room |
 | the centre | Beat |
 | the plinth | WORLD range |
@@ -82,9 +87,16 @@ Every move previews from your wallet first. Nothing reports success until the ch
 | M | the Field |
 | G | Guide: the acts |
 | F | flashlight |
+| Esc | the menu: resume, controls, guide, "show me around" (the first landing tour), settings, the Field, front door, quit |
+| 5 · 6 · 7 · 8 | emotes: wave · dance · sit · talk (others online see them; moving ends one) |
 | F1 · F2 · F3 | controls · settings · performance overlay |
+| F10 | photo mode: a free camera, the HUD hidden, a framed picture with the block; E saves a PNG (Esc menu: Open the photos folder) |
+| Gamepad | left stick move · right stick look · A jump · X use · Y fly · Start the menu (F1 lists the rest) |
+| , · ; · . | your own music: previous · pause/play · next (drop .ogg / .mp3 / .wav in Settings › Music › Open folder; request songs from others over the game server) |
 
-F1 in game lists the same controls, read from the input map.
+F1 in game lists the same controls, read from the input map. Any key can be changed in Settings › Controls…
+
+**Explore** lands where people are: the QING with the most players online by the game server's counts, else a developed one. **Your look** (a front door button; it opens by itself on the first launch) picks your head, outfit and body on this machine, with or without a wallet; a wallet's outfit is what everyone else sees.
 
 ## Your avatar
 
@@ -112,6 +124,24 @@ The **Opportunities** board is read from the chain at one block.
   today is left.
 
 When someone takes your lead, or you take theirs, you get an alert with the block.
+
+## Day and night
+
+A Dysnomia day is 34 hours, read from block timestamps, so everyone shares it. By day the land sits in hard,
+airless sunlight; at night the towers' windows light up, the fair's bulbs and searchlights come on, and a City's
+aurora shows. The Steward at the Core greets you, explains what the land asks, and comments on the weather.
+
+React three days running and your tower carries a flame. (A named season every 100,000 blocks can be shown on the
+clock from Settings; it is off by default.)
+
+## Weather
+
+Dysnomia has no air, so the sky is clear: stars, Eris, the sun, the Mandelbrot set with this territory's point
+marked. Every now and then something rolls through, and the chain decides it: the hash of every 180th block (about
+every half hour), mixed with the territory's address, rolls clear, a dust storm or a meteor shower, when it starts,
+how long it lasts and from where. Everyone at that territory sees the same storm at the same blocks; the ticker names
+the block, and H shows the rule. One block in four also throws a shooting star. Settings can turn the weather off. The front door's sky card lists which QINGs have a storm or a shower this half hour, with a Go button. A shower leaves craters where the block hash says the meteors fell, a storm leaves
+a film of dust that settles over the rest of its half hour, and every new block sends a band of light up the towers.
 
 ## Territories grow
 

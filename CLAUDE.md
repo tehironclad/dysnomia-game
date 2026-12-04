@@ -6,6 +6,8 @@
 - [`docs/LEARNINGS.md`](docs/LEARNINGS.md): the facts. Addresses, selectors, formulas, coordinates, RPC
   rules, the truth contract, and the Deep Field visual rules.
 - `dysnomia-game-spec.md` is the v2 spec (2026-11-23); LEARNINGS still wins on facts.
+- [`docs/IDEAS_2026-11-29.md`](docs/IDEAS_2026-11-29.md): ranked ideas to attract and keep players (first five
+  minutes, simulation, graphics, interactions, controls, menus, sound, retention), each sized for a session.
 - [`docs/BUILDING.md`](docs/BUILDING.md): checks, every tool, perf budgets. `docs/WALLET_TESTS.md`: the manual
   signing checklist. `docs/RELEASE_CHECKLIST.md`.
 
@@ -169,7 +171,7 @@
   ground at 181² and their names, and runs the crossing (Admitted(LAU) read back; Join if not admitted).
   The field is faint, in the neighbour's laminate (`laminate_color`); its land is tipped up `LIFT` (20°) about the shared
   border by the ground shader (`DeepFieldTerrain.set_lift`; drawn from the flat position) so it reads from inside.
-  Terrain relief model: LEARNINGS §27d (the qingdom land). Shots: `--view=relief` and `--view=border_n|e|s|w`.
+  Terrain relief model: LEARNINGS §38d (the qingdom land). Shots: `--view=relief` and `--view=border_n|e|s|w`.
 - Size and layout: a territory is 724 m square (`JuliaHeightfield.SIZE_M`; LEARNINGS §11 "Size"). Place
   new buildings with `LandmarkPlan.find_site` inside `TerritoryLayout.BORDER_KEEP_M`, clear of the sites
   already placed, and add them to `territory_v2._road_places()` so a road (`scripts/world/roads/`) reaches them.
@@ -269,6 +271,57 @@
   chat bar mode TG (Tab), dock tab (0, `chat_source`), the pub TV (`PubTgScreen`). Check: `tools/tg_selftest.gd` (mock Bot
   API `tools/tg_mock_api.gd`), `tests/test_telegram.gd`. Shots: `tools/tg_mock.gd` + a server with `TELEGRAM_API_BASE`
   pointed at it + `net_bot.gd -- --tg-say=…`, then `screenshot.gd -- --net-url=… [--net-key=…] --tg=dock|history|bar|tv`.
+- Weather (`scripts/world/sky/`, LEARNINGS §26): the sky is clear (no nebula, no clouds: no air). `WeatherForecast`
+  (pure) reads each 180-block window's first block hash, mixed with the address, as clear / a dust storm / a meteor
+  shower (when, how long, how strong, from where), the same for everyone, labelled with the deciding block;
+  `SkyWeather` polls the head, ramps the storm (`DustStorm`, the sky shader's `storm` veil, fog, the sun) and runs
+  `MeteorShower`; one block in 4 throws a shooting star. Settings: "Weather from the chain". Never invent weather
+  locally. Shots: `--weather=storm|meteors[:strength]` (PREVIEW).
+- Music (`scripts/audio/jukebox.gd`, autoload `Jukebox`, SERVER.md §8e): the player's own .ogg/.mp3/.wav from
+  `user://music` + a chosen folder, keys `,` `;` `.`, the score ducks; song requests `NetJukebox` (C 60 / S 120,
+  feature "jukebox"), shown as lines; direct audio links play only with the opt-in on. Settings › Music.
+- On-chain moves beyond Su/Beat/chat (`VenueActions`, LEARNINGS §34): Fuel (Fornax → the QING, exact +1/+5 Ω amounts),
+  Tip (1 Ⓐ to a tower's wallet from the board, never a name from chat/server), Venue (bouncers: one typed line parsed by
+  `venue_command`: cover, guest-list/remove a LAU, staff/unstaff, divisor; `QING.bouncer` read with from = wallet). Shots:
+  `--open=fuel|venue`. "Where to keep it" (`HoldingsMoves` pure + `HoldingsPanel` under the identity card, LEARNINGS §35):
+  tokens on wallet/LAU/YUE with Yuan weights ×1/×10/×40 and moves wallet→LAU, LAU→wallet (`LAU.Withdraw`), wallet→YUE
+  (ONE WAY: a YUE gives nothing back to a player). Shot: `--open=holdings`. A new signature needs its selector in
+  `Contracts.SELECTORS` AND `tests/golden/selectors.json` (gen.js, the site's keccak); `Abi.encode_call` looks it up.
+- Galactic Golf (`scripts/world/golf/`, LEARNINGS §36): real golf on the moon, off a roof: the tee box on the landmark's
+  sky deck (developed QINGs) and on the arcade's roof (every territory: `ArcadeRoof`, a roof lift up its side); the hole a
+  hologram projected out over the territory (`GolfCourse`). `GolfSim` (pure, integer, seeded by the ticket; the rules in
+  its header: six holes 70–260 m par 3/4/5, a three-press swing (start · power · strike at the mark; early hooks, late
+  slices), clubs with real carries under the player's own 3.2 m/s², bounces and rolls, a black-hole cup, planets, dust
+  pools, asteroid fields, a wormhole, the hologram's edge; `tokens` = the 5-char-a-stroke room log, `replay`).
+  `GolfSite` (Use at the tee: 1 Ⓐ `TicketCode.GOLF` 11 or practice; `TableSeat` + `SwingBar`; result + `🎪 golf …`
+  room line via `FairBoard`, never a rocket lamp). Shots: `--golf=wide|aim|swing|fly|green|hole|result|howto
+  [--golf-at=arcade|tower]`, `--view=roof`.
+- `Season` (100,000-block seasons named from their first block hash; on the HUD clock only with Settings › "Season name on the clock", LEARNINGS §33), the streak flame
+  on your own tower (`BarColumns.set_streak`), the Core's `FogVolume` (Ultra only).
+- Settings has pages (`PAGES`; `--settings-tab=`), the Steward speaks (`VoiceLines.STEWARD`, `ActLoop.say_line`;
+  recordings in `assets/audio/voices/steward/`), day and night follow `DeepFieldSky.night_changed` (towers' windows,
+  the fair's lights, the aurora; LEARNINGS §32). Anything lit "at night" takes its night from the sky, never a clock.
+- Front door "Weather now" (`WeatherBoard`, LEARNINGS §31: this window's storms/showers across every QING from one
+  window hash; only the current window is knowable, never promise the next), `Config.compact_hud` (`--compact`),
+  the long-trip pad hint in `territory_v2._walk_to`.
+- Keys are remappable (`KeyMap`, `user://keys.cfg`, Settings › Controls… `ControlsPanel`, LEARNINGS §30): never read
+  a key literal, always `ControlsHelp.key_of`. `ScoreLife` adds a note per block, a swell on bars moved and a kick on
+  a Beat over the drone; `Footsteps` (player child) crunches regolith / taps metal per stride (`surface_fn`).
+- Photo mode (`PhotoMode`, F10, LEARNINGS §29: the HUD hidden, a free camera, a frame with the block, E saves to
+  `user://photos`; shot `--photo`), the Esc menu's "You" (`IdentityCard` in play), `PlazaLife` (ambient visitors
+  weighed toward real activity: server place events, room lines, players online; scenery, never a chain fact).
+- Aftermath + chain life (LEARNINGS §28): `BarColumns.pulse()` on every new head block; a shower's craters at
+  `WeatherForecast.strikes` points (`Crater`, `MeteorShower.targets`), a storm's `dust_settled` on the terrain by
+  `WeatherForecast.dust_at`, both gone with the window; the compass strip's labels walk you there when clicked
+  (`CompassStrip.place_clicked` → `territory_v2._walk_to`). Shots: `--weather=meteors` (craters), `--weather=dust:0.9`.
+- First five minutes (LEARNINGS §27): `FirstLanding` (the first arrival's walk to the pylon, door, Heart, Steward;
+  Esc menu "Show me around"; shot `--tour=N`), `ActTracker.REWARDS` (plain words first), `LivelyPick` (Explore =
+  the QING with most players online by `Net.room_counts()`, else developed), `LookPicker` (front door "look",
+  `--open=look`; visitors' look under the key `visitor`), `Emotes` (5–8; anim byte over the server). Keep the first
+  minutes free of numbers and jargon; every new act gets its plain-words line.
+- Esc menu (`PauseMenu`; territory and places), gamepad bindings in `project.godot` (`ControlsHelp.pad_of`), the
+  compass strip (`CompassStrip`, HudLayout "compass"; `territory_v2._compass_places()` lists the places: add a new
+  building there). Shots: `--view=hud` (compass), `--toggle=pause`.
 - Front door (`scripts/ui/front_door.gd`): the title screen over `FieldGlobe` (the moon + every QING; warm halo =
   developed, ice ring = yours, white ring = here; shared with the Field). Four doors (Connect · Explore · Continue to my
   QING · The Field), who-you-are, news + status strip. `open_panel(void|identity|guide|opps)`; shot `--open=`.
@@ -293,7 +346,7 @@
   the site's `/api/download-manifest` once per launch; Download opens the constant
   `https://enterdysnomia.com/download`, never a manifest URL). Shot: `--update=9.9.9` (PREVIEW).
 
-- QFN at the root (Phase 10, LEARNINGS §26): her QFN-16 package is the SHA reactor pair. `QfnReactor` (`scripts/qfn/`, port
+- QFN at the root (Phase 10, LEARNINGS §37): her QFN-16 package is the SHA reactor pair. `QfnReactor` (`scripts/qfn/`, port
   of the site's `lib/qfn-reactor.js`: 16 pins Rod in/out, Cone in/out per bank; checks Tune/Bond/Monopole/Polarize/
   Foundation/Form/Saturate/Balance, eight in all; a pair is bonded (Pole 0) or saturated (before Bond) and the east lane follows it;
   null = not checked, never true; die in 24ths; organism from LAU/SHIO address mod P) and `QfnPackage`
@@ -307,13 +360,13 @@
   EDO-22 (10.6): `QfnPackage.EDO22` (folio 193); the detent (Waat mod 22) tints the plateau contours (`DeepFieldTerrain.set_edo`)
   and shows as `EdoStrip` on the HUD card.
 
-- Qingdoms (Phase 11, LEARNINGS §27; design `entropy-ai-pulse/docs/QINGDOM_DESIGN.md`): no fractals anywhere. `Qingdom`
+- Qingdoms (Phase 11, LEARNINGS §38; design `entropy-ai-pulse/docs/QINGDOM_DESIGN.md`): no fractals anywhere. `Qingdom`
   (`scripts/qfn/qingdom.gd`, port of the site's `lib/qingdom.js`, golden `tools/golden/qingdom.js`): `of(q)` → her organism and
   four quarters (north ❖ Plant, east ◈ Machine, south ▲ Animal, west ✦ Fungal; ours), each with her segment package or
   machine (`form`; `by` "pair" or "number"), `levels` and `number` (north = Waat ÷ Offset); `pair(k)` = her pair QFN-k ↔
-  QFN-SEG-k, which takes its kingdom's quarter (LEARNINGS §27a); `player(lau, wallet)`, `contract(addr)`. Her SHA steps and
+  QFN-SEG-k, which takes its kingdom's quarter (LEARNINGS §38a); `player(lau, wallet)`, `contract(addr)`. Her SHA steps and
   pin letters: `QfnReactor.STEPS` / `PIN_LETTERS` (Foundation = her Conify). Show Ogham letters by NAME in the UI (no font has them).
-  Plates (LEARNINGS §27b): every picture is her specimen plate. `PlateDraw` (pure display list,
+  Plates (LEARNINGS §38b): every picture is her specimen plate. `PlateDraw` (pure display list,
   port of `lib/qfn.js` `svg()` + `die()`, her 200-unit viewBox) → `SpecimenPlate` (Control: `apply(Qingdom.of(q) |
   Qingdom.player(lau, wallet) | Qingdom.contract(addr) | QfnReactor.build(r) | null, {theme: neon|ink, labels, motif,
   ground})`, `mode = "banner"` for the die banner) → `PlateTextures.texture(k, opts, px, mode)` for 3-D (cached
@@ -322,7 +375,7 @@
   (hers / the site's / ours). Warp: `PlateDive`. Field: dies under the dots (`field_die.gdshader`), Organism filter,
   Laminate colours. Preview: `tools/preview_plates.gd -- --out=<abs png> [--qing=…] [--big]` (xvfb + lavapipe).
   Tests: `tests/test_plates.gd`.
-  Players wear their specimen (LEARNINGS §27c): an avatar wears its WALLET's package,
+  Players wear their specimen (LEARNINGS §38c): an avatar wears its WALLET's package,
   `PlayerSpecimen.for_wallet(w)` = `Qingdom.player("", w)`. A player has no Waat, so the north pads are unread outlines.
   NPCs wear `PlayerSpecimen.for_npc(seed)` (a civilian avatar nobody named, from its first outfit seed), the Steward
   `PlayerSpecimen.for_territory(q)` (its land's own); nobody wears
@@ -335,7 +388,7 @@
   (`SpecimenMotif`, from `PlateDraw.die`; `tools/bake_motifs.gd` after a die change). Remote tags add
   `QFN-07 Chironex  ❖◈▲✦` under the name. Sheets: `avatar_sheet.gd -- --mode=specimens --wallet=0x…,0x…`
   (`--mode=closeup`, `--npc=<seed>`, `--fov=`). Tests: `tests/test_player_specimen.gd`.
-  The land (LEARNINGS §27d): the ground is her specimen in relief. `QingdomLand` (`scripts/qfn/qingdom_land.gd`, port of
+  The land (LEARNINGS §38d): the ground is her specimen in relief. `QingdomLand` (`scripts/qfn/qingdom_land.gd`, port of
   the site's `lib/qingdom-land.js`; goldens `node tools/golden/qingdom_land.js <entropy-ai-pulse>`,
   `tests/test_qingdom_land.gd`): `plan(q)` → organism die (12.8 m a unit) + four segment chains (124–318 m on each
   axis, unit size by `quarter.levels`) as primitives; `height/sample(plan, x, z)`; `bins` + `grid_rows`/`ink_rows` for

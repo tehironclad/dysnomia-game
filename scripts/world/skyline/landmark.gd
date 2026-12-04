@@ -57,6 +57,7 @@ var _pending := {}       ## a rebuild waiting for the lift to stop
 ## The YUE Exchange floor (scripts/world/exchange/yue_floor.gd): a stop of the glass
 ## lift at this height, set by whoever builds the floor after `built`; -1 = none.
 var exchange_y := -1.0
+var golf: GolfSite = null  ## Galactic Golf on the sky deck (LEARNINGS §36); null until built
 
 
 func tower_node() -> Node3D:
@@ -130,6 +131,7 @@ func _rebuild(s: Dictionary) -> void:
 	_lobby_sign = null
 	_focus = ""
 	exchange_y = -1.0
+	golf = null
 	if spec.is_empty():
 		return
 	var ms := LandmarkPlan.masses(spec)
@@ -391,6 +393,29 @@ func _build_deck(ms: Array) -> void:
 	lamp.position.y = 4.0
 	deck.add_child(lamp)
 	_build_plank(deck, r)
+	_build_golf(deck, r)
+
+
+## Galactic Golf: the tee box at the deck's edge, the hologram hole running out over the territory,
+## on the side farthest from the lift and the plank. The bearing with the most room wins.
+func _build_golf(deck: Node3D, r: float) -> void:
+	var lift_b := atan2(float(lift_info["z"]), float(lift_info["x"]))
+	var plank_b: float = plank_info["bearing"]
+	var best := 0.0
+	var best_room := -1.0
+	for off in [100.0, -100.0, 140.0, -140.0, 180.0]:
+		var a := plank_b + deg_to_rad(off)
+		var room := minf(absf(angle_difference(a, lift_b)), absf(angle_difference(a, plank_b)))
+		if room > best_room:
+			best_room = room
+			best = a
+	var rc := r - 1.6  # the tee box at the balustrade; the sign and the caddie stand inboard
+	golf = GolfSite.new()
+	golf.name = "GalacticGolf"
+	golf.position = Vector3(cos(best) * rc, 0.03, sin(best) * rc)
+	golf.rotation.y = atan2(-cos(best), -sin(best))  # the lane's +Z (the tee) points at the deck's centre
+	deck.add_child(golf)
+	golf.setup(_qing, _hud, _player)
 
 
 func _build_plank(deck: Node3D, r: float) -> void:
@@ -680,6 +705,8 @@ func _process(delta: float) -> void:
 	if spec.is_empty() or _player == null or _tower == null or not _player.is_physics_processing():
 		_set_focus("")
 		return
+	if golf != null and golf.is_playing():
+		return
 	var pp := _player.global_position
 	var z := ""
 	var deck: float = spec["deck"]
@@ -710,9 +737,9 @@ func _set_focus(z: String) -> void:
 			_hud.hide_prompt()
 		"lift_up":
 			if exchange_y > 0.0:
-				_hud.show_prompt("%s  Glass lift · free · first stop the YUE Exchange (%d m), then the sky deck (%d m)" % [k, int(exchange_y), int(spec["deck"])])
+				_hud.show_prompt("%s  Glass lift · free · first stop the YUE Exchange (%d m), then the sky deck (%d m): the plank, Galactic Golf" % [k, int(exchange_y), int(spec["deck"])])
 			else:
-				_hud.show_prompt("%s  Glass lift to the sky deck · %d m · free" % [k, int(spec["deck"])])
+				_hud.show_prompt("%s  Glass lift to the sky deck · %d m · free · the plank, Galactic Golf" % [k, int(spec["deck"])])
 		"lift_mid":
 			_hud.show_prompt("%s  Glass lift up to the sky deck (%d m)  ·  %s  down to the lobby" % [k, int(spec["deck"]), ControlsHelp.key_of("crouch_descend")])
 		"lift_down":
@@ -852,6 +879,11 @@ func frame(view: String, camera: Camera3D) -> void:
 			camera.position = root + d * (r0 - 1.5) + sd * 0.6 + Vector3(0, 2.6, 0)
 			camera.look_at(root + d * (r0 + 320.0) + Vector3(0, -deck * 0.38, 0))
 			camera.fov = 78.0
+		"golf":
+			# Galactic Golf on the deck: from behind the tee, the lane and the drop beyond
+			if golf != null:
+				camera.global_transform = golf.course.global_transform * golf.course.cheer_eye()
+				camera.fov = 62.0
 		"jump":
 			# Ahead of the jumper (BaseJump.preview puts them there), looking back at the tower
 			var d := plank_dir()

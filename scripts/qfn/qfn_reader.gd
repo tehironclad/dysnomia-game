@@ -1,6 +1,6 @@
 class_name QfnReader
 extends RefCounted
-## WP 10.5: a LAU's reactor pair read from the chain for QfnReactor.build (LEARNINGS §26). Read-only, the same
+## WP 10.5: a LAU's reactor pair read from the chain for QfnReactor.build (LEARNINGS §37). Read-only, the same
 ## route as the site's lib/qfn-reactor.js read(): LAU.On().Shio, then SHIO.Rho() → (Rod, Cone, Barn), then both
 ## SHA.View()s and both SHA.Dynamo()s in ONE Multicall3 call; every call pinned to the one head block.
 ## A step that fails leaves its numbers null and says why in `error`; QfnReactor.build then shows "—" and no

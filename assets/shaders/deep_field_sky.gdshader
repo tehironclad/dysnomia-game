@@ -21,15 +21,18 @@ uniform vec3 field_dir = vec3(-0.55, 0.62, 0.55);
 uniform float field_span_deg = 70.0;          // angular width of the drawn complex plane
 uniform float field_strength = 0.18;
 uniform vec3 base_color : source_color = vec3(0.0118, 0.0157, 0.0275);  // #030407
-// A faint nebula: its colours are the territory's own two Deep Field colours and
-// its shape is seeded by the address (star_seed), so every territory's sky differs.
-uniform vec3 neb_a : source_color = vec3(0.3, 0.15, 0.5);
-uniform vec3 neb_b : source_color = vec3(0.1, 0.4, 0.6);
-uniform float neb_strength = 0.16;
+// No nebula, no clouds: Dysnomia has no air, and the Deep Field brief rejected the
+// cosmic look (LEARNINGS §11). The sky is clear unless the chain says otherwise:
+// a dust storm (SkyWeather, from block hashes) lofts regolith into a veil.
+uniform float storm = 0.0;                     // 0..1 how much dust is up
+uniform vec3 storm_wind = vec3(1.0, 0.0, 0.0); // horizontal unit vector: where the dust blows TO
+uniform vec3 dust_color : source_color = vec3(0.47, 0.42, 0.36);
+// An aurora's own colour (a City's energy; DeepFieldSky passes the territory's second colour).
+uniform vec3 aurora_color : source_color = vec3(0.35, 1.0, 0.6);
 // A City's aurora (Development tier ≥ 4), as bright as its energy (Epibar total).
 uniform float aurora = 0.0;
-// The aurora's clock, set by DeepFieldSky only while there is an aurora (a few
-// times a second), so ordinary skies never re-render every frame.
+// The sky's clock, set by DeepFieldSky only while there is an aurora or a storm (a
+// few times a second), so ordinary skies never re-render every frame.
 uniform float sky_time = 0.0;
 // Potato quality: stars, Eris and the sun only (no nebula, no Mandelbrot field).
 uniform bool simple = false;
@@ -119,10 +122,6 @@ void sky() {
 	vec3 col = base_color + stars(d);
 	vec3 so = vec3(mod(star_seed, 97.0), mod(star_seed * 0.37, 89.0), mod(star_seed * 0.11, 83.0));
 	if (!simple) {
-	float n1 = n_fbm(d * 2.0 + so);
-	float n2 = n_fbm(d * 4.3 - so * 0.5);
-	float neb = smoothstep(0.5, 0.88, n1) * 0.7 + smoothstep(0.55, 0.92, n2) * 0.3;
-	col += mix(neb_a, neb_b, smoothstep(0.35, 0.8, n2)) * neb * neb_strength * smoothstep(-0.05, 0.25, d.y);
 	if (aurora > 0.0) {
 		// Curtains: vertical streaks low over the horizon, waving slowly.
 		float az = atan(d.z, d.x);
@@ -130,7 +129,7 @@ void sky() {
 		float curtain = smoothstep(0.03, 0.12, d.y) * (1.0 - smoothstep(0.14, 0.32, d.y));
 		float patch = smoothstep(0.45, 0.75, n_fbm(vec3(az * 1.3, 0.0, sky_time * 0.01) + so * 0.1));
 		float streaks = 0.5 + 0.5 * sin(az * 90.0 + n_noise(vec3(az * 20.0, d.y * 6.0, sky_time * 0.1)) * 6.0);
-		col += mix(neb_b, vec3(0.35, 1.0, 0.6), 0.5) * curtain * patch * (0.4 + 0.6 * wave) * streaks * aurora * 0.22;
+		col += mix(aurora_color, vec3(0.35, 1.0, 0.6), 0.5) * curtain * patch * (0.4 + 0.6 * wave) * streaks * aurora * 0.22;
 	}
 	}
 
@@ -210,6 +209,21 @@ void sky() {
 		// Small hot disc + a soft halo so the sun reads as the sun (no air: no blue sky)
 		float above = smoothstep(-0.05, 0.08, LIGHT0_DIRECTION.y);
 		col += vec3(1.0, 0.96, 0.9) * (exp(-sd * sd / 0.00004) * 6.0 + exp(-sd / 0.03) * 0.35 * above + exp(-sd / 0.12) * 0.06 * above);
+	}
+
+	// A dust storm: sheets of lofted regolith blowing past, thickest at the horizon,
+	// thinning upward; sunlit by day, a dark veil over the stars by night.
+	if (storm > 0.0) {
+		vec3 w = normalize(vec3(storm_wind.x, 0.0, storm_wind.z));
+		float t = simple ? 0.0 : sky_time;
+		float sheets = n_fbm(d * 3.0 - w * t * 0.35 + so * 0.05);
+		float wisps = n_fbm(d * 7.5 - w * t * 0.7 + 3.1);
+		float band = 1.0 - smoothstep(-0.08, 0.8, d.y);
+		float veil = clamp((sheets * 0.65 + wisps * 0.35) * 1.7 - 0.3, 0.0, 1.0);
+		float a = clamp(storm * (0.3 + veil * 0.9) * (0.35 + 0.65 * band), 0.0, 1.0);
+		float lit = LIGHT0_ENABLED ? smoothstep(-0.05, 0.25, LIGHT0_DIRECTION.y) : 0.0;
+		vec3 dc = dust_color * (0.05 + 0.95 * lit) * (0.7 + 0.5 * veil);
+		col = mix(col, dc, a);
 	}
 	COLOR = col;
 }

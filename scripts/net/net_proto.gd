@@ -68,7 +68,7 @@ const F_SPEAKING := 16
 const F_FIRST_PERSON := 32
 
 ## Held animation (u8): 0 = follow movement; else a clip HumanAvatar knows.
-const ANIMS := ["", "Driving", "Sitting_Idle", "Sitting_Talking", "Idle_Talking", "Dance"]
+const ANIMS := ["", "Driving", "Sitting_Idle", "Sitting_Talking", "Idle_Talking", "Dance", "Interact"]  # Interact = a wave (Emotes)
 
 ## Positions are int32 centimetres (±21 km); yaw is u16 over a full turn.
 const POS_SCALE := 100.0
@@ -178,6 +178,8 @@ static func size_ok(msg: PackedByteArray) -> bool:
 		return NetDaily.size_ok(msg)  # the daily challenge: its own section (net_daily.gd)
 	if NetTg.SIZES.has(t):
 		return NetTg.size_ok(msg)  # the Telegram bridge: its own section (telegram/net_tg.gd)
+	if NetJukebox.SIZES.has(t):
+		return NetJukebox.size_ok(msg)  # song requests: their own section (net_jukebox.gd)
 	return MAX_SIZE.has(t) and msg.size() <= int(MAX_SIZE[t]) and msg.size() >= int(MIN_SIZE.get(t, 1))
 
 

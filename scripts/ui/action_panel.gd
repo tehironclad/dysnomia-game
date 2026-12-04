@@ -17,6 +17,15 @@ var _close: Button
 var _action: Callable
 var _action2: Callable
 var _label := ""
+var _input: LineEdit
+
+
+## A text field above the buttons (a cover charge, a LAU address); "" placeholder hides it.
+func set_input(placeholder: String, initial: String) -> LineEdit:
+	_input.visible = placeholder != ""
+	_input.placeholder_text = placeholder
+	_input.text = initial
+	return _input
 
 
 func _init() -> void:
@@ -45,6 +54,10 @@ func _init() -> void:
 	_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_status.custom_minimum_size = Vector2(520, 0)
 	col.add_child(_status)
+	_input = LineEdit.new()
+	_input.visible = false
+	_input.custom_minimum_size = Vector2(520, 0)
+	col.add_child(_input)
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 10)
 	col.add_child(row)

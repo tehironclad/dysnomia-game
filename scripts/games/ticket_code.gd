@@ -9,7 +9,8 @@ extends RefCounted
 ##
 ## Items: 0 general (a plain N Ⓐ: arcade credit, ride, rental, jump), 1..7 the fair's games
 ## (MidwaySim.code: striker 1 … saat 7), 8 any fair game (strips), 9 the Upsilon Rocket flight,
-## 10 arcade cabinets (strips), 20 a round for the house, 21.. Sunny's drinks (Prices.DRINK_ITEMS).
+## 10 arcade cabinets (strips), 11 a round of Galactic Golf (GolfSim.CODE), 20 a round for the house,
+## 21.. Sunny's drinks (Prices.DRINK_ITEMS).
 ##   1 Ⓐ + 3 wei       one Regolith Ring Toss ticket (the coded ticket since 2026-11-24)
 ##   10 Ⓐ + 1003 wei   a strip of 10 Regolith Ring Toss plays
 ##   10 Ⓐ + 1008 wei   a strip of 10 plays of any fair game
@@ -24,6 +25,7 @@ const GENERAL := 0
 const FAIR_ANY := 8
 const ROCKET := 9
 const ARCADE := 10
+const GOLF := 11
 const ROUND := 20
 const MAX_CODE := 10000
 const MAX_PLAYS := 99
@@ -62,9 +64,10 @@ static func decode_decimal(wei: String) -> Dictionary:
 	return decode(BigInt.from_decimal(wei))
 
 
-## The fair game codes (1..7) a ticket item can be played at: its own game, or any for FAIR_ANY.
+## The fair game codes (1..7) a ticket item can be played at: its own game, or any for FAIR_ANY;
+## Galactic Golf (GOLF) posts to the same board.
 static func is_fair(item: int) -> bool:
-	return item >= 1 and item <= FAIR_ANY
+	return (item >= 1 and item <= FAIR_ANY) or item == GOLF
 
 
 ## May a play of ticket `item` be used at fair game `game_code`?
@@ -98,6 +101,7 @@ static func item_text(item: int) -> String:
 		FAIR_ANY: return "any fair game"
 		ROCKET: return "the Upsilon Rocket"
 		ARCADE: return "the arcade cabinets"
+		GOLF: return "Galactic Golf"
 		ROUND: return "a round for the house"
 	if item >= 1 and item <= 7:
 		return MidwayGame.title(FAIR_GAMES[item - 1]).capitalize()

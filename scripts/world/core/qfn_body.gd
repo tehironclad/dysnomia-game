@@ -1,6 +1,6 @@
 class_name QfnBody
 extends Node3D
-## The territory drawn as the author's QFN-16 package (WP 10.3, LEARNINGS §26): her body proof laid on the
+## The territory drawn as the author's QFN-16 package (WP 10.3, LEARNINGS §37): her body proof laid on the
 ## ground round the Core, from `QfnPackage.of(territory)` only (the same for every viewer).
 ##
 ##   body      a rounded square in her night-ground colours, its moulded rim in Dysnomia cyan (her ruby
