@@ -14,11 +14,6 @@ const HAIRLINE_STRONG := Color(190 / 255.0, 210 / 255.0, 1.0, 0.22)
 const PANEL := Color(6 / 255.0, 8 / 255.0, 14 / 255.0, 0.76)
 const DEFAULT_HUE := Color("#7fd3ff")
 
-## lib/rarity.js (the convention we use; other site files disagree).
-const RARITY := {
-	"Common": Color("#9aa6c8"), "Rare": Color("#8fd0ff"), "Epic": Color("#b07bff"),
-	"Legendary": Color("#ff8fd0"), "Mythic": Color("#ffd59a"),
-}
 
 ## Type scale, in design pixels. The project renders at 1920x1080 and the
 ## window scales the whole canvas (stretch mode canvas_items), so a 1280x720
@@ -173,7 +168,3 @@ static func get_theme() -> Theme:
 	t.set_font_size("font_size", "MutedLabel", FS_CAPTION)
 	_theme = t
 	return t
-
-
-static func rarity_color(tier: String) -> Color:
-	return RARITY.get(tier, MUTED)

@@ -177,7 +177,7 @@ func _build_backdrop() -> void:
 	_globe.setup(Registry.all(), rows)
 	var cols := PackedColorArray()
 	for r in rows:
-		cols.append(DeepFieldTheme.rarity_color(String(r["rarity"])) if String(r["rarity"]) != "" else DeepFieldTheme.MUTED)
+		cols.append(OrganismRarity.color(int(r.get("organism", -1))))  # her organisms, as the Field opens on
 	_globe.paint(cols, PackedByteArray(), -1, -1, _mine(), _last_visited())
 	_globe.here_label.text = "LAST VISITED"  # on the title screen you are nowhere yet
 	_globe.here_label.modulate = Color(1, 1, 1, 0.7)
@@ -829,7 +829,8 @@ func _build_bottom() -> void:
 	var facts := _label("", "MonoLabel", DeepFieldTheme.FS_CAPTION)
 	if not featured.is_empty():
 		var kq := Qingdom.of(featured)
-		var tier := DeepField.tier_of(BigInt.from_decimal(String(featured["entropy"])))  # the site's rarity cut-offs
+		var fk := OrganismRarity.k_of(featured.get("entropy"))  # rarity: how many territories share its organism
+		var tier := ("1 of %s" % OrganismRarity._thousands(int(OrganismRarity.shared().get(fk, 0))) if fk >= 0 else "—") + (" · foil" if OrganismRarity.is_foil(fk) else "")
 		var why := SpecimenPlate.how(kq, String(featured.get("name", "This QING")), "QING.Entropy() = %s" % String(featured["entropy"]))
 		facts.tooltip_text = why
 		facts.mouse_filter = Control.MOUSE_FILTER_PASS
@@ -839,7 +840,7 @@ func _build_bottom() -> void:
 		_emblem.apply(kq)
 		_emblem.tooltip_text = why
 		Inspector.register(_emblem, "In the sky tonight", why)
-		nm.add_theme_color_override("font_color", DeepFieldTheme.rarity_color(tier))
+		nm.add_theme_color_override("font_color", OrganismRarity.color(OrganismRarity.k_of(featured.get("entropy"))))
 	else:
 		_emblem.apply(null)
 	col.add_child(facts)

@@ -10,11 +10,11 @@ func test_field_builds_and_selects() -> void:
 	scn._select(0, false)
 	check(scn._card.visible and scn._warp_btn.visible, "dossier + warp shown")
 	check(String(scn._warp_btn.text).begins_with("WARP TO"), scn._warp_btn.text)
-	scn._on_filter("Mythic")
+	scn._on_filter("Foil")  # her four RED FOIL organisms: a few territories, never all
 	var shown := 0
 	for b in scn.visible_mask:
 		shown += b
-	check(shown > 0 and shown < Registry.count(), "mythic filter: %d" % shown)
+	check(shown > 0 and shown < Registry.count(), "foil filter: %d" % shown)
 	scn.free()
 
 

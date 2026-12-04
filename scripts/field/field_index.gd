@@ -53,7 +53,7 @@ static func build(territories: Array, dev_lookup: Callable = Callable(), dev_blo
 			"tier": tier, "reactors": reactors, "energy": energy, "hypo": hypo, "dev_block": blk,
 			"cover": String(q.get("cover_charge", "0")) not in ["0", ""],
 			"creator": String(q.get("creator", "")).to_lower(),
-			"rarity": DeepField.tier_of(ent) if ent != null else "",
+			"foil": OrganismRarity.is_foil(int(pk.organism)),
 			"block": int(q.get("block", 0)),
 			"organism": int(pk.organism),
 			"material": String(pk.material),

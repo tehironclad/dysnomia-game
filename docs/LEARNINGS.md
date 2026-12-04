@@ -1660,8 +1660,7 @@ Shared design: `entropy-ai-pulse/docs/QINGDOM_DESIGN.md`. Kernel: the site's `li
 
 - **Seen from outside** (2026-12-04): the **Field** draws each QING as its organism's die in its laminate (the mark;
   `FieldGlobe.DIE_SIZE` = 8.5 × POINT_SIZE, a faint paddle) with a small dot in the colour mode, and opens on **Organism**
-  (`Field.organism_color`: the kingdom her pair belongs to, foils lighter, ORIGO violet), not on our Entropy-size rarity
-  (still a button, while the ranking question is open). The **warp** opens on the destination's whole land
+  (`Field.organism_color`: the kingdom her pair belongs to, foils lighter, ORIGO violet), not on our Entropy-size rarity. The **warp** opens on the destination's whole land
   (`LandChart`: vectors from `QingdomLand.plan`, the same map as the ground and the site's Land tab, quarters labelled,
   "her pair" marked), falls to its QFN-16 body and crossfades into its plate there (`PlateDive.set_dive`, the plate's body
   where the land's was: `BODY_ZOOM`), then closes on Pin 0; `Warp.DURATION` 2.6 s (was 1.4). **Borders**: the field is
@@ -1670,6 +1669,14 @@ Shared design: `entropy-ai-pulse/docs/QINGDOM_DESIGN.md`. Kernel: the site's `li
   (`lift`, `lift_hinge`, `lift_axis`) and draws the plate from the flat position, ink wider and brighter there), so its
   specimen reads from inside the territory. From above, the neighbours rise round the land like a bowl.
 
+- **Rarity is how many share its organism** (2026-12-04, game `OrganismRarity` = site `lib/rarity.js`). Maria ranks no
+  QINGs anywhere. The old Common → Mythic bands were the site's cut-offs on the SIZE of Entropy (percentiles of the first
+  374 territories): Entropy divides every Su (Ω = Fornax ÷ Entropy), so a "Mythic" grew slowest, and 16 of 28 "Mythic"
+  were Velella, her commonest. Now a territory's rarity is its organism (the first of her 18 primes dividing Entropy) and
+  how many territories share it, counted over the registry ("Velella · 1 of 473"), with her four foils (QFN-15…18) marked.
+  No tier names: the real counts do not follow her T1–T6 pair tiers (943 territories: T1 696, T2 72, T3 27, T4 14, T5 4,
+  T6 11, ORIGO 117; Nanomia has 8 where a prime sieve expects ~2). Development (the Hypobar total) stays the "how built"
+  measure. The Field's Show row is All / Foil / Cover; the territory card reads "VELELLA · 1 OF 473".
 ### 38b. Plates: every picture is her specimen plate
 
 The game's Deep Field (Julia) pictures in the UI, the Core and the rooms are gone. Each is now her **specimen plate**: a

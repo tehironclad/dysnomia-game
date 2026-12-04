@@ -18,7 +18,7 @@ const RESULTS_MAX := 80
 const FILTERS := ["mine", "joined", "fair", "yue", "near"]
 const FILTER_LABELS := {"mine": "Mine", "joined": "Joined", "fair": "Has a fair", "yue": "Trades on YUE", "near": "Near me"}
 
-enum ColorMode { RARITY, HEAT, AGE, DEVELOPMENT, LAMINATE, ORGANISM }
+enum ColorMode { HEAT, AGE, DEVELOPMENT, LAMINATE, ORGANISM }
 
 @onready var camera: Camera3D = $Camera
 @onready var ui: Control = $UI/Root
@@ -31,7 +31,7 @@ var rows: Array = []
 var visible_mask := PackedByteArray()
 ## 2026-12-04: the Field opens on her organisms (the kingdom each one pairs with), not on our Entropy-size rarity.
 var color_mode := ColorMode.ORGANISM
-var rarity_filter := ""
+var rarity_filter := ""  ## "", "All", "Foil" (her four RED FOIL organisms) or "Cover"
 var selected := -1
 var hovered := -1
 var filters := {}          ## active: mine/joined/fair/yue/near → true; min_tier → int
@@ -96,7 +96,7 @@ func _ready() -> void:
 		_refresh_results()
 		_apply_colors())
 	Inspector.register(self, "The Field",
-		"Each point is a QING at its HECKE.Compliment(Waat) coordinates, projected as the Entropy site does (lon = w0 mod 360e6 / 1e6 − 180, lat = w1 mod 180e6 / 1e6 − 90). The projection is a modular hash: nearness on this globe means nothing on chain.\nColour: rarity (Entropy against the site's cut-offs), heat (log Entropy), age (founding block) or development. A warm halo is a developed QING (tier from the Hypobar total in the development snapshot, block %d); an ice ring is yours (founded by your wallet, or your bars there); the white ring is where you are.\nUnder each dot, its organism's die (Phase 11): her package for its numbers, the first of her 18 tally-stick primes dividing its Entropy (else ORIGO), drawn as the site draws the die she describes, tinted by its laminate (her gold, copper-rose, or RED FOIL for a platinum package; the rotor/stator rule is the site's). A QING's own plate, with its four kingdoms on its banks (which kingdom on which bank is ours), is on its card. The Organism list filters by her catalogue." % DevelopmentSnapshot.shipped_block())
+		"Each point is a QING at its HECKE.Compliment(Waat) coordinates, projected as the Entropy site does (lon = w0 mod 360e6 / 1e6 − 180, lat = w1 mod 180e6 / 1e6 − 90). The projection is a modular hash: nearness on this globe means nothing on chain.\nColour: organism (the kingdom of her pair; its rarity is how many territories share it, OrganismRarity), development tier, laminate, age (founding block) or heat (log Entropy). Show: her four RED FOIL organisms, or the QINGs with a cover charge. A warm halo is a developed QING (tier from the Hypobar total in the development snapshot, block %d); an ice ring is yours (founded by your wallet, or your bars there); the white ring is where you are.\nUnder each dot, its organism's die (Phase 11): her package for its numbers, the first of her 18 tally-stick primes dividing its Entropy (else ORIGO), drawn as the site draws the die she describes, tinted by its laminate (her gold, copper-rose, or RED FOIL for a platinum package; the rotor/stator rule is the site's). A QING's own plate, with its four kingdoms on its banks (which kingdom on which bank is ours), is on its card. The Organism list filters by her catalogue." % DevelopmentSnapshot.shipped_block())
 
 
 func _load_rows() -> void:
@@ -126,8 +126,10 @@ func _pos(i: int) -> Vector3:
 	return globe.pos(i)
 
 
+## Its organism and how many territories share it (OrganismRarity: the rarity, counted over the registry).
 func _tier(i: int) -> String:
-	return String(rows[i]["rarity"]) if String(rows[i]["rarity"]) != "" else "Common"
+	var k := int(rows[i].get("organism", -1))
+	return OrganismRarity.label(k, OrganismRarity.shared()) + (" · foil" if OrganismRarity.is_foil(k) else "")
 
 
 func _color(i: int) -> Color:
@@ -151,19 +153,13 @@ func _color(i: int) -> Color:
 			if td < 0:
 				return DeepFieldTheme.DIM
 			return Color("#3a4258").lerp(Color("#ffd27a"), float(td) / 5.0) if td > 0 else Color("#3a4258")
-	return DeepFieldTheme.rarity_color(_tier(i))
+	return organism_color(int(rows[i].get("organism", -1)))
 
 
 ## Her organism as a colour: the kingdom of her pair (QFN-01…06 pair with Plantae, 07…12 Animalia, 13…18 Fungi; her
 ## QFN-44 canon), the four foil primes (QFN-15…18) lighter; ORIGO (no prime divides) a dim violet; "—" unread.
 static func organism_color(k: int) -> Color:
-	if k < 0:
-		return DeepFieldTheme.DIM
-	var pr = Qingdom.pair(k)
-	if pr == null:
-		return Color("#6b5a8e")
-	var c: Color = Qingdom.KINGDOMS[String(pr.kingdom)].night
-	return c.lightened(0.35) if k >= 15 else c
+	return DeepFieldTheme.DIM if k < 0 else OrganismRarity.color(k)
 
 
 func _apply_colors() -> void:
@@ -540,7 +536,7 @@ func _build_ui() -> void:
 	modes.add_theme_constant_override("separation", 6)
 	left.add_child(modes)
 	modes.add_child(_inline("Colour"))
-	for m in [["Organism", ColorMode.ORGANISM], ["Tier", ColorMode.DEVELOPMENT], ["Laminate", ColorMode.LAMINATE], ["Age", ColorMode.AGE], ["Heat", ColorMode.HEAT], ["Rarity", ColorMode.RARITY]]:
+	for m in [["Organism", ColorMode.ORGANISM], ["Tier", ColorMode.DEVELOPMENT], ["Laminate", ColorMode.LAMINATE], ["Age", ColorMode.AGE], ["Heat", ColorMode.HEAT]]:
 		var b := Button.new()
 		b.text = m[0]
 		b.pressed.connect(func():
@@ -550,8 +546,8 @@ func _build_ui() -> void:
 	var frow := HBoxContainer.new()
 	frow.add_theme_constant_override("separation", 6)
 	left.add_child(frow)
-	frow.add_child(_inline("Rarity"))
-	for t in ["All", "Rare", "Epic", "Legendary", "Mythic", "Cover"]:
+	frow.add_child(_inline("Show"))
+	for t in ["All", "Foil", "Cover"]:
 		var fb := Button.new()
 		fb.text = t
 		fb.pressed.connect(_on_filter.bind(t))
@@ -594,7 +590,7 @@ func _build_ui() -> void:
 	right.add_child(_warp_btn)
 	var legend := PanelContainer.new()
 	right.add_child(legend)
-	legend.add_child(_label("◇  each mark: its organism's die (her drawing), in its laminate's colour\n●  the dot in it: %s\n◌  warm halo: a developed QING (bigger = higher tier)\n◯  ice ring: yours (founded, or your bars)\n◎  white ring: you are here" % "organism (the kingdom she pairs it with) / development / laminate / age / heat / rarity", "MutedLabel", 12))
+	legend.add_child(_label("◇  each mark: its organism's die (her drawing), in its laminate's colour\n●  the dot in it: %s\n◌  warm halo: a developed QING (bigger = higher tier)\n◯  ice ring: yours (founded, or your bars)\n◎  white ring: you are here" % "organism (the kingdom she pairs it with) / development / laminate / age / heat", "MutedLabel", 12))
 	var hint := _label("drag / arrows  turn   ·   wheel / %s %s  zoom   ·   click  select   ·   %s  search   ·   %s %s  next / previous   ·   Enter  fly · warp   ·   %s  warp   ·   %s  rings I–V   ·   Esc  back   ·   %s  how is this drawn" % [
 		key("field_zoom_in"), key("field_zoom_out"), key("field_search"),
 		key("field_prev"), key("field_next"), key("field_warp"), key("field_rings"), key("inspect")])
@@ -851,7 +847,9 @@ func _rarity_ok(i: int) -> bool:
 			return true
 		"Cover":
 			return bool(rows[i]["cover"])
-	return _tier(i) == rarity_filter
+		"Foil":
+			return bool(rows[i].get("foil", false))
+	return true
 
 
 func _sync_tree_selection() -> void:
