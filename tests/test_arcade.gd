@@ -254,9 +254,9 @@ func test_catalog_entries_load() -> void:
 			g.step(ArcadeGame.DT)
 		check(g.attract_mode and not g.playing, e["id"] + " attract runs")
 		g.free()
-	eq(games, 8)
+	eq(games, 9)
 	check(not ArcadeCatalog.find("bar_raiser").is_empty(), "find by id")
-	check(ArcadeCatalog.playable().size() == 8 + 5, "8 games + 5 game cartridges (the author's 4, our Long Trail) are playable")
+	check(ArcadeCatalog.playable().size() == 9 + 5, "9 games + 5 game cartridges (the author's 4, our Long Trail) are playable")
 
 
 func test_games_deterministic() -> void:
@@ -344,3 +344,21 @@ func test_cart_player() -> void:
 	eq(s.lit, 1019, "the whole heart")
 	check(s.cpu.halted and not s.cpu.bad, "ended on its RTS")
 	s.free()
+
+
+## The site's catalogue (WP 12.5): cabinets that open the site's own page; covers shipped; nothing to pay.
+func test_site_cabinets() -> void:
+	var site := ArcadeCatalog.site()
+	eq(site.size(), 6, "the site's six catalogue games")
+	for e in site:
+		eq(e["kind"], "site")
+		check(not e["playable"], e["id"] + " takes no credits")
+		check(String(e["url"]).begins_with("https://enterdysnomia.com/"), e["id"] + " opens the constant site")
+		check(ResourceLoader.exists(String(e["cover"])), e["id"] + " has the site's cover")
+		check(ArcadeCatalog.find(String(e["id"])).is_empty(), e["id"] + " is not an arcade game (no dive, no daily)")
+	var c := ArcadeCabinet.new()
+	(Engine.get_main_loop() as SceneTree).root.add_child(c)
+	c.setup(site[0], Color.CYAN)
+	check(c.game == null and not c.playable(), "a site cabinet runs no game here")
+	check(c.near_text().contains("browser"), "and says where it plays")
+	c.queue_free()

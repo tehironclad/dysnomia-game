@@ -66,7 +66,48 @@ const GAMES := [
 		"script": "res://scripts/arcade/folklore_duel.gd",
 		"world": "res://scripts/arcade/dive/folklore_duel_world.gd",
 	},
+	{
+		"id": "ssang", "title": "Ssang",
+		"blurb": "Her Joseon steam poem: jet the Turtle through the nozzle, open the Zorse's trap. Spill nothing.",
+		"script": "res://scripts/arcade/ssang.gd",
+		"world": "res://scripts/arcade/dive/ssang_world.gd",
+	},
 ]
+
+
+## The site's catalogue (WP 12.5): Maria's ported apps that live on enterdysnomia.com/arcade. They are big browser
+## programs (and some are ports of existing titles), so the arcade stands each in a cabinet with the site's own cover
+## on its screen, and Use opens the site's page in the player's browser (the constant site, never a server's link).
+## Free; nothing on chain. Ssang and the NoNukes deck (Folklore Duel) and her cartridges run here natively.
+const SITE_BASE := "https://enterdysnomia.com"
+const SITE := [
+	{"id": "site_star_castle", "title": "Star Castle", "path": "/apps/star-castle.html", "cover": "star-castle.webp",
+		"blurb": "Her port of the 1980 vector shooter on an emulated XY monitor: break the rings, hit the core."},
+	{"id": "site_gauntlet", "title": "Gauntlet", "path": "/apps/gauntlet.html", "cover": "gauntlet.webp",
+		"blurb": "Her port of the 1985 dungeon crawl on a vector CRT: fight, find keys, keep your health up."},
+	{"id": "site_hardball", "title": "Hardball Stadium", "path": "/apps/hardball.html", "cover": "hardball.webp",
+		"blurb": "Commodore 64 style baseball played by command: pitch, bat and field."},
+	{"id": "site_teddy", "title": "Teddy Bear Tournament", "path": "/games/teddy_bear_tournament_3d.html", "cover": "teddy-tournament.webp",
+		"blurb": "Teddy bears fight through a 3D bracket: an early build, as it is in her repo."},
+	{"id": "site_quaternion", "title": "Quaternion Spaceflight", "path": "/apps/quaternion-fighter.html", "cover": "quaternion-fighter.webp",
+		"blurb": "Six-degrees-of-freedom flight with quaternion rotation, an autopilot and live telemetry."},
+	{"id": "site_bear_space", "title": "Bear Space Flight", "path": "/apps/bear-space.html", "cover": "bear-space.webp",
+		"blurb": "Pilot a teddy bear through a Hamiltonian orbital sandbox."},
+]
+const SITE_COVERS := "res://assets/arcade/site/"
+
+
+## The site cabinets: {id, title, blurb, kind "site", url, cover (res path), playable false}.
+static func site() -> Array:
+	var out: Array = []
+	for e in SITE:
+		var d: Dictionary = e.duplicate()
+		d["kind"] = "site"
+		d["url"] = SITE_BASE + String(e["path"])
+		d["cover"] = SITE_COVERS + String(e["cover"])
+		d["playable"] = false
+		out.append(d)
+	return out
 
 
 ## The original games, then every Folklore cartridge in the manifest (games before sprites).

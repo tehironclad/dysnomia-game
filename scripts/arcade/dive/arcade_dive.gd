@@ -479,7 +479,7 @@ func _hud_frame() -> void:
 	var h := world.hud()
 	_hud_title.text = String(cab.entry.get("title", "")).to_upper()
 	_hud_score.text = ArcadeScores.grouped(g.score)
-	_hud_lives.text = "◆ ".repeat(g.lives)
+	_hud_lives.text = "" if h.get("no_lives", false) else "◆ ".repeat(g.lives)  # (Ssang: the water is its life)
 	_hud_stats.text = "\n".join(h.get("stats", PackedStringArray()))
 	var center := String(h.get("center", ""))
 	if g.over:

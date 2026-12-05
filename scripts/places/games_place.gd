@@ -545,6 +545,8 @@ func preview_seat(kind: String, phase: String) -> void:
 # back with the score. Esc ends a run (the score counts), then leaves.
 
 func _cabinet_prompt(c: ArcadeCabinet, title: String) -> String:
+	if c.entry.get("kind", "") == "site":
+		return "play %s on enterdysnomia.com (opens your browser, free)" % title
 	if not c.playable():
 		return "dive into %s (Maria's cartridge, full-screen CRT, free)" % title
 	var n := ArcadePay.credits(Session.wallet, qing)
@@ -569,6 +571,12 @@ func _build_dive() -> void:
 
 func _open_cabinet(c: ArcadeCabinet) -> void:
 	if dive.is_active():
+		return
+	if c.entry.get("kind", "") == "site":
+		# The site's own page in the player's browser (a constant URL: ArcadeCatalog.SITE_BASE + its path).
+		var url := String(c.entry.get("url", ""))
+		if url.begins_with(ArcadeCatalog.SITE_BASE + "/"):
+			OS.shell_open(url)
 		return
 	_cab = c
 	_running = false

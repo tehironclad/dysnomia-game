@@ -1930,3 +1930,19 @@ merged.
 - Shots: `avatar_sheet.gd -- --mode=specimens|closeup|poses --wallet=0x…` (`--people` / `--chips` force a form).
   Tests: `tests/test_chip_creature.gd`.
 
+## 42. The site's arcade games in the arcades (2026-12-05)
+
+- The site's /arcade has three things made from her lore and a catalogue of her ported apps. In the game: **Ssang**
+  (`scripts/arcade/ssang.gd`, her Joseon steam poem, QFNs Book vol. I pp. 5–7; ported from the site's ssang.html with
+  its physics unchanged, in its own 960 × 440 units drawn at a third) is a native cabinet with a dive world
+  (`dive/ssang_world.gd`: the nozzle side-on, her Turtle as a QFN-16 body with flippers, the Zorse and its trap). D
+  (move_right), W or fire jets; hold A (move_left) or S opens the trap: her keys. Water kept is the score (mg ÷ 1,000);
+  the water spent ends the run (base `lives` stays 3, unused). Not in the daily rotation (`DailyChallenge.GAMES` is a
+  fixed list). **NoNukes cards** were already the Folklore Duel cabinet, her **cartridges** the cart cabinets.
+- The catalogue (Star Castle, Gauntlet, Hardball Stadium, Teddy Bear Tournament 3D, Quaternion Spaceflight, Bear Space
+  Flight) are large browser programs, two of them ports of existing commercial titles: not rebuilt here. They stand as
+  **site cabinets** (`ArcadeCatalog.site()`, kind "site") on the arcade's front wall, right of the door, each showing
+  the site's own cover (`assets/arcade/site/*.webp`, copied from the site's lib/arcade); Use opens
+  `ArcadeCatalog.SITE_BASE` + its path in the browser (a constant, never a server's or chat's link). Free, no chain.
+  Shot: `--scene=res://scenes/places/arcade_place.tscn --view=site`; `--dive=ssang`.
+

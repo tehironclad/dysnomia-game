@@ -90,13 +90,13 @@
 - Games (`scripts/games/`, LEARNINGS §14): `ArcadePay` (1 Ⓐ a play → the QING, receipt-verified),
   `TableBook` (pool and Twenty-One as room lines; signer = tx.from; honour-bound wagers checked by
   Transfer logs), `PoolSim`/`EightBall` (integer physics), `Duel21` (cards from block hashes). The arcade
-  library is `scripts/arcade/` (ArcadeGame, eight original games, the Folklore 6502 cart player,
-  ArcadeCatalog). Places: `arcade_place.gd` (every territory, door `ArcadeFront` on the plaza) and
+  library is `scripts/arcade/` (ArcadeGame, eight original games, her Ssang, the Folklore 6502 cart player,
+  ArcadeCatalog; `ArcadeCatalog.site()` = the site's catalogue as cabinets that open the site, LEARNINGS §42). Places: `arcade_place.gd` (every territory, door `ArcadeFront` on the plaza) and
   `sunny_pub.gd` (TehSunFlowrScioety QING), both on `GamesPlace`. Cabinets are dived into
   (`scripts/arcade/dive/`: `ArcadeDive` transition + overlay, one `ArcadeWorld` per original game that
   only reads the 2D game's state, `DriftTrack` from QING.Entropy() + a block hash, `ArcadeScores` local
   board). Render a dive: `screenshot.gd -- --scene=res://scenes/places/arcade_place.tscn
-  --dive=void_lanes|entropy_drift|bar_raiser|motzkin_sieve|qing_orbit|yue_courier|cart_… [--dive-phase=push|warp|inside|menu] [--classic]`.
+  --dive=void_lanes|entropy_drift|bar_raiser|motzkin_sieve|qing_orbit|yue_courier|ssang|cart_… [--dive-phase=push|warp|inside|menu] [--classic]`.
   `sunny_pub.gd` (TehSunFlowrScioety QING), both on `GamesPlace`.
   Prices live in ONE table, `scripts/games/prices.gd` (`Prices`: play 1 Ⓐ, strip of 10 for 10 Ⓐ, rocket 5 Ⓐ,
   drinks 1–2 Ⓐ, wager helper); never write a price literal. Ticket strips (LEARNINGS §14): `TicketCode` writes what a

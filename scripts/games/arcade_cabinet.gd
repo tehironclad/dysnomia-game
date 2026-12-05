@@ -87,6 +87,8 @@ func setup(p_entry: Dictionary, accent: Color) -> void:
 	if game:
 		viewport.add_child(game)
 		game.attract()
+	elif entry.get("kind", "") == "site":
+		_site_screen()
 	var screen := MeshInstance3D.new()
 	var q := QuadMesh.new()
 	q.size = Vector2(0.64, 0.48)
@@ -246,7 +248,31 @@ func _build_near_label(accent: Color) -> void:
 
 
 ## The line under the floating title: the price (the key is the HUD prompt's, shown with it).
+## A site cabinet's screen: the site's own cover of the game, and where it plays.
+func _site_screen() -> void:
+	var path := String(entry.get("cover", ""))
+	if path != "" and ResourceLoader.exists(path):
+		var tr := TextureRect.new()
+		tr.texture = load(path)
+		tr.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		tr.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		tr.size = Vector2(320, 200)
+		tr.position = Vector2(0, 8)
+		viewport.add_child(tr)
+	var l := Label.new()
+	l.text = "ON ENTERDYSNOMIA.COM"
+	l.add_theme_font_size_override("font_size", 14)
+	l.add_theme_color_override("font_color", Color("#ffd36b"))
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	l.size = Vector2(320, 24)
+	l.position = Vector2(0, 212)
+	viewport.add_child(l)
+	viewport.render_target_update_mode = SubViewport.UPDATE_ONCE
+
+
 func near_text() -> String:
+	if entry.get("kind", "") == "site":
+		return "on the site · opens your browser · free"
 	if not playable():
 		return "free to watch"
 	if is_today():
@@ -324,7 +350,7 @@ func playable() -> bool:
 
 ## Wakes the screen when the player is near; freezes it when far.
 func set_awake(on: bool) -> void:
-	if on == _awake:
+	if on == _awake or entry.get("kind", "") == "site":  # a still picture: drawn once
 		return
 	_awake = on
 	viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS if on else SubViewport.UPDATE_DISABLED

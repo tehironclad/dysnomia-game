@@ -23,6 +23,10 @@ func _ready() -> void:
 		add_cabinet(left[i], Transform3D(Basis(Vector3.UP, PI * 0.5), Vector3(-HX + 0.7, 0, -6.6 + i * 1.25)))
 	for i in right.size():
 		add_cabinet(right[i], Transform3D(Basis(Vector3.UP, -PI * 0.5), Vector3(HX - 0.7, 0, -6.6 + i * 1.25)))
+	# The site's catalogue (ArcadeCatalog.site()): along the front wall, right of the door, facing in.
+	var site: Array = _site()
+	for i in site.size():
+		add_cabinet(site[i], Transform3D(Basis(Vector3.UP, PI), Vector3(2.7 + i * 1.3, 0, HZ - 0.7)))
 	rave = RaveHall.new()
 	add_child(rave)
 	rave.build(self, territory, HX, HZ)
@@ -49,7 +53,7 @@ func _ready() -> void:
 	_apply_view()
 
 
-# --- Fixed views for tools/screenshot.gd (--view=rave|dj|dancers|cabinets|cabinets_far|tables) ---
+# --- Fixed views for tools/screenshot.gd (--view=rave|dj|dancers|cabinets|cabinets_far|tables|site) ---
 
 const VIEWS := {
 	"rave": [Vector3(0.0, 3.4, 9.2), Vector3(0.0, 1.4, -6.0)],
@@ -58,6 +62,7 @@ const VIEWS := {
 	"cabinets": [Vector3(1.0, 1.7, -0.5), Vector3(-11.3, 1.9, -2.5)],
 	"cabinets_far": [Vector3(10.0, 1.7, 2.0), Vector3(-11.3, 1.9, -2.0)],
 	"tables": [Vector3(0.0, 3.0, 9.0), Vector3(0.0, 0.6, 4.0)],
+	"site": [Vector3(4.6, 1.8, 4.6), Vector3(6.0, 1.5, 9.4)],
 }
 
 
@@ -73,6 +78,11 @@ func _apply_view() -> void:
 	add_child(cam)
 	cam.look_at_from_position(VIEWS[view][0], VIEWS[view][1])
 	cam.current = true
+
+
+static func _site() -> Array:
+	var path := "res://scripts/arcade/arcade_catalog.gd"
+	return load(path).site() if ResourceLoader.exists(path) else []
 
 
 static func _catalog() -> Array:
