@@ -334,7 +334,7 @@
   an optional AFFECTION step included, swap in place via `SwapPanel`) from chain
   facts, `unlocked`, `may_go`) + `LevelsPanel` (`scripts/ui/levels_panel.gd`). `Warp.to` asks `Levels.gate`: the territories open
   with a LAU + YUE + a QING of your own (a bar: `Session.bars`); until then one demo territory (look-only tour); unknown never
-  locks; `-s` tools are never gated. Level 7 is a first `CHEON.Su` (only 14 rooms have a cover; Join changes nothing elsewhere).
+  locks; `-s` tools are never gated. Level 9 is a first `CHEON.Su` (only 14 rooms have a cover; Join changes nothing elsewhere).
   F4 (`levels`), the front door's "Beginning levels" door, the HUD tour line. Shot: `--levels [--session=0x…]`.
 - Radar (LEARNINGS §40): `Radar` on `HudV2`, F5 cycles off / HERE (this QING's players from the game server, turning with
   the view) / DYSNOMIA (QINGs with players online on the moon, `Net.room_counts()`). Shot: `--radar=here|dysnomia`.
