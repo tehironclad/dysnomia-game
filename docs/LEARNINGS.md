@@ -1962,6 +1962,11 @@ merged.
   the site's own cover (`assets/arcade/site/*.webp`, copied from the site's lib/arcade); Use opens
   `ArcadeCatalog.SITE_BASE` + its path in the browser (a constant, never a server's or chat's link). Free, no chain.
   Shot: `--scene=res://scenes/places/arcade_place.tscn --view=site`; `--dive=ssang`.
+- **Her studios** (`ArcadeCatalog.studio()`, kind "site" too): the eight sound/art/tool apps from the site's /arcade page
+  (React Sequencer, Crabs Overture, Acoustic Array, Growl Teacher, Sprite Editor, C64 Sprite Studio, Tiger Super8, Vaesen
+  Biorhythms) stand in the back corners either side of the stage, four a side (the side walls are the game catalogue's,
+  the front wall the basins' and the site games'). Same rule: Use opens `SITE_BASE` + the path, covers copied from the
+  site. Shot: `--view=studio`; `--view=top` looks down on the hall (dark: the rave is lit for the eye, not the roof).
 
 ## 43. Buildings wear her packages (2026-12-05)
 

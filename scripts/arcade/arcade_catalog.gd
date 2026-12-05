@@ -94,13 +94,42 @@ const SITE := [
 	{"id": "site_bear_space", "title": "Bear Space Flight", "path": "/apps/bear-space.html", "cover": "bear-space.webp",
 		"blurb": "Pilot a teddy bear through a Hamiltonian orbital sandbox."},
 ]
+## Her studios (2026-12-05): the rest of her ported apps on the site's arcade page, the sound and the art: toys and
+## tools more than games. Same rule: the site's cover on the screen, Use opens the site's page. None reads the chain.
+const STUDIO := [
+	{"id": "site_react_synth", "title": "React Sequencer", "path": "/apps/reaction-synthesizer.html", "cover": "reaction-synthesizer.webp",
+		"blurb": "A five-voice binaural sequencer: Judge Bear and the jury vote in sound."},
+	{"id": "site_crabs", "title": "Overture to Crabs", "path": "/apps/crabs-overture.html", "cover": "crabs-overture.webp",
+		"blurb": "A 22-EDO microtonal bass and paradiddle suite, six and a half minutes."},
+	{"id": "site_acoustic", "title": "Acoustic Phased Array", "path": "/apps/acoustic-array.html", "cover": "acoustic-array.webp",
+		"blurb": "NPN and PNP columns conducting: beam steering by ear."},
+	{"id": "site_growl", "title": "Growl Teacher", "path": "/apps/growl-teacher.html", "cover": "growl-teacher.webp",
+		"blurb": "Nine growl lessons for a teddy bear: shape the synth until it matches."},
+	{"id": "site_sprite", "title": "Sprite Editor", "path": "/apps/sprite-editor.html", "cover": "sprite-editor.webp",
+		"blurb": "Paint a 64×64 one-bit sprite and export it as 6502 bytes for a cartridge."},
+	{"id": "site_c64_sprite", "title": "C64 Sprite Studio", "path": "/apps/c64-sprite.html", "cover": "c64-sprite.webp",
+		"blurb": "A virtual VIC-II: Commodore 64 sprites, drawn the old way."},
+	{"id": "site_super8", "title": "Tiger Super8", "path": "/apps/tiger-super8.html", "cover": "tiger-super8.webp",
+		"blurb": "A planar mesh editor: warp brush, mirror symmetry, USDA export."},
+	{"id": "site_biorhythm", "title": "Vaesen Biorhythms", "path": "/apps/biorhythm.html", "cover": "biorhythm.webp",
+		"blurb": "Physical, emotional and intellectual cycles with her Auncient VM's integer sines."},
+]
 const SITE_COVERS := "res://assets/arcade/site/"
 
 
 ## The site cabinets: {id, title, blurb, kind "site", url, cover (res path), playable false}.
 static func site() -> Array:
+	return _site_rows(SITE)
+
+
+## Her studios as cabinets, the same shape as site().
+static func studio() -> Array:
+	return _site_rows(STUDIO)
+
+
+static func _site_rows(rows: Array) -> Array:
 	var out: Array = []
-	for e in SITE:
+	for e in rows:
 		var d: Dictionary = e.duplicate()
 		d["kind"] = "site"
 		d["url"] = SITE_BASE + String(e["path"])

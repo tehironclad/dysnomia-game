@@ -43,6 +43,26 @@ func _ready() -> void:
 	var site: Array = _site()
 	for i in site.size():
 		add_cabinet(site[i], Transform3D(Basis(Vector3.UP, PI), Vector3(2.7 + i * 1.3, 0, HZ - 0.7)))
+	# Her studios (ArcadeCatalog.studio()): the sound and art apps from the site, in the back corners either side of
+	# the stage (the side walls are the catalogue's), facing in.
+	var studio: Array = _studio()
+	var half := (studio.size() + 1) / 2
+	for i in studio.size():
+		var side := -1.0 if i < half else 1.0
+		var k := i if i < half else i - half
+		add_cabinet(studio[i], Transform3D(Basis(), Vector3(side * (5.9 + k * 1.3), 0, -HZ + 0.7)))
+	if not studio.is_empty():
+		for side in [-1.0, 1.0]:
+			var ss := Label3D.new()
+			ss.text = "HER STUDIOS\nsound · art · tools, on the site"
+			ss.font = DeepFieldTheme.display_font()
+			ss.font_size = 34
+			ss.pixel_size = 0.008
+			ss.outline_size = 10
+			ss.outline_modulate = Color(0, 0, 0, 0.8)
+			ss.modulate = Color("#c7a6ff")
+			ss.position = Vector3(side * (5.9 + (half - 1) * 0.65), 3.75, -HZ + 0.25)
+			add_child(ss)
 	rave = RaveHall.new()
 	add_child(rave)
 	rave.build(self, territory, HX, HZ)
@@ -79,6 +99,8 @@ const VIEWS := {
 	"cabinets_far": [Vector3(10.0, 1.7, 2.0), Vector3(-11.3, 1.9, -2.0)],
 	"tables": [Vector3(0.0, 3.0, 9.0), Vector3(0.0, 0.6, 4.0)],
 	"site": [Vector3(4.6, 1.8, 4.6), Vector3(6.0, 1.5, 9.4)],
+	"studio": [Vector3(7.8, 2.2, -2.0), Vector3(7.8, 1.6, -9.6)],
+	"top": [Vector3(0.0, 22.0, 0.5), Vector3(0.0, 0.0, 0.0)],
 	"basins": [Vector3(-6.3, 3.2, 1.0), Vector3(-6.3, 2.0, 9.6)],
 }
 
@@ -95,6 +117,11 @@ func _apply_view() -> void:
 	add_child(cam)
 	cam.look_at_from_position(VIEWS[view][0], VIEWS[view][1])
 	cam.current = true
+
+
+static func _studio() -> Array:
+	var path := "res://scripts/arcade/arcade_catalog.gd"
+	return load(path).studio() if ResourceLoader.exists(path) else []
 
 
 static func _site() -> Array:

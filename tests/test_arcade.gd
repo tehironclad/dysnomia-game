@@ -362,3 +362,15 @@ func test_site_cabinets() -> void:
 	check(c.game == null and not c.playable(), "a site cabinet runs no game here")
 	check(c.near_text().contains("browser"), "and says where it plays")
 	c.queue_free()
+
+
+## Her studios (2026-12-05): the rest of her apps on the site's arcade page, as cabinets that open the site.
+func test_her_studios() -> void:
+	var st := ArcadeCatalog.studio()
+	eq(st.size(), 8)
+	for e in st:
+		eq(e["kind"], "site")
+		check(String(e["url"]).begins_with(ArcadeCatalog.SITE_BASE + "/apps/"), e["url"])
+		check(ResourceLoader.exists(String(e["cover"])), "the site's cover, copied: %s" % e["cover"])
+		eq(e["playable"], false)
+
