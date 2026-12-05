@@ -155,42 +155,47 @@ func _lau() -> String:
 	return ps.lau if ps != null and ps.has_lau() else Session.forged_lau
 
 
-func _run_step(key: String) -> void:
-	var nm := _name.text.strip_edges()
-	var sym := _symbol.text.strip_edges().to_upper()
-	var to := ""
-	var data := ""
-	var label := ""
+## Pure-ish: one identity step's transaction (the game's own calls only): {to, data, label} or {error}. `lau` is the
+## player's LAU ("" before the forge); `nm` / `sym` what they typed. Shared by this panel and The Nothing (GenesisPlace).
+static func tx_for(key: String, lau: String, nm: String, sym: String) -> Dictionary:
+	nm = nm.strip_edges()
+	sym = sym.strip_edges().to_upper()
 	match key:
 		"forge":
 			if nm == "" or sym == "":
-				_out.text = "Enter a name and a symbol first."
-				return
-			to = Contracts.LAU_FACTORY
-			data = Abi.encode_call("New(string,string)", [nm, sym])
-			label = "Forge your LAU"
+				return {"error": "Enter a name and a symbol first."}
+			return {"to": Contracts.LAU_FACTORY, "data": Abi.encode_call("New(string,string)", [nm, sym]), "label": "Forge your LAU"}
 		"bind":
-			to = Contracts.CHO
-			data = Abi.encode_call("Enter(address)", [_lau()])
-			label = "Bind your LAU"
+			if lau == "":
+				return {"error": "No LAU yet: forge one first."}
+			return {"to": Contracts.CHO, "data": Abi.encode_call("Enter(address)", [lau]), "label": "Bind your LAU"}
 		"name":
 			if nm == "":
-				_out.text = "Enter a name first."
-				return
-			to = _lau()
-			data = Abi.encode_call("Username(string)", [nm])
-			label = "Name your LAU"
+				return {"error": "Enter a name first."}
+			if lau == "":
+				return {"error": "No LAU yet: forge one first."}
+			return {"to": lau, "data": Abi.encode_call("Username(string)", [nm]), "label": "Name your LAU"}
 		"wake":
-			to = Contracts.SEI
-			data = Abi.encode_call("Start(address,string,string)", [_lau(), (nm if nm != "" else "Dysnomian") + " Yue", sym if sym != "" else "YUE"])
-			label = "Wake your YUE"
+			if lau == "":
+				return {"error": "No LAU yet: forge one first."}
+			return {"to": Contracts.SEI, "data": Abi.encode_call("Start(address,string,string)", [lau, (nm if nm != "" else "Dysnomian") + " Yue", sym if sym != "" else "YUE"]), "label": "Wake your YUE"}
 		"play":
-			to = Contracts.CHOA
-			data = Abi.encode_call("Play(address)", [_lau()])
-			label = "Play"
-	if to == "":
-		_out.text = "No LAU yet: forge one first."
+			if lau == "":
+				return {"error": "No LAU yet: forge one first."}
+			return {"to": Contracts.CHOA, "data": Abi.encode_call("Play(address)", [lau]), "label": "Play"}
+	return {"error": "Not an identity step: " + key}
+
+
+func _run_step(key: String) -> void:
+	var nm := _name.text.strip_edges()
+	var sym := _symbol.text.strip_edges().to_upper()
+	var tx := tx_for(key, _lau(), nm, sym)
+	if tx.has("error"):
+		_out.text = String(tx["error"])
 		return
+	var to: String = tx["to"]
+	var data: String = tx["data"]
+	var label: String = tx["label"]
 	_busy = true
 	refresh_view()
 	var res: Dictionary = await Wallet.send(label, to, data)
