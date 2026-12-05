@@ -5,6 +5,8 @@ extends Node3D
 ## frozen otherwise, to spare low-end PCs); a paid credit starts a real run.
 ## Using a cabinet dives into it (ArcadeDive): the camera pushes into this
 ## screen and you land in the game's 3D world, or this screen full-size.
+## A box (ArcadeCatalog kind "box") holds several similar games behind one marquee: `entry` is the
+## one picked (`select(i)`, from the dive's menu), its attract on the screen, its name on the bezel.
 
 const NEAR := 9.0
 ## The Use reach, from the play spot: the HUD prompt, this floating title and Use all start here
@@ -15,7 +17,9 @@ const MARQUEE := Vector2(1.16, 0.66)  # the backlit marquee topper (m), wider th
 const MARQUEE_TEXT := Vector2(1.08, 0.56)  # the area its letters may fill
 const MARQUEE_Y := 2.1
 
-var entry: Dictionary = {}
+var entry: Dictionary = {}  ## the game this cabinet runs now (a box's pick)
+var box: Dictionary = {}  ## a box: {id, title, blurb, games}; {} for a one-game cabinet
+var pick := 0  ## which of the box's games is `entry`
 var game: Node  # ArcadeGame
 var viewport: SubViewport
 var _screen_mat: StandardMaterial3D
@@ -26,10 +30,18 @@ var near_sub: Label3D
 var today_badge: Label3D  ## "TODAY": this cabinet runs today's challenge (DailyChallenge), free
 var _near := 0.0
 var _near_on := false
+var _bezel_title: Label3D
+var _site_nodes: Array = []
+var _accent := Color.WHITE
 
 
 func setup(p_entry: Dictionary, accent: Color) -> void:
-	entry = p_entry
+	_accent = accent
+	if p_entry.get("kind", "") == "box" and not (p_entry.get("games", []) as Array).is_empty():
+		box = p_entry
+		entry = (box["games"] as Array)[0]
+	else:
+		entry = p_entry
 	var body_mat := StandardMaterial3D.new()
 	body_mat.albedo_color = Color(0.06, 0.06, 0.08)
 	body_mat.metallic = 0.3
@@ -83,12 +95,7 @@ func setup(p_entry: Dictionary, accent: Color) -> void:
 	bg.color = Color.BLACK
 	bg.size = Vector2(320, 240)
 	viewport.add_child(bg)
-	game = _make_game()
-	if game:
-		viewport.add_child(game)
-		game.attract()
-	elif entry.get("kind", "") == "site":
-		_site_screen()
+	_fill_screen()
 	var screen := MeshInstance3D.new()
 	var q := QuadMesh.new()
 	q.size = Vector2(0.64, 0.48)
@@ -101,7 +108,7 @@ func setup(p_entry: Dictionary, accent: Color) -> void:
 	add_child(screen)
 	_build_bezel(screen.transform, accent)
 	_build_near_label(accent)
-	mark_today(is_today())
+	mark_today(has_today())
 	var body := StaticBody3D.new()
 	add_child(body)
 	var cs := CollisionShape3D.new()
@@ -171,7 +178,7 @@ func _build_marquee(accent: Color) -> void:
 	for sy in [-1.0, 1.0]:
 		_box(Vector3(MARQUEE.x + 0.04, 0.018, 0.02), Vector3(0, MARQUEE_Y + sy * (MARQUEE.y * 0.5 + 0.02), 0.37), glow)
 	var font := DeepFieldTheme.display_font()
-	var fit := marquee_fit(String(entry.get("title", "?")), font, 96, MARQUEE_TEXT.x, MARQUEE_TEXT.y)
+	var fit := marquee_fit(marquee_title(), font, 96, MARQUEE_TEXT.x, MARQUEE_TEXT.y)
 	marquee_label = Label3D.new()
 	marquee_label.name = "Marquee"
 	marquee_label.text = fit["text"]
@@ -205,10 +212,10 @@ func _build_bezel(screen_xf: Transform3D, accent: Color) -> void:
 	var font := DeepFieldTheme.display_font()
 	var l := Label3D.new()
 	l.name = "BezelTitle"
-	l.text = String(entry.get("title", "?")).to_upper()
 	l.font = font
 	l.font_size = 64
-	l.pixel_size = minf(0.62 / maxf(1.0, font.get_string_size(l.text, HORIZONTAL_ALIGNMENT_LEFT, -1, 64).x), 0.07 / font.get_height(64))
+	_bezel_title = l
+	_title_bezel()
 	l.modulate = accent.lerp(Color.WHITE, 0.45)
 	l.outline_size = 0
 	l.autowrap_mode = TextServer.AUTOWRAP_OFF
@@ -219,7 +226,7 @@ func _build_bezel(screen_xf: Transform3D, accent: Color) -> void:
 func _build_near_label(accent: Color) -> void:
 	near_title = Label3D.new()
 	near_title.name = "NearTitle"
-	near_title.text = String(entry.get("title", "?")).to_upper()
+	near_title.text = marquee_title().to_upper()
 	near_title.font = DeepFieldTheme.display_font()
 	near_title.font_size = 72
 	near_title.pixel_size = 0.0042
@@ -259,6 +266,7 @@ func _site_screen() -> void:
 		tr.size = Vector2(320, 200)
 		tr.position = Vector2(0, 8)
 		viewport.add_child(tr)
+		_site_nodes.append(tr)
 	var l := Label.new()
 	l.text = "ON ENTERDYSNOMIA.COM"
 	l.add_theme_font_size_override("font_size", 14)
@@ -267,10 +275,18 @@ func _site_screen() -> void:
 	l.size = Vector2(320, 24)
 	l.position = Vector2(0, 212)
 	viewport.add_child(l)
+	_site_nodes.append(l)
 	viewport.render_target_update_mode = SubViewport.UPDATE_ONCE
 
 
 func near_text() -> String:
+	if not box.is_empty():
+		var n := games().size()
+		if entry.get("kind", "") == "site":
+			return "%d on the site · pick one inside · free" % n
+		if has_today():
+			return "%d games · TODAY'S CHALLENGE inside · %s" % [n, Prices.menu_line()]
+		return "%d games · pick one inside · %s" % [n, Prices.menu_line()]
 	if entry.get("kind", "") == "site":
 		return "on the site · opens your browser · free"
 	if not playable():
@@ -280,9 +296,78 @@ func near_text() -> String:
 	return Prices.menu_line()
 
 
-## True when this cabinet runs today's challenge game (the same for everyone, by the UTC date).
+## The marquee's words: the box's name, or the game's.
+func marquee_title() -> String:
+	return String(box.get("title", "?")) if not box.is_empty() else String(entry.get("title", "?"))
+
+
+## The games this cabinet holds (a box's, or its one).
+func games() -> Array:
+	return box.get("games", []) if not box.is_empty() else [entry]
+
+
+## Picks game i of the box: its attract on the screen, its name on the bezel. No-op for one-game cabinets.
+func select(i: int) -> void:
+	var gs := games()
+	if box.is_empty() or gs.is_empty():
+		return
+	i = posmod(i, gs.size())
+	if i == pick and game != null:
+		return
+	pick = i
+	entry = gs[i]
+	_fill_screen()
+	_title_bezel()
+	if near_sub:
+		near_sub.text = near_text()
+
+
+## Which of the box's games is today's challenge (-1: none).
+func today_index() -> int:
+	var today := DailyChallenge.game_for(DailyChallenge.day_of(int(Time.get_unix_time_from_system())))
+	var gs := games()
+	for i in gs.size():
+		if gs[i].get("kind", "game") == "game" and String(gs[i].get("id", "")) == today:
+			return i
+	return -1
+
+
+## True when the cabinet holds today's challenge game (the gold badge).
+func has_today() -> bool:
+	return today_index() >= 0
+
+
+## True when the game picked now is today's challenge game (the same for everyone, by the UTC date).
 func is_today() -> bool:
 	return entry.get("kind", "game") == "game" and String(entry.get("id", "")) == DailyChallenge.game_for(DailyChallenge.day_of(int(Time.get_unix_time_from_system())))
+
+
+## The screen: the picked game's attract, or a site page's cover.
+func _fill_screen() -> void:
+	if game and is_instance_valid(game):
+		game.queue_free()
+	game = null
+	for n in _site_nodes:
+		if is_instance_valid(n):
+			n.queue_free()
+	_site_nodes.clear()
+	game = _make_game()
+	if game:
+		viewport.add_child(game)
+		game.attract()
+		if not _awake:
+			game.process_mode = Node.PROCESS_MODE_DISABLED
+		viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS if _awake else SubViewport.UPDATE_DISABLED
+	elif entry.get("kind", "") == "site":
+		_site_screen()
+
+
+func _title_bezel() -> void:
+	if _bezel_title == null:
+		return
+	var font := _bezel_title.font
+	_bezel_title.text = String(entry.get("title", "?")).to_upper()
+	_bezel_title.pixel_size = minf(0.62 / maxf(1.0, font.get_string_size(_bezel_title.text, HORIZONTAL_ALIGNMENT_LEFT, -1, 64).x), 0.07 / font.get_height(64))
 
 
 ## The gold "TODAY" over the marquee (a new UTC day moves it: GamesPlace calls this).
@@ -307,7 +392,7 @@ func mark_today(on: bool) -> void:
 func set_near(on: bool) -> void:
 	_near_on = on
 	if on and near_title and not near_title.visible:
-		mark_today(is_today())
+		mark_today(has_today())
 		near_sub.text = near_text()
 		near_title.visible = true
 		near_sub.visible = true

@@ -63,7 +63,8 @@ func _ready() -> void:
 	tg_screen.position = PubRoom.TV_AT
 	tg_screen.rotation_degrees.y = PubRoom.TV_YAW_DEG
 	add_child(tg_screen)
-	var entries: Array = load("res://scripts/places/arcade_place.gd")._catalog().filter(func(e): return e.get("playable", true) and e.get("kind", "game") != "cartridge")
+	# Three cabinets: the game boxes (ArcadeCatalog.pub(): every paid game, picked inside each box's menu).
+	var entries: Array = load("res://scripts/arcade/arcade_catalog.gd").pub()
 	for i in mini(3, entries.size()):
 		add_cabinet(entries[i], Transform3D(Basis(Vector3.UP, PI * 0.5), Vector3(-HX + 0.7, 0, -2.6 + i * 1.3)))
 	add_pool_table(Transform3D(Basis(), Vector3(4.0, 0, 1.8)))

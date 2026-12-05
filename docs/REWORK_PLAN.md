@@ -632,6 +632,8 @@ look-only tour**; characters = **her chip creatures replace the human bodies**; 
   seated in the Void as her plush teddies, clockwork keys turning, humming her tones.
 - **12.19 Her FET ATLAS deck** [x] (LEARNINGS §42). All 5,790 FET cards read from The QFNs Book (`tools/fet_atlas.py` →
   `assets/data/fet_atlas.json`, `FetAtlas`); the ATLAS Duel cabinet plays them on her EDO, YI and Rec figures.
+- **12.20 Arcade boxes** [x] (LEARNINGS §42). Similar games share a cabinet, picked in its menu: eight cabinets for
+  every game, cartridge, basin, site game and studio (`ArcadeCatalog.hall()`).
 
 ## 6. Verification
 

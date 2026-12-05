@@ -24,6 +24,7 @@ var seat: TableSeat  ## sitting at the pool or card table (first person)
 var pool_seat: PoolSeat
 var card_seat: CardSeat
 var _cab: ArcadeCabinet
+var _dive_ctx := {}
 var _running := false
 var _busy := false
 var _pay_label := ""
@@ -411,6 +412,9 @@ func _unhandled_input(event: InputEvent) -> void:
 		elif event.is_action_pressed("daily_practice") and _cab and _cab.is_today():
 			get_viewport().set_input_as_handled()
 			_start_daily(true)
+		elif _cab and not _cab.box.is_empty() and not _running and dive.menu.visible and (event.is_action_pressed("move_left") or event.is_action_pressed("move_right")):
+			get_viewport().set_input_as_handled()
+			_pick_game(-1 if event.is_action_pressed("move_left") else 1)
 		return
 	if not _walk_up.is_empty():
 		if event.is_action_pressed("ui_cancel"):
@@ -506,7 +510,7 @@ func _stand() -> void:
 ## Tools and previews: stand the player `back` metres in front of the cabinet running `id`, facing it.
 func preview_near(id: String, back: float = 2.2) -> void:
 	for c in cabinets:
-		if String(c.entry.get("id", "")) != id:
+		if not _holds(c, id):
 			continue
 		player.global_position = c.to_global(Vector3(0, 0.1, back))
 		player.rotation.y = c.global_rotation.y
@@ -544,7 +548,26 @@ func preview_seat(kind: String, phase: String) -> void:
 # cabinet's high-score board (this computer only), leave. A run hides the menu; game over brings it
 # back with the score. Esc ends a run (the score counts), then leaves.
 
+## Does cabinet c run (or hold, for a box: then it is picked) the game `id`? The box's own id counts too.
+func _holds(c: ArcadeCabinet, id: String) -> bool:
+	if String(c.box.get("id", "")) == id:
+		return true
+	var gs := c.games()
+	for i in gs.size():
+		if String(gs[i].get("id", "")) == id:
+			c.select(i)
+			return true
+	return false
+
+
 func _cabinet_prompt(c: ArcadeCabinet, title: String) -> String:
+	if not c.box.is_empty():
+		var n := c.games().size()
+		if c.entry.get("kind", "") == "site":
+			return "dive into %s · %d on enterdysnomia.com, pick one (free)" % [title, n]
+		var credits := ArcadePay.credits(Session.wallet, qing)
+		return "dive into %s · %d games, pick one inside · %s%s" % [title, n, Prices.menu_line(),
+			(" · %d play%s left" % [credits, "" if credits == 1 else "s"]) if credits > 0 else ""]
 	if c.entry.get("kind", "") == "site":
 		return "play %s on enterdysnomia.com (opens your browser, free)" % title
 	if not c.playable():
@@ -564,6 +587,8 @@ func _build_dive() -> void:
 	dive.view_pressed.connect(func(): dive.toggle_view())
 	dive.daily_pressed.connect(_start_daily.bind(false))
 	dive.daily_practice_pressed.connect(_start_daily.bind(true))
+	dive.pick_pressed.connect(_pick_game)
+	dive.site_pressed.connect(_open_site_page)
 	dive.entered.connect(func():
 		if not _running:
 			dive.show_menu())
@@ -572,12 +597,11 @@ func _build_dive() -> void:
 func _open_cabinet(c: ArcadeCabinet) -> void:
 	if dive.is_active():
 		return
-	if c.entry.get("kind", "") == "site":
-		# The site's own page in the player's browser (a constant URL: ArcadeCatalog.SITE_BASE + its path).
-		var url := String(c.entry.get("url", ""))
-		if url.begins_with(ArcadeCatalog.SITE_BASE + "/"):
-			OS.shell_open(url)
+	if c.entry.get("kind", "") == "site" and c.box.is_empty():
+		_open_site_page(c)
 		return
+	if not c.box.is_empty() and c.today_index() >= 0:
+		c.select(c.today_index())  # a box holding today's challenge opens on it
 	_cab = c
 	_running = false
 	_last_score = -1
@@ -587,9 +611,34 @@ func _open_cabinet(c: ArcadeCabinet) -> void:
 	prompt_label.text = ""
 	if c.game and not c.game.game_over.is_connected(_on_game_over):
 		c.game.game_over.connect(_on_game_over)
-	dive.enter(c, {"qing": qing, "territory": territory, "accent": accent, "model": player.get_node_or_null("PlayerModel")})
+	_dive_ctx = {"qing": qing, "territory": territory, "accent": accent, "model": player.get_node_or_null("PlayerModel")}
+	dive.enter(c, _dive_ctx)
 	_refresh_play()
 	_read_balance()
+
+
+## A site page in the player's browser (a constant URL: ArcadeCatalog.SITE_BASE + its path, never a server's link).
+func _open_site_page(c: ArcadeCabinet = null) -> void:
+	var cab := c if c != null else _cab
+	if cab == null or cab.entry.get("kind", "") != "site":
+		return
+	var url := String(cab.entry.get("url", ""))
+	if url.begins_with(ArcadeCatalog.SITE_BASE + "/"):
+		OS.shell_open(url)
+
+
+## A box: the previous (-1) or next (+1) game, while the menu is up (never during a run or a payment).
+func _pick_game(delta: int) -> void:
+	if _cab == null or _cab.box.is_empty() or _running or _busy or not dive.is_inside():
+		return
+	if _cab.game and _cab.game.game_over.is_connected(_on_game_over):
+		_cab.game.game_over.disconnect(_on_game_over)
+	_cab.select(_cab.pick + delta)
+	if _cab.game and not _cab.game.game_over.is_connected(_on_game_over):
+		_cab.game.game_over.connect(_on_game_over)
+	_last_score = -1
+	dive.rebind(_cab, _dive_ctx)
+	_refresh_play()
 
 
 func _refresh_play(note: String = "") -> void:
@@ -598,8 +647,15 @@ func _refresh_play(note: String = "") -> void:
 	var n := ArcadePay.credits(Session.wallet, qing)
 	var blocker := ChatController._signer_blocker()  # paying needs a wallet on PulseChain, not a LAU
 	var title := String(_cab.entry.get("title", ""))
-	dive.menu_title.text = title.to_upper() + " · " + String(territory.get("name", ""))
+	var boxed := not _cab.box.is_empty()
+	dive.menu_title.text = ((_cab.marquee_title().to_upper() + " · ") if boxed else "") + title.to_upper() + " · " + String(territory.get("name", ""))
 	dive.menu_blurb.text = String(_cab.entry.get("blurb", ""))
+	dive.pick_row.visible = boxed and not _running
+	if boxed:
+		dive.pick_label.text = "%d / %d · %s%s" % [_cab.pick + 1, _cab.games().size(), title.to_upper(), "  ★ TODAY" if _cab.is_today() else ""]
+	var site: bool = _cab.entry.get("kind", "") == "site"
+	dive.site_button.visible = site
+	dive.site_button.text = "Open %s on the site →" % title
 	dive.pay_button.text = "Buy 1 play · %s" % Prices.play_text()
 	dive.pay_button.visible = _cab.playable() and not _running
 	dive.strip_button.text = Prices.strip_button()
@@ -616,7 +672,9 @@ func _refresh_play(note: String = "") -> void:
 	dive.start_button.disabled = _busy or n <= 0
 	var info := "%s: AFFECTION.transfer to %s's QING contract (its own balance), checked in the receipt on chain before the game starts. A strip is one approval, gas once; each run is seeded by its play (SHA-256 of the strip's tx and the play number). Plays left here: %d." % [
 		Prices.menu_line(), String(territory.get("name", "")), n]
-	if not _cab.playable():
+	if site:
+		info = "On enterdysnomia.com: it opens in your browser. Free; nothing on chain."
+	elif not _cab.playable():
 		info = "This cartridge runs by itself on the Folklore CPU: it shows here for free and takes no credits."
 	if _last_score >= 0:
 		info = "GAME OVER · score %s%s\n%s" % [ArcadeScores.grouped(_last_score), (" · #%d on this cabinet's board" % _last_rank) if _last_rank > 0 else "", info]
@@ -842,7 +900,7 @@ func _on_stage(label: String, stage: String, info: Dictionary) -> void:
 ## "menu" lands with the menu up. classic: the cabinet's own screen instead of the 3D world.
 func preview_dive(id: String, phase: String = "inside", classic: bool = false) -> void:
 	for c in cabinets:
-		if String(c.entry.get("id", "")) != id:
+		if not _holds(c, id):
 			continue
 		player.global_position = c.play_spot()
 		player.rotation.y = c.global_rotation.y

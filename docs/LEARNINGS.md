@@ -1982,6 +1982,22 @@ merged.
   at 6 / 16 / two in REC's first figure (ours); the card shows her kingdom glyph, FET number, title, organism and package.
   Shots: `--dive=atlas_duel [--classic]`. Tests: `tests/test_fet_atlas.gd`.
 
+- **Boxes: similar games in one cabinet** (2026-12-05, the player's idea). `ArcadeCatalog.hall()` is what the arcade
+  stands: eight cabinets for every entry, each in exactly one (`tests/test_arcade_boxes.gd`). Boxes (kind "box":
+  {id, title, blurb, games}): Void Runners (Entropy Drift, Void Lanes, Qing Orbit, YUE Courier), Number Games (Bar
+  Raiser, Motzkin Sieve, Pact Forge), Card Duels (Folklore Duel, ATLAS Duel), Folklore 6502 (her cartridges), Her
+  Eight Basins, On the Site (her six site games), Her Studios (her eight apps); Ssang keeps a cabinet of its own
+  (`SINGLES`). Which games go together is ours (`GAME_BOXES`). Four a side wall, 3 m apart; the pub stands the three
+  game boxes (`ArcadeCatalog.pub()`).
+- `ArcadeCabinet` holds a box: the marquee says the box, `entry` is the pick (`select(i)`: its attract on the screen,
+  its name on the bezel), `today_index()`/`has_today()` (the ★ TODAY badge if today's challenge is inside; diving in
+  opens on it), `is_today()` the pick. The dive's menu has the picker (◀ n / N · GAME ▶, buttons or move_left/right
+  while the menu is up, never during a run or a payment): `ArcadeDive.rebind` swaps the 3-D world in place; a site
+  page shows its cover and "Open … on the site →" (a constant URL, as before). Credits are per wallet and QING, so a
+  pick changes nothing paid; scores stay per game id. `--dive=<game id or box id>` and `--near=` find a game inside its
+  box and pick it. Shots: `--view=cabinets|boxes`, `--dive=atlas_duel --dive-phase=menu`, `--dive=site_gauntlet
+  --dive-phase=menu`.
+
 ## 43. Buildings wear her packages (2026-12-05)
 
 - Her tsfi2 notebook stacks the Dysnomia VM's Akiko layers on packages: L1 QFN-64 · L2 LFBGA-256 · L3 VSEn CTC-28 ·

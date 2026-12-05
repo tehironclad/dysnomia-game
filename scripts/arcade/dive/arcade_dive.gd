@@ -24,6 +24,8 @@ signal daily_pressed  ## today's challenge: a free scored try (DailyRun)
 signal daily_practice_pressed  ## today's challenge: free practice on another seed
 signal entered
 signal exited
+signal pick_pressed(delta: int)  ## a box: the previous (-1) or next (+1) game
+signal site_pressed  ## a site page: open it in the browser
 
 enum Phase { IDLE, ENTERING, INSIDE, LEAVING }
 
@@ -62,6 +64,9 @@ var daily_button: Button
 var daily_practice_button: Button
 var scores_title: Label
 var scores_label: Label
+var pick_row: HBoxContainer  ## a box's game picker: ◀ the game ▶ (hidden for one-game cabinets)
+var pick_label: Label
+var site_button: Button  ## a site page: open it on enterdysnomia.com
 
 var _fx: ColorRect
 var _mat: ShaderMaterial
@@ -140,7 +145,9 @@ func _ready() -> void:
 ## (the move keys and fire), then the view switch and Esc.
 func controls_rows() -> Array:
 	var rows: Array = []
-	if world != null and not classic:
+	if cab and cab.entry.get("kind", "") == "site":
+		pass  # a site page: nothing to play here, only to open
+	elif world != null and not classic:
 		rows = world.controls_list()
 	elif cab and cab.game and not cab.game.controls().is_empty():
 		rows = cab.game.controls().duplicate()  # the game's own keys (the basins)
@@ -149,6 +156,8 @@ func controls_rows() -> Array:
 			[ControlsHelp.key_of("jump"), "fire"]]
 	if world != null:
 		rows.append([ControlsHelp.key_of("arcade_view"), "3D world" if classic else "classic screen"])
+	if cab and not cab.box.is_empty() and not running:
+		rows.append(["%s / %s" % [ControlsHelp.key_of("move_left"), ControlsHelp.key_of("move_right")], "pick a game (this menu)"])
 	rows.append(["Esc", "end the run" if running else "leave"])
 	return rows
 
@@ -200,19 +209,7 @@ func enter(c: ArcadeCabinet, ctx: Dictionary) -> void:
 	source_text = ""
 	c.set_awake(true)
 	_player_model = ctx.get("model")
-	var wpath := String(c.entry.get("world", ""))
-	world = null
-	if c.game and wpath != "" and ResourceLoader.exists(wpath):
-		_vp = SubViewport.new()
-		_vp.own_world_3d = true
-		_vp.size = _world_size()
-		_vp.msaa_3d = Viewport.MSAA_2X if Config.level() >= 2 else Viewport.MSAA_DISABLED
-		_vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
-		add_child(_vp)
-		world = load(wpath).new()
-		_vp.add_child(world)
-		world.bind(c.game, ctx)
-		world.prepare_demo()
+	_make_world(c, ctx)
 	_set_classic(world == null)
 	# The dive camera starts where the player's camera is.
 	_from_cam = get_viewport().get_camera_3d()
@@ -238,6 +235,39 @@ func enter(c: ArcadeCabinet, ctx: Dictionary) -> void:
 	_clock = 0.0
 	phase = Phase.ENTERING
 	_enter_frame(0.0)
+
+
+## The picked game's 3-D world (none for a cartridge, a basin or a site page: the cabinet's own screen then).
+func _make_world(c: ArcadeCabinet, ctx: Dictionary) -> void:
+	var wpath := String(c.entry.get("world", ""))
+	world = null
+	if c.game and wpath != "" and ResourceLoader.exists(wpath):
+		_vp = SubViewport.new()
+		_vp.own_world_3d = true
+		_vp.size = _world_size()
+		_vp.msaa_3d = Viewport.MSAA_2X if Config.level() >= 2 else Viewport.MSAA_DISABLED
+		_vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+		add_child(_vp)
+		world = load(wpath).new()
+		_vp.add_child(world)
+		world.bind(c.game, ctx)
+		world.prepare_demo()
+
+
+## A box's pick changed while inside: the old world goes, the new game's comes (or its own screen).
+func rebind(c: ArcadeCabinet, ctx: Dictionary) -> void:
+	if phase != Phase.INSIDE or c != cab:
+		return
+	if world:
+		world.unbind()
+	if _vp:
+		_vp.queue_free()
+	_vp = null
+	world = null
+	_make_world(c, ctx)
+	_set_classic(world == null)
+	_hud.visible = world != null and not classic
+	_rows_key = ""
 
 
 func _world_size() -> Vector2i:
@@ -601,6 +631,30 @@ func _build_menu(root: Control) -> void:
 	menu_title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	menu_title.custom_minimum_size = Vector2(560, 0)
 	col.add_child(menu_title)
+	pick_row = HBoxContainer.new()
+	pick_row.add_theme_constant_override("separation", 10)
+	pick_row.visible = false
+	col.add_child(pick_row)
+	var prev := Button.new()
+	prev.text = "◀"
+	prev.custom_minimum_size = Vector2(56, 40)
+	prev.focus_mode = Control.FOCUS_NONE
+	prev.pressed.connect(func(): pick_pressed.emit(-1))
+	pick_row.add_child(prev)
+	pick_label = Label.new()
+	pick_label.theme_type_variation = "DisplayLabel"
+	pick_label.add_theme_font_size_override("font_size", 22)
+	pick_label.add_theme_color_override("font_color", GOLD)
+	pick_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	pick_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	pick_label.clip_text = true
+	pick_row.add_child(pick_label)
+	var nxt := Button.new()
+	nxt.text = "▶"
+	nxt.custom_minimum_size = Vector2(56, 40)
+	nxt.focus_mode = Control.FOCUS_NONE
+	nxt.pressed.connect(func(): pick_pressed.emit(1))
+	pick_row.add_child(nxt)
 	menu_blurb = Label.new()
 	menu_blurb.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	menu_blurb.custom_minimum_size = Vector2(560, 0)
@@ -625,6 +679,8 @@ func _build_menu(root: Control) -> void:
 	pay_button = _button(row, "Pay", pay_pressed)
 	strip_button = _button(row, "Strip", strip_pressed)
 	start_button = _button(row, "Play", start_pressed)
+	site_button = _button(row, "Open on the site →", site_pressed)
+	site_button.visible = false
 	var row2 := HBoxContainer.new()
 	row2.add_theme_constant_override("separation", 10)
 	col.add_child(row2)

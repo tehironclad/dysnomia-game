@@ -214,6 +214,73 @@ static func find(id: String) -> Dictionary:
 	return {}
 
 
+# ── boxes: similar games behind one marquee, picked in the dive's menu (2026-12-05, the player's idea) ──────────────
+
+## The game boxes: which originals stand together. Ours.
+const GAME_BOXES := [
+	{"id": "box_runners", "title": "Void Runners", "blurb": "Steer, catch and dodge: four games of flight through the Void.",
+		"ids": ["entropy_drift", "void_lanes", "qing_orbit", "yue_courier"]},
+	{"id": "box_numbers", "title": "Number Games", "blurb": "Bars, primes and pacts: three games of her numbers.",
+		"ids": ["bar_raiser", "motzkin_sieve", "pact_forge"]},
+	{"id": "box_cards", "title": "Card Duels", "blurb": "Pick a figure, beat the house: the NoNukes folklore deck or her FET ATLAS.",
+		"ids": ["folklore_duel", "atlas_duel"]},
+]
+## Games that keep a cabinet of their own.
+const SINGLES := ["ssang"]
+
+
+## A box entry: {id, kind "box", title, blurb, games: [entries]} (games in the given order; ids not found are skipped).
+static func make_box(id: String, title: String, blurb: String, entries: Array) -> Dictionary:
+	return {"id": id, "kind": "box", "title": title, "blurb": blurb, "games": entries, "playable": true}
+
+
+static func game_boxes() -> Array:
+	var by_id := {}
+	for e in games():
+		by_id[e["id"]] = e
+	var out: Array = []
+	for b in GAME_BOXES:
+		var es: Array = []
+		for id in b["ids"]:
+			if by_id.has(id):
+				es.append(by_id[id])
+		if not es.is_empty():
+			out.append(make_box(b["id"], b["title"], b["blurb"], es))
+	return out
+
+
+## What the arcade hall stands: the game boxes, the singles, her cartridges, her basins, the site's games, her studios.
+## Every catalogue entry in exactly one cabinet.
+static func hall() -> Array:
+	var out := game_boxes()
+	for id in SINGLES:
+		var e := find(id)
+		if not e.is_empty():
+			out.append(e)
+	var carts := games().filter(func(e): return e["kind"] == "cartridge")
+	if not carts.is_empty():
+		out.append(make_box("box_carts", "Folklore 6502", "Her cartridges on the Folklore CPU: the games take credits, the art plays free.", carts))
+	out.append(make_box("box_basins", "Her Eight Basins", "Memory · Decision · Perception · Intention · Action · Reflex · Equilibrium · Seal: her TAXON experiments.", basins()))
+	out.append(make_box("box_site", "On the Site", "Her ported games on enterdysnomia.com: pick one, it opens in your browser. Free.", site()))
+	out.append(make_box("box_studio", "Her Studios", "Her sound, art and tools on enterdysnomia.com: pick one, it opens in your browser. Free.", studio()))
+	return out
+
+
+## What the pub stands: the game boxes and the singles (the paid games only).
+static func pub() -> Array:
+	var out := game_boxes()
+	for id in SINGLES:
+		var e := find(id)
+		if not e.is_empty():
+			out.append(e)
+	return out
+
+
+## The games behind an entry: a box's, or the entry itself.
+static func games_of(e: Dictionary) -> Array:
+	return e.get("games", []) if e.get("kind", "") == "box" else [e]
+
+
 ## Cartridge entries from the manifests (empty if they can't be read).
 static func cartridges() -> Array:
 	var out: Array = []

@@ -16,54 +16,15 @@ func _ready() -> void:
 	load_territory()
 	floor_y = 0.0
 	_environment()
-	var entries: Array = _catalog()
-	var left := entries.slice(0, (entries.size() + 1) / 2)
-	var right := entries.slice((entries.size() + 1) / 2)
-	# Along the side walls from the back corners (her studios) to the credits counter (left, from z 5.3): 1.2 m apart.
+	# The cabinets (ArcadeCatalog.hall(), 2026-12-05): similar games share a box (pick one inside its menu), her
+	# cartridges, basins, site games and studios each one box; four along each side wall, 3 m apart.
+	var hall: Array = _hall()
+	var left := hall.slice(0, (hall.size() + 1) / 2)
+	var right := hall.slice((hall.size() + 1) / 2)
 	for i in left.size():
-		add_cabinet(left[i], Transform3D(Basis(Vector3.UP, PI * 0.5), Vector3(-HX + 0.7, 0, -7.2 + i * 1.2)))
+		add_cabinet(left[i], Transform3D(Basis(Vector3.UP, PI * 0.5), Vector3(-HX + 0.7, 0, -6.0 + i * 3.0)))
 	for i in right.size():
-		add_cabinet(right[i], Transform3D(Basis(Vector3.UP, -PI * 0.5), Vector3(HX - 0.7, 0, -7.2 + i * 1.2)))
-	# Her basins (ArcadeCatalog.basins()): along the front wall, left of the door (the credits counter beyond them).
-	var bs: Array = load("res://scripts/arcade/arcade_catalog.gd").basins() if ResourceLoader.exists("res://scripts/arcade/arcade_catalog.gd") else []
-	for i in bs.size():
-		add_cabinet(bs[i], Transform3D(Basis(Vector3.UP, PI), Vector3(-2.3 - i * 1.15, 0, HZ - 0.7)))
-	if not bs.is_empty():
-		var sign := Label3D.new()
-		sign.text = "HER EIGHT BASINS\nMemory · Decision · Perception · Intention\nAction · Reflex · Equilibrium · Seal"
-		sign.font = DeepFieldTheme.display_font()
-		sign.font_size = 34
-		sign.pixel_size = 0.008
-		sign.modulate = Color("#c9b8ea")
-		sign.outline_size = 10
-		sign.outline_modulate = Color(0, 0, 0, 0.8)
-		sign.position = Vector3(-2.3 - (bs.size() - 1) * 0.575, 3.75, HZ - 0.25)
-		sign.rotation_degrees.y = 180.0
-		add_child(sign)
-	# The site's catalogue (ArcadeCatalog.site()): along the front wall, right of the door, facing in.
-	var site: Array = _site()
-	for i in site.size():
-		add_cabinet(site[i], Transform3D(Basis(Vector3.UP, PI), Vector3(2.7 + i * 1.3, 0, HZ - 0.7)))
-	# Her studios (ArcadeCatalog.studio()): the sound and art apps from the site, in the back corners either side of
-	# the stage (the side walls are the catalogue's), facing in.
-	var studio: Array = _studio()
-	var half := (studio.size() + 1) / 2
-	for i in studio.size():
-		var side := -1.0 if i < half else 1.0
-		var k := i if i < half else i - half
-		add_cabinet(studio[i], Transform3D(Basis(), Vector3(side * (5.9 + k * 1.3), 0, -HZ + 0.7)))
-	if not studio.is_empty():
-		for side in [-1.0, 1.0]:
-			var ss := Label3D.new()
-			ss.text = "HER STUDIOS\nsound · art · tools, on the site"
-			ss.font = DeepFieldTheme.display_font()
-			ss.font_size = 34
-			ss.pixel_size = 0.008
-			ss.outline_size = 10
-			ss.outline_modulate = Color(0, 0, 0, 0.8)
-			ss.modulate = Color("#c7a6ff")
-			ss.position = Vector3(side * (5.9 + (half - 1) * 0.65), 3.75, -HZ + 0.25)
-			add_child(ss)
+		add_cabinet(right[i], Transform3D(Basis(Vector3.UP, -PI * 0.5), Vector3(HX - 0.7, 0, -6.0 + i * 3.0)))
 	rave = RaveHall.new()
 	add_child(rave)
 	rave.build(self, territory, HX, HZ)
@@ -90,19 +51,20 @@ func _ready() -> void:
 	_apply_view()
 
 
-# --- Fixed views for tools/screenshot.gd (--view=rave|dj|dancers|cabinets|cabinets_far|tables|site|basins) ---
+# --- Fixed views for tools/screenshot.gd (--view=rave|dj|dancers|cabinets|cabinets_far|boxes|tables|site|studio|basins|top) ---
 
 const VIEWS := {
 	"rave": [Vector3(0.0, 3.4, 9.2), Vector3(0.0, 1.4, -6.0)],
 	"dj": [Vector3(1.0, 2.1, -4.4), Vector3(0.0, 1.5, -8.4)],
 	"dancers": [Vector3(-5.5, 1.7, 2.6), Vector3(1.0, 1.0, -4.0)],
-	"cabinets": [Vector3(1.0, 1.7, -0.5), Vector3(-11.3, 1.9, -2.5)],
+	"cabinets": [Vector3(-4.0, 2.2, 4.5), Vector3(-11.3, 1.6, -2.0)],
 	"cabinets_far": [Vector3(10.0, 1.7, 2.0), Vector3(-11.3, 1.9, -2.0)],
+	"boxes": [Vector3(4.0, 2.2, 4.5), Vector3(11.3, 1.6, -2.0)],
 	"tables": [Vector3(0.0, 3.0, 9.0), Vector3(0.0, 0.6, 4.0)],
-	"site": [Vector3(4.6, 1.8, 4.6), Vector3(6.0, 1.5, 9.4)],
-	"studio": [Vector3(7.8, 2.2, -2.0), Vector3(7.8, 1.6, -9.6)],
+	"site": [Vector3(7.5, 1.8, 1.5), Vector3(11.3, 1.5, 0.0)],
+	"studio": [Vector3(7.5, 1.8, 4.5), Vector3(11.3, 1.5, 3.0)],
+	"basins": [Vector3(7.5, 1.8, -1.5), Vector3(11.3, 1.5, -3.0)],
 	"top": [Vector3(0.0, 22.0, 0.5), Vector3(0.0, 0.0, 0.0)],
-	"basins": [Vector3(-6.3, 3.2, 1.0), Vector3(-6.3, 2.0, 9.6)],
 }
 
 
@@ -120,14 +82,10 @@ func _apply_view() -> void:
 	cam.current = true
 
 
-static func _studio() -> Array:
+## What the hall stands (ArcadeCatalog.hall(): boxes and singles).
+static func _hall() -> Array:
 	var path := "res://scripts/arcade/arcade_catalog.gd"
-	return load(path).studio() if ResourceLoader.exists(path) else []
-
-
-static func _site() -> Array:
-	var path := "res://scripts/arcade/arcade_catalog.gd"
-	return load(path).site() if ResourceLoader.exists(path) else []
+	return load(path).hall() if ResourceLoader.exists(path) else []
 
 
 static func _catalog() -> Array:
