@@ -139,9 +139,11 @@ func refresh_view() -> void:
 	var lad := Levels.ladder(facts)
 	var pr := Levels.progress(facts)
 	var u = Levels.unlocked(facts)
-	_head.text = "BEGINNING LEVELS · %d OF %d" % [pr[0], pr[1]] if u != true else "BEGINNING LEVELS · ALL DONE"
-	_bar.max_value = pr[1]
-	_bar.value = pr[0]
+	var mv := Levels.moves_now()
+	var total: int = pr[1] + Levels.MOVES.size()
+	_head.text = "BEGINNING LEVELS · %d OF %d" % [pr[0], pr[1]] if u != true else "LEVEL %d OF %d" % [Levels.level_of(facts, mv["facts"]), total]
+	_bar.max_value = pr[1] if u != true else total
+	_bar.value = pr[0] if u != true else Levels.level_of(facts, mv["facts"])
 	_note.text = note
 	_note.visible = note != ""
 	for c in _ladder.get_children():
@@ -153,9 +155,15 @@ func refresh_view() -> void:
 			current = L["id"]
 	if u == true:
 		current = "open"
+		var sub := Label.new()
+		sub.theme_type_variation = "MutedLabel"
+		sub.text = "PAST THE BEGINNING · every one counted from the chain"
+		_ladder.add_child(sub)
+		for L in Levels.moves_ladder(mv["facts"], mv["have"]):
+			_ladder.add_child(_row(L))
 	elif current == "" and u == null:
 		current = "checking"
-	if current != _shown_current:
+	if current != _shown_current or current == "open":
 		_shown_current = current
 		_build_work(current)
 	elif current == "join":
@@ -183,7 +191,7 @@ func _row(L: Dictionary) -> Control:
 	c.theme_type_variation = "MonoLabel"
 	c.add_theme_font_size_override("font_size", DeepFieldTheme.FS_CAPTION)
 	c.add_theme_color_override("font_color", DeepFieldTheme.MUTED)
-	c.text = String(L["call"])
+	c.text = String(L["call"]) + ((" · " + String(L["have"])) if String(L.get("have", "")) != "" else "")
 	h.add_child(c)
 	return h
 
@@ -228,6 +236,17 @@ func _build_work(current: String) -> void:
 			ok.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 			ok.text = "The qingdom is open: every territory is yours to visit. Your QINGs: %d (where you have a bar, read at block %d)." % [Session.bars.size(), Session.bars_block]
 			_work.add_child(ok)
+			var next := {}
+			for L in Levels.moves_ladder(Levels.moves_now()["facts"]):
+				if L["state"] == "current":
+					next = L
+					break
+			var nx := Label.new()
+			nx.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			nx.add_theme_color_override("font_color", Color("#f9a8d4"))
+			nx.text = ("Next, level %d · %s: %s" % [int(next["n"]), String(next["title"]), String(next["plain"])]) if not next.is_empty() \
+				else "Every level the chain can show is done (or still being read: —)."
+			_work.add_child(nx)
 		"checking":
 			var w := Label.new()
 			w.theme_type_variation = "MutedLabel"

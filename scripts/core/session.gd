@@ -22,6 +22,8 @@ var bars_block := -1
 var leading: Array = []
 ## Global ladder rank from the site accelerator (-1 = unknown; never guessed).
 var ladder_rank := -1
+## The site's Hypobar ladder answered (ladder_rank -1 then means "not in its top 100", not "unread").
+var ladder_ok := false
 ## A LAU forged by this client but not yet registered with CHO (between steps).
 var forged_lau := ""
 ## Streak, reactions and days from the wallet's YUE mint logs (PlayerRecord).
@@ -156,8 +158,10 @@ func _read_bars(ps: PlayerState) -> void:
 				lead.append(targets[ti])
 	leading = lead
 	ladder_rank = -1
+	ladder_ok = false
 	var lr: Dictionary = await Chain.site.leaders("hypobar", 100)
 	if lr.get("ok", false) and lr["data"] is Array:
+		ladder_ok = true
 		for i in lr["data"].size():
 			if String(lr["data"][i].get("address", "")).to_lower() == wallet:
 				ladder_rank = i + 1

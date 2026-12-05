@@ -546,8 +546,14 @@ func _refresh_identity() -> void:
 		if L["state"] == "current":
 			next_t = String(L["title"])
 			break
-	_btn["levels"].text = "   " + ("LEVELS · ALL DONE" if lu == true else "BEGINNING LEVELS · %d OF %d" % [lp[0], lp[1]])
-	_set_sub("levels", "the qingdom is open" if lu == true else (("next: " + next_t) if next_t != "" else "checking your identity on chain…"))
+	var mv := Levels.moves_now()
+	var next_m := ""
+	for L in Levels.moves_ladder(mv["facts"]):
+		if L["state"] == "current":
+			next_m = String(L["title"])
+			break
+	_btn["levels"].text = "   " + ("LEVEL %d OF %d" % [Levels.level_of(lf, mv["facts"]), lp[1] + Levels.MOVES.size()] if lu == true else "BEGINNING LEVELS · %d OF %d" % [lp[0], lp[1]])
+	_set_sub("levels", (("the qingdom is open · next: " + next_m) if next_m != "" else "the qingdom is open") if lu == true else (("next: " + next_t) if next_t != "" else "checking your identity on chain…"))
 	_style_door(_btn["levels"], lu == false)
 	if lu == false:
 		_set_sub("explore", ("look-only tour · %s" % String(lively.get("name", "—"))) if not lively.is_empty() else "look-only tour")

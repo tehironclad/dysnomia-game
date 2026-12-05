@@ -37,6 +37,120 @@ const LEVELS := [
 ## What opens the territories (the player's choice, 2026-12-05): a LAU, a YUE and a QING of your own.
 const UNLOCK := ["bind", "wake", "join"]
 
+## Past the beginning (WP 12.6, 2026-12-05): seven more levels, each a count of real moves the chain already shows
+## (Session's reads: YUE.Bar over every QING, the boards you lead among known players, the site's Hypobar ladder, and
+## your YUE mints by DysnomiaTime day, PlayerRecord). Each names the move that earns it and what it lights in the world
+## (Gear's spark, halo, ring and crown; the streak flame on your tower: BarColumns). Nothing is granted here: a level is
+## done when the chain says so, and an unread fact is "—", never "no".
+const MOVES := [
+	{"id": "second", "title": "A second QING", "call": "CHEON.Su at another QING", "need": {"bars": 2},
+		"plain": "Su at a second territory's pylon: a bar there, and your tower on a second skyline."},
+	{"id": "streak3", "title": "Three days running", "call": "a Su (or CHOA.Play) a day", "need": {"streak": 3},
+		"plain": "A move that mints your YUE on three DysnomiaTime days in a row: a flame on your tower while it lasts."},
+	{"id": "three", "title": "Three QINGs", "call": "CHEON.Su at three QINGs", "need": {"bars": 3},
+		"plain": "Bars in three territories: the spark that circles over you."},
+	{"id": "lead", "title": "Lead a board", "call": "the most Hypobar at one QING", "need": {"lead": 1},
+		"plain": "More Hypobar at one QING than any player the game knows: the halo."},
+	{"id": "week", "title": "Seven days running", "call": "a Su a day for a week", "need": {"streak": 7},
+		"plain": "Seven DysnomiaTime days in a row with a move that mints your YUE."},
+	{"id": "ten", "title": "Ten QINGs", "call": "CHEON.Su at ten QINGs", "need": {"bars": 10},
+		"plain": "Bars in ten territories: the ring round you."},
+	{"id": "first", "title": "First on Dysnomia", "call": "the top of the Hypobar ladder", "need": {"rank": 1},
+		"plain": "The most Hypobar of anyone on the site's ladder: the crown."},
+]
+
+
+## Pure: the past-the-beginning facts. `bars_n` -1 = unread; `streak_best` -1 = unread, with `streak_complete` false a
+## floor (more may exist); `leads` -1 = unread; `rank` the ladder place (-1 = not on it) with `rank_ok` = it answered.
+static func moves_facts(bars_n: int, streak_best: int, streak_complete: bool, leads: int, rank: int, rank_ok: bool) -> Dictionary:
+	var f := {}
+	for L in MOVES:
+		var need: Dictionary = L["need"]
+		var v = null
+		if need.has("bars"):
+			v = null if bars_n < 0 else bars_n >= int(need["bars"])
+		elif need.has("streak"):
+			if streak_best >= int(need["streak"]):
+				v = true
+			elif streak_best >= 0 and streak_complete:
+				v = false
+		elif need.has("lead"):
+			v = null if leads < 0 else leads >= int(need["lead"])
+		elif need.has("rank"):
+			if rank >= 1:
+				v = rank <= int(need["rank"])
+			elif rank_ok:
+				v = false
+		f[L["id"]] = v
+	return f
+
+
+## Pure: how far along each one is, for its row ("3 of 5 QINGs"); "" when unread.
+static func moves_have(bars_n: int, streak_best: int, leads: int, rank: int) -> Dictionary:
+	var h := {}
+	for L in MOVES:
+		var need: Dictionary = L["need"]
+		var s := ""
+		if need.has("bars") and bars_n >= 0:
+			s = "%d of %d" % [mini(bars_n, int(need["bars"])), int(need["bars"])]
+		elif need.has("streak") and streak_best >= 0:
+			s = "best %d" % streak_best
+		elif need.has("lead") and leads >= 0:
+			s = "%d led" % leads
+		elif need.has("rank") and rank >= 1:
+			s = "#%d" % rank
+		h[L["id"]] = s
+	return h
+
+
+## Pure: the moves ladder (numbered on from the beginning's seven), states as ladder().
+static func moves_ladder(facts: Dictionary, have: Dictionary = {}) -> Array:
+	var out: Array = []
+	var current_set := false
+	for i in MOVES.size():
+		var L: Dictionary = MOVES[i]
+		var v = facts.get(L["id"])
+		var st := "todo"
+		if v == true:
+			st = "done"
+		elif v == null:
+			st = "unknown"
+		elif not current_set:
+			st = "current"
+			current_set = true
+		out.append({"n": LEVELS.size() + i + 1, "id": L["id"], "title": L["title"], "call": L["call"], "plain": L["plain"],
+			"state": st, "have": String(have.get(L["id"], ""))})
+	return out
+
+
+## The past-the-beginning facts from Session now.
+static func moves_now() -> Dictionary:
+	var r: PlayerRecord = Session.record
+	var rec_ok := r != null and r.ok
+	var bars_n := Session.bars.size() if Session.bars_block > 0 else -1
+	var leads := Session.leading.size() if Session.bars_block > 0 else -1
+	return {
+		"facts": moves_facts(bars_n, r.best if rec_ok else -1, r.complete if rec_ok else false, leads, Session.ladder_rank, Session.ladder_ok),
+		"have": moves_have(bars_n, r.best if rec_ok else -1, leads, Session.ladder_rank),
+	}
+
+
+## Pure: the level you stand at, 0…14: the beginning's required levels done, then each move level done in order.
+static func level_of(facts: Dictionary, moves: Dictionary) -> int:
+	var n := 0
+	for L in LEVELS:
+		if L.get("optional", false):
+			continue
+		if facts.get(L["id"]) != true:
+			return n
+		n += 1
+	for L in MOVES:
+		if moves.get(L["id"]) != true:
+			return n
+		n += 1
+	return n
+
+
 ## The look-only tour's territory for this run of the game: the first one warped to while locked.
 static var demo := ""
 

@@ -1889,6 +1889,15 @@ merged.
   compass until the levels are done, the `levels` key (F4). Shot: `screenshot.gd -- --levels [--session=0x…]`.
 - **Check:** `tests/test_levels.gd` (no wallet, a new wallet up the ladder, unknown never locks, the demo territory).
 
+- Past the beginning (WP 12.6): `Levels.MOVES`, seven more levels numbered 8–14, each a count of moves the chain
+  already shows through Session's reads (no new reads): a second QING, three days running, three QINGs, lead a board,
+  seven days running, ten QINGs, first on Dysnomia. Bars count from `Session.bars` (YUE.Bar over every QING, done at
+  `bars_block`); "lead" from `Session.leading` (top among KNOWN players, the game's boards' rule); streaks from
+  `PlayerRecord.best` (a scan that stopped early is a floor: below the need it says "—", never "no"); the ladder from
+  `Session.ladder_rank` with `Session.ladder_ok` (it answered: −1 then means not in its top 100). Each names what it
+  lights: the streak flame (BarColumns, from 3 days), Gear's spark (3 QINGs), halo (a lead), ring (10), crown (first).
+  `Levels.level_of` = "LEVEL n OF 13" in the panel and on the front door once the beginning is done.
+
 ## 40. The radar (2026-12-05)
 
 - `Radar` (`scripts/ui/radar.gd`, on `HudV2`, bottom-right): the `radar` key (F5) cycles off → HERE → DYSNOMIA (kept in

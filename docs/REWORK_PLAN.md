@@ -552,7 +552,7 @@ P9  [x] 9.1 [x] 9.2 [x] 9.3 [x] 9.4 [x] 9.5 [x] 9.6 [x] 9.7 [x] 9.8 [x] 9.9 [x] 
 P10 [x] 10.1 [x] 10.2 [x] 10.3 [x] 10.4 [x] 10.5 [x] 10.6   (2026-12-03; 10.4 records 3 places outside their design quarter; eight checks, two pair states, LEARNINGS §37)
 P11 [x] 11.K [x] 11.P1 [x] 11.P2 [x] 11.P3 [x] 11.P4 [x] 11.W1 [x] 11.W2 [x] 11.W3 [x] 11.W4 [x] 11.W5 [x] 11.L1 [x] 11.L2 [x] 11.L3 [x] 11.L4 [x] 11.L5 [x] 11.L6   (2026-12-03; no fractals left in the ground, sky, pictures or players)
     [x] 11.H1 [x] 11.H2 [x] 11.O   (2026-12-04; her pairs and SHA steps, from her notebook read in full; seen from outside)
-P12 [x] 12.0 [x] 12.1 [x] 12.2 [x] 12.3 [ ] 12.4 [x] 12.5 [ ] 12.6   (2026-12-05; the player's road: levels first)
+P12 [x] 12.0 [x] 12.1 [x] 12.2 [x] 12.3 [ ] 12.4 [x] 12.5 [x] 12.6   (2026-12-05; the player's road: levels first)
 ```
 
 ---
@@ -581,8 +581,10 @@ look-only tour**; characters = **her chip creatures replace the human bodies**; 
 - **12.5 The site's arcade games in the arcades** [x] (LEARNINGS §42). Ssang ported natively (a cabinet + a dive world);
   NoNukes (Folklore Duel) and her cartridges were already in; the site's six catalogue games stand as site cabinets on
   the front wall that open the site's page in the browser.
-- **12.6 More chain moves** [ ]. Levels past the beginning (a first room line, a Beat, a fair round, a border
-  crossing, Fuel), each done only when the chain says so.
+- **12.6 More chain moves** [x] (LEARNINGS §39). Seven levels past the beginning, each a count of real moves Session
+  already reads (bars per QING, boards led, the Hypobar ladder, YUE mints by day), each naming its move and what it
+  lights in the world (spark, halo, ring, crown, the streak flame). Still to add as levels when their facts are read
+  per wallet: a first room line, a Beat, a fair round, a border crossing, Fuel.
 
 ## 6. Verification
 
