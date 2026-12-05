@@ -5,7 +5,7 @@ extends SceneTree
 ##       --out=/abs/sheet.png [--mode=heads|poses|closeup|outfits|specimens] [--head=rat] [--acc=crown,halo]
 ##       [--body=male|female] [--outfit=pilot] [--seed=3] [--pose=idle|run|walk] [--wallet=0x…[,0x…]] [--npc=<seed>]
 ##       [--fov=<deg>] (zoom) [--lau=0x…[,0x…]] (mode tardigrades)
-## `tardigrades`: one tardigrade per --lau, grown from that LAU's curve (Tardigrade): its reactor is read from the chain
+## `tardigrades` (or `bears`): one teddy bear per --lau, grown from that LAU's curve (TeddyBear): its reactor is read from the chain
 ## (QfnReader, read-only), front above and back below; a LAU that does not read stands as nothing.
 ## `outfits`: every design (Outfits.KINDS), male and female, in one line-up; with --wallet, every design
 ## printed with that wallet's specimen. `specimens`: one avatar per --wallet (each wearing its own identity:
@@ -186,7 +186,7 @@ func _run() -> void:
 		cam.fov = 30
 		cam.position = Vector3(0, 1.42, 2.55)
 		cam.look_at(Vector3(0, 1.22, 0))
-	elif _mode == "tardigrades":
+	elif _mode == "tardigrades" or _mode == "bears":
 		var laus: Array = _laus if not _laus.is_empty() else ["0x142c18fa7617393b7d33aaa1aa7a58d323112326"]
 		var gap := 1.25
 		var reader = load("res://scripts/qfn/qfn_reader.gd")

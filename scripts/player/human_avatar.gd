@@ -88,7 +88,8 @@ var civilian := false
 var chip := true
 var _chip_mat: ShaderMaterial
 var _chip_design := {}
-## A player's tardigrade, grown from their LAU's curve (Tardigrade; TardigradeBook reads it); {} until it is read.
+## A player's LAU curve design (Tardigrade.design; TardigradeBook reads it), worn as her plush teddy bear grown from it
+## (TeddyBear); {} until it is read. The name is kept from the tardigrade it first grew.
 var tardigrade := {}
 var lau_wallet := ""  ## whose LAU this avatar waits for (want_tardigrade)
 var _eyes := -1.0
@@ -396,7 +397,7 @@ func _add_signature() -> void:
 func _apply_colors() -> void:
 	if chip and not tardigrade.is_empty():
 		if _chip_mat:
-			Tardigrade.apply(_chip_mat, tardigrade, _grey)
+			TeddyBear.apply(_chip_mat, tardigrade, _grey)
 		return
 	if chip:
 		if _chip_mat:
@@ -631,8 +632,8 @@ func set_head(kind: String, accessories: Array = []) -> void:
 		_head_attach.queue_free()
 		_head_attach = null
 	if chip and not tardigrade.is_empty():
-		# The tardigrade has its own head capsule: accessories (a crown, a halo…) ride on top of it.
-		_head_attach = _attach("Head", Vector3(0.0, 1.78, 0.03) - _rest_origin("Head"))
+		# The bear has its own head: accessories (a crown, a halo…) ride on top of it, between the ears.
+		_head_attach = _attach("Head", Vector3(0.0, TeddyBear.HEAD_C.y + 0.22 * TeddyBear.head_scale(tardigrade) + 0.02, 0.02) - _rest_origin("Head"))
 		_head = Node3D.new()
 		_head.scale = Vector3.ONE * HEAD_SCALE * 1.5
 		_head_attach.get_node("Holder").add_child(_head)
@@ -1006,8 +1007,8 @@ func set_territory_power(_p: float) -> void:
 	pass
 
 
-## A player with a LAU becomes a tardigrade grown from its curve once TardigradeBook has read it (until then, and with no
-## LAU, the avatar stays as it is). `wallet` "" stops waiting.
+## A player with a LAU becomes her plush teddy bear grown from its curve once TardigradeBook has read it (until then, and
+## with no LAU, the avatar stays as it is). `wallet` "" stops waiting.
 func want_tardigrade(wallet: String) -> void:
 	var w := wallet.strip_edges().to_lower()
 	if w == lau_wallet and (not tardigrade.is_empty() or w == ""):
@@ -1030,7 +1031,7 @@ func set_tardigrade(des: Dictionary) -> void:
 		set_head(head_kind, _accessories)
 
 
-## The tardigrade (Tardigrade): one skinned mesh grown from the LAU's curve, one material with its print.
+## The bear (TeddyBear): one skinned mesh grown from the LAU's curve, one material with its print.
 func _dress_tardigrade() -> void:
 	_anchors = {}
 	_outfit_mats.clear()
@@ -1038,11 +1039,11 @@ func _dress_tardigrade() -> void:
 	_trim_mat = null
 	_boot_mat = null
 	outfit_mesh = MeshInstance3D.new()
-	outfit_mesh.name = "Tardigrade"
-	outfit_mesh.mesh = Tardigrade.mesh(skeleton, body_kind, tardigrade)
+	outfit_mesh.name = "LauBear"
+	outfit_mesh.mesh = TeddyBear.mesh(skeleton, body_kind, tardigrade)
 	skeleton.add_child(outfit_mesh)
 	outfit_mesh.skeleton = NodePath("..")
-	_chip_mat = Tardigrade.material(tardigrade)
+	_chip_mat = TeddyBear.material(tardigrade)
 	outfit_mesh.material_override = _chip_mat
 	_eyes = -1.0
 	if civilian:

@@ -1,6 +1,6 @@
 class_name LauEvolutionView
 extends Node3D
-## Her YI → LAU → tardigrade timeline in the world (LauEvolution): your LAU's three curves hang in the dark at chest
+## Her YI → LAU → bear timeline in the world (LauEvolution): your LAU's three curves hang in the dark at chest
 ## height and turn at her camera's rate while the YI Lissajous becomes the LAU's hypotrochoid; in her last stage the
 ## lines fade as the body forms. Used in the Nothing when the forge's LAU is read for the first time this visit.
 ## Lines in her colour for the LAU, going to the cuticle as the morph runs (ours, as the tile).

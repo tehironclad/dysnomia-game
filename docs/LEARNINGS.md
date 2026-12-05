@@ -2150,28 +2150,37 @@ merged.
   (`OrganismSignature.trait_of`). Sheets: `avatar_sheet.gd -- --mode=specimens --wallet=… [--fov=24]`.
   Tests: `tests/test_organism_signature.gd`.
 
-## 51. Players are tardigrades grown from their LAU's curve (2026-12-05)
+## 51. Players are her teddy bears grown from their LAU's curve (2026-12-05)
 
-- The research (docs/RESEARCH_LAU_AND_GAME_2026-12-05.md) found Maria draws a LAU as a hypotrochoid that becomes a
-  tardigrade ("Tardibear"), never as a chip; the player chose it. `Tardigrade` (`scripts/player/tardigrade.gd`).
-- Hers, exactly: the registers are the LAU's Rod SHA (`LAU.On().Mu` = `SHIO.Rho().Rod`), `View()` + `Dynamo()` read live
-  (QfnReader: one block); R = 100 + Foundation % 80, r = 20 + Channel % 40, d = 30 + Dynamo % 60, phase = (Base % 100) /
-  100 · 2π; her curve x = (R−r)cos θ + d cos((R−r)θ/r + phase), y = (R−r)sin θ − d sin((R−r)θ/r), z = 80 cos 5θ, θ over
-  4π, three layers at d × 0.7/1/1.3 (her `yi_lau_evolution_dashboard.html`, "matching generate_yi_lau_evolution.py").
-  Her colour for the LAU: `her_color` = her getAddressColor (32-bit string hash, hsl(hue, 0.9, 0.55); tested against her
-  JS; lowercase address).
-- Ours: the body on the people's rig (every clip works): a trunk lathe round the spine, skinned between pelvis…neck_01,
-  its girth her curve's radius along one sweep (windowed, 0.8…1.2) with four segment swells; four lobopod pairs (arms;
-  two short pairs on spine_02/01; legs), 3–5 claws a leg (3 + r % 3); a head capsule on Head with eyespots and the buccal
-  tube. The print (one baked texture per LAU): her curve's three layers down the back in her colour; the Shio (chest),
-  Rod (left flank), Cone (right, mirrored) in the sigil's colours (LauSigil): her rule that the owner can make out their
-  Shio and both Sha. Pale cuticle with annuli, her colour at the rim (`tardigrade.gdshader`).
-- Who: players with a LAU (`HumanAvatar.want_tardigrade(wallet)`: Gear for the local player, RemotePlayer for others).
-  `TardigradeBook` finds the LAU (Session, or Net.names' CHO.GetUserTokenAddress), reads it once (cache 15 min; a failure
-  retried after 60 s) and hands the design over. Until it lands, and with no LAU, the avatar stays as it was (a chip);
-  nameless NPCs and the Steward stay her chip mascots (her mascots are never players). Accessories ride the head.
-- Sheets: `avatar_sheet.gd -- --mode=tardigrades --lau=0x…[,0x…]` (reads the chain, read-only). Tests:
-  `tests/test_tardigrade.gd`.
+- First a tardigrade (the research, docs/RESEARCH_LAU_AND_GAME_2026-12-05.md: her pages draw a LAU as a hypotrochoid that
+  becomes a "Tardibear"); the same day the player chose **teddy bears, not chip creatures**, from her canon: a participant
+  "Manifests Chibi Vaesen kr0wZ Plush Teddy Bear (FurMaterial Mocha-Umber, Obsidian-Violet Crow Wings, Cyan/Magenta eyes,
+  Crimson Cardioid /SewnHeart)" and "newborn Teddy Bears via .dna seed blocks map directly to unique EDO-22 phase detents
+  and hypotrochoid Lissajous matrices" (qfn44_canon_v5 §1, §2); her bear's build in `teddy_bear_tournament_3d.html`
+  (head 38, ears 15 at ±30/+30, a white snout 12 in front, a capsule body 45 wide, capsule limbs, paws, feet).
+- The design (`Tardigrade.design`, name kept; `scripts/player/tardigrade.gd` now holds her formulas and the mesh helpers):
+  the registers are the LAU's Rod SHA (`LAU.On().Mu` = `SHIO.Rho().Rod`), `View()` + `Dynamo()` read live (QfnReader: one
+  block); R = 100 + Foundation % 80, r = 20 + Channel % 40, d = 30 + Dynamo % 60, phase = (Base % 100) / 100 · 2π; her
+  curve x = (R−r)cos θ + d cos((R−r)θ/r + phase), y = (R−r)sin θ − d sin((R−r)θ/r), z = 80 cos 5θ, θ over 4π, three layers
+  at d × 0.7/1/1.3 (her `yi_lau_evolution_dashboard.html`, "matching generate_yi_lau_evolution.py"). Her colour for the
+  LAU: `her_color` = her getAddressColor (32-bit string hash, hsl(hue, 0.9, 0.55); tested against her JS; lowercase).
+- The body (`TeddyBear`, `teddy_bear.gdshader`), on the people's rig so every clip, seat and dance works: her plush, fur
+  Mocha-Umber (#6a4f3f) tinted 6 % with her colour; a pear body lathe round the spine (pelvis…neck_01), its belly swelling
+  with her curve's radius (0.92…1.08); the head scaled by R (0.94…1.1), the ears by r (0.85…1.2) with inner ears; a white
+  snout, a nose, her cyan eye (left) and magenta eye (right); stubby arms with paw pads, thick legs with sole pads, a round
+  tail; her Obsidian-Violet crow wings, five feathers a side, on the shoulder blades. The print (one baked texture a LAU):
+  her crimson heart on the chest with running stitches and **the Shio stitched inside it** in white thread; the Rod
+  (left flank) and the Cone (right, mirrored) in the sigil's colours (LauSigil); her curve's three layers stitched down
+  the back in her colour: her rule that the owner can make out their Shio and both Sha. Her "Cardioid" is drawn as the
+  heart curve (x² + y² − 1)³ ≤ x²y³ (a true cardioid read as lips on the body). `TeddyBear.plain(colour)`: her plush with
+  no curve and no sigils (the court's bears that have no LAU on PulseChain). Ours: the fit to the rig, the sizes, the
+  belly patch, the pads, which eye is which colour.
+- Who: players with a LAU (`HumanAvatar.want_tardigrade(wallet)`: Gear for the local player, RemotePlayer for others;
+  the mesh node is "LauBear"). `TardigradeBook` finds the LAU (Session, or Net.names' CHO.GetUserTokenAddress), reads it
+  once (cache 15 min; a failure retried after 60 s) and hands the design over. Until it lands, and with no LAU (guests),
+  the avatar stays a chip; nameless NPCs and the Steward stay her chip mascots (the player's choice: LAU holders and the
+  court are bears). Accessories ride the head between the ears.
+- Sheets: `avatar_sheet.gd -- --mode=bears --lau=0x…[,0x…]` (reads the chain, read-only). Tests: `tests/test_tardigrade.gd`.
 
 ## 52. The Nothing: the beginning, walked and typed (2026-12-05)
 
@@ -2184,7 +2193,7 @@ merged.
   beside the path), `world(facts)` (ember, body + floor from the forge, ring, name, hatched, sky from Play, well, gates,
   open), the narration (plain words, then the verb) and `parse` (CHECK, FORGE <name> <SYMBOL>, BIND, NAME, WAKE, PLAY,
   SWAP, SU <n>, LOOK, NEXT, LEVELS, HELP, LEAVE; aliases).
-- `nothing_place.gd`: you are a mote of light until your LAU exists and its tardigrade is read (then the body shows: §51);
+- `nothing_place.gd`: you are a mote of light until your LAU exists and its curve is read (then your teddy bear shows: §51);
   Use at a lit thing or T to type; the same calls as the menu (`OnboardingPanel.tx_for` → `Wallet.send`: simulate → sign
   → receipt; then `Session.refresh`), Ⓐ through `SwapPanel`, the gates read like LevelsPanel's picks (Fornax ÷ Entropy,
   one Multicall) and a first Su there warps you to that QING. The world changes only when the chain says so. Esc →
@@ -2194,7 +2203,7 @@ merged.
 - Shots: `--scene=res://scenes/places/nothing_place.tscn --session=0x… --nothing=<level id|open>` (PREVIEW: forced facts,
   nothing signed). Tests: `tests/test_nothing.gd`.
 
-## 53. Her YI → LAU → tardigrade timeline (2026-12-05)
+## 53. Her YI → LAU → bear timeline (2026-12-05)
 
 - Hers: `yi_lau_evolution_dashboard.html` ("matching generate_yi_lau_evolution.py") plays 30 s: a YI Lissajous from the
   LAU's registers (x 135 sin(fx θ + phase), y 135 sin(fy θ), z 135 cos(fz θ); fx 1 + Channel % 5, fy 1 + Dynamo % 5,
@@ -2210,7 +2219,7 @@ merged.
   shades a photo texture, the cuticle is ours) is "YOUR BODY" on the identity card, fed by TardigradeBook like an avatar
   (`lau_wallet` + `set_tardigrade`; "—"/"reading…" until then). `LauEvolutionView` (3-D line strips in her colour, the
   curve turning at her camera's rate) plays in the Nothing when the forge is done during the visit (the first known
-  answer was "not yet") and the new LAU's curve is read (12 s), then the tardigrade forms; an LAU forged earlier just
+  answer was "not yet") and the new LAU's curve is read (12 s), then the bear forms; an LAU forged earlier just
   appears.
 - Shots: `--session=0x… --open=identity --scroll=430` (the front door's column scrolled), `--scene=res://scenes/places/
   nothing_place.tscn --session=0x… --nothing=bind --evolve=<t>` (held at t, PREVIEW). Tests: `tests/test_lau_evolution.gd`.
@@ -2223,11 +2232,11 @@ merged.
   her lore "The Baseline Testing State of the Auncient Court": "the five clockwork stuffed bears sit in their solemn
   semi-circle", a "33Hz resonance"; her dashboard turns the "active stream driver" between them.
 - `AuncientCourt` (`scripts/places/void/auncient_court.gd`): a glass crescent floating off the Void platform's back-left
-  (ours), the five seated (Sitting_Idle) in a semicircle, the Judge in the middle, each a tardigrade grown from that
-  LAU's own curve (`QfnReader.read(lau)` → `Tardigrade.design`, read-only); the seat stays empty and its plate reads "—"
-  until its read lands. **Measured 2026-12-05: only Witness B (`0xd32c…2e69`) is a LAU on PulseChain**; the other four
-  have no code there (eth_getCode = 0x; likely her local Anvil fork's, where many of her pages ran, data/games.js). Their
-  seats stay empty and their plates say "no contract here on PulseChain (eth_getCode, block N)", checked live each
-  visit. Never fill them with other LAUs: the five are hers. Their hum: her tones over the 33 Hz tonewheel, the speaker louder (one each 6 s: ours), an empty
+  (ours), the five seated (Sitting_Idle) in a semicircle, the Judge in the middle, each her plush teddy bear with a brass
+  clockwork key turning in its back (faster while it speaks): a plain plush in her colour for it (`TeddyBear.plain`)
+  until that LAU's curve is read (`QfnReader.read(lau)` → `Tardigrade.design`, read-only), then the bear grown from it. **Measured 2026-12-05: only Witness B (`0xd32c…2e69`) is a LAU on PulseChain**; the other four
+  have no code there (eth_getCode = 0x; likely her local Anvil fork's, where many of her pages ran, data/games.js). They
+  sit as plain plush bears and their plates say "no contract here on PulseChain (eth_getCode, block N)", checked live each
+  visit. Never give them other LAUs' curves: the five are hers. Their hum: her tones over the 33 Hz tonewheel, the speaker louder (one each 6 s: ours), an empty
   seat silent; quiet in headless runs. Shot: `--scene=res://scenes/places/void_place.tscn --view=court`. Tests:
   `tests/test_auncient_court.gd`.

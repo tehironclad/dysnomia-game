@@ -1,11 +1,12 @@
 class_name AuncientCourt
 extends Node3D
 ## Her Auncient Court in the Void: "the five clockwork stuffed bears sit in their solemn semi-circle" (her lore, "The
-## Baseline Testing State of the Auncient Court"). The five are hers: twinning_dashboard.html's LAU_BEARS, each a real
-## LAU with its role, colour, tone and pan (Judge Bear, Witness A, Witness B, Juror 1, Juror 2). Each sits as a tardigrade
-## grown from that LAU's own curve (QfnReader → Tardigrade.design, read-only, one block each); until its read lands, or
-## if it fails, the seat is empty and its plate says "—" (or, when eth_getCode finds no contract there, says that: on
-## 2026-12-05 only Witness B was a LAU on PulseChain; the other four are likely her local dev fork's). They hum: her tones (220, 310, 440, 180, 290 Hz) over her
+## Baseline Testing State of the Auncient Court"). The five are hers: twinning_dashboard.html's LAU_BEARS, each a LAU
+## address with its role, colour, tone and pan (Judge Bear, Witness A, Witness B, Juror 1, Juror 2). Each sits as her plush
+## teddy bear (TeddyBear) with a clockwork key in its back: a plain plush in her colour for it, and, once that LAU's curve
+## is read (QfnReader → Tardigrade.design, read-only, one block), the bear grown from the curve. The plate says what was
+## read: the curve's numbers and block, "—", or, when eth_getCode finds no contract there, that (on 2026-12-05 only
+## Witness B was a LAU on PulseChain; the other four are likely her local dev fork's). They hum: her tones (220, 310, 440, 180, 290 Hz) over her
 ## lore's 33 Hz tonewheel, one bear leading at a time as her dashboard's "active stream driver" does (the turn is ours:
 ## every 6 s). The crescent of glass and where it floats are ours.
 
@@ -24,7 +25,7 @@ const HUM_HZ := 33.0
 const TURN_S := 6.0
 const RATE := 22050.0
 
-var seats: Array = []  ## [{avatar, label, stool, design, state}] in BEARS order
+var seats: Array = []  ## [{avatar, label, stool, design, state, key}] in BEARS order
 var speaker := 0
 var _t := 0.0
 var _player: AudioStreamPlayer3D
@@ -79,7 +80,7 @@ func build(quiet: bool = false) -> void:
 	edge.material_override = em
 	add_child(edge)
 	var title := Label3D.new()
-	title.text = "THE AUNCIENT COURT\nher five LAU bears, each grown from its own curve"
+	title.text = "THE AUNCIENT COURT\nher five clockwork stuffed bears"
 	title.font = DeepFieldTheme.display_font()
 	title.font_size = 40
 	title.pixel_size = 0.009
@@ -113,8 +114,9 @@ func build(quiet: bool = false) -> void:
 		av.hold_speed = 0.8 + 0.08 * i
 		av.position = Vector3(at.x, 0.06, at.y + 0.1)
 		av.rotation.y = atan2(-at.x, -at.y)  # faces the crescent's centre, and the platform beyond it
-		av.visible = false
 		add_child(av)
+		av.set_tardigrade(TeddyBear.plain(Color(b["color"])))  # her plush in her colour for it, until its curve is read
+		var key := _clock_key(av, i)
 		var lab := Label3D.new()
 		lab.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 		lab.font = DeepFieldTheme.mono_font()
@@ -126,7 +128,7 @@ func build(quiet: bool = false) -> void:
 		lab.position = Vector3(at.x, 2.15, at.y)
 		lab.text = plate_text(b, {}, "reading")
 		add_child(lab)
-		seats.append({"avatar": av, "label": lab, "stool": sm, "design": {}, "state": "reading"})
+		seats.append({"avatar": av, "label": lab, "stool": sm, "design": {}, "state": "reading", "key": key})
 	if not _quiet:
 		_start_hum()
 	_read_all()
@@ -160,8 +162,7 @@ func _read(i: int) -> void:
 	(s["label"] as Label3D).text = plate_text(b, des, s["state"], block)
 	var av: HumanAvatar = s["avatar"]
 	if not des.is_empty():
-		av.set_tardigrade(des)
-		av.visible = true
+		av.set_tardigrade(des)  # the bear grown from this LAU's own curve
 
 
 func _process(delta: float) -> void:
@@ -172,7 +173,46 @@ func _process(delta: float) -> void:
 	for i in seats.size():
 		var s: Dictionary = seats[i]
 		(s["stool"] as StandardMaterial3D).emission_energy_multiplier = 1.4 if i == speaker else 0.25
+		var k: Node3D = s.get("key")
+		if k and is_instance_valid(k):
+			k.rotation.z += delta * (2.4 if i == speaker else 0.6)  # the clockwork winds; faster while it speaks
 	_fill_hum()
+
+
+## A clockwork key in the bear's back (her "clockwork stuffed bears"): a brass shaft and a two-loop bow, on spine_02.
+func _clock_key(av: HumanAvatar, i: int) -> Node3D:
+	var brass := StandardMaterial3D.new()
+	brass.albedo_color = Color(0.78, 0.6, 0.3)
+	brass.metallic = 0.85
+	brass.roughness = 0.3
+	brass.emission_enabled = true
+	brass.emission = Color(BEARS[i]["color"])
+	brass.emission_energy_multiplier = 0.15
+	var at: BoneAttachment3D = av._attach("spine_02", Vector3(0, 1.12, -TeddyBear.BODY_D - 0.02) - av._rest_origin("spine_02"))
+	var spin := Node3D.new()
+	spin.name = "ClockKey"
+	at.get_node("Holder").add_child(spin)
+	var shaft := MeshInstance3D.new()
+	var cm := CylinderMesh.new()
+	cm.top_radius = 0.016
+	cm.bottom_radius = 0.016
+	cm.height = 0.12
+	shaft.mesh = cm
+	shaft.rotation.x = PI * 0.5
+	shaft.position.z = -0.06
+	shaft.material_override = brass
+	spin.add_child(shaft)
+	for sx in [-1.0, 1.0]:
+		var loop := MeshInstance3D.new()
+		var tm := TorusMesh.new()
+		tm.inner_radius = 0.035
+		tm.outer_radius = 0.055
+		loop.mesh = tm
+		loop.rotation.x = PI * 0.5
+		loop.position = Vector3(sx * 0.055, 0, -0.13)
+		loop.material_override = brass
+		spin.add_child(loop)
+	return spin
 
 
 # --- her hum: five tones over a 33 Hz tonewheel, the speaker louder ------------------------------------------------

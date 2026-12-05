@@ -2,7 +2,8 @@ class_name LauEvolution
 extends RefCounted
 ## Her YI → LAU → tardigrade timeline (Maria's yi_lau_evolution_dashboard.html, "matching generate_yi_lau_evolution.py",
 ## and her LAU gallery's "Tardibear locked pause"): the LAU's registers first draw a YI Lissajous, it morphs into the
-## LAU's hypotrochoid, the curve aligns, and the tardigrade forms from it. Her formulas, on the real registers that
+## LAU's hypotrochoid, the curve aligns, and the body forms from it (her last stage "Tardigrade Photorealization", her
+## gallery's "Perfect Tardibear"; in the game her plush teddy bear, TeddyBear). Her formulas, on the real registers that
 ## Tardigrade.design reads (Rod SHA View()/Dynamo(), one block); never on a guess (her gallery's stand-in hashes an
 ## address: not used). Pure: no nodes.
 ##
@@ -42,7 +43,7 @@ static func stage_name(t: float) -> String:
 	return String(STAGES[stage(t)][1])
 
 
-## Pure: the anatomy warp's weight at t: none until her last stage (the tardigrade forming), then rising to full.
+## Pure: the anatomy warp's weight at t: none until her last stage (the body forming), then rising to full.
 static func warp(t: float) -> float:
 	return clampf((t - 0.90) / 0.10, 0.0, 1.0)
 

@@ -5,7 +5,7 @@ extends RefCounted
 ## in the dark, and only the next one glows. Walk to it and Use it, or type the step (T opens the line): both sign the
 ## same call (OnboardingPanel.tx_for; simulate → sign → receipt → re-read). The world changes only when the chain says a
 ## step is done (Levels.facts_now): an ember catches, the forge makes your LAU and your body forms from it (your LAU's
-## tardigrade, Tardigrade), a floor appears under you, CHO's ring locks, the egg hatches your larva, the heart beats and
+## teddy bear, TeddyBear), a floor appears under you, CHO's ring locks, the egg hatches your larva, the heart beats and
 ## the sky fills, and the gates open on the territories. Maria's own wizard has the same steps ("Deploy LAU via Factory",
 ## "Enter CHO", "Start YUE Contract", "Activate Play & Mint YUE"); her lore says "Enter the Void. Get a Soul."; her books
 ## want items "minted in-game via interactive prompts" (ZMachine-style verbs). The place, its words and its verbs are ours.
@@ -91,7 +91,7 @@ static func light(id: String, facts: Dictionary) -> String:
 static func world(facts: Dictionary) -> Dictionary:
 	return {
 		"ember": facts.get("gas") == true,
-		"body": facts.get("forge") == true,   # your LAU exists: your tardigrade grows (once its curve is read)
+		"body": facts.get("forge") == true,   # your LAU exists: your bear grows (once its curve is read)
 		"floor": facts.get("forge") == true,  # entering the Void: somewhere to stand
 		"ring": facts.get("bind") == true,
 		"named": facts.get("name") == true,

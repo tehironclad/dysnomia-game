@@ -1,41 +1,18 @@
 class_name Tardigrade
 extends RefCounted
-## A player as a tardigrade grown from their LAU's curve (WP 12.15, 2026-12-05; the player's choice after the research in
-## docs/RESEARCH_LAU_AND_GAME_2026-12-05.md). Maria's own pages draw a LAU as a hypotrochoid that becomes a tardigrade:
-## atropa_pulsechain frontend `yi_lau_evolution_dashboard.html` ("YI/LAU Evolution & Tardigrade Telescopic Classifier":
-## "LAU Hypotrochoid Alignment" → "Tardigrade Photorealization", its anatomy head capsule, muscular sucking pharynx,
-## midgut, terminal lobopod claws, salivary glands, Malpighian tubules) and `lau_gallery/index.html` ("Perfect Tardibear").
+## A LAU's curve, as Maria draws it (WP 12.15, 2026-12-05; the name kept from the first body grown from it). Her pages
+## draw a LAU as a hypotrochoid that becomes a creature: atropa_pulsechain frontend `yi_lau_evolution_dashboard.html` ("LAU
+## Hypotrochoid Alignment" → "Tardigrade Photorealization") and `lau_gallery/index.html` ("Perfect Tardibear"); her canon
+## manifests a participant as a plush teddy bear. The body players wear is that bear: TeddyBear (the player's choice,
+## 2026-12-05: "teddy bears, not chip creatures"); this class holds the design it grows from and the mesh helpers.
 ##
 ## Hers, exactly (her canonical formulas, "matching generate_yi_lau_evolution.py"): the curve's registers are the SHA at
 ## LAU.On().Mu (= SHIO.Rho().Rod) read live, View() and Dynamo(); R = 100 + Foundation % 80, r = 20 + Channel % 40,
 ## d = 30 + Dynamo % 60, phase = (Base % 100) / 100 · 2π; x = (R−r)cos θ + d cos((R−r)θ/r + phase), y = (R−r)sin θ −
 ## d sin((R−r)θ/r), z = 80 cos 5θ, θ over 4π, in three layers at d × 0.7, 1, 1.3. Her colour for an address
 ## (getAddressColor: a 32-bit string hash → hue, hsl(hue, 0.90, 0.55)). Her rule for any drawing of a LAU: its owner must
-## be able to make out their Shio and both Sha.
-## Ours: the body. An upright tardigrade on the people's rig (so every clip, seat and dance works): a segmented trunk round
-## the spine whose girth follows the curve's radius along its length (0.8…1.2), four pairs of lobopods (the arms, two short pairs on
-## the trunk, the legs) ending in claws (3 to 5 a leg, from r), a head capsule with two eyespots and the buccal tube. Her
-## curve's three layers are printed down its back in her colour; the LAU's Shio on its chest, the Rod on its left flank,
-## the Cone (mirrored) on its right, in the sigil's colours (LauSigil), so the owner can make out all three.
-## Nothing is guessed: no read, no tardigrade (the avatar stays as it was).
-
-const SHADER := "res://assets/shaders/tardigrade.gdshader"
-const CUTICLE := Color("#e9e1cf")  ## a tardigrade's pale cuticle, tinted a little with her colour
-const TINT := 0.16
-enum Part { TRUNK, LIMB, CLAW, EYE, SNOUT, HEAD }
-## The trunk: from below the pelvis to the neck; half width and half depth at its widest.
-const TRUNK_LO := 0.8
-const TRUNK_HI := 1.5
-const TRUNK_W := 0.27
-const TRUNK_D := 0.235
-const RINGS := 30
-const SEGS := 22
-const PRINT_W := 512
-const PRINT_H := 256
-
-static var _meshes := {}
-static var _prints := {}
-static var _shader: Shader
+## be able to make out their Shio and both Sha (TeddyBear stitches all three on).
+## Nothing is guessed: no read, no design (the avatar stays as it was).
 
 
 ## Pure: her colour for an address (getAddressColor in her gallery): hash = c + ((hash << 5) − hash) over the string's
@@ -123,128 +100,9 @@ static func curve(des: Dictionary, layer: int, n: int = 600) -> PackedVector3Arr
 	return out
 
 
-## Pure: the trunk's girth at t ∈ [0, 1] (bottom to top), as a factor: her curve's radius along one sweep (0.8…1.2),
-## four segment bulges, and the barrel's taper at both ends.
-static func girth(des: Dictionary, t: float) -> float:
-	var big_r := float(des["R"])
-	var r := float(des["r"])
-	var d := float(des["d"])
-	var k := big_r - r
-	# Her curve's radius along one sweep (θ = 4πt), averaged over a window so a fast curve gives swells, not spikes.
-	var rho := 0.0
-	for j in 24:
-		var th := (t + (float(j) / 23.0 - 0.5) * 0.12) * 4.0 * PI
-		var x := k * cos(th) + d * cos(k / r * th + float(des["phase"]))
-		var y := k * sin(th) - d * sin(k / r * th)
-		rho += (sqrt(x * x + y * y) - (k - d)) / maxf(2.0 * d, 1.0)  # 0 at the curve's inner rim, 1 at its outer
-	rho /= 24.0
-	var taper := pow(maxf(0.0, 1.0 - pow(2.0 * t - 1.0, 2.0)), 0.42)
-	var bulge := 1.0 + 0.08 * cos(TAU * 4.0 * t + float(des["phase"]) * 0.25)
-	return maxf(0.18, taper) * bulge * (0.8 + 0.4 * clampf(rho, 0.0, 1.0))
+# --- mesh helpers (TeddyBear): rings skinned along the spine, everything else rigid on one bone -------------------------
 
-
-# --- the mesh: the trunk skinned along the spine, everything else rigid on one bone ------------------------------------
-
-static func mesh(skeleton: Skeleton3D, body_kind: String, des: Dictionary) -> ArrayMesh:
-	ChipCreature.shift_arms(skeleton)  # the shoulders out at the trunk's sides, as for the chips
-	var key := body_kind + "|" + String(des["key"])
-	if _meshes.has(key):
-		return _meshes[key]
-	var st := SurfaceTool.new()
-	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var g := func(bone: String) -> Transform3D: return skeleton.get_bone_global_rest(skeleton.find_bone(bone))
-	var bi := func(bone: String) -> int: return skeleton.find_bone(bone)
-	_trunk(st, skeleton, des)
-	# The head capsule on the Head bone: eyespots, the buccal tube and its stylet ring.
-	var hb: int = bi.call("Head")
-	var hc := Vector3(0.0, 1.615, 0.035)
-	_ell(st, hb, hc, Vector3(0.175, 0.15, 0.185), Part.HEAD)
-	for sx in [-1.0, 1.0]:
-		_ell(st, hb, hc + Vector3(sx * 0.085, 0.055, 0.15), Vector3.ONE * 0.026, Part.EYE)
-	_tube(st, hb, hc + Vector3(0, -0.04, 0.16), hc + Vector3(0, -0.06, 0.25), 0.05, 0.04, Part.SNOUT)
-	_ell(st, hb, hc + Vector3(0, -0.06, 0.255), Vector3(0.042, 0.042, 0.016), Part.CLAW)
-	var claws: int = des["claws"]
-	# Lobopods I: the arms, out from the trunk's sides, claws at the end.
-	for s in ["_l", "_r"]:
-		var ua: Transform3D = g.call("upperarm" + s)
-		var la: Transform3D = g.call("lowerarm" + s)
-		var hd: Transform3D = g.call("hand" + s)
-		var root := Vector3(ua.origin.x * 0.75, ua.origin.y, ua.origin.z)
-		_tube(st, bi.call("upperarm" + s), root, la.origin, 0.095, 0.082, Part.LIMB)
-		_ell(st, bi.call("lowerarm" + s), la.origin, Vector3.ONE * 0.083, Part.LIMB)
-		_tube(st, bi.call("lowerarm" + s), la.origin, hd.origin, 0.082, 0.07, Part.LIMB)
-		_ell(st, bi.call("hand" + s), hd.origin, Vector3.ONE * 0.072, Part.LIMB)
-		var along := (hd.origin - la.origin).normalized()
-		_claws(st, bi.call("hand" + s), hd.origin + along * 0.05, along, Vector3.DOWN, claws, 0.09)
-	# Lobopods II and III: short legs from the trunk's sides, rigid on spine_02 and spine_01.
-	for pair in [["spine_02", 0.56], ["spine_01", 0.36]]:
-		var y := lerpf(TRUNK_LO, TRUNK_HI, float(pair[1]))
-		var w := TRUNK_W * girth(des, float(pair[1])) * 0.92
-		for sx in [-1.0, 1.0]:
-			var a := Vector3(sx * w, y, 0.02)
-			var b := a + Vector3(sx * 0.13, -0.12, 0.05)
-			_tube(st, bi.call(pair[0]), a, b, 0.065, 0.05, Part.LIMB)
-			_ell(st, bi.call(pair[0]), b, Vector3.ONE * 0.052, Part.LIMB)
-			_claws(st, bi.call(pair[0]), b + Vector3(0, -0.02, 0.02), Vector3(sx * 0.3, -1.0, 0.4).normalized(), Vector3.BACK, claws, 0.07)
-	# Lobopods IV: the legs, thick and short-looking, claws forward on the feet.
-	for s in ["_l", "_r"]:
-		var th: Transform3D = g.call("thigh" + s)
-		var ca: Transform3D = g.call("calf" + s)
-		var ft: Transform3D = g.call("foot" + s)
-		_tube(st, bi.call("thigh" + s), th.origin + Vector3(0, 0.02, 0), ca.origin, 0.15, 0.125, Part.LIMB)
-		_ell(st, bi.call("calf" + s), ca.origin, Vector3.ONE * 0.125, Part.LIMB)
-		_tube(st, bi.call("calf" + s), ca.origin, ft.origin + Vector3(0, 0.02, 0.02), 0.125, 0.1, Part.LIMB)
-		var foot := Vector3(ft.origin.x, 0.07, ft.origin.z + 0.06)
-		_ell(st, bi.call("foot" + s), foot, Vector3(0.1, 0.07, 0.13), Part.LIMB)
-		_claws(st, bi.call("foot" + s), foot + Vector3(0, -0.03, 0.1), Vector3(0, -0.25, 1.0).normalized(), Vector3.UP, claws, 0.1)
-	st.generate_tangents()
-	var m := st.commit()
-	_meshes[key] = m
-	return m
-
-
-## The trunk: a lathe round the spine, its girth from her curve (girth), each ring weighted between the two spine bones
-## it lies between. UV: x round the body (the chest at 0.375, the left flank 0.625, the back 0.875, the right 0.125),
-## y down from the top (the print's rows).
-static func _trunk(st: SurfaceTool, skeleton: Skeleton3D, des: Dictionary) -> void:
-	var names := ["pelvis", "spine_01", "spine_02", "spine_03", "neck_01"]
-	var ids: Array = []
-	var ys: Array = []
-	for n in names:
-		var i := skeleton.find_bone(n)
-		ids.append(i)
-		ys.append(skeleton.get_bone_global_rest(i).origin.y)
-	var rings: Array = []
-	for ri in RINGS + 1:
-		var t := float(ri) / RINGS
-		var y := lerpf(TRUNK_LO, TRUNK_HI, t)
-		var gw := girth(des, t)
-		var row: Array = []
-		for si in SEGS + 1:
-			var u := float(si) / SEGS
-			var phi := (u - 0.375) * TAU  # u 0.375 → φ 0: the chest (+Z)
-			var dir := Vector3(sin(phi), 0.0, cos(phi))
-			var p := Vector3(dir.x * TRUNK_W * gw, y, dir.z * TRUNK_D * gw + 0.01)
-			var nrm := Vector3(dir.x / TRUNK_W, 0.0, dir.z / TRUNK_D).normalized()
-			row.append([p, nrm, Vector2(u, 1.0 - t)])
-		rings.append(row)
-	for ri in RINGS:
-		for si in SEGS:
-			var q := [rings[ri][si], rings[ri][si + 1], rings[ri + 1][si + 1], rings[ri + 1][si]]
-			for tri in [[0, 1, 2], [0, 2, 3]]:
-				var verts := [q[tri[0]], q[tri[1]], q[tri[2]]]
-				var out: Vector3 = (verts[0][1] + verts[1][1] + verts[2][1]) / 3.0
-				_tri_w(st, verts, out, Part.TRUNK, ids, ys)
-	# Caps: the bottom closed round the hips, the top under the head.
-	for cap in [[0, -1.0], [RINGS, 1.0]]:
-		var row: Array = rings[cap[0]]
-		var cy: float = row[0][0].y + float(cap[1]) * 0.03
-		var cc := [Vector3(0, cy, 0.01), Vector3(0, float(cap[1]), 0), Vector2(0.5, 0.0 if cap[1] > 0 else 1.0)]
-		for si in SEGS:
-			_tri_w(st, [row[si], row[si + 1], cc], Vector3(0, float(cap[1]), 0), Part.TRUNK, ids, ys)
-
-
-## One triangle of the trunk, wound so its front faces out along `out`, each vertex weighted between spine bones.
+## One triangle of a body ring, wound so its front faces out along `out`, each vertex weighted between spine bones.
 static func _tri_w(st: SurfaceTool, v: Array, out: Vector3, part: int, ids: Array, ys: Array) -> void:
 	var a: Vector3 = v[0][0]
 	var b: Vector3 = v[1][0]
@@ -339,54 +197,7 @@ static func _ell(st: SurfaceTool, bone: int, c: Vector3, rad: Vector3, part: int
 				_tri(st, bone, pts, nrm, uvs, o, part)
 
 
-## `count` hooked claws fanned across `fan`, each two short segments bending toward `curl`.
-static func _claws(st: SurfaceTool, bone: int, base: Vector3, dir: Vector3, curl: Vector3, count: int, length: float) -> void:
-	var fan := dir.cross(curl).normalized()
-	if fan.length() < 0.5:
-		fan = dir.cross(Vector3.RIGHT).normalized()
-	for i in count:
-		var off := (float(i) - (count - 1) * 0.5) * 0.034
-		var a := base + fan * off
-		var m := a + dir * length * 0.6
-		var tip := m + (dir * 0.5 + curl * 0.8).normalized() * length * 0.45
-		_tube(st, bone, a, m, 0.013, 0.009, Part.CLAW, 5)
-		_tube(st, bone, m, tip, 0.009, 0.002, Part.CLAW, 5)
-
-
-# --- the print: her curve down the back, the Shio on the chest, the Rod and the Cone on the flanks ----------------------
-
-static func print_texture(des: Dictionary) -> ImageTexture:
-	var key := String(des["key"])
-	if _prints.has(key):
-		return _prints[key]
-	var img := Image.create(PRINT_W, PRINT_H, false, Image.FORMAT_RGBA8)
-	img.fill(Color(0, 0, 0, 0))
-	# The back (u 0.875): her LAU curve, three layers, the middle one brightest; z tips it as she projects it.
-	var her: Color = des["color"]
-	var box := Rect2(Vector2(0.795 * PRINT_W, 0.16 * PRINT_H), Vector2(0.16 * PRINT_W, 0.7 * PRINT_H))
-	for layer in 3:
-		var pts := curve(des, layer, 900)
-		var flat := PackedVector2Array()
-		for p in pts:
-			flat.append(Vector2(p.x, p.y * 0.8 + p.z * 0.35))
-		_draw_fit(img, flat, box, her.lightened(0.35 if layer == 1 else 0.1), 1.6 if layer == 1 else 1.0, true)
-	# The Shio on the chest, the Rod on the left flank, the Cone (its mirror) on the right: LauSigil's curves and colours.
-	var sig: Dictionary = des.get("sigils", {})
-	var spots := {"shio": [0.375, 0.22, false, LauSigil.SHIO_COLOR], "rod": [0.625, 0.18, false, LauSigil.ROD_COLOR],
-		"cone": [0.125, 0.18, true, LauSigil.CONE_COLOR]}
-	for k in spots:
-		var c: Dictionary = sig.get(k, {})
-		if c.is_empty():
-			continue  # not read: drawn as nothing, never guessed
-		var sp: Array = spots[k]
-		var pts := LauSigil.points(c, 1.0, 90, sp[2])
-		var w := float(sp[1]) * PRINT_W
-		var b := Rect2(Vector2(float(sp[0]) * PRINT_W - w * 0.5, 0.3 * PRINT_H), Vector2(w, w))
-		_draw_fit(img, pts, b, sp[3], 1.3, false)
-	var tex := ImageTexture.create_from_image(img)
-	_prints[key] = tex
-	return tex
-
+# --- print helpers (TeddyBear) ------------------------------------------------------------------------------------------
 
 ## Draws a closed polyline scaled to fit `box` (keeping its aspect), as stamped discs.
 static func _draw_fit(img: Image, pts: PackedVector2Array, box: Rect2, col: Color, width: float, stretch: bool) -> void:
@@ -424,18 +235,3 @@ static func _stamp(img: Image, at: Vector2, rad: float, col: Color) -> void:
 				img.set_pixel(x, y, Color(col.r, col.g, col.b, a))
 
 
-static func material(des: Dictionary) -> ShaderMaterial:
-	if _shader == null:
-		_shader = load(SHADER)
-	var m := ShaderMaterial.new()
-	m.shader = _shader
-	apply(m, des, false)
-	return m
-
-
-static func apply(m: ShaderMaterial, des: Dictionary, grey: bool) -> void:
-	var her: Color = des["color"]
-	m.set_shader_parameter("cuticle", CUTICLE.lerp(her, TINT))
-	m.set_shader_parameter("her", her)
-	m.set_shader_parameter("print_tex", print_texture(des))
-	m.set_shader_parameter("grey", 1.0 if grey else 0.0)

@@ -1,5 +1,5 @@
 extends TestCase
-## Players as tardigrades grown from their LAU's curve (WP 12.15): her formulas and her colour, exactly; nothing without a
+## Players as her teddy bears grown from their LAU's curve (WP 12.15, TeddyBear): her formulas and her colour, exactly; nothing without a
 ## read; the mesh, the print and the avatar.
 
 ## A read shaped as QfnReader.read gives it (13 words in QfnReactor.FA order; Dynamo).
@@ -39,8 +39,8 @@ func test_her_formulas() -> void:
 	eq(Tardigrade.design({}), {}, "no read: no tardigrade")
 	eq(Tardigrade.design({"R": null, "dynamo": {"rod": null}}), {}, "a failed read: none")
 	for t in [0.0, 0.25, 0.5, 0.75, 1.0]:
-		var gw := Tardigrade.girth(d, t)
-		check(gw > 0.1 and gw < 1.3, "girth at %s: %s" % [t, gw])
+		var gw := TeddyBear.girth(d, t)
+		check(gw > 0.1 and gw < 1.4, "girth at %s: %s" % [t, gw])
 
 
 func test_mesh_print_and_avatar() -> void:
@@ -49,11 +49,11 @@ func test_mesh_print_and_avatar() -> void:
 	av.chip = true
 	(Engine.get_main_loop() as SceneTree).root.add_child(av)
 	av.set_tardigrade(d)
-	var body := av.find_child("Tardigrade", true, false) as MeshInstance3D
+	var body := av.find_child("LauBear", true, false) as MeshInstance3D
 	check(body != null and body.mesh != null and body.mesh.get_surface_count() == 1, "one skinned mesh")
-	check(av.find_child("Signature", true, false) == null, "no chip signature on a tardigrade")
-	var tex := Tardigrade.print_texture(d)
-	check(tex.get_width() == Tardigrade.PRINT_W, "the print is baked")
+	check(av.find_child("Signature", true, false) == null, "no chip signature on a LAU bear")
+	var tex := TeddyBear.print_texture(d)
+	check(tex.get_width() == TeddyBear.PRINT_W, "the print is baked")
 	var img := tex.get_image()
 	var lit := 0
 	for x in range(0, img.get_width(), 4):
@@ -62,5 +62,25 @@ func test_mesh_print_and_avatar() -> void:
 				lit += 1
 	check(lit > 40, "the curve, the Shio, the Rod and the Cone are drawn (%d)" % lit)
 	av.set_tardigrade({})
-	check(av.find_child("Tardigrade", true, false) == null, "no design: back to the chip")
+	check(av.find_child("LauBear", true, false) == null, "no design: back to the chip")
 	av.queue_free()
+
+
+func test_her_teddy_bear() -> void:
+	# Her heart: the cusp between the lobes, the point below, the lobes above.
+	check(TeddyBear.in_heart(0.0, 0.0), "the heart's middle")
+	check(TeddyBear.in_heart(0.0, -0.95), "its point")
+	check(not TeddyBear.in_heart(0.0, 1.1), "the dip between the lobes is outside")
+	check(TeddyBear.in_heart(0.6, 0.9), "a lobe")
+	check(not TeddyBear.in_heart(1.3, 0.0), "outside")
+	# The curve shapes the bear: R the head, r the ears, the radius the belly; a plain bear has none of it.
+	var d := Tardigrade.design(_read(1147800265653719, 518463821481030, 144764879981955, 116090639839261))
+	check(TeddyBear.head_scale(d) >= 0.94 and TeddyBear.head_scale(d) <= 1.1, "head from R")
+	check(TeddyBear.ear_scale(d) >= 0.85 and TeddyBear.ear_scale(d) <= 1.2, "ears from r")
+	var p := TeddyBear.plain(Color("#ef4444"))
+	eq(TeddyBear.head_scale(p), 1.0)
+	eq(p["sigils"], {}, "a plain bear has no sigils")
+	var tex := TeddyBear.print_texture(p).get_image()
+	var heart := tex.get_pixel(int(0.375 * TeddyBear.PRINT_W), int(0.33 * TeddyBear.PRINT_H))
+	check(heart.r > 0.6 and heart.g < 0.2 and heart.a > 0.9, "her crimson heart on the chest: %s" % heart)
+	eq(tex.get_pixel(int(0.875 * TeddyBear.PRINT_W), int(0.45 * TeddyBear.PRINT_H)).a, 0.0, "no curve on a plain bear's back")

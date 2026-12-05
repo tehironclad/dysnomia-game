@@ -1,6 +1,7 @@
 class_name LauEvolutionTile
 extends Control
-## Her YI → LAU → tardigrade timeline drawn as her dashboard draws it (LauEvolution: her formulas, her camera orbit and
+## Her YI → LAU → bear timeline drawn as her dashboard draws it (its last stage hers: "Tardigrade Photorealization", her
+## gallery's "Perfect Tardibear"; the body is her plush teddy, TeddyBear) (LauEvolution: her formulas, her camera orbit and
 ## projection, her three layers d × 0.7 / 1 / 1.3, her line widths 1→2 and 2→4, her shadow and highlight once the morph
 ## starts, her dark ground #0c101c and the gallery's two faint rings). The colour goes from her colour for the LAU
 ## (getAddressColor) to the cuticle shaded by the line's normal (hers shades a photo texture; the cuticle is ours).
@@ -121,7 +122,7 @@ func _tooltip() -> String:
 		return "Your LAU's curve becoming your body: %s" % _note
 	return ("Your LAU %s, read at block %d. Her timeline (yi_lau_evolution_dashboard.html): a YI Lissajous from your " +
 		"registers (fx 1 + Channel %% 5 = %d, fy 1 + Dynamo %% 5 = %d, fz 1 + Foundation %% 5 = %d) morphs into your LAU's " +
-		"hypotrochoid (R %d, r %d, d %d), aligns, and becomes the tardigrade you walk as; her gallery's anatomy warp and " +
+		"hypotrochoid (R %d, r %d, d %d), aligns, and becomes the plush teddy bear you walk as (her Tardibear); her gallery's anatomy warp and " +
 		"breathing at the end. Her formulas and camera; the cuticle shading is ours.") % [String(_des.get("lau", "")),
 		int(_des.get("block", -1)), int(_des.get("fx", 1)), int(_des.get("fy", 1)), int(_des.get("fz", 1)), int(_des["R"]),
 		int(_des["r"]), int(_des["d"])]

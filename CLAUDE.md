@@ -74,10 +74,12 @@
   (`AvatarHeads.bake`). Label3D: a left-aligned label *starts* at its position.
 - Her organisms' traits (`OrganismSignature`, LEARNINGS §50): each named chip creature (players: the wallet's organism; the
   Steward: its land's) carries its organism's signature part (sail, bell, spines…); NPCs none; ORIGO none.
-- Players with a LAU are tardigrades grown from their LAU's curve (`Tardigrade` + `TardigradeBook`, LEARNINGS §51: her formula
-  on the Rod SHA's View()/Dynamo(), her colour, the Shio/Rod/Cone printed on it); until read, and NPCs: the chips below.
-  Sheet: `avatar_sheet.gd -- --mode=tardigrades --lau=0x…`. Her YI → LAU → tardigrade timeline (`LauEvolution`, LEARNINGS §53):
-  "YOUR BODY" on the identity card (`LauEvolutionTile`), the forming in the Nothing (`LauEvolutionView`; shot `--evolve=<t>`).
+- Players with a LAU are her plush teddy bears grown from their LAU's curve (`TeddyBear` + `Tardigrade.design` + `TardigradeBook`,
+  LEARNINGS §51: her kr0wZ plush (mocha-umber fur, violet crow wings, cyan/magenta eyes, crimson sewn heart), shaped and tinted by
+  her formula on the Rod SHA's View()/Dynamo(), the curve stitched on its back, the Shio in its heart, Rod/Cone on its flanks);
+  until read, guests and NPCs: the chips below. Sheet: `avatar_sheet.gd -- --mode=bears --lau=0x…`. Her YI → LAU → bear timeline
+  (`LauEvolution`, LEARNINGS §53): "YOUR BODY" on the identity card (`LauEvolutionTile`), the forming in the Nothing
+  (`LauEvolutionView`; shot `--evolve=<t>`).
 - Characters are her QFN chip creatures by default (`ChipCreature`, LEARNINGS §41: the wearer's package standing on its pins,
   her face on its top, her plate on its back; `chip_creature.gdshader`; one skinned mesh on the same rig). `Config.characters`
   "people" brings back the bodies below; `HumanAvatar.chip`/`set_form`; tests that check outfits set `chip = false`.
@@ -362,7 +364,7 @@
   lib/seven-colours.js, which /void plays too; golden `node tools/golden/seven_colours.js <entropy-ai-pulse>`; regenerate the
   port's data block from the JS when the story changes). `FictionPanel` is the terminal; windows show `read_facts()`, "—" unread.
   Shot `--scene=res://scenes/places/void_place.tscn --open=terminal --if-play=N`. Her Auncient Court (`AuncientCourt`, LEARNINGS §54):
-  her five LAU bears as tardigrades from their own curves, off the Void's back-left; `--view=court`.
+  her five clockwork stuffed bears (her plush; a LAU's curve once read), off the Void's back-left; `--view=court`.
 - Her moieties (`Moiety`, LEARNINGS §44): ■ Raven (more Hypobar) / ◆ Eagle (more Epibar) from a player's own bars; yours on
   the identity card, everyone's here on tower tags/bands, remote tags and the HUD's SIDES HERE. The music is in her 22
   (`Edo22`: 22 equal steps, the territory's EDO-22 detent as tonic) for the drone, block notes and the rave.

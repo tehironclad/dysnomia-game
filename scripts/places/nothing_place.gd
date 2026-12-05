@@ -370,8 +370,8 @@ func _refresh() -> void:
 	_ladder.text = _ladder_text()
 
 
-## No body until your LAU exists and its curve is read (Tardigrade); the mote until then. If the body forms during this
-## visit (the forge's LAU read for the first time), her timeline plays first (LauEvolutionView: YI → LAU → tardigrade).
+## No body until your LAU exists and its curve is read (your teddy bear, TeddyBear); the mote until then. If the body forms during this
+## visit (the forge's LAU read for the first time), her timeline plays first (LauEvolutionView: YI → LAU → bear).
 func _update_body() -> void:
 	var model := player.get_node_or_null("PlayerModel") as Node3D
 	var des: Dictionary = model.get("tardigrade") if model != null and model.get("tardigrade") is Dictionary else {}
@@ -411,7 +411,7 @@ func _start_evolution(des: Dictionary) -> void:
 			model.visible = true
 			model.scale = Vector3.ONE * 0.2
 			create_tween().tween_property(model, "scale", Vector3.ONE, 0.7).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-		_say("A tardigrade, grown from your LAU's curve: R %d, r %d, d %d. That is how everyone will see you." % [
+		_say("Your bear, grown from your LAU's curve (R %d, r %d, d %d): her plush, your Shio in its sewn heart. That is how everyone will see you." % [
 			int(des["R"]), int(des["r"]), int(des["d"])]))
 
 

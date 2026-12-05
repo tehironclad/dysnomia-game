@@ -620,15 +620,16 @@ look-only tour**; characters = **her chip creatures replace the human bodies**; 
   creatures of players and the Steward; the identity card's trait line.
 - **12.14 Funding steps and the front door's column** [x] (LEARNINGS §39). Levels 2 (PLS for gas) and 8 (AFFECTION,
   optional, swap in place); the front door's right side is one scrolling column: who you are, NEXT, the sky + weather.
-- **12.15 Players as tardigrades** [x] (LEARNINGS §51; docs/RESEARCH_LAU_AND_GAME_2026-12-05.md). Each LAU grows its
-  tardigrade from its Rod SHA's registers by her formula; her colour; the Shio, Rod and Cone printed on it.
+- **12.15 Players as her teddy bears** [x] (LEARNINGS §51; docs/RESEARCH_LAU_AND_GAME_2026-12-05.md). Each LAU grows her
+  plush teddy (her kr0wZ spec) from its Rod SHA's registers by her formula; her colour; the curve, the Shio (in the sewn
+  heart), the Rod and the Cone stitched on it. (First a tardigrade; the player chose teddy bears the same day.)
 - **12.16 The Nothing** [x] (LEARNINGS §52). The beginning walked and typed, for new wallets only: a mote in the dark,
   one lit step ahead, the world built step by step from the chain's answers, the gates into the territories.
 - **12.17 Her YI → LAU → tardigrade timeline** [x] (LEARNINGS §53). Her dashboard's 30 s timeline on the LAU's real
   registers (`LauEvolution`): "YOUR BODY" on the identity card (`LauEvolutionTile`) and the forming in the Nothing
   (`LauEvolutionView`) when your LAU is first read there.
-- **12.18 Her Auncient Court** [x] (LEARNINGS §54). Her five LAU bears (twinning_dashboard) seated in the Void as
-  tardigrades from their own curves, humming her tones.
+- **12.18 Her Auncient Court** [x] (LEARNINGS §54). Her five clockwork stuffed bears (twinning_dashboard's LAU_BEARS)
+  seated in the Void as her plush teddies, clockwork keys turning, humming her tones.
 
 ## 6. Verification
 

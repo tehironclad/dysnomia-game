@@ -17,7 +17,7 @@ const VERDICT_COLOR := {"ok": Color("#64e3a8"), "thin": Color("#ffd27a"), "round
 var emblem: SpecimenPlate  ## your package: Qingdom.player(LAU, wallet)
 var _emblem_for := ""
 var sigil: LauSigilView  ## the LAU's YI sigil (WP 9.3): Shio, Rod, Cone
-var body_view: LauEvolutionTile  ## her YI → LAU → tardigrade timeline on your LAU's registers
+var body_view: LauEvolutionTile  ## her YI → LAU → bear timeline on your LAU's registers
 var _body_row: HBoxContainer
 var _body_title: Label
 var _body_text: Label
@@ -138,7 +138,7 @@ func _init() -> void:
 	_pkg_lanes.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	pcol.add_child(_pkg_lanes)
 	_pkg_row.visible = false
-	# Your body (LEARNINGS §51, §53): her YI → LAU → tardigrade timeline on your LAU's own registers (LauEvolutionTile).
+	# Your body (LEARNINGS §51, §53): her YI → LAU → bear timeline on your LAU's own registers (LauEvolutionTile).
 	_body_row = HBoxContainer.new()
 	_body_row.add_theme_constant_override("separation", 12)
 	col.add_child(_body_row)
@@ -221,7 +221,7 @@ func _ready() -> void:
 ## The first entry follows the LAU's on-chain name/symbol; the rest are a local
 ## choice for this wallet on this machine.
 func _fill_heads(w: String, ps: PlayerState) -> void:
-	# The holdings take the look rows' place; in her forms (a tardigrade, or her QFN mascot) heads and outfits do not apply.
+	# The holdings take the look rows' place; in her forms (her teddy bear, or her QFN mascot) heads and outfits do not apply.
 	var rows_on := not holdings_open() and Config.characters == "people"
 	_head_pick.get_parent().visible = rows_on
 	_head_pick.clear()
@@ -417,9 +417,9 @@ func show_body(des: Dictionary, state: String = "") -> void:
 		_body_text.text = note
 		return
 	body_view.apply(des)
-	_body_title.text = "YOUR BODY · a tardigrade from your LAU's curve"
-	_body_text.text = "R %d · r %d · d %d · %d claws a foot · block %d\nHer timeline: a YI from your registers becomes your LAU's curve, then you." % [
-		int(des["R"]), int(des["r"]), int(des["d"]), int(des.get("claws", 3)), int(des.get("block", -1))]
+	_body_title.text = "YOUR BODY · your teddy bear, grown from your LAU's curve"
+	_body_text.text = "R %d · r %d · d %d · block %d\nHer timeline: a YI from your registers becomes your LAU's curve, then your bear: her plush, the curve stitched on its back, your Shio in its sewn heart." % [
+		int(des["R"]), int(des["r"]), int(des["d"]), int(des.get("block", -1))]
 	_body_title.add_theme_color_override("font_color", des.get("color", Color.WHITE))
 
 

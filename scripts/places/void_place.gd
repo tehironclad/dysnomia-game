@@ -6,7 +6,7 @@ extends PlaceBase
 ## rim. A portal at the edge takes you back to the territory you came from.
 ## The seal (WP 9.4) stands off to the left: nine symbols round an ouroboros, pick the right three.
 ## The terminal (WP 9.8) stands off to the right: seven scenes, one per layer of the contracts.
-## Her Auncient Court floats off the back-left: her five LAU bears as tardigrades from their own curves (AuncientCourt).
+## Her Auncient Court floats off the back-left: her five clockwork stuffed bears (AuncientCourt).
 
 const PLATFORM_R := 9.0
 ## radius, height, how many lines. Four a ring, each ring turned a third of a step from the last, so the twelve
