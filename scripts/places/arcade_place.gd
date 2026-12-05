@@ -23,6 +23,22 @@ func _ready() -> void:
 		add_cabinet(left[i], Transform3D(Basis(Vector3.UP, PI * 0.5), Vector3(-HX + 0.7, 0, -6.6 + i * 1.25)))
 	for i in right.size():
 		add_cabinet(right[i], Transform3D(Basis(Vector3.UP, -PI * 0.5), Vector3(HX - 0.7, 0, -6.6 + i * 1.25)))
+	# Her basins (ArcadeCatalog.basins()): along the front wall, left of the door (the credits counter beyond them).
+	var bs: Array = load("res://scripts/arcade/arcade_catalog.gd").basins() if ResourceLoader.exists("res://scripts/arcade/arcade_catalog.gd") else []
+	for i in bs.size():
+		add_cabinet(bs[i], Transform3D(Basis(Vector3.UP, PI), Vector3(-2.7 - i * 1.3, 0, HZ - 0.7)))
+	if not bs.is_empty():
+		var sign := Label3D.new()
+		sign.text = "HER EIGHT BASINS\nher TAXON trials · %d of 8 open" % bs.size()
+		sign.font = DeepFieldTheme.display_font()
+		sign.font_size = 34
+		sign.pixel_size = 0.008
+		sign.modulate = Color("#c9b8ea")
+		sign.outline_size = 10
+		sign.outline_modulate = Color(0, 0, 0, 0.8)
+		sign.position = Vector3(-2.7 - (bs.size() - 1) * 0.65, 3.75, HZ - 0.25)
+		sign.rotation_degrees.y = 180.0
+		add_child(sign)
 	# The site's catalogue (ArcadeCatalog.site()): along the front wall, right of the door, facing in.
 	var site: Array = _site()
 	for i in site.size():
@@ -53,7 +69,7 @@ func _ready() -> void:
 	_apply_view()
 
 
-# --- Fixed views for tools/screenshot.gd (--view=rave|dj|dancers|cabinets|cabinets_far|tables|site) ---
+# --- Fixed views for tools/screenshot.gd (--view=rave|dj|dancers|cabinets|cabinets_far|tables|site|basins) ---
 
 const VIEWS := {
 	"rave": [Vector3(0.0, 3.4, 9.2), Vector3(0.0, 1.4, -6.0)],
@@ -63,6 +79,7 @@ const VIEWS := {
 	"cabinets_far": [Vector3(10.0, 1.7, 2.0), Vector3(-11.3, 1.9, -2.0)],
 	"tables": [Vector3(0.0, 3.0, 9.0), Vector3(0.0, 0.6, 4.0)],
 	"site": [Vector3(4.6, 1.8, 4.6), Vector3(6.0, 1.5, 9.4)],
+	"basins": [Vector3(-3.0, 1.9, 4.6), Vector3(-4.0, 1.7, 9.4)],
 }
 
 

@@ -594,6 +594,10 @@ look-only tour**; characters = **her chip creatures replace the human bodies**; 
   ■ Raven / ◆ Eagle from each player's own bars (`Moiety`): your side over every QING on the identity card, everyone's
   side here on the towers' tags and bands, the remote tags and the HUD's SIDES HERE; the music in her 22 equal steps
   (`Edo22`) with the territory's EDO-22 detent as the tonic (drone, block notes, the rave).
+- **12.8 Her eight basins** [~] (LEARNINGS §45; study item 1). Her TAXON basins as cabinet games on the arcade's front
+  wall (`BasinGame`, `ArcadeCatalog.basins()`): 6 Equilibrium (Tower of Hanoi), 4 Action (Stroop), 7 Seal (iterated
+  Prisoner's Dilemma, "opt in / opt out", six automata). A paid run over a basin's mark keeps her item #225 + basin
+  (`BasinRecord`). Next: basins 0–3 and 5, the BaryonMotion emotes, the Seal against another player.
 
 ## 6. Verification
 

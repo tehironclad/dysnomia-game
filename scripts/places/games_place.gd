@@ -784,9 +784,17 @@ func _on_game_over(score: int) -> void:
 			"score": score, "wallet": Session.wallet.to_lower(), "tx": String(_run_credit["tx"]),
 			"block": int(_run_credit.get("block", 0)), "at": int(Time.get_unix_time_from_system()),
 		})
+	var note := ""
+	# Her basins: a paid run that clears the mark keeps her item #225 + basin (BasinRecord).
+	if not _run_credit.is_empty() and _cab and String(_cab.entry.get("kind", "")) == "basin" and _cab.game.has_method("mark"):
+		var b: int = int(_cab.entry.get("basin", 0))
+		if BasinRecord.keep(Session.wallet, b, score, int(_cab.game.mark()), String(_run_credit["tx"]), int(_run_credit.get("block", 0))):
+			note = "Basin %d cleared: her item #%d kept (on this machine, with this run's ticket)." % [b, 225 + b]
+		elif score < int(_cab.game.mark()):
+			note = "Basin %d's mark is %d: %d to go." % [b, int(_cab.game.mark()), int(_cab.game.mark()) - score]
 	_run_credit = {}
 	dive.set_running(false)
-	_refresh_play()
+	_refresh_play(note)
 
 
 ## Esc inside a cabinet: ends a live run (its score counts), otherwise leaves.

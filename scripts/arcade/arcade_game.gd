@@ -78,6 +78,11 @@ func blurb() -> String:
 	return ""
 
 
+## The controls on the cabinet's screen as [[key, words]] (the dive's card and strip); [] = the generic move + fire.
+func controls() -> Array:
+	return []
+
+
 ## A fresh run, deterministic from the seed.
 func start(seed: int) -> void:
 	attract_mode = false

@@ -142,6 +142,8 @@ func controls_rows() -> Array:
 	var rows: Array = []
 	if world != null and not classic:
 		rows = world.controls_list()
+	elif cab and cab.game and not cab.game.controls().is_empty():
+		rows = cab.game.controls().duplicate()  # the game's own keys (the basins)
 	else:
 		rows = [["%s%s%s%s / arrows" % [ControlsHelp.key_of("move_forward"), ControlsHelp.key_of("move_left"), ControlsHelp.key_of("move_back"), ControlsHelp.key_of("move_right")], "move"],
 			[ControlsHelp.key_of("jump"), "fire"]]

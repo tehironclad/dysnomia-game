@@ -2011,3 +2011,24 @@ merged.
   (`Edo22.MAJOR`), the rave's progression maps degree by degree (`RaveTrack.hz`) and its key is the detent
   (`RaveStyle.root`, 0–21). Territory state only. Tests: `tests/test_moiety_edo22.gd`.
 
+## 45. Her eight basins (2026-12-05)
+
+- Her TAXON basins (tsfi/2 notebook, TSVOS_TYPE_TASK §10/§15; packaging book §4; study item 1) are eight classic
+  experiments of the mind, each with a name, kingdom, Ogham letter and BaryonMotion (`BasinGame.BASINS`, all hers):
+  0 Memory (Wason selection), 1 Decision (Linda), 2 Perception (SCOUT framing), 3 Intention (Iowa gambling), 4 Action
+  (Stroop), 5 Reflex (mental rotation), 6 Equilibrium (Tower of Hanoi), 7 Seal (Prisoner's Dilemma + YUE opt-in). A
+  rotor picks a CLASS (Akiko L4–L9) and a basin: 48 variants; the leaf is her inventory item #225 + basin.
+- Built (the games' rules are ours, on her experiments): `scripts/arcade/basins/` on the ArcadeGame frame (pure, seeded,
+  replayable, a demo that plays itself), no 3-D world (they dive into the cabinet's screen; `ArcadeGame.controls()`
+  gives the dive card its keys). Hanoi: 3 discs at level 1, one more a level, 100 a disc + slack bonus + time; a wrong
+  drop or the clock costs a life. Stroop: answer the INK by its bank's direction (her bank colours: north magenta,
+  east green, south orange, west blue); ~75 % of words name another colour. Seal: six of seven automata (MIRROR tit
+  for tat, SEAL grudger, VOID, DOVE, PAVLOV win-stay, PATIENT tit for two tats, DICE), 8–12 hidden rounds each,
+  payoffs 3/3, 5/0, 0/5, 1/1; an unanswered round opts in; no lives.
+- They stand on the arcade's front wall left of the door (`ArcadePlace`, sign "HER EIGHT BASINS"), 1 Ⓐ a play to the
+  QING like every cabinet. `BasinRecord` (user://basins.cfg) keeps her item for a PAID run over the basin's mark
+  (`BasinGame.mark()`), with that run's tx and block; practice and demos keep nothing. Kept apart from
+  `ArcadeCatalog.GAMES` (no daily rotation, no dive world); `ArcadeCatalog.find` sees them.
+- Shots: `--scene=res://scenes/places/arcade_place.tscn --view=basins`, `--dive=basin_hanoi|basin_stroop|basin_pact`.
+  Tests: `tests/test_basins.gd`.
+

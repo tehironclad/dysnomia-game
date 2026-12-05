@@ -1,0 +1,146 @@
+extends TestCase
+## Her eight TAXON basins (WP 12.8): the three built so far pass every cabinet's checks, and each game's own rules hold.
+
+const W := "0x00000000000000000000000000000000000ba51e"
+
+
+func _new(path: String) -> ArcadeGame:
+	var g: ArcadeGame = load(path).new()
+	(Engine.get_main_loop() as SceneTree).root.add_child(g)
+	return g
+
+
+static func _pattern(i: int) -> int:
+	var bits := 0
+	match (i / 29) % 5:
+		0: bits = ArcadeGame.IN_RIGHT
+		1: bits = ArcadeGame.IN_UP
+		2: bits = ArcadeGame.IN_LEFT
+		3: bits = ArcadeGame.IN_DOWN
+		_: bits = 0
+	if i % 17 < 4:
+		bits |= ArcadeGame.IN_FIRE
+	return bits
+
+
+func _run(path: String, seed_value: int, n: int) -> Array:
+	var g := _new(path)
+	g.start(seed_value)
+	for i in n:
+		g.scripted_input = _pattern(i)
+		g.step(ArcadeGame.DT)
+	var out := [g.score, g.lives, g.playing]
+	g.queue_free()
+	return out
+
+
+func test_every_basin_is_a_cabinet() -> void:
+	var bs := ArcadeCatalog.basins()
+	eq(bs.size(), 3)
+	for e in bs:
+		eq(e["kind"], "basin")
+		check(not ArcadeCatalog.find(String(e["id"])).is_empty(), e["id"] + " is found by id (screenshots, dives)")
+		var a := _run(String(e["script"]), 1234, 2400)
+		eq(a, _run(String(e["script"]), 1234, 2400), e["id"] + ": same seed + inputs, same run")
+		var g := _new(String(e["script"]))
+		check(g is BasinGame and (g as BasinGame).basin == int(e["basin"]), e["id"] + " knows its basin")
+		check(not (g as BasinGame).controls().is_empty(), e["id"] + " names its keys")
+		var ends := [0]
+		g.game_over.connect(func(_s): ends[0] += 1)
+		g.start(7)
+		g.scripted_input = 0
+		var n := 0
+		while g.playing and n < 60 * 600:
+			g.step(ArcadeGame.DT)
+			n += 1
+		check(not g.playing and g.over, e["id"] + ": an idle run ends (after %d steps)" % n)
+		eq(ends[0], 1, e["id"] + ": game over once")
+		g.start(8)
+		check(g.playing and g.lives == 3 and g.score == 0, e["id"] + " restarts clean")
+		g.attract()
+		var before: int = ends[0]
+		for i in 60 * 90:
+			g.step(ArcadeGame.DT)
+		eq(ends[0], before, e["id"] + ": the demo never ends a run")
+		g.queue_free()
+
+
+func test_hanoi() -> void:
+	var H = load("res://scripts/arcade/basins/basin_hanoi.gd")
+	eq(H.optimal(3), 7)
+	eq(H.solve(3, 0, 2, 1).size(), 7, "the optimal solution's length")
+	check(H.may_drop([], 2) and H.may_drop([3], 2) and not H.may_drop([1], 2), "never a bigger disc on a smaller")
+	eq(H.level_score(3, 7, 0.0), 450, "100 a disc + the full slack bonus")
+	# The demo solves level 1 and moves on.
+	var g := _new("res://scripts/arcade/basins/basin_hanoi.gd")
+	g.attract()
+	for i in 60 * 40:
+		g.step(ArcadeGame.DT)
+	check(g.level >= 2, "the demo balances level 1 (level %d)" % g.level)
+	g.queue_free()
+
+
+func test_stroop() -> void:
+	var g := _new("res://scripts/arcade/basins/basin_stroop.gd")
+	g.start(42)
+	var incongruent := 0
+	for i in 40:
+		g._next()
+		if g.ink != g.word:
+			incongruent += 1
+	check(incongruent >= 22, "most words name another colour than their ink (%d of 40)" % incongruent)
+	g.start(43)
+	g.scripted_input = 0
+	g.step(ArcadeGame.DT)
+	var right: int = [ArcadeGame.IN_UP, ArcadeGame.IN_RIGHT, ArcadeGame.IN_DOWN, ArcadeGame.IN_LEFT][g.ink]
+	g.scripted_input = right
+	g.step(ArcadeGame.DT)
+	check(g.score > 0 and g.lives == 3, "the ink's direction scores")
+	g.scripted_input = 0
+	for i in 30:
+		g.step(ArcadeGame.DT)
+	var wrong: int = [ArcadeGame.IN_UP, ArcadeGame.IN_RIGHT, ArcadeGame.IN_DOWN, ArcadeGame.IN_LEFT][(g.ink + 1) % 4]
+	g.scripted_input = wrong
+	g.step(ArcadeGame.DT)
+	eq(g.lives, 2, "another bank's direction costs a life")
+	g.queue_free()
+
+
+func test_pact() -> void:
+	var P = load("res://scripts/arcade/basins/basin_pact.gd")
+	eq(P.choose("mirror", [], [], 0.0), true, "the mirror opens in")
+	eq(P.choose("mirror", [true, false], [true, true], 0.0), false, "and copies your last")
+	eq(P.choose("seal", [true, true, false, true], [true, true, true, false], 0.0), false, "the seal never forgives")
+	eq(P.choose("void", [true], [false], 0.0), false)
+	eq(P.choose("dove", [false], [true], 0.0), true)
+	eq(P.choose("patient", [false], [true], 0.0), true, "patient: one opt-out is forgiven")
+	eq(P.choose("patient", [false, false], [true, true], 0.0), false, "two are not")
+	eq(P.choose("pavlov", [true], [true], 0.0), true, "pavlov: 3 points, it stays in")
+	eq(P.choose("pavlov", [false], [true], 0.0), false, "0 points, it switches out")
+	eq(P.PAYOFF["dc"], [5, 0], "you out, they in: 5 to you")
+	# An idle run opts in every round: its score is what six automata pay a constant cooperator.
+	var g := _new("res://scripts/arcade/basins/basin_pact.gd")
+	g.start(5)
+	g.scripted_input = 0
+	var n := 0
+	while g.playing and n < 60 * 900:
+		g.step(ArcadeGame.DT)
+		n += 1
+	check(not g.playing and g.score > 0, "six matches, then the end (score %d)" % g.score)
+	g.queue_free()
+
+
+func test_record() -> void:
+	var c := ConfigFile.new()
+	c.load(BasinRecord.PATH)
+	if c.has_section(W):
+		c.erase_section(W)
+		c.save(BasinRecord.PATH)
+	check(not BasinRecord.keep(W, 6, 900, 1200, "0xabc", 10), "under the mark keeps nothing")
+	check(not BasinRecord.keep(W, 6, 1500, 1200, "", 10), "a run without a ticket keeps nothing")
+	check(BasinRecord.keep(W, 6, 1500, 1200, "0xabc", 10), "a paid run over the mark keeps her item")
+	eq(int(BasinRecord.kept(W)[6]["item"]), 231, "#225 + 6")
+	check(not BasinRecord.keep(W, 6, 1300, 1200, "0xdef", 11), "a lower score keeps the better one")
+	c.load(BasinRecord.PATH)
+	c.erase_section(W)
+	c.save(BasinRecord.PATH)

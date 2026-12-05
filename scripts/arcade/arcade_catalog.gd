@@ -110,7 +110,33 @@ static func site() -> Array:
 	return out
 
 
-## The original games, then every Folklore cartridge in the manifest (games before sprites).
+## Her eight TAXON basins (WP 12.8, BasinGame): cabinets of their own on the arcade's front wall, left of the door.
+## No 3-D world: they dive into the cabinet's screen. Three so far; the other five follow.
+const BASINS := [
+	{"id": "basin_hanoi", "title": "Basin 6 · Equilibrium", "basin": 6,
+		"blurb": "Her Tower of Hanoi: move the stack to the right rod, never a bigger disc on a smaller.",
+		"script": "res://scripts/arcade/basins/basin_hanoi.gd"},
+	{"id": "basin_stroop", "title": "Basin 4 · Action", "basin": 4,
+		"blurb": "Her Stroop: answer the ink's colour, not the word, by its bank's direction.",
+		"script": "res://scripts/arcade/basins/basin_stroop.gd"},
+	{"id": "basin_pact", "title": "Basin 7 · Seal", "basin": 7,
+		"blurb": "Her Prisoner's Dilemma: opt in or out against six automata; both in pays 3 each.",
+		"script": "res://scripts/arcade/basins/basin_pact.gd"},
+]
+
+
+static func basins() -> Array:
+	var out: Array = []
+	for b in BASINS:
+		var e: Dictionary = b.duplicate()
+		e["kind"] = "basin"
+		e["playable"] = true
+		out.append(e)
+	return out
+
+
+## The original games, then every Folklore cartridge in the manifest (games before sprites). Her basins are apart
+## (basins()): the arcade stands them on its front wall.
 static func games() -> Array:
 	var out: Array = []
 	for g in GAMES:
@@ -132,7 +158,7 @@ static func playable() -> Array:
 
 
 static func find(id: String) -> Dictionary:
-	for e in games():
+	for e in games() + basins():
 		if e["id"] == id:
 			return e
 	return {}
