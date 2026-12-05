@@ -8,7 +8,7 @@ extends SceneTree
 ##       [--controls] (a territory: Settings with the Controls… key remapper open)
 ##       [--compact] (the compact HUD) · [--weather-board] (the front door: read this window's weather across the QINGs)
 ##       [--toggle=guide|money|help|pause] (with --view=hud: show that panel; money = the Guide's Money page; pause = the Esc menu)
-##       (the front door: --open=void|identity|guide|money|opps shows that panel on the right)
+##       (the front door: --open=void|identity|guide|money|opps shows that panel on the right); --scroll=<px> scrolls its column
 ##       [--update=x.y.z] (the front door: the "new version" notice as if the site named x.y.z, labelled PREVIEW)
 ##       [--daily=card|board|play] (today's challenge: the front door's card, its board panel, or the
 ##       DailyPlay screen with a practice run held mid-play; the seed block and the board are read live)
@@ -59,6 +59,7 @@ var _quality := -1
 var _warp := ""
 var _session := ""
 var _open := ""
+var _scroll := 0  ## --scroll=<px>: the front door's right column scrolled down (to see the lower panels)
 var _toggle := ""
 var _head := ""
 var _dive := ""  # an arcade place: dive into the cabinet running this catalog id
@@ -186,6 +187,8 @@ func _initialize() -> void:
 			_toggle = a.substr(9)
 		elif a.begins_with("--open="):
 			_open = a.substr(7)
+		elif a.begins_with("--scroll="):
+			_scroll = int(a.substr(9))
 		elif a.begins_with("--warp="):
 			_warp = a.substr(7)
 		elif a.begins_with("--quality="):
@@ -233,6 +236,16 @@ func _run() -> void:
 			push_warning("--open=%s: no such panel here (rooms and the Void are places: --scene=res://scenes/places/…)" % _open)
 		elif _open == "chat" and current_scene and current_scene.get("chat_ctl"):
 			current_scene.chat_ctl.open()  # a hall or the Void
+	if _scroll > 0 and current_scene:
+		# The front door's right column (or the first scroller) scrolled down by that many pixels.
+		for i in 20:
+			await process_frame
+		var sc := current_scene.find_child("RightColumn", true, false) as ScrollContainer
+		if sc == null:
+			var any := current_scene.find_children("*", "ScrollContainer", true, false)
+			sc = any[0] if not any.is_empty() else null
+		if sc:
+			sc.scroll_vertical = _scroll
 	if _head != "" and current_scene:
 		# With a session: the wallet's local head choice, exactly as the identity
 		# card's picker stores it (the chain-derived head is the default).

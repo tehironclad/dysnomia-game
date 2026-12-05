@@ -624,6 +624,9 @@ look-only tour**; characters = **her chip creatures replace the human bodies**; 
   tardigrade from its Rod SHA's registers by her formula; her colour; the Shio, Rod and Cone printed on it.
 - **12.16 The Nothing** [x] (LEARNINGS §52). The beginning walked and typed, for new wallets only: a mote in the dark,
   one lit step ahead, the world built step by step from the chain's answers, the gates into the territories.
+- **12.17 Her YI → LAU → tardigrade timeline** [x] (LEARNINGS §53). Her dashboard's 30 s timeline on the LAU's real
+  registers (`LauEvolution`): "YOUR BODY" on the identity card (`LauEvolutionTile`) and the forming in the Nothing
+  (`LauEvolutionView`) when your LAU is first read there.
 
 ## 6. Verification
 

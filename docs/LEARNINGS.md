@@ -2194,3 +2194,23 @@ merged.
 - Shots: `--scene=res://scenes/places/nothing_place.tscn --session=0x… --nothing=<level id|open>` (PREVIEW: forced facts,
   nothing signed). Tests: `tests/test_nothing.gd`.
 
+## 53. Her YI → LAU → tardigrade timeline (2026-12-05)
+
+- Hers: `yi_lau_evolution_dashboard.html` ("matching generate_yi_lau_evolution.py") plays 30 s: a YI Lissajous from the
+  LAU's registers (x 135 sin(fx θ + phase), y 135 sin(fy θ), z 135 cos(fz θ); fx 1 + Channel % 5, fy 1 + Dynamo % 5,
+  fz 1 + Foundation % 5) morphs into the LAU's hypotrochoid (Tardigrade.curve), morph 0 until t 0.30 then (t − 0.30)/0.70;
+  stages "YI Lissajous Initialization" 0, "Transitive Morphing & Embossing" 0.30, "LAU Hypotrochoid Alignment" 0.70,
+  "Tardigrade Photorealization" 0.90; her camera orbits (t × 2700 frames, yaw 0.015 a frame, stops 270 short; focal 500,
+  + 700, zoom 0.82, relative to the projected origin); three layers d × 0.7 / 1 / 1.3, widths 1→2 and 2→4, a shadow and a
+  highlight once the morph starts. Her LAU gallery adds, in its last phase, the "Tardibear locked pause" anatomy warp
+  (6 sin 3θ, 4 cos 6θ in its units, ×3 here for the dashboard's) and breathing 1 + 0.04 sin(3 t + offset) (her offset is
+  random; ours the LAU's phase). Her gallery's registers are a stand-in hash of the address: never used here.
+- `LauEvolution` (pure) holds all of it, on the real registers Tardigrade.design reads (it now carries fx, fy, fz).
+  `LauEvolutionTile` (2-D, her drawing; the colour goes from her colour to the cuticle shaded by the line's normal: hers
+  shades a photo texture, the cuticle is ours) is "YOUR BODY" on the identity card, fed by TardigradeBook like an avatar
+  (`lau_wallet` + `set_tardigrade`; "—"/"reading…" until then). `LauEvolutionView` (3-D line strips in her colour, the
+  curve turning at her camera's rate) plays in the Nothing when the forge is done during the visit (the first known
+  answer was "not yet") and the new LAU's curve is read (12 s), then the tardigrade forms; an LAU forged earlier just
+  appears.
+- Shots: `--session=0x… --open=identity --scroll=430` (the front door's column scrolled), `--scene=res://scenes/places/
+  nothing_place.tscn --session=0x… --nothing=bind --evolve=<t>` (held at t, PREVIEW). Tests: `tests/test_lau_evolution.gd`.

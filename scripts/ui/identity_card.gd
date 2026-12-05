@@ -17,6 +17,10 @@ const VERDICT_COLOR := {"ok": Color("#64e3a8"), "thin": Color("#ffd27a"), "round
 var emblem: SpecimenPlate  ## your package: Qingdom.player(LAU, wallet)
 var _emblem_for := ""
 var sigil: LauSigilView  ## the LAU's YI sigil (WP 9.3): Shio, Rod, Cone
+var body_view: LauEvolutionTile  ## her YI → LAU → tardigrade timeline on your LAU's registers
+var _body_row: HBoxContainer
+var _body_title: Label
+var _body_text: Label
 var _sigil_lau := ""
 var package_view: SpecimenPlate  ## WP 10.5: the LAU's reactor pair as her QFN-16 package, read live (her plate since Phase 11)
 var _pkg_row: HBoxContainer
@@ -134,6 +138,28 @@ func _init() -> void:
 	_pkg_lanes.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	pcol.add_child(_pkg_lanes)
 	_pkg_row.visible = false
+	# Your body (LEARNINGS §51, §53): her YI → LAU → tardigrade timeline on your LAU's own registers (LauEvolutionTile).
+	_body_row = HBoxContainer.new()
+	_body_row.add_theme_constant_override("separation", 12)
+	col.add_child(_body_row)
+	body_view = LauEvolutionTile.new()
+	body_view.designed.connect(func(des: Dictionary): show_body(des))
+	_body_row.add_child(body_view)
+	var bcol := VBoxContainer.new()
+	bcol.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_body_row.add_child(bcol)
+	_body_title = Label.new()
+	_body_title.theme_type_variation = "MonoLabel"
+	_body_title.add_theme_font_size_override("font_size", DeepFieldTheme.FS_CAPTION)
+	_body_title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_body_title.text = "YOUR BODY · —"
+	bcol.add_child(_body_title)
+	_body_text = Label.new()
+	_body_text.theme_type_variation = "MutedLabel"
+	_body_text.add_theme_font_size_override("font_size", DeepFieldTheme.FS_CAPTION)
+	_body_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	bcol.add_child(_body_text)
+	_body_row.visible = false
 	var hrow := HBoxContainer.new()
 	col.add_child(hrow)
 	var hl := Label.new()
@@ -268,6 +294,7 @@ func refresh() -> void:
 		emblem.visible = false
 		sigil.visible = false
 		_pkg_row.visible = false
+		_body_row.visible = false
 		for k in _bodies:
 			_bodies[k]["detail"].text = "—"
 			_bodies[k]["plate"].modulate = Color(1, 1, 1, 0.45)
@@ -293,6 +320,7 @@ func refresh() -> void:
 	_fill_heads(w, ps)
 	_load_sigil(ps)
 	_load_package(ps)
+	_load_body(ps)
 	var mo = Moiety.of_bars(Session.bars, Session.bars_block)
 	var side_line := "side   —" if mo == null else "side   %s%s\n       Σ Hypobar %s vs Σ Epibar %s, block %d" % [Moiety.label(mo.side),
 		(" (" + String(Moiety.WHAT[mo.side]) + ")") if String(mo.side) != "" else "", TokenFormat.group(BigInt.to_decimal(mo.hypo)),
@@ -367,6 +395,31 @@ func _load_package(ps: PlayerState) -> void:
 	var r: Dictionary = await QfnReader.read(ps.lau, ps.wallet)
 	if is_instance_valid(package_view) and _pkg_lau == ps.lau:
 		show_package(QfnReactor.build(r), String(r.get("error", "")))  # a failed read stays "—" until the LAU changes
+
+
+## Your body: TardigradeBook's design for your wallet (its LAU's Rod SHA registers, one block); "—" until it is read.
+func _load_body(ps: PlayerState) -> void:
+	_body_row.visible = ps.has_lau()
+	if not ps.has_lau():
+		return
+	body_view.lau_wallet = ps.wallet.to_lower()
+	var des := TardigradeBook.request(ps.wallet, body_view)
+	show_body(des, TardigradeBook.state_of(ps.wallet))
+
+
+## Shows a design (or {} with the book's state: reading / failed / none).
+func show_body(des: Dictionary, state: String = "") -> void:
+	if des.is_empty():
+		var note: String = {"reading": "reading your LAU's curve…", "none": "no LAU yet", "failed": "— (the read failed; tried again soon)"}.get(state, "—")
+		body_view.apply({}, note)
+		_body_title.text = "YOUR BODY · —"
+		_body_text.text = note
+		return
+	body_view.apply(des)
+	_body_title.text = "YOUR BODY · a tardigrade from your LAU's curve"
+	_body_text.text = "R %d · r %d · d %d · %d claws a foot · block %d\nHer timeline: a YI from your registers becomes your LAU's curve, then you." % [
+		int(des["R"]), int(des["r"]), int(des["d"]), int(des.get("claws", 3)), int(des.get("block", -1))]
+	_body_title.add_theme_color_override("font_color", des.get("color", Color.WHITE))
 
 
 ## Shows a built package (or {} before a read) with a note (the read's error, or what is happening).

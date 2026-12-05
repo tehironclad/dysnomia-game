@@ -103,6 +103,8 @@ static func design(read: Dictionary) -> Dictionary:
 	var cone := String(read.get("cone", "")) if read.get("cone") != null else ""
 	return {
 		"lau": lau, "R": big_r, "r": r, "d": d, "phase": phase, "block": int(read.get("block", -1)),
+		# Her YI Lissajous before the curve (LauEvolution): x ∝ sin(fx θ + phase), y ∝ sin(fy θ), z ∝ cos(fz θ).
+		"fx": 1 + _mod(fa["Channel"], 5), "fy": 1 + _mod(dyn, 5), "fz": 1 + _mod(fa["Foundation"], 5),
 		"color": her_color(lau), "claws": 3 + r % 3, "sigils": LauSigil.params(shio, rod, cone),
 		"key": "%s|%d|%d|%d|%d" % [lau, big_r, r, d, _mod(fa["Base"], 100)],
 	}

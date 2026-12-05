@@ -28,6 +28,11 @@ var _lines: Array = []
 var _t := 0.0
 var _env: Environment
 var _swap_layer: CanvasLayer
+var _was_unformed := false  ## the body was not there when this visit began (so its forming is played)
+var _forged_before := -1  ## the forge's first known answer this visit: 1 already done (no ceremony), 0 not yet, -1 unread
+var _evolving: LauEvolutionView
+var _evolved := false
+var _evolve_t := -1.0  ## --evolve=<t>: previews hold her timeline at t once the design is in
 
 
 func _ready() -> void:
@@ -36,6 +41,8 @@ func _ready() -> void:
 		for a in OS.get_cmdline_user_args():
 			if a.begins_with("--nothing="):
 				_preview = a.substr(10)
+			if a.begins_with("--evolve="):
+				_evolve_t = clampf(float(a.substr(9)), 0.0, 1.0)
 	_environment()
 	_build_stations()
 	_build_floor()
@@ -323,6 +330,8 @@ func _build_gates() -> void:
 
 func _refresh() -> void:
 	_facts = NothingPlan.preview_facts(_preview) if _preview != "" else Levels.facts_now()
+	if _forged_before < 0 and _facts.get("forge") != null:
+		_forged_before = 1 if _facts.get("forge") == true else 0
 	var w := NothingPlan.world(_facts)
 	for id in _stations:
 		var st: Dictionary = _stations[id]
@@ -361,16 +370,49 @@ func _refresh() -> void:
 	_ladder.text = _ladder_text()
 
 
-## No body until your LAU exists and its curve is read (Tardigrade); the mote until then.
+## No body until your LAU exists and its curve is read (Tardigrade); the mote until then. If the body forms during this
+## visit (the forge's LAU read for the first time), her timeline plays first (LauEvolutionView: YI → LAU → tardigrade).
 func _update_body() -> void:
 	var model := player.get_node_or_null("PlayerModel") as Node3D
-	var formed: bool = model != null and model.get("tardigrade") is Dictionary and not (model.get("tardigrade") as Dictionary).is_empty()
-	if _preview != "":
+	var des: Dictionary = model.get("tardigrade") if model != null and model.get("tardigrade") is Dictionary else {}
+	var formed := not des.is_empty()
+	if _evolve_t >= 0.0:
+		if formed and _evolving == null:
+			_start_evolution(des)
+			_evolving.t_fixed = _evolve_t
+		formed = false
+	elif _preview != "":
 		formed = NothingPlan.world(_facts)["body"] and model != null
+	elif not formed:
+		_was_unformed = true
+	elif _was_unformed and _forged_before == 0 and not _evolved and _evolving == null:
+		_start_evolution(des)  # forged during this visit: the curve becomes you (an LAU forged earlier just appears)
+	if _evolving != null:
+		formed = false
 	if model:
 		model.visible = formed
 	if _mote:
-		_mote.visible = not formed
+		_mote.visible = not formed and _evolving == null
+
+
+func _start_evolution(des: Dictionary) -> void:
+	_evolving = LauEvolutionView.new()
+	_evolving.position = Vector3(0, 1.3, 0)
+	player.add_child(_evolving)
+	_evolving.play(des, 12.0)
+	_say("Your LAU's registers draw a YI, it becomes your LAU's curve, and the curve becomes you (her timeline, read at block %d)." %
+		int(des.get("block", -1)))
+	_evolving.finished.connect(func():
+		_evolved = true
+		_evolving.queue_free()
+		_evolving = null
+		var model := player.get_node_or_null("PlayerModel") as Node3D
+		if model:
+			model.visible = true
+			model.scale = Vector3.ONE * 0.2
+			create_tween().tween_property(model, "scale", Vector3.ONE, 0.7).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		_say("A tardigrade, grown from your LAU's curve: R %d, r %d, d %d. That is how everyone will see you." % [
+			int(des["R"]), int(des["r"]), int(des["d"])]))
 
 
 func _ladder_text() -> String:

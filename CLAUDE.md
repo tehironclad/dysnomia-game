@@ -76,7 +76,8 @@
   Steward: its land's) carries its organism's signature part (sail, bell, spines…); NPCs none; ORIGO none.
 - Players with a LAU are tardigrades grown from their LAU's curve (`Tardigrade` + `TardigradeBook`, LEARNINGS §51: her formula
   on the Rod SHA's View()/Dynamo(), her colour, the Shio/Rod/Cone printed on it); until read, and NPCs: the chips below.
-  Sheet: `avatar_sheet.gd -- --mode=tardigrades --lau=0x…`.
+  Sheet: `avatar_sheet.gd -- --mode=tardigrades --lau=0x…`. Her YI → LAU → tardigrade timeline (`LauEvolution`, LEARNINGS §53):
+  "YOUR BODY" on the identity card (`LauEvolutionTile`), the forming in the Nothing (`LauEvolutionView`; shot `--evolve=<t>`).
 - Characters are her QFN chip creatures by default (`ChipCreature`, LEARNINGS §41: the wearer's package standing on its pins,
   her face on its top, her plate on its back; `chip_creature.gdshader`; one skinned mesh on the same rig). `Config.characters`
   "people" brings back the bodies below; `HumanAvatar.chip`/`set_form`; tests that check outfits set `chip = false`.
