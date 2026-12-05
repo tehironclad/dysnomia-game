@@ -198,9 +198,19 @@ func refresh() -> void:
 	for n in _people_only:
 		(n as Control).visible = people
 	var spec := PlayerSpecimen.for_wallet(Session.wallet)
-	_form.text = ("You are a person in an outfit, with your LAU's head. Off, you are her QFN mascot again." if people
-		else ("You are her QFN mascot: your package standing on its pins (%s, %s laminate), her face on its top, her plate on its back, every pad lit by its level. Everyone sees the same; it comes from your wallet." % [PlayerSpecimen.title(spec), spec.material]
-			if not spec.is_empty() else "You are her QFN mascot. Connect a wallet and your own package draws it: its organism, laminate and pads."))
+	var has_lau: bool = Session.wallet != "" and Session.player != null and Session.player.ok and Session.player.has_lau()
+	if people:
+		_form.text = "You are a person in an outfit, with your LAU's head. Off, you are %s again." % ("your LAU's tardigrade" if has_lau else "her QFN mascot")
+	elif has_lau:
+		_form.text = ("You are a tardigrade grown from your LAU's curve: her formula on your LAU's own registers (its Rod SHA), her " +
+			"colour for your LAU, its Shio, Rod and Cone printed on you. Everyone sees the same. Until it is read you show as her QFN mascot.")
+	elif not spec.is_empty():
+		_form.text = ("You are her QFN mascot: your package standing on its pins (%s, %s laminate), her face on its top, her plate on its " +
+			"back, every pad lit by its level. Everyone sees the same; it comes from your wallet. With a LAU, you become its tardigrade.") % [
+			PlayerSpecimen.title(spec), spec.material]
+	else:
+		_form.text = ("You are her QFN mascot. Connect a wallet and your own package draws it: its organism, laminate and pads. With a " +
+			"LAU, you become its tardigrade.")
 	_status.text = ("Saved for wallet %s on this machine." % AccessGates.short(k)) if k != VISITOR \
 		else "Saved for visits without a wallet, on this machine. Connect a wallet and its own look applies."
 

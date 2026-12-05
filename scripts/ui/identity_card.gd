@@ -221,7 +221,8 @@ func _ready() -> void:
 ## The first entry follows the LAU's on-chain name/symbol; the rest are a local
 ## choice for this wallet on this machine.
 func _fill_heads(w: String, ps: PlayerState) -> void:
-	var rows_on := not holdings_open()  # the holdings take the look rows' place
+	# The holdings take the look rows' place; in her forms (a tardigrade, or her QFN mascot) heads and outfits do not apply.
+	var rows_on := not holdings_open() and Config.characters == "people"
 	_head_pick.get_parent().visible = rows_on
 	_head_pick.clear()
 	_head_pick.add_item("from my LAU: %s (%s %s)" % [ps.head_kind(), ps.lau_name, ps.lau_symbol])
