@@ -47,6 +47,7 @@ func setup(info: Dictionary) -> void:
 	# Bumps (NetBump): run into them and they stumble (never fall); they knock props too.
 	Stumble.attach(avatar, {"peer_id": peer_id, "max_level": BumpMath.STUMBLE})
 	add_to_group("knock_bumper")
+	add_to_group("remote_player")  # the radar (Radar) finds the other players here
 	# A fixed size on screen (readable far off), just under ChatLife's bubbles (2.55 m): the name, and under it
 	# the specimen line (both anchored at TAG_Y; the name's offset lifts it one small line in screen pixels).
 	tag = _label(NAME_PX, Color(0.86, 0.93, 1.0))

@@ -90,6 +90,7 @@ var _daily := ""  # card | board | play: today's challenge (DailyCard, DailyBoar
 var _away := false  # --away-since (read by Alerts itself): wait for the card
 var _alert_replay := 0
 var _alert_panel := false
+var _radar := ""  ## --radar=here|dysnomia: the radar shown in that mode (WP 12.2)
 var _levels := false  ## --levels: the beginning levels panel (WP 12.1), for this --session wallet or none
 var _tg := ""  # dock | bar | history | tv: wait for the server's Telegram lines (--net-url + a bridging server), then show them
 var _tg_text := ""
@@ -159,6 +160,8 @@ func _initialize() -> void:
 			_alert_panel = true
 		elif a == "--levels":
 			_levels = true
+		elif a.begins_with("--radar="):
+			_radar = a.substr(8)
 		elif a.begins_with("--tg="):
 			_tg = a.substr(5)
 		elif a.begins_with("--tg-text="):
@@ -327,7 +330,7 @@ func _run() -> void:
 			current_scene.preview_update(_update)
 	var cam: Camera3D = null
 	var from := Transform3D()
-	if _away or _alert_replay > 0 or _alert_panel or _levels:
+	if _away or _alert_replay > 0 or _alert_panel or _levels or _radar != "":
 		await _alerts_preview()
 	for i in _frames:
 		if _move != "":
@@ -447,6 +450,20 @@ func _alerts_preview() -> void:
 			print("[shot] replayed %d real lines: %d named %s" % [mini(_alert_replay, cf.current.lines.size()), hits, root.get_node("Session").player.username if root.get_node("Session").player else "—"])
 		for i in 3:
 			await process_frame  # a toast lives AlertGate.LIFE_S: pass --frames=1 on a slow renderer
+	if _radar != "":
+		for i in 20:
+			await process_frame
+		var hud = current_scene.find_child("HudV2", true, false) if current_scene else null
+		if hud == null and current_scene:
+			for n in current_scene.get_tree().get_nodes_in_group("hud"):
+				hud = n
+		if hud and hud.radar:
+			hud.radar.mode = _radar  # set directly: a tool run never writes the player's radar.cfg
+			hud.radar.visible = true
+			if _radar == "dysnomia":
+				root.get_node("Net").ask_info()
+			for i in 60:
+				await process_frame
 	if _levels:
 		for i in 30:
 			await process_frame

@@ -1889,3 +1889,13 @@ merged.
   compass until the levels are done, the `levels` key (F4). Shot: `screenshot.gd -- --levels [--session=0x…]`.
 - **Check:** `tests/test_levels.gd` (no wallet, a new wallet up the ladder, unknown never locks, the demo territory).
 
+## 40. The radar (2026-12-05)
+
+- `Radar` (`scripts/ui/radar.gd`, on `HudV2`, bottom-right): the `radar` key (F5) cycles off → HERE → DYSNOMIA (kept in
+  `user://radar.cfg`). HERE: this territory from above, turning with the view (up = where the camera looks; N marked):
+  its 724 m border, the Core, you, and every other player the game server has in this room (`RemotePlayer`, group
+  `remote_player`), clamped to the rim past 380 m. DYSNOMIA: the moon centred on this QING (orthographic, from the
+  registry's lat/lon), a dot per QING with players online (`Net.room_counts()`, rooms like `<qing>/arcade` counted to
+  their QING, asked every 10 s), sized by count, the busiest named. Presence is the game server's, off chain: "online
+  now"; with no server it says "offline" and shows only you. Shot: `--radar=here|dysnomia` (never writes radar.cfg).
+

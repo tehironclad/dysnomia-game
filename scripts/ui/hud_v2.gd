@@ -56,11 +56,14 @@ func _ready() -> void:
 	_build_tour()
 	Session.changed.connect(_refresh_tour)
 	_refresh_tour()
+	radar = Radar.new()  # WP 12.2: the radar key cycles off → here → Dysnomia
+	_root.add_child(radar)
 
 
 ## The look-only tour (WP 12.1): until the beginning levels are done, one line under the compass says so and which
 ## level is next; the levels key opens them. Gone once the chain says the levels are done (or has not answered).
 var _tour: Label
+var radar: Radar
 
 
 func _build_tour() -> void:
@@ -99,6 +102,10 @@ func _refresh_tour() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("radar") and radar:
+		get_viewport().set_input_as_handled()
+		radar.cycle()
+		return
 	if event.is_action_pressed("levels") and not LevelsPanel.is_open():
 		get_viewport().set_input_as_handled()
 		LevelsPanel.open(get_tree().root)
@@ -360,6 +367,8 @@ static func you_text(wallet: String, ps: PlayerState) -> Dictionary:
 
 
 func bind(address: String, state: TerritoryState, sky: DeepFieldSky) -> void:
+	if radar:
+		radar.qing = address.to_lower()
 	card.show_territory(address)
 	_tint = ChatFeedPanel.room_tint(Registry.get_territory(address))
 	var ws := where_box.get_theme_stylebox("panel") as StyleBoxFlat

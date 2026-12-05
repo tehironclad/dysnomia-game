@@ -327,6 +327,8 @@
   with a LAU + YUE + a QING of your own (a bar: `Session.bars`); until then one demo territory (look-only tour); unknown never
   locks; `-s` tools are never gated. Level 7 is a first `CHEON.Su` (only 14 rooms have a cover; Join changes nothing elsewhere).
   F4 (`levels`), the front door's "Beginning levels" door, the HUD tour line. Shot: `--levels [--session=0x…]`.
+- Radar (LEARNINGS §40): `Radar` on `HudV2`, F5 cycles off / HERE (this QING's players from the game server, turning with
+  the view) / DYSNOMIA (QINGs with players online on the moon, `Net.room_counts()`). Shot: `--radar=here|dysnomia`.
 - Moving is a run (6 m/s, run clip); `walk_toggle` (Caps Lock) walks at 2.4 m/s; Shift sprints; a half-tilted stick walks.
 - Front door (`scripts/ui/front_door.gd`): the title screen over `FieldGlobe` (the moon + every QING; warm halo =
   developed, ice ring = yours, white ring = here; shared with the Field). Four doors (Connect · Explore · Continue to my
