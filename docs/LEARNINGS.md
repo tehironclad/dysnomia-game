@@ -2034,6 +2034,11 @@ merged.
   QING like every cabinet. `BasinRecord` (user://basins.cfg) keeps her item for a PAID run over the basin's mark
   (`BasinGame.mark()`), with that run's tx and block; practice and demos keep nothing. Kept apart from
   `ArcadeCatalog.GAMES` (no daily rotation, no dive world); `ArcadeCatalog.find` sees them.
+- Her BaryonMotions are emotes (`Emotes.MOTIONS`, key 9 `emote_motion`): each basin cleared on a paid run (BasinRecord)
+  teaches its motion; 9 plays the next one learned. Which rig clip plays each is ours (cling step = Fixing_Kneeling,
+  grapple pull = Push, head sweep = Idle_Torch, valve closure = Spell_Simple_Idle, ballistic dash = Roll, vault =
+  Jump_Start, H-bridge stride = Walk_Formal, pact anchor = Spell_Simple_Shoot); the clips are appended to
+  `NetProto.ANIMS` (older indices unchanged) so others online see them.
 - Shots: `--scene=res://scenes/places/arcade_place.tscn --view=basins`, `--dive=basin_wason|basin_linda|basin_frame|
   basin_iowa|basin_stroop|basin_rotate|basin_hanoi|basin_pact`.
   Tests: `tests/test_basins.gd`.

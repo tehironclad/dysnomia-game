@@ -339,7 +339,8 @@
   the view) / DYSNOMIA (QINGs with players online on the moon, `Net.room_counts()`). Shot: `--radar=here|dysnomia`.
 - Her eight basins (`BasinGame`, LEARNINGS §45): her TAXON experiments as cabinets on the arcade's front wall
   (`ArcadeCatalog.basins()`: Wason, Linda, framing, Iowa gambling, Stroop, mental rotation, Tower of Hanoi, the Seal's Prisoner's
-  Dilemma); `BasinRecord` keeps her item #225 + basin for a paid run over the mark. Shots `--view=basins`, `--dive=basin_<id>`.
+  Dilemma); `BasinRecord` keeps her item #225 + basin for a paid run over the mark, and teaches her BaryonMotion as an emote
+  (`Emotes.MOTIONS`, key 9 `emote_motion`). Shots `--view=basins`, `--dive=basin_<id>`.
 - Her moieties (`Moiety`, LEARNINGS §44): ■ Raven (more Hypobar) / ◆ Eagle (more Epibar) from a player's own bars; yours on
   the identity card, everyone's here on tower tags/bands, remote tags and the HUD's SIDES HERE. The music is in her 22
   (`Edo22`: 22 equal steps, the territory's EDO-22 detent as tonic) for the drone, block notes and the rave.

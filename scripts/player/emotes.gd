@@ -13,11 +13,25 @@ const KINDS := {
 	"emote_talk": {"clip": "Idle_Talking", "hold": true, "anim": "Idle_Talking", "name": "talk"},
 }
 const ONE_SHOT_S := 1.6
+## Her basins' BaryonMotions (BasinGame.BASINS; hers), each played as a clip of the rig's library (which clip is ours).
+## Key 9 (`emote_motion`) plays the motions of the basins you have cleared (BasinRecord), the next one each press.
+const MOTIONS := [
+	{"basin": 0, "name": "capillary pedal cling step", "clip": "Fixing_Kneeling", "hold": true},
+	{"basin": 1, "name": "peristaltic grapple pull", "clip": "Push", "hold": false},
+	{"basin": 2, "name": "saccadic head sweep", "clip": "Idle_Torch", "hold": true},
+	{"basin": 3, "name": "septal valve closure", "clip": "Spell_Simple_Idle", "hold": true},
+	{"basin": 4, "name": "Coriolis ballistic dash", "clip": "Roll", "hold": false},
+	{"basin": 5, "name": "trabecular vault", "clip": "Jump_Start", "hold": false},
+	{"basin": 6, "name": "bipedal H-bridge stride", "clip": "Walk_Formal", "hold": true},
+	{"basin": 7, "name": "bilateral pact anchor", "clip": "Spell_Simple_Shoot", "hold": false},
+]
 
 var player: CharacterBody3D
 var model: Node3D
 var current := ""      ## the held emote's action name, "" = none
 var _one_shot_t := 0.0 ## seconds left of a wave
+var _one_shot_clip := ""
+var _motion_i := -1
 
 
 func _ready() -> void:
@@ -28,10 +42,12 @@ func _ready() -> void:
 ## The NetProto.ANIMS index to send now (0 = follow movement).
 func anim_index() -> int:
 	var clip := ""
-	if current != "":
+	if current.begins_with("motion:"):
+		clip = String(MOTIONS[int(current.substr(7))]["clip"])
+	elif current != "":
 		clip = String(KINDS[current]["anim"])
 	elif _one_shot_t > 0.0:
-		clip = String(KINDS["emote_wave"]["anim"])
+		clip = _one_shot_clip if _one_shot_clip != "" else String(KINDS["emote_wave"]["anim"])
 	return maxi(0, NetProto.ANIMS.find(clip))
 
 
@@ -50,6 +66,41 @@ func _unhandled_input(event: InputEvent) -> void:
 			get_viewport().set_input_as_handled()
 			trigger(a)
 			return
+	if event.is_action_pressed("emote_motion"):
+		get_viewport().set_input_as_handled()
+		motion()
+
+
+## Pure: the motions a set of kept basins teaches, in her order.
+static func motions_for(kept: Dictionary) -> Array:
+	var out: Array = []
+	for m in MOTIONS:
+		if kept.has(int(m["basin"])):
+			out.append(m)
+	return out
+
+
+## Plays the next motion you have learned (a basin cleared on a paid run: BasinRecord).
+func motion() -> void:
+	var learned := motions_for(BasinRecord.kept(Session.wallet))
+	if learned.is_empty():
+		get_tree().call_group("hud", "show_prompt", "%s  her motions: clear a basin at the arcade to learn one" % ControlsHelp.key_of("emote_motion"))
+		return
+	_motion_i = (_motion_i + 1) % learned.size()
+	var m: Dictionary = learned[_motion_i]
+	var idx: int = MOTIONS.find(m)
+	if bool(m["hold"]):
+		current = "motion:%d" % idx
+		player.velocity.x = 0.0
+		player.velocity.z = 0.0
+		model.set("hold_clip", String(m["clip"]))
+	else:
+		if current != "":
+			stop()
+		_one_shot_t = ONE_SHOT_S
+		_one_shot_clip = String(m["clip"])
+		if model.has_method("react"):
+			model.react(String(m["clip"]))
 
 
 func trigger(action: String) -> void:
@@ -68,6 +119,7 @@ func trigger(action: String) -> void:
 		if current != "":
 			stop()
 		_one_shot_t = ONE_SHOT_S
+		_one_shot_clip = String(k["anim"])
 		if model.has_method("react"):
 			model.react(String(k["clip"]))
 

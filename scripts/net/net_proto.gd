@@ -68,7 +68,9 @@ const F_SPEAKING := 16
 const F_FIRST_PERSON := 32
 
 ## Held animation (u8): 0 = follow movement; else a clip HumanAvatar knows.
-const ANIMS := ["", "Driving", "Sitting_Idle", "Sitting_Talking", "Idle_Talking", "Dance", "Interact"]  # Interact = a wave (Emotes)
+const ANIMS := ["", "Driving", "Sitting_Idle", "Sitting_Talking", "Idle_Talking", "Dance", "Interact",  # Interact = a wave (Emotes)
+	# her basins' BaryonMotions (Emotes.MOTIONS), appended so older indices keep their meaning
+	"Fixing_Kneeling", "Push", "Idle_Torch", "Spell_Simple_Idle", "Roll", "Jump_Start", "Walk_Formal", "Spell_Simple_Shoot"]
 
 ## Positions are int32 centimetres (±21 km); yaw is u16 over a full turn.
 const POS_SCALE := 100.0

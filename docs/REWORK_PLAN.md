@@ -598,7 +598,7 @@ look-only tour**; characters = **her chip creatures replace the human bodies**; 
   front wall (`BasinGame`, `ArcadeCatalog.basins()`): 0 Memory (Wason), 1 Decision (Linda), 2 Perception (framing),
   3 Intention (Iowa gambling), 4 Action (Stroop), 5 Reflex (mental rotation), 6 Equilibrium (Tower of Hanoi), 7 Seal
   (iterated Prisoner's Dilemma vs six automata). A paid run over a basin's mark keeps her item #225 + basin
-  (`BasinRecord`). Next: the BaryonMotion emotes, the Seal against another player.
+  (`BasinRecord`) and teaches her BaryonMotion as an emote (key 9). Next: the Seal against another player.
 
 ## 6. Verification
 

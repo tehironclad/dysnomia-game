@@ -169,3 +169,17 @@ func test_the_other_five() -> void:
 	check(not Ro.chiral([Vector2i(0, 0), Vector2i(1, 0), Vector2i(2, 0)]), "a bar is")
 	check(Ro.mirror(l) != Ro.turn(l, 1) and Ro.mirror(l) != Ro.turn(l, 2), "a mirror is no turn")
 
+
+
+## Her basins' motions (Emotes.MOTIONS): one per basin, each a clip the rig has and the network can name.
+func test_motions() -> void:
+	eq(Emotes.MOTIONS.size(), 8)
+	var lib := HumanAvatar.library()
+	for i in 8:
+		var m: Dictionary = Emotes.MOTIONS[i]
+		eq(int(m["basin"]), i)
+		eq(String(m["name"]), String(BasinGame.BASINS[i]["motion"]), "her motion's name")
+		check(lib.has_animation(String(m["clip"])), "the rig plays %s" % m["clip"])
+		check(NetProto.ANIMS.has(String(m["clip"])), "others online see %s" % m["clip"])
+	eq(Emotes.motions_for({}).size(), 0, "nothing cleared: nothing learned")
+	eq(Emotes.motions_for({6: {}, 0: {}}).map(func(m): return m["basin"]), [0, 6], "learned in her order")
