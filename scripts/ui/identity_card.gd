@@ -300,7 +300,8 @@ func refresh() -> void:
 	var rec: PlayerRecord = Session.record
 	var spec := PlayerSpecimen.for_wallet(w)
 	var tr := OrganismSignature.trait_of(int(spec.get("k", 0)))
-	var trait_line := "trait  %s (your wallet's organism, on you for everyone)" % tr if tr != "" else "trait  — (ORIGO, the bare die: no part of its own)"
+	var trait_line := ("trait  %s (your wallet's organism, on you for everyone)" % tr if tr != "" else "trait  — (ORIGO, the bare die: no part of its own)") \
+		+ "\nkinds  %s (of 12: your wallet's pad levels, bank by bank)" % PlayerSpecimen.qualities_line(spec)
 	var larva_line := Larva.describe(rec.reactions if rec != null and rec.ok else null, rec.complete if rec != null else true,
 		ps.has_yue(), rec.block if rec != null else -1)
 	_lines.tooltip_text = "wallet %s\nLAU %s\nYUE %s" % [w, ps.lau if ps.has_lau() else "—", ps.yue if ps.has_yue() else "—"]

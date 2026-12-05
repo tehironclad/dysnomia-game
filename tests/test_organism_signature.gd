@@ -34,3 +34,11 @@ func test_who_wears_it() -> void:
 	npc.set_outfit("street", 7)
 	check(npc.find_child("Signature", true, false) == null, "a nameless NPC wears none")
 	npc.queue_free()
+
+
+func test_qualities_line() -> void:
+	eq(PlayerSpecimen.qualities_line({}), "—")
+	var spec := {"bank": {"north": -1.0, "east": 1.75, "south": 0.75, "west": 2.5}}
+	eq(PlayerSpecimen.qualities_line(spec), "❖ Plant — · ◈ Machine 7 · ▲ Animal 3 · ✦ Fungal 10", "no Waat: north unread")
+	var w := PlayerSpecimen.for_wallet("0x00000000000000000000000000000000000000a1")
+	check(PlayerSpecimen.qualities_line(w).begins_with("❖ Plant —"), "a player's north is unread")

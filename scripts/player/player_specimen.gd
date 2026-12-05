@@ -72,6 +72,20 @@ static func _h(key: String) -> int:
 	return h
 
 
+## Pure: her four kingdoms in a specimen, as its banks' pad levels (each pad 0–3, so 0–12 a bank), in her order north,
+## east, south, west: "❖ Plant — · ◈ Machine 7 · ▲ Animal 3 · ✦ Fungal 10". A bank with no number (a player's north: no
+## Waat) is "—". The same numbers light the chip creature's pins; reading them as qualities is ours.
+static func qualities_line(spec: Dictionary) -> String:
+	if spec.is_empty():
+		return "—"
+	var parts: PackedStringArray = []
+	for side in ["north", "east", "south", "west"]:
+		var kg: Dictionary = Qingdom.KINGDOMS[Qingdom.BANK_KINGDOM[side]]
+		var m := float(spec.get("bank", {}).get(side, -1.0))
+		parts.append("%s %s %s" % [kg.sigil, kg.name, "—" if m < 0.0 else str(roundi(m * 4.0))])
+	return " · ".join(parts)
+
+
 static func _from(k: Dictionary, source: String) -> Dictionary:
 	var pkg: Dictionary = k.pkg
 	var pads := PackedFloat32Array()
