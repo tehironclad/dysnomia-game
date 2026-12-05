@@ -175,6 +175,8 @@
   The field is faint, in the neighbour's laminate (`laminate_color`); its land is tipped up `LIFT` (20°) about the shared
   border by the ground shader (`DeepFieldTerrain.set_lift`; drawn from the flat position) so it reads from inside.
   Terrain relief model: LEARNINGS §38d (the qingdom land). Shots: `--view=relief` and `--view=border_n|e|s|w`.
+- Buildings wear her packages (`PackageShell`, LEARNINGS §43: her Akiko layers' packages, her plate of the territory on
+  the roof, laminate leads, feet lit by its pin levels): the arcade an Abzu-DIP40, the pub a Śruti-PLL44. Shot `--view=storefront`.
 - Size and layout: a territory is 724 m square (`JuliaHeightfield.SIZE_M`; LEARNINGS §11 "Size"). Place
   new buildings with `LandmarkPlan.find_site` inside `TerritoryLayout.BORDER_KEEP_M`, clear of the sites
   already placed, and add them to `territory_v2._road_places()` so a road (`scripts/world/roads/`) reaches them.

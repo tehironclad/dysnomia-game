@@ -1955,3 +1955,18 @@ merged.
   `ArcadeCatalog.SITE_BASE` + its path in the browser (a constant, never a server's or chat's link). Free, no chain.
   Shot: `--scene=res://scenes/places/arcade_place.tscn --view=site`; `--dive=ssang`.
 
+## 43. Buildings wear her packages (2026-12-05)
+
+- Her tsfi2 notebook stacks the Dysnomia VM's Akiko layers on packages: L1 QFN-64 · L2 LFBGA-256 · L3 VSEn CTC-28 ·
+  L4 TSSOP-56 · L5 QSOP-28 · L6 Motrox-16 · L7 Abzu-DIP40 · L8 Śruti-PLL44 · L9 Ge'ez-CBGA361. `PackageShell`
+  (`scripts/world/package_shell.gd`) wears one round a building's box: the roof is the moulded body (her night ground,
+  the Dysnomia-cyan rim, ruby for a foil organism, the pin-1 dot, a DIP's notch at pin 1's end) with her plate of THIS
+  territory on it (`qfn_badge.gdshader`, `PlayerSpecimen.for_territory`) and the package's name and the organism; the
+  leads stand at the package's own count in the territory's laminate (gull-wing, J-lead or flush), a doorway keeping
+  its gap (a skipped lead keeps its number); each foot is lit by a pin level of the territory (her sixteen, round and
+  round) in its bank colour, unlit for a bank with no number. Territory state only; no colliders (the box keeps its
+  own); two MultiMeshes a building.
+- Ours: which building wears which (the arcade an Abzu-DIP40 with its legs down the side walls and the shop front as
+  the notched end; Sunny's pub a Śruti-PLL44). The roof slab matches the old roof lip (11.6 × 0.4 × 7.6, top at
+  6.4 m) because the golf tee and its lane stand on it. Shot: `--view=storefront`. Tests: `tests/test_package_shell.gd`.
+

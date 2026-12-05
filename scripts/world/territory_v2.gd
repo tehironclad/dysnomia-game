@@ -185,7 +185,7 @@ func _ready() -> void:
 	arcade = ArcadeFront.new()
 	arcade.name = "Arcade"
 	core.add_child(arcade)
-	arcade.build(String(territory["address"]), DeepField.to_color(terrain.params["color"]))
+	arcade.build(String(territory["address"]), DeepField.to_color(terrain.params["color"]), territory)
 	arcade.position = Vector3(ArcadeFront.AT.x, terrain.get_height_at(core.global_position.x + ArcadeFront.AT.x, core.global_position.z + ArcadeFront.AT.y) - core_y - 0.3, ArcadeFront.AT.y)
 	arcade.look_at(core.global_position + Vector3(0.0, arcade.global_position.y - core.global_position.y, 0.0), Vector3.UP, true)
 	CoreDressing.dress_arcade(arcade, DeepField.to_color(terrain.params["color"]))
@@ -507,6 +507,10 @@ func _frame(view: String) -> void:
 		exchanges.frame(view, camera)
 	elif view == "golf" and arcade_roof and (golf_at == "arcade" or landmark == null or not landmark.has_tower()):
 		_frame_arcade_golf.call_deferred()
+	elif view == "storefront" and arcade:  # the arcade's front: her package round the block (PackageShell)
+		camera.global_position = arcade.to_global(Vector3(-13.0, 11.0, 12.0))
+		camera.look_at(arcade.to_global(Vector3(0.0, 3.5, -3.0)))
+		camera.fov = 60.0
 	elif view == "roof" and arcade:  # the arcade from its lift side: the roof lift, the parapet, the lane
 		camera.global_position = arcade.to_global(Vector3(15.0, 5.5, 7.0))
 		camera.look_at(arcade.to_global(Vector3(0.0, 6.2, -3.5)))

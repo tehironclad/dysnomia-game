@@ -18,7 +18,9 @@ static func pub_for(address: String) -> bool:
 	return address.to_lower() == SUNFLOWER_QING
 
 
-func build(address: String, accent: Color) -> void:
+## `record`: the territory's registry record (its package dresses the block); {} = an unread plate. (Not read from
+## Registry here: tools parse this class before the autoloads exist.)
+func build(address: String, accent: Color, record: Dictionary = {}) -> void:
 	is_pub = pub_for(address)
 	var wall := StandardMaterial3D.new()
 	wall.albedo_color = Color(0.32, 0.2, 0.13) if is_pub else Color(0.13, 0.14, 0.17)
@@ -31,7 +33,13 @@ func build(address: String, accent: Color) -> void:
 	var sign_col := Color(1.0, 0.78, 0.25) if is_pub else accent.lerp(Color(1.0, 0.3, 0.8), 0.5)
 	var glow := _glow(sign_col, 3.0)
 	_box(Vector3(11.0, 6.0, 7.0), Vector3(0.0, 3.0, -3.5), wall)  # the block
-	_box(Vector3(11.6, 0.4, 7.6), Vector3(0.0, 6.2, -3.5), trim)  # roof lip
+	# The block wears her package (WP 12.4, PackageShell): an Abzu-DIP40, or Sunny's a Śruti-PLL44; the door keeps its gap.
+	var shell := PackageShell.new()
+	shell.name = "Package"
+	add_child(shell)
+	# The DIP's legs march down the two side walls; the shop front is its notched end (pin 1's).
+	shell.dress("pll44" if is_pub else "dip40", Vector3(0.0, 0.0, -3.5), Vector3(11.0, 6.0, 7.0), record,
+		[[-1.3, 1.3]], true, [1, 3])
 	# Shop window either side of the door: glass lit from inside.
 	var window := StandardMaterial3D.new()
 	window.albedo_color = Color(1.0, 0.75, 0.4, 0.8) if is_pub else Color(0.4, 0.5, 1.0, 0.8)
