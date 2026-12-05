@@ -5,12 +5,15 @@ extends RefCounted
 ## all, a player gets a look-only tour: the Field, and one demo territory (the first one they warp to).
 ##
 ##   1 Connect your wallet          (the wallet window, PulseChain)
-##   2 Create your person           LAUFactory.New(name, symbol)  → your LAU, a contract you own
-##   3 Make it yours                CHO.Enter(LAU)                → every contract finds it from your wallet
-##   4 Name it (optional)           LAU.Username(name)
-##   5 Wake your YUE                SEI.Start(LAU, name, symbol)  → your scoreboard
-##   6 Play                         CHOA.Play(LAU)                → your first YUE; ZeroHoldings stops blocking you
-##   7 Join a QING                  CHEON.Su(QING)                → your first bar there: your tower on its skyline
+##   2 Get PLS for gas              eth_getBalance(wallet) > 0    → every step after this is a transaction
+##   3 Create your person           LAUFactory.New(name, symbol)  → your LAU, a contract you own
+##   4 Make it yours                CHO.Enter(LAU)                → every contract finds it from your wallet
+##   5 Name it (optional)           LAU.Username(name)
+##   6 Wake your YUE                SEI.Start(LAU, name, symbol)  → your scoreboard
+##   7 Play                         CHOA.Play(LAU)                → your first YUE; ZeroHoldings stops blocking you
+##   8 Get some AFFECTION (optional) PLS → Ⓐ at the Swap Hall      → what the arcade, fair, pub and golf take
+##   9 Join a QING                  CHEON.Su(QING)                → your first bar there: your tower on its skyline
+## (2 and 8 added 2026-12-05 at the player's ask: a step for the PLS every move needs, and one for AFFECTION.)
 ##
 ## Every level is done only when the chain says so (Session's reads). Why level 7 is a Su: only 14 rooms charge a
 ## cover, and every other room already reads Admitted(LAU) = true, so QING.Join changes nothing there; a first Su is
@@ -21,6 +24,8 @@ extends RefCounted
 const LEVELS := [
 	{"id": "connect", "title": "Connect your wallet", "call": "the wallet window · PulseChain (369)",
 		"plain": "Your wallet is who you are here. A small window opens in your browser (MetaMask, Rabby…); nothing is signed yet."},
+	{"id": "gas", "title": "Get PLS for gas", "call": "eth_getBalance(wallet)",
+		"plain": "Every step from here is a transaction, and PulseChain takes a little PLS for each (the gas). Buy PLS on an exchange, or bridge it to PulseChain, and send it to this wallet."},
 	{"id": "forge", "title": "Create your person", "call": "LAUFactory.New(name, symbol)",
 		"plain": "Your LAU: your identity contract, with its own Soul. Your character is drawn from it."},
 	{"id": "bind", "title": "Make it yours", "call": "CHO.Enter(LAU)",
@@ -31,6 +36,8 @@ const LEVELS := [
 		"plain": "Your YUE is your scoreboard: it holds your Hypobar and Epibar at every territory."},
 	{"id": "play", "title": "Play", "call": "CHOA.Play(LAU)",
 		"plain": "Activates you and mints your first YUE, so your moves stop reverting with ZeroHoldings."},
+	{"id": "affection", "title": "Get some AFFECTION (optional)", "call": "PulseX: PLS → AFFECTION (Ⓐ)",
+		"plain": "Ⓐ is the coin the arcade, the fair, the pub and golf take: 1 Ⓐ a play, paid to the territory. The Swap Hall in every territory swaps PLS for it; so does the button below.", "optional": true},
 	{"id": "join", "title": "Join a QING", "call": "CHEON.Su(QING)",
 		"plain": "Pick a territory and make your first Su there: you get a bar in it, and a tower on its skyline. Then every territory opens."},
 ]
@@ -160,10 +167,12 @@ static var demo := ""
 static func facts_from(wallet: String, ps, forged: String, readiness_state: String, bars, bars_block: int) -> Dictionary:
 	var f := {"connect": wallet != ""}
 	if wallet == "":
-		for id in ["forge", "bind", "name", "wake", "play", "join"]:
+		for id in ["gas", "forge", "bind", "name", "wake", "play", "affection", "join"]:
 			f[id] = false
 		return f
 	var read: bool = ps != null and bool(ps.ok)
+	f["gas"] = gas_fact(ps.pls, ps.pls_ok, ps.has_lau()) if read else (true if forged != "" else null)
+	f["affection"] = affection_fact(ps.holdings, ps.holdings_read) if read else null
 	f["forge"] = (true if ps.has_lau() or forged != "" else false) if read else (true if forged != "" else null)
 	f["bind"] = ps.has_lau() if read else null
 	f["name"] = (ps.username != "") if read else null
@@ -181,6 +190,23 @@ static func facts_from(wallet: String, ps, forged: String, readiness_state: Stri
 	else:
 		f["join"] = null
 	return f
+
+
+## Pure: has this wallet the PLS a move needs? Any PLS, or a LAU already made (it had gas then); not read = null.
+static func gas_fact(pls: PackedInt64Array, read: bool, has_lau: bool):
+	if has_lau:
+		return true
+	if not read:
+		return null
+	return not BigInt.is_zero(pls)
+
+
+## Pure: does the wallet hold at least one play's Ⓐ (Prices.PLAY)? PlayerState.holdings / holdings_read; unread = null.
+static func affection_fact(holdings: Dictionary, read: Dictionary):
+	if not bool(read.get("affection", {}).get("wallet", false)):
+		return null
+	var a: PackedInt64Array = holdings.get("affection", {}).get("wallet", PackedInt64Array())
+	return BigInt.cmp(a, BigInt.from_decimal(Prices.wei(Prices.PLAY))) >= 0
 
 
 ## Pure: each level with its state: "done", "current" (the next required one), "todo", "optional" or "unknown".

@@ -9,6 +9,10 @@ class FakePS:
 	var lau := ""
 	var yue := ""
 	var username := ""
+	var pls := PackedInt64Array([1])  # some PLS (BigInt limbs)
+	var pls_ok := true
+	var holdings := {}
+	var holdings_read := {}
 	func has_lau() -> bool:
 		return lau != ""
 	func has_yue() -> bool:
@@ -29,26 +33,47 @@ func test_no_wallet() -> void:
 	eq(Levels.unlocked(f), false)
 	var lad := Levels.ladder(f)
 	eq(lad[0]["state"], "current", "level 1 is Connect")
-	eq(Levels.progress(f), [0, 6], "six required levels (naming is optional)")
+	eq(Levels.progress(f), [0, 7], "seven required levels (naming and AFFECTION are optional)")
 
 
 func test_new_wallet_walks_the_ladder() -> void:
-	var f := Levels.facts_from("0xabc", _ps("", ""), "", "", {}, 100)
-	eq(Levels.ladder(f)[1]["state"], "current", "level 2: create your person")
+	var broke := _ps("", "")
+	broke.pls = PackedInt64Array()  # read, and zero
+	var f := Levels.facts_from("0xabc", broke, "", "", {}, 100)
+	eq(f["gas"], false, "no PLS: nothing can be signed")
+	eq(Levels.ladder(f)[1]["state"], "current", "level 2: get PLS for gas")
+	f = Levels.facts_from("0xabc", _ps("", ""), "", "", {}, 100)
+	eq(Levels.ladder(f)[2]["state"], "current", "level 3: create your person")
 	eq(Levels.unlocked(f), false)
 	f = Levels.facts_from("0xabc", _ps("", ""), "0xlau", "", {}, 100)
 	eq(f["forge"], true, "forged but not bound yet")
-	eq(Levels.ladder(f)[2]["state"], "current", "level 3: make it yours")
+	eq(Levels.ladder(f)[3]["state"], "current", "level 4: make it yours")
 	f = Levels.facts_from("0xabc", _ps("0xlau", ""), "", "", {}, 100)
-	eq(Levels.ladder(f)[3]["state"], "optional", "naming never blocks")
-	eq(Levels.ladder(f)[4]["state"], "current", "level 5: wake your YUE")
+	eq(Levels.ladder(f)[4]["state"], "optional", "naming never blocks")
+	eq(Levels.ladder(f)[5]["state"], "current", "level 6: wake your YUE")
 	f = Levels.facts_from("0xabc", _ps("0xlau", "0xyue"), "", "ready", {}, 100)
 	eq(f["play"], true)
-	eq(Levels.ladder(f)[6]["state"], "current", "level 7: join a QING")
+	eq(f["affection"], null, "AFFECTION not read: —")
+	eq(Levels.ladder(f)[8]["state"], "current", "level 9: join a QING")
 	eq(Levels.unlocked(f), false, "no bar anywhere yet")
 	f = Levels.facts_from("0xabc", _ps("0xlau", "0xyue", "alek"), "", "ready", {"0xq": [PackedInt64Array([1]), PackedInt64Array()]}, 100)
 	eq(Levels.unlocked(f), true, "LAU + YUE + a QING of your own")
-	eq(Levels.progress(f), [6, 6])
+	eq(Levels.progress(f), [7, 7])
+
+
+func test_gas_and_affection() -> void:
+	eq(Levels.gas_fact(PackedInt64Array(), false, false), null, "PLS not read")
+	eq(Levels.gas_fact(PackedInt64Array(), false, true), true, "a LAU was made: there was gas")
+	eq(Levels.gas_fact(BigInt.from_int(0), true, false), false, "read, and zero")
+	eq(Levels.gas_fact(BigInt.from_int(5), true, false), true)
+	var rd := {"affection": {"wallet": true}}
+	eq(Levels.affection_fact({}, {}), null, "not read")
+	eq(Levels.affection_fact({"affection": {"wallet": PackedInt64Array()}}, rd), false, "read, and none")
+	eq(Levels.affection_fact({"affection": {"wallet": BigInt.from_decimal("999999999999999999")}}, rd), false, "under one play")
+	eq(Levels.affection_fact({"affection": {"wallet": BigInt.from_decimal(Prices.wei(Prices.PLAY))}}, rd), true, "one play's worth")
+	var ids: Array = Levels.LEVELS.map(func(L): return L["id"])
+	eq(ids, ["connect", "gas", "forge", "bind", "name", "wake", "play", "affection", "join"])
+	check(Levels.LEVELS[7].get("optional", false), "AFFECTION never blocks")
 
 
 func test_unknown_is_never_locked() -> void:
@@ -60,7 +85,7 @@ func test_unknown_is_never_locked() -> void:
 	eq(Levels.may_go(f, "0xq2", "0xq1")["ok"], true, "the chain has not answered: not held back")
 	f = Levels.facts_from("0xabc", _ps("0xlau", "0xyue"), "", "ready", {}, -1)
 	eq(f["join"], null, "bars not read yet")
-	eq(Levels.ladder(f)[6]["state"], "unknown")
+	eq(Levels.ladder(f)[8]["state"], "unknown")
 
 
 func test_demo_territory() -> void:
@@ -90,12 +115,12 @@ func test_moves_facts() -> void:
 
 
 func test_moves_ladder_and_level() -> void:
-	var beginning := {"connect": true, "forge": true, "bind": true, "name": false, "wake": true, "play": true, "join": true}
+	var beginning := {"connect": true, "gas": true, "forge": true, "bind": true, "name": false, "wake": true, "play": true, "affection": false, "join": true}
 	var mv := Levels.moves_facts(2, 1, true, 0, -1, true)
 	var lad := Levels.moves_ladder(mv, Levels.moves_have(2, 1, 0, -1))
 	eq(lad[0]["state"], "done")
-	eq(lad[0]["n"], 8, "numbered on from the beginning's seven")
+	eq(lad[0]["n"], 10, "numbered on from the beginning's nine")
 	eq(lad[1]["state"], "current", "three days running is next")
 	eq(lad[2]["have"], "2 of 3")
-	eq(Levels.level_of(beginning, mv), 7, "six required + one move")
+	eq(Levels.level_of(beginning, mv), 8, "seven required + one move")
 	eq(Levels.level_of({"connect": true, "forge": false}, mv), 1, "moves only count once the beginning is done")

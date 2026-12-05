@@ -21,8 +21,10 @@ var pole := ""  # Saat(0): the same for every LAU
 var soul := ""  # Saat(1)
 var aura := ""  # Saat(2) = uint160(wallet) % MotzkinPrime
 var pls := PackedInt64Array()
+var pls_ok := false  ## the balance was read (an empty pls is also a zero balance)
 ## token key → {wallet, lau, yue}: PackedInt64Array balances (wei)
 var holdings := {}
+var holdings_read := {}  ## token → holder → true when that balance was read
 
 const TOKENS := {
 	"fomalhaute": Contracts.FOMALHAUTE, "fornax": Contracts.FORNAX, "tethys": Contracts.TETHYS,
@@ -136,9 +138,13 @@ static func read(p_wallet: String) -> PlayerState:
 		if not st.holdings.has(o[0]):
 			st.holdings[o[0]] = {}
 		st.holdings[o[0]][o[1]] = BigInt.from_hex(v[0]) if v != null else PackedInt64Array()
+		if not st.holdings_read.has(o[0]):
+			st.holdings_read[o[0]] = {}
+		st.holdings_read[o[0]][o[1]] = v != null  # an empty balance is also a zero one: this says which
 		k += 1
 	var bal := await Chain.rpc.request("eth_getBalance", [st.wallet, Rpc.block_param(head)])
 	if bal["ok"]:
 		st.pls = BigInt.from_hex(bal["result"])
+		st.pls_ok = true
 	st.ok = true
 	return st

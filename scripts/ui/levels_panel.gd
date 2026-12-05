@@ -2,9 +2,11 @@ class_name LevelsPanel
 extends PanelContainer
 ## The beginning levels (WP 12.1): the ladder (Levels) and the current level's wallet action, as one panel.
 ##   level 1      Connect (the wallet window)
-##   levels 2–6   the five identity steps (OnboardingPanel: forge, bind, name, wake, play; each simulated, signed,
+##   level 2      Get PLS for gas (the balance read; how to get it; Check again)
+##   levels 3–7   the five identity steps (OnboardingPanel: forge, bind, name, wake, play; each simulated, signed,
 ##                its receipt read and the chain re-read)
-##   level 7      Join a QING: the territories that pay Hypobar per Su right now (Fornax held ÷ Entropy, one
+##   level 8      Get some AFFECTION (optional, offered beside the current step: SwapPanel, PLS → Ⓐ on PulseX)
+##   level 9      Join a QING: the territories that pay Hypobar per Su right now (Fornax held ÷ Entropy, one
 ##                Multicall at one block), and a first Su at the one you pick (simulate → sign → receipt → re-read
 ##                YUE.Bar(QING))
 ## LevelsPanel.open(host, note) shows it over anything (the gate in Warp.to, the front door's Levels button).
@@ -211,6 +213,19 @@ func _build_work(current: String) -> void:
 		p.text = String(info["plain"])
 		_work.add_child(p)
 	match current:
+		"gas":
+			_work.add_child(_balance_line("Your PLS", _pls_text()))
+			var how := Label.new()
+			how.theme_type_variation = "MutedLabel"
+			how.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			how.text = "A LAU (the next step) is a contract of your own, so making it costs more gas than a chat line. Once PLS is in this wallet, press Check again."
+			_work.add_child(how)
+			var again := Button.new()
+			again.text = "Check again"
+			again.pressed.connect(func():
+				_out.text = "Reading your wallet…"
+				Session.refresh())
+			_work.add_child(again)
 		"connect":
 			var b := Button.new()
 			b.text = "Connect wallet"
@@ -252,6 +267,64 @@ func _build_work(current: String) -> void:
 			w.theme_type_variation = "MutedLabel"
 			w.text = "Checking your identity on chain… (—)"
 			_work.add_child(w)
+	# The optional AFFECTION step, offered beside whatever is current once the wallet has gas (it never blocks anything).
+	var facts := Levels.facts_now()
+	if facts.get("gas") == true and facts.get("affection") != true and current not in ["connect", "gas", "checking"]:
+		_work.add_child(HSeparator.new())
+		var t := Label.new()
+		t.text = "OPTIONAL · GET SOME AFFECTION (Ⓐ)"
+		t.add_theme_color_override("font_color", Color("#f9a8d4"))
+		_work.add_child(t)
+		var why := Label.new()
+		why.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		why.theme_type_variation = "MutedLabel"
+		why.text = "The arcade, the fair, the pub and golf take %s a play, paid to the territory. Swap PLS for it here (PulseX, quoted and simulated before you sign) or at the Swap Hall in any territory." % Prices.play_text()
+		_work.add_child(why)
+		_work.add_child(_balance_line("Your Ⓐ", _aff_text()))
+		var sw := Button.new()
+		sw.text = "Swap PLS for Ⓐ…"
+		sw.pressed.connect(_open_swap)
+		_work.add_child(sw)
+
+
+func _balance_line(what: String, value: String) -> Label:
+	var l := Label.new()
+	l.theme_type_variation = "MonoLabel"
+	l.text = "%s: %s" % [what, value]
+	return l
+
+
+## "12.5 PLS · block N", or "—" while unread.
+func _pls_text() -> String:
+	var ps: PlayerState = Session.player
+	if ps == null or not ps.ok or not ps.pls_ok:
+		return "—"
+	return "%s PLS · block %d" % [TokenFormat.wei_to_tokens(ps.pls, 18, 4), ps.block]
+
+
+func _aff_text() -> String:
+	var ps: PlayerState = Session.player
+	if ps == null or not ps.ok or not bool(ps.holdings_read.get("affection", {}).get("wallet", false)):
+		return "—"
+	var a: PackedInt64Array = ps.holdings.get("affection", {}).get("wallet", PackedInt64Array())
+	return "%s Ⓐ in your wallet · block %d" % [TokenFormat.wei_to_tokens(a, 18, 2), ps.block]
+
+
+## The Swap Hall's own panel (SwapPanel: PulseX, every number read with its block), over the levels, AFFECTION first.
+func _open_swap() -> void:
+	var layer := CanvasLayer.new()
+	layer.layer = 97
+	var center := CenterContainer.new()
+	center.set_anchors_preset(Control.PRESET_FULL_RECT)
+	layer.add_child(center)
+	var sp := SwapPanel.new()
+	center.add_child(sp)
+	get_tree().root.add_child(layer)
+	sp.setup("", "the beginning levels", "")
+	sp.closed.connect(func():
+		layer.queue_free()
+		Session.refresh())  # re-read the wallet: the step ticks itself once the chain shows the Ⓐ
+	sp.open()
 
 
 func _fill_picks() -> void:
@@ -321,7 +394,7 @@ func _read_picks() -> void:
 	_fill_picks()
 
 
-## Level 7: a first Su at the picked territory. Simulated from the wallet, signed, the receipt read, the bar re-read.
+## Level 9: a first Su at the picked territory. Simulated from the wallet, signed, the receipt read, the bar re-read.
 func _su(pk: Dictionary) -> void:
 	var ps: PlayerState = Session.player
 	if _busy or ps == null or not ps.has_yue():

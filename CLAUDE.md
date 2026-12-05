@@ -330,7 +330,8 @@
 - Esc menu (`PauseMenu`; territory and places), gamepad bindings in `project.godot` (`ControlsHelp.pad_of`), the
   compass strip (`CompassStrip`, HudLayout "compass"; `territory_v2._compass_places()` lists the places: add a new
   building there). Shots: `--view=hud` (compass), `--toggle=pause`.
-- Beginning levels (Phase 12, LEARNINGS §39): `Levels` (`scripts/state/levels.gd`, pure: the seven-level ladder from chain
+- Beginning levels (Phase 12, LEARNINGS §39): `Levels` (`scripts/state/levels.gd`, pure: the nine-level ladder (PLS for gas and
+  an optional AFFECTION step included, swap in place via `SwapPanel`) from chain
   facts, `unlocked`, `may_go`) + `LevelsPanel` (`scripts/ui/levels_panel.gd`). `Warp.to` asks `Levels.gate`: the territories open
   with a LAU + YUE + a QING of your own (a bar: `Session.bars`); until then one demo territory (look-only tour); unknown never
   locks; `-s` tools are never gated. Level 7 is a first `CHEON.Su` (only 14 rooms have a cover; Join changes nothing elsewhere).

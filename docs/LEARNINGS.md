@@ -1898,6 +1898,14 @@ merged.
   lights: the streak flame (BarColumns, from 3 days), Gear's spark (3 QINGs), halo (a lead), ring (10), crown (first).
   `Levels.level_of` = "LEVEL n OF 13" in the panel and on the front door once the beginning is done.
 
+- **Funding steps (2026-12-05, the player's ask).** Two levels joined the beginning: 2 "Get PLS for gas" (required:
+  every later step is a transaction; done when `eth_getBalance(wallet)` > 0 or a LAU already exists, `PlayerState.pls_ok`
+  tells a read zero from an unread "—") and 8 "Get some AFFECTION" (optional, like naming: at least one play's Ⓐ,
+  `Prices.PLAY`, in the wallet; `PlayerState.holdings_read` says which balances were read). The panel shows the PLS
+  balance with Check again at level 2, and offers the AFFECTION step beside whatever is current once there is gas,
+  with "Swap PLS for Ⓐ…" opening the Swap Hall's own `SwapPanel` (PulseX, AFFECTION first; `setup("")` = no territory).
+  The beginning is now nine levels (seven required), the moves 10–16.
+
 ## 40. The radar (2026-12-05)
 
 - `Radar` (`scripts/ui/radar.gd`, on `HudV2`, bottom-right): the `radar` key (F5) cycles HERE → DYSNOMIA → off (on, HERE, by default; kept in

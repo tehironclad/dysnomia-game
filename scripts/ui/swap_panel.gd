@@ -44,11 +44,11 @@ func setup(p_qing: String, p_place: String, asset: String) -> void:
 	var have := {}
 	for t in tokens:
 		have[t[0]] = true
-	if not have.has(qing):
+	if qing != "" and not have.has(qing):  # "" = no territory (the beginning levels' swap)
 		tokens.append([qing, ""])
 	if asset != "" and not have.has(asset.to_lower()):
 		tokens.append([asset.to_lower(), ""])
-	set_titles("SWAP HALL · %s" % place.to_upper(),
+	set_titles(("SWAP HALL · %s" % place.to_upper()) if qing != "" else "SWAP · PLS ⇄ AFFECTION AND MORE",
 		"PLS ⇄ Dysnomia tokens on PulseX, PulseChain's DEX. Every number is read from the chain with its block; a token with no pool says so. Each swap is your own call: quoted by the router, simulated from your wallet, signed by you, then its receipt is read and your balances re-read.")
 	var r1 := row()
 	_mode = OptionButton.new()
