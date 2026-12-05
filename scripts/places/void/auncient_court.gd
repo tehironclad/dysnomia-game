@@ -90,7 +90,7 @@ func build(quiet: bool = false) -> void:
 	title.modulate = Color("#c9b8ea")
 	title.outline_size = 10
 	title.outline_modulate = Color(0, 0, 0, 0.85)
-	title.position = Vector3(0, 3.3, -RADIUS - 0.4)
+	title.position = Vector3(0, 3.95, -RADIUS - 0.4)  # above the raised plates
 	add_child(title)
 	for i in BEARS.size():
 		var b: Dictionary = BEARS[i]
