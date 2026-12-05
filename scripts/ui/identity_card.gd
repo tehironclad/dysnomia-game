@@ -61,6 +61,8 @@ func _init() -> void:
 	_lines = Label.new()
 	_lines.theme_type_variation = "MonoLabel"
 	_lines.add_theme_font_size_override("font_size", DeepFieldTheme.FS_CAPTION)
+	_lines.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART  # fits the front door's column; full addresses in the tooltip
+	_lines.mouse_filter = Control.MOUSE_FILTER_PASS
 	info.add_child(_lines)
 	_state = Label.new()
 	_state.theme_type_variation = "MonoLabel"
@@ -298,8 +300,9 @@ func refresh() -> void:
 	var rec: PlayerRecord = Session.record
 	var larva_line := Larva.describe(rec.reactions if rec != null and rec.ok else null, rec.complete if rec != null else true,
 		ps.has_yue(), rec.block if rec != null else -1)
+	_lines.tooltip_text = "wallet %s\nLAU %s\nYUE %s" % [w, ps.lau if ps.has_lau() else "—", ps.yue if ps.has_yue() else "—"]
 	_lines.text = "wallet %s\nLAU    %s\nYUE    %s\nSoul %s · Aura %s\n%s\n%s\nblock %d" % [
-		w, ps.lau if ps.has_lau() else "— (none registered)", ps.yue if ps.has_yue() else "— (not started)",
+		AccessGates.short(w), AccessGates.short(ps.lau) if ps.has_lau() else "— (none registered)", AccessGates.short(ps.yue) if ps.has_yue() else "— (not started)",
 		ps.soul if ps.soul != "" else "—", ps.aura if ps.aura != "" else DeepField.aura(w), side_line, larva_line, ps.block]
 	var rd: Readiness = Session.readiness
 	if rd != null:

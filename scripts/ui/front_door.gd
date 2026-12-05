@@ -38,6 +38,12 @@ var _news: Label
 var _strip := {}
 var _btn := {}
 var _right: VBoxContainer
+var _right_scroll: ScrollContainer  ## the right column scrolls between the top and the strip: nothing on it overlaps
+var _next: PanelContainer  ## NEXT: the one step the beginning levels (or the moves past them) ask for now
+var _next_title: Label
+var _next_plain: Label
+var _path_open := false  ## the wallet check (AccessSteps) is folded until asked for
+var _wallet_check: Button
 var _panels := {}
 var _summary: VBoxContainer
 var _sum_emblem: SpecimenPlate  ## your package (Qingdom.player: your LAU's, else your wallet's)
@@ -97,6 +103,8 @@ func _ready() -> void:
 	_refresh_news()
 	_refresh_strip()
 	_refresh_away()
+	resized.connect(_layout)
+	_layout.call_deferred()
 	if not Registry.catching_up:
 		Registry.catch_up()
 	World.start()
@@ -363,12 +371,17 @@ func _set_status(t: String) -> void:
 # --- Right: who you are -------------------------------------------------------------
 
 func _build_right() -> void:
+	# One column, top to the strip, that scrolls: who you are, the next step, the sky's QING and the weather, in that
+	# order; the panels (identity, guide…) take its place. Its width follows the window (_layout).
+	_right_scroll = ScrollContainer.new()
+	_right_scroll.name = "RightColumn"
+	_right_scroll.set_anchors_preset(Control.PRESET_RIGHT_WIDE)
+	_right_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	add_child(_right_scroll)
 	_right = VBoxContainer.new()
-	_right.set_anchors_preset(Control.PRESET_TOP_RIGHT)
-	_right.position = Vector2(-112 - RIGHT_W, 92)
-	_right.custom_minimum_size = Vector2(RIGHT_W, 0)
+	_right.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_right.add_theme_constant_override("separation", 10)
-	add_child(_right)
+	_right_scroll.add_child(_right)
 	_back = Button.new()
 	_back.text = "←  Back"
 	_back.visible = false
@@ -415,7 +428,7 @@ func _build_right() -> void:
 	_sum_lines = _label("", "MonoLabel", DeepFieldTheme.FS_CAPTION)
 	info.add_child(_sum_lines)
 	_sum_state = _label("", "MonoLabel", DeepFieldTheme.FS_CAPTION)
-	col.add_child(_sum_state)
+	info.add_child(_sum_state)  # under the wallet lines, aligned with them
 	_sum_qings = HFlowContainer.new()
 	_sum_qings.add_theme_constant_override("h_separation", 6)
 	_sum_qings.add_theme_constant_override("v_separation", 6)
@@ -437,9 +450,37 @@ func _build_right() -> void:
 	fld.pressed.connect(func(): Travel.field(get_tree()))
 	brow.add_child(fld)
 	_panels["summary_id"] = idp
+	_next = PanelContainer.new()
+	_next.name = "NextStep"
+	_summary.add_child(_next)
+	var nb := VBoxContainer.new()
+	nb.add_theme_constant_override("separation", 4)
+	_next.add_child(nb)
+	var nk := _label("NEXT", "MutedLabel", DeepFieldTheme.FS_CAPTION, false)
+	nk.add_theme_color_override("font_color", Color("#f9a8d4"))
+	nb.add_child(nk)
+	_next_title = _label("", "DisplayLabel", 20, false)
+	nb.add_child(_next_title)
+	_next_plain = _label("", "MutedLabel", DeepFieldTheme.FS_SMALL)
+	nb.add_child(_next_plain)
+	var nrow := HBoxContainer.new()
+	nrow.add_theme_constant_override("separation", 8)
+	nb.add_child(nrow)
+	var lv := Button.new()
+	lv.text = "Beginning levels…"
+	lv.pressed.connect(func(): LevelsPanel.open(get_tree().root))
+	nrow.add_child(lv)
+	var wc := Button.new()
+	_wallet_check = wc
+	wc.text = "Wallet check"
+	wc.tooltip_text = "Each thing playing as yourself needs, checked on chain (the wallet window, the network, your LAU, your YUE)"
+	wc.pressed.connect(func():
+		_path_open = not _path_open
+		_path.visible = _path_open)
+	nrow.add_child(wc)
 	_path = AccessSteps.new()
 	_path.compact = true
-	_path.custom_minimum_size = Vector2(RIGHT_W, 0)
+	_path.visible = false
 	_summary.add_child(_path)
 	_path.show_goal("identity", {"title": "Play as yourself", "subtitle": "Reading and exploring need no wallet. To react, talk and play, these come first; each one is checked on chain."},
 		{"void": func(): open_panel("void"), "yue": func(): open_panel("void"), "front_door": func(): open_panel("identity")})
@@ -564,7 +605,10 @@ func _refresh_identity() -> void:
 	idp.visible = connected
 	var ps: PlayerState = Session.player
 	var complete := connected and ps != null and ps.ok and ps.has_lau() and ps.has_yue()
-	_path.visible = not complete
+	_path.visible = _path_open
+	_refresh_next(lf, lu, mv)
+	if complete and not _path_open:
+		_path.visible = false
 	if not connected:
 		return
 	_show_sum_emblem(w, ps)
@@ -607,19 +651,28 @@ func _refresh_identity() -> void:
 		# Ready but no bars anywhere yet: say what the first move is, and where.
 		lines.append("NEXT   a Su at any QING builds your first bar (Opportunities: where Ω is highest)")
 	_sum_state.text = "\n".join(lines)
-	_fill_qings(mine.slice(0, 4))
+	_fill_qings(mine, mine.size())
 
 
-func _fill_qings(top: Array) -> void:
+func _fill_qings(top: Array, total: int = -1) -> void:
 	for c in _sum_qings.get_children():
 		c.queue_free()
-	for m in top:
+	for m in top.slice(0, 3):  # the three you hold most in; the rest behind "+N" (the Field, filtered to yours)
 		var q: Dictionary = Registry.get_territory(m[0])
 		var b := Button.new()
 		b.text = "%s  ·  %s Hypobar" % [String(q.get("name", AccessGates.short(m[0]))), TokenFormat.group(BigInt.to_decimal(m[1]))]
 		b.tooltip_text = "YUE.Bar(%s) at block %d. Warp there." % [m[0], Session.bars_block]
 		b.pressed.connect(func(): Warp.to(get_tree(), m[0]))
+		b.add_theme_font_size_override("font_size", DeepFieldTheme.FS_SMALL)
 		_sum_qings.add_child(b)
+	var more := (total if total >= 0 else top.size()) - mini(3, top.size())
+	if more > 0:
+		var mb := Button.new()
+		mb.text = "+%d more" % more
+		mb.tooltip_text = "Every QING where you have a bar, on the Field"
+		mb.add_theme_font_size_override("font_size", DeepFieldTheme.FS_SMALL)
+		mb.pressed.connect(func(): Travel.field(get_tree()))
+		_sum_qings.add_child(mb)
 
 
 # --- The doors' actions -------------------------------------------------------------
@@ -821,16 +874,8 @@ func _dismiss_update() -> void:
 func _build_bottom() -> void:
 	# The featured QING (its specimen plate), bottom right
 	var fc := PanelContainer.new()
-	# Grows upward from above the strip: a two-line name pushed it onto the strip.
-	fc.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
-	fc.grow_horizontal = Control.GROW_DIRECTION_BEGIN
-	fc.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	fc.offset_left = -112 - RIGHT_W
-	fc.offset_right = -112
-	fc.offset_top = -124
-	fc.offset_bottom = -124
-	fc.custom_minimum_size = Vector2(RIGHT_W, 0)
-	add_child(fc)
+	fc.name = "SkyTonight"
+	_summary.add_child(fc)  # in the right column, under who you are and the next step (it scrolls; nothing overlaps)
 	_featured = fc
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 14)
@@ -1034,7 +1079,54 @@ func _show_weather(evs: Array, head: int) -> void:
 func _sync_featured() -> void:
 	if _featured == null:
 		return
-	_featured.visible = _current != "daily" and _current != "identity" and not (_away != null and _away.visible)  # the card needs the column
+	_featured.visible = true  # it lives in the summary's scrolling column now: room for it beside the away card
+
+
+## NEXT: the step the beginning levels ask for now (Levels), or the next move past them; hidden when all are done.
+func _refresh_next(lf: Dictionary, lu, mv: Dictionary) -> void:
+	if _next == null:
+		return
+	var step := {}
+	var where := ""
+	if lu != true:
+		for L in Levels.ladder(lf):
+			if L["state"] == "current":
+				step = L
+				break
+		var pr := Levels.progress(lf)
+		where = "beginning levels %d of %d done" % [pr[0], pr[1]]
+	else:
+		for L in Levels.moves_ladder(mv["facts"], mv.get("have", {})):
+			if L["state"] == "current":
+				step = L
+				break
+		where = "Level %d" % int(step.get("n", 0)) if not step.is_empty() else ""
+	_next.visible = not step.is_empty()
+	if step.is_empty():
+		return
+	_next_title.text = "%s  ·  %s" % [String(step["title"]).to_upper(), where.to_lower()]
+	_next_plain.text = String(step["plain"])
+	_next_plain.tooltip_text = String(step["call"])
+	_next_plain.mouse_filter = Control.MOUSE_FILTER_PASS
+	_wallet_check.visible = lu != true  # once the qingdom is open, the wallet check has done its job
+
+
+## The right column's width follows the window: as wide as RIGHT_W where there is room, never under the doors.
+func _layout() -> void:
+	if _right_scroll == null or _left == null:
+		return
+	var vw := size.x
+	var left_end := _left.position.x + _left.size.x
+	var margin := 112.0 if vw >= 1700.0 else 40.0
+	var w := clampf(vw - left_end - 48.0 - margin, 420.0, float(RIGHT_W))
+	_right_scroll.offset_left = -margin - w
+	_right_scroll.offset_right = -margin
+	_right_scroll.offset_top = 92.0
+	_right_scroll.offset_bottom = -112.0  # above the status strip
+	_right.custom_minimum_size = Vector2(w - 14.0, 0)  # room for the scroll bar
+	for c in [_path, _daily_board, _look]:
+		if c != null:
+			c.custom_minimum_size = Vector2(w - 14.0, 0)
 
 
 ## "While you were away" (Alerts): reading → the card → hidden once dismissed. The sky's
