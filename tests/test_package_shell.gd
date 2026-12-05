@@ -54,3 +54,20 @@ func test_leads_down_the_side_walls() -> void:
 	eq(s.size(), 40, "the door's gap is on the front; the leads stand on the side walls")
 	for x in s:
 		check(int(x.side) in [1, 3], "a side wall")
+
+
+## Her ontogeny on the die paddle (DevelopmentSite.ball_grid): 16 → 64 → 144 → 256 → 361 with the tier, less the
+## balls where the plaza's own things stand.
+func test_ontogeny() -> void:
+	eq(DevelopmentSite.ball_grid(0).size(), 0, "Wild: the bare paddle")
+	var last := 0
+	for t in range(1, 6):
+		var g := DevelopmentSite.ball_grid(t)
+		var n: int = DevelopmentSite.BALLS[t]
+		check(g.size() <= n * n and g.size() > last, "tier %d: more balls than the tier before, at most %d" % [t, n * n])
+		last = g.size()
+		for p in g:
+			check(absf(p.x) <= DevelopmentSite.PADDLE and absf(p.y) <= DevelopmentSite.PADDLE, "on the paddle")
+			check(p.length() >= 11.5, "clear of the room and the pylons")
+	eq(DevelopmentSite.ball_grid(4), DevelopmentSite.ball_grid(4), "the same for everyone")
+	eq(DevelopmentSite.BALLS.slice(1, 5).map(func(n): return n * n), [16, 64, 144, 256], "her ontogeny's counts")

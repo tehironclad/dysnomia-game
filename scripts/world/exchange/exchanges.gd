@@ -41,6 +41,7 @@ func setup(territory: Dictionary, hud: Node, player: CharacterBody3D, height_fn:
 	hall = SwapHall.new()
 	hall.name = "SwapHall"
 	add_child(hall)
+	hall.record = territory  # its package dresses the hall (PackageShell)
 	hall.setup(qing, asset, hud, player, height_fn, tint, ground_mat, avoid)
 	hall.use_swap.connect(open_swap)
 	hall.use_yue.connect(open_yue)
@@ -137,8 +138,8 @@ func frame(view: String, camera: Camera3D) -> void:
 		# --view=yue_board / yue_list: square on to a side board
 		camera.global_transform = yue_floor.preview_transform(view.substr(4) if view in ["yue_board", "yue_list"] else "")
 		camera.fov = 70.0
-	elif view == "swap":
-		camera.global_transform = hall.preview_transform("out")
+	elif view == "swap" or view == "swap_package":
+		camera.global_transform = hall.preview_transform("out" if view == "swap" else "package")
 		camera.fov = 62.0
 	else:
 		camera.global_transform = hall.preview_transform("in")

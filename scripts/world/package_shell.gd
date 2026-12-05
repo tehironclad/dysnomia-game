@@ -79,8 +79,9 @@ static func layout(p_kind: String, size: Vector3, gaps: Array = [], long_sides: 
 
 ## Wears `p_kind` round a box `size` whose base centre is `base` (this node's space; the box's front face at
 ## base.z + size.z / 2 faces +Z). `territory`: the registry record (its package: laminate and pin levels).
+## `roof` false: a building with a roof of its own (the swap hall's wing) keeps it; place the marking with add_marking.
 func dress(p_kind: String, base: Vector3, size: Vector3, territory: Dictionary, gaps: Array = [], label: bool = true,
-		long_sides: Array = [0, 2]) -> void:
+		long_sides: Array = [0, 2], roof: bool = true) -> void:
 	kind = p_kind
 	var k: Dictionary = KINDS.get(kind, {})
 	if k.is_empty():
@@ -93,7 +94,8 @@ func dress(p_kind: String, base: Vector3, size: Vector3, territory: Dictionary, 
 	metal.roughness = 0.3
 	metal.emission_enabled = true
 	metal.emission = metal_c * 0.2  # her foil is bright: a mirror under a black sky reads black
-	_roof(base, size, k, territory, long_sides)
+	if roof:
+		_roof(base, size, k, territory, long_sides)
 	# The leads and their lit feet.
 	var lead_mesh := _lead_mesh(String(k["lead"]), size.y)
 	var foot_mesh := _foot_mesh(String(k["lead"]))
@@ -237,24 +239,32 @@ func _roof(base: Vector3, size: Vector3, k: Dictionary, territory: Dictionary, l
 		notch.scale = Vector3(1.0, 1.0, 1.0)
 		add_child(notch)
 	# The marking: her plate of this territory, flat on the roof.
+	add_marking(Vector3(base.x + size.x * 0.12, top + ROOF_T + 0.03, base.z), minf(size.x, size.z) * 0.62, territory)
+
+
+## Her plate of `territory` lying flat at `at` (facing up), `side_m` square, under `parent` (this node by default): the
+## package's marking. Returns the mesh, or null with no package to draw.
+func add_marking(at: Vector3, side_m: float, territory: Dictionary, parent: Node3D = null) -> MeshInstance3D:
 	var spec := PlayerSpecimen.for_territory(territory)
-	if not spec.is_empty():
-		var plate := MeshInstance3D.new()
-		var q := QuadMesh.new()
-		var side_m := minf(size.x, size.z) * 0.62
-		q.size = Vector2(side_m, side_m)
-		plate.mesh = q
-		var pm := ShaderMaterial.new()
-		pm.shader = load("res://assets/shaders/qfn_badge.gdshader")
-		var sp := PlayerSpecimen.shader_params(spec)
-		sp["motif_atlas"] = SpecimenMotif.atlas()
-		for key in sp:
-			pm.set_shader_parameter(key, sp[key])
-		pm.set_shader_parameter("col_metal", PlayerSpecimen.metal_color(String(spec.material)))
-		plate.material_override = pm
-		plate.rotation_degrees.x = -90.0
-		plate.position = Vector3(base.x + size.x * 0.12, top + ROOF_T + 0.03, base.z)
-		add_child(plate)
+	if spec.is_empty():
+		return null
+	var plate := MeshInstance3D.new()
+	plate.name = "Marking"
+	var q := QuadMesh.new()
+	q.size = Vector2(side_m, side_m)
+	plate.mesh = q
+	var pm := ShaderMaterial.new()
+	pm.shader = load("res://assets/shaders/qfn_badge.gdshader")
+	var sp := PlayerSpecimen.shader_params(spec)
+	sp["motif_atlas"] = SpecimenMotif.atlas()
+	for key in sp:
+		pm.set_shader_parameter(key, sp[key])
+	pm.set_shader_parameter("col_metal", PlayerSpecimen.metal_color(String(spec.material)))
+	plate.material_override = pm
+	plate.rotation_degrees.x = -90.0
+	plate.position = at
+	(parent if parent else self).add_child(plate)
+	return plate
 
 
 ## The package's name and the territory's organism, along the roof's front edge (read from above and the plaza).

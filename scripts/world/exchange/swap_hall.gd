@@ -34,6 +34,8 @@ var tier := -1
 var board: Dictionary = {}       ## PulseX.read_board() for the boards (no wallet: same for everyone)
 var tower_note := ""             ## where the YUE Exchange is when a tower carries it ("" = this hall's counter)
 var _qing := ""
+## The territory's registry record: the hall wears its package (PackageShell, a TSSOP-56). {} = unread: no marking.
+var record: Dictionary = {}
 var _asset := ""
 var _player: CharacterBody3D
 var _hud: Node
@@ -303,6 +305,13 @@ func _build_hall() -> void:
 	_box(Vector3(W + 3.0, 0.5, 19.0), Vector3(0, 0, 0.5), Landmark._metal(Color(0.22, 0.23, 0.27)), 0.0, false, roof)
 	_box(Vector3(W + 3.1, 0.12, 0.2), Vector3(0, -0.05, 10.0), glow, 0.0, false, roof)
 	Solid.box(_built, Vector3(W, 0.5, 18.0), Vector3(0, H + 0.55, 0.0))
+	# Her TSSOP-56 (Akiko L4, PackageShell): twenty-eight gull-wing leads down each solid side wall, feet lit by this
+	# territory's pin levels; her plate of the territory on the wing roof's front, clear of the lantern.
+	var shell := PackageShell.new()
+	shell.name = "Package"
+	_built.add_child(shell)
+	shell.dress("tssop56", Vector3(0, 0, (BACK + SIDE_FRONT) * 0.5), Vector3(W, H, SIDE_FRONT - BACK), record, [], false, [1, 3], false)
+	shell.add_marking(Vector3(0, 0.27, 5.6), 6.2, record, roof)
 	# The roof lantern: a glowing glass box over the trading floor
 	_box(Vector3(12.0, 2.2, 6.0), Vector3(0, H + 1.6, -1.5), Landmark._glass(0.35))
 	_box(Vector3(12.2, 0.1, 6.2), Vector3(0, H + 2.75, -1.5), glow)
@@ -502,5 +511,8 @@ func preview_transform(view: String) -> Transform3D:
 	if view == "in":
 		t.origin = to_global(Vector3(-1.5, 2.0, 1.2))
 		return t.looking_at(to_global(Vector3(0.4, 3.9, BACK)), Vector3.UP)
+	if view == "package":  # from above the corner: the roof's marking and the leads down the side wall
+		t.origin = to_global(Vector3(-24.0, 19.0, 22.0))
+		return t.looking_at(to_global(Vector3(0.0, 5.0, 0.0)), Vector3.UP)
 	t.origin = to_global(Vector3(-9.0, 4.0, 27.0))
 	return t.looking_at(to_global(Vector3(0.5, 4.5, 0.0)), Vector3.UP)

@@ -1968,5 +1968,15 @@ merged.
   own); two MultiMeshes a building.
 - Ours: which building wears which (the arcade an Abzu-DIP40 with its legs down the side walls and the shop front as
   the notched end; Sunny's pub a Śruti-PLL44). The roof slab matches the old roof lip (11.6 × 0.4 × 7.6, top at
-  6.4 m) because the golf tee and its lane stand on it. Shot: `--view=storefront`. Tests: `tests/test_package_shell.gd`.
+  6.4 m) because the golf tee and its lane stand on it. Shot: `--view=storefront`. Tests: `tests/test_package_shell.gd`.- The swap hall (Outpost and up) is a TSSOP-56 (Akiko L4): twenty-eight gull-wing leads down each solid side wall, and
+  its own wing roof keeps (`dress(…, roof = false)`), with her plate laid on the roof's front, clear of the lantern
+  (`add_marking`). `SwapHall.record` is set by `Exchanges`. Shot: `--view=swap_package`.
+- Her ontogeny (her notebook: "a package grows from 16 balls (embryo) through 64 and 144 to 256 (adult)"; the organism
+  "the uncalcified QFN-16 embryo", the segment "the calcified LFBGA-256 adult"): the Core plaza is the package's die
+  paddle (QfnBody), and it calcifies with the tier, `DevelopmentSite.ball_grid(t)`: Outpost 4 × 4, Settlement 8 × 8,
+  Town 12 × 12, City 16 × 16, Capital 19 × 19 (her CBGA-361, L9: ours to put there), low domes in the laminate, less
+  those where the room, the pylons, the wells and the Settlement pads stand. One MultiMesh, no collider.
+- Classes that tools parse (ArcadeFront, PackageShell, DevelopmentSite) must not name an autoload or a class that uses
+  one (QfnBody uses Inspector, Registry is an autoload): pass the territory record in; copy QfnBody's constants.
+  `tools/boot_territory.gd` catches it.
 

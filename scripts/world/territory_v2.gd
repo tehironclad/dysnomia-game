@@ -151,7 +151,7 @@ func _ready() -> void:
 	core.add_child(columns)
 	development = DevelopmentSite.new()
 	development.name = "Development"
-	development.setup(DeepField.to_color(terrain.params["color"]))
+	development.setup(DeepField.to_color(terrain.params["color"]), territory)
 	core.add_child(development)
 	await _step("skyline", "The Void monolith…")
 	monolith = VoidMonolith.new()
