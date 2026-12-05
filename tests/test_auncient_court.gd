@@ -31,4 +31,4 @@ func test_plates() -> void:
 	var d := {"R": 140, "r": 33, "d": 71, "block": 28230000}
 	check(AuncientCourt.plate_text(b, d, "ok").contains("R 140 · r 33 · d 71 · block 28230000"), "the curve's numbers and block")
 	var gone := AuncientCourt.plate_text(b, {}, "absent", 28230000)
-	check(gone.contains("no contract here on PulseChain") and gone.contains("block 28230000"), gone)
+	check(gone.contains("no contract on PulseChain") and gone.contains("block 28230000"), gone)

@@ -2236,7 +2236,7 @@ merged.
   clockwork key turning in its back (faster while it speaks): a plain plush in her colour for it (`TeddyBear.plain`)
   until that LAU's curve is read (`QfnReader.read(lau)` → `Tardigrade.design`, read-only), then the bear grown from it. **Measured 2026-12-05: only Witness B (`0xd32c…2e69`) is a LAU on PulseChain**; the other four
   have no code there (eth_getCode = 0x; likely her local Anvil fork's, where many of her pages ran, data/games.js). They
-  sit as plain plush bears and their plates say "no contract here on PulseChain (eth_getCode, block N)", checked live each
+  sit as plain plush bears and their plates say "no contract on PulseChain (eth_getCode, block N)", checked live each
   visit. Never give them other LAUs' curves: the five are hers. Their hum: her tones over the 33 Hz tonewheel, the speaker louder (one each 6 s: ours), an empty
   seat silent; quiet in headless runs. Shot: `--scene=res://scenes/places/void_place.tscn --view=court`. Tests:
   `tests/test_auncient_court.gd`.
