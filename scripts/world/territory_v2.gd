@@ -38,6 +38,7 @@ var pause: PauseMenu  # Esc with nothing open (scripts/ui/pause_menu.gd)
 var tour: FirstLanding  # the first landing: a walk to the spots that matter (scripts/world/play/)
 var photo: PhotoMode    # F10: a free camera and a framed PNG (scripts/ui/photo_mode.gd)
 var plaza: PlazaLife    # ambient visitors who walk to where the activity is (scripts/world/npc/)
+var bog: BogFauna       # her Cedar Bog Lake's chips in the quarters (scripts/world/fauna/)
 var _you: IdentityCard  # the Esc menu's "You": identity, holdings, look
 var _presence: NetPresence
 var guide: GuidePanel
@@ -340,6 +341,7 @@ func _ready() -> void:
 	legible.watch(core)
 	LoadProfile.mark("cull")
 	await _ground_ready()
+	_add_bog()
 	view_mode = view
 	if view == "":
 		player.process_mode = Node.PROCESS_MODE_INHERIT
@@ -511,6 +513,15 @@ func _frame(view: String) -> void:
 		camera.fov = 62.0
 	elif view == "chat" and chat_life:  # the Room's front: echoes, bubbles, glow
 		chat_life.frame(camera)
+	elif view.begins_with("bog") and bog:  # --view=bog|bog_n|bog_e|bog_w: her Cedar Bog chips (south meadow by default)
+		var side := view.substr(4) if view.length() > 4 else "s"
+		var c: Vector2 = bog.patches.get(side, Vector2.ZERO)
+		var out := c.normalized()
+		var y := terrain.get_height_at(c.x, c.y)
+		var eye := c - out * (13.0 if side == "e" else 9.0) + Vector2(out.y, -out.x) * 2.0
+		camera.position = Vector3(eye.x, terrain.get_height_at(eye.x, eye.y) + 2.6, eye.y)
+		camera.look_at(Vector3(c.x, y + (2.0 if side == "e" else 0.2), c.y))
+		camera.fov = 55.0
 	elif view == "relief":  # from the highest ground, back over the terraces
 		terrain.frame_relief(camera)
 	elif (view.begins_with("swap") or view.begins_with("yue")) and exchanges:
@@ -693,6 +704,18 @@ func _add_plaza_life() -> void:
 		func(): return _presence.remotes.values() if _presence else [], func(): return Chain.head_block)
 
 
+## Her Cedar Bog Lake (BogFauna): her chips in the quarters, in the numbers her model gives at the head block.
+func _add_bog() -> void:
+	var c0 := Vector2(core.global_position.x, core.global_position.z)
+	var avoid: Array = []
+	for p in _road_places():
+		avoid.append({"at": c0 + Vector2(p["at"]), "r": float(p["r"])})
+	bog = BogFauna.new()
+	bog.name = "BogFauna"
+	add_child(bog)
+	bog.setup(String(territory["address"]), func(x, z): return terrain.get_height_at(x, z), avoid, func(): return Chain.head_block)
+
+
 ## The compass strip's places (world x, z): the Core and every door and building.
 func _compass_places() -> Array:
 	var out: Array = [{"name": "CORE", "at": Vector2(core.global_position.x, core.global_position.z)}]
@@ -706,6 +729,8 @@ func _compass_places() -> Array:
 			continue
 		out.append({"name": {"vehicle pad": "PAD", "Affection Fair": "FAIR", "skyline landmark": "TOWER", "Swap Hall": "SWAP"}.get(nm, nm.to_upper()),
 			"at": Vector2(core.global_position.x, core.global_position.z) + p["at"]})
+	if bog and bog.patches.has("e"):  # her Cedar Bog's station (BogFauna): her Sun and the model's numbers
+		out.append({"name": "BOG", "at": bog.patches["e"]})
 	return out
 
 

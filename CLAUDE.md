@@ -344,6 +344,10 @@
 - Her larva (`Larva`, LEARNINGS §46): her Principia plate 33 at your shoulder once your YUE exists, E0…E5 at 0/1/4/16/64/256
   YUE mints read from the logs (`PlayerRecord.reactions`; unread = none, never a guess); your own avatar only; the identity
   card's larva line. Shot `--session=0x… --larva=N` (PREVIEW).
+- Her Cedar Bog Lake (LEARNINGS §47): `Gasp4` (port of the site's lib/gasp4.js, golden `node tools/golden/gasp4.js
+  <entropy-ai-pulse>`), `CedarBog` (one model year a season, the territory's phase, counts), `BogFauna` (her chips: plants N,
+  herbivores/carnivores S, ooze W, her Sun station E = compass BOG). Scenery from her model, never chain data. Shots
+  `--view=bog|bog_n|bog_e|bog_w`. Her engraving stages: the ground's hatching by tier (`DeepFieldTerrain.ENGRAVE`).
 - Her moieties (`Moiety`, LEARNINGS §44): ■ Raven (more Hypobar) / ◆ Eagle (more Epibar) from a player's own bars; yours on
   the identity card, everyone's here on tower tags/bands, remote tags and the HUD's SIDES HERE. The music is in her 22
   (`Edo22`: 22 equal steps, the territory's EDO-22 detent as tonic) for the drone, block notes and the rave.

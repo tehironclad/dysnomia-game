@@ -603,6 +603,12 @@ look-only tour**; characters = **her chip creatures replace the human bodies**; 
   larva, E0 → E5 ROM) as your companion: it floats at your shoulder once your YUE exists and grows a stage at 0, 1, 4,
   16, 64, 256 YUE mints (`PlayerRecord.reactions`; "at least" when the scan stopped early). `Larva`, the identity
   card's larva line. Your own avatar only.
+- **12.10 Her Cedar Bog Lake and her engraving stages** [x] (LEARNINGS §47; study items 4 and 7). `Gasp4` ports the
+  site's lib/gasp4.js (her HASP / GASP IV Cedar Bog model on the RKF45 engine; golden `tools/golden/gasp4.js`);
+  `CedarBog` runs it per territory on the season's clock (one model year a season, the territory's own phase);
+  `BogFauna` stands her chips in the land in those numbers (plants north, herbivores and carnivores south, ooze west,
+  her Sun station east, on the compass as BOG). The ground's hatching follows her four engraving stages by tier
+  (`DeepFieldTerrain.ENGRAVE`): keyblock, hatching, cross-hatch, rubricated.
 
 ## 6. Verification
 

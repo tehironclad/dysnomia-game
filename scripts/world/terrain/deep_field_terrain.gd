@@ -18,6 +18,17 @@ var material: ShaderMaterial
 var _mesh_instance: MeshInstance3D
 var _shadow_instance: MeshInstance3D
 const SHADOW_SINK_M := 0.45
+## Her four engraving stages (Froben 3a, "Quatuor gradus sculpturae"; LEARNINGS §47): I linear keyblock (48 strokes),
+## II parallel hatching (96), III cross-hatch (144), IV rubricated (184: the hatching and a red block at Pin 0). Which
+## development tier cuts which stage is ours: Wild and Outpost I, Settlement and Town II, City III, Capital IV.
+const ENGRAVE := [0, 0, 1, 1, 2, 3]
+const ENGRAVE_STROKES := [48, 96, 144, 184]
+const ENGRAVE_NAMES := ["I · linear keyblock", "II · parallel hatching", "III · cross-hatch", "IV · rubricated"]
+
+
+## Pure: her engraving stage (0..3) for a development tier.
+static func engrave_for(tier: int) -> int:
+	return ENGRAVE[clampi(tier, 0, ENGRAVE.size() - 1)]
 var _body: StaticBody3D
 ## The ground mesh is computed on a worker thread (2026-11-25: ~150–200 ms of GDScript at 363²):
 ## build() starts it, mesh_ready() says when it's drawn, finish_mesh() waits for it.
@@ -167,6 +178,8 @@ func set_edo(q: Dictionary) -> void:
 func set_development(tier: int, energy: float) -> void:
 	if material:
 		material.set_shader_parameter("dev_tier", tier)
+		material.set_shader_parameter("engrave", engrave_for(tier))
+		material.set_shader_parameter("engrave_strokes", float(ENGRAVE_STROKES[engrave_for(tier)]))
 		material.set_shader_parameter("dev_energy", energy)
 
 

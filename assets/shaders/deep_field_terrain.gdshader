@@ -48,6 +48,8 @@ uniform float detail_strength = 1.0;
 uniform float ground_lift = 1.0;     // >1 on the Compatibility renderer, which lights darker
 uniform float relief_light = 1.0;    // faint light on risers and walls, so the relief reads at night
 uniform float grain_strength = 1.0;  // the woodcut grain (0 = off)
+uniform int engrave = 0;             // her engraving stage (DeepFieldTerrain.ENGRAVE): 0 keyblock … 3 rubricated
+uniform float engrave_strokes = 48.0; // her stroke count for the stage: the hatching's density (96 = the old 2.4 m)
 uniform float organism_k = 0.0;      // her organism's number (0–18): it phases the plate's grain, as in lib/qfn.js
 uniform float ink_texel = 1.0;       // metres per ink texel: lines never thinner than the field can hold
 uniform float ink_px = 0.9;          // the ink's least width in pixels (wider on a lifted neighbour, seen from afar)
@@ -137,15 +139,38 @@ void fragment() {
 	float gj = clamp(floor((ys - 43.0) / 16.5 + 0.5), 0.0, 7.0);
 	float gd = abs(ys - (43.0 + gj * 16.5 + 1.7 * sin(xs / 21.0 + gj * 1.3 + organism_k))) * pu;
 	float plate_grain = 1.0 - smoothstep(0.5, 0.9 + px * 1.5, gd);
-	float hs = 2.4;
+	// Her four stages (Froben 3a): the keyblock's lines are few and straight (48 strokes), the hatching doubles them and
+	// lets them waver (96), the cross-hatch adds a second set across (144), the rubricated plate is densest (184) and
+	// carries her red block at Pin 0 (the Core plain's edge framed in rubric). The development tier picks the stage.
+	float hs = 2.4 * 96.0 / max(engrave_strokes, 1.0);
 	float row = floor(world_pos.z / hs);
-	float v = world_pos.z / hs + 0.18 * sin(world_pos.x / 9.0 + row * 1.3) + 0.08 * sin(world_pos.x / 3.1 - row * 0.7);
-	float hw = mix(0.10, 0.34, steep);
+	float wob = engrave == 0 ? 0.25 : 1.0;
+	float v = world_pos.z / hs + wob * (0.18 * sin(world_pos.x / 9.0 + row * 1.3) + 0.08 * sin(world_pos.x / 3.1 - row * 0.7));
+	float hw = mix(0.10, 0.34, steep) * (engrave == 0 ? 1.4 : 1.0);
 	float hd = abs(fract(v) - 0.5) * 2.0;
 	float aa_h = max(fwidth(v) * 2.0, 0.02);
-	float hatch = (1.0 - smoothstep(hw - aa_h, hw + aa_h, 1.0 - hd)) * (1.0 - smoothstep(0.35, 0.9, aa_h)) * grain_strength;
+	float hatch = (1.0 - smoothstep(hw - aa_h, hw + aa_h, 1.0 - hd)) * (1.0 - smoothstep(0.35, 0.9, aa_h));
+	if (engrave >= 2) {
+		// The cross set, on the shaded side only (chiaroscuro): the slopes and the lower ground.
+		float col = floor(world_pos.x / hs);
+		float u = world_pos.x / hs + 0.18 * sin(world_pos.z / 8.0 + col * 1.1);
+		float aa_u = max(fwidth(u) * 2.0, 0.02);
+		float ud = abs(fract(u) - 0.5) * 2.0;
+		float shade = clamp(steep * 1.6 + (1.0 - rise) * 0.5, 0.0, 1.0);
+		float cross_h = (1.0 - smoothstep(hw - aa_u, hw + aa_u, 1.0 - ud)) * (1.0 - smoothstep(0.35, 0.9, aa_u)) * shade;
+		hatch = max(hatch, cross_h);
+	}
+	hatch *= grain_strength;
 	albedo = mix(albedo, GRAIN * 0.32, hatch * 0.16);
 	light += GRAIN * (hatch * 0.02 + plate_grain * 0.035) * glow * grain_strength;
+	if (engrave >= 3) {
+		// Her rubric: a red block framing Pin 0 (the Core plain's square edge).
+		float cheb = max(abs(rel.x), abs(rel.y));
+		float aa_r = max(fwidth(cheb), 0.05);
+		float rubric = (1.0 - smoothstep(1.6 - aa_r, 1.6 + aa_r, abs(cheb - 118.0))) * grain_strength;
+		albedo = mix(albedo, vec3(0.42, 0.06, 0.07), rubric * 0.75);
+		light += vec3(0.86, 0.14, 0.16) * rubric * 0.08 * glow;
+	}
 
 	// Her ink: the organism's outlines (laminate) and the segments' (the quarter's kingdom), each lit by its unit's
 	// pin level. Lines keep at least ~1 pixel so the plate still reads from the sky.

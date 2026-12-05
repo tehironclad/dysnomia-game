@@ -2056,3 +2056,32 @@ merged.
   player (top level, it trails a little); one MultiMesh of beads, a core, a ring; no shadows.
 - Shot: `--session=0x… --larva=N` (PREVIEW, tool runs only: shows stage N without a read). Tests: `tests/test_larva.gd`.
 
+## 47. Her Cedar Bog Lake and her engraving stages (2026-12-05)
+
+- Hers: the Cedar Bog Lake model of her HASP / GASP IV reproduction proof (p. 7, after Pritsker's GASP IV tutorial):
+  sun = 95.9 (1 + 0.635 sin 2πt); plants′ = sun − 4.03 P; herbivores′ = 0.48 P − 17.87 H; carnivores′ = 4.85 H − 4.65 C;
+  organic′ = 2.55 P + 6.12 H + 1.95 C; ooze′ = P + 6.90 H + 2.70 C; start P 15.0, H 0.8, C 0.4, organic 10.0 (ooze 0,
+  she gives none); and her four chips (Sun with rays, Plant with green blades, Herbivore, Carnivore with a red
+  triangle), drawn as her "uwu" QFN-16 mascots (colours off the proof's page, as the site's lib/qfn-mascot.js).
+- `Gasp4` (`scripts/world/fauna/gasp4.gd`) ports the site's lib/gasp4.js line for line: RKF45 under GASP IV's step rule
+  (AAERR/RRERR/DTMIN/DTFUL), timed events landed exactly, state events by bisection; her combined case (`her_events`:
+  STOCK, SPRAY). Golden: `node tools/golden/gasp4.js <entropy-ai-pulse>` → `tests/golden/gasp4.json` (steps, shrinks,
+  grows, bisections and event times match exactly; values to 1e-8).
+- Ours (`CedarBog`): one model year = one Season (100,000 blocks); each territory starts its season at its own point of
+  her year (`phase`: the address's last 16 bits ÷ 65536), from her start values; critters per cal/cm² `PER` (plants 2,
+  herbivores 30, carnivores 15, ooze 0.5 mounds), capped `MAX`. The plain model, not her combined case. Head unread →
+  no lake, "—".
+- `BogFauna`: meadows on each quarter's axis 150–275 m out, clear of the road places and the Core's plain
+  (`patch_at`): plants north (❖ Plant), herbivores + carnivores south (▲ Animal; they wander, carnivores close on
+  herbivores who turn away; nobody is eaten: the numbers are the model's), ooze mounds west (✦ Fungal, the bottom), her
+  Sun chip on a post east (◈ Machine: the model's input; it glows with sun(t)) with the station's numbers, on the compass
+  as BOG; an Inspector entry says hers/ours. One MultiMesh per kind, no shadows, no colliders, animated only within
+  170 m. `bog_critter.gdshader` draws her picture on each chip's top (mouth toward its walk). Refreshes every 30 s.
+- Her engraving stages (Froben 3a): I linear keyblock (48 strokes), II parallel hatching (96), III cross-hatch (144), IV
+  rubricated (184 + a red block at Pin 0). The ground's hatching takes the stage from the development tier
+  (`DeepFieldTerrain.ENGRAVE`, ours: Wild/Outpost I, Settlement/Town II, City III, Capital IV): spacing 2.4 m × 96 ÷
+  strokes, the keyblock straighter and broader, a cross set on the shaded side from III, and at IV a rubric frame round
+  the Core plain (Chebyshev 118 m). Uniforms `engrave`, `engrave_strokes`.
+- Shots: `--view=bog|bog_n|bog_e|bog_w [--qing=0x…]`; the stages: `--view=aerial` or `--view=bog_w` on a Capital
+  (RatKing QING) against an Outpost. Tests: `tests/test_cedar_bog.gd`.
+
