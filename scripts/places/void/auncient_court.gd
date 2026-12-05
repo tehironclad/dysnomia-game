@@ -45,16 +45,19 @@ static func speaker_at(t: float) -> int:
 	return int(floor(t / TURN_S)) % BEARS.size()
 
 
-## Pure: a plate's words for a bear and its read ({} / state: reading | failed | absent, with the block it was read at).
+## Pure: a plate's words for a bear and its read ({} / state: reading | failed | absent, with the block it was read at):
+## four short lines (the role, the LAU, what was read, the block), narrow enough that neighbours' plates never touch.
 static func plate_text(b: Dictionary, des: Dictionary, state: String, block: int = -1) -> String:
 	var lau := String(b["lau"])
 	var short := "%s…%s" % [lau.left(6), lau.right(4)]
-	if des.is_empty():
-		var why := "reading its curve…" if state == "reading" else "—"
-		if state == "absent":
-			why = "no contract on PulseChain\n(eth_getCode, block %d)" % block
-		return "%s\nLAU %s\n%s" % [b["role"], short, why]
-	return "%s\nLAU %s\nR %d · r %d · d %d · block %d" % [b["role"], short, int(des["R"]), int(des["r"]), int(des["d"]), int(des["block"])]
+	if not des.is_empty():
+		return "%s\nLAU %s\nR %d · r %d · d %d\nblock %d" % [b["role"], short, int(des["R"]), int(des["r"]), int(des["d"]), int(des["block"])]
+	match state:
+		"reading":
+			return "%s\nLAU %s\nreading its curve…" % [b["role"], short]
+		"absent":
+			return "%s\nLAU %s\nnot on PulseChain\nblock %d (eth_getCode)" % [b["role"], short, block]
+	return "%s\nLAU %s\n—" % [b["role"], short]
 
 
 func build(quiet: bool = false) -> void:
@@ -125,7 +128,7 @@ func build(quiet: bool = false) -> void:
 		lab.outline_size = 8
 		lab.outline_modulate = Color(0, 0, 0, 0.85)
 		lab.modulate = Color(b["color"]).lerp(Color.WHITE, 0.35)
-		lab.position = Vector3(at.x, 2.05 + (0.42 if slot % 2 == 1 else 0.0), at.y)  # staggered: neighbours' plates never overlap
+		lab.position = Vector3(at.x, 2.05 + (0.62 if slot % 2 == 1 else 0.0), at.y)  # staggered: neighbours' plates never overlap
 		lab.text = plate_text(b, {}, "reading")
 		add_child(lab)
 		seats.append({"avatar": av, "label": lab, "stool": sm, "design": {}, "state": "reading", "key": key})

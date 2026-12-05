@@ -29,6 +29,6 @@ func test_plates() -> void:
 	check(t.begins_with("JUDGE BEAR") and t.contains("reading its curve"), t)
 	check(AuncientCourt.plate_text(b, {}, "failed").ends_with("—"), "a failed read: —")
 	var d := {"R": 140, "r": 33, "d": 71, "block": 28230000}
-	check(AuncientCourt.plate_text(b, d, "ok").contains("R 140 · r 33 · d 71 · block 28230000"), "the curve's numbers and block")
+	check(AuncientCourt.plate_text(b, d, "ok").contains("R 140 · r 33 · d 71\nblock 28230000"), "the curve's numbers and block")
 	var gone := AuncientCourt.plate_text(b, {}, "absent", 28230000)
-	check(gone.contains("no contract on PulseChain") and gone.contains("block 28230000"), gone)
+	check(gone.contains("not on PulseChain") and gone.contains("block 28230000"), gone)
