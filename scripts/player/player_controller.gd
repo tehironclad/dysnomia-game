@@ -4,13 +4,13 @@ extends CharacterBody3D
 ## Reads terrain height for ground-snapping when exiting fly mode.
 ## Crouch mechanics and headbob adapted from FPC (character3D) plugin.
 
-# Movement speeds — higher than Earth because low gravity = long strides. Moving is a run (the running clip);
-# the walk toggle (walk_toggle, Caps Lock) slows it to a walk; Shift sprints (2026-12-05: the old 6 m/s "walk"
-# played the jog clip and read as a run, so it is the run now, and the walk is slower).
-@export var walk_speed: float = 6.0          ## the default gait: a run
-@export var stroll_speed: float = 2.4        ## the walk toggle: the walking clip at a natural pace
-@export var run_speed: float = 14.0          ## Shift: sprint
-var walking := false                         ## the walk toggle (kept until toggled again)
+# Movement speeds (2026-12-05, the player's ask): moving is a WALK, the walking clip at a natural pace; Shift runs
+# (the running clip, the old 6 m/s gait that read as a run). The run toggle (walk_toggle, Caps Lock) makes running
+# the default for long trips, and Shift then sprints.
+@export var walk_speed: float = 2.2          ## the default gait: a walk
+@export var stroll_speed: float = 6.0        ## Shift, or the run toggle: a run
+@export var run_speed: float = 14.0          ## the run toggle + Shift: a sprint
+var walking := false                         ## the run toggle (kept until toggled again); named for its action
 @export var crouch_speed: float = 3.0
 @export var fly_speed: float = 20.0
 @export var fly_sprint_speed: float = 55.0
@@ -319,14 +319,11 @@ func _ground_movement(delta: float) -> void:
 	if is_crouching:
 		target_speed = crouch_speed
 	elif is_sprinting:
-		target_speed = run_speed
+		target_speed = run_speed if walking else stroll_speed  # Shift runs; with the run toggle on, it sprints
 	elif walking:
-		target_speed = stroll_speed
+		target_speed = stroll_speed  # the run toggle: running is the default
 	else:
 		target_speed = walk_speed
-	# a stick tilted part-way walks; pushed all the way, runs (keys are all or nothing)
-	if not is_crouching and not is_sprinting and not walking and input_dir.length() > 0.05 and input_dir.length() < 0.6:
-		target_speed = stroll_speed
 
 	if _stagger_t > 0.0:
 		target_speed *= 0.35  # staggering: little grip for a moment

@@ -1900,7 +1900,7 @@ merged.
 
 ## 40. The radar (2026-12-05)
 
-- `Radar` (`scripts/ui/radar.gd`, on `HudV2`, bottom-right): the `radar` key (F5) cycles off → HERE → DYSNOMIA (kept in
+- `Radar` (`scripts/ui/radar.gd`, on `HudV2`, bottom-right): the `radar` key (F5) cycles HERE → DYSNOMIA → off (on, HERE, by default; kept in
   `user://radar.cfg`). HERE: this territory from above, turning with the view (up = where the camera looks; N marked):
   its 724 m border, the Core, you, and every other player the game server has in this room (`RemotePlayer`, group
   `remote_player`), clamped to the rim past 380 m. DYSNOMIA: the moon centred on this QING (orthographic, from the

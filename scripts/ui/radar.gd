@@ -14,7 +14,7 @@ const INFO_EVERY_S := 10.0
 const MODES := ["off", "here", "dysnomia"]
 const CFG := "user://radar.cfg"
 
-var mode := "off"
+var mode := "here"  ## on by default (the player's ask): the radar is seen before anyone knows its key
 var qing := ""
 var _info_t := 0.0
 var _font: Font
@@ -31,7 +31,7 @@ func _init() -> void:
 	offset_bottom = -64
 	var c := ConfigFile.new()
 	if c.load(CFG) == OK:
-		mode = String(c.get_value("radar", "mode", "off"))
+		mode = String(c.get_value("radar", "mode", "here"))
 	visible = mode != "off"
 
 
