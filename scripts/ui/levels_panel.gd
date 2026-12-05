@@ -1,0 +1,333 @@
+class_name LevelsPanel
+extends PanelContainer
+## The beginning levels (WP 12.1): the ladder (Levels) and the current level's wallet action, as one panel.
+##   level 1      Connect (the wallet window)
+##   levels 2–6   the five identity steps (OnboardingPanel: forge, bind, name, wake, play; each simulated, signed,
+##                its receipt read and the chain re-read)
+##   level 7      Join a QING: the territories that pay Hypobar per Su right now (Fornax held ÷ Entropy, one
+##                Multicall at one block), and a first Su at the one you pick (simulate → sign → receipt → re-read
+##                YUE.Bar(QING))
+## LevelsPanel.open(host, note) shows it over anything (the gate in Warp.to, the front door's Levels button).
+
+signal closed
+
+const PICKS := 6
+
+var note := ""
+var _head: Label
+var _bar: ProgressBar
+var _note: Label
+var _ladder: VBoxContainer
+var _work: VBoxContainer
+var _out: Label
+var _onboarding: OnboardingPanel
+var _picks: Array = []        ## [{address, name, omega}] once read
+var _picks_state := "idle"    ## idle | reading | ok | failed
+var _picks_block := -1
+var _busy := false
+var _shown_current := ""
+
+static var _ref: WeakRef = null
+
+
+static func open(host: Node, p_note: String = "") -> LevelsPanel:
+	close_open()
+	var layer := CanvasLayer.new()
+	layer.layer = 96
+	layer.name = "LevelsLayer"
+	var dim := ColorRect.new()
+	dim.color = Color(0, 0, 0, 0.55)
+	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
+	dim.mouse_filter = Control.MOUSE_FILTER_STOP
+	layer.add_child(dim)
+	var scroll := ScrollContainer.new()
+	scroll.set_anchors_preset(Control.PRESET_FULL_RECT)
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	layer.add_child(scroll)
+	var center := CenterContainer.new()
+	center.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	center.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.add_child(center)
+	var p := LevelsPanel.new()
+	p.note = p_note
+	center.add_child(p)
+	host.add_child(layer)
+	var prev := Input.mouse_mode
+	Input.set_mouse_mode(Input.MOUSE_MODE_VISIBLE)
+	p.closed.connect(func():
+		Input.set_mouse_mode(prev)
+		layer.queue_free())
+	_ref = weakref(p)
+	return p
+
+
+static func close_open() -> void:
+	if _ref != null:
+		var p = _ref.get_ref()
+		if p != null and is_instance_valid(p):
+			p.close()
+	_ref = null
+
+
+static func is_open() -> bool:
+	return _ref != null and _ref.get_ref() != null and is_instance_valid(_ref.get_ref())
+
+
+func _init() -> void:
+	theme = DeepFieldTheme.get_theme()
+	custom_minimum_size = Vector2(640, 0)
+	var sb := DeepFieldTheme.accent_style(Color("#f472b6"), 0.96)
+	sb.content_margin_left = 20
+	sb.content_margin_right = 20
+	sb.content_margin_top = 16
+	sb.content_margin_bottom = 16
+	add_theme_stylebox_override("panel", sb)
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 8)
+	add_child(box)
+	var top := HBoxContainer.new()
+	box.add_child(top)
+	_head = Label.new()
+	_head.theme_type_variation = "DisplayLabel"
+	_head.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	top.add_child(_head)
+	var x := Button.new()
+	x.text = "Close"
+	x.pressed.connect(close)
+	top.add_child(x)
+	_bar = ProgressBar.new()
+	_bar.show_percentage = false
+	_bar.custom_minimum_size = Vector2(0, 8)
+	box.add_child(_bar)
+	_note = Label.new()
+	_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_note.add_theme_color_override("font_color", Color("#f9a8d4"))
+	box.add_child(_note)
+	_ladder = VBoxContainer.new()
+	_ladder.add_theme_constant_override("separation", 2)
+	box.add_child(_ladder)
+	box.add_child(HSeparator.new())
+	_work = VBoxContainer.new()
+	_work.add_theme_constant_override("separation", 6)
+	box.add_child(_work)
+	_out = Label.new()
+	_out.theme_type_variation = "MutedLabel"
+	_out.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	box.add_child(_out)
+
+
+func _ready() -> void:
+	Session.changed.connect(refresh_view)
+	refresh_view()
+
+
+func close() -> void:
+	if not visible:
+		return
+	visible = false
+	closed.emit()
+
+
+func _input(event: InputEvent) -> void:
+	if visible and event.is_action_pressed("ui_cancel"):
+		get_viewport().set_input_as_handled()
+		close()
+
+
+func refresh_view() -> void:
+	var facts := Levels.facts_now()
+	var lad := Levels.ladder(facts)
+	var pr := Levels.progress(facts)
+	var u = Levels.unlocked(facts)
+	_head.text = "BEGINNING LEVELS · %d OF %d" % [pr[0], pr[1]] if u != true else "BEGINNING LEVELS · ALL DONE"
+	_bar.max_value = pr[1]
+	_bar.value = pr[0]
+	_note.text = note
+	_note.visible = note != ""
+	for c in _ladder.get_children():
+		c.queue_free()
+	var current := ""
+	for L in lad:
+		_ladder.add_child(_row(L))
+		if L["state"] == "current" and current == "":
+			current = L["id"]
+	if u == true:
+		current = "open"
+	elif current == "" and u == null:
+		current = "checking"
+	if current != _shown_current:
+		_shown_current = current
+		_build_work(current)
+	elif current == "join":
+		_fill_picks()
+
+
+func _row(L: Dictionary) -> Control:
+	var h := HBoxContainer.new()
+	h.add_theme_constant_override("separation", 10)
+	var mark := Label.new()
+	mark.custom_minimum_size = Vector2(28, 0)
+	var st: String = L["state"]
+	mark.text = {"done": "✓", "current": "→", "todo": "○", "optional": "◌", "unknown": "—"}.get(st, "○")
+	mark.add_theme_color_override("font_color", {"done": Color("#64e3a8"), "current": Color("#f9a8d4"), "unknown": DeepFieldTheme.MUTED}.get(st, DeepFieldTheme.MUTED))
+	h.add_child(mark)
+	var t := Label.new()
+	t.text = "%d · %s" % [int(L["n"]), String(L["title"])]
+	t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	if st == "current":
+		t.add_theme_color_override("font_color", Color.WHITE)
+	elif st in ["todo", "optional"]:
+		t.add_theme_color_override("font_color", Color("#c9c4d8"))
+	h.add_child(t)
+	var c := Label.new()
+	c.theme_type_variation = "MonoLabel"
+	c.add_theme_font_size_override("font_size", DeepFieldTheme.FS_CAPTION)
+	c.add_theme_color_override("font_color", DeepFieldTheme.MUTED)
+	c.text = String(L["call"])
+	h.add_child(c)
+	return h
+
+
+func _build_work(current: String) -> void:
+	for c in _work.get_children():
+		c.queue_free()
+	_onboarding = null
+	_out.text = ""
+	var info: Dictionary = {}
+	for L in Levels.LEVELS:
+		if L["id"] == current:
+			info = L
+	if not info.is_empty():
+		var p := Label.new()
+		p.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		p.text = String(info["plain"])
+		_work.add_child(p)
+	match current:
+		"connect":
+			var b := Button.new()
+			b.text = "Connect wallet"
+			b.pressed.connect(func():
+				_out.text = "A wallet window opened in your browser: approve the connection there." if Wallet.connect_wallet() \
+					else "Could not start the local wallet relay (another copy of the game running?).")
+			_work.add_child(b)
+		"forge", "bind", "name", "wake", "play":
+			_onboarding = OnboardingPanel.new()
+			_work.add_child(_onboarding)
+		"join":
+			var hint := Label.new()
+			hint.theme_type_variation = "MutedLabel"
+			hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			hint.text = "These pay Hypobar per Su right now (Fornax held there ÷ its Entropy, the same for everyone). A Su anywhere else still gives you a bar (Epibar) once your LAU holds Fornax."
+			_work.add_child(hint)
+			var list := VBoxContainer.new()
+			list.name = "Picks"
+			_work.add_child(list)
+			_fill_picks()
+		"open":
+			var ok := Label.new()
+			ok.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			ok.text = "The qingdom is open: every territory is yours to visit. Your QINGs: %d (where you have a bar, read at block %d)." % [Session.bars.size(), Session.bars_block]
+			_work.add_child(ok)
+		"checking":
+			var w := Label.new()
+			w.theme_type_variation = "MutedLabel"
+			w.text = "Checking your identity on chain… (—)"
+			_work.add_child(w)
+
+
+func _fill_picks() -> void:
+	var list := _work.get_node_or_null("Picks")
+	if list == null:
+		return
+	if _picks_state == "idle":
+		_read_picks()
+	for c in list.get_children():
+		c.queue_free()
+	match _picks_state:
+		"reading":
+			var l := Label.new()
+			l.theme_type_variation = "MutedLabel"
+			l.text = "Reading which territories pay Hypobar per Su…"
+			list.add_child(l)
+		"failed":
+			var l2 := Label.new()
+			l2.theme_type_variation = "MutedLabel"
+			l2.text = "The chain did not answer: —. Try again in a moment."
+			list.add_child(l2)
+		"ok":
+			for pk in _picks:
+				var h := HBoxContainer.new()
+				var n := Label.new()
+				n.text = "%s · %s Hypobar per Su" % [String(pk["name"]), TokenFormat.group(BigInt.to_decimal(pk["omega"]))]
+				n.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+				h.add_child(n)
+				var b := Button.new()
+				b.text = "Su here"
+				b.disabled = _busy
+				b.pressed.connect(_su.bind(pk))
+				h.add_child(b)
+				list.add_child(h)
+			var src := Label.new()
+			src.theme_type_variation = "MutedLabel"
+			src.add_theme_font_size_override("font_size", DeepFieldTheme.FS_CAPTION)
+			src.text = "Fornax.balanceOf(QING) ÷ QING.Entropy(), read at block %d." % _picks_block
+			list.add_child(src)
+
+
+## The territories paying the most Hypobar per Su right now, from one Multicall at one block.
+func _read_picks() -> void:
+	_picks_state = "reading"
+	var head: int = await Chain.refresh_head()
+	if head < 0:
+		_picks_state = "failed"
+		_fill_picks()
+		return
+	var terr: Array = Registry.all()
+	var calls: Array = []
+	for q in terr:
+		calls.append(Multicall.make_call(Contracts.FORNAX, "balanceOf(address)", [q["address"]]))
+	var res: Array = await Chain.multicall.run(calls, "", head)
+	var live: Array = []
+	for i in terr.size():
+		var v = Multicall.value(res[i], ["uint256"]) if i < res.size() and res[i] is Dictionary else null
+		if v == null or String(terr[i].get("entropy", "")) == "":
+			continue
+		var om := BigInt.div(BigInt.from_hex(v[0]), BigInt.from_decimal(String(terr[i]["entropy"])))
+		if not BigInt.is_zero(om):
+			live.append({"address": String(terr[i]["address"]), "name": String(terr[i].get("name", "")), "omega": om})
+	live.sort_custom(func(a, b): return BigInt.cmp(a["omega"], b["omega"]) > 0)
+	_picks = live.slice(0, PICKS)
+	_picks_block = head
+	_picks_state = "ok" if not _picks.is_empty() else "failed"
+	_fill_picks()
+
+
+## Level 7: a first Su at the picked territory. Simulated from the wallet, signed, the receipt read, the bar re-read.
+func _su(pk: Dictionary) -> void:
+	var ps: PlayerState = Session.player
+	if _busy or ps == null or not ps.has_yue():
+		_out.text = "Your YUE is not read yet (—): wake it first (level 5)."
+		return
+	_busy = true
+	_fill_picks()
+	_out.text = "Simulating a Su at %s from your wallet…" % pk["name"]
+	var p: Dictionary = await Moves.su_preview(Session.wallet, ps.yue, String(pk["address"]))
+	if not p["ok"]:
+		_out.text = "Su at %s would revert: %s" % [pk["name"], p["message"]]
+		_busy = false
+		_fill_picks()
+		return
+	var res: Dictionary = await Wallet.send("Su at %s" % pk["name"], p["to"], p["data"])
+	if res["ok"]:
+		var r: Dictionary = await Chain.rpc.call_decoded(ps.yue, "Bar(address)", [String(pk["address"])], ["uint256", "uint256"], "", res["block"])
+		if r["ok"]:
+			_out.text = "Confirmed in block %d. Your bar at %s, read at that block: %s Hypobar · %s Epibar. %s is yours." % [
+				res["block"], pk["name"], TokenFormat.group(BigInt.to_decimal(BigInt.from_hex(r["values"][0]))),
+				TokenFormat.group(BigInt.to_decimal(BigInt.from_hex(r["values"][1]))), pk["name"]]
+		else:
+			_out.text = "Mined in block %d, but the bar re-read failed: —. It shows on the next refresh." % res["block"]
+	else:
+		_out.text = "Su at %s: %s" % [pk["name"], res["message"]]
+	_busy = false
+	await Session.refresh()
+	refresh_view()

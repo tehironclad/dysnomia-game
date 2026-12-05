@@ -322,6 +322,12 @@
 - Esc menu (`PauseMenu`; territory and places), gamepad bindings in `project.godot` (`ControlsHelp.pad_of`), the
   compass strip (`CompassStrip`, HudLayout "compass"; `territory_v2._compass_places()` lists the places: add a new
   building there). Shots: `--view=hud` (compass), `--toggle=pause`.
+- Beginning levels (Phase 12, LEARNINGS §39): `Levels` (`scripts/state/levels.gd`, pure: the seven-level ladder from chain
+  facts, `unlocked`, `may_go`) + `LevelsPanel` (`scripts/ui/levels_panel.gd`). `Warp.to` asks `Levels.gate`: the territories open
+  with a LAU + YUE + a QING of your own (a bar: `Session.bars`); until then one demo territory (look-only tour); unknown never
+  locks; `-s` tools are never gated. Level 7 is a first `CHEON.Su` (only 14 rooms have a cover; Join changes nothing elsewhere).
+  F4 (`levels`), the front door's "Beginning levels" door, the HUD tour line. Shot: `--levels [--session=0x…]`.
+- Moving is a run (6 m/s, run clip); `walk_toggle` (Caps Lock) walks at 2.4 m/s; Shift sprints; a half-tilted stick walks.
 - Front door (`scripts/ui/front_door.gd`): the title screen over `FieldGlobe` (the moon + every QING; warm halo =
   developed, ice ring = yours, white ring = here; shared with the Field). Four doors (Connect · Explore · Continue to my
   QING · The Field), who-you-are, news + status strip. `open_panel(void|identity|guide|opps)`; shot `--open=`.

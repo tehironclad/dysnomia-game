@@ -53,6 +53,55 @@ func _ready() -> void:
 	add_to_group("hud")
 	_apply_compact()
 	Config.applied.connect(_apply_compact)
+	_build_tour()
+	Session.changed.connect(_refresh_tour)
+	_refresh_tour()
+
+
+## The look-only tour (WP 12.1): until the beginning levels are done, one line under the compass says so and which
+## level is next; the levels key opens them. Gone once the chain says the levels are done (or has not answered).
+var _tour: Label
+
+
+func _build_tour() -> void:
+	_tour = Label.new()
+	_tour.theme_type_variation = "MonoLabel"
+	_tour.add_theme_font_size_override("font_size", DeepFieldTheme.FS_CAPTION)
+	_tour.add_theme_color_override("font_color", Color("#f9a8d4"))
+	_tour.add_theme_stylebox_override("normal", DeepFieldTheme.backing_style(0.8))
+	_tour.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_tour.set_anchors_preset(Control.PRESET_CENTER_TOP)
+	_tour.offset_left = -HudLayout.TICKER_W * 0.5
+	_tour.offset_right = HudLayout.TICKER_W * 0.5
+	_tour.offset_top = HudLayout.TICKER_TOP  # the ticker moves down a line while it shows
+	_tour.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_tour.visible = false
+	_root.add_child(_tour)
+
+
+func _refresh_tour() -> void:
+	if _tour == null:
+		return
+	var f := Levels.facts_now()
+	if Levels.unlocked(f) != false:
+		_tour.visible = false
+		ticker_box.offset_top = HudLayout.TICKER_TOP
+		return
+	var pr := Levels.progress(f)
+	var next_t := ""
+	for L in Levels.ladder(f):
+		if L["state"] == "current":
+			next_t = String(L["title"])
+			break
+	_tour.text = "LOOK-ONLY TOUR · beginning levels %d of %d%s · %s levels" % [pr[0], pr[1], (" · next: " + next_t) if next_t != "" else "", ControlsHelp.key_of("levels")]
+	_tour.visible = true
+	ticker_box.offset_top = HudLayout.TICKER_TOP + 26
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("levels") and not LevelsPanel.is_open():
+		get_viewport().set_input_as_handled()
+		LevelsPanel.open(get_tree().root)
 
 
 ## Settings: a compact HUD keeps the card's first facts, the compass and the acts.

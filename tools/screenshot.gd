@@ -48,7 +48,7 @@ extends SceneTree
 ##       at that block, labelled PREVIEW; front door: the right column; a territory: the arrival card. Nothing stored)
 ##       [--alert-replay=N] (a territory with --session: the room's real lines (N, read further back if needed) pass
 ##       through the mention alert again; a line naming the session's LAU makes the real toast, marked "replayed")
-##       [--alert-panel] (the notification panel open: the away card at its top)
+##       [--alert-panel] (the notification panel open: the away card at its top) · [--levels] (the beginning levels panel)
 ## With --qing, the territory is loaded from the chain first (read-only).
 
 var _out := ""
@@ -90,6 +90,7 @@ var _daily := ""  # card | board | play: today's challenge (DailyCard, DailyBoar
 var _away := false  # --away-since (read by Alerts itself): wait for the card
 var _alert_replay := 0
 var _alert_panel := false
+var _levels := false  ## --levels: the beginning levels panel (WP 12.1), for this --session wallet or none
 var _tg := ""  # dock | bar | history | tv: wait for the server's Telegram lines (--net-url + a bridging server), then show them
 var _tg_text := ""
 var _flash := false  # preview a head on the player (local only), e.g. alien or rat:crown  # a scene panel with toggle(): guide | help  # su | room | beat | void: open that move's panel (previews only)
@@ -156,6 +157,8 @@ func _initialize() -> void:
 			_alert_replay = int(a.substr(15))
 		elif a == "--alert-panel":
 			_alert_panel = true
+		elif a == "--levels":
+			_levels = true
 		elif a.begins_with("--tg="):
 			_tg = a.substr(5)
 		elif a.begins_with("--tg-text="):
@@ -324,7 +327,7 @@ func _run() -> void:
 			current_scene.preview_update(_update)
 	var cam: Camera3D = null
 	var from := Transform3D()
-	if _away or _alert_replay > 0 or _alert_panel:
+	if _away or _alert_replay > 0 or _alert_panel or _levels:
 		await _alerts_preview()
 	for i in _frames:
 		if _move != "":
@@ -444,6 +447,12 @@ func _alerts_preview() -> void:
 			print("[shot] replayed %d real lines: %d named %s" % [mini(_alert_replay, cf.current.lines.size()), hits, root.get_node("Session").player.username if root.get_node("Session").player else "—"])
 		for i in 3:
 			await process_frame  # a toast lives AlertGate.LIFE_S: pass --frames=1 on a slow renderer
+	if _levels:
+		for i in 30:
+			await process_frame
+		load("res://scripts/ui/levels_panel.gd").open(root, "Finish the beginning levels to travel to more territories. (PREVIEW: --levels)")
+		for i in 40:
+			await process_frame
 	if _alert_panel:
 		for i in 20:
 			await process_frame

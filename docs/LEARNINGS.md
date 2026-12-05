@@ -1869,3 +1869,23 @@ emblem maths `gear.gd` still uses), LEARNINGS §11 "Relief" (replace with sectio
 sites, border, warp); its API is unchanged except `compute(q, samples)` (it took Deep Field params) and `params` →
 `plan`. `probe()` stays for `DeepField`'s emblem framing. A rename is one mechanical commit once the streams have
 merged.
+
+## 39. The beginning levels and the unlock (2026-12-05)
+
+- **The gate.** Every trip into a territory goes through `Warp.to`, which asks `Levels.gate(tree, address)`. The
+  territories open once the chain says the wallet has a LAU (bound with `CHO.Enter`), a YUE and a QING of its own (a bar
+  somewhere: `Session.bars`, one Multicall of `YUE.Bar(QING)` over the registry). Until then, and with no wallet, a
+  player keeps one demo territory (the first they warp to, for that run of the game): a look-only tour. Unknown is never
+  "locked": while the reads have not answered, or failed, the gate stays open. Tool runs (`-s`) are never gated.
+- **Why level 7 is a Su, not QING.Join.** Only 14 rooms charge a cover; every other room already reads `Admitted(LAU)
+  = true`, so `Join` changes nothing there. A first `CHEON.Su(QING)` is what makes a QING yours: `YUE.Bar(QING)` > 0, the
+  bar its skyline draws as your tower. The level offers the six territories paying the most Hypobar per Su right now
+  (`Fornax.balanceOf(QING) ÷ Entropy`, one Multicall at one block), then simulates, signs, reads the receipt and re-reads
+  the bar at the receipt's block.
+- **Levels 2–6** are the identity steps the front door already had (`OnboardingPanel`: forge, bind, name, wake, play),
+  each simulated, signed, its receipt read and the chain re-read. Naming is optional and never blocks.
+- **Where it shows.** The front door's door "Beginning levels n of 6 · next: …" (Explore reads "look-only tour"),
+  `LevelsPanel` over anything (`LevelsPanel.open(root, note)`; the gate opens it with why), the HUD's tour line under the
+  compass until the levels are done, the `levels` key (F4). Shot: `screenshot.gd -- --levels [--session=0x…]`.
+- **Check:** `tests/test_levels.gd` (no wallet, a new wallet up the ladder, unknown never locks, the demo territory).
+

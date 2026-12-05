@@ -306,6 +306,7 @@ func _build_left() -> void:
 	gap.custom_minimum_size = Vector2(0, 10)
 	_left.add_child(gap)
 	_left.add_child(_door("wallet", "CONNECT WALLET", "MetaMask, Rabby… · a small window", _toggle_wallet))
+	_left.add_child(_door("levels", "BEGINNING LEVELS", "", func(): LevelsPanel.open(get_tree().root)))
 	_left.add_child(_door("explore", "EXPLORE WITHOUT A WALLET", "", _explore))
 	_left.add_child(_door("continue", "CONTINUE TO MY QING", "", _continue))
 	_left.add_child(_door("field", "THE FIELD", "%d QINGs · search · filters" % Registry.count(), func(): Travel.field(get_tree())))
@@ -536,6 +537,20 @@ func _refresh_identity() -> void:
 	_btn["continue"].disabled = tgt.is_empty()
 	_set_sub("continue", ("%s · %s" % [String(Registry.get_territory(tgt["address"]).get("name", "—")), tgt["why"]]) if not tgt.is_empty()
 		else ("no bars yet: one Su makes a QING yours" if connected else "connect, or visit a QING first"))
+	# The beginning levels (Levels): until they are done, Explore is a look-only tour of one territory.
+	var lf := Levels.facts_now()
+	var lu = Levels.unlocked(lf)
+	var lp := Levels.progress(lf)
+	var next_t := ""
+	for L in Levels.ladder(lf):
+		if L["state"] == "current":
+			next_t = String(L["title"])
+			break
+	_btn["levels"].text = "   " + ("LEVELS · ALL DONE" if lu == true else "BEGINNING LEVELS · %d OF %d" % [lp[0], lp[1]])
+	_set_sub("levels", "the qingdom is open" if lu == true else (("next: " + next_t) if next_t != "" else "checking your identity on chain…"))
+	_style_door(_btn["levels"], lu == false)
+	if lu == false:
+		_set_sub("explore", ("look-only tour · %s" % String(lively.get("name", "—"))) if not lively.is_empty() else "look-only tour")
 	_style_door(_btn["wallet"], not connected)
 	_style_door(_btn["continue"], connected and not tgt.is_empty())
 	# Who you are

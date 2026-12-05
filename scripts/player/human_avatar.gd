@@ -636,15 +636,15 @@ func _process(delta: float) -> void:
 			_play("Jump_Land", lerpf(1.3, 1.0, clampf((-_fall_speed - 5.0) / 15.0, 0.0, 1.0)))
 		elif _on_floor and _land_t > 0.0 and speed > 2.5 and anim.current_animation_position > 0.12:
 			_land_t = 0.0  # running on: straight back into the stride
-			_play("Jog_Fwd" if speed >= 4.5 else "Walk", clampf(speed / CLIP_SPEED["Jog_Fwd" if speed >= 4.5 else "Walk"], 0.7, 2.4))
+			_play("Jog_Fwd" if speed >= 3.6 else "Walk", clampf(speed / CLIP_SPEED["Jog_Fwd" if speed >= 3.6 else "Walk"], 0.7, 2.4))
 		elif _land_t > 0.0:
 			_land_t -= delta
 		elif _crouching():
 			_play("Crouch_Fwd" if speed > 0.4 else "Crouch_Idle", maxf(0.6, speed / CLIP_SPEED["Crouch_Fwd"]) if speed > 0.4 else 1.0)
 		elif speed < 0.4:
 			_play("Idle")
-		elif speed < 4.5:
-			_play("Walk", clampf(speed / CLIP_SPEED["Walk"], 0.7, 2.4))
+		elif speed < 3.6:  # the walk toggle (2.4 m/s); the default run (6 m/s) plays the run clip
+			_play("Walk", clampf(speed / CLIP_SPEED["Walk"], 0.7, 2.0))
 		elif speed < 10.0:
 			_play("Jog_Fwd", clampf(speed / CLIP_SPEED["Jog_Fwd"], 0.8, 2.2))
 		else:

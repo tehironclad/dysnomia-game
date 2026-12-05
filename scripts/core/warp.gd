@@ -79,6 +79,8 @@ static func to(tree: SceneTree, address: String) -> void:
 		return
 	if tree.root.get_node_or_null("Warp") != null:
 		return  # one warp at a time
+	if not Levels.gate(tree, String(q["address"])):
+		return  # the beginning levels first (WP 12.1): the levels panel is showing instead
 	var w := Warp.new()
 	w.name = "Warp"
 	w._address = String(q["address"])

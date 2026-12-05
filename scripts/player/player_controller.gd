@@ -4,9 +4,13 @@ extends CharacterBody3D
 ## Reads terrain height for ground-snapping when exiting fly mode.
 ## Crouch mechanics and headbob adapted from FPC (character3D) plugin.
 
-# Movement speeds — higher than Earth because low gravity = long strides
-@export var walk_speed: float = 6.0
-@export var run_speed: float = 14.0
+# Movement speeds — higher than Earth because low gravity = long strides. Moving is a run (the running clip);
+# the walk toggle (walk_toggle, Caps Lock) slows it to a walk; Shift sprints (2026-12-05: the old 6 m/s "walk"
+# played the jog clip and read as a run, so it is the run now, and the walk is slower).
+@export var walk_speed: float = 6.0          ## the default gait: a run
+@export var stroll_speed: float = 2.4        ## the walk toggle: the walking clip at a natural pace
+@export var run_speed: float = 14.0          ## Shift: sprint
+var walking := false                         ## the walk toggle (kept until toggled again)
 @export var crouch_speed: float = 3.0
 @export var fly_speed: float = 20.0
 @export var fly_sprint_speed: float = 55.0
@@ -144,6 +148,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		_toggle_flashlight()
 
 	# Jump buffer — record the press for buffered jumping
+	if event.is_action_pressed("walk_toggle"):
+		walking = not walking
 	if event.is_action_pressed("jump"):
 		_jump_buffer_timer = JUMP_BUFFER
 
@@ -314,8 +320,13 @@ func _ground_movement(delta: float) -> void:
 		target_speed = crouch_speed
 	elif is_sprinting:
 		target_speed = run_speed
+	elif walking:
+		target_speed = stroll_speed
 	else:
 		target_speed = walk_speed
+	# a stick tilted part-way walks; pushed all the way, runs (keys are all or nothing)
+	if not is_crouching and not is_sprinting and not walking and input_dir.length() > 0.05 and input_dir.length() < 0.6:
+		target_speed = stroll_speed
 
 	if _stagger_t > 0.0:
 		target_speed *= 0.35  # staggering: little grip for a moment
