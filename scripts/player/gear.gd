@@ -15,6 +15,7 @@ var _spark: MeshInstance3D
 var _ring: MeshInstance3D
 var _halo: MeshInstance3D
 var _crown: MeshInstance3D
+var larva: Larva  ## her YUE-bound larva (Principia plate 33): grows with your YUE mints (PlayerRecord)
 var _t := 0.0
 
 
@@ -65,12 +66,19 @@ func _ready() -> void:
 	_crown.position.y = 1.92
 	add_child(_crown)
 	_apply(false, 0, false, false)
+	larva = Larva.new()
+	larva.name = "Larva"
+	get_parent().add_child.call_deferred(larva)  # beside the avatar (it trails the player, top level)
 	Session.changed.connect(refresh)
 	refresh()
 
 
 func refresh() -> void:
 	var w := Session.wallet
+	if larva:
+		var rec: PlayerRecord = Session.record
+		var has_yue: bool = Session.player != null and Session.player.has_yue()
+		larva.set_stage(Larva.stage_for(rec.reactions if rec != null and rec.ok else null, has_yue))
 	_apply(Session.bars.size() > 0, Session.bars.size(), Session.leading.size() > 0, Session.ladder_rank == 1)
 	var model := get_parent().get_node_or_null("PlayerModel")
 	if model and model.has_method("set_form"):

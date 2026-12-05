@@ -1034,8 +1034,7 @@ func _show_weather(evs: Array, head: int) -> void:
 func _sync_featured() -> void:
 	if _featured == null:
 		return
-	_featured.visible = _current != "daily" and not (_away != null and _away.visible) \
-		and not (_current == "identity" and _card != null and _card.holdings_open())  # the holdings need the column
+	_featured.visible = _current != "daily" and _current != "identity" and not (_away != null and _away.visible)  # the card needs the column
 
 
 ## "While you were away" (Alerts): reading → the card → hidden once dismissed. The sky's

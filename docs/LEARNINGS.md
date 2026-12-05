@@ -2043,3 +2043,16 @@ merged.
   basin_iowa|basin_stroop|basin_rotate|basin_hanoi|basin_pact`.
   Tests: `tests/test_basins.gd`.
 
+## 46. Her larva (2026-12-05)
+
+- Her Principia plate 33, "[LARVA-33] ANIMATRONIC LARVA (YUE): Aurelia-Ephyra strobilata, 8-Armed Pulsing
+  Strobila-Ephyra Larva", is the YUE's creature: a lifetime growth E0 → E1 → E2 → E3 → E4 → E5 (ROM), counters
+  64 → 16 → 4 → 2 → 0, drawn like all her plates in beads along curves (cyan arms, magenta tips, a pale gold core).
+- In the game (`scripts/player/larva.gd`, `Larva`): your companion once your YUE exists. Its stage comes only from your
+  YUE mints read from the logs (`PlayerRecord.reactions`); not read = no larva and "larva —" on the identity card,
+  never a guessed stage; a scan that stopped early is a floor ("at least N"). The thresholds are OURS, on her fourfold
+  steps: 0, 1, 4, 16, 64, 256 mints for E0…E5; arms 0, 2, 4, 6, 8, 8 (the ephyra's eight at E4), her ROM ring at E5.
+- It shows on your own avatar only (another player's mints would need their logs read). `Gear` creates it beside the
+  player (top level, it trails a little); one MultiMesh of beads, a core, a ring; no shadows.
+- Shot: `--session=0x… --larva=N` (PREVIEW, tool runs only: shows stage N without a read). Tests: `tests/test_larva.gd`.
+

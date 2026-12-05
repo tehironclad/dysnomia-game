@@ -599,6 +599,10 @@ look-only tour**; characters = **her chip creatures replace the human bodies**; 
   3 Intention (Iowa gambling), 4 Action (Stroop), 5 Reflex (mental rotation), 6 Equilibrium (Tower of Hanoi), 7 Seal
   (iterated Prisoner's Dilemma vs six automata). A paid run over a basin's mark keeps her item #225 + basin
   (`BasinRecord`) and teaches her BaryonMotion as an emote (key 9). Next: the Seal against another player.
+- **12.9 Her larva** [x] (LEARNINGS §46; study item 2). Her Principia plate 33 (the YUE's 8-armed strobila-ephyra
+  larva, E0 → E5 ROM) as your companion: it floats at your shoulder once your YUE exists and grows a stage at 0, 1, 4,
+  16, 64, 256 YUE mints (`PlayerRecord.reactions`; "at least" when the scan stopped early). `Larva`, the identity
+  card's larva line. Your own avatar only.
 
 ## 6. Verification
 
