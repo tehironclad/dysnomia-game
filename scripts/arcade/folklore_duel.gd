@@ -70,9 +70,60 @@ static func judge(mine_v: int, theirs_v: int, d_mine: int, d_theirs: int) -> int
 	return -1  # dice tie: the Folklore keeps its card
 
 
+# ── the deck's hooks (AtlasDuel plays her FET ATLAS through these) ──────────────
+
+
+func deck_size() -> int:
+	return cards().size()
+
+
+## Card i's three stats, compared as numbers.
+func stats_at(i: int) -> Array:
+	return stats_of(String(cards()[i]["token"])) if i >= 0 else [0, 0, 0]
+
+
+func stat_names() -> Array:
+	return STATS
+
+
+## How stat k of card i reads on the card.
+func stat_text(i: int, k: int) -> String:
+	return str(stats_at(i)[k])
+
+
+## Lose stat k by this much or more and it is a wound.
+func wound_gap(_k: int) -> int:
+	return WOUND
+
+
+func foe_name() -> String:
+	return "THE FOLKLORE"
+
+
+func card_title(i: int) -> String:
+	return String(cards()[i]["symbol"])
+
+
+func card_sub(i: int) -> String:
+	return String(cards()[i]["name"]).left(20)
+
+
+func card_foot(i: int) -> String:
+	var c: Dictionary = cards()[i]
+	return "pool %s…%s" % [String(c["pool"]).left(6), String(c["pool"]).right(4)]
+
+
+func footer_line() -> String:
+	return "game stats, not chain data · NoNukes LP partners"
+
+
+func dealer_line() -> String:
+	return "NoNukes LP partners · game stats, not chain data"
+
+
 func _reset() -> void:
 	deck.clear()
-	for i in cards().size():
+	for i in deck_size():
 		deck.append(i)
 	for i in range(deck.size() - 1, 0, -1):
 		var j := rng.randi_range(0, i)
@@ -100,22 +151,22 @@ func _deal() -> void:
 
 
 func _reset_deck_tail() -> void:
-	for i in cards().size():
+	for i in deck_size():
 		deck.append(i)
 
 
 func my_stats() -> Array:
-	return stats_of(String(cards()[mine]["token"])) if mine >= 0 else [0, 0, 0]
+	return stats_at(mine) if mine >= 0 else [0, 0, 0]
 
 
 func their_stats() -> Array:
-	return stats_of(String(cards()[theirs]["token"])) if theirs >= 0 else [0, 0, 0]
+	return stats_at(theirs) if theirs >= 0 else [0, 0, 0]
 
 
 func _tick(dt: float) -> void:
 	flash = maxf(0.0, flash - dt * 2.0)
 	phase_t += dt
-	if cards().is_empty():
+	if deck_size() == 0:
 		end_game()
 		return
 	if phase == "show":
@@ -144,14 +195,15 @@ func _play() -> void:
 		wins += 2
 		streak += 1
 		score += 20 + 10 * mini(streak - 1, 5)
-		verdict = "%s %d BEATS %d%s" % [STATS[pick], a, b, (" · DICE %d–%d" % dice) if a == b else ""]
+		verdict = "%s %s BEATS %s%s" % [stat_names()[pick], stat_text(mine, pick), stat_text(theirs, pick), (" · DICE %d–%d" % dice) if a == b else ""]
 		flash = 1.0
 		flash_c = GOLD
 		phase = "show"
 		phase_t = 0.0
 	else:
-		var wound := b - a >= WOUND
-		verdict = "%s %d LOSES TO %d%s%s" % [STATS[pick], a, b, (" · DICE %d–%d" % dice) if a == b else "", " · A WOUND" if wound else " · A NEAR THING"]
+		var wound := b - a >= wound_gap(pick)
+		verdict = "%s %s LOSES TO %s%s%s" % [stat_names()[pick], stat_text(mine, pick), stat_text(theirs, pick), (" · DICE %d–%d" % dice) if a == b else "",
+			" · A WOUND" if wound else " · A NEAR THING"]
 		_lose(wound)
 
 
@@ -193,33 +245,34 @@ func _draw_game() -> void:
 		draw_rect(Rect2(Vector2.ZERO, Vector2(SIZE)), Color(flash_c, 0.08 * flash))
 	text_centered(28, "ROUND %d · CARDS TAKEN %d" % [round_n, wins], 9, MUTED)
 	if mine >= 0:
-		_card(Vector2(18, 40), cards()[mine], my_stats(), true)
+		_card(Vector2(18, 40), mine, true)
 	if theirs >= 0:
-		_card(Vector2(170, 40), cards()[theirs], their_stats(), phase == "show")
+		_card(Vector2(170, 40), theirs, phase == "show")
 	if phase == "pick":
 		var left := maxf(0.0, TURN_TIME - phase_t)
 		draw_rect(Rect2(18, 196, 284 * left / TURN_TIME, 3), ICE if left > 2.5 else MAGENTA)
 		text_centered(212, "← →  pick a stat   ·   FIRE  play it", 9, INK)
 	else:
 		text_centered(212, verdict, 10, GOLD if flash_c == GOLD else MAGENTA)
-	text_centered(232, "game stats, not chain data · NoNukes LP partners", 7, DIM)
+	text_centered(232, footer_line(), 7, DIM)
 
 
-func _card(at: Vector2, c: Dictionary, st: Array, face_up: bool) -> void:
+func _card(at: Vector2, i: int, face_up: bool) -> void:
 	var r := Rect2(at, Vector2(132, 146))
 	draw_rect(r, Color(0.03, 0.03, 0.06))
 	draw_rect(r, Color(ICE if face_up else DIM, 0.8), false, 1.0)
 	if not face_up:
-		text_centered(at.y + 76, "THE FOLKLORE", 10, DIM, at.x, r.size.x)
+		text_centered(at.y + 76, foe_name(), 10, DIM, at.x, r.size.x)
 		return
-	text_centered(at.y + 22, String(c["symbol"]), 14, GOLD, at.x, r.size.x)
-	text_centered(at.y + 36, String(c["name"]).left(20), 8, MUTED, at.x, r.size.x)
-	for i in 3:
-		var y := at.y + 60 + i * 24
-		var sel: bool = (at.x < 100 and i == pick and phase == "pick")
+	text_centered(at.y + 22, card_title(i), 14, GOLD, at.x, r.size.x)
+	text_centered(at.y + 36, card_sub(i), 8, MUTED, at.x, r.size.x)
+	for k in 3:
+		var y := at.y + 60 + k * 24
+		var sel: bool = (at.x < 100 and k == pick and phase == "pick")
 		var col := ICE if sel else INK
 		if sel:
 			draw_rect(Rect2(at.x + 8, y - 13, r.size.x - 16, 18), Color(ICE, 0.12))
-		text(Vector2(at.x + 14, y), STATS[i], 10, col)
-		text(Vector2(at.x + r.size.x - 26, y), str(st[i]), 12, col)
-	text_centered(at.y + 138, "pool %s…%s" % [String(c["pool"]).left(6), String(c["pool"]).right(4)], 7, DIM, at.x, r.size.x)
+		text(Vector2(at.x + 14, y), stat_names()[k], 10, col)
+		var v := stat_text(i, k)
+		text(Vector2(at.x + r.size.x - 14 - 6 * v.length(), y), v, 12, col)
+	text_centered(at.y + 138, card_foot(i), 7, DIM, at.x, r.size.x)

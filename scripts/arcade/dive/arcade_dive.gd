@@ -487,6 +487,8 @@ func _hud_frame() -> void:
 	if g.over:
 		center = "GAME OVER"
 	_hud_center.text = center
+	# A long line (a duel's verdict) steps its size down to stay inside the 1000 px box, never under 36.
+	_hud_center.add_theme_font_size_override("font_size", 64 if center.length() <= 26 else maxi(36, int(64.0 * 26.0 / center.length())))
 	_hud_center.add_theme_color_override("font_color", MAGENTA if g.over else h.get("center_color", GOLD))
 	var bars: Array = h.get("bars", [])
 	for i in _bars.size():

@@ -67,6 +67,12 @@ const GAMES := [
 		"world": "res://scripts/arcade/dive/folklore_duel_world.gd",
 	},
 	{
+		"id": "atlas_duel", "title": "ATLAS Duel",
+		"blurb": "Her 5,790 FET cards. Pick EDO, YI or REC, beat the ATLAS.",
+		"script": "res://scripts/arcade/atlas_duel.gd",
+		"world": "res://scripts/arcade/dive/folklore_duel_world.gd",
+	},
+	{
 		"id": "ssang", "title": "Ssang",
 		"blurb": "Her Joseon steam poem: jet the Turtle through the nozzle, open the Zorse's trap. Spill nothing.",
 		"script": "res://scripts/arcade/ssang.gd",

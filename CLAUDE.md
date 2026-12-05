@@ -99,7 +99,7 @@
   `TableBook` (pool and Twenty-One as room lines; signer = tx.from; honour-bound wagers checked by
   Transfer logs), `PoolSim`/`EightBall` (integer physics), `Duel21` (cards from block hashes). The arcade
   library is `scripts/arcade/` (ArcadeGame, eight original games, her Ssang, the Folklore 6502 cart player,
-  ArcadeCatalog; `ArcadeCatalog.site()` = the site's catalogue as cabinets that open the site, `studio()` = her eight studio apps in the back corners, LEARNINGS §42). Places: `arcade_place.gd` (every territory, door `ArcadeFront` on the plaza) and
+  ArcadeCatalog; `ArcadeCatalog.site()` = the site's catalogue as cabinets that open the site, `studio()` = her eight studio apps in the back corners; her 5,790 FET cards (`FetAtlas`, `assets/data/fet_atlas.json` from `tools/fet_atlas.py`) play as the ATLAS Duel cabinet, LEARNINGS §42). Places: `arcade_place.gd` (every territory, door `ArcadeFront` on the plaza) and
   `sunny_pub.gd` (TehSunFlowrScioety QING), both on `GamesPlace`. Cabinets are dived into
   (`scripts/arcade/dive/`: `ArcadeDive` transition + overlay, one `ArcadeWorld` per original game that
   only reads the 2D game's state, `DriftTrack` from QING.Entropy() + a block hash, `ArcadeScores` local

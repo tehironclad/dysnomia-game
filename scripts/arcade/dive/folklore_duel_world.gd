@@ -34,20 +34,19 @@ func _build() -> void:
 	add_child(table)
 	table.build()
 	table.face_of = _face
-	table.set_dealer("NoNukes LP partners · game stats, not chain data")
+	var g = game
+	table.set_dealer(g.dealer_line() if g else "")
 	var eye := CardTable3D.seat_eye(0)
 	camera.transform = Transform3D(eye.basis, eye.origin + Vector3(0, 0.35, 0.35))
 	camera.look_at(Vector3(0, CardTable3D.TOP, -0.1), Vector3.UP)
 
 
-## Card id → [symbol, the stat in play, ink].
+## Card id → [its title, the stat in play, ink].
 func _face(c: int) -> Array:
 	var g = game
-	var cards: Array = g.cards()
-	if c < 0 or c >= cards.size():
+	if c < 0 or c >= g.deck_size():
 		return ["?", "", Color(0.05, 0.05, 0.05)]
-	var st: Array = g.stats_of(String(cards[c]["token"]))
-	return [String(cards[c]["symbol"]), "%s %d" % [g.STATS[g.pick], st[g.pick]], Color(0.08, 0.05, 0.2)]
+	return [g.card_title(c), "%s %s" % [g.stat_names()[g.pick], g.stat_text(c, g.pick)], g.card_ink(c) if g.has_method("card_ink") else Color(0.08, 0.05, 0.2)]
 
 
 func _sync(_delta: float) -> void:
@@ -58,8 +57,10 @@ func _sync(_delta: float) -> void:
 		var hands := [[g.mine] if g.mine >= 0 else [], [g.theirs] if show_theirs and g.theirs >= 0 else []]
 		table.show_hands(hands, key[0] != _shown[0])
 		_shown = key
-	table.set_seats([{"name": "YOU", "total": int(g.my_stats()[g.pick]), "turn": g.phase == "pick", "note": g.STATS[g.pick]},
-		{"name": "THE FOLKLORE", "total": int(g.their_stats()[g.pick]) if show_theirs else -1, "turn": false, "note": ""}])
+	table.set_seats([{"name": "YOU", "total": int(g.my_stats()[g.pick]), "total_text": g.stat_text(g.mine, g.pick) if g.mine >= 0 else "",
+			"turn": g.phase == "pick", "note": g.stat_names()[g.pick]},
+		{"name": g.foe_name(), "total": int(g.their_stats()[g.pick]) if show_theirs else -1,
+			"total_text": g.stat_text(g.theirs, g.pick) if show_theirs and g.theirs >= 0 else "", "turn": false, "note": ""}])
 
 
 func hud() -> Dictionary:

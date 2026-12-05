@@ -19,10 +19,11 @@ func _ready() -> void:
 	var entries: Array = _catalog()
 	var left := entries.slice(0, (entries.size() + 1) / 2)
 	var right := entries.slice((entries.size() + 1) / 2)
+	# Along the side walls from the back corners (her studios) to the credits counter (left, from z 5.3): 1.2 m apart.
 	for i in left.size():
-		add_cabinet(left[i], Transform3D(Basis(Vector3.UP, PI * 0.5), Vector3(-HX + 0.7, 0, -6.6 + i * 1.25)))
+		add_cabinet(left[i], Transform3D(Basis(Vector3.UP, PI * 0.5), Vector3(-HX + 0.7, 0, -7.2 + i * 1.2)))
 	for i in right.size():
-		add_cabinet(right[i], Transform3D(Basis(Vector3.UP, -PI * 0.5), Vector3(HX - 0.7, 0, -6.6 + i * 1.25)))
+		add_cabinet(right[i], Transform3D(Basis(Vector3.UP, -PI * 0.5), Vector3(HX - 0.7, 0, -7.2 + i * 1.2)))
 	# Her basins (ArcadeCatalog.basins()): along the front wall, left of the door (the credits counter beyond them).
 	var bs: Array = load("res://scripts/arcade/arcade_catalog.gd").basins() if ResourceLoader.exists("res://scripts/arcade/arcade_catalog.gd") else []
 	for i in bs.size():

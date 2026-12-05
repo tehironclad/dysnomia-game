@@ -329,7 +329,8 @@ func set_seats(seats: Array) -> void:
 		var t := int(s.get("total", -1))
 		# The note goes on its own line above: "24 BUST" side by side ran into the other seat's total.
 		var note := String(s.get("note", "")).strip_edges()
-		(_totals[i] as Label3D).text = (("%s\n%d" % [note, t]) if note != "" else str(t)) if t >= 0 else ""
+		var shown := String(s.get("total_text", str(t)))  # a total that reads otherwise (her REC triple: "6·4·3")
+		(_totals[i] as Label3D).text = (("%s\n%s" % [note, shown]) if note != "" else shown) if t >= 0 else ""
 		(_rings[i] as Node3D).visible = bool(s.get("turn", false))
 
 

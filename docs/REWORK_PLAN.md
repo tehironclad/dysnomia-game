@@ -630,6 +630,8 @@ look-only tour**; characters = **her chip creatures replace the human bodies**; 
   (`LauEvolutionView`) when your LAU is first read there.
 - **12.18 Her Auncient Court** [x] (LEARNINGS §54). Her five clockwork stuffed bears (twinning_dashboard's LAU_BEARS)
   seated in the Void as her plush teddies, clockwork keys turning, humming her tones.
+- **12.19 Her FET ATLAS deck** [x] (LEARNINGS §42). All 5,790 FET cards read from The QFNs Book (`tools/fet_atlas.py` →
+  `assets/data/fet_atlas.json`, `FetAtlas`); the ATLAS Duel cabinet plays them on her EDO, YI and Rec figures.
 
 ## 6. Verification
 

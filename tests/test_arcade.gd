@@ -254,9 +254,9 @@ func test_catalog_entries_load() -> void:
 			g.step(ArcadeGame.DT)
 		check(g.attract_mode and not g.playing, e["id"] + " attract runs")
 		g.free()
-	eq(games, 9)
+	eq(games, 10)
 	check(not ArcadeCatalog.find("bar_raiser").is_empty(), "find by id")
-	check(ArcadeCatalog.playable().size() == 9 + 5, "9 games + 5 game cartridges (the author's 4, our Long Trail) are playable")
+	check(ArcadeCatalog.playable().size() == 10 + 5, "10 games + 5 game cartridges (the author's 4, our Long Trail) are playable")
 
 
 func test_games_deterministic() -> void:

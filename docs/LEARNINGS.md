@@ -1968,6 +1968,20 @@ merged.
   the front wall the basins' and the site games'). Same rule: Use opens `SITE_BASE` + the path, covers copied from the
   site. Shot: `--view=studio`; `--view=top` looks down on the hall (dark: the rave is lit for the eye, not the roof).
 
+- **Her FET ATLAS as a deck: the ATLAS Duel** (2026-12-05, the player's go-ahead to ship her catalogue). `tools/fet_atlas.py`
+  reads all 5,790 Pure Water Basic Steam FET cards from The QFNs Book's text (vols I–III, two cards a row: each line is
+  split at its first run of spaces ending at or after the row's second "★ FET-" column, less 6 for her Thai/Mongolian/
+  Tibetan text) into `assets/data/fet_atlas.json`: number, id, title (her two-line short title), kingdom badge, role,
+  package layer + package (L0 FET16 … L9 GEEZ7) and charge, YI hexagram # (0–63) and name, the two trigrams, the EDO-22
+  step, Work, the Rec triple, the guardian's tube. Every field of every card is present; her badge counts come out exactly
+  (machine 1,091 · plant 837 · animal 2,911 · fungal 951). Her Work is a sequence (6,500,000 μJ + 137 a card); her
+  organism rule hands card n to (n − 1) mod 18 + 1 (322 each for k ≤ 12, 321 after). `FetAtlas` (pure) serves it.
+- `AtlasDuel` (`scripts/arcade/atlas_duel.gd`, cabinet "ATLAS Duel", dives to the Folklore Duel's card table) is the
+  Folklore Duel on her deck through hooks (`deck_size`, `stats_at`, `stat_names`, `stat_text`, `wound_gap`, `card_title`
+  …): the stats are three of her figures, EDO (0–21), YI (#0–63) and REC (her triple, compared figure by figure); a wound
+  at 6 / 16 / two in REC's first figure (ours); the card shows her kingdom glyph, FET number, title, organism and package.
+  Shots: `--dive=atlas_duel [--classic]`. Tests: `tests/test_fet_atlas.gd`.
+
 ## 43. Buildings wear her packages (2026-12-05)
 
 - Her tsfi2 notebook stacks the Dysnomia VM's Akiko layers on packages: L1 QFN-64 · L2 LFBGA-256 · L3 VSEn CTC-28 ·
