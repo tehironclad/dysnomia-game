@@ -136,7 +136,7 @@ func _render() -> void:
 		var tiers := {}
 		for a in Session.bars:
 			var e := String(Registry.get_territory(a).get("entropy", ""))
-			var t := OrganismRarity.name_of(OrganismRarity.k_of(e)) if e != "" else "?"  # her organism (OrganismRarity)
+			var t := OrganismClass.name_of(OrganismClass.k_of(e)) if e != "" else "?"  # her organism (OrganismClass)
 			tiers[t] = tiers.get(t, 0) + 1
 		var by_tier: PackedStringArray = []
 		for t in tiers:

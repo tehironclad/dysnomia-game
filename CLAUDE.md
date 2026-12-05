@@ -329,8 +329,9 @@
   Motzkin; switching = `CHO.Enter(lau)`, re-read via GetUserTokenAddress at the receipt block) + `LauPicker` (front door →
   "Switch LAU…", `--open=laus`). Read-only check: `tools/live_laus.gd [-- --wallet=0x…]`.
 - The Field's marks are each QING's die in its laminate; colour modes Organism (default) / Tier / Laminate / Age / Heat; Show All / Foil / Cover.
-  Rarity is `OrganismRarity` (`scripts/qfn/`, the site's `lib/rarity.js`): how many territories share its organism ("Velella · 1 of
-  473", counted over the registry; her four foils marked), never the size of Entropy (the old Common → Mythic bands are gone).
+  No rarity: `OrganismClass` (`scripts/qfn/`, the site's `lib/organism-class.js`) gives her class for the organism, one of her 14
+  stock packages, 4 red foils, or ORIGO the bare die ("VELELLA · STOCK"), with no rank or count. Territories rank by development
+  (`Development`, the Hypobar total), as the Field's list and the site's Ranks/territories (`lib/development.js`, the same tiers) do.
   The warp (`Warp`, `PlateDive.set_dive`) opens on the destination's land (`LandChart`, vectors from `QingdomLand.plan`), then
   its plate to Pin 0. Shot a warp: `--scene=res://scenes/field/field.tscn --warp=0x… --frames=3|9|16` (land, crossfade, slug).
 - The Field finder: `FieldIndex` (pure rows/search/filters; development from `DevelopmentSnapshot`, unmeasured = "—"),

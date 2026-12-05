@@ -1,7 +1,7 @@
 class_name TerritoryCard
 extends PanelContainer
 ## A territory's face: its specimen plate (Phase 11: her QFN-16 package for its numbers, Qingdom.of), name,
-## rarity (how many share its organism), its organism and its four quarters, and the numbers behind them, each with its source. Registers
+## her class for its organism (stock, red foil, bare die), its organism and its four quarters, and the numbers behind them, each with its source. Registers
 ## "How is this drawn?" with the Inspector.
 
 var emblem: SpecimenPlate
@@ -101,9 +101,9 @@ func show_territory(address: String) -> bool:
 	emblem.tooltip_text = why
 	Inspector.register(emblem, "Specimen plate", why)
 	_name.text = String(q.get("name", "")).to_upper()
-	var ok := OrganismRarity.k_of(q.get("entropy"))  # rarity: how many territories share its organism (OrganismRarity)
-	_rarity.text = OrganismRarity.line_for(q).to_upper()
-	_rarity.add_theme_color_override("font_color", OrganismRarity.color(ok))
+	var ok := OrganismClass.k_of(q.get("entropy"))  # her class for its organism: stock, red foil or bare die
+	_rarity.text = OrganismClass.label(ok).to_upper()
+	_rarity.add_theme_color_override("font_color", OrganismClass.color(ok))
 	_quarters.text = SpecimenPlate.quarters_line(kq)
 	var pkg: Dictionary = kq.d
 	_package.text = QfnPackage.card_line(pkg)
@@ -117,6 +117,6 @@ func show_territory(address: String) -> bool:
 	else:
 		_coords.set_fact(Fact.unavailable("HECKE.Compliment(Waat)", "not resolved yet"))
 	Inspector.register(self, "Territory card · %s" % q.get("name", _address),
-		"Plate: %s\nQuarters: %s\nRarity: %s, how many territories share its organism (counted over the registry; OrganismRarity, the site's lib/rarity.js).\nPackage: %s (organism: the first of her 18 tally-stick primes dividing Entropy; laminate from the pads' rotor/stator balance)\nEDO-22: %s (her folio 193 table; the detent is Waat mod 22)\nEntropy: %s (QING.Entropy(), fixed at founding; registry, founded block %d)\nMap: %s (HECKE.Compliment(Waat), projected; display only)" % [
+		"Plate: %s\nQuarters: %s\nClass: %s, her class for its organism (14 stock, 4 red foil, or ORIGO the bare die; OrganismClass, the site's lib/organism-class.js). No rank: territories rank by development.\nPackage: %s (organism: the first of her 18 tally-stick primes dividing Entropy; laminate from the pads' rotor/stator balance)\nEDO-22: %s (her folio 193 table; the detent is Waat mod 22)\nEntropy: %s (QING.Entropy(), fixed at founding; registry, founded block %d)\nMap: %s (HECKE.Compliment(Waat), projected; display only)" % [
 			why, _quarters.text, _rarity.text, _package.text, ("detent %d of 22" % int(pkg.edo)) if pkg.edo != null else "—", String(q["entropy"]), int(q["block"]), _coords.text])
 	return true

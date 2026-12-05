@@ -96,7 +96,7 @@ func _ready() -> void:
 		_refresh_results()
 		_apply_colors())
 	Inspector.register(self, "The Field",
-		"Each point is a QING at its HECKE.Compliment(Waat) coordinates, projected as the Entropy site does (lon = w0 mod 360e6 / 1e6 − 180, lat = w1 mod 180e6 / 1e6 − 90). The projection is a modular hash: nearness on this globe means nothing on chain.\nColour: organism (the kingdom of her pair; its rarity is how many territories share it, OrganismRarity), development tier, laminate, age (founding block) or heat (log Entropy). Show: her four RED FOIL organisms, or the QINGs with a cover charge. A warm halo is a developed QING (tier from the Hypobar total in the development snapshot, block %d); an ice ring is yours (founded by your wallet, or your bars there); the white ring is where you are.\nUnder each dot, its organism's die (Phase 11): her package for its numbers, the first of her 18 tally-stick primes dividing its Entropy (else ORIGO), drawn as the site draws the die she describes, tinted by its laminate (her gold, copper-rose, or RED FOIL for a platinum package; the rotor/stator rule is the site's). A QING's own plate, with its four kingdoms on its banks (which kingdom on which bank is ours), is on its card. The Organism list filters by her catalogue." % DevelopmentSnapshot.shipped_block())
+		"Each point is a QING at its HECKE.Compliment(Waat) coordinates, projected as the Entropy site does (lon = w0 mod 360e6 / 1e6 − 180, lat = w1 mod 180e6 / 1e6 − 90). The projection is a modular hash: nearness on this globe means nothing on chain.\nColour: organism (the kingdom of her pair; OrganismClass), development tier, laminate, age (founding block) or heat (log Entropy). Show: her four red foil organisms (her other 14 are stock), or the QINGs with a cover charge. The list ranks by development (the Hypobar total); Maria ranks no territories. A warm halo is a developed QING (tier from the Hypobar total in the development snapshot, block %d); an ice ring is yours (founded by your wallet, or your bars there); the white ring is where you are.\nUnder each dot, its organism's die (Phase 11): her package for its numbers, the first of her 18 tally-stick primes dividing its Entropy (else ORIGO), drawn as the site draws the die she describes, tinted by its laminate (her gold, copper-rose, or RED FOIL for a platinum package; the rotor/stator rule is the site's). A QING's own plate, with its four kingdoms on its banks (which kingdom on which bank is ours), is on its card. The Organism list filters by her catalogue." % DevelopmentSnapshot.shipped_block())
 
 
 func _load_rows() -> void:
@@ -126,10 +126,10 @@ func _pos(i: int) -> Vector3:
 	return globe.pos(i)
 
 
-## Its organism and how many territories share it (OrganismRarity: the rarity, counted over the registry).
+## Its organism and her class for it (OrganismClass: stock, red foil or bare die).
 func _tier(i: int) -> String:
 	var k := int(rows[i].get("organism", -1))
-	return OrganismRarity.label(k, OrganismRarity.shared()) + (" · foil" if OrganismRarity.is_foil(k) else "")
+	return OrganismClass.label(k)
 
 
 func _color(i: int) -> Color:
@@ -159,7 +159,7 @@ func _color(i: int) -> Color:
 ## Her organism as a colour: the kingdom of her pair (QFN-01…06 pair with Plantae, 07…12 Animalia, 13…18 Fungi; her
 ## QFN-44 canon), the four foil primes (QFN-15…18) lighter; ORIGO (no prime divides) a dim violet; "—" unread.
 static func organism_color(k: int) -> Color:
-	return DeepFieldTheme.DIM if k < 0 else OrganismRarity.color(k)
+	return DeepFieldTheme.DIM if k < 0 else OrganismClass.color(k)
 
 
 func _apply_colors() -> void:

@@ -1678,14 +1678,18 @@ Shared design: `entropy-ai-pulse/docs/QINGDOM_DESIGN.md`. Kernel: the site's `li
   proposals are in the intake. **Recorded, not used:** her Froben 1578 plates put LAU north (Ox), GWAT east (Fire), YUE
   south (Mav'eh), QING west (Pit); her QFN.md (and the Basel atlas's south = QING) give GWAT / YUE / QING / LAU, which is
   what the game and site build on.
-- **Rarity is how many share its organism** (2026-12-04, game `OrganismRarity` = site `lib/rarity.js`). Maria ranks no
-  QINGs anywhere. The old Common → Mythic bands were the site's cut-offs on the SIZE of Entropy (percentiles of the first
-  374 territories): Entropy divides every Su (Ω = Fornax ÷ Entropy), so a "Mythic" grew slowest, and 16 of 28 "Mythic"
-  were Velella, her commonest. Now a territory's rarity is its organism (the first of her 18 primes dividing Entropy) and
-  how many territories share it, counted over the registry ("Velella · 1 of 473"), with her four foils (QFN-15…18) marked.
-  No tier names: the real counts do not follow her T1–T6 pair tiers (943 territories: T1 696, T2 72, T3 27, T4 14, T5 4,
-  T6 11, ORIGO 117; Nanomia has 8 where a prime sieve expects ~2). Development (the Hypobar total) stays the "how built"
-  measure. The Field's Show row is All / Foil / Cover; the territory card reads "VELELLA · 1 OF 473".
+- **No rarity: her classes, and development as the rank** (2026-12-04/05, game `OrganismClass` = site
+  `lib/organism-class.js`; development = site `lib/development.js` = game `Development`). Maria ranks no QINGs anywhere.
+  The old Common → Mythic bands were the site's cut-offs on the SIZE of Entropy (percentiles of the first 374 territories):
+  Entropy divides every Su (Ω = Fornax ÷ Entropy), so a "Mythic" grew slowest, and 16 of 28 "Mythic" were Velella, her
+  commonest. A count of how many share an organism ("Velella · 1 of 473") replaced them for a day and went too: our scale,
+  on a number fixed at founding. What is hers: her Basel atlas sorts the 18 organisms into **14 stock** ("BLACK STOCK Prime
+  Notch", primes 2–43) and **4 red foil** packages (47–61), and a territory no prime divides is ORIGO, **the bare die**. The
+  card reads "VELELLA · STOCK"; the Field's Show row is All / Foil / Cover. Territories are **ranked by development**: the
+  Hypobar total (what players built; bars only grow) named with `Development.TIERS` (Outpost … Capital), the same on the
+  site's territories page (default sort "Most developed") and Ranks ("Most developed": RatKing 1.14e9 Capital, then four
+  Cities). Real organism counts stay as data (the site's Census: 943 territories, Velella 473, ORIGO 117; Nanomia 8 where a
+  prime sieve expects ~2).
 ### 38b. Plates: every picture is her specimen plate
 
 The game's Deep Field (Julia) pictures in the UI, the Core and the rooms are gone. Each is now her **specimen plate**: a
