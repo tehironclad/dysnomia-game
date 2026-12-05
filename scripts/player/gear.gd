@@ -86,6 +86,10 @@ func refresh() -> void:
 	if model and model.has_method("set_specimen"):
 		# What every viewer sees on this avatar: the wallet's package ({} with no wallet: an unread plate).
 		model.set_specimen(PlayerSpecimen.for_wallet(w))
+	if model and model.has_method("want_tardigrade"):
+		# A player with a LAU is a tardigrade grown from its curve, once read (TardigradeBook); none: as before.
+		var ps0: PlayerState = Session.player
+		model.want_tardigrade(w if ps0 != null and ps0.ok and ps0.has_lau() else "")
 	if model and Session.player != null:
 		if Session.player.soul != "":
 			model.apply_appearance(PlayerAppearance.from_identity(Session.player.soul, Session.player.aura))

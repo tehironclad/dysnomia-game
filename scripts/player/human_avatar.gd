@@ -88,6 +88,9 @@ var civilian := false
 var chip := true
 var _chip_mat: ShaderMaterial
 var _chip_design := {}
+## A player's tardigrade, grown from their LAU's curve (Tardigrade; TardigradeBook reads it); {} until it is read.
+var tardigrade := {}
+var lau_wallet := ""  ## whose LAU this avatar waits for (want_tardigrade)
 var _eyes := -1.0
 var _still := 0.0
 var _vel := Vector3.ZERO
@@ -298,6 +301,9 @@ func _material(atlas: String) -> Material:
 ## The outfit: one skinned mesh (OutfitTailor) under the skeleton, its
 ## colours from Outfits.colors(kind, seed); plus, on duty, the Ⓐ badge.
 func _dress() -> void:
+	if chip and not tardigrade.is_empty():
+		_dress_tardigrade()
+		return
 	if chip:
 		_dress_chip()
 		return
@@ -388,6 +394,10 @@ func _add_signature() -> void:
 
 
 func _apply_colors() -> void:
+	if chip and not tardigrade.is_empty():
+		if _chip_mat:
+			Tardigrade.apply(_chip_mat, tardigrade, _grey)
+		return
 	if chip:
 		if _chip_mat:
 			ChipCreature.apply(_chip_mat, _chip_design, specimen, _grey)
@@ -620,6 +630,19 @@ func set_head(kind: String, accessories: Array = []) -> void:
 	if _head_attach:
 		_head_attach.queue_free()
 		_head_attach = null
+	if chip and not tardigrade.is_empty():
+		# The tardigrade has its own head capsule: accessories (a crown, a halo…) ride on top of it.
+		_head_attach = _attach("Head", Vector3(0.0, 1.78, 0.03) - _rest_origin("Head"))
+		_head = Node3D.new()
+		_head.scale = Vector3.ONE * HEAD_SCALE * 1.5
+		_head_attach.get_node("Holder").add_child(_head)
+		for a in accessories:
+			_head.add_child(AvatarHeads.accessory(a, 0.0))
+		if _grey:
+			_grey = false
+			modulate_grey(true)
+		_self_layer()
+		return
 	if chip:
 		# No head: the package is the face. Accessories (a crown, a halo…) ride its top edge.
 		var c := ChipCreature.centre(skeleton)
@@ -981,6 +1004,56 @@ func set_flying(_on: bool) -> void:
 ## Kept for the territory scene; the suit has no power lines to light.
 func set_territory_power(_p: float) -> void:
 	pass
+
+
+## A player with a LAU becomes a tardigrade grown from its curve once TardigradeBook has read it (until then, and with no
+## LAU, the avatar stays as it is). `wallet` "" stops waiting.
+func want_tardigrade(wallet: String) -> void:
+	var w := wallet.strip_edges().to_lower()
+	if w == lau_wallet and (not tardigrade.is_empty() or w == ""):
+		return
+	lau_wallet = w
+	if w == "":
+		set_tardigrade({})
+		return
+	var des := TardigradeBook.request(w, self)
+	if not des.is_empty():
+		set_tardigrade(des)
+
+
+func set_tardigrade(des: Dictionary) -> void:
+	if des.get("key", "") == tardigrade.get("key", "") and (des.is_empty() == tardigrade.is_empty()):
+		return
+	tardigrade = des
+	if skeleton and chip:
+		_redress()
+		set_head(head_kind, _accessories)
+
+
+## The tardigrade (Tardigrade): one skinned mesh grown from the LAU's curve, one material with its print.
+func _dress_tardigrade() -> void:
+	_anchors = {}
+	_outfit_mats.clear()
+	_skin_mat = null
+	_trim_mat = null
+	_boot_mat = null
+	outfit_mesh = MeshInstance3D.new()
+	outfit_mesh.name = "Tardigrade"
+	outfit_mesh.mesh = Tardigrade.mesh(skeleton, body_kind, tardigrade)
+	skeleton.add_child(outfit_mesh)
+	outfit_mesh.skeleton = NodePath("..")
+	_chip_mat = Tardigrade.material(tardigrade)
+	outfit_mesh.material_override = _chip_mat
+	_eyes = -1.0
+	if civilian:
+		return
+	# The jetpack's flames come out from its back.
+	_back = _attach("spine_02", Vector3(0.0, 1.2, -0.25) - _rest_origin("spine_02"))
+	var h: Node3D = _back.get_node("Holder")
+	for f in [extras._flame_left, extras._flame_right]:
+		if f:
+			f.get_parent().remove_child(f)
+			h.add_child(f)
 
 
 ## The form, on the fly (the local player's pick in LookPicker): her chip creature or a person in an outfit.

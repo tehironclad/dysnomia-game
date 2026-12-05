@@ -147,6 +147,7 @@ func apply_info(info: Dictionary) -> void:
 		var o := Outfits.for_identity(wallet)
 		var synced := String(info.get("outfit", ""))
 		avatar.set_specimen(o["specimen"] if not guest else {})
+		avatar.want_tardigrade(wallet if not guest else "")  # their LAU's tardigrade, once read (TardigradeBook)
 		avatar.set_outfit(synced if Outfits.DESIGNS.has(synced) else String(o["kind"]), int(o["seed"]))
 
 

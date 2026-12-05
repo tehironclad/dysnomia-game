@@ -2145,3 +2145,26 @@ merged.
   (`OrganismSignature.trait_of`). Sheets: `avatar_sheet.gd -- --mode=specimens --wallet=… [--fov=24]`.
   Tests: `tests/test_organism_signature.gd`.
 
+## 51. Players are tardigrades grown from their LAU's curve (2026-12-05)
+
+- The research (docs/RESEARCH_LAU_AND_GAME_2026-12-05.md) found Maria draws a LAU as a hypotrochoid that becomes a
+  tardigrade ("Tardibear"), never as a chip; the player chose it. `Tardigrade` (`scripts/player/tardigrade.gd`).
+- Hers, exactly: the registers are the LAU's Rod SHA (`LAU.On().Mu` = `SHIO.Rho().Rod`), `View()` + `Dynamo()` read live
+  (QfnReader: one block); R = 100 + Foundation % 80, r = 20 + Channel % 40, d = 30 + Dynamo % 60, phase = (Base % 100) /
+  100 · 2π; her curve x = (R−r)cos θ + d cos((R−r)θ/r + phase), y = (R−r)sin θ − d sin((R−r)θ/r), z = 80 cos 5θ, θ over
+  4π, three layers at d × 0.7/1/1.3 (her `yi_lau_evolution_dashboard.html`, "matching generate_yi_lau_evolution.py").
+  Her colour for the LAU: `her_color` = her getAddressColor (32-bit string hash, hsl(hue, 0.9, 0.55); tested against her
+  JS; lowercase address).
+- Ours: the body on the people's rig (every clip works): a trunk lathe round the spine, skinned between pelvis…neck_01,
+  its girth her curve's radius along one sweep (windowed, 0.8…1.2) with four segment swells; four lobopod pairs (arms;
+  two short pairs on spine_02/01; legs), 3–5 claws a leg (3 + r % 3); a head capsule on Head with eyespots and the buccal
+  tube. The print (one baked texture per LAU): her curve's three layers down the back in her colour; the Shio (chest),
+  Rod (left flank), Cone (right, mirrored) in the sigil's colours (LauSigil): her rule that the owner can make out their
+  Shio and both Sha. Pale cuticle with annuli, her colour at the rim (`tardigrade.gdshader`).
+- Who: players with a LAU (`HumanAvatar.want_tardigrade(wallet)`: Gear for the local player, RemotePlayer for others).
+  `TardigradeBook` finds the LAU (Session, or Net.names' CHO.GetUserTokenAddress), reads it once (cache 15 min; a failure
+  retried after 60 s) and hands the design over. Until it lands, and with no LAU, the avatar stays as it was (a chip);
+  nameless NPCs and the Steward stay her chip mascots (her mascots are never players). Accessories ride the head.
+- Sheets: `avatar_sheet.gd -- --mode=tardigrades --lau=0x…[,0x…]` (reads the chain, read-only). Tests:
+  `tests/test_tardigrade.gd`.
+
