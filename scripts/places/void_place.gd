@@ -6,6 +6,7 @@ extends PlaceBase
 ## rim. A portal at the edge takes you back to the territory you came from.
 ## The seal (WP 9.4) stands off to the left: nine symbols round an ouroboros, pick the right three.
 ## The terminal (WP 9.8) stands off to the right: seven scenes, one per layer of the contracts.
+## Her Auncient Court floats off the back-left: her five LAU bears as tardigrades from their own curves (AuncientCourt).
 
 const PLATFORM_R := 9.0
 ## radius, height, how many lines. Four a ring, each ring turned a third of a step from the last, so the twelve
@@ -25,6 +26,9 @@ var _seal_ring: MeshInstance3D
 var _seal_panel: SealPanel
 var _near_seal := false
 const TERMINAL_AT := Vector3(5.6, 0, 1.2)
+## Her Auncient Court (AuncientCourt): floating off the platform's back-left, facing its centre.
+const COURT_AT := Vector3(-7.6, 0.4, -8.4)
+var court: AuncientCourt
 var _fiction: FictionPanel
 var _near_terminal := false
 
@@ -53,6 +57,13 @@ func _ready() -> void:
 	setup_chat("void", {})
 	_build_seal()
 	_build_terminal()
+	court = AuncientCourt.new()
+	court.name = "Court"
+	court.position = COURT_AT
+	court.rotation.y = atan2(-COURT_AT.x, -COURT_AT.z)
+	court.scale = Vector3.ONE * 1.3
+	add_child(court)
+	court.build(DisplayServer.get_name() == "headless")
 	var rim: Array = []
 	for i in SpeakerEchoes.MAX:
 		var a := deg_to_rad(lerpf(200.0, 340.0, float(i) / float(SpeakerEchoes.MAX - 1)))
@@ -60,6 +71,25 @@ func _ready() -> void:
 		rim.append(Transform3D(Basis.looking_at(-at, Vector3.UP, true), at))
 	echoes.spots = rim
 	chat_ctl.lines_changed.connect(func(ls, _f): info_label.text = "One board for everyone: %d lines read from Fomalhaute's logs. Names are not unique: ✓ OG and ⚠ imposter compare the speaker's Aura." % ls.size())
+	_apply_view()
+
+
+## Fixed views for tools/screenshot.gd: --view=court.
+const VIEWS := {"court": [Vector3(-3.4, 2.4, -3.6), Vector3(-9.6, 1.6, -11.0)]}
+
+
+func _apply_view() -> void:
+	var view := ""
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--view="):
+			view = a.substr(7)
+	if not VIEWS.has(view):
+		return
+	var cam := Camera3D.new()
+	cam.fov = 62.0
+	add_child(cam)
+	cam.look_at_from_position(VIEWS[view][0], VIEWS[view][1])
+	cam.current = true
 
 
 func _environment() -> void:

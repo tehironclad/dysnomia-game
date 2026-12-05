@@ -627,6 +627,8 @@ look-only tour**; characters = **her chip creatures replace the human bodies**; 
 - **12.17 Her YI → LAU → tardigrade timeline** [x] (LEARNINGS §53). Her dashboard's 30 s timeline on the LAU's real
   registers (`LauEvolution`): "YOUR BODY" on the identity card (`LauEvolutionTile`) and the forming in the Nothing
   (`LauEvolutionView`) when your LAU is first read there.
+- **12.18 Her Auncient Court** [x] (LEARNINGS §54). Her five LAU bears (twinning_dashboard) seated in the Void as
+  tardigrades from their own curves, humming her tones.
 
 ## 6. Verification
 

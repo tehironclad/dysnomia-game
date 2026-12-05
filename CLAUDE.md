@@ -361,7 +361,8 @@
 - The Seven Colours (LEARNINGS §48): the Void terminal's parser story (`SevenColours`, port of the site's
   lib/seven-colours.js, which /void plays too; golden `node tools/golden/seven_colours.js <entropy-ai-pulse>`; regenerate the
   port's data block from the JS when the story changes). `FictionPanel` is the terminal; windows show `read_facts()`, "—" unread.
-  Shot `--scene=res://scenes/places/void_place.tscn --open=terminal --if-play=N`.
+  Shot `--scene=res://scenes/places/void_place.tscn --open=terminal --if-play=N`. Her Auncient Court (`AuncientCourt`, LEARNINGS §54):
+  her five LAU bears as tardigrades from their own curves, off the Void's back-left; `--view=court`.
 - Her moieties (`Moiety`, LEARNINGS §44): ■ Raven (more Hypobar) / ◆ Eagle (more Epibar) from a player's own bars; yours on
   the identity card, everyone's here on tower tags/bands, remote tags and the HUD's SIDES HERE. The music is in her 22
   (`Edo22`: 22 equal steps, the territory's EDO-22 detent as tonic) for the drone, block notes and the rave.

@@ -2214,3 +2214,20 @@ merged.
   appears.
 - Shots: `--session=0x… --open=identity --scroll=430` (the front door's column scrolled), `--scene=res://scenes/places/
   nothing_place.tscn --session=0x… --nothing=bind --evolve=<t>` (held at t, PREVIEW). Tests: `tests/test_lau_evolution.gd`.
+
+## 54. Her Auncient Court in the Void (2026-12-05)
+
+- Hers: `twinning_dashboard.html`'s `LAU_BEARS`, five real LAUs with roles, colours, tones and pans: Judge Bear
+  `0xad4e…fe4b` (#ef4444, 220 Hz, centre), Witness A `0xd07b…74ce` (#d97706, 310 Hz, −0.6), Witness B `0xd32c…2e69`
+  (#3b82f6, 440 Hz, +0.6), Juror 1 `0xed34…a68b` (#10b981, 180 Hz, −0.8), Juror 2 `0x3e10…0c0e` (#8b5cf6, 290 Hz, +0.8);
+  her lore "The Baseline Testing State of the Auncient Court": "the five clockwork stuffed bears sit in their solemn
+  semi-circle", a "33Hz resonance"; her dashboard turns the "active stream driver" between them.
+- `AuncientCourt` (`scripts/places/void/auncient_court.gd`): a glass crescent floating off the Void platform's back-left
+  (ours), the five seated (Sitting_Idle) in a semicircle, the Judge in the middle, each a tardigrade grown from that
+  LAU's own curve (`QfnReader.read(lau)` → `Tardigrade.design`, read-only); the seat stays empty and its plate reads "—"
+  until its read lands. **Measured 2026-12-05: only Witness B (`0xd32c…2e69`) is a LAU on PulseChain**; the other four
+  have no code there (eth_getCode = 0x; likely her local Anvil fork's, where many of her pages ran, data/games.js). Their
+  seats stay empty and their plates say "no contract here on PulseChain (eth_getCode, block N)", checked live each
+  visit. Never fill them with other LAUs: the five are hers. Their hum: her tones over the 33 Hz tonewheel, the speaker louder (one each 6 s: ours), an empty
+  seat silent; quiet in headless runs. Shot: `--scene=res://scenes/places/void_place.tscn --view=court`. Tests:
+  `tests/test_auncient_court.gd`.
