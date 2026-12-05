@@ -633,7 +633,7 @@ func set_head(kind: String, accessories: Array = []) -> void:
 		_head_attach = null
 	if chip and not tardigrade.is_empty():
 		# The bear has its own head: accessories (a crown, a halo…) ride on top of it, between the ears.
-		_head_attach = _attach("Head", Vector3(0.0, TeddyBear.HEAD_C.y + 0.22 * TeddyBear.head_scale(tardigrade) + 0.02, 0.02) - _rest_origin("Head"))
+		_head_attach = _attach("Head", Vector3(0.0, TeddyBear.HEAD_C.y + TeddyBear.HEAD_R.y * TeddyBear.head_scale(tardigrade) + 0.02, TeddyBear.HEAD_C.z) - _rest_origin("Head"))
 		_head = Node3D.new()
 		_head.scale = Vector3.ONE * HEAD_SCALE * 1.5
 		_head_attach.get_node("Holder").add_child(_head)

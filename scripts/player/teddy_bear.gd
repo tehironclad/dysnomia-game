@@ -16,20 +16,26 @@ extends RefCounted
 ## the paw pads, which eye is which colour.
 
 const SHADER := "res://assets/shaders/teddy_bear.gdshader"
-const FUR := Color("#6a4f3f")      ## her Mocha-Umber
+const FUR := Color("#5b4031")      ## her Mocha-Umber
 const WING := Color("#2b1d3f")     ## her Obsidian-Violet
 const HEART := Color("#b3122e")    ## her crimson
 const EYE_L := Color("#00e5ff")    ## her cyan
 const EYE_R := Color("#ff2bd6")    ## her magenta
-const TINT := 0.06
-enum Part { BODY, FUR, PAD, SNOUT, NOSE, EYE_C, EYE_M, INNER, WING }
-const BODY_LO := 0.78
-const BODY_HI := 1.5
-const BODY_W := 0.29
-const BODY_D := 0.26
-const RINGS := 30
-const SEGS := 24
-const HEAD_C := Vector3(0.0, 1.66, 0.02)
+const TINT := 0.04
+enum Part { BODY, FUR, PAD, SNOUT, NOSE, EYE_C, EYE_M, INNER, WING, HEAD }
+## Her "Chibi" (the kr0wZ spec): a big round head about a third of the height, a plush pear body that comes down over
+## the thighs, short stubby legs, short arms with round paws. Her target reference: dense, smooth plush surfaces, never
+## "sharp flat triangles" (photorealistic_teddy_bear_target.md), so every part is finely tessellated.
+const BODY_LO := 0.34
+const BODY_HI := 1.42
+const BODY_W := 0.33
+const BODY_D := 0.29
+const RINGS := 48
+const SEGS := 44
+const HEAD_C := Vector3(0.0, 1.69, 0.03)
+const HEAD_R := Vector3(0.31, 0.285, 0.285)
+const SPH_RINGS := 18
+const SPH_SEGS := 30
 const PRINT_W := 512
 const PRINT_H := 256
 
@@ -70,17 +76,17 @@ static func rho(des: Dictionary, t: float) -> float:
 ## Pure: the body's girth at t ∈ [0, 1] (bottom to top): a plush pear (round bottom, belly low, narrower shoulders, closed
 ## under the head), its belly swelling with her curve's radius (0.92…1.08); a plain bear's is the plain pear.
 static func girth(des: Dictionary, t: float) -> float:
-	var taper := pow(maxf(0.0, 1.0 - pow(2.0 * t - 1.0, 2.0)), 0.36)
-	var belly := 1.0 + 0.16 * exp(-pow((t - 0.32) / 0.22, 2.0)) - 0.14 * smoothstep(0.62, 1.0, t)
-	var curve := 1.0 if des.get("plain", false) else 0.92 + 0.16 * rho(des, t)
-	return maxf(0.2, taper) * belly * curve
+	var taper := pow(maxf(0.0, 1.0 - pow(2.0 * t - 1.0, 2.0)), 0.3)
+	var belly := 1.0 + 0.14 * exp(-pow((t - 0.3) / 0.24, 2.0)) - 0.2 * smoothstep(0.6, 1.0, t)
+	var curve := 1.0 if des.get("plain", false) else 0.93 + 0.14 * rho(des, t)
+	return maxf(0.22, taper) * belly * curve
 
 
 # --- the mesh -------------------------------------------------------------------------------------------------------------
 
 static func mesh(skeleton: Skeleton3D, body_kind: String, des: Dictionary) -> ArrayMesh:
 	ChipCreature.shift_arms(skeleton)
-	var key := body_kind + "|bear|" + String(des["key"])
+	var key := body_kind + "|chibi|" + String(des["key"])
 	if _meshes.has(key):
 		return _meshes[key]
 	var st := SurfaceTool.new()
@@ -88,58 +94,62 @@ static func mesh(skeleton: Skeleton3D, body_kind: String, des: Dictionary) -> Ar
 	var g := func(bone: String) -> Transform3D: return skeleton.get_bone_global_rest(skeleton.find_bone(bone))
 	var bi := func(bone: String) -> int: return skeleton.find_bone(bone)
 	_body(st, skeleton, des)
-	# The head (her 38), the ears (her 15 at ±30, +30), the snout (her 12, white, in front), the nose, the eyes.
+	# The head (her 38: the biggest part, chibi), the ears (her 15 at ±30, +30), the snout (her 12, white, in front),
+	# the nose, the two glass eyes (her cyan and magenta).
 	var hb: int = bi.call("Head")
 	var hs := head_scale(des)
 	var es := ear_scale(des)
-	var hr := Vector3(0.24, 0.22, 0.22) * hs
-	Tardigrade._ell(st, hb, HEAD_C, hr, Part.FUR)
+	var hr := HEAD_R * hs
+	_sph(st, hb, HEAD_C, Basis(), hr, Part.HEAD)
 	for sx in [-1.0, 1.0]:
-		var ec := HEAD_C + Vector3(sx * hr.x * 0.74, hr.y * 0.78, -0.02)
-		var eb := Basis(Vector3.FORWARD, -sx * 0.35)
-		_oell(st, hb, ec, eb, Vector3(0.085, 0.085, 0.036) * es, Part.FUR)
-		_oell(st, hb, ec + eb * Vector3(0, -0.006, 0.026) * es, eb, Vector3(0.052, 0.052, 0.014) * es, Part.INNER)
-	var sn := HEAD_C + Vector3(0, -0.07 * hs, hr.z * 0.82)
-	Tardigrade._ell(st, hb, sn, Vector3(0.1, 0.075, 0.08) * hs, Part.SNOUT)
-	Tardigrade._ell(st, hb, sn + Vector3(0, 0.035, 0.07) * hs, Vector3(0.036, 0.026, 0.022) * hs, Part.NOSE)
-	Tardigrade._ell(st, hb, HEAD_C + Vector3(-0.085, 0.035, hr.z * 0.9) * Vector3(hs, hs, 1.0), Vector3.ONE * 0.03 * hs, Part.EYE_C)
-	Tardigrade._ell(st, hb, HEAD_C + Vector3(0.085, 0.035, hr.z * 0.9) * Vector3(hs, hs, 1.0), Vector3.ONE * 0.03 * hs, Part.EYE_M)
-	# Arms: stubby plush capsules from the body's sides, round paws with pads.
+		var ec := HEAD_C + Vector3(sx * hr.x * 0.76, hr.y * 0.8, -0.03)
+		var eb := Basis(Vector3.FORWARD, -sx * 0.4)
+		_sph(st, hb, ec, eb, Vector3(0.115, 0.11, 0.05) * es, Part.FUR)
+		_sph(st, hb, ec + eb * (Vector3(0, -0.01, 0.034) * es), eb, Vector3(0.072, 0.07, 0.02) * es, Part.INNER)
+	var sn := HEAD_C + Vector3(0, -0.105 * hs, hr.z * 0.74)
+	_sph(st, hb, sn, Basis(), Vector3(0.14, 0.105, 0.11) * hs, Part.SNOUT)
+	_sph(st, hb, sn + Vector3(0, 0.045, 0.095) * hs, Basis(), Vector3(0.052, 0.036, 0.03) * hs, Part.NOSE)
+	for sx in [-1.0, 1.0]:
+		var at := HEAD_C + Vector3(sx * 0.125 * hs, 0.025 * hs, hr.z * 0.86)
+		var tilt := Basis(Vector3.UP, sx * 0.32)  # set into the face, looking out a little to the side
+		_sph(st, hb, at, tilt, Vector3(0.05, 0.052, 0.034) * hs, Part.EYE_C if sx < 0.0 else Part.EYE_M)
+	# Arms: short plush capsules (the paw part-way down the forearm, chibi), round paws with their pads.
 	for s in ["_l", "_r"]:
 		var ua: Transform3D = g.call("upperarm" + s)
 		var la: Transform3D = g.call("lowerarm" + s)
 		var hd: Transform3D = g.call("hand" + s)
-		var root := Vector3(ua.origin.x * 0.7, ua.origin.y - 0.02, ua.origin.z)
-		Tardigrade._tube(st, bi.call("upperarm" + s), root, la.origin, 0.105, 0.095, Part.FUR)
-		Tardigrade._ell(st, bi.call("lowerarm" + s), la.origin, Vector3.ONE * 0.096, Part.FUR)
-		Tardigrade._tube(st, bi.call("lowerarm" + s), la.origin, hd.origin, 0.095, 0.09, Part.FUR)
-		Tardigrade._ell(st, bi.call("hand" + s), hd.origin, Vector3(0.1, 0.095, 0.1), Part.FUR)
-		Tardigrade._ell(st, bi.call("hand" + s), hd.origin + Vector3(0, -0.07, 0.01), Vector3(0.062, 0.022, 0.062), Part.PAD)
-	# Legs: thick, the feet long and round with their sole pads.
+		var root := Vector3(ua.origin.x * 0.62, ua.origin.y - 0.03, ua.origin.z)
+		var paw := la.origin.lerp(hd.origin, 0.38)
+		_capsule(st, bi.call("upperarm" + s), root, la.origin, 0.12, 0.11, Part.FUR)
+		_capsule(st, bi.call("lowerarm" + s), la.origin, paw, 0.11, 0.115, Part.FUR)
+		var out := (paw - la.origin).normalized()
+		_sph(st, bi.call("lowerarm" + s), paw + out * 0.02, Basis(), Vector3(0.125, 0.12, 0.125), Part.FUR)
+		_sph(st, bi.call("lowerarm" + s), paw + out * 0.035 + Vector3(0, -0.095, 0.01), Basis(), Vector3(0.075, 0.025, 0.075), Part.PAD)
+	# Legs: the thighs inside the body (they show when it sits), short thick calves, big round feet with sole pads.
 	for s in ["_l", "_r"]:
 		var th: Transform3D = g.call("thigh" + s)
 		var ca: Transform3D = g.call("calf" + s)
 		var ft: Transform3D = g.call("foot" + s)
-		Tardigrade._tube(st, bi.call("thigh" + s), th.origin + Vector3(0, 0.03, 0), ca.origin, 0.16, 0.135, Part.FUR)
-		Tardigrade._ell(st, bi.call("calf" + s), ca.origin, Vector3.ONE * 0.135, Part.FUR)
-		Tardigrade._tube(st, bi.call("calf" + s), ca.origin, ft.origin + Vector3(0, 0.02, 0.02), 0.135, 0.12, Part.FUR)
-		var foot := Vector3(ft.origin.x, 0.085, ft.origin.z + 0.06)
-		Tardigrade._ell(st, bi.call("foot" + s), foot, Vector3(0.12, 0.088, 0.17), Part.FUR)
-		Tardigrade._ell(st, bi.call("foot" + s), foot + Vector3(0, -0.07, 0.02), Vector3(0.085, 0.022, 0.125), Part.PAD)
-	# A round tail.
-	Tardigrade._ell(st, bi.call("pelvis"), Vector3(0, 0.86, -BODY_D * 0.95), Vector3.ONE * 0.065, Part.FUR)
-	# Her crow wings: two small obsidian-violet fans on the shoulder blades, five feathers each.
+		_capsule(st, bi.call("thigh" + s), th.origin + Vector3(0, 0.02, 0), ca.origin, 0.17, 0.155, Part.FUR)
+		_capsule(st, bi.call("calf" + s), ca.origin, ft.origin + Vector3(0, 0.03, 0.02), 0.155, 0.14, Part.FUR)
+		var foot := Vector3(ft.origin.x * 1.08, 0.095, ft.origin.z + 0.07)
+		_sph(st, bi.call("foot" + s), foot, Basis(), Vector3(0.14, 0.1, 0.2), Part.FUR)
+		var sole := Basis(Vector3.RIGHT, deg_to_rad(-62.0))  # the sole pad faces forward and down, as a sat teddy shows it
+		_sph(st, bi.call("foot" + s), foot + Vector3(0, -0.035, 0.135), sole, Vector3(0.095, 0.13, 0.022), Part.PAD)
+	# A round tail, low on the back.
+	_sph(st, bi.call("pelvis"), Vector3(0, 0.6, -BODY_D * 1.02), Basis(), Vector3.ONE * 0.075, Part.FUR)
+	# Her crow wings: two small obsidian-violet fans on the shoulder blades, six feathers each.
 	var sb: int = bi.call("spine_03")
 	for sx in [-1.0, 1.0]:
-		var base := Vector3(sx * 0.07, 1.36, -BODY_D * 0.78)
-		for f in 5:
-			var a := deg_to_rad(lerpf(8.0, 68.0, f / 4.0))
-			var d := Vector3(sx * cos(a), sin(a), -0.42).normalized()
-			var length := lerpf(0.26, 0.17, f / 4.0)
+		var base := Vector3(sx * 0.08, 1.3, -BODY_D * 0.86)
+		for f in 6:
+			var a := deg_to_rad(lerpf(6.0, 72.0, f / 5.0))
+			var d := Vector3(sx * cos(a), sin(a), -0.45).normalized()
+			var length := lerpf(0.3, 0.18, f / 5.0)
 			var x := d
 			var z := (Vector3.BACK - x * x.dot(Vector3.BACK)).normalized()
 			var y := z.cross(x).normalized()
-			_oell(st, sb, base + d * length * 0.5, Basis(x, y, z), Vector3(length * 0.5, 0.042, 0.011), Part.WING)
+			_sph(st, sb, base + d * length * 0.5, Basis(x, y, z), Vector3(length * 0.5, 0.045, 0.012), Part.WING, 8, 16)
 	st.generate_tangents()
 	var m := st.commit()
 	_meshes[key] = m
@@ -187,10 +197,9 @@ static func _body(st: SurfaceTool, skeleton: Skeleton3D, des: Dictionary) -> voi
 			Tardigrade._tri_w(st, [row[si], row[si + 1], cc], Vector3(0, float(cap[1]), 0), Part.BODY, ids, ys)
 
 
-## An ellipsoid round c, turned by `b`, radii `rad` along b's axes, rigid on one bone.
-static func _oell(st: SurfaceTool, bone: int, c: Vector3, b: Basis, rad: Vector3, part: int) -> void:
-	var rings := 6
-	var segs := 10
+## A smooth ellipsoid round c, turned by `b`, radii `rad` along b's axes, rigid on one bone. UV: x round (its +z, the
+## front, at 0.25), y from the top (0) to the bottom (1); dense, her "smooth plush surfaces".
+static func _sph(st: SurfaceTool, bone: int, c: Vector3, b: Basis, rad: Vector3, part: int, rings: int = SPH_RINGS, segs: int = SPH_SEGS) -> void:
 	var grid: Array = []
 	for i in rings + 1:
 		var row: Array = []
@@ -202,6 +211,8 @@ static func _oell(st: SurfaceTool, bone: int, c: Vector3, b: Basis, rad: Vector3
 	for i in rings:
 		for j in segs:
 			var q := [grid[i][j], grid[i][j + 1], grid[i + 1][j + 1], grid[i + 1][j]]
+			var uvq := [Vector2(float(j) / segs, float(i) / rings), Vector2(float(j + 1) / segs, float(i) / rings),
+				Vector2(float(j + 1) / segs, float(i + 1) / rings), Vector2(float(j) / segs, float(i + 1) / rings)]
 			for tri in [[0, 1, 2], [0, 2, 3]]:
 				var pts: Array = []
 				var nrm: Array = []
@@ -211,9 +222,16 @@ static func _oell(st: SurfaceTool, bone: int, c: Vector3, b: Basis, rad: Vector3
 					var unit: Vector3 = q[k]
 					pts.append(c + b * (unit * rad))
 					nrm.append((b * (unit / rad)).normalized())
-					uvs.append(Vector2(float(j) / segs, float(i) / rings))
+					uvs.append(uvq[k])
 					o += b * unit
 				Tardigrade._tri(st, bone, pts, nrm, uvs, o, part)
+
+
+## A plush limb: a tube from a to b (radii ra → rb), its ends rounded off, rigid on one bone.
+static func _capsule(st: SurfaceTool, bone: int, a: Vector3, b: Vector3, ra: float, rb: float, part: int) -> void:
+	Tardigrade._tube(st, bone, a, b, ra, rb, part, SPH_SEGS)
+	_sph(st, bone, a, Basis(), Vector3.ONE * ra, part, 12, SPH_SEGS)
+	_sph(st, bone, b, Basis(), Vector3.ONE * rb, part, 12, SPH_SEGS)
 
 
 # --- the print: her curve stitched down the back, the Shio in the sewn heart, the Rod and the Cone on the flanks -------
@@ -233,9 +251,9 @@ static func print_texture(des: Dictionary) -> ImageTexture:
 	img.fill(Color(0, 0, 0, 0))
 	var her: Color = des["color"]
 	# The heart on the chest, crimson, sewn round with a light thread (alpha a hair under 1, so the Shio's thread lands on it).
-	var hc := Vector2(0.375 * PRINT_W, 0.33 * PRINT_H)
-	var sx := 35.0  # px per heart unit across; the print's rows are ~1.18 times shorter on the body
-	var sy := sx * 1.18
+	var hc := Vector2(0.375 * PRINT_W, 0.27 * PRINT_H)
+	var sx := 31.0  # px per heart unit across; the print's rows and columns are nearly square on the chibi body
+	var sy := sx * 1.04
 	var stitch := Color(0.97, 0.9, 0.85)
 	for py in range(int(hc.y - 1.4 * sy), int(hc.y + 1.15 * sy)):
 		for px in range(int(hc.x - 1.3 * sx), int(hc.x + 1.3 * sx)):
@@ -249,7 +267,7 @@ static func print_texture(des: Dictionary) -> ImageTexture:
 				img.set_pixel(px, py, Color(stitch.r, stitch.g, stitch.b, 1.0))  # running stitches just outside
 	if not des.get("plain", false):
 		# Her curve down the back, stitched in her colour, three layers.
-		var box := Rect2(Vector2(0.795 * PRINT_W, 0.14 * PRINT_H), Vector2(0.16 * PRINT_W, 0.62 * PRINT_H))
+		var box := Rect2(Vector2(0.81 * PRINT_W, 0.1 * PRINT_H), Vector2(0.13 * PRINT_W, 0.5 * PRINT_H))
 		for layer in 3:
 			var pts := Tardigrade.curve(des, layer, 900)
 			var flat := PackedVector2Array()
@@ -258,8 +276,8 @@ static func print_texture(des: Dictionary) -> ImageTexture:
 			Tardigrade._draw_fit(img, flat, box, her.lightened(0.45 if layer == 1 else 0.2), 1.6 if layer == 1 else 1.0, true)
 		# The Shio inside the heart (white thread on crimson), the Rod on the left flank, the Cone mirrored on the right.
 		var sig: Dictionary = des.get("sigils", {})
-		var spots := {"shio": [0.375, 0.085, 0.24, false, Color(1, 0.96, 0.9)], "rod": [0.625, 0.16, 0.3, false, LauSigil.ROD_COLOR],
-			"cone": [0.125, 0.16, 0.3, true, LauSigil.CONE_COLOR]}
+		var spots := {"shio": [0.375, 0.07, 0.2, false, Color(1, 0.96, 0.9)], "rod": [0.625, 0.13, 0.24, false, LauSigil.ROD_COLOR],
+			"cone": [0.125, 0.13, 0.24, true, LauSigil.CONE_COLOR]}
 		for k in spots:
 			var c: Dictionary = sig.get(k, {})
 			if c.is_empty():

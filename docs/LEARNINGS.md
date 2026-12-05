@@ -2205,6 +2205,18 @@ merged.
   heart curve (x² + y² − 1)³ ≤ x²y³ (a true cardioid read as lips on the body). `TeddyBear.plain(colour)`: her plush with
   no curve and no sigils (the court's bears that have no LAU on PulseChain). Ours: the fit to the rig, the sizes, the
   belly patch, the pads, which eye is which colour.
+- **Her look, refined from her own files** (2026-12-05, the player's ask: "only auncient and qfn files"): her
+  `photorealistic_teddy_bear_target.md` (tsfi/2 notebook) names what the first bear got wrong, "low-density primitive
+  facet counts … sharp flat triangles rather than smooth plush surfaces", and asks for "Marschner fur strand &
+  volumetric subsurface scattering", "smooth normal subdivision", "stitched seam textures, soft glass eye reflections"
+  and a face with personality; her Theorem 82 (ecore proof catalogue), "Teddy Bear Fur Specular Reflectance: Kajiya-Kay
+  & Marschner hair specular energy conservation"; her kr0wZ spec says **Chibi**. So: chibi proportions (head 0.31 m
+  radius, about a third of the height; the pear body from 0.34 m over the thighs; short calves; paws part-way down the
+  forearm), every part dense (`TeddyBear._sph`, 18 × 30; `_capsule` limbs with rounded ends; body 48 × 44); the shader's
+  `light()` is Kajiya-Kay along the fibre (the binormal) in Marschner's two shifted lobes (R white, TRT the fur's colour),
+  each normalised (n + 2)/8π, wrap lighting for the stuffed softness, a sharp highlight on the glass; seams (four body
+  panels, the head's centre-front) with running stitches; glass eyes with her cyan/magenta irises, dark pupils and
+  catch-lights; a stitched mouth on the snout; the belly a lighter tan of the bear's own fur. Ours: every number.
 - Who: players with a LAU (`HumanAvatar.want_tardigrade(wallet)`: Gear for the local player, RemotePlayer for others;
   the mesh node is "LauBear"). `TardigradeBook` finds the LAU (Session, or Net.names' CHO.GetUserTokenAddress), reads it
   once (cache 15 min; a failure retried after 60 s) and hands the design over. Until it lands, and with no LAU (guests),
