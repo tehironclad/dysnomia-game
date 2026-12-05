@@ -2127,3 +2127,21 @@ merged.
   label gains a fourth line, "her Velella: chitinous sail tare and drag" (QfnBody), and the package's Inspector entry
   the whole die. The site's /package names it on each bank card and at Pin 0 (the slug). Shot: `--view=package`.
 
+## 50. Her organisms' traits on the chip creatures (2026-12-05)
+
+- Her files call a specimen's inherited morphology its traits (the QFNs Book: FET packages carry "parental
+  morphological traits"); her canon names each organism's parts (§49). The player asked for "QFN and auncient traits and
+  qualities": every named chip creature now carries its organism's signature part (`OrganismSignature`,
+  `scripts/player/organism_signature.gd`): Velella's chitinous sail, Cranchiid's four glass lobes and arm fringe,
+  Peridinium's girdle and flagellum, Coscinodiscus's hexagonal sieve, Bathysiphon's spire, Euplectella's silica basket,
+  Chironex's bell and four tentacles, Aulacantha's needles, Gonium's sixteen cells, Ciona's two siphons, the urchin's
+  spines, Bugula's lophophore crown, Dunkleosteus's dermal shield, Lithothamnion's conceptacles, and her four foils
+  (Myxobolus's polar capsules, Syringammina's test, Nanomia's swimming bells, Mnemiopsis's iridescent comb rows).
+  ORIGO, the bare die, has none.
+- Hers: the organisms and the parts named. Ours: how each is drawn (beads, needles, rings, a fin, a dome), colours, sway.
+- Who: players (their WALLET's organism, `PlayerSpecimen.for_wallet`, so every viewer sees the same) and the Steward (its
+  land's); nameless NPCs carry none. One cached mesh per organism, one draw call, no shadow
+  (`organism_signature.gdshader`: sway by UV2.x, iridescence by UV2.y). The identity card's trait line names yours
+  (`OrganismSignature.trait_of`). Sheets: `avatar_sheet.gd -- --mode=specimens --wallet=… [--fov=24]`.
+  Tests: `tests/test_organism_signature.gd`.
+

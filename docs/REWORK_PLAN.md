@@ -616,6 +616,10 @@ look-only tour**; characters = **her chip creatures replace the human bodies**; 
   transcripts, `tools/golden/seven_colours.js`); `FictionPanel` is the terminal.
 - **12.12 Her organisms bank by bank** [x] (LEARNINGS §49; study item 7). `QfnAnatomy`: her anatomy of each stock die on
   the land's four bank gates and in the Inspector; the site's /package bank cards.
+- **12.13 Her organisms' traits** [x] (LEARNINGS §50). `OrganismSignature`: each organism's signature part on the chip
+  creatures of players and the Steward; the identity card's trait line.
+- **12.14 Funding steps and the front door's column** [x] (LEARNINGS §39). Levels 2 (PLS for gas) and 8 (AFFECTION,
+  optional, swap in place); the front door's right side is one scrolling column: who you are, NEXT, the sky + weather.
 
 ## 6. Verification
 

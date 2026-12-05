@@ -76,6 +76,7 @@ var _head: Node3D
 var _accessories: Array = []
 var _back: BoneAttachment3D
 var _badge: BoneAttachment3D
+var _sig: BoneAttachment3D  ## her organism's signature part (OrganismSignature): players and the Steward
 var _anchors := {}
 var _clip := ""
 ## A clip held regardless of movement (NPCs: "Sitting_Idle", "Idle_Talking"…); "" = follow movement.
@@ -252,9 +253,10 @@ func set_specimen(spec: Dictionary) -> void:
 
 func _redress() -> void:
 	_home_flames()
-	for n in [outfit_mesh, _back, _badge]:
+	for n in [outfit_mesh, _back, _badge, _sig]:
 		if n and is_instance_valid(n):
 			n.free()
+	_sig = null
 	if _patch and is_instance_valid(_patch):
 		_patch.get_parent().get_parent().free()
 	outfit_mesh = null
@@ -354,6 +356,7 @@ func _dress_chip() -> void:
 	_chip_mat = ChipCreature.material(_chip_design, specimen)
 	outfit_mesh.material_override = _chip_mat
 	_eyes = -1.0
+	_add_signature()
 	if civilian:
 		return
 	# The jetpack's flames come out from under the package's back.
@@ -364,6 +367,24 @@ func _dress_chip() -> void:
 		if f:
 			f.get_parent().remove_child(f)
 			h.add_child(f)
+
+
+## Her organism's signature part (OrganismSignature) on a named wearer's package: a player's (their wallet's organism)
+## or the Steward's (its land's). Nameless NPCs carry none.
+func _add_signature() -> void:
+	if specimen_source not in ["wallet", "territory"]:
+		return
+	var m := OrganismSignature.mesh(int(specimen.get("k", 0)))
+	if m == null:
+		return  # ORIGO, the bare die
+	var c := ChipCreature.centre(skeleton)
+	_sig = _attach("spine_03", c - _rest_origin("spine_03"))
+	_sig.name = "Signature"
+	var mi := MeshInstance3D.new()
+	mi.mesh = m
+	mi.material_override = OrganismSignature.material()
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_sig.get_node("Holder").add_child(mi)
 
 
 func _apply_colors() -> void:

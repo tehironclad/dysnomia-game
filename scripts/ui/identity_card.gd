@@ -298,12 +298,15 @@ func refresh() -> void:
 		(" (" + String(Moiety.WHAT[mo.side]) + ")") if String(mo.side) != "" else "", TokenFormat.group(BigInt.to_decimal(mo.hypo)),
 		TokenFormat.group(BigInt.to_decimal(mo.epi)), mo.block]
 	var rec: PlayerRecord = Session.record
+	var spec := PlayerSpecimen.for_wallet(w)
+	var tr := OrganismSignature.trait_of(int(spec.get("k", 0)))
+	var trait_line := "trait  %s (your wallet's organism, on you for everyone)" % tr if tr != "" else "trait  — (ORIGO, the bare die: no part of its own)"
 	var larva_line := Larva.describe(rec.reactions if rec != null and rec.ok else null, rec.complete if rec != null else true,
 		ps.has_yue(), rec.block if rec != null else -1)
 	_lines.tooltip_text = "wallet %s\nLAU %s\nYUE %s" % [w, ps.lau if ps.has_lau() else "—", ps.yue if ps.has_yue() else "—"]
-	_lines.text = "wallet %s\nLAU    %s\nYUE    %s\nSoul %s · Aura %s\n%s\n%s\nblock %d" % [
+	_lines.text = "wallet %s\nLAU    %s\nYUE    %s\nSoul %s · Aura %s\n%s\n%s\n%s\nblock %d" % [
 		AccessGates.short(w), AccessGates.short(ps.lau) if ps.has_lau() else "— (none registered)", AccessGates.short(ps.yue) if ps.has_yue() else "— (not started)",
-		ps.soul if ps.soul != "" else "—", ps.aura if ps.aura != "" else DeepField.aura(w), side_line, larva_line, ps.block]
+		ps.soul if ps.soul != "" else "—", ps.aura if ps.aura != "" else DeepField.aura(w), side_line, trait_line, larva_line, ps.block]
 	var rd: Readiness = Session.readiness
 	if rd != null:
 		var label: String = {"no-account": "NO ACCOUNT", "not-started": "NOT STARTED", "blocked": "BLOCKED",
