@@ -36,7 +36,9 @@ func _run(path: String, seed_value: int, n: int) -> Array:
 
 func test_every_basin_is_a_cabinet() -> void:
 	var bs := ArcadeCatalog.basins()
-	eq(bs.size(), 3)
+	eq(bs.size(), 8, "her eight")
+	for i in bs.size():
+		eq(int(bs[i]["basin"]), i, "in her order")
 	for e in bs:
 		eq(e["kind"], "basin")
 		check(not ArcadeCatalog.find(String(e["id"])).is_empty(), e["id"] + " is found by id (screenshots, dives)")
@@ -57,6 +59,7 @@ func test_every_basin_is_a_cabinet() -> void:
 		eq(ends[0], 1, e["id"] + ": game over once")
 		g.start(8)
 		check(g.playing and g.lives == 3 and g.score == 0, e["id"] + " restarts clean")
+		check((g as BasinGame).mark() > 0, e["id"] + " has a mark to clear")
 		g.attract()
 		var before: int = ends[0]
 		for i in 60 * 90:
@@ -144,3 +147,25 @@ func test_record() -> void:
 	c.load(BasinRecord.PATH)
 	c.erase_section(W)
 	c.save(BasinRecord.PATH)
+
+
+func test_the_other_five() -> void:
+	var Wa = load("res://scripts/arcade/basins/basin_wason.gd")
+	check(Wa.is_right(["nq", "p"]), "Wason: the P card and the not-Q card")
+	check(not Wa.is_right(["p", "q"]) and not Wa.is_right(["p"]) and not Wa.is_right(["p", "nq", "q"]), "nothing else")
+	var Li = load("res://scripts/arcade/basins/basin_linda.gd")
+	eq(Li.claims("A", "B", "and"), ["A", "A and B"], "Linda: A beats A and B")
+	eq(Li.claims("A", "B", "or"), ["A or B", "A"], "and A or B beats A")
+	var Fr = load("res://scripts/arcade/basins/basin_frame.gd")
+	eq(Fr.framed(200, 600, "SEATS", 0), "200 OF 600 SEATS KEPT")
+	eq(Fr.framed(200, 600, "SEATS", 1), "400 OF 600 SEATS LOST", "the same fact, lost")
+	eq(Fr.framed(300, 600, "SEATS", 2), "50% OF THE SEATS KEPT")
+	var Io = load("res://scripts/arcade/basins/basin_iowa.gd")
+	eq([Io.net_of(0), Io.net_of(1), Io.net_of(2), Io.net_of(3)], [-250, -250, 250, 250], "the classic decks: two lose, two gain")
+	var Ro = load("res://scripts/arcade/basins/basin_rotate.gd")
+	var l := [Vector2i(0, 0), Vector2i(0, 1), Vector2i(0, 2), Vector2i(1, 2)]  # an L
+	eq(Ro.turn(l, 4), Ro.norm(l), "four quarter turns: home")
+	check(Ro.chiral(l), "an L is not its own mirror")
+	check(not Ro.chiral([Vector2i(0, 0), Vector2i(1, 0), Vector2i(2, 0)]), "a bar is")
+	check(Ro.mirror(l) != Ro.turn(l, 1) and Ro.mirror(l) != Ro.turn(l, 2), "a mirror is no turn")
+

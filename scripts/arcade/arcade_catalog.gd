@@ -111,14 +111,29 @@ static func site() -> Array:
 
 
 ## Her eight TAXON basins (WP 12.8, BasinGame): cabinets of their own on the arcade's front wall, left of the door.
-## No 3-D world: they dive into the cabinet's screen. Three so far; the other five follow.
+## No 3-D world: they dive into the cabinet's screen. All eight, in her order.
 const BASINS := [
-	{"id": "basin_hanoi", "title": "Basin 6 · Equilibrium", "basin": 6,
-		"blurb": "Her Tower of Hanoi: move the stack to the right rod, never a bigger disc on a smaller.",
-		"script": "res://scripts/arcade/basins/basin_hanoi.gd"},
+	{"id": "basin_wason", "title": "Basin 0 · Memory", "basin": 0,
+		"blurb": "Her Wason selection: turn only the cards that could break the rule.",
+		"script": "res://scripts/arcade/basins/basin_wason.gd"},
+	{"id": "basin_linda", "title": "Basin 1 · Decision", "basin": 1,
+		"blurb": "Her Linda: pick the more probable claim; A and B is never likelier than A.",
+		"script": "res://scripts/arcade/basins/basin_linda.gd"},
+	{"id": "basin_frame", "title": "Basin 2 · Perception", "basin": 2,
+		"blurb": "Her framing: kept or lost, a count or a share; same fact or different?",
+		"script": "res://scripts/arcade/basins/basin_frame.gd"},
+	{"id": "basin_iowa", "title": "Basin 3 · Intention", "basin": 3,
+		"blurb": "Her Iowa gambling: four decks, sixty draws; learn which pay over time.",
+		"script": "res://scripts/arcade/basins/basin_iowa.gd"},
 	{"id": "basin_stroop", "title": "Basin 4 · Action", "basin": 4,
 		"blurb": "Her Stroop: answer the ink's colour, not the word, by its bank's direction.",
 		"script": "res://scripts/arcade/basins/basin_stroop.gd"},
+	{"id": "basin_rotate", "title": "Basin 5 · Reflex", "basin": 5,
+		"blurb": "Her mental rotation: is the shape turned, or mirrored?",
+		"script": "res://scripts/arcade/basins/basin_rotate.gd"},
+	{"id": "basin_hanoi", "title": "Basin 6 · Equilibrium", "basin": 6,
+		"blurb": "Her Tower of Hanoi: move the stack to the right rod, never a bigger disc on a smaller.",
+		"script": "res://scripts/arcade/basins/basin_hanoi.gd"},
 	{"id": "basin_pact", "title": "Basin 7 · Seal", "basin": 7,
 		"blurb": "Her Prisoner's Dilemma: opt in or out against six automata; both in pays 3 each.",
 		"script": "res://scripts/arcade/basins/basin_pact.gd"},

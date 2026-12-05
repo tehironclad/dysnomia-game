@@ -26,17 +26,17 @@ func _ready() -> void:
 	# Her basins (ArcadeCatalog.basins()): along the front wall, left of the door (the credits counter beyond them).
 	var bs: Array = load("res://scripts/arcade/arcade_catalog.gd").basins() if ResourceLoader.exists("res://scripts/arcade/arcade_catalog.gd") else []
 	for i in bs.size():
-		add_cabinet(bs[i], Transform3D(Basis(Vector3.UP, PI), Vector3(-2.7 - i * 1.3, 0, HZ - 0.7)))
+		add_cabinet(bs[i], Transform3D(Basis(Vector3.UP, PI), Vector3(-2.3 - i * 1.15, 0, HZ - 0.7)))
 	if not bs.is_empty():
 		var sign := Label3D.new()
-		sign.text = "HER EIGHT BASINS\nher TAXON trials · %d of 8 open" % bs.size()
+		sign.text = "HER EIGHT BASINS\nMemory · Decision · Perception · Intention\nAction · Reflex · Equilibrium · Seal"
 		sign.font = DeepFieldTheme.display_font()
 		sign.font_size = 34
 		sign.pixel_size = 0.008
 		sign.modulate = Color("#c9b8ea")
 		sign.outline_size = 10
 		sign.outline_modulate = Color(0, 0, 0, 0.8)
-		sign.position = Vector3(-2.7 - (bs.size() - 1) * 0.65, 3.75, HZ - 0.25)
+		sign.position = Vector3(-2.3 - (bs.size() - 1) * 0.575, 3.75, HZ - 0.25)
 		sign.rotation_degrees.y = 180.0
 		add_child(sign)
 	# The site's catalogue (ArcadeCatalog.site()): along the front wall, right of the door, facing in.
@@ -79,7 +79,7 @@ const VIEWS := {
 	"cabinets_far": [Vector3(10.0, 1.7, 2.0), Vector3(-11.3, 1.9, -2.0)],
 	"tables": [Vector3(0.0, 3.0, 9.0), Vector3(0.0, 0.6, 4.0)],
 	"site": [Vector3(4.6, 1.8, 4.6), Vector3(6.0, 1.5, 9.4)],
-	"basins": [Vector3(-3.0, 1.9, 4.6), Vector3(-4.0, 1.7, 9.4)],
+	"basins": [Vector3(-6.3, 3.2, 1.0), Vector3(-6.3, 2.0, 9.6)],
 }
 
 
@@ -141,9 +141,11 @@ func _environment() -> void:
 ## The credits counter by the door and the signs (the QING's name on the way out).
 func _fixtures() -> void:
 	var c0: Color = rave.uv(0)
-	box(self, Vector3(3.0, 1.05, 0.7), Vector3(-8.2, 0.525, HZ - 1.4), mat(Color(0.03, 0.025, 0.05), 0.4, 0.4), true)
-	box(self, Vector3(3.0, 0.05, 0.75), Vector3(-8.2, 1.07, HZ - 1.4), glow(accent, 1.6))
-	box(self, Vector3(3.0, 0.04, 0.02), Vector3(-8.2, 0.12, HZ - 1.04), glow(c0, 2.2))
+	# The counter stands along the left wall's front corner (the front wall is her basins').
+	var cz := 6.8
+	box(self, Vector3(0.7, 1.05, 3.0), Vector3(-HX + 1.0, 0.525, cz), mat(Color(0.03, 0.025, 0.05), 0.4, 0.4), true)
+	box(self, Vector3(0.75, 0.05, 3.0), Vector3(-HX + 1.0, 1.07, cz), glow(accent, 1.6))
+	box(self, Vector3(0.02, 0.04, 3.0), Vector3(-HX + 1.36, 0.12, cz), glow(c0, 2.2))
 	var sign := Label3D.new()
 	sign.text = "Ⓐ CREDITS\n%s a play · goes to this QING\nstrip of %d: %s" % [ArcadePay.fee_text(), Prices.STRIP_PLAYS, Prices.strip_text()]
 	sign.font = DeepFieldTheme.display_font()
@@ -152,8 +154,8 @@ func _fixtures() -> void:
 	sign.modulate = c0.lerp(Color.WHITE, 0.35)
 	sign.outline_size = 10
 	sign.outline_modulate = Color(0, 0, 0, 0.8)
-	sign.position = Vector3(-8.2, 3.0, HZ - 0.2)
-	sign.rotation_degrees.y = 180.0
+	sign.position = Vector3(-HX + 0.25, 3.0, cz)
+	sign.rotation_degrees.y = 90.0
 	add_child(sign)
 	box(self, Vector3(2.6, 0.08, 0.1), Vector3(0, 3.2, HZ - 0.2), glow(DeepFieldTheme.ICE, 2.5))
 	var out := Label3D.new()
