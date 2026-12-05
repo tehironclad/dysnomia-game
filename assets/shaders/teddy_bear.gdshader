@@ -126,8 +126,8 @@ void fragment() {
 	}
 	// Plush sheen at the silhouette (fibres seen side-on catch the light), her colour faintly in it.
 	float rim = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 2.4);
-	emit += (c * 0.35 + her * 0.04) * rim * 0.25 * step(0.5, furry);
-	emit += c * 0.02;
+	emit += (c * 0.6 + her * 0.08) * rim * 0.5 * step(0.5, furry);
+	emit += c * 0.2 * step(0.5, 1.0 - glass);  // a plush keeps its colour in the dark: her worlds are night-lit
 	float g = dot(c, vec3(0.3, 0.59, 0.11));
 	ALBEDO = mix(c, vec3(g), grey);
 	EMISSION = mix(emit, vec3(dot(emit, vec3(0.3, 0.59, 0.11))), grey);

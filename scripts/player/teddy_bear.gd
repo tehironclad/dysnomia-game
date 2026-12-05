@@ -16,7 +16,7 @@ extends RefCounted
 ## the paw pads, which eye is which colour.
 
 const SHADER := "res://assets/shaders/teddy_bear.gdshader"
-const FUR := Color("#5b4031")      ## her Mocha-Umber
+const FUR := Color("#64473a")      ## her Mocha-Umber
 const WING := Color("#2b1d3f")     ## her Obsidian-Violet
 const HEART := Color("#b3122e")    ## her crimson
 const EYE_L := Color("#00e5ff")    ## her cyan
