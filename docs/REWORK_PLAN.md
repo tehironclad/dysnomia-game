@@ -486,7 +486,7 @@ Tags: [live] chain-verified · [local] a game mechanic that claims nothing about
 | 9.5 | Pact Forge cabinet: base^signal mod P by square-and-multiply, Wheatstone bridge every 4th pact; BigInt only [local] | `pact_forge.gd` + world |
 | 9.6 | 528-skill Codex: ids coprime to 805 as CRT triples, each earned by a real Act [local] | `SkillCodex`, Guide acts page |
 | 9.7 | Four roles (Guardians/LAU, Skills/QING, Motivations/YUE, Regimes/GWAT latent) framing the Codex | `SkillCodex.ROLES` |
-| 9.8 | Seven scenes, one per layer, at the Void's terminal; facts tested against §13 | `VoidFiction`, `FictionPanel` |
+| 9.8 | Seven scenes, one per layer, at the Void's terminal; facts tested against §13 (replaced by 12.11: the facts live on as the rooms' ledgers) | `FictionPanel` |
 | 9.9 | Rings I–V overlay in the Field (key 5); latent contracts dark until verified | `DysnomiaRings`, `RingsOverlay` |
 | 9.10 | Folklore Duel: NoNukes partners as cards; game stats labelled "not chain data"; no price/buy; reuses `CardTable3D` [local] | `folklore_duel.gd` + world, `assets/data/nonukes_cards.json` |
 | 9.11 | Long Trail: an original trail-journey 6502 cartridge (no ROM), golden-checked against the site CPU | `tools/carts/`, `ours.json` |
@@ -609,6 +609,11 @@ look-only tour**; characters = **her chip creatures replace the human bodies**; 
   `BogFauna` stands her chips in the land in those numbers (plants north, herbivores and carnivores south, ooze west,
   her Sun station east, on the compass as BOG). The ground's hatching follows her four engraving stages by tier
   (`DeepFieldTerrain.ENGRAVE`): keyblock, hatching, cross-hatch, rubricated.
+- **12.11 The Seven Colours** [x] (LEARNINGS §48; study item 5). A parser story at the Void's terminal, the same on the
+  site's /void: seven rooms, one for each band of her Rings I–V inside out, in her seven-colour shape (status bar over
+  the story, Alley the automaton guide). One puzzle a room teaches its band; each room's ledger keeps the verified facts
+  of WP 9.8's scenes; each window shows one live fact. `SevenColours` ports the site's lib/seven-colours.js (golden
+  transcripts, `tools/golden/seven_colours.js`); `FictionPanel` is the terminal.
 
 ## 6. Verification
 

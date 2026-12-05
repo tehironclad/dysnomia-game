@@ -348,6 +348,10 @@
   <entropy-ai-pulse>`), `CedarBog` (one model year a season, the territory's phase, counts), `BogFauna` (her chips: plants N,
   herbivores/carnivores S, ooze W, her Sun station E = compass BOG). Scenery from her model, never chain data. Shots
   `--view=bog|bog_n|bog_e|bog_w`. Her engraving stages: the ground's hatching by tier (`DeepFieldTerrain.ENGRAVE`).
+- The Seven Colours (LEARNINGS §48): the Void terminal's parser story (`SevenColours`, port of the site's
+  lib/seven-colours.js, which /void plays too; golden `node tools/golden/seven_colours.js <entropy-ai-pulse>`; regenerate the
+  port's data block from the JS when the story changes). `FictionPanel` is the terminal; windows show `read_facts()`, "—" unread.
+  Shot `--scene=res://scenes/places/void_place.tscn --open=terminal --if-play=N`.
 - Her moieties (`Moiety`, LEARNINGS §44): ■ Raven (more Hypobar) / ◆ Eagle (more Epibar) from a player's own bars; yours on
   the identity card, everyone's here on tower tags/bands, remote tags and the HUD's SIDES HERE. The music is in her 22
   (`Edo22`: 22 equal steps, the territory's EDO-22 detent as tonic) for the drone, block notes and the rave.

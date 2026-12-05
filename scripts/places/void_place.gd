@@ -390,7 +390,7 @@ func _build_terminal() -> void:
 	screen.rotation.y = PI
 	t.add_child(screen)
 	var lab := Label3D.new()
-	lab.text = "SEVEN SCENES"
+	lab.text = "THE SEVEN COLOURS"
 	lab.font_size = 40
 	lab.pixel_size = 0.004
 	lab.billboard = BaseMaterial3D.BILLBOARD_ENABLED
@@ -409,4 +409,15 @@ func _open_terminal() -> void:
 	PromptFade.set_text(prompt_label, "")
 	player.process_mode = Node.PROCESS_MODE_DISABLED
 	Input.set_mouse_mode(Input.MOUSE_MODE_VISIBLE)
-	_fiction.open_at(0)
+	_fiction.open(FictionPanel.read_facts())
+
+
+## Previews (screenshot.gd --open=terminal|seal; --if-play=N plays the walkthrough's first N commands).
+func open_panel(which: String) -> void:
+	if which == "seal":
+		_open_seal()
+	elif which == "terminal":
+		_open_terminal()
+		for a in OS.get_cmdline_user_args():
+			if a.begins_with("--if-play="):
+				_fiction.preview_play(int(a.substr(10)))

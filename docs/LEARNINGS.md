@@ -2085,3 +2085,28 @@ merged.
 - Shots: `--view=bog|bog_n|bog_e|bog_w [--qing=0x…]`; the stages: `--view=aerial` or `--view=bog_w` on a Capital
   (RatKing QING) against an Outpost. Tests: `tests/test_cedar_bog.gd`.
 
+## 48. The Seven Colours (2026-12-05)
+
+- Hers: the shape. Her Pitchfork transcript (`the_pitchfork_bionika_photopia_interactive_fiction.md`, auncient) is a
+  Glulx/Glk split-window boot (a status bar over the story) and seven colour scenes, RED 1/7 → VIOLET 7/7, each a room
+  with an object to EXAMINE and an automaton guide, Alley (TADS ConvNode), ending "RESTART … UNDO". Its content is her
+  sort internals and its title borrows another author's game: neither is used. Her Rings I–V (TSVOS Vol. V, Plate VI;
+  the site's data/rings.js) give seven bands, which become the rooms, inside out: RED below ZHOU, ORANGE the ±Y dyad,
+  YELLOW Ring I (YANG, SIU, VOID), GREEN Ring II (LAU, CHO, HECKE, MAP, QING), BLUE Ring III (the SOENG, GWAT walled in
+  bone), INDIGO Ring IV (CHAN … META), VIOLET Ring V (not deployed).
+- Ours: every word and the puzzles, one a room, each teaching its band: the press (SHA's three strokes: CONIFY,
+  SATURATE, BOND), the balance (rod on the stator, cone on the rotor), the book (the Void gives a soul), the clerk (CHO
+  stamps a LAU), the pipe (the breath runs QI → PANG; GWAT stays dark), the heart (CHAN opens a YUE, then META beats),
+  the door (nobody answers: Ring V is not built). Score 7, UNDO (20 deep), RESTART, HINT, Up recalls.
+- Each room's LEDGER keeps what WP 9.8's seven Void scenes said (the §13 checks run on every room's text now); its
+  WINDOW shows one live fact, written by the host (`FictionPanel.read_facts`: head block; your side; Soul and Aura;
+  MAP's count and your LAU; the four holdings' verdicts; your YUE and bars; the deployer nonce from `World`), "—" when
+  unread. The site's /void reads only the head block, its registry snapshot's count and /api/world-watch's nonce.
+- One engine, two ports: the site's `lib/seven-colours.js` is the original (tests `api/tests/seven-colours.test.js`);
+  `SevenColours` (`scripts/places/void/seven_colours.gd`) ports it, its room data block generated from the JS, and
+  `tests/test_seven_colours.gd` replays `tests/golden/seven_colours.json` (`node tools/golden/seven_colours.js
+  <entropy-ai-pulse>`: four transcripts, every line and status equal). `VoidFiction` is gone.
+- The terminal (`FictionPanel`): status bar in the room's colour (dark or light text by luminance), the transcript,
+  a command line; `ChatInputGuard` holds the game's keys while it is open; the story keeps its place for the session.
+  Shot: `--scene=res://scenes/places/void_place.tscn --open=terminal [--if-play=N]` (`--open=seal` for the seal).
+

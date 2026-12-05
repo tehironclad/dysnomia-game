@@ -31,44 +31,53 @@ func test_field_has_the_rings_key() -> void:
 	check(listed, "listed in the controls help")
 
 
-func test_seven_scenes_one_per_layer() -> void:
-	var layers: Array = []
-	for s in VoidFiction.SCENES:
-		layers.append(s["layer"])
-		check(String(s["contracts"]) != "" and String(s["text"]) != "" and String(s["look"]) != "", s["layer"] + " cites its contracts and has a closer look")
-	eq(layers, ["map", "dan", "sky", "tang", "soeng", "world", "void"])
-	var colors := {}
-	for s in VoidFiction.SCENES:
-		colors[s["color"]] = true
-	eq(colors.size(), 7, "seven colours")
+func test_seven_rooms_one_per_band() -> void:
+	# The Void terminal's story (SevenColours; WP 12.11 replaced the seven pages of WP 9.8): one room a band of her Rings
+	# I–V, inside out, one a colour, each with a ledger and a window.
+	eq(SevenColours.ROOMS.size(), 7)
+	eq(SevenColours.COLOURS, ["RED", "ORANGE", "YELLOW", "GREEN", "BLUE", "INDIGO", "VIOLET"])
+	var bands: Array = []
+	for r in SevenColours.ROOMS:
+		bands.append(String(r["band"]).split(" · ")[0])
+		var has_ledger := false
+		for o in r["objects"]:
+			has_ledger = has_ledger or (o["names"] as Array).has("ledger")
+		check(has_ledger, String(r["name"]) + " has a ledger")
+	eq(bands, ["below ZHOU", "the ±Y dyad", "Ring I", "Ring II", "Ring III", "Ring IV", "Ring V"])
 
 
-func test_scenes_pass_the_do_not_repeat_list() -> void:
-	for s in VoidFiction.SCENES:
-		var all := (String(s["text"]) + " " + String(s["look"])).to_lower()
+func _all_text(r: Dictionary) -> String:
+	var t := " ".join([r["desc"], r["window"], r["alley"], r["hint"]])
+	for o in r["objects"]:
+		t += " " + String(o["text"])
+	return t.to_lower()
+
+
+func test_rooms_pass_the_do_not_repeat_list() -> void:
+	for r in SevenColours.ROOMS:
+		var all := _all_text(r)
 		check(not all.contains("more fornax means more range") and not all.contains("more fornax = more range"), "§13.4")
 		check(not all.contains("terraform"), "§13.1")
-		if s["layer"] == "world":
-			check(all.contains("not deployed"), "WORLD and WAR are said to be not deployed")
-		if s["layer"] == "soeng":
-			check(all.contains("gwat is not deployed"), "GWAT is said to be not deployed")
-		if s["layer"] == "tang":
-			check(all.contains("waat, not an address"), "§13.8")
+	check(_all_text(SevenColours.ROOMS[6]).contains("neither is deployed"), "WORLD and WAR are said to be not deployed")
+	check(_all_text(SevenColours.ROOMS[4]).contains("gwat is not deployed"), "GWAT is said to be not deployed")
+	check(_all_text(SevenColours.ROOMS[5]).contains("waat, not an address"), "§13.8")
 
 
-func test_navigation_and_panel() -> void:
-	eq(VoidFiction.next(0, 2), 1)
-	eq(VoidFiction.next(6, 2), 0, "outward from the Void wraps to the map")
-	eq(VoidFiction.next(0, 3), 6)
-	eq(VoidFiction.next(3, 1), 3, "looking closer stays")
+func test_terminal_panel() -> void:
+	FictionPanel.reset_story()
 	var p := FictionPanel.new()
-	p.open_at(0)
-	check(p.text().contains("THE MAP"), "opens on the map")
-	p.choose(1)
-	check(p.text().contains("keeps growing"), "a closer look")
-	p.choose(2)
-	check(p.text().contains("THE DOOR") and not p.text().contains("keeps growing"), "outward, to the door")
+	p.open({"block": "28,000,000"})
+	check(p.text().contains("THE FOUNDRY UNDER ZHOU (RED)"), "opens in the foundry")
+	p.submit("x window")
+	check(p.text().contains("The newest block: 28,000,000."), "the window shows the fact it was given")
+	p.submit("read ledger")
+	check(p.text().contains("Motzkin prime"), "the ledger")
+	p.preview_play(4)
+	check(p.text().contains("THE DYAD (ORANGE)"), "up the stair once the press is solved")
+	p.close()
+	check(not ChatInputGuard.is_suspended(), "the keys come back when it closes")
 	p.free()
+	FictionPanel.reset_story()
 
 
 func test_four_roles_framing() -> void:

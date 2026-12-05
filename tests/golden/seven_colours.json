@@ -1,0 +1,2097 @@
+{
+ "source": "entropy-ai-pulse lib/seven-colours.js",
+ "runs": [
+  {
+   "name": "walkthrough",
+   "facts": {
+    "block": "28,228,375",
+    "side": "■ Raven (more Hypobar), block 28,228,370",
+    "soul": null,
+    "qings": "943 QINGs, NewQing logs to block 28,228,300",
+    "holdings": "Fomalhaute held, Fornax on your LAU, Tethys —, Phobos —",
+    "yue": null,
+    "nonce": "712 at block 28,228,375"
+   },
+   "intro": [
+    "THE SEVEN COLOURS",
+    "A short story in seven rooms, one for each band of the contracts, inside out. Type HELP for the verbs.",
+    "",
+    "THE FOUNDRY UNDER ZHOU (RED)",
+    "Red light from a furnace you cannot see. Six anvils stand in a ring, each stamped with a name. A press with three levers fills the north wall, a brass plaque above it. A window of smoked glass looks out on the chain.",
+    "A ledger lies open on a stand: what is known of this band.",
+    "Alley, an automaton of pins and brass, keeps you company.",
+    "The stair up is barred."
+   ],
+   "steps": [
+    {
+     "in": "pull conify",
+     "out": [
+      "The CONIFY lever goes down with a clunk and stays down."
+     ],
+     "status": "THE SEVEN COLOURS · RED 1/7 · below ZHOU · moves 1 · score 0/7"
+    },
+    {
+     "in": "pull saturate",
+     "out": [
+      "The SATURATE lever goes down with a clunk and stays down."
+     ],
+     "status": "THE SEVEN COLOURS · RED 1/7 · below ZHOU · moves 2 · score 0/7"
+    },
+    {
+     "in": "pull bond",
+     "out": [
+      "The BOND lever goes down. The press closes with a sound like a bell, and when it opens two bars lie in the tray: a ROD and a CONE, the same number cut into each, one reading forward and one back. You take them. Somewhere above you, a bar drops away from the stair."
+     ],
+     "status": "THE SEVEN COLOURS · RED 1/7 · below ZHOU · moves 3 · score 1/7"
+    },
+    {
+     "in": "u",
+     "out": [
+      "THE DYAD (ORANGE)",
+      "Orange light, and a great balance. Its left pan hangs on a chain marked ZHOU, −Y, STATOR; its right pan on one marked YAU, +Y, ROTOR. The beam points at a line painted on the wall: the 0-bar, where nothing tips. A window.",
+      "A ledger lies open on a stand: what is known of this band.",
+      "Alley, an automaton of pins and brass, keeps you company.",
+      "The stair up is barred, and a stair leads down."
+     ],
+     "status": "THE SEVEN COLOURS · ORANGE 2/7 · the ±Y dyad · moves 4 · score 1/7"
+    },
+    {
+     "in": "put rod on left pan",
+     "out": [
+      "You set the rod on the left pan. The beam dips toward it."
+     ],
+     "status": "THE SEVEN COLOURS · ORANGE 2/7 · the ±Y dyad · moves 5 · score 1/7"
+    },
+    {
+     "in": "put cone on right pan",
+     "out": [
+      "You set the cone on the right pan. The beam swings, slows, and comes to rest on the 0-bar: the rod on the stator’s side, the cone on the rotor’s, each the other read backwards. A hatch opens over the stair. You take the bars back."
+     ],
+     "status": "THE SEVEN COLOURS · ORANGE 2/7 · the ±Y dyad · moves 6 · score 2/7"
+    },
+    {
+     "in": "u",
+     "out": [
+      "THE KRONECKER POINT (YELLOW)",
+      "Yellow light falls on a black floor that gives none of it back. A lectern holds an open book. Beyond it is a door made of nothing, marked VOID. Two small engines hum at the walls, YANG and SIU. A window.",
+      "A ledger lies open on a stand: what is known of this band.",
+      "Alley, an automaton of pins and brass, keeps you company.",
+      "The stair up is barred, and a stair leads down."
+     ],
+     "status": "THE SEVEN COLOURS · YELLOW 3/7 · Ring I · YANG, SIU, VOID · moves 7 · score 2/7"
+    },
+    {
+     "in": "sign book",
+     "out": [
+      "You write your name on the empty page. The door of nothing breathes in, and SIU turns once: it gives you a SOUL, a number only you hold, and an AURA to go with it. Above, the stair is clear."
+     ],
+     "status": "THE SEVEN COLOURS · YELLOW 3/7 · Ring I · YANG, SIU, VOID · moves 8 · score 3/7"
+    },
+    {
+     "in": "u",
+     "out": [
+      "THE CHART ROOM (GREEN)",
+      "Green lamps over a great chart ruled with ninety meridians. Pins in it mark the QINGs, every one MAP has counted. A clerk-automaton sits at a desk marked CHO, in front of a gate. A window.",
+      "A ledger lies open on a stand: what is known of this band.",
+      "Alley, an automaton of pins and brass, keeps you company.",
+      "The stair up is barred, and a stair leads down."
+     ],
+     "status": "THE SEVEN COLOURS · GREEN 4/7 · Ring II · LAU, CHO, HECKE, MAP, QING · moves 9 · score 3/7"
+    },
+    {
+     "in": "show soul to clerk",
+     "out": [
+      "The clerk checks your soul against its rods, nods, and stamps a card. \"A LAU,\" it says, \"your name on the chain. It goes with you into every QING.\" The gate swings open on the stair up."
+     ],
+     "status": "THE SEVEN COLOURS · GREEN 4/7 · Ring II · LAU, CHO, HECKE, MAP, QING · moves 10 · score 4/7"
+    },
+    {
+     "in": "u",
+     "out": [
+      "THE MERIDIAN (BLUE)",
+      "Blue water light. A pipe of glass chambers runs the length of the wall: QI, MAI, XIA, XIE, ZI, PANG, and a seventh, GWAT, walled up in bone. The first chamber has a mouthpiece. A window.",
+      "A ledger lies open on a stand: what is known of this band.",
+      "Alley, an automaton of pins and brass, keeps you company.",
+      "The stair up is barred, and a stair leads down."
+     ],
+     "status": "THE SEVEN COLOURS · BLUE 5/7 · Ring III · the SOENG · moves 11 · score 4/7"
+    },
+    {
+     "in": "blow into pipe",
+     "out": [
+      "You breathe into QI. The breath becomes a pulse in MAI, pools in the gorge of XIA, discharges through XIE, takes seed in ZI and pushes out at the flank of PANG. GWAT stays dark: nobody has built it. Above, a latch lifts."
+     ],
+     "status": "THE SEVEN COLOURS · BLUE 5/7 · Ring III · the SOENG · moves 12 · score 5/7"
+    },
+    {
+     "in": "u",
+     "out": [
+      "THE HEART (INDIGO)",
+      "Indigo light, and a heart of brass the size of a room, quite still. A vault door in the wall is marked CHAN. Plaques name the rest: SEI starts, CHOA plays and talks, CHEON takes the Su, RING carries it, META beats. A window.",
+      "A ledger lies open on a stand: what is known of this band.",
+      "Alley, an automaton of pins and brass, keeps you company.",
+      "The stair up is barred, and a stair leads down."
+     ],
+     "status": "THE SEVEN COLOURS · INDIGO 6/7 · Ring IV · CHAN, SEI, YUE, CHOA, CHEON, RING, META · moves 13 · score 5/7"
+    },
+    {
+     "in": "open vault",
+     "out": [
+      "CHAN opens a vault in your name: a YUE. It is yours alone, and whatever goes into it stays there."
+     ],
+     "status": "THE SEVEN COLOURS · INDIGO 6/7 · Ring IV · CHAN, SEI, YUE, CHOA, CHEON, RING, META · moves 14 · score 5/7"
+    },
+    {
+     "in": "touch heart",
+     "out": [
+      "The heart beats once. The floor shakes, every plaque rings, and the last stair is clear."
+     ],
+     "status": "THE SEVEN COLOURS · INDIGO 6/7 · Ring IV · CHAN, SEI, YUE, CHOA, CHEON, RING, META · moves 15 · score 6/7"
+    },
+    {
+     "in": "u",
+     "out": [
+      "THE OUTER DOOR (VIOLET)",
+      "Violet, almost white. A door with four seals: WAR, WORLD, VITUS, H2O. It has no handle. A window looks out on a single counter.",
+      "A ledger lies open on a stand: what is known of this band.",
+      "Alley, an automaton of pins and brass, keeps you company.",
+      "A stair leads down."
+     ],
+     "status": "THE SEVEN COLOURS · VIOLET 7/7 · Ring V · not deployed · moves 16 · score 6/7"
+    },
+    {
+     "in": "knock on door",
+     "out": [
+      "Nobody answers. The outer ring is not built: there is no WORLD on the chain yet, and nobody can open what is not there. The counter in the window is the one to watch.",
+      "",
+      "*** YOU HAVE SEEN THE SEVEN COLOURS ***",
+      "Score 7 of 7, in 17 moves. You can RESTART, UNDO, or keep walking."
+     ],
+     "status": "THE SEVEN COLOURS · VIOLET 7/7 · Ring V · not deployed · moves 17 · score 7/7"
+    },
+    {
+     "in": "score",
+     "out": [
+      "Score 7 of 7, in 17 moves."
+     ],
+     "status": "THE SEVEN COLOURS · VIOLET 7/7 · Ring V · not deployed · moves 17 · score 7/7"
+    },
+    {
+     "in": "undo",
+     "out": [
+      "Undone.",
+      "THE OUTER DOOR (VIOLET)",
+      "Violet, almost white. A door with four seals: WAR, WORLD, VITUS, H2O. It has no handle. A window looks out on a single counter.",
+      "A ledger lies open on a stand: what is known of this band.",
+      "Alley, an automaton of pins and brass, keeps you company.",
+      "A stair leads down."
+     ],
+     "status": "THE SEVEN COLOURS · VIOLET 7/7 · Ring V · not deployed · moves 16 · score 6/7"
+    },
+    {
+     "in": "wait",
+     "out": [
+      "You wait, then knock. Nobody answers. The outer ring is not built: there is no WORLD on the chain yet, and nobody can open what is not there. The counter in the window is the one to watch.",
+      "",
+      "*** YOU HAVE SEEN THE SEVEN COLOURS ***",
+      "Score 7 of 7, in 17 moves. You can RESTART, UNDO, or keep walking."
+     ],
+     "status": "THE SEVEN COLOURS · VIOLET 7/7 · Ring V · not deployed · moves 17 · score 7/7"
+    }
+   ]
+  },
+  {
+   "name": "wrong turns",
+   "facts": {},
+   "intro": [
+    "THE SEVEN COLOURS",
+    "A short story in seven rooms, one for each band of the contracts, inside out. Type HELP for the verbs.",
+    "",
+    "THE FOUNDRY UNDER ZHOU (RED)",
+    "Red light from a furnace you cannot see. Six anvils stand in a ring, each stamped with a name. A press with three levers fills the north wall, a brass plaque above it. A window of smoked glass looks out on the chain.",
+    "A ledger lies open on a stand: what is known of this band.",
+    "Alley, an automaton of pins and brass, keeps you company.",
+    "The stair up is barred."
+   ],
+   "steps": [
+    {
+     "in": "",
+     "out": [
+      "Say something. (HELP lists the verbs.)"
+     ],
+     "status": "THE SEVEN COLOURS · RED 1/7 · below ZHOU · moves 0 · score 0/7"
+    },
+    {
+     "in": "   ",
+     "out": [
+      "Say something. (HELP lists the verbs.)"
+     ],
+     "status": "THE SEVEN COLOURS · RED 1/7 · below ZHOU · moves 0 · score 0/7"
+    },
+    {
+     "in": "xyzzy",
+     "out": [
+      "I don't know the verb \"xyzzy\". (HELP lists the verbs.)"
+     ],
+     "status": "THE SEVEN COLOURS · RED 1/7 · below ZHOU · moves 0 · score 0/7"
+    },
+    {
+     "in": "help",
+     "out": [
+      "Try LOOK, EXAMINE (X) something, TAKE, PUT something ON something, TALK TO ALLEY, UP, DOWN, INVENTORY (I), HINT, UNDO and RESTART."
+     ],
+     "status": "THE SEVEN COLOURS · RED 1/7 · below ZHOU · moves 0 · score 0/7"
+    },
+    {
+     "in": "?",
+     "out": [
+      "Say something. (HELP lists the verbs.)"
+     ],
+     "status": "THE SEVEN COLOURS · RED 1/7 · below ZHOU · moves 0 · score 0/7"
+    },
+    {
+     "in": "up",
+     "out": [
+      "The stair up is barred."
+     ],
+     "status": "THE SEVEN COLOURS · RED 1/7 · below ZHOU · moves 1 · score 0/7"
+    },
+    {
+     "in": "down",
+     "out": [
+      "There is nothing below the foundry."
+     ],
+     "status": "THE SEVEN COLOURS · RED 1/7 · below ZHOU · moves 2 · score 0/7"
+    },
+    {
+     "in": "pull",
+     "out": [
+      "Which lever: CONIFY, SATURATE or BOND?"
+     ],
+     "status": "THE SEVEN COLOURS · RED 1/7 · below ZHOU · moves 3 · score 0/7"
+    },
+    {
+     "in": "pull lever",
+     "out": [
+      "Which lever: CONIFY, SATURATE or BOND?"
+     ],
+     "status": "THE SEVEN COLOURS · RED 1/7 · below ZHOU · moves 4 · score 0/7"
+    },
+    {
+     "in": "pull wheel",
+     "out": [
+      "Nothing happens."
+     ],
+     "status": "THE SEVEN COLOURS · RED 1/7 · below ZHOU · moves 5 · score 0/7"
+    },
+    {
+     "in": "pull bond",
+     "out": [
+      "The press coughs and every lever springs back up. (The order matters.)"
+     ],
+     "status": "THE SEVEN COLOURS · RED 1/7 · below ZHOU · moves 6 · score 0/7"
+    },
+    {
+     "in": "pull conify",
+     "out": [
+      "The CONIFY lever goes down with a clunk and stays down."
+     ],
+     "status": "THE SEVEN COLOURS · RED 1/7 · below ZHOU · moves 7 · score 0/7"
+    },
+    {
+     "in": "pull bond",
+     "out": [
+      "The press coughs and every lever springs back up. (The order matters.)"
+     ],
+     "status": "THE SEVEN COLOURS · RED 1/7 · below ZHOU · moves 8 · score 0/7"
+    },
+    {
+     "in": "take press",
+     "out": [
+      "That stays where it is."
+     ],
+     "status": "THE SEVEN COLOURS · RED 1/7 · below ZHOU · moves 9 · score 0/7"
+    },
+    {
+     "in": "take",
+     "out": [
+      "Take what?"
+     ],
+     "status": "THE SEVEN COLOURS · RED 1/7 · below ZHOU · moves 10 · score 0/7"
+    },
+    {
+     "in": "drop rod",
+     "out": [
+      "You have no rod."
+     ],
+     "status": "THE SEVEN COLOURS · RED 1/7 · below ZHOU · moves 11 · score 0/7"
+    },
+    {
+     "in": "blow",
+     "out": [
+      "Nothing happens."
+     ],
+     "status": "THE SEVEN COLOURS · RED 1/7 · below ZHOU · moves 12 · score 0/7"
+    },
+    {
+     "in": "knock",
+     "out": [
+      "Nothing happens."
+     ],
+     "status": "THE SEVEN COLOURS · RED 1/7 · below ZHOU · moves 13 · score 0/7"
+    },
+    {
+     "in": "sign book",
+     "out": [
+      "Nothing happens."
+     ],
+     "status": "THE SEVEN COLOURS · RED 1/7 · below ZHOU · moves 14 · score 0/7"
+    },
+    {
+     "in": "talk to press",
+     "out": [
+      "It does not answer."
+     ],
+     "status": "THE SEVEN COLOURS · RED 1/7 · below ZHOU · moves 15 · score 0/7"
+    },
+    {
+     "in": "talk to ghost",
+     "out": [
+      "You see no ghost here."
+     ],
+     "status": "THE SEVEN COLOURS · RED 1/7 · below ZHOU · moves 16 · score 0/7"
+    },
+    {
+     "in": "x ghost",
+     "out": [
+      "You see no ghost here."
+     ],
+     "status": "THE SEVEN COLOURS · RED 1/7 · below ZHOU · moves 17 · score 0/7"
+    },
+    {
+     "in": "examine",
+     "out": [
+      "Examine what?"
+     ],
+     "status": "THE SEVEN COLOURS · RED 1/7 · below ZHOU · moves 18 · score 0/7"
+    },
+    {
+     "in": "i",
+     "out": [
+      "You carry nothing."
+     ],
+     "status": "THE SEVEN COLOURS · RED 1/7 · below ZHOU · moves 19 · score 0/7"
+    },
+    {
+     "in": "pull conify",
+     "out": [
+      "The CONIFY lever goes down with a clunk and stays down."
+     ],
+     "status": "THE SEVEN COLOURS · RED 1/7 · below ZHOU · moves 20 · score 0/7"
+    },
+    {
+     "in": "pull saturate",
+     "out": [
+      "The SATURATE lever goes down with a clunk and stays down."
+     ],
+     "status": "THE SEVEN COLOURS · RED 1/7 · below ZHOU · moves 21 · score 0/7"
+    },
+    {
+     "in": "pull bond",
+     "out": [
+      "The BOND lever goes down. The press closes with a sound like a bell, and when it opens two bars lie in the tray: a ROD and a CONE, the same number cut into each, one reading forward and one back. You take them. Somewhere above you, a bar drops away from the stair."
+     ],
+     "status": "THE SEVEN COLOURS · RED 1/7 · below ZHOU · moves 22 · score 1/7"
+    },
+    {
+     "in": "pull bond",
+     "out": [
+      "The press is done; the levers stay down."
+     ],
+     "status": "THE SEVEN COLOURS · RED 1/7 · below ZHOU · moves 23 · score 1/7"
+    },
+    {
+     "in": "take rod",
+     "out": [
+      "You already have the rod."
+     ],
+     "status": "THE SEVEN COLOURS · RED 1/7 · below ZHOU · moves 24 · score 1/7"
+    },
+    {
+     "in": "drop rod",
+     "out": [
+      "Better keep the rod: you will need it."
+     ],
+     "status": "THE SEVEN COLOURS · RED 1/7 · below ZHOU · moves 25 · score 1/7"
+    },
+    {
+     "in": "go up",
+     "out": [
+      "THE DYAD (ORANGE)",
+      "Orange light, and a great balance. Its left pan hangs on a chain marked ZHOU, −Y, STATOR; its right pan on one marked YAU, +Y, ROTOR. The beam points at a line painted on the wall: the 0-bar, where nothing tips. A window.",
+      "A ledger lies open on a stand: what is known of this band.",
+      "Alley, an automaton of pins and brass, keeps you company.",
+      "The stair up is barred, and a stair leads down."
+     ],
+     "status": "THE SEVEN COLOURS · ORANGE 2/7 · the ±Y dyad · moves 26 · score 1/7"
+    },
+    {
+     "in": "put rod",
+     "out": [
+      "On the left pan or the right one?"
+     ],
+     "status": "THE SEVEN COLOURS · ORANGE 2/7 · the ±Y dyad · moves 27 · score 1/7"
+    },
+    {
+     "in": "put rod on pan",
+     "out": [
+      "On the left pan or the right one?"
+     ],
+     "status": "THE SEVEN COLOURS · ORANGE 2/7 · the ±Y dyad · moves 28 · score 1/7"
+    },
+    {
+     "in": "put soul on left",
+     "out": [
+      "You have no soul."
+     ],
+     "status": "THE SEVEN COLOURS · ORANGE 2/7 · the ±Y dyad · moves 29 · score 1/7"
+    },
+    {
+     "in": "put cone on zhou",
+     "out": [
+      "You set the cone on the left pan. The beam dips toward it."
+     ],
+     "status": "THE SEVEN COLOURS · ORANGE 2/7 · the ±Y dyad · moves 30 · score 1/7"
+    },
+    {
+     "in": "put cone on yau",
+     "out": [
+      "You have no cone."
+     ],
+     "status": "THE SEVEN COLOURS · ORANGE 2/7 · the ±Y dyad · moves 31 · score 1/7"
+    },
+    {
+     "in": "put rod on yau",
+     "out": [
+      "You set the rod on the right pan. The beam swings and will not settle: a cone is no stator. (Take them back and try again.)"
+     ],
+     "status": "THE SEVEN COLOURS · ORANGE 2/7 · the ±Y dyad · moves 32 · score 1/7"
+    },
+    {
+     "in": "take cone",
+     "out": [
+      "You lift the cone off the pan."
+     ],
+     "status": "THE SEVEN COLOURS · ORANGE 2/7 · the ±Y dyad · moves 33 · score 1/7"
+    },
+    {
+     "in": "look",
+     "out": [
+      "THE DYAD (ORANGE)",
+      "Orange light, and a great balance. Its left pan hangs on a chain marked ZHOU, −Y, STATOR; its right pan on one marked YAU, +Y, ROTOR. The beam points at a line painted on the wall: the 0-bar, where nothing tips. A window.",
+      "On the right pan: the rod.",
+      "A ledger lies open on a stand: what is known of this band.",
+      "Alley, an automaton of pins and brass, keeps you company.",
+      "The stair up is barred, and a stair leads down."
+     ],
+     "status": "THE SEVEN COLOURS · ORANGE 2/7 · the ±Y dyad · moves 34 · score 1/7"
+    },
+    {
+     "in": "take cone",
+     "out": [
+      "You already have the cone."
+     ],
+     "status": "THE SEVEN COLOURS · ORANGE 2/7 · the ±Y dyad · moves 35 · score 1/7"
+    },
+    {
+     "in": "x rod",
+     "out": [
+      "A bar with a number cut into it, reading forward."
+     ],
+     "status": "THE SEVEN COLOURS · ORANGE 2/7 · the ±Y dyad · moves 36 · score 1/7"
+    },
+    {
+     "in": "take rod",
+     "out": [
+      "You lift the rod off the pan."
+     ],
+     "status": "THE SEVEN COLOURS · ORANGE 2/7 · the ±Y dyad · moves 37 · score 1/7"
+    },
+    {
+     "in": "put rod on stator",
+     "out": [
+      "You set the rod on the left pan. The beam dips toward it."
+     ],
+     "status": "THE SEVEN COLOURS · ORANGE 2/7 · the ±Y dyad · moves 38 · score 1/7"
+    },
+    {
+     "in": "put cone on rotor",
+     "out": [
+      "You set the cone on the right pan. The beam swings, slows, and comes to rest on the 0-bar: the rod on the stator’s side, the cone on the rotor’s, each the other read backwards. A hatch opens over the stair. You take the bars back."
+     ],
+     "status": "THE SEVEN COLOURS · ORANGE 2/7 · the ±Y dyad · moves 39 · score 2/7"
+    },
+    {
+     "in": "climb",
+     "out": [
+      "THE KRONECKER POINT (YELLOW)",
+      "Yellow light falls on a black floor that gives none of it back. A lectern holds an open book. Beyond it is a door made of nothing, marked VOID. Two small engines hum at the walls, YANG and SIU. A window.",
+      "A ledger lies open on a stand: what is known of this band.",
+      "Alley, an automaton of pins and brass, keeps you company.",
+      "The stair up is barred, and a stair leads down."
+     ],
+     "status": "THE SEVEN COLOURS · YELLOW 3/7 · Ring I · YANG, SIU, VOID · moves 40 · score 2/7"
+    },
+    {
+     "in": "enter void",
+     "out": [
+      "The door is nothing; you cannot get a hold on it. The book on the lectern is open."
+     ],
+     "status": "THE SEVEN COLOURS · YELLOW 3/7 · Ring I · YANG, SIU, VOID · moves 41 · score 2/7"
+    },
+    {
+     "in": "write name",
+     "out": [
+      "You write your name on the empty page. The door of nothing breathes in, and SIU turns once: it gives you a SOUL, a number only you hold, and an AURA to go with it. Above, the stair is clear."
+     ],
+     "status": "THE SEVEN COLOURS · YELLOW 3/7 · Ring I · YANG, SIU, VOID · moves 42 · score 3/7"
+    },
+    {
+     "in": "enter void",
+     "out": [
+      "Your name is already in the book. The Void does not forget it."
+     ],
+     "status": "THE SEVEN COLOURS · YELLOW 3/7 · Ring I · YANG, SIU, VOID · moves 43 · score 3/7"
+    },
+    {
+     "in": "U",
+     "out": [
+      "THE CHART ROOM (GREEN)",
+      "Green lamps over a great chart ruled with ninety meridians. Pins in it mark the QINGs, every one MAP has counted. A clerk-automaton sits at a desk marked CHO, in front of a gate. A window.",
+      "A ledger lies open on a stand: what is known of this band.",
+      "Alley, an automaton of pins and brass, keeps you company.",
+      "The stair up is barred, and a stair leads down."
+     ],
+     "status": "THE SEVEN COLOURS · GREEN 4/7 · Ring II · LAU, CHO, HECKE, MAP, QING · moves 44 · score 3/7"
+    },
+    {
+     "in": "open gate",
+     "out": [
+      "The clerk puts a hand on it. \"Who are you?\""
+     ],
+     "status": "THE SEVEN COLOURS · GREEN 4/7 · Ring II · LAU, CHO, HECKE, MAP, QING · moves 45 · score 3/7"
+    },
+    {
+     "in": "show rod to clerk",
+     "out": [
+      "The clerk looks at the rod and shakes its head. \"Who are you?\""
+     ],
+     "status": "THE SEVEN COLOURS · GREEN 4/7 · Ring II · LAU, CHO, HECKE, MAP, QING · moves 46 · score 3/7"
+    },
+    {
+     "in": "show soul to alley",
+     "out": [
+      "Nobody else here wants to see it."
+     ],
+     "status": "THE SEVEN COLOURS · GREEN 4/7 · Ring II · LAU, CHO, HECKE, MAP, QING · moves 47 · score 3/7"
+    },
+    {
+     "in": "give soul to cho",
+     "out": [
+      "The clerk checks your soul against its rods, nods, and stamps a card. \"A LAU,\" it says, \"your name on the chain. It goes with you into every QING.\" The gate swings open on the stair up."
+     ],
+     "status": "THE SEVEN COLOURS · GREEN 4/7 · Ring II · LAU, CHO, HECKE, MAP, QING · moves 48 · score 4/7"
+    },
+    {
+     "in": "open gate",
+     "out": [
+      "It is open."
+     ],
+     "status": "THE SEVEN COLOURS · GREEN 4/7 · Ring II · LAU, CHO, HECKE, MAP, QING · moves 49 · score 4/7"
+    },
+    {
+     "in": "u",
+     "out": [
+      "THE MERIDIAN (BLUE)",
+      "Blue water light. A pipe of glass chambers runs the length of the wall: QI, MAI, XIA, XIE, ZI, PANG, and a seventh, GWAT, walled up in bone. The first chamber has a mouthpiece. A window.",
+      "A ledger lies open on a stand: what is known of this band.",
+      "Alley, an automaton of pins and brass, keeps you company.",
+      "The stair up is barred, and a stair leads down."
+     ],
+     "status": "THE SEVEN COLOURS · BLUE 5/7 · Ring III · the SOENG · moves 50 · score 4/7"
+    },
+    {
+     "in": "breathe",
+     "out": [
+      "You breathe into QI. The breath becomes a pulse in MAI, pools in the gorge of XIA, discharges through XIE, takes seed in ZI and pushes out at the flank of PANG. GWAT stays dark: nobody has built it. Above, a latch lifts."
+     ],
+     "status": "THE SEVEN COLOURS · BLUE 5/7 · Ring III · the SOENG · moves 51 · score 5/7"
+    },
+    {
+     "in": "breathe into mouthpiece",
+     "out": [
+      "The chambers glow again, QI to PANG, and dim. GWAT stays dark."
+     ],
+     "status": "THE SEVEN COLOURS · BLUE 5/7 · Ring III · the SOENG · moves 52 · score 5/7"
+    },
+    {
+     "in": "u",
+     "out": [
+      "THE HEART (INDIGO)",
+      "Indigo light, and a heart of brass the size of a room, quite still. A vault door in the wall is marked CHAN. Plaques name the rest: SEI starts, CHOA plays and talks, CHEON takes the Su, RING carries it, META beats. A window.",
+      "A ledger lies open on a stand: what is known of this band.",
+      "Alley, an automaton of pins and brass, keeps you company.",
+      "The stair up is barred, and a stair leads down."
+     ],
+     "status": "THE SEVEN COLOURS · INDIGO 6/7 · Ring IV · CHAN, SEI, YUE, CHOA, CHEON, RING, META · moves 53 · score 5/7"
+    },
+    {
+     "in": "touch heart",
+     "out": [
+      "It either beats or it doesn't. It doesn't: there is no vault for it to fill."
+     ],
+     "status": "THE SEVEN COLOURS · INDIGO 6/7 · Ring IV · CHAN, SEI, YUE, CHOA, CHEON, RING, META · moves 54 · score 5/7"
+    },
+    {
+     "in": "press heart",
+     "out": [
+      "It either beats or it doesn't. It doesn't: there is no vault for it to fill."
+     ],
+     "status": "THE SEVEN COLOURS · INDIGO 6/7 · Ring IV · CHAN, SEI, YUE, CHOA, CHEON, RING, META · moves 55 · score 5/7"
+    },
+    {
+     "in": "open chan",
+     "out": [
+      "CHAN opens a vault in your name: a YUE. It is yours alone, and whatever goes into it stays there."
+     ],
+     "status": "THE SEVEN COLOURS · INDIGO 6/7 · Ring IV · CHAN, SEI, YUE, CHOA, CHEON, RING, META · moves 56 · score 5/7"
+    },
+    {
+     "in": "open vault",
+     "out": [
+      "Your vault is already open."
+     ],
+     "status": "THE SEVEN COLOURS · INDIGO 6/7 · Ring IV · CHAN, SEI, YUE, CHOA, CHEON, RING, META · moves 57 · score 5/7"
+    },
+    {
+     "in": "touch meta",
+     "out": [
+      "The heart beats once. The floor shakes, every plaque rings, and the last stair is clear."
+     ],
+     "status": "THE SEVEN COLOURS · INDIGO 6/7 · Ring IV · CHAN, SEI, YUE, CHOA, CHEON, RING, META · moves 58 · score 6/7"
+    },
+    {
+     "in": "up",
+     "out": [
+      "THE OUTER DOOR (VIOLET)",
+      "Violet, almost white. A door with four seals: WAR, WORLD, VITUS, H2O. It has no handle. A window looks out on a single counter.",
+      "A ledger lies open on a stand: what is known of this band.",
+      "Alley, an automaton of pins and brass, keeps you company.",
+      "A stair leads down."
+     ],
+     "status": "THE SEVEN COLOURS · VIOLET 7/7 · Ring V · not deployed · moves 59 · score 6/7"
+    },
+    {
+     "in": "up",
+     "out": [
+      "There is no stair up from here. Only the door."
+     ],
+     "status": "THE SEVEN COLOURS · VIOLET 7/7 · Ring V · not deployed · moves 60 · score 6/7"
+    },
+    {
+     "in": "open door",
+     "out": [
+      "There is no handle. You knock instead. Nobody answers. The outer ring is not built: there is no WORLD on the chain yet, and nobody can open what is not there. The counter in the window is the one to watch.",
+      "",
+      "*** YOU HAVE SEEN THE SEVEN COLOURS ***",
+      "Score 7 of 7, in 61 moves. You can RESTART, UNDO, or keep walking."
+     ],
+     "status": "THE SEVEN COLOURS · VIOLET 7/7 · Ring V · not deployed · moves 61 · score 7/7"
+    },
+    {
+     "in": "knock on door",
+     "out": [
+      "Nobody answers. The outer ring is not built: there is no WORLD on the chain yet, and nobody can open what is not there. The counter in the window is the one to watch."
+     ],
+     "status": "THE SEVEN COLOURS · VIOLET 7/7 · Ring V · not deployed · moves 62 · score 7/7"
+    },
+    {
+     "in": "restart",
+     "out": [
+      "Restarted.",
+      "",
+      "THE SEVEN COLOURS",
+      "A short story in seven rooms, one for each band of the contracts, inside out. Type HELP for the verbs.",
+      "",
+      "THE FOUNDRY UNDER ZHOU (RED)",
+      "Red light from a furnace you cannot see. Six anvils stand in a ring, each stamped with a name. A press with three levers fills the north wall, a brass plaque above it. A window of smoked glass looks out on the chain.",
+      "A ledger lies open on a stand: what is known of this band.",
+      "Alley, an automaton of pins and brass, keeps you company.",
+      "The stair up is barred."
+     ],
+     "status": "THE SEVEN COLOURS · RED 1/7 · below ZHOU · moves 0 · score 0/7"
+    },
+    {
+     "in": "look",
+     "out": [
+      "THE FOUNDRY UNDER ZHOU (RED)",
+      "Red light from a furnace you cannot see. Six anvils stand in a ring, each stamped with a name. A press with three levers fills the north wall, a brass plaque above it. A window of smoked glass looks out on the chain.",
+      "A ledger lies open on a stand: what is known of this band.",
+      "Alley, an automaton of pins and brass, keeps you company.",
+      "The stair up is barred."
+     ],
+     "status": "THE SEVEN COLOURS · RED 1/7 · below ZHOU · moves 1 · score 0/7"
+    },
+    {
+     "in": "Look At The Window!",
+     "out": [
+      "Through the smoked glass the chain is ticking over. The newest block: — (not read)."
+     ],
+     "status": "THE SEVEN COLOURS · RED 1/7 · below ZHOU · moves 2 · score 0/7"
+    },
+    {
+     "in": "pick up anvil",
+     "out": [
+      "That stays where it is."
+     ],
+     "status": "THE SEVEN COLOURS · RED 1/7 · below ZHOU · moves 3 · score 0/7"
+    },
+    {
+     "in": "l anvils",
+     "out": [
+      "SHA, SHIO, YI, ZHENG, DYSNOMIA, MATH. SHA makes pairs, SHIO holds two of them, YI keeps the SHIOs, ZHENG keeps the rods, DYSNOMIA is the coin they are all struck in, and MATH keeps the modulus, cut deep into its anvil: 953,467,954,114,363."
+     ],
+     "status": "THE SEVEN COLOURS · RED 1/7 · below ZHOU · moves 4 · score 0/7"
+    },
+    {
+     "in": "l",
+     "out": [
+      "THE FOUNDRY UNDER ZHOU (RED)",
+      "Red light from a furnace you cannot see. Six anvils stand in a ring, each stamped with a name. A press with three levers fills the north wall, a brass plaque above it. A window of smoked glass looks out on the chain.",
+      "A ledger lies open on a stand: what is known of this band.",
+      "Alley, an automaton of pins and brass, keeps you company.",
+      "The stair up is barred."
+     ],
+     "status": "THE SEVEN COLOURS · RED 1/7 · below ZHOU · moves 5 · score 0/7"
+    }
+   ]
+  },
+  {
+   "name": "up and back down",
+   "facts": {
+    "block": "28,228,375",
+    "side": "■ Raven (more Hypobar), block 28,228,370",
+    "soul": null,
+    "qings": "943 QINGs, NewQing logs to block 28,228,300",
+    "holdings": "Fomalhaute held, Fornax on your LAU, Tethys —, Phobos —",
+    "yue": null,
+    "nonce": "712 at block 28,228,375"
+   },
+   "intro": [
+    "THE SEVEN COLOURS",
+    "A short story in seven rooms, one for each band of the contracts, inside out. Type HELP for the verbs.",
+    "",
+    "THE FOUNDRY UNDER ZHOU (RED)",
+    "Red light from a furnace you cannot see. Six anvils stand in a ring, each stamped with a name. A press with three levers fills the north wall, a brass plaque above it. A window of smoked glass looks out on the chain.",
+    "A ledger lies open on a stand: what is known of this band.",
+    "Alley, an automaton of pins and brass, keeps you company.",
+    "The stair up is barred."
+   ],
+   "steps": [
+    {
+     "in": "pull conify",
+     "out": [
+      "The CONIFY lever goes down with a clunk and stays down."
+     ],
+     "status": "THE SEVEN COLOURS · RED 1/7 · below ZHOU · moves 1 · score 0/7"
+    },
+    {
+     "in": "pull saturate",
+     "out": [
+      "The SATURATE lever goes down with a clunk and stays down."
+     ],
+     "status": "THE SEVEN COLOURS · RED 1/7 · below ZHOU · moves 2 · score 0/7"
+    },
+    {
+     "in": "pull bond",
+     "out": [
+      "The BOND lever goes down. The press closes with a sound like a bell, and when it opens two bars lie in the tray: a ROD and a CONE, the same number cut into each, one reading forward and one back. You take them. Somewhere above you, a bar drops away from the stair."
+     ],
+     "status": "THE SEVEN COLOURS · RED 1/7 · below ZHOU · moves 3 · score 1/7"
+    },
+    {
+     "in": "u",
+     "out": [
+      "THE DYAD (ORANGE)",
+      "Orange light, and a great balance. Its left pan hangs on a chain marked ZHOU, −Y, STATOR; its right pan on one marked YAU, +Y, ROTOR. The beam points at a line painted on the wall: the 0-bar, where nothing tips. A window.",
+      "A ledger lies open on a stand: what is known of this band.",
+      "Alley, an automaton of pins and brass, keeps you company.",
+      "The stair up is barred, and a stair leads down."
+     ],
+     "status": "THE SEVEN COLOURS · ORANGE 2/7 · the ±Y dyad · moves 4 · score 1/7"
+    },
+    {
+     "in": "put rod on left",
+     "out": [
+      "You set the rod on the left pan. The beam dips toward it."
+     ],
+     "status": "THE SEVEN COLOURS · ORANGE 2/7 · the ±Y dyad · moves 5 · score 1/7"
+    },
+    {
+     "in": "put cone on right",
+     "out": [
+      "You set the cone on the right pan. The beam swings, slows, and comes to rest on the 0-bar: the rod on the stator’s side, the cone on the rotor’s, each the other read backwards. A hatch opens over the stair. You take the bars back."
+     ],
+     "status": "THE SEVEN COLOURS · ORANGE 2/7 · the ±Y dyad · moves 6 · score 2/7"
+    },
+    {
+     "in": "u",
+     "out": [
+      "THE KRONECKER POINT (YELLOW)",
+      "Yellow light falls on a black floor that gives none of it back. A lectern holds an open book. Beyond it is a door made of nothing, marked VOID. Two small engines hum at the walls, YANG and SIU. A window.",
+      "A ledger lies open on a stand: what is known of this band.",
+      "Alley, an automaton of pins and brass, keeps you company.",
+      "The stair up is barred, and a stair leads down."
+     ],
+     "status": "THE SEVEN COLOURS · YELLOW 3/7 · Ring I · YANG, SIU, VOID · moves 7 · score 2/7"
+    },
+    {
+     "in": "sign book",
+     "out": [
+      "You write your name on the empty page. The door of nothing breathes in, and SIU turns once: it gives you a SOUL, a number only you hold, and an AURA to go with it. Above, the stair is clear."
+     ],
+     "status": "THE SEVEN COLOURS · YELLOW 3/7 · Ring I · YANG, SIU, VOID · moves 8 · score 3/7"
+    },
+    {
+     "in": "u",
+     "out": [
+      "THE CHART ROOM (GREEN)",
+      "Green lamps over a great chart ruled with ninety meridians. Pins in it mark the QINGs, every one MAP has counted. A clerk-automaton sits at a desk marked CHO, in front of a gate. A window.",
+      "A ledger lies open on a stand: what is known of this band.",
+      "Alley, an automaton of pins and brass, keeps you company.",
+      "The stair up is barred, and a stair leads down."
+     ],
+     "status": "THE SEVEN COLOURS · GREEN 4/7 · Ring II · LAU, CHO, HECKE, MAP, QING · moves 9 · score 3/7"
+    },
+    {
+     "in": "show soul to clerk",
+     "out": [
+      "The clerk checks your soul against its rods, nods, and stamps a card. \"A LAU,\" it says, \"your name on the chain. It goes with you into every QING.\" The gate swings open on the stair up."
+     ],
+     "status": "THE SEVEN COLOURS · GREEN 4/7 · Ring II · LAU, CHO, HECKE, MAP, QING · moves 10 · score 4/7"
+    },
+    {
+     "in": "u",
+     "out": [
+      "THE MERIDIAN (BLUE)",
+      "Blue water light. A pipe of glass chambers runs the length of the wall: QI, MAI, XIA, XIE, ZI, PANG, and a seventh, GWAT, walled up in bone. The first chamber has a mouthpiece. A window.",
+      "A ledger lies open on a stand: what is known of this band.",
+      "Alley, an automaton of pins and brass, keeps you company.",
+      "The stair up is barred, and a stair leads down."
+     ],
+     "status": "THE SEVEN COLOURS · BLUE 5/7 · Ring III · the SOENG · moves 11 · score 4/7"
+    },
+    {
+     "in": "blow",
+     "out": [
+      "You breathe into QI. The breath becomes a pulse in MAI, pools in the gorge of XIA, discharges through XIE, takes seed in ZI and pushes out at the flank of PANG. GWAT stays dark: nobody has built it. Above, a latch lifts."
+     ],
+     "status": "THE SEVEN COLOURS · BLUE 5/7 · Ring III · the SOENG · moves 12 · score 5/7"
+    },
+    {
+     "in": "u",
+     "out": [
+      "THE HEART (INDIGO)",
+      "Indigo light, and a heart of brass the size of a room, quite still. A vault door in the wall is marked CHAN. Plaques name the rest: SEI starts, CHOA plays and talks, CHEON takes the Su, RING carries it, META beats. A window.",
+      "A ledger lies open on a stand: what is known of this band.",
+      "Alley, an automaton of pins and brass, keeps you company.",
+      "The stair up is barred, and a stair leads down."
+     ],
+     "status": "THE SEVEN COLOURS · INDIGO 6/7 · Ring IV · CHAN, SEI, YUE, CHOA, CHEON, RING, META · moves 13 · score 5/7"
+    },
+    {
+     "in": "open vault",
+     "out": [
+      "CHAN opens a vault in your name: a YUE. It is yours alone, and whatever goes into it stays there."
+     ],
+     "status": "THE SEVEN COLOURS · INDIGO 6/7 · Ring IV · CHAN, SEI, YUE, CHOA, CHEON, RING, META · moves 14 · score 5/7"
+    },
+    {
+     "in": "touch heart",
+     "out": [
+      "The heart beats once. The floor shakes, every plaque rings, and the last stair is clear."
+     ],
+     "status": "THE SEVEN COLOURS · INDIGO 6/7 · Ring IV · CHAN, SEI, YUE, CHOA, CHEON, RING, META · moves 15 · score 6/7"
+    },
+    {
+     "in": "u",
+     "out": [
+      "THE OUTER DOOR (VIOLET)",
+      "Violet, almost white. A door with four seals: WAR, WORLD, VITUS, H2O. It has no handle. A window looks out on a single counter.",
+      "A ledger lies open on a stand: what is known of this band.",
+      "Alley, an automaton of pins and brass, keeps you company.",
+      "A stair leads down."
+     ],
+     "status": "THE SEVEN COLOURS · VIOLET 7/7 · Ring V · not deployed · moves 16 · score 6/7"
+    },
+    {
+     "in": "d",
+     "out": [
+      "THE HEART (INDIGO)",
+      "Indigo light, and a heart of brass the size of a room, quite still. A vault door in the wall is marked CHAN. Plaques name the rest: SEI starts, CHOA plays and talks, CHEON takes the Su, RING carries it, META beats. A window.",
+      "A ledger lies open on a stand: what is known of this band.",
+      "Alley, an automaton of pins and brass, keeps you company.",
+      "A stair leads up, and a stair leads down."
+     ],
+     "status": "THE SEVEN COLOURS · INDIGO 6/7 · Ring IV · CHAN, SEI, YUE, CHOA, CHEON, RING, META · moves 17 · score 6/7"
+    },
+    {
+     "in": "d",
+     "out": [
+      "THE MERIDIAN (BLUE)",
+      "Blue water light. A pipe of glass chambers runs the length of the wall: QI, MAI, XIA, XIE, ZI, PANG, and a seventh, GWAT, walled up in bone. The first chamber has a mouthpiece. A window.",
+      "A ledger lies open on a stand: what is known of this band.",
+      "Alley, an automaton of pins and brass, keeps you company.",
+      "A stair leads up, and a stair leads down."
+     ],
+     "status": "THE SEVEN COLOURS · BLUE 5/7 · Ring III · the SOENG · moves 18 · score 6/7"
+    },
+    {
+     "in": "d",
+     "out": [
+      "THE CHART ROOM (GREEN)",
+      "Green lamps over a great chart ruled with ninety meridians. Pins in it mark the QINGs, every one MAP has counted. A clerk-automaton sits at a desk marked CHO, in front of a gate. A window.",
+      "A ledger lies open on a stand: what is known of this band.",
+      "Alley, an automaton of pins and brass, keeps you company.",
+      "A stair leads up, and a stair leads down."
+     ],
+     "status": "THE SEVEN COLOURS · GREEN 4/7 · Ring II · LAU, CHO, HECKE, MAP, QING · moves 19 · score 6/7"
+    },
+    {
+     "in": "d",
+     "out": [
+      "THE KRONECKER POINT (YELLOW)",
+      "Yellow light falls on a black floor that gives none of it back. A lectern holds an open book. Beyond it is a door made of nothing, marked VOID. Two small engines hum at the walls, YANG and SIU. A window.",
+      "A ledger lies open on a stand: what is known of this band.",
+      "Alley, an automaton of pins and brass, keeps you company.",
+      "A stair leads up, and a stair leads down."
+     ],
+     "status": "THE SEVEN COLOURS · YELLOW 3/7 · Ring I · YANG, SIU, VOID · moves 20 · score 6/7"
+    },
+    {
+     "in": "d",
+     "out": [
+      "THE DYAD (ORANGE)",
+      "Orange light, and a great balance. Its left pan hangs on a chain marked ZHOU, −Y, STATOR; its right pan on one marked YAU, +Y, ROTOR. The beam points at a line painted on the wall: the 0-bar, where nothing tips. A window.",
+      "A ledger lies open on a stand: what is known of this band.",
+      "Alley, an automaton of pins and brass, keeps you company.",
+      "A stair leads up, and a stair leads down."
+     ],
+     "status": "THE SEVEN COLOURS · ORANGE 2/7 · the ±Y dyad · moves 21 · score 6/7"
+    },
+    {
+     "in": "d",
+     "out": [
+      "THE FOUNDRY UNDER ZHOU (RED)",
+      "Red light from a furnace you cannot see. Six anvils stand in a ring, each stamped with a name. A press with three levers fills the north wall, a brass plaque above it. A window of smoked glass looks out on the chain.",
+      "A ledger lies open on a stand: what is known of this band.",
+      "Alley, an automaton of pins and brass, keeps you company.",
+      "A stair leads up."
+     ],
+     "status": "THE SEVEN COLOURS · RED 1/7 · below ZHOU · moves 22 · score 6/7"
+    },
+    {
+     "in": "d",
+     "out": [
+      "There is nothing below the foundry."
+     ],
+     "status": "THE SEVEN COLOURS · RED 1/7 · below ZHOU · moves 23 · score 6/7"
+    },
+    {
+     "in": "look",
+     "out": [
+      "THE FOUNDRY UNDER ZHOU (RED)",
+      "Red light from a furnace you cannot see. Six anvils stand in a ring, each stamped with a name. A press with three levers fills the north wall, a brass plaque above it. A window of smoked glass looks out on the chain.",
+      "A ledger lies open on a stand: what is known of this band.",
+      "Alley, an automaton of pins and brass, keeps you company.",
+      "A stair leads up."
+     ],
+     "status": "THE SEVEN COLOURS · RED 1/7 · below ZHOU · moves 24 · score 6/7"
+    }
+   ]
+  },
+  {
+   "name": "examine all",
+   "facts": {
+    "block": "28,228,375",
+    "side": "■ Raven (more Hypobar), block 28,228,370",
+    "soul": null,
+    "qings": "943 QINGs, NewQing logs to block 28,228,300",
+    "holdings": "Fomalhaute held, Fornax on your LAU, Tethys —, Phobos —",
+    "yue": null,
+    "nonce": "712 at block 28,228,375"
+   },
+   "intro": [
+    "THE SEVEN COLOURS",
+    "A short story in seven rooms, one for each band of the contracts, inside out. Type HELP for the verbs.",
+    "",
+    "THE FOUNDRY UNDER ZHOU (RED)",
+    "Red light from a furnace you cannot see. Six anvils stand in a ring, each stamped with a name. A press with three levers fills the north wall, a brass plaque above it. A window of smoked glass looks out on the chain.",
+    "A ledger lies open on a stand: what is known of this band.",
+    "Alley, an automaton of pins and brass, keeps you company.",
+    "The stair up is barred."
+   ],
+   "steps": [
+    {
+     "in": "x anvil",
+     "out": [
+      "SHA, SHIO, YI, ZHENG, DYSNOMIA, MATH. SHA makes pairs, SHIO holds two of them, YI keeps the SHIOs, ZHENG keeps the rods, DYSNOMIA is the coin they are all struck in, and MATH keeps the modulus, cut deep into its anvil: 953,467,954,114,363."
+     ],
+     "status": "THE SEVEN COLOURS · RED 1/7 · below ZHOU · moves 1 · score 0/7"
+    },
+    {
+     "in": "x anvils",
+     "out": [
+      "SHA, SHIO, YI, ZHENG, DYSNOMIA, MATH. SHA makes pairs, SHIO holds two of them, YI keeps the SHIOs, ZHENG keeps the rods, DYSNOMIA is the coin they are all struck in, and MATH keeps the modulus, cut deep into its anvil: 953,467,954,114,363."
+     ],
+     "status": "THE SEVEN COLOURS · RED 1/7 · below ZHOU · moves 2 · score 0/7"
+    },
+    {
+     "in": "x ring",
+     "out": [
+      "SHA, SHIO, YI, ZHENG, DYSNOMIA, MATH. SHA makes pairs, SHIO holds two of them, YI keeps the SHIOs, ZHENG keeps the rods, DYSNOMIA is the coin they are all struck in, and MATH keeps the modulus, cut deep into its anvil: 953,467,954,114,363."
+     ],
+     "status": "THE SEVEN COLOURS · RED 1/7 · below ZHOU · moves 3 · score 0/7"
+    },
+    {
+     "in": "x names",
+     "out": [
+      "SHA, SHIO, YI, ZHENG, DYSNOMIA, MATH. SHA makes pairs, SHIO holds two of them, YI keeps the SHIOs, ZHENG keeps the rods, DYSNOMIA is the coin they are all struck in, and MATH keeps the modulus, cut deep into its anvil: 953,467,954,114,363."
+     ],
+     "status": "THE SEVEN COLOURS · RED 1/7 · below ZHOU · moves 4 · score 0/7"
+    },
+    {
+     "in": "x press",
+     "out": [
+      "An iron press with a tray at its foot and three levers: CONIFY, SATURATE and BOND."
+     ],
+     "status": "THE SEVEN COLOURS · RED 1/7 · below ZHOU · moves 5 · score 0/7"
+    },
+    {
+     "in": "x wall",
+     "out": [
+      "An iron press with a tray at its foot and three levers: CONIFY, SATURATE and BOND."
+     ],
+     "status": "THE SEVEN COLOURS · RED 1/7 · below ZHOU · moves 6 · score 0/7"
+    },
+    {
+     "in": "x lever",
+     "out": [
+      "Three levers, labelled CONIFY, SATURATE and BOND."
+     ],
+     "status": "THE SEVEN COLOURS · RED 1/7 · below ZHOU · moves 7 · score 0/7"
+    },
+    {
+     "in": "x levers",
+     "out": [
+      "Three levers, labelled CONIFY, SATURATE and BOND."
+     ],
+     "status": "THE SEVEN COLOURS · RED 1/7 · below ZHOU · moves 8 · score 0/7"
+    },
+    {
+     "in": "x plaque",
+     "out": [
+      "The plaque reads: EVERY SHA IS MADE IN THREE STROKES. CONIFY LAYS THE FOUNDATION. SATURATE FILLS IT. BOND JOINS IT."
+     ],
+     "status": "THE SEVEN COLOURS · RED 1/7 · below ZHOU · moves 9 · score 0/7"
+    },
+    {
+     "in": "x brass",
+     "out": [
+      "The plaque reads: EVERY SHA IS MADE IN THREE STROKES. CONIFY LAYS THE FOUNDATION. SATURATE FILLS IT. BOND JOINS IT."
+     ],
+     "status": "THE SEVEN COLOURS · RED 1/7 · below ZHOU · moves 10 · score 0/7"
+    },
+    {
+     "in": "x tray",
+     "out": [
+      "The tray at the foot of the press."
+     ],
+     "status": "THE SEVEN COLOURS · RED 1/7 · below ZHOU · moves 11 · score 0/7"
+    },
+    {
+     "in": "x ledger",
+     "out": [
+      "MATH is the shared math library the contracts call (Xiao.Random, modExp). The Motzkin prime, 953,467,954,114,363, is the modulus of identity: your Aura is your wallet taken mod it."
+     ],
+     "status": "THE SEVEN COLOURS · RED 1/7 · below ZHOU · moves 12 · score 0/7"
+    },
+    {
+     "in": "x notes",
+     "out": [
+      "MATH is the shared math library the contracts call (Xiao.Random, modExp). The Motzkin prime, 953,467,954,114,363, is the modulus of identity: your Aura is your wallet taken mod it."
+     ],
+     "status": "THE SEVEN COLOURS · RED 1/7 · below ZHOU · moves 13 · score 0/7"
+    },
+    {
+     "in": "x stand",
+     "out": [
+      "MATH is the shared math library the contracts call (Xiao.Random, modExp). The Motzkin prime, 953,467,954,114,363, is the modulus of identity: your Aura is your wallet taken mod it."
+     ],
+     "status": "THE SEVEN COLOURS · RED 1/7 · below ZHOU · moves 14 · score 0/7"
+    },
+    {
+     "in": "x window",
+     "out": [
+      "Through the smoked glass the chain is ticking over. The newest block: 28,228,375."
+     ],
+     "status": "THE SEVEN COLOURS · RED 1/7 · below ZHOU · moves 15 · score 0/7"
+    },
+    {
+     "in": "x alley",
+     "out": [
+      "Alley is an automaton of pins and brass, a little taller than you, with a face like a chip: two closed eyes and a small w of a mouth."
+     ],
+     "status": "THE SEVEN COLOURS · RED 1/7 · below ZHOU · moves 16 · score 0/7"
+    },
+    {
+     "in": "talk to alley",
+     "out": [
+      "\"Everything above us is made down here,\" Alley says. \"Read the plaque. The press only answers in the right order.\""
+     ],
+     "status": "THE SEVEN COLOURS · RED 1/7 · below ZHOU · moves 17 · score 0/7"
+    },
+    {
+     "in": "hint",
+     "out": [
+      "The plaque names three strokes. Pull the levers in that order."
+     ],
+     "status": "THE SEVEN COLOURS · RED 1/7 · below ZHOU · moves 18 · score 0/7"
+    },
+    {
+     "in": "x stair",
+     "out": [
+      "The stair up is barred."
+     ],
+     "status": "THE SEVEN COLOURS · RED 1/7 · below ZHOU · moves 19 · score 0/7"
+    },
+    {
+     "in": "i",
+     "out": [
+      "You carry nothing."
+     ],
+     "status": "THE SEVEN COLOURS · RED 1/7 · below ZHOU · moves 20 · score 0/7"
+    },
+    {
+     "in": "pull conify",
+     "out": [
+      "The CONIFY lever goes down with a clunk and stays down."
+     ],
+     "status": "THE SEVEN COLOURS · RED 1/7 · below ZHOU · moves 21 · score 0/7"
+    },
+    {
+     "in": "pull saturate",
+     "out": [
+      "The SATURATE lever goes down with a clunk and stays down."
+     ],
+     "status": "THE SEVEN COLOURS · RED 1/7 · below ZHOU · moves 22 · score 0/7"
+    },
+    {
+     "in": "pull bond",
+     "out": [
+      "The BOND lever goes down. The press closes with a sound like a bell, and when it opens two bars lie in the tray: a ROD and a CONE, the same number cut into each, one reading forward and one back. You take them. Somewhere above you, a bar drops away from the stair."
+     ],
+     "status": "THE SEVEN COLOURS · RED 1/7 · below ZHOU · moves 23 · score 1/7"
+    },
+    {
+     "in": "x stair",
+     "out": [
+      "A narrow stair."
+     ],
+     "status": "THE SEVEN COLOURS · RED 1/7 · below ZHOU · moves 24 · score 1/7"
+    },
+    {
+     "in": "u",
+     "out": [
+      "THE DYAD (ORANGE)",
+      "Orange light, and a great balance. Its left pan hangs on a chain marked ZHOU, −Y, STATOR; its right pan on one marked YAU, +Y, ROTOR. The beam points at a line painted on the wall: the 0-bar, where nothing tips. A window.",
+      "A ledger lies open on a stand: what is known of this band.",
+      "Alley, an automaton of pins and brass, keeps you company.",
+      "The stair up is barred, and a stair leads down."
+     ],
+     "status": "THE SEVEN COLOURS · ORANGE 2/7 · the ±Y dyad · moves 25 · score 1/7"
+    },
+    {
+     "in": "x balance",
+     "out": [
+      "A brass beam on a pin. It swings at the slightest weight and rests only on the 0-bar."
+     ],
+     "status": "THE SEVEN COLOURS · ORANGE 2/7 · the ±Y dyad · moves 26 · score 1/7"
+    },
+    {
+     "in": "x beam",
+     "out": [
+      "A brass beam on a pin. It swings at the slightest weight and rests only on the 0-bar."
+     ],
+     "status": "THE SEVEN COLOURS · ORANGE 2/7 · the ±Y dyad · moves 27 · score 1/7"
+    },
+    {
+     "in": "x left",
+     "out": [
+      "The left pan: ZHOU, the −Y stator."
+     ],
+     "status": "THE SEVEN COLOURS · ORANGE 2/7 · the ±Y dyad · moves 28 · score 1/7"
+    },
+    {
+     "in": "x zhou",
+     "out": [
+      "The left pan: ZHOU, the −Y stator."
+     ],
+     "status": "THE SEVEN COLOURS · ORANGE 2/7 · the ±Y dyad · moves 29 · score 1/7"
+    },
+    {
+     "in": "x stator",
+     "out": [
+      "The left pan: ZHOU, the −Y stator."
+     ],
+     "status": "THE SEVEN COLOURS · ORANGE 2/7 · the ±Y dyad · moves 30 · score 1/7"
+    },
+    {
+     "in": "x right",
+     "out": [
+      "The right pan: YAU, the +Y rotor."
+     ],
+     "status": "THE SEVEN COLOURS · ORANGE 2/7 · the ±Y dyad · moves 31 · score 1/7"
+    },
+    {
+     "in": "x yau",
+     "out": [
+      "The right pan: YAU, the +Y rotor."
+     ],
+     "status": "THE SEVEN COLOURS · ORANGE 2/7 · the ±Y dyad · moves 32 · score 1/7"
+    },
+    {
+     "in": "x rotor",
+     "out": [
+      "The right pan: YAU, the +Y rotor."
+     ],
+     "status": "THE SEVEN COLOURS · ORANGE 2/7 · the ±Y dyad · moves 33 · score 1/7"
+    },
+    {
+     "in": "x bar",
+     "out": [
+      "A white line on the wall. Nothing tips there."
+     ],
+     "status": "THE SEVEN COLOURS · ORANGE 2/7 · the ±Y dyad · moves 34 · score 1/7"
+    },
+    {
+     "in": "x 0-bar",
+     "out": [
+      "A white line on the wall. Nothing tips there."
+     ],
+     "status": "THE SEVEN COLOURS · ORANGE 2/7 · the ±Y dyad · moves 35 · score 1/7"
+    },
+    {
+     "in": "x line",
+     "out": [
+      "A white line on the wall. Nothing tips there."
+     ],
+     "status": "THE SEVEN COLOURS · ORANGE 2/7 · the ±Y dyad · moves 36 · score 1/7"
+    },
+    {
+     "in": "x ledger",
+     "out": [
+      "Every SHIO holds two SHAs, a Rod and a Cone. They must mirror each other, or the transaction reverts. Each territory’s Core stands them up as two pylons, c and c̄."
+     ],
+     "status": "THE SEVEN COLOURS · ORANGE 2/7 · the ±Y dyad · moves 37 · score 1/7"
+    },
+    {
+     "in": "x notes",
+     "out": [
+      "Every SHIO holds two SHAs, a Rod and a Cone. They must mirror each other, or the transaction reverts. Each territory’s Core stands them up as two pylons, c and c̄."
+     ],
+     "status": "THE SEVEN COLOURS · ORANGE 2/7 · the ±Y dyad · moves 38 · score 1/7"
+    },
+    {
+     "in": "x stand",
+     "out": [
+      "Every SHIO holds two SHAs, a Rod and a Cone. They must mirror each other, or the transaction reverts. Each territory’s Core stands them up as two pylons, c and c̄."
+     ],
+     "status": "THE SEVEN COLOURS · ORANGE 2/7 · the ±Y dyad · moves 39 · score 1/7"
+    },
+    {
+     "in": "x window",
+     "out": [
+      "In the glass, your own side, from your own bars: ■ Raven (more Hypobar), block 28,228,370."
+     ],
+     "status": "THE SEVEN COLOURS · ORANGE 2/7 · the ±Y dyad · moves 40 · score 1/7"
+    },
+    {
+     "in": "x alley",
+     "out": [
+      "Alley is an automaton of pins and brass, a little taller than you, with a face like a chip: two closed eyes and a small w of a mouth."
+     ],
+     "status": "THE SEVEN COLOURS · ORANGE 2/7 · the ±Y dyad · moves 41 · score 1/7"
+    },
+    {
+     "in": "talk to alley",
+     "out": [
+      "\"A stator below and a rotor above,\" says Alley. \"The beam only rests when what hangs on each side mirrors the other.\""
+     ],
+     "status": "THE SEVEN COLOURS · ORANGE 2/7 · the ±Y dyad · moves 42 · score 1/7"
+    },
+    {
+     "in": "hint",
+     "out": [
+      "Put the rod on the left pan and the cone on the right one."
+     ],
+     "status": "THE SEVEN COLOURS · ORANGE 2/7 · the ±Y dyad · moves 43 · score 1/7"
+    },
+    {
+     "in": "x stair",
+     "out": [
+      "The stair up is barred."
+     ],
+     "status": "THE SEVEN COLOURS · ORANGE 2/7 · the ±Y dyad · moves 44 · score 1/7"
+    },
+    {
+     "in": "i",
+     "out": [
+      "You carry: the ROD, the CONE."
+     ],
+     "status": "THE SEVEN COLOURS · ORANGE 2/7 · the ±Y dyad · moves 45 · score 1/7"
+    },
+    {
+     "in": "put rod on left",
+     "out": [
+      "You set the rod on the left pan. The beam dips toward it."
+     ],
+     "status": "THE SEVEN COLOURS · ORANGE 2/7 · the ±Y dyad · moves 46 · score 1/7"
+    },
+    {
+     "in": "put cone on right",
+     "out": [
+      "You set the cone on the right pan. The beam swings, slows, and comes to rest on the 0-bar: the rod on the stator’s side, the cone on the rotor’s, each the other read backwards. A hatch opens over the stair. You take the bars back."
+     ],
+     "status": "THE SEVEN COLOURS · ORANGE 2/7 · the ±Y dyad · moves 47 · score 2/7"
+    },
+    {
+     "in": "x stair",
+     "out": [
+      "A narrow stair."
+     ],
+     "status": "THE SEVEN COLOURS · ORANGE 2/7 · the ±Y dyad · moves 48 · score 2/7"
+    },
+    {
+     "in": "u",
+     "out": [
+      "THE KRONECKER POINT (YELLOW)",
+      "Yellow light falls on a black floor that gives none of it back. A lectern holds an open book. Beyond it is a door made of nothing, marked VOID. Two small engines hum at the walls, YANG and SIU. A window.",
+      "A ledger lies open on a stand: what is known of this band.",
+      "Alley, an automaton of pins and brass, keeps you company.",
+      "The stair up is barred, and a stair leads down."
+     ],
+     "status": "THE SEVEN COLOURS · YELLOW 3/7 · Ring I · YANG, SIU, VOID · moves 49 · score 2/7"
+    },
+    {
+     "in": "x book",
+     "out": [
+      "The pages are empty but for one line at the top: ENTER THE VOID. GET A SOUL. FIND A TERRITORY."
+     ],
+     "status": "THE SEVEN COLOURS · YELLOW 3/7 · Ring I · YANG, SIU, VOID · moves 50 · score 2/7"
+    },
+    {
+     "in": "x lectern",
+     "out": [
+      "The pages are empty but for one line at the top: ENTER THE VOID. GET A SOUL. FIND A TERRITORY."
+     ],
+     "status": "THE SEVEN COLOURS · YELLOW 3/7 · Ring I · YANG, SIU, VOID · moves 51 · score 2/7"
+    },
+    {
+     "in": "x page",
+     "out": [
+      "The pages are empty but for one line at the top: ENTER THE VOID. GET A SOUL. FIND A TERRITORY."
+     ],
+     "status": "THE SEVEN COLOURS · YELLOW 3/7 · Ring I · YANG, SIU, VOID · moves 52 · score 2/7"
+    },
+    {
+     "in": "x pages",
+     "out": [
+      "The pages are empty but for one line at the top: ENTER THE VOID. GET A SOUL. FIND A TERRITORY."
+     ],
+     "status": "THE SEVEN COLOURS · YELLOW 3/7 · Ring I · YANG, SIU, VOID · moves 53 · score 2/7"
+    },
+    {
+     "in": "x door",
+     "out": [
+      "A door-shaped absence. Every message ever written into the Void is somewhere behind it, and none of them can be taken back."
+     ],
+     "status": "THE SEVEN COLOURS · YELLOW 3/7 · Ring I · YANG, SIU, VOID · moves 54 · score 2/7"
+    },
+    {
+     "in": "x void",
+     "out": [
+      "A door-shaped absence. Every message ever written into the Void is somewhere behind it, and none of them can be taken back."
+     ],
+     "status": "THE SEVEN COLOURS · YELLOW 3/7 · Ring I · YANG, SIU, VOID · moves 55 · score 2/7"
+    },
+    {
+     "in": "x nothing",
+     "out": [
+      "A door-shaped absence. Every message ever written into the Void is somewhere behind it, and none of them can be taken back."
+     ],
+     "status": "THE SEVEN COLOURS · YELLOW 3/7 · Ring I · YANG, SIU, VOID · moves 56 · score 2/7"
+    },
+    {
+     "in": "x engine",
+     "out": [
+      "YANG turns slowly, holding three poles. SIU is smaller and quicker: it is the one that hands out souls and auras."
+     ],
+     "status": "THE SEVEN COLOURS · YELLOW 3/7 · Ring I · YANG, SIU, VOID · moves 57 · score 2/7"
+    },
+    {
+     "in": "x engines",
+     "out": [
+      "YANG turns slowly, holding three poles. SIU is smaller and quicker: it is the one that hands out souls and auras."
+     ],
+     "status": "THE SEVEN COLOURS · YELLOW 3/7 · Ring I · YANG, SIU, VOID · moves 58 · score 2/7"
+    },
+    {
+     "in": "x yang",
+     "out": [
+      "YANG turns slowly, holding three poles. SIU is smaller and quicker: it is the one that hands out souls and auras."
+     ],
+     "status": "THE SEVEN COLOURS · YELLOW 3/7 · Ring I · YANG, SIU, VOID · moves 59 · score 2/7"
+    },
+    {
+     "in": "x siu",
+     "out": [
+      "YANG turns slowly, holding three poles. SIU is smaller and quicker: it is the one that hands out souls and auras."
+     ],
+     "status": "THE SEVEN COLOURS · YELLOW 3/7 · Ring I · YANG, SIU, VOID · moves 60 · score 2/7"
+    },
+    {
+     "in": "x ledger",
+     "out": [
+      "LAU.Chat writes a line into Fomalhaute’s logs: one board for everyone, kept for good. Names are not unique; your Aura, your wallet taken mod the Motzkin prime, tells who is who. LAU.Void(true, true) is not a reset: in simulation, the Soul survived it."
+     ],
+     "status": "THE SEVEN COLOURS · YELLOW 3/7 · Ring I · YANG, SIU, VOID · moves 61 · score 2/7"
+    },
+    {
+     "in": "x notes",
+     "out": [
+      "LAU.Chat writes a line into Fomalhaute’s logs: one board for everyone, kept for good. Names are not unique; your Aura, your wallet taken mod the Motzkin prime, tells who is who. LAU.Void(true, true) is not a reset: in simulation, the Soul survived it."
+     ],
+     "status": "THE SEVEN COLOURS · YELLOW 3/7 · Ring I · YANG, SIU, VOID · moves 62 · score 2/7"
+    },
+    {
+     "in": "x stand",
+     "out": [
+      "LAU.Chat writes a line into Fomalhaute’s logs: one board for everyone, kept for good. Names are not unique; your Aura, your wallet taken mod the Motzkin prime, tells who is who. LAU.Void(true, true) is not a reset: in simulation, the Soul survived it."
+     ],
+     "status": "THE SEVEN COLOURS · YELLOW 3/7 · Ring I · YANG, SIU, VOID · moves 63 · score 2/7"
+    },
+    {
+     "in": "x window",
+     "out": [
+      "In the glass, the soul and aura SIU gave this wallet: — (not read)."
+     ],
+     "status": "THE SEVEN COLOURS · YELLOW 3/7 · Ring I · YANG, SIU, VOID · moves 64 · score 2/7"
+    },
+    {
+     "in": "x alley",
+     "out": [
+      "Alley is an automaton of pins and brass, a little taller than you, with a face like a chip: two closed eyes and a small w of a mouth."
+     ],
+     "status": "THE SEVEN COLOURS · YELLOW 3/7 · Ring I · YANG, SIU, VOID · moves 65 · score 2/7"
+    },
+    {
+     "in": "talk to alley",
+     "out": [
+      "\"Here is where everyone starts,\" Alley says. \"The Void takes a name and gives back a soul.\""
+     ],
+     "status": "THE SEVEN COLOURS · YELLOW 3/7 · Ring I · YANG, SIU, VOID · moves 66 · score 2/7"
+    },
+    {
+     "in": "hint",
+     "out": [
+      "Sign the book."
+     ],
+     "status": "THE SEVEN COLOURS · YELLOW 3/7 · Ring I · YANG, SIU, VOID · moves 67 · score 2/7"
+    },
+    {
+     "in": "x stair",
+     "out": [
+      "The stair up is barred."
+     ],
+     "status": "THE SEVEN COLOURS · YELLOW 3/7 · Ring I · YANG, SIU, VOID · moves 68 · score 2/7"
+    },
+    {
+     "in": "i",
+     "out": [
+      "You carry: the ROD, the CONE."
+     ],
+     "status": "THE SEVEN COLOURS · YELLOW 3/7 · Ring I · YANG, SIU, VOID · moves 69 · score 2/7"
+    },
+    {
+     "in": "sign book",
+     "out": [
+      "You write your name on the empty page. The door of nothing breathes in, and SIU turns once: it gives you a SOUL, a number only you hold, and an AURA to go with it. Above, the stair is clear."
+     ],
+     "status": "THE SEVEN COLOURS · YELLOW 3/7 · Ring I · YANG, SIU, VOID · moves 70 · score 3/7"
+    },
+    {
+     "in": "x stair",
+     "out": [
+      "A narrow stair."
+     ],
+     "status": "THE SEVEN COLOURS · YELLOW 3/7 · Ring I · YANG, SIU, VOID · moves 71 · score 3/7"
+    },
+    {
+     "in": "u",
+     "out": [
+      "THE CHART ROOM (GREEN)",
+      "Green lamps over a great chart ruled with ninety meridians. Pins in it mark the QINGs, every one MAP has counted. A clerk-automaton sits at a desk marked CHO, in front of a gate. A window.",
+      "A ledger lies open on a stand: what is known of this band.",
+      "Alley, an automaton of pins and brass, keeps you company.",
+      "The stair up is barred, and a stair leads down."
+     ],
+     "status": "THE SEVEN COLOURS · GREEN 4/7 · Ring II · LAU, CHO, HECKE, MAP, QING · moves 72 · score 3/7"
+    },
+    {
+     "in": "x chart",
+     "out": [
+      "HECKE's ninety meridians. Every pin is a QING: a room with its own token, its own land and its own door."
+     ],
+     "status": "THE SEVEN COLOURS · GREEN 4/7 · Ring II · LAU, CHO, HECKE, MAP, QING · moves 73 · score 3/7"
+    },
+    {
+     "in": "x meridians",
+     "out": [
+      "HECKE's ninety meridians. Every pin is a QING: a room with its own token, its own land and its own door."
+     ],
+     "status": "THE SEVEN COLOURS · GREEN 4/7 · Ring II · LAU, CHO, HECKE, MAP, QING · moves 74 · score 3/7"
+    },
+    {
+     "in": "x hecke",
+     "out": [
+      "HECKE's ninety meridians. Every pin is a QING: a room with its own token, its own land and its own door."
+     ],
+     "status": "THE SEVEN COLOURS · GREEN 4/7 · Ring II · LAU, CHO, HECKE, MAP, QING · moves 75 · score 3/7"
+    },
+    {
+     "in": "x pins",
+     "out": [
+      "HECKE's ninety meridians. Every pin is a QING: a room with its own token, its own land and its own door."
+     ],
+     "status": "THE SEVEN COLOURS · GREEN 4/7 · Ring II · LAU, CHO, HECKE, MAP, QING · moves 76 · score 3/7"
+    },
+    {
+     "in": "x clerk",
+     "out": [
+      "A thin automaton with a stamp in one hand. It checks every name against its rods before it stamps anything."
+     ],
+     "status": "THE SEVEN COLOURS · GREEN 4/7 · Ring II · LAU, CHO, HECKE, MAP, QING · moves 77 · score 3/7"
+    },
+    {
+     "in": "x cho",
+     "out": [
+      "A thin automaton with a stamp in one hand. It checks every name against its rods before it stamps anything."
+     ],
+     "status": "THE SEVEN COLOURS · GREEN 4/7 · Ring II · LAU, CHO, HECKE, MAP, QING · moves 78 · score 3/7"
+    },
+    {
+     "in": "x desk",
+     "out": [
+      "A thin automaton with a stamp in one hand. It checks every name against its rods before it stamps anything."
+     ],
+     "status": "THE SEVEN COLOURS · GREEN 4/7 · Ring II · LAU, CHO, HECKE, MAP, QING · moves 79 · score 3/7"
+    },
+    {
+     "in": "x automaton",
+     "out": [
+      "A thin automaton with a stamp in one hand. It checks every name against its rods before it stamps anything."
+     ],
+     "status": "THE SEVEN COLOURS · GREEN 4/7 · Ring II · LAU, CHO, HECKE, MAP, QING · moves 80 · score 3/7"
+    },
+    {
+     "in": "x gate",
+     "out": [
+      "A green iron gate. The clerk's desk is in front of it."
+     ],
+     "status": "THE SEVEN COLOURS · GREEN 4/7 · Ring II · LAU, CHO, HECKE, MAP, QING · moves 81 · score 3/7"
+    },
+    {
+     "in": "x ledger",
+     "out": [
+      "Every territory is a QING, and every QING has a Waat, a number fixed the day it was made. HECKE turns a Waat into a place; MAP knows which QING stands on which cell. CHO.Enter binds your LAU to your wallet. A QING’s door may ask a cover (Join, a day’s admission), and a line said inside is written on chain for good."
+     ],
+     "status": "THE SEVEN COLOURS · GREEN 4/7 · Ring II · LAU, CHO, HECKE, MAP, QING · moves 82 · score 3/7"
+    },
+    {
+     "in": "x notes",
+     "out": [
+      "Every territory is a QING, and every QING has a Waat, a number fixed the day it was made. HECKE turns a Waat into a place; MAP knows which QING stands on which cell. CHO.Enter binds your LAU to your wallet. A QING’s door may ask a cover (Join, a day’s admission), and a line said inside is written on chain for good."
+     ],
+     "status": "THE SEVEN COLOURS · GREEN 4/7 · Ring II · LAU, CHO, HECKE, MAP, QING · moves 83 · score 3/7"
+    },
+    {
+     "in": "x stand",
+     "out": [
+      "Every territory is a QING, and every QING has a Waat, a number fixed the day it was made. HECKE turns a Waat into a place; MAP knows which QING stands on which cell. CHO.Enter binds your LAU to your wallet. A QING’s door may ask a cover (Join, a day’s admission), and a line said inside is written on chain for good."
+     ],
+     "status": "THE SEVEN COLOURS · GREEN 4/7 · Ring II · LAU, CHO, HECKE, MAP, QING · moves 84 · score 3/7"
+    },
+    {
+     "in": "x window",
+     "out": [
+      "In the glass, MAP's count and your own LAU: 943 QINGs, NewQing logs to block 28,228,300."
+     ],
+     "status": "THE SEVEN COLOURS · GREEN 4/7 · Ring II · LAU, CHO, HECKE, MAP, QING · moves 85 · score 3/7"
+    },
+    {
+     "in": "x alley",
+     "out": [
+      "Alley is an automaton of pins and brass, a little taller than you, with a face like a chip: two closed eyes and a small w of a mouth."
+     ],
+     "status": "THE SEVEN COLOURS · GREEN 4/7 · Ring II · LAU, CHO, HECKE, MAP, QING · moves 86 · score 3/7"
+    },
+    {
+     "in": "talk to alley",
+     "out": [
+      "\"The clerk lets nobody through that it can't name,\" says Alley. \"Show it what the Void gave you.\""
+     ],
+     "status": "THE SEVEN COLOURS · GREEN 4/7 · Ring II · LAU, CHO, HECKE, MAP, QING · moves 87 · score 3/7"
+    },
+    {
+     "in": "hint",
+     "out": [
+      "Show your soul to the clerk."
+     ],
+     "status": "THE SEVEN COLOURS · GREEN 4/7 · Ring II · LAU, CHO, HECKE, MAP, QING · moves 88 · score 3/7"
+    },
+    {
+     "in": "x stair",
+     "out": [
+      "The stair up is barred."
+     ],
+     "status": "THE SEVEN COLOURS · GREEN 4/7 · Ring II · LAU, CHO, HECKE, MAP, QING · moves 89 · score 3/7"
+    },
+    {
+     "in": "i",
+     "out": [
+      "You carry: the ROD, the CONE, the SOUL."
+     ],
+     "status": "THE SEVEN COLOURS · GREEN 4/7 · Ring II · LAU, CHO, HECKE, MAP, QING · moves 90 · score 3/7"
+    },
+    {
+     "in": "show soul to clerk",
+     "out": [
+      "The clerk checks your soul against its rods, nods, and stamps a card. \"A LAU,\" it says, \"your name on the chain. It goes with you into every QING.\" The gate swings open on the stair up."
+     ],
+     "status": "THE SEVEN COLOURS · GREEN 4/7 · Ring II · LAU, CHO, HECKE, MAP, QING · moves 91 · score 4/7"
+    },
+    {
+     "in": "x stair",
+     "out": [
+      "A narrow stair."
+     ],
+     "status": "THE SEVEN COLOURS · GREEN 4/7 · Ring II · LAU, CHO, HECKE, MAP, QING · moves 92 · score 4/7"
+    },
+    {
+     "in": "u",
+     "out": [
+      "THE MERIDIAN (BLUE)",
+      "Blue water light. A pipe of glass chambers runs the length of the wall: QI, MAI, XIA, XIE, ZI, PANG, and a seventh, GWAT, walled up in bone. The first chamber has a mouthpiece. A window.",
+      "A ledger lies open on a stand: what is known of this band.",
+      "Alley, an automaton of pins and brass, keeps you company.",
+      "The stair up is barred, and a stair leads down."
+     ],
+     "status": "THE SEVEN COLOURS · BLUE 5/7 · Ring III · the SOENG · moves 93 · score 4/7"
+    },
+    {
+     "in": "x pipe",
+     "out": [
+      "QI, MAI, XIA, XIE, ZI, PANG: breath, pulse, gorge, discharge, seed, flank. The seventh, GWAT, is bone: nobody has built it."
+     ],
+     "status": "THE SEVEN COLOURS · BLUE 5/7 · Ring III · the SOENG · moves 94 · score 4/7"
+    },
+    {
+     "in": "x chambers",
+     "out": [
+      "QI, MAI, XIA, XIE, ZI, PANG: breath, pulse, gorge, discharge, seed, flank. The seventh, GWAT, is bone: nobody has built it."
+     ],
+     "status": "THE SEVEN COLOURS · BLUE 5/7 · Ring III · the SOENG · moves 95 · score 4/7"
+    },
+    {
+     "in": "x chamber",
+     "out": [
+      "QI, MAI, XIA, XIE, ZI, PANG: breath, pulse, gorge, discharge, seed, flank. The seventh, GWAT, is bone: nobody has built it."
+     ],
+     "status": "THE SEVEN COLOURS · BLUE 5/7 · Ring III · the SOENG · moves 96 · score 4/7"
+    },
+    {
+     "in": "x glass",
+     "out": [
+      "QI, MAI, XIA, XIE, ZI, PANG: breath, pulse, gorge, discharge, seed, flank. The seventh, GWAT, is bone: nobody has built it."
+     ],
+     "status": "THE SEVEN COLOURS · BLUE 5/7 · Ring III · the SOENG · moves 97 · score 4/7"
+    },
+    {
+     "in": "x mouthpiece",
+     "out": [
+      "A worn brass mouthpiece on QI, the first chamber."
+     ],
+     "status": "THE SEVEN COLOURS · BLUE 5/7 · Ring III · the SOENG · moves 98 · score 4/7"
+    },
+    {
+     "in": "x qi",
+     "out": [
+      "A worn brass mouthpiece on QI, the first chamber."
+     ],
+     "status": "THE SEVEN COLOURS · BLUE 5/7 · Ring III · the SOENG · moves 99 · score 4/7"
+    },
+    {
+     "in": "x gwat",
+     "out": [
+      "Bone, sealed. GWAT is not on the chain."
+     ],
+     "status": "THE SEVEN COLOURS · BLUE 5/7 · Ring III · the SOENG · moves 100 · score 4/7"
+    },
+    {
+     "in": "x bone",
+     "out": [
+      "Bone, sealed. GWAT is not on the chain."
+     ],
+     "status": "THE SEVEN COLOURS · BLUE 5/7 · Ring III · the SOENG · moves 101 · score 4/7"
+    },
+    {
+     "in": "x ledger",
+     "out": [
+      "Charge travels outward: QI, MAI, XIA, XIE, ZI, PANG. XIA’s Charge is modExp(Qi, Mai, the Fomalhaute on your LAU): no Fomalhaute on your LAU, and Charge is 0. GWAT would close the chain, but GWAT is not deployed."
+     ],
+     "status": "THE SEVEN COLOURS · BLUE 5/7 · Ring III · the SOENG · moves 102 · score 4/7"
+    },
+    {
+     "in": "x notes",
+     "out": [
+      "Charge travels outward: QI, MAI, XIA, XIE, ZI, PANG. XIA’s Charge is modExp(Qi, Mai, the Fomalhaute on your LAU): no Fomalhaute on your LAU, and Charge is 0. GWAT would close the chain, but GWAT is not deployed."
+     ],
+     "status": "THE SEVEN COLOURS · BLUE 5/7 · Ring III · the SOENG · moves 103 · score 4/7"
+    },
+    {
+     "in": "x stand",
+     "out": [
+      "Charge travels outward: QI, MAI, XIA, XIE, ZI, PANG. XIA’s Charge is modExp(Qi, Mai, the Fomalhaute on your LAU): no Fomalhaute on your LAU, and Charge is 0. GWAT would close the chain, but GWAT is not deployed."
+     ],
+     "status": "THE SEVEN COLOURS · BLUE 5/7 · Ring III · the SOENG · moves 104 · score 4/7"
+    },
+    {
+     "in": "x window",
+     "out": [
+      "In the glass, the four bodies this wallet holds: Fomalhaute held, Fornax on your LAU, Tethys —, Phobos —."
+     ],
+     "status": "THE SEVEN COLOURS · BLUE 5/7 · Ring III · the SOENG · moves 105 · score 4/7"
+    },
+    {
+     "in": "x alley",
+     "out": [
+      "Alley is an automaton of pins and brass, a little taller than you, with a face like a chip: two closed eyes and a small w of a mouth."
+     ],
+     "status": "THE SEVEN COLOURS · BLUE 5/7 · Ring III · the SOENG · moves 106 · score 4/7"
+    },
+    {
+     "in": "talk to alley",
+     "out": [
+      "\"Every Su starts as a breath,\" Alley says, and taps the mouthpiece."
+     ],
+     "status": "THE SEVEN COLOURS · BLUE 5/7 · Ring III · the SOENG · moves 107 · score 4/7"
+    },
+    {
+     "in": "hint",
+     "out": [
+      "Blow into the pipe."
+     ],
+     "status": "THE SEVEN COLOURS · BLUE 5/7 · Ring III · the SOENG · moves 108 · score 4/7"
+    },
+    {
+     "in": "x stair",
+     "out": [
+      "The stair up is barred."
+     ],
+     "status": "THE SEVEN COLOURS · BLUE 5/7 · Ring III · the SOENG · moves 109 · score 4/7"
+    },
+    {
+     "in": "i",
+     "out": [
+      "You carry: the ROD, the CONE, the SOUL, the LAU."
+     ],
+     "status": "THE SEVEN COLOURS · BLUE 5/7 · Ring III · the SOENG · moves 110 · score 4/7"
+    },
+    {
+     "in": "blow",
+     "out": [
+      "You breathe into QI. The breath becomes a pulse in MAI, pools in the gorge of XIA, discharges through XIE, takes seed in ZI and pushes out at the flank of PANG. GWAT stays dark: nobody has built it. Above, a latch lifts."
+     ],
+     "status": "THE SEVEN COLOURS · BLUE 5/7 · Ring III · the SOENG · moves 111 · score 5/7"
+    },
+    {
+     "in": "x stair",
+     "out": [
+      "A narrow stair."
+     ],
+     "status": "THE SEVEN COLOURS · BLUE 5/7 · Ring III · the SOENG · moves 112 · score 5/7"
+    },
+    {
+     "in": "u",
+     "out": [
+      "THE HEART (INDIGO)",
+      "Indigo light, and a heart of brass the size of a room, quite still. A vault door in the wall is marked CHAN. Plaques name the rest: SEI starts, CHOA plays and talks, CHEON takes the Su, RING carries it, META beats. A window.",
+      "A ledger lies open on a stand: what is known of this band.",
+      "Alley, an automaton of pins and brass, keeps you company.",
+      "The stair up is barred, and a stair leads down."
+     ],
+     "status": "THE SEVEN COLOURS · INDIGO 6/7 · Ring IV · CHAN, SEI, YUE, CHOA, CHEON, RING, META · moves 113 · score 5/7"
+    },
+    {
+     "in": "x heart",
+     "out": [
+      "A brass heart, still. It beats only when there is somewhere for the beat to go."
+     ],
+     "status": "THE SEVEN COLOURS · INDIGO 6/7 · Ring IV · CHAN, SEI, YUE, CHOA, CHEON, RING, META · moves 114 · score 5/7"
+    },
+    {
+     "in": "x meta",
+     "out": [
+      "A brass heart, still. It beats only when there is somewhere for the beat to go."
+     ],
+     "status": "THE SEVEN COLOURS · INDIGO 6/7 · Ring IV · CHAN, SEI, YUE, CHOA, CHEON, RING, META · moves 115 · score 5/7"
+    },
+    {
+     "in": "x vault",
+     "out": [
+      "A round door marked CHAN. It opens a vault for whoever stands in front of it."
+     ],
+     "status": "THE SEVEN COLOURS · INDIGO 6/7 · Ring IV · CHAN, SEI, YUE, CHOA, CHEON, RING, META · moves 116 · score 5/7"
+    },
+    {
+     "in": "x chan",
+     "out": [
+      "A round door marked CHAN. It opens a vault for whoever stands in front of it."
+     ],
+     "status": "THE SEVEN COLOURS · INDIGO 6/7 · Ring IV · CHAN, SEI, YUE, CHOA, CHEON, RING, META · moves 117 · score 5/7"
+    },
+    {
+     "in": "x plaques",
+     "out": [
+      "SEI starts. CHOA plays and talks. CHEON takes the Su. RING carries it. META beats."
+     ],
+     "status": "THE SEVEN COLOURS · INDIGO 6/7 · Ring IV · CHAN, SEI, YUE, CHOA, CHEON, RING, META · moves 118 · score 5/7"
+    },
+    {
+     "in": "x plaque",
+     "out": [
+      "SEI starts. CHOA plays and talks. CHEON takes the Su. RING carries it. META beats."
+     ],
+     "status": "THE SEVEN COLOURS · INDIGO 6/7 · Ring IV · CHAN, SEI, YUE, CHOA, CHEON, RING, META · moves 119 · score 5/7"
+    },
+    {
+     "in": "x ledger",
+     "out": [
+      "CHAN.Yan finds your YUE from your wallet, and SEI.Start wakes it. CHEON.Su is the move: your Hypobar here grows by the QING’s Omega, your Epibar by your own Omicron, and you get one YUE. META.Beat takes a Waat, not an address; missing one of the four holdings, it panics."
+     ],
+     "status": "THE SEVEN COLOURS · INDIGO 6/7 · Ring IV · CHAN, SEI, YUE, CHOA, CHEON, RING, META · moves 120 · score 5/7"
+    },
+    {
+     "in": "x notes",
+     "out": [
+      "CHAN.Yan finds your YUE from your wallet, and SEI.Start wakes it. CHEON.Su is the move: your Hypobar here grows by the QING’s Omega, your Epibar by your own Omicron, and you get one YUE. META.Beat takes a Waat, not an address; missing one of the four holdings, it panics."
+     ],
+     "status": "THE SEVEN COLOURS · INDIGO 6/7 · Ring IV · CHAN, SEI, YUE, CHOA, CHEON, RING, META · moves 121 · score 5/7"
+    },
+    {
+     "in": "x stand",
+     "out": [
+      "CHAN.Yan finds your YUE from your wallet, and SEI.Start wakes it. CHEON.Su is the move: your Hypobar here grows by the QING’s Omega, your Epibar by your own Omicron, and you get one YUE. META.Beat takes a Waat, not an address; missing one of the four holdings, it panics."
+     ],
+     "status": "THE SEVEN COLOURS · INDIGO 6/7 · Ring IV · CHAN, SEI, YUE, CHOA, CHEON, RING, META · moves 122 · score 5/7"
+    },
+    {
+     "in": "x window",
+     "out": [
+      "In the glass, your vault and your Su: — (not read)."
+     ],
+     "status": "THE SEVEN COLOURS · INDIGO 6/7 · Ring IV · CHAN, SEI, YUE, CHOA, CHEON, RING, META · moves 123 · score 5/7"
+    },
+    {
+     "in": "x alley",
+     "out": [
+      "Alley is an automaton of pins and brass, a little taller than you, with a face like a chip: two closed eyes and a small w of a mouth."
+     ],
+     "status": "THE SEVEN COLOURS · INDIGO 6/7 · Ring IV · CHAN, SEI, YUE, CHOA, CHEON, RING, META · moves 124 · score 5/7"
+    },
+    {
+     "in": "talk to alley",
+     "out": [
+      "\"It either beats or it doesn't,\" says Alley. \"It has nothing to fill yet.\""
+     ],
+     "status": "THE SEVEN COLOURS · INDIGO 6/7 · Ring IV · CHAN, SEI, YUE, CHOA, CHEON, RING, META · moves 125 · score 5/7"
+    },
+    {
+     "in": "hint",
+     "out": [
+      "Open the vault, then touch the heart."
+     ],
+     "status": "THE SEVEN COLOURS · INDIGO 6/7 · Ring IV · CHAN, SEI, YUE, CHOA, CHEON, RING, META · moves 126 · score 5/7"
+    },
+    {
+     "in": "x stair",
+     "out": [
+      "The stair up is barred."
+     ],
+     "status": "THE SEVEN COLOURS · INDIGO 6/7 · Ring IV · CHAN, SEI, YUE, CHOA, CHEON, RING, META · moves 127 · score 5/7"
+    },
+    {
+     "in": "i",
+     "out": [
+      "You carry: the ROD, the CONE, the SOUL, the LAU."
+     ],
+     "status": "THE SEVEN COLOURS · INDIGO 6/7 · Ring IV · CHAN, SEI, YUE, CHOA, CHEON, RING, META · moves 128 · score 5/7"
+    },
+    {
+     "in": "open vault",
+     "out": [
+      "CHAN opens a vault in your name: a YUE. It is yours alone, and whatever goes into it stays there."
+     ],
+     "status": "THE SEVEN COLOURS · INDIGO 6/7 · Ring IV · CHAN, SEI, YUE, CHOA, CHEON, RING, META · moves 129 · score 5/7"
+    },
+    {
+     "in": "touch heart",
+     "out": [
+      "The heart beats once. The floor shakes, every plaque rings, and the last stair is clear."
+     ],
+     "status": "THE SEVEN COLOURS · INDIGO 6/7 · Ring IV · CHAN, SEI, YUE, CHOA, CHEON, RING, META · moves 130 · score 6/7"
+    },
+    {
+     "in": "x stair",
+     "out": [
+      "A narrow stair."
+     ],
+     "status": "THE SEVEN COLOURS · INDIGO 6/7 · Ring IV · CHAN, SEI, YUE, CHOA, CHEON, RING, META · moves 131 · score 6/7"
+    },
+    {
+     "in": "u",
+     "out": [
+      "THE OUTER DOOR (VIOLET)",
+      "Violet, almost white. A door with four seals: WAR, WORLD, VITUS, H2O. It has no handle. A window looks out on a single counter.",
+      "A ledger lies open on a stand: what is known of this band.",
+      "Alley, an automaton of pins and brass, keeps you company.",
+      "A stair leads down."
+     ],
+     "status": "THE SEVEN COLOURS · VIOLET 7/7 · Ring V · not deployed · moves 132 · score 6/7"
+    },
+    {
+     "in": "x door",
+     "out": [
+      "WAR, WORLD, VITUS, H2O. None of them is on the chain: there is no address behind any seal."
+     ],
+     "status": "THE SEVEN COLOURS · VIOLET 7/7 · Ring V · not deployed · moves 133 · score 6/7"
+    },
+    {
+     "in": "x seals",
+     "out": [
+      "WAR, WORLD, VITUS, H2O. None of them is on the chain: there is no address behind any seal."
+     ],
+     "status": "THE SEVEN COLOURS · VIOLET 7/7 · Ring V · not deployed · moves 134 · score 6/7"
+    },
+    {
+     "in": "x seal",
+     "out": [
+      "WAR, WORLD, VITUS, H2O. None of them is on the chain: there is no address behind any seal."
+     ],
+     "status": "THE SEVEN COLOURS · VIOLET 7/7 · Ring V · not deployed · moves 135 · score 6/7"
+    },
+    {
+     "in": "x counter",
+     "out": [
+      "A counter of transactions sent by the one who deploys the contracts. When it moves past 712, a WORLD may follow."
+     ],
+     "status": "THE SEVEN COLOURS · VIOLET 7/7 · Ring V · not deployed · moves 136 · score 6/7"
+    },
+    {
+     "in": "x ledger",
+     "out": [
+      "WORLD.Code would claim a cell around a territory, and WAR.Faa would draw water. Neither is deployed. The game watches the deployer and lights them only when their addresses verify."
+     ],
+     "status": "THE SEVEN COLOURS · VIOLET 7/7 · Ring V · not deployed · moves 137 · score 6/7"
+    },
+    {
+     "in": "x notes",
+     "out": [
+      "WORLD.Code would claim a cell around a territory, and WAR.Faa would draw water. Neither is deployed. The game watches the deployer and lights them only when their addresses verify."
+     ],
+     "status": "THE SEVEN COLOURS · VIOLET 7/7 · Ring V · not deployed · moves 138 · score 6/7"
+    },
+    {
+     "in": "x stand",
+     "out": [
+      "WORLD.Code would claim a cell around a territory, and WAR.Faa would draw water. Neither is deployed. The game watches the deployer and lights them only when their addresses verify."
+     ],
+     "status": "THE SEVEN COLOURS · VIOLET 7/7 · Ring V · not deployed · moves 139 · score 6/7"
+    },
+    {
+     "in": "x window",
+     "out": [
+      "In the glass, the counter: the deployer's nonce. 712 at block 28,228,375."
+     ],
+     "status": "THE SEVEN COLOURS · VIOLET 7/7 · Ring V · not deployed · moves 140 · score 6/7"
+    },
+    {
+     "in": "x alley",
+     "out": [
+      "Alley is an automaton of pins and brass, a little taller than you, with a face like a chip: two closed eyes and a small w of a mouth."
+     ],
+     "status": "THE SEVEN COLOURS · VIOLET 7/7 · Ring V · not deployed · moves 141 · score 6/7"
+    },
+    {
+     "in": "talk to alley",
+     "out": [
+      "\"I have never seen it open,\" says Alley. \"Knock if you like.\""
+     ],
+     "status": "THE SEVEN COLOURS · VIOLET 7/7 · Ring V · not deployed · moves 142 · score 6/7"
+    },
+    {
+     "in": "hint",
+     "out": [
+      "Knock on the door."
+     ],
+     "status": "THE SEVEN COLOURS · VIOLET 7/7 · Ring V · not deployed · moves 143 · score 6/7"
+    },
+    {
+     "in": "x stair",
+     "out": [
+      "A narrow stair."
+     ],
+     "status": "THE SEVEN COLOURS · VIOLET 7/7 · Ring V · not deployed · moves 144 · score 6/7"
+    },
+    {
+     "in": "i",
+     "out": [
+      "You carry: the ROD, the CONE, the SOUL, the LAU, the YUE."
+     ],
+     "status": "THE SEVEN COLOURS · VIOLET 7/7 · Ring V · not deployed · moves 145 · score 6/7"
+    },
+    {
+     "in": "knock",
+     "out": [
+      "Nobody answers. The outer ring is not built: there is no WORLD on the chain yet, and nobody can open what is not there. The counter in the window is the one to watch.",
+      "",
+      "*** YOU HAVE SEEN THE SEVEN COLOURS ***",
+      "Score 7 of 7, in 146 moves. You can RESTART, UNDO, or keep walking."
+     ],
+     "status": "THE SEVEN COLOURS · VIOLET 7/7 · Ring V · not deployed · moves 146 · score 7/7"
+    }
+   ]
+  }
+ ]
+}
