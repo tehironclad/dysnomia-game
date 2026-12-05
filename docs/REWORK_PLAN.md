@@ -622,6 +622,8 @@ look-only tour**; characters = **her chip creatures replace the human bodies**; 
   optional, swap in place); the front door's right side is one scrolling column: who you are, NEXT, the sky + weather.
 - **12.15 Players as tardigrades** [x] (LEARNINGS §51; docs/RESEARCH_LAU_AND_GAME_2026-12-05.md). Each LAU grows its
   tardigrade from its Rod SHA's registers by her formula; her colour; the Shio, Rod and Cone printed on it.
+- **12.16 The Nothing** [x] (LEARNINGS §52). The beginning walked and typed, for new wallets only: a mote in the dark,
+  one lit step ahead, the world built step by step from the chain's answers, the gates into the territories.
 
 ## 6. Verification
 

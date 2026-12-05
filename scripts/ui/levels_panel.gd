@@ -19,6 +19,7 @@ var note := ""
 var _head: Label
 var _bar: ProgressBar
 var _note: Label
+var _walk: Button  ## a new wallet can walk the beginning instead (The Nothing)
 var _ladder: VBoxContainer
 var _work: VBoxContainer
 var _out: Label
@@ -101,6 +102,15 @@ func _init() -> void:
 	_bar.show_percentage = false
 	_bar.custom_minimum_size = Vector2(0, 8)
 	box.add_child(_bar)
+	_walk = Button.new()
+	_walk.text = "Walk it instead: begin in the Nothing"
+	_walk.tooltip_text = "The same steps as a place: walk to each lit thing, or type it. Each one is still signed in your wallet."
+	_walk.visible = false
+	_walk.pressed.connect(func():
+		var tree := get_tree()
+		close()
+		Travel.nothing(tree))
+	box.add_child(_walk)
 	_note = Label.new()
 	_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_note.add_theme_color_override("font_color", Color("#f9a8d4"))
@@ -148,6 +158,7 @@ func refresh_view() -> void:
 	_bar.value = pr[0] if u != true else Levels.level_of(facts, mv["facts"])
 	_note.text = note
 	_note.visible = note != ""
+	_walk.visible = Levels.is_new(facts) and not (get_tree().current_scene != null and get_tree().current_scene.scene_file_path == Travel.NOTHING_SCENE)
 	for c in _ladder.get_children():
 		c.queue_free()
 	var current := ""

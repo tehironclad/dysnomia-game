@@ -2168,3 +2168,24 @@ merged.
 - Sheets: `avatar_sheet.gd -- --mode=tardigrades --lau=0x…[,0x…]` (reads the chain, read-only). Tests:
   `tests/test_tardigrade.gd`.
 
+## 52. The Nothing: the beginning, walked and typed (2026-12-05)
+
+- Only for a wallet that checks out as new (`Levels.is_new`: connected, read, the beginning not done; not read = not
+  new). `Levels.open_beginning(tree)` sends it to The Nothing (`Travel.nothing`, `scenes/places/nothing_place.tscn`),
+  anyone else to the list (LevelsPanel, which offers "Walk it instead" to a new wallet). The front door's Beginning
+  levels door and its NEXT button ("Begin in the Nothing…") use it.
+- `NothingPlan` (pure): a station per level after Connect, on a path into the dark (gas ember, the forge, CHO's ring, the
+  name stone, SEI's egg, CHOA's heart, the Ⓐ well, the gates); `current`, `light` (only the next glows; optional ones
+  beside the path), `world(facts)` (ember, body + floor from the forge, ring, name, hatched, sky from Play, well, gates,
+  open), the narration (plain words, then the verb) and `parse` (CHECK, FORGE <name> <SYMBOL>, BIND, NAME, WAKE, PLAY,
+  SWAP, SU <n>, LOOK, NEXT, LEVELS, HELP, LEAVE; aliases).
+- `nothing_place.gd`: you are a mote of light until your LAU exists and its tardigrade is read (then the body shows: §51);
+  Use at a lit thing or T to type; the same calls as the menu (`OnboardingPanel.tx_for` → `Wallet.send`: simulate → sign
+  → receipt; then `Session.refresh`), Ⓐ through `SwapPanel`, the gates read like LevelsPanel's picks (Fornax ÷ Entropy,
+  one Multicall) and a first Su there warps you to that QING. The world changes only when the chain says so. Esc →
+  pause (Leave / Front door).
+- Hers: the steps (her own wizard: "Deploy LAU via Factory", "Enter CHO", "Start YUE Contract", "Activate Play & Mint
+  YUE"), "Enter the Void. Get a Soul.", minting "via interactive prompts". Ours: the place, its words and verbs.
+- Shots: `--scene=res://scenes/places/nothing_place.tscn --session=0x… --nothing=<level id|open>` (PREVIEW: forced facts,
+  nothing signed). Tests: `tests/test_nothing.gd`.
+

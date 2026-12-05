@@ -279,6 +279,25 @@ static func facts_now() -> Dictionary:
 	return facts_from(Session.wallet, Session.player, Session.forged_lau, rs, Session.bars, Session.bars_block)
 
 
+## Pure: does this wallet check out as a new player? Connected, its identity read, and the beginning not done. Unknown
+## (not read yet) is not new: The Nothing is only for a wallet the chain has answered for.
+static func is_new(facts: Dictionary) -> bool:
+	if facts.get("connect") != true:
+		return false
+	for id in UNLOCK:
+		if facts.get(id) == null:
+			return false
+	return unlocked(facts) == false
+
+
+## The beginning, wherever it is asked for: a new wallet walks it in The Nothing; anyone else gets the list.
+static func open_beginning(tree: SceneTree, note: String = "") -> void:
+	if is_new(facts_now()) and not tool_run():
+		Travel.nothing(tree)
+	else:
+		LevelsPanel.open(tree.root, note)
+
+
 ## Tool runs (-s scripts: screenshots, probes) are never gated.
 static func tool_run() -> bool:
 	var args := OS.get_cmdline_args()

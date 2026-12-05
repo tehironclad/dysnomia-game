@@ -341,6 +341,9 @@
   with a LAU + YUE + a QING of your own (a bar: `Session.bars`); until then one demo territory (look-only tour); unknown never
   locks; `-s` tools are never gated. Level 9 is a first `CHEON.Su` (only 14 rooms have a cover; Join changes nothing elsewhere).
   F4 (`levels`), the front door's "Beginning levels" door, the HUD tour line. Shot: `--levels [--session=0x…]`.
+- The Nothing (LEARNINGS §52): a NEW wallet (`Levels.is_new`) walks the beginning in black nothing as a mote, Use at the lit
+  step or T to type it (`NothingPlan.parse`); `Levels.open_beginning` routes; shot `--scene=res://scenes/places/nothing_place.tscn
+  --session=0x… --nothing=<step>`.
 - Radar (LEARNINGS §40): `Radar` on `HudV2`, F5 cycles off / HERE (this QING's players from the game server, turning with
   the view) / DYSNOMIA (QINGs with players online on the moon, `Net.room_counts()`). Shot: `--radar=here|dysnomia`.
 - Her eight basins (`BasinGame`, LEARNINGS §45): her TAXON experiments as cabinets on the arcade's front wall

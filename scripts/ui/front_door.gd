@@ -44,6 +44,7 @@ var _next_title: Label
 var _next_plain: Label
 var _path_open := false  ## the wallet check (AccessSteps) is folded until asked for
 var _wallet_check: Button
+var _next_go: Button  ## NEXT's button: "Begin in the Nothing…" for a new wallet, the list otherwise
 var _panels := {}
 var _summary: VBoxContainer
 var _sum_emblem: SpecimenPlate  ## your package (Qingdom.player: your LAU's, else your wallet's)
@@ -314,7 +315,7 @@ func _build_left() -> void:
 	gap.custom_minimum_size = Vector2(0, 10)
 	_left.add_child(gap)
 	_left.add_child(_door("wallet", "CONNECT WALLET", "MetaMask, Rabby… · a small window", _toggle_wallet))
-	_left.add_child(_door("levels", "BEGINNING LEVELS", "", func(): LevelsPanel.open(get_tree().root)))
+	_left.add_child(_door("levels", "BEGINNING LEVELS", "", func(): Levels.open_beginning(get_tree())))  # a new wallet walks it
 	_left.add_child(_door("explore", "EXPLORE WITHOUT A WALLET", "", _explore))
 	_left.add_child(_door("continue", "CONTINUE TO MY QING", "", _continue))
 	_left.add_child(_door("field", "THE FIELD", "%d QINGs · search · filters" % Registry.count(), func(): Travel.field(get_tree())))
@@ -468,7 +469,8 @@ func _build_right() -> void:
 	nb.add_child(nrow)
 	var lv := Button.new()
 	lv.text = "Beginning levels…"
-	lv.pressed.connect(func(): LevelsPanel.open(get_tree().root))
+	lv.pressed.connect(func(): Levels.open_beginning(get_tree()))
+	_next_go = lv
 	nrow.add_child(lv)
 	var wc := Button.new()
 	_wallet_check = wc
@@ -1109,6 +1111,8 @@ func _refresh_next(lf: Dictionary, lu, mv: Dictionary) -> void:
 	_next_plain.tooltip_text = String(step["call"])
 	_next_plain.mouse_filter = Control.MOUSE_FILTER_PASS
 	_wallet_check.visible = lu != true  # once the qingdom is open, the wallet check has done its job
+	if _next_go:
+		_next_go.text = "Begin in the Nothing…" if Levels.is_new(lf) else "Beginning levels…"
 
 
 ## The right column's width follows the window: as wide as RIGHT_W where there is room, never under the doors.

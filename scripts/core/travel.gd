@@ -8,6 +8,7 @@ const HALL_SCENE := "res://scenes/places/qing_hall.tscn"
 const VOID_SCENE := "res://scenes/places/void_place.tscn"
 const ARCADE_SCENE := "res://scenes/places/arcade_place.tscn"
 const PUB_SCENE := "res://scenes/places/sunny_pub.tscn"
+const NOTHING_SCENE := "res://scenes/places/nothing_place.tscn"  ## the beginning, walked (NothingPlan)
 
 ## A walk through a door in progress (DoorSequence): which territory door
 ## ("room" | "void" | "arcade") and which way. Read once on arrival.
@@ -81,6 +82,11 @@ static func void_place(tree: SceneTree) -> void:
 ## The current territory's arcade (cabinets, pool and cards).
 static func arcade(tree: SceneTree) -> void:
 	tree.change_scene_to_file(ARCADE_SCENE)
+
+
+## The Nothing: the beginning levels walked and typed, for a new wallet (Levels.is_new).
+static func nothing(tree: SceneTree) -> void:
+	tree.change_scene_to_file(NOTHING_SCENE)
 
 
 ## Sunny's Pub, in TehSunFlowrScioety QING.
