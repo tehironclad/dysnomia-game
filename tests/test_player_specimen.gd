@@ -9,6 +9,7 @@ const W3 := "0x765414e37d836d3efde7613d2c576d063a8340be"  ## QFN-01 Velella, cop
 
 func _avatar(civilian: bool = true) -> HumanAvatar:
 	var av := HumanAvatar.new()
+	av.chip = false  # the people's outfits (chip creatures: test_chip_creature.gd)
 	av.civilian = civilian
 	(Engine.get_main_loop() as SceneTree).root.add_child(av)
 	return av
@@ -209,6 +210,7 @@ func test_npc_seeds_are_stable() -> void:
 	eq(o["specimen"], PlayerSpecimen.for_npc(int(o["seed"])))
 	eq(Outfits.for_npc(4242), o, "Outfits.for_npc is stable")
 	var av := HumanAvatar.new()
+	av.chip = false  # the people's outfits (chip creatures: test_chip_creature.gd)
 	av.civilian = true
 	av.outfit_kind = String(o["kind"])
 	av.outfit_seed = int(o["seed"])

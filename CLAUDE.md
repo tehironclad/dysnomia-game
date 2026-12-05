@@ -72,6 +72,9 @@
   from. Under the Core, `DetailCull` gives every prop a screen-size visibility range and a shadow LOD,
   `LegibleLabels` keeps billboard labels readable or ends them; creature heads are one baked mesh
   (`AvatarHeads.bake`). Label3D: a left-aligned label *starts* at its position.
+- Characters are her QFN chip creatures by default (`ChipCreature`, LEARNINGS §41: the wearer's package standing on its pins,
+  her face on its top, her plate on its back; `chip_creature.gdshader`; one skinned mesh on the same rig). `Config.characters`
+  "people" brings back the bodies below; `HumanAvatar.chip`/`set_form`; tests that check outfits set `chip = false`.
 - The avatar is `scripts/player/human_avatar.gd`: regular-proportioned bodies dressed in outfits, on the
   Quaternius CC0 Universal rig, animated by the UAL clips in `assets/characters/quaternius/` (same 65 bones).
   Outfits (`outfits.gd`: 8 designs, palettes, `for_identity(wallet)` = what everyone sees, `local_choice` = the

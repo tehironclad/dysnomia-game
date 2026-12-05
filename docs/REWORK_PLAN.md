@@ -552,7 +552,7 @@ P9  [x] 9.1 [x] 9.2 [x] 9.3 [x] 9.4 [x] 9.5 [x] 9.6 [x] 9.7 [x] 9.8 [x] 9.9 [x] 
 P10 [x] 10.1 [x] 10.2 [x] 10.3 [x] 10.4 [x] 10.5 [x] 10.6   (2026-12-03; 10.4 records 3 places outside their design quarter; eight checks, two pair states, LEARNINGS §37)
 P11 [x] 11.K [x] 11.P1 [x] 11.P2 [x] 11.P3 [x] 11.P4 [x] 11.W1 [x] 11.W2 [x] 11.W3 [x] 11.W4 [x] 11.W5 [x] 11.L1 [x] 11.L2 [x] 11.L3 [x] 11.L4 [x] 11.L5 [x] 11.L6   (2026-12-03; no fractals left in the ground, sky, pictures or players)
     [x] 11.H1 [x] 11.H2 [x] 11.O   (2026-12-04; her pairs and SHA steps, from her notebook read in full; seen from outside)
-P12 [x] 12.0 [x] 12.1 [x] 12.2 [ ] 12.3 [ ] 12.4 [ ] 12.5 [ ] 12.6   (2026-12-05; the player's road: levels first)
+P12 [x] 12.0 [x] 12.1 [x] 12.2 [x] 12.3 [ ] 12.4 [ ] 12.5 [ ] 12.6   (2026-12-05; the player's road: levels first)
 ```
 
 ---
@@ -573,8 +573,9 @@ look-only tour**; characters = **her chip creatures replace the human bodies**; 
   never locks. Front door door "Beginning levels n of 6", the HUD's look-only tour line, F4. LEARNINGS §39.
 - **12.2 Radar** [x] (LEARNINGS §40). Toggle; players in this QING (the game server's room peers, positions); across Dysnomia (room
   counts per QING on the Field globe).
-- **12.3 Her chip creatures** [ ]. Every LAU a QFN chip creature generated from its package (organism die, laminate,
-  pins, bank colours), animated procedurally; replaces the Quaternius bodies and outfits.
+- **12.3 Her chip creatures** [x] (LEARNINGS §41). Every character her QFN mascot, generated from its wearer's package
+  (organism die, laminate, sixteen pins with their levels, bank colours): `ChipCreature` + `chip_creature.gdshader`, on the
+  same rig and clips (one skinned mesh, one draw call). The default; Settings / Your look → "people" keeps the outfits.
 - **12.4 Buildings from her packages** [ ]. Her packaging tiers (QFN-64, LFBGA-256, TSSOP-56, QSOP-28, DIP-40, PLL-44,
   CBGA-361…) and her finishes as the territory's buildings.
 - **12.5 The site's arcade games in the arcades** [ ]. NoNukes, Ssang, the cartridges and the site's other games as

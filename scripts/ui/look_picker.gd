@@ -17,6 +17,9 @@ var _heads: Dictionary = {}    # kind → TextureButton
 var _outfits: Dictionary = {}  # kind → Button
 var _bodies: Dictionary = {}   # kind → Button
 var _status: Label
+var _form: Label
+var _people: CheckButton
+var _people_only: Array = []  # the head and outfit sections: shown in the people form only
 
 
 ## Whose look this screen edits: the wallet, or the visitor's.
@@ -65,11 +68,26 @@ func _init() -> void:
 	lede.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	lede.text = "The chain gives a player their head (from the LAU's name). Pick what you wear on this machine; a wallet's outfit is what everyone else sees."
 	col.add_child(lede)
-	col.add_child(_heading("HEAD"))
+	# The form (WP 12.3): her chip creatures (the default) or people in outfits.
+	col.add_child(_heading("FORM"))
+	_form = Label.new()
+	_form.theme_type_variation = "MutedLabel"
+	_form.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_form.custom_minimum_size = Vector2(520, 0)
+	col.add_child(_form)
+	_people = CheckButton.new()
+	_people.text = "People in outfits instead (this machine)"
+	_people.toggled.connect(_pick_form)
+	col.add_child(_people)
+	_people_only.append(lede)
+	var hh := _heading("HEAD")
+	_people_only.append(hh)
+	col.add_child(hh)
 	var grid := HFlowContainer.new()
 	grid.add_theme_constant_override("h_separation", 6)
 	grid.add_theme_constant_override("v_separation", 6)
 	col.add_child(grid)
+	_people_only.append(grid)
 	var from_chain := Button.new()
 	from_chain.text = "from my LAU"
 	from_chain.tooltip_text = "The head the chain gives you (a visitor: the bear)"
@@ -92,11 +110,14 @@ func _init() -> void:
 		b.pressed.connect(_pick_head.bind(k))
 		grid.add_child(b)
 		_heads[k] = b
-	col.add_child(_heading("OUTFIT"))
+	var oh := _heading("OUTFIT")
+	_people_only.append(oh)
+	col.add_child(oh)
 	var orow := HFlowContainer.new()
 	orow.add_theme_constant_override("h_separation", 6)
 	orow.add_theme_constant_override("v_separation", 6)
 	col.add_child(orow)
+	_people_only.append(orow)
 	var wallet_outfit := Button.new()
 	wallet_outfit.text = "from my wallet"
 	wallet_outfit.tooltip_text = "What everyone sees: the outfit your wallet address picks"
@@ -172,8 +193,23 @@ func refresh() -> void:
 	var body := AvatarHeads.local_body(k)
 	for b in _bodies:
 		(_bodies[b] as BaseButton).button_pressed = b == body
+	var people := Config.characters == "people"
+	_people.set_pressed_no_signal(people)
+	for n in _people_only:
+		(n as Control).visible = people
+	var spec := PlayerSpecimen.for_wallet(Session.wallet)
+	_form.text = ("You are a person in an outfit, with your LAU's head. Off, you are her QFN mascot again." if people
+		else ("You are her QFN mascot: your package standing on its pins (%s, %s laminate), her face on its top, her plate on its back, every pad lit by its level. Everyone sees the same; it comes from your wallet." % [PlayerSpecimen.title(spec), spec.material]
+			if not spec.is_empty() else "You are her QFN mascot. Connect a wallet and your own package draws it: its organism, laminate and pads."))
 	_status.text = ("Saved for wallet %s on this machine." % AccessGates.short(k)) if k != VISITOR \
 		else "Saved for visits without a wallet, on this machine. Connect a wallet and its own look applies."
+
+
+func _pick_form(people: bool) -> void:
+	Config.characters = "people" if people else "chip"
+	Config.save_settings()
+	refresh()
+	Session.changed.emit()
 
 
 func _pick_head(kind: String) -> void:

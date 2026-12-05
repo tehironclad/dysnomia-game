@@ -92,6 +92,7 @@ func test_palettes_fill_every_slot() -> void:
 func test_avatar_wears_and_changes_outfits() -> void:
 	var root: Window = (Engine.get_main_loop() as SceneTree).root
 	var av := HumanAvatar.new()
+	av.chip = false  # the people's outfits (chip creatures: test_chip_creature.gd)
 	av.civilian = true
 	av.outfit_kind = "robe"
 	root.add_child(av)

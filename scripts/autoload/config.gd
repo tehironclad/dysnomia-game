@@ -54,6 +54,9 @@ var fov: float = 70.0
 ## Weather from the chain (SkyWeather): dust storms and meteor showers that block
 ## hashes roll. Off = the sky stays clear (the forecast is still shown).
 var weather_enabled: bool = true
+## What characters are (WP 12.3): "chip", her QFN mascots from each wearer's package (the default), or "people",
+## the outfitted bodies with creature heads. Read by HumanAvatar when an avatar is made.
+var characters: String = "chip"
 ## A smaller HUD: the territory card's first facts and the acts only (no activity feed, goals, rewards line).
 var compact_hud: bool = false
 ## The season's name on the HUD clock (Season); off unless wanted.
@@ -768,6 +771,7 @@ func save_settings() -> void:
 	c.set_value("controls", "invert_y", invert_y)
 	c.set_value("controls", "fov", fov)
 	c.set_value("world", "weather", weather_enabled)
+	c.set_value("world", "characters", characters)
 	c.set_value("display", "compact_hud", compact_hud)
 	c.set_value("display", "season_on_clock", season_on_clock)
 	c.set_value("audio", "master_volume", master_volume)
@@ -807,6 +811,7 @@ func load_settings() -> void:
 	invert_y = bool(c.get_value("controls", "invert_y", invert_y))
 	fov = float(c.get_value("controls", "fov", fov))
 	weather_enabled = bool(c.get_value("world", "weather", weather_enabled))
+	characters = "people" if String(c.get_value("world", "characters", characters)) == "people" else "chip"
 	compact_hud = bool(c.get_value("display", "compact_hud", compact_hud))
 	season_on_clock = bool(c.get_value("display", "season_on_clock", season_on_clock))
 	master_volume = float(c.get_value("audio", "master_volume", master_volume))

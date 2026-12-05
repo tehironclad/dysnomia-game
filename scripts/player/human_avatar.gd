@@ -20,6 +20,12 @@ extends Node3D
 ## it was first dressed with (PlayerSpecimen.for_npc); anyone else wears none
 ## (the plate shows an unread package). Only uniforms change per wearer.
 ##
+## Chip creatures (WP 12.3, 2026-12-05; the default, Settings › "Characters"): every character is her QFN mascot
+## instead (ChipCreature: the wearer's package standing up on gold pin legs, her face on its top, her plate on its
+## underside), on the same rig and clips; no outfit, no creature head (accessories ride the package's top edge).
+## `chip` is read from Config.characters when the avatar is made; set it before adding the avatar to the tree to
+## force either form (tests, tools).
+##
 ## Locomotion picks Idle / Walk / Jog / Sprint by speed, matching playback to
 ## the ground speed so the feet don't skate; Crouch, Jump (start, loop, land)
 ## and a swimming stroke for jetpack flight. Blends are crossfades.
@@ -74,6 +80,12 @@ var hold_clip := ""
 var hold_speed := 1.0
 ## Set before adding to the tree: an off-duty NPC (no badge, patch or jetpack).
 var civilian := false
+## Her chip creature (ChipCreature) rather than a person in an outfit; from Config.characters at creation.
+var chip := true
+var _chip_mat: ShaderMaterial
+var _chip_design := {}
+var _eyes := -1.0
+var _still := 0.0
 var _vel := Vector3.ZERO
 var _on_floor := true
 var _flying := false
@@ -121,6 +133,20 @@ var _glove_right: Node3D:
 		return _hand_r
 
 
+func _init() -> void:
+	chip = chip_default()
+
+
+## The form characters take on this machine: Config.characters ("chip", the default, or "people").
+static func chip_default() -> bool:
+	var ml := Engine.get_main_loop() as SceneTree
+	var cfg: Node = ml.root.get_node_or_null("Config") if ml and ml.root else null
+	if cfg == null:
+		return true
+	var v = cfg.get("characters")
+	return v == null or String(v) != "people"
+
+
 func _ready() -> void:
 	extras = AvatarExtras.new()
 	extras.name = "Extras"
@@ -158,6 +184,9 @@ func _build(kind: String) -> void:
 	body.name = "Body"
 	add_child(body)
 	skeleton = body.get_node("Armature/Skeleton3D")
+	_chip_mat = null
+	if chip:
+		ChipCreature.shift_arms(skeleton)
 	anim = AnimationPlayer.new()
 	anim.name = "Anim"
 	body.add_child(anim)
@@ -193,7 +222,7 @@ func set_outfit(kind: String, seed_value: int = -1) -> void:
 	if kind == outfit_kind and (seed_value < 0 or seed_value == outfit_seed) and outfit_mesh != null:
 		return
 	outfit_kind = kind
-	if skeleton:
+	if skeleton and not chip:  # a chip creature wears no outfit
 		_redress()
 
 
@@ -207,10 +236,15 @@ func wear_identity(wallet: String) -> void:
 
 ## Wears `spec` (PlayerSpecimen.for_wallet / for_npc; {} = none) on whatever design is worn.
 func set_specimen(spec: Dictionary) -> void:
+	if chip and skeleton and spec == specimen and outfit_mesh != null:
+		return  # Gear re-applies it on every Session change: a chip creature is rebuilt only for a new package
 	specimen = spec
 	specimen_source = "given" if spec.is_empty() else String(spec.get("source", "given"))
 	if skeleton:
-		_apply_colors()
+		if chip:
+			_redress()  # the package shapes the creature (its pins), not only its colours
+		else:
+			_apply_colors()
 
 
 func _redress() -> void:
@@ -259,6 +293,9 @@ func _material(atlas: String) -> Material:
 ## The outfit: one skinned mesh (OutfitTailor) under the skeleton, its
 ## colours from Outfits.colors(kind, seed); plus, on duty, the Ⓐ badge.
 func _dress() -> void:
+	if chip:
+		_dress_chip()
+		return
 	var o := OutfitTailor.build(body_kind, outfit_kind)
 	_anchors = o["anchors"]
 	if specimen_source == "" and civilian:
@@ -295,7 +332,42 @@ func _dress() -> void:
 	_build_back()
 
 
+## Her chip creature from the wearer's package (ChipCreature): one skinned mesh, one material.
+func _dress_chip() -> void:
+	if specimen_source == "" and civilian:
+		specimen = PlayerSpecimen.for_npc(outfit_seed)
+		specimen_source = "npc"
+	_anchors = {}
+	_outfit_mats.clear()
+	_skin_mat = null
+	_trim_mat = null
+	_boot_mat = null
+	_chip_design = ChipCreature.design(specimen)
+	outfit_mesh = MeshInstance3D.new()
+	outfit_mesh.name = "Chip"
+	outfit_mesh.mesh = ChipCreature.mesh(skeleton, body_kind, _chip_design)
+	skeleton.add_child(outfit_mesh)
+	outfit_mesh.skeleton = NodePath("..")
+	_chip_mat = ChipCreature.material(_chip_design, specimen)
+	outfit_mesh.material_override = _chip_mat
+	_eyes = -1.0
+	if civilian:
+		return
+	# The jetpack's flames come out from under the package's back.
+	var c := ChipCreature.centre(skeleton)
+	_back = _attach("spine_03", Vector3(0.0, c.y - ChipCreature.SIDE * 0.5 + 0.02, c.z - ChipCreature.DEPTH * 0.5 - 0.03) - _rest_origin("spine_03"))
+	var h: Node3D = _back.get_node("Holder")
+	for f in [extras._flame_left, extras._flame_right]:
+		if f:
+			f.get_parent().remove_child(f)
+			h.add_child(f)
+
+
 func _apply_colors() -> void:
+	if chip:
+		if _chip_mat:
+			ChipCreature.apply(_chip_mat, _chip_design, specimen, _grey)
+		return
 	var c := _colors.duplicate()
 	c.merge(_overrides, true)
 	var sp := PlayerSpecimen.shader_params(specimen)
@@ -524,6 +596,20 @@ func set_head(kind: String, accessories: Array = []) -> void:
 	if _head_attach:
 		_head_attach.queue_free()
 		_head_attach = null
+	if chip:
+		# No head: the package is the face. Accessories (a crown, a halo…) ride its top edge.
+		var c := ChipCreature.centre(skeleton)
+		_head_attach = _attach("spine_03", Vector3(0.0, c.y + ChipCreature.SIDE * 0.5, c.z) - _rest_origin("spine_03"))
+		_head = Node3D.new()
+		_head.scale = Vector3.ONE * HEAD_SCALE * 1.5
+		_head_attach.get_node("Holder").add_child(_head)
+		for a in accessories:
+			_head.add_child(AvatarHeads.accessory(a, 0.0))
+		if _grey:
+			_grey = false
+			modulate_grey(true)
+		_self_layer()
+		return
 	var creature := kind != "human"
 	# On the neck (the Head bone itself is collapsed when a creature head is worn).
 	_head_attach = _attach("neck_01", Vector3(0.0, 0.045, 0.03))
@@ -650,10 +736,20 @@ func _process(delta: float) -> void:
 		else:
 			_play("Sprint", clampf(speed / CLIP_SPEED["Sprint"], 0.9, 2.4))
 	_air_t = 0.0 if _on_floor else _air_t + delta
+	if _chip_mat:
+		# Her closed ^ ^ at rest; open eyes on the move (and a moment after).
+		var moving := speed > 0.6 or _flying or _react != "" or not _on_floor
+		_still = 0.0 if moving else _still + delta
+		var want := 1.0 if _still < 0.9 else 0.0
+		if want != _eyes:
+			_eyes = want
+			_chip_mat.set_shader_parameter("eyes", want)
 	if _on_floor:
 		_fall_speed = 0.0
 	_was_on_floor = _on_floor
 	anim.advance(delta)
+	if chip:
+		_chip_upright()
 	if _fly_blend > 0.0:
 		_fly_pose(delta)
 	else:
@@ -669,6 +765,22 @@ func _process(delta: float) -> void:
 		body.rotation.z = _bank
 	if overlay != Transform3D.IDENTITY:
 		body.transform = overlay * body.transform
+
+
+## A chip creature stands straighter than a person: the package is one rigid slab on spine_03, so a person's lean
+## reads twice as far on it. The clip's bend of the three spine bones is damped toward their rest.
+const CHIP_UPRIGHT := 0.6
+var _spine_ids := PackedInt32Array()
+
+
+func _chip_upright() -> void:
+	if _spine_ids.is_empty() or (_spine_ids.size() > 0 and _spine_ids[0] >= skeleton.get_bone_count()):
+		_spine_ids = PackedInt32Array([skeleton.find_bone("spine_01"), skeleton.find_bone("spine_02"), skeleton.find_bone("spine_03")])
+	for b in _spine_ids:
+		if b < 0:
+			continue
+		var rest := skeleton.get_bone_rest(b).basis.get_rotation_quaternion()
+		skeleton.set_bone_pose_rotation(b, skeleton.get_bone_pose_rotation(b).slerp(rest, CHIP_UPRIGHT))
 
 
 ## The flying pose, layered over the clip: arms down along the sides and swept
@@ -801,6 +913,17 @@ func set_crow(on: bool) -> void:
 	extras.set_crow(on)
 
 
+## Where a crow perches (AvatarExtras), in world space: on the package's top edge, over the wearer's right arm. null:
+## a person's right shoulder.
+func perch_point():
+	if not chip or skeleton == null:
+		return null
+	var b := skeleton.find_bone("spine_03")
+	var c := ChipCreature.centre(skeleton)
+	var local := skeleton.get_bone_global_rest(b).affine_inverse() * Vector3(-0.17, c.y + ChipCreature.SIDE * 0.5 + 0.06, c.z)
+	return skeleton.global_transform * skeleton.get_bone_global_pose(b) * local
+
+
 ## Seated in a vehicle (GarageSite): hold `clip` ("" = back on foot).
 func set_seated(clip: String) -> void:
 	_seat_clip = clip
@@ -834,6 +957,15 @@ func set_flying(_on: bool) -> void:
 ## Kept for the territory scene; the suit has no power lines to light.
 func set_territory_power(_p: float) -> void:
 	pass
+
+
+## The form, on the fly (the local player's pick in LookPicker): her chip creature or a person in an outfit.
+func set_form(as_chip: bool) -> void:
+	if as_chip == chip:
+		return
+	chip = as_chip
+	if skeleton:
+		_build(body_kind)
 
 
 ## A local body choice ("male"/"female"), like the head picker.

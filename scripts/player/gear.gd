@@ -73,6 +73,8 @@ func refresh() -> void:
 	var w := Session.wallet
 	_apply(Session.bars.size() > 0, Session.bars.size(), Session.leading.size() > 0, Session.ladder_rank == 1)
 	var model := get_parent().get_node_or_null("PlayerModel")
+	if model and model.has_method("set_form"):
+		model.set_form(HumanAvatar.chip_default())  # Settings / LookPicker: chip creature or person
 	if model and model.has_method("set_specimen"):
 		# What every viewer sees on this avatar: the wallet's package ({} with no wallet: an unread plate).
 		model.set_specimen(PlayerSpecimen.for_wallet(w))

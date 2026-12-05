@@ -10,6 +10,7 @@ extends SceneTree
 ## design, colours and specimen, PlayerSpecimen), facing you above and turned away below (the back print).
 ## `closeup`: the first wallet (or --npc seed) front and back, near. --civilian drops the Ⓐ and jetpack.
 ## Nothing here touches the chain: a specimen is pure (the wallet's Aura picks it).
+## Characters are her chip creatures (ChipCreature) unless Settings says people; --people / --chips force either.
 
 var _out := ""
 var _mode := "heads"
@@ -25,6 +26,7 @@ var _npc := -1
 var _fov := 0.0
 var _only: Array = []
 var _civilian := false
+var _chip = null  ## null: the setting's; true/false: --chips / --people
 
 
 func _initialize() -> void:
@@ -43,6 +45,10 @@ func _initialize() -> void:
 			_seed = int(a.substr(7))
 		elif a.begins_with("--pose="):
 			_pose = a.substr(7)
+		elif a == "--people":
+			_chip = false
+		elif a == "--chips":
+			_chip = true
 		elif a == "--civilian":
 			_civilian = true  # off duty: no badge, patch or jetpack (as NPCs)
 		elif a.begins_with("--only="):
@@ -98,6 +104,8 @@ func _model(kind: String, acc: Array, at: Vector3) -> Node3D:
 	var m := Node3D.new()
 	m.set_script(load("res://scripts/player/human_avatar.gd"))
 	m.set("civilian", _civilian)
+	if _chip != null:
+		m.set("chip", _chip)
 	m.position = at
 	current_scene.add_child(m)
 	if _npc >= 0:

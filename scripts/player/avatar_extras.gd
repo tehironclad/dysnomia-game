@@ -63,6 +63,10 @@ func _build_crow() -> void:
 ## Where the crow perches: on the avatar's right shoulder, in this node's space.
 func _perch_point() -> Vector3:
 	var av := get_parent()
+	if av and av.has_method("perch_point"):
+		var pp = av.perch_point()  # a chip creature: the package's top edge
+		if pp != null:
+			return to_local(pp)
 	var sk: Skeleton3D = av.get("skeleton") if av else null
 	if sk:
 		var b := sk.find_bone("clavicle_r")

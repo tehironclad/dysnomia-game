@@ -1899,3 +1899,34 @@ merged.
   their QING, asked every 10 s), sized by count, the busiest named. Presence is the game server's, off chain: "online
   now"; with no server it says "offline" and shows only you. Shot: `--radar=here|dysnomia` (never writes radar.cfg).
 
+## 41. Her chip creatures (2026-12-05)
+
+- Her auncient repro proof (pp. 1–3, 7, "QFN Discharge Turtle Graphics (uwu edition)") draws chips as characters: a
+  peach-tan square chip, gold pins all round as legs, a kawaii face (closed ^ ^ eyes, pink cheeks), each named for its
+  organism. Every character in the game is now one (`ChipCreature`, `scripts/player/chip_creature.gd`), drawn from its
+  wearer's package (`PlayerSpecimen`: a player's WALLET, an NPC's seed, the Steward's land), so every machine draws the
+  same creature for the same wallet. The player chose it ("her chip creatures replace the humans").
+- What comes from her and what is ours: the package (QFN-16, her pin order, pads lit by level, the die paddle with the
+  organism's motif, the laminate, the pin-1 dot, the ruby of a foil organism) and the mascot's look (peach-tan, gold pins
+  as legs, ^ ^ eyes, pink cheeks) are hers. Ours: the mould tinted 12 % by the organism's class colour
+  (`OrganismClass.color`; ORIGO, the bare die, is silicon), which pins are limbs (pin 6 the right arm, pin 15 the left,
+  pins 10 and 11 the legs), stub length by the bank's mean level (0.045 m + 0.02 m a level; no number: 0.032 m, unlit),
+  open eyes on the move with a blink, the die motif printed under the face as a part marking.
+- Orientation: the top (the face) looks forward (+Z); the underside (her plate as she draws it) looks back, which is the
+  side the third-person camera sees. East is the wearer's right (−X), so seen from behind her drawing reads unmirrored;
+  the top is its mirror (pin-1 dot top right). `ChipCreature.pin_at(p)` maps her pad centres to the package.
+- Build: one skinned mesh per (body, stub lengths), built in the skeleton's rest space with every part rigid on one bone
+  (Godot makes the skin from the rest when none is given), one `ShaderMaterial` per wearer (`chip_creature.gdshader`
+  includes `qfn_plate.gdshaderinc`; parts are told apart by UV2.x, a lit tip's pin by UV2.y). One draw call a creature.
+  The shoulders move out to the package's edge by changing upperarm_l/r's REST on that avatar's own rig (no UAL clip
+  keys an arm bone's position, so the clips swing the arms from there); the spine's bend is damped 60 % toward rest
+  each frame (`HumanAvatar._chip_upright`: a person's lean reads twice as far on a rigid slab).
+- `HumanAvatar` keeps its API (every caller unchanged: player, remote players, PlazaLife/ambient NPCs, the Steward,
+  speaker echoes, the rave crowd and DJ, the pub, arcade dives). `chip` comes from `Config.characters` ("chip" default,
+  "people") when an avatar is made; `set_form` switches the local player live (LookPicker "People in outfits instead",
+  Settings › Graphics). In chip form: no outfit or creature head (accessories ride the package's top edge), the
+  jetpack's flames come from under the back, the crow perches on the top edge (`perch_point`), `set_specimen` rebuilds
+  only for a new package (Gear re-applies it on every Session change). Tests that check outfits set `chip = false`.
+- Shots: `avatar_sheet.gd -- --mode=specimens|closeup|poses --wallet=0x…` (`--people` / `--chips` force a form).
+  Tests: `tests/test_chip_creature.gd`.
+
