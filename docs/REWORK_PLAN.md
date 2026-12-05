@@ -590,6 +590,10 @@ look-only tour**; characters = **her chip creatures replace the human bodies**; 
   already reads (bars per QING, boards led, the Hypobar ladder, YUE mints by day), each naming its move and what it
   lights in the world (spark, halo, ring, crown, the streak flame). Still to add as levels when their facts are read
   per wallet: a first room line, a Beat, a fair round, a border crossing, Fuel.
+- **12.7 Her moieties and her 22** [x] (LEARNINGS §44; from docs/STUDY_2026-12-05_AUNCIENT_QFN_TSFI.md items 3 and 6).
+  ■ Raven / ◆ Eagle from each player's own bars (`Moiety`): your side over every QING on the identity card, everyone's
+  side here on the towers' tags and bands, the remote tags and the HUD's SIDES HERE; the music in her 22 equal steps
+  (`Edo22`) with the territory's EDO-22 detent as the tonic (drone, block notes, the rave).
 
 ## 6. Verification
 

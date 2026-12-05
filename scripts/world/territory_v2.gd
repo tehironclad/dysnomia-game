@@ -244,7 +244,7 @@ func _ready() -> void:
 	score.name = "Score"
 	add_child(score)
 	if view == "" or OS.get_cmdline_user_args().has("--score"):
-		score.play_for(String(territory["address"]), terrain.params, String(territory.get("entropy", "1")))
+		score.play_for(String(territory["address"]), terrain.params, String(territory.get("entropy", "1")), QfnPackage.of(territory).get("edo"))
 		var life := ScoreLife.new()  # a note per block, a swell when bars move, a kick on a Beat
 		life.name = "ScoreLife"
 		add_child(life)

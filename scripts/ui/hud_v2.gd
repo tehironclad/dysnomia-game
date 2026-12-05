@@ -153,7 +153,7 @@ func _build_where() -> void:
 	grid.add_theme_constant_override("v_separation", 2)
 	col.add_child(grid)
 	for row in [["omega", "Ω PER SU"], ["hypo", "HYPOBAR"], ["epi", "EPIBAR HERE"],
-			["reactors", "REACTORS"], ["door", "COVER CHARGE"], ["dev", "TIER"], ["you", "YOU HERE"]]:
+			["reactors", "REACTORS"], ["door", "COVER CHARGE"], ["dev", "TIER"], ["you", "YOU HERE"], ["sides", "SIDES HERE"]]:
 		# Less clutter: Epibar, reactors and the cover live in the Inspector (H) and
 		# the act tracker; the facts are still read and kept current.
 		var shown: bool = not row[0] in COMPACT_HIDDEN
@@ -390,6 +390,7 @@ func _on_state() -> void:
 	_facts["reactors"].set_fact(_state.reactors)
 	_facts["door"].set_fact(_state.cover_charge, func(v): return "none — door open" if BigInt.is_zero(BigInt.coerce(v)) else tok.call(v) + " (asset)")
 	_facts["you"].set_fact(you_fact(_state, Session.wallet))
+	_facts["sides"].set_fact(sides_fact(_state))
 	_facts["dev"].set_fact(dev_fact(_state))
 	if _state.block > 0 and _state.block != _read_block:
 		_read_block = _state.block
@@ -425,6 +426,9 @@ static func you_fact(st: TerritoryState, wallet: String) -> Fact:
 		if rows[i]["wallet"] == wallet:
 			var mine: PackedInt64Array = rows[i]["hypobar"]
 			var txt := "#%d · %s Hypobar" % [i + 1, TokenFormat.group(BigInt.to_decimal(mine))]
+			var side := Moiety.side(mine, rows[i]["epibar"])
+			if side != "":
+				txt += " · " + Moiety.label(side)
 			if i > 0:
 				var gap := BigInt.sub(rows[i - 1]["hypobar"], mine)
 				txt += " · %s behind #%d" % [TokenFormat.group(BigInt.to_decimal(gap)), i]
@@ -432,6 +436,17 @@ static func you_fact(st: TerritoryState, wallet: String) -> Fact:
 				txt += " · leading" + ("" if rows.size() < 2 else " by %s" % TokenFormat.group(BigInt.to_decimal(BigInt.sub(mine, rows[1]["hypobar"]))))
 			return Fact.floor_of(txt, "YUE.Bar(QING) vs known players", "rank among %d known players" % Players.count(), st.block)
 	return Fact.floor_of("no bars here yet", "YUE.Bar(QING)", "known players only", st.block)
+
+
+## Her two moieties on this board (Moiety): each known player's side by their two bars here (territory state).
+static func sides_fact(st: TerritoryState) -> Fact:
+	if not st.total_hypobar.has_value():
+		return Fact.loading("YUE.Bar(QING)")
+	var t := Moiety.tally(st.board)
+	if st.board.is_empty():
+		return Fact.floor_of("nobody on the board yet", "YUE.Bar(QING)", "known players only", st.block)
+	var txt := "■ Raven %d · ◆ Eagle %d%s" % [t.raven, t.eagle, (" · even %d" % t.even) if t.even > 0 else ""]
+	return Fact.floor_of(txt, "YUE.Bar(QING): Hypobar vs Epibar", "her moieties: more Hypobar = ■ communal, more Epibar = ◆ personal; known players only", st.block)
 
 
 ## The territory's development tier, from its Hypobar total (a floor).

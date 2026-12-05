@@ -11,7 +11,8 @@ extends Node
 const RATE := 22050
 const NOTE_S := 0.9
 const SWELL_S := 2.6
-const SCALE := [1.0, 1.125, 1.25, 1.5, 1.6667, 2.0, 2.25, 2.5]  ## a pentatonic-ish ladder over the root
+## The just major scale in her 22 equal steps (Edo22.MAJOR) and its octave: the ladder the block notes climb.
+const SCALE := [0, 4, 7, 9, 13, 16, 20, 22]
 
 var root := 110.0
 var _cache := {}
@@ -34,9 +35,9 @@ static func note_freq(p_root: float, hash_hex: String) -> float:
 	if hash_hex.length() < 10:
 		return p_root * 2.0
 	var h := int(hash_hex.substr(hash_hex.length() - 6).hex_to_int())
-	var step: float = SCALE[h % SCALE.size()]
-	var octave := 2.0 if (h / SCALE.size()) % 2 == 0 else 4.0
-	return p_root * step * octave
+	var step: int = SCALE[h % SCALE.size()]
+	var octaves := 1 if (h / SCALE.size()) % 2 == 0 else 2
+	return Edo22.hz(p_root, step + Edo22.STEPS * octaves)
 
 
 func _on_block(_number: int, hash_hex: String) -> void:

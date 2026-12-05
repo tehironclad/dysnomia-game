@@ -17,7 +17,7 @@ func test_style_from_the_territory_only() -> void:
 	check(str(a) != str(b), "another territory parties differently")
 	for s in [a, b, RaveStyle.for_territory({})]:
 		check(int(s["bpm"]) >= 120 and int(s["bpm"]) <= 128, "a club tempo: %d" % int(s["bpm"]))
-		check(int(s["root"]) >= 0 and int(s["root"]) < 12, "a key")
+		check(int(s["root"]) >= 0 and int(s["root"]) < 22, "a key: a step of her 22")
 		eq((s["uv"] as Array).size(), 3)
 		for c in s["uv"]:
 			check((c as Color).v > 0.99 and (c as Color).s >= 0.7, "fluorescent paint: %s" % c)

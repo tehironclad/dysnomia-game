@@ -4,18 +4,21 @@ extends AudioStreamPlayer
 ## rendered once into a looping AudioStreamWAV and cached under
 ## user://cache/score. Nothing is synthesised per frame.
 ##
-## - root pitch: Entropy mod 24 semitones above A1 (55 Hz);
-## - the chord: four partials whose intervals are picked by the Julia constant
-##   c (its two coordinates choose from consonant ratios);
+## - in her 22 (WP 12.7, Edo22): the tonic is A1 (55 Hz) raised by the territory's EDO-22 detent (Waat mod 22,
+##   her folio 193; the same detent tints the contours), so every QING sounds in its own key of her 22;
+## - the chord: four partials on steps of 22 (the fifth 13, the octave 22, a third 7 or a sixth 16 above it, the
+##   twelfth 35…), picked by the Julia constant c (its two coordinates choose);
 ## - each partial breathes on its own slow LFO; every frequency is snapped to a
 ##   whole number of cycles per loop, so the loop is seamless.
 ## The same territory always sounds the same, for every visitor.
 
 const RATE := 16000
 const LOOP_S := 8.0
-const VERSION := 1
+const VERSION := 2  ## 2: her 22 equal steps (Edo22)
 const CACHE_DIR := "user://cache/score"
-const RATIOS := [1.0, 1.5, 2.0, 2.5, 3.0, 3.75, 4.0, 4.5, 5.0, 6.0]
+## The chord's places, in steps of 22 over the tonic: root, fifth, octave, octave + third, twelfth, octave + sixth,
+## two octaves, two octaves + second, two octaves + third.
+const DEGREES := [0, 13, 22, 29, 35, 38, 44, 48, 51]
 
 
 var _thread: Thread
@@ -32,7 +35,8 @@ func duck(on: bool) -> void:
 
 
 ## Plays the score; a first visit renders it on a worker thread (cached after).
-func play_for(address: String, params: Dictionary, entropy_decimal: String) -> void:
+## `detent`: the territory's EDO-22 detent (QfnPackage.of(q).edo, Waat mod 22); null = not read (A1).
+func play_for(address: String, params: Dictionary, entropy_decimal: String, detent = null) -> void:
 	bus = "Music"
 	add_to_group("territory_score")
 	var jb := get_node_or_null("/root/Jukebox")
@@ -45,7 +49,7 @@ func play_for(address: String, params: Dictionary, entropy_decimal: String) -> v
 		return
 	_thread = Thread.new()
 	_thread.start(func():
-		var w := render(voices(params, entropy_decimal))
+		var w := render(voices(params, entropy_decimal, detent))
 		_ready_to_play.call_deferred(address, w))
 
 
@@ -81,17 +85,18 @@ static func load_cached(address: String) -> AudioStreamWAV:
 
 
 ## Pure: the partials {freq, amp, lfo} for a territory (snapped to the loop).
-static func voices(params: Dictionary, entropy_decimal: String) -> Array:
-	var e := BigInt.from_decimal(entropy_decimal)
-	var semis: int = int(BigInt.divmod_small(e, 24)[1]) if not BigInt.is_zero(e) else 0
-	var root := 55.0 * pow(2.0, float(semis) / 12.0)
+static func voices(params: Dictionary, entropy_decimal: String, detent = null) -> Array:
+	var root := Edo22.tonic(detent)
+	if detent == null:  # no Waat read: the key from Entropy instead (still one of her 22)
+		var e := BigInt.from_decimal(entropy_decimal)
+		root = Edo22.tonic(int(BigInt.divmod_small(e, 22)[1]) if not BigInt.is_zero(e) else 0)
 	var c: Array = params.get("c", [0.0, 0.0])
 	var a := int(absf(float(c[0])) * 1000.0)
 	var b := int(absf(float(c[1])) * 1000.0)
 	var picks := [0, 2 + a % 3, 4 + b % 3, 7 + (a + b) % 3]
 	var out: Array = []
 	for i in picks.size():
-		var f: float = root * RATIOS[picks[i]]
+		var f: float = Edo22.hz(root, DEGREES[picks[i]])
 		f = roundf(f * LOOP_S) / LOOP_S  # whole cycles per loop
 		var lfo := (1.0 + float((a + b * (i + 1)) % 3)) / LOOP_S  # 1..3 breaths per loop
 		out.append({"freq": f, "amp": 0.34 / (1.0 + i * 0.55), "lfo": lfo, "phase": float(i) * 1.7})

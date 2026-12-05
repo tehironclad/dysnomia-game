@@ -337,6 +337,9 @@
   F4 (`levels`), the front door's "Beginning levels" door, the HUD tour line. Shot: `--levels [--session=0x…]`.
 - Radar (LEARNINGS §40): `Radar` on `HudV2`, F5 cycles off / HERE (this QING's players from the game server, turning with
   the view) / DYSNOMIA (QINGs with players online on the moon, `Net.room_counts()`). Shot: `--radar=here|dysnomia`.
+- Her moieties (`Moiety`, LEARNINGS §44): ■ Raven (more Hypobar) / ◆ Eagle (more Epibar) from a player's own bars; yours on
+  the identity card, everyone's here on tower tags/bands, remote tags and the HUD's SIDES HERE. The music is in her 22
+  (`Edo22`: 22 equal steps, the territory's EDO-22 detent as tonic) for the drone, block notes and the rave.
 - Moving is a walk (2.2 m/s, walk clip); Shift (`sprint`) runs at 6 m/s (run clip); `walk_toggle` (Caps Lock) is the run
   toggle (always run), with which Shift sprints (14 m/s). `HumanAvatar.WALK_TOP` (4.2) splits the clips. The radar is on by default.
 - Front door (`scripts/ui/front_door.gd`): the title screen over `FieldGlobe` (the moon + every QING; warm halo =

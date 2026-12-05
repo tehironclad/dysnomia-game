@@ -1993,3 +1993,21 @@ merged.
   `QfnBody.hub_spots()`, sixteen clear-coated domes on the package rim (three a side between the pads, one per corner;
   where is ours). Shot: `--view=hubs`.
 
+## 44. Her moieties and her 22 (2026-12-05)
+
+- **Moieties** (`Moiety`, `scripts/state/moiety.gd`): her two constitutions (Raven Yéil "Black", Eagle Ch'áak' "Red")
+  and her glossary markers: ■ Raven is the communal stator (QING, XIE.Omega, Hypobar), ◆ Eagle the personal rotor (GWAT,
+  XIE.Omicron, Epibar). A player's side is the one their bars lean to (ours): over every QING for yourself
+  (`Moiety.of_bars(Session.bars, bars_block)`, the identity card's "side" line with both sums and the block), at one QING
+  for everyone on its board (each row's two bars here: territory state). Equal = "even"; unread = "—", never a side.
+  BigInt compares only. Shown on: the towers' tags (glyph) and podium bands (her platinum for Raven, her ruby for
+  Eagle), remote players' specimen lines (`Moiety.here`, filled by `BarColumns.update_board`, `Moiety.version`), the
+  HUD's YOU HERE row and its SIDES HERE row (`HudV2.sides_fact`: the board's tally, a floor over known players).
+- **Her 22** (`Edo22`, `scripts/audio/edo22.gd`): 22 equal steps to the octave (her 22 shrutis / 22-EDO, folio 193's
+  ramp). The tonic is A1 raised by the territory's detent (`QfnPackage.of(q).edo`, Waat mod 22: the same detent that
+  tints the contours); no Waat read: Entropy mod 22. Just intervals take their nearest step (ours): 16/15 → 2, 9/8 → 4,
+  6/5 → 6, 5/4 → 7, 4/3 → 9, 3/2 → 13, 8/5 → 15, 5/3 → 16, 16/9 → 18, 15/8 → 20 (`FROM_SEMIS`, each within 20 cents).
+  `TerritoryScore` (cache v2) builds its chord on 22-steps (`DEGREES`), `ScoreLife` climbs the just major scale in 22
+  (`Edo22.MAJOR`), the rave's progression maps degree by degree (`RaveTrack.hz`) and its key is the detent
+  (`RaveStyle.root`, 0–21). Territory state only. Tests: `tests/test_moiety_edo22.gd`.
+

@@ -33,7 +33,7 @@ func test_score_notes_follow_the_hash() -> void:
 	var a := ScoreLife.note_freq(110.0, "0x" + "a".repeat(64))
 	var b := ScoreLife.note_freq(110.0, "0x" + "b".repeat(64))
 	near(a, ScoreLife.note_freq(110.0, "0x" + "a".repeat(64)), 1e-9, "deterministic")
-	check(a >= 220.0 and a <= 110.0 * 2.5 * 4.0 + 1.0, "one to two octaves up the ladder: %f" % a)
+	check(a >= 220.0 and a <= 110.0 * 8.0 + 1.0, "one to two octaves up the ladder: %f" % a)
 	check(b >= 220.0, "%f" % b)
 	near(ScoreLife.note_freq(110.0, "0x12"), 220.0, 1e-9, "a bad hash: the octave")
 

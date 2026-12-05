@@ -61,6 +61,11 @@ func set_energy(e: float) -> void:
 func update_board(board: Array, block: int, me: String = "") -> void:
 	var rows: Array = board.slice(0, MAX_COLUMNS)
 	var keep := {}
+	# Her moieties: each tower's side by its two bars here (territory state); name tags read Moiety.here.
+	Moiety.here.clear()
+	for r in board:
+		Moiety.here[String(r["wallet"]).to_lower()] = Moiety.side(r["hypobar"], r["epibar"])
+	Moiety.version += 1
 	var n := rows.size()
 	for i in n:
 		var row: Dictionary = rows[i]
@@ -93,13 +98,15 @@ func update_board(board: Array, block: int, me: String = "") -> void:
 		var band: MeshInstance3D = c["root"].get_node("Band")
 		band.scale = Vector3(width + 1.34, 0.06, width + 1.34)
 		band.position.y = 1.4
+		var side := Moiety.side(hb, row.get("epibar", PackedInt64Array()))
+		band.material_override = _band_mat(side)
 		solid.position.y = h * 0.5
 		var grew: bool = not (c["last"] as PackedInt64Array).is_empty() and BigInt.cmp(hb, c["last"]) > 0
 		c["last"] = hb
 		if grew:
 			c["flash"] = 1.0
 		var lab: Label3D = c["label"]
-		lab.text = tower_label(i, w, hb, me != "" and w == me)
+		lab.text = tower_label(i, w, hb, me != "" and w == me, side)
 		lab.position.y = h + 2.4
 		# rank = priority (the tallest names win the space); yours is always next after #1
 		_declutter.track(lab, i if not (me != "" and w == me) else mini(i, 1))
@@ -119,12 +126,22 @@ func update_board(board: Array, block: int, me: String = "") -> void:
 ## Pure: a tower's name tag. The podium (#1–#3) and your own tower say their
 ## Hypobar and floors; the rest just their rank and name (the board, the
 ## Inspector and the tracker carry the numbers), so the skyline reads at a glance.
-static func tower_label(i: int, w: String, hb: PackedInt64Array, mine: bool) -> String:
-	var head := "#%d %s" % [i + 1, short(w)]
+static func tower_label(i: int, w: String, hb: PackedInt64Array, mine: bool, side: String = "") -> String:
+	var head := "#%d %s%s" % [i + 1, short(w), (" " + Moiety.glyph(side)) if side != "" else ""]
 	if i >= 3 and not mine:
 		return head
 	var f := floors_for(hb)
 	return "%s\n%s Hypobar · %d floor%s%s" % [head, TokenFormat.group(BigInt.to_decimal(hb)), f, "" if f == 1 else "s", "\nYOU" if mine else ""]
+
+
+## The podium band in its moiety's colour (her platinum for ■ Raven, her ruby for ◆ Eagle; even: the territory's tint).
+var _bands := {}
+
+
+func _band_mat(side: String) -> Material:
+	if not _bands.has(side):
+		_bands[side] = CoreDressing.glow(Moiety.color(side, _tint) if side != "" else _tint, 1.6)
+	return _bands[side]
 
 
 ## A player's tower here: {root, height, width} (its root stands on the ground,

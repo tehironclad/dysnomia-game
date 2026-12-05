@@ -73,9 +73,11 @@ static func keys_in_order() -> Array:
 	return out
 
 
-## Hz of a note `semis` above the key's root in octave `oct` (0 = the bass, A1 = 55 Hz).
+## Hz of a note `semis` (a 12-tone degree of the progression) above the key's root in octave `oct` (0 = the bass,
+## A1 = 55 Hz), in her 22 (Edo22): the degree takes its just interval's place in 22 steps, and the key's root is a
+## step of 22 (the territory's EDO-22 detent, RaveStyle).
 static func hz(sp: Dictionary, semis: int, oct: int = 0) -> float:
-	return 55.0 * pow(2.0, (float(sp["root"]) + float(semis)) / 12.0 + float(oct))
+	return Edo22.hz(Edo22.A1 * pow(2.0, float(oct)), int(sp["root"]) + Edo22.step_of_semis(semis))
 
 
 ## The one-shots every bar mixes from (mono): kick, clap, hats, bass notes, arp plucks.

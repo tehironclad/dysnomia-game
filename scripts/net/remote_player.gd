@@ -125,6 +125,7 @@ func apply_info(info: Dictionary) -> void:
 	# What the avatar wears and the tag names: the wallet's package (a guest's {}: none, no line).
 	var spec := PlayerSpecimen.for_wallet(wallet) if not guest else {}
 	spec_tag.text = PlayerSpecimen.tag_line(spec)
+	_moiety_v = -1  # the side (Moiety.here) is added by _process once the board has it
 	spec_tag.modulate = PlayerSpecimen.tag_color(spec)
 	spec_tag.visible = spec_tag.text != ""
 	tag.offset = Vector2(0, SPEC_PX + 6) if spec_tag.visible else Vector2.ZERO
@@ -257,7 +258,24 @@ func _exit_tree() -> void:
 		chat_feed.unregister_speaker(wallet)
 
 
+var _moiety_v := -1
+var _spec_line := ""
+
+
+## Her moiety after the specimen line, when this territory's board knows the wallet (Moiety.here, territory state).
+func _moiety_tick() -> void:
+	if _moiety_v == Moiety.version or spec_tag == null:
+		return
+	if _moiety_v == -1:
+		_spec_line = spec_tag.text
+	_moiety_v = Moiety.version
+	var side = Moiety.here.get(wallet.to_lower())
+	spec_tag.text = _spec_line + (("  " + Moiety.label(side)) if side != null and String(side) != "" else "")
+	spec_tag.visible = spec_tag.text != ""
+
+
 func _process(delta: float) -> void:
+	_moiety_tick()
 	_voice_tick()
 	_voice_t = maxf(0.0, _voice_t - delta)
 	_show_speaking(_voice_t > 0.0 or _flag_speaking)

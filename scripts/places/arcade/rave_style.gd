@@ -19,11 +19,14 @@ static func for_territory(territory: Dictionary) -> Dictionary:
 	if addr == "" or not territory.has("entropy"):
 		return make(Color(0.3, 0.85, 1.0), Color(1.0, 0.3, 0.75), 0x5EED)
 	var p := DeepField.for_territory(territory)
-	return make(DeepField.to_color(p["color"]), DeepField.to_color(p["color2"]), Outfits.hash32(addr), int(p.get("arms", 3)))
+	var edo = QfnPackage.of(territory).get("edo")  # her EDO-22 detent (Waat mod 22): the party's key
+	return make(DeepField.to_color(p["color"]), DeepField.to_color(p["color2"]), Outfits.hash32(addr), int(p.get("arms", 3)),
+		int(edo) if edo != null else -1)
 
 
 ## The style from the emblem's two colours and a 32-bit seed (the address hash).
-static func make(c1: Color, c2: Color, seed_value: int, arms: int = 3) -> Dictionary:
+## `edo`: the territory's EDO-22 detent (the key, a step of her 22); -1 = not read (a step from the seed).
+static func make(c1: Color, c2: Color, seed_value: int, arms: int = 3, edo: int = -1) -> Dictionary:
 	var h := seed_value & 0xffffffff
 	var uv1 := fluoro(c1)
 	var uv2 := fluoro(c2)
@@ -36,7 +39,7 @@ static func make(c1: Color, c2: Color, seed_value: int, arms: int = 3) -> Dictio
 		"uv": [uv1, uv2, uv3],
 		"blacklight": BLACKLIGHT,
 		"bpm": 120 + (h % 9),  ## 120–128: a club tempo
-		"root": (h >> 4) % 12,  ## the key's root, semitones above A
+		"root": edo if edo >= 0 else (h >> 4) % 22,  ## the key's root, steps of 22 above A (Edo22)
 		"groove": (h >> 8) % 4,  ## which arp and bass patterns
 		"floor": FLOOR_PATTERNS[(h >> 12) % FLOOR_PATTERNS.size()],
 		"wall": WALL_PATTERNS[(h >> 14) % WALL_PATTERNS.size()],

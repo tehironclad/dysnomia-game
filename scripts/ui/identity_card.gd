@@ -291,9 +291,13 @@ func refresh() -> void:
 	_fill_heads(w, ps)
 	_load_sigil(ps)
 	_load_package(ps)
-	_lines.text = "wallet %s\nLAU    %s\nYUE    %s\nSoul %s · Aura %s\nblock %d" % [
+	var mo = Moiety.of_bars(Session.bars, Session.bars_block)
+	var side_line := "side   —" if mo == null else "side   %s%s · Σ Hypobar %s vs Σ Epibar %s, block %d" % [Moiety.label(mo.side),
+		(" (" + String(Moiety.WHAT[mo.side]) + ")") if String(mo.side) != "" else "", TokenFormat.group(BigInt.to_decimal(mo.hypo)),
+		TokenFormat.group(BigInt.to_decimal(mo.epi)), mo.block]
+	_lines.text = "wallet %s\nLAU    %s\nYUE    %s\nSoul %s · Aura %s\n%s\nblock %d" % [
 		w, ps.lau if ps.has_lau() else "— (none registered)", ps.yue if ps.has_yue() else "— (not started)",
-		ps.soul if ps.soul != "" else "—", ps.aura if ps.aura != "" else DeepField.aura(w), ps.block]
+		ps.soul if ps.soul != "" else "—", ps.aura if ps.aura != "" else DeepField.aura(w), side_line, ps.block]
 	var rd: Readiness = Session.readiness
 	if rd != null:
 		var label: String = {"no-account": "NO ACCOUNT", "not-started": "NOT STARTED", "blocked": "BLOCKED",
