@@ -106,7 +106,7 @@ void fragment() {
 		if (part == 1) {
 			chip_top(fp, dFdx(fp), dFdy(fp), pc, em, pm);
 		} else {
-			qfn_plate(fp, dFdx(fp), dFdy(fp), 0, pc, em, pm);
+			qfn_plate_v(fp, dFdx(fp), dFdy(fp), 0, clamp(dot(NORMAL, VIEW), 0.0, 1.0), pc, em, pm);
 		}
 		// Outside the moulded body: the laminate's frame.
 		c = mix(col_metal, pc.rgb, pc.a);

@@ -157,7 +157,7 @@ func _ready() -> void:
 	monolith = VoidMonolith.new()
 	monolith.name = "VoidMonolith"
 	add_child(monolith)
-	monolith.build()
+	monolith.build(territory)
 	monolith.position = Vector3(MONOLITH_AT.x, terrain.get_height_at(MONOLITH_AT.x, MONOLITH_AT.y) - 0.2, MONOLITH_AT.y)
 	monolith.look_at(Vector3(0.0, monolith.position.y, 0.0), Vector3.UP, true)
 	CoreDressing.base_under(monolith, 2.4, 0.5, DeepFieldTheme.ICE)
@@ -473,6 +473,16 @@ func _frame(view: String) -> void:
 		camera.position = Vector3(16.0, core_h + 9.0, 34.0)
 		camera.look_at(Vector3(0.0, core_h + 5.0, 70.0))
 		camera.fov = 60.0
+	elif view == "monolith" and monolith:
+		# The Void's monolith: her bare die, its bond wires to the lead frame (VoidMonolith)
+		camera.global_position = monolith.to_global(Vector3(4.2, 2.6, 6.0))
+		camera.look_at(monolith.to_global(Vector3(0.0, 2.4, 0.0)))
+		camera.fov = 55.0
+	elif view == "hubs":
+		# The package's rim from above: its raised hubs (QfnBody.hub_spots) and pads
+		camera.position = Vector3(-40.0, core_h + 38.0, 40.0)
+		camera.look_at(Vector3(-70.0, core_h, 74.0))
+		camera.fov = 60.0
 	elif view == "skyline":
 		# The skyline's tower names from mid range (LabelDeclutter keeps them apart)
 		camera.position = Vector3(8.0, core_h + 6.0, 24.0)
@@ -714,6 +724,7 @@ func _add_landmark(core_y: float) -> void:
 	var tint := DeepField.to_color(terrain.params["color"])
 	landmark = Landmark.new()
 	landmark.name = "Landmark"
+	landmark.record = territory  # its package dresses the tower (TowerPackages)
 	core.add_child(landmark)
 	landmark.setup(String(territory["address"]), String(territory.get("name", "")), hud, player,
 		func(x, z): return terrain.get_height_at(core.global_position.x + x, core.global_position.z + z) - core_y,

@@ -49,6 +49,7 @@ func build(territory: Dictionary, height_fn: Callable) -> void:
 	_h = height_fn
 	package = QfnPackage.of(territory)
 	_build_body()
+	_build_hubs()
 	_build_pads()
 	_build_gates()
 	_build_name()
@@ -200,6 +201,58 @@ func _build_body() -> void:
 	mesh.surface_set_material(2, lam)
 	mi.mesh = mesh
 	add_child(mi)
+
+
+## Her raised hubs + spot-UV (folio 163): sixteen glossy domes on the moulded rim, three a side between the pads (her
+## pad gaps at 0 and ±25.3 units) and one at each corner, in the body's colour under a clear coat, each ringed in
+## the rim's line colour. (Where on the rim is ours.) Pure: their centres (x, z).
+static func hub_spots() -> PackedVector2Array:
+	var out := PackedVector2Array()
+	var c := HALF - RIM_W * 0.5
+	for t in [-25.3 * U, 0.0, 25.3 * U]:
+		out.append_array([Vector2(t, -c), Vector2(c, t), Vector2(-t, c), Vector2(-c, -t)])
+	var k := (HALF - RX) + (RX - RIM_W * 0.5) * 0.7071
+	out.append_array([Vector2(-k, -k), Vector2(k, -k), Vector2(k, k), Vector2(-k, k)])
+	return out
+
+
+func _build_hubs() -> void:
+	var foil: bool = package.pkg.get("foil", false)
+	var spots := hub_spots()
+	var dome := SphereMesh.new()
+	dome.radius = 1.8
+	dome.height = 3.6
+	dome.radial_segments = 20
+	dome.rings = 8
+	var gloss := StandardMaterial3D.new()
+	gloss.albedo_color = QfnPackage.BODY[0]
+	gloss.roughness = 0.08
+	gloss.metallic = 0.1
+	gloss.clearcoat_enabled = true  # her spot-UV: a clear gloss over the moulding
+	gloss.clearcoat = 1.0
+	gloss.clearcoat_roughness = 0.05
+	gloss.emission_enabled = true
+	gloss.emission = (QfnPackage.BODY[0] as Color).lightened(0.25) * 0.9
+	var ring := TorusMesh.new()
+	ring.inner_radius = 1.75
+	ring.outer_radius = 2.05
+	ring.rings = 24
+	var line := StandardMaterial3D.new()
+	line.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	line.albedo_color = QfnPackage.RUBY if foil else QfnPackage.EDGE
+	for pair in [[dome, gloss, Vector3(1.0, 0.32, 1.0), 0.14], [ring, line, Vector3(1.0, 0.4, 1.0), 0.16]]:
+		var mm := MultiMesh.new()
+		mm.transform_format = MultiMesh.TRANSFORM_3D
+		mm.mesh = pair[0]
+		mm.instance_count = spots.size()
+		for i in spots.size():
+			mm.set_instance_transform(i, Transform3D(Basis().scaled(pair[2]), Vector3(spots[i].x, pair[3], spots[i].y)))
+		var mmi := MultiMeshInstance3D.new()
+		mmi.name = "Hubs" if pair[0] == dome else "HubRings"
+		mmi.multimesh = mm
+		mmi.material_override = pair[1]
+		mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_child(mmi)
 
 
 static func _glow_mat() -> StandardMaterial3D:

@@ -28,6 +28,8 @@ var energy := 0.0
 var hypobar_text := "—"
 var block := -1
 var leader_name := ""   ## the top Hypobar holder's LAU username, "" when not read
+## The territory's registry record: the tower wears its package (TowerPackages, her LFBGA-2048). {} = no marking.
+var record: Dictionary = {}
 
 var _qing := ""
 var _qing_name := ""
@@ -158,6 +160,10 @@ func _rebuild(s: Dictionary) -> void:
 	_mat_round.set_shader_parameter("curved", 1.0)
 	for m in ms:
 		_mass(m)
+	var pk := TowerPackages.new()
+	pk.name = "Packages"
+	_tower.add_child(pk)
+	pk.build(ms, float(spec["roof"]), record, LandmarkPlan.front_at(ms, float(spec["roof"]) * 0.75))
 	_build_lift()
 	_build_lobby()
 	_build_deck(ms)

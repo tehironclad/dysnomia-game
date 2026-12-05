@@ -1978,5 +1978,18 @@ merged.
   those where the room, the pylons, the wells and the Settlement pads stand. One MultiMesh, no collider.
 - Classes that tools parse (ArcadeFront, PackageShell, DevelopmentSite) must not name an autoload or a class that uses
   one (QfnBody uses Inspector, Registry is an autoload): pass the territory record in; copy QfnBody's constants.
-  `tools/boot_territory.gd` catches it.
+  `tools/boot_territory.gd` catches it.- The landmark tower is her LFBGA-2048 ("an 8-layer 16 × 16 ball stack"): `TowerPackages` puts a moulded slab
+  (night ground, cyan or ruby rim) at each of the seven joints between eight layers on every mass spanning that height
+  (stacked segments share an axis: one slab per axis per joint), a row of laminate balls under each slab's edge (16 a
+  side; 64 round a cylinder), and her plate of the territory on the front at 3/4 height, behind the glass lift.
+  `Landmark.record` is set by territory_v2. Shot: `--view=tower --qing=<a developed QING>`.
+- The Void's monolith is her bare die, ORIGO (the Void is where identity begins): both faces `bare_die.gdshader`
+  (silicon blocks, seal ring, bond pads, a bare wafer's thin-film sheen inside her holo bounds 0.2–0.8), and sixteen
+  bond wires (`VoidMonolith.wires()`) in short loops from pads on the die's lower side edges to a lead frame at its foot,
+  in the territory's laminate (gold in the Void place). The face's line stays readable. Shot: `--view=monolith`.
+- Her finishes (folio 163): in `qfn_plate.gdshaderinc`, every read pad is debossed (a multiply on its upper-left inner
+  edge), and a foil organism's ruby rim and paddle take her prismatic holo foil inside 0.2–0.8 of the diagonal, moving
+  with the view (`qfn_plate_v(…, view = dot(NORMAL, VIEW))`; `qfn_plate` = no view term). Raised hubs + spot-UV:
+  `QfnBody.hub_spots()`, sixteen clear-coated domes on the package rim (three a side between the pads, one per corner;
+  where is ours). Shot: `--view=hubs`.
 

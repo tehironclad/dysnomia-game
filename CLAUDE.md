@@ -177,7 +177,9 @@
   Terrain relief model: LEARNINGS §38d (the qingdom land). Shots: `--view=relief` and `--view=border_n|e|s|w`.
 - Buildings wear her packages (`PackageShell`, LEARNINGS §43: her Akiko layers' packages, her plate of the territory on
   the roof, laminate leads, feet lit by its pin levels): the arcade an Abzu-DIP40, the pub a Śruti-PLL44, the swap hall a
-  TSSOP-56; her ontogeny calcifies the Core plaza by tier (`DevelopmentSite.ball_grid`). Shots `--view=storefront|swap_package`.
+  TSSOP-56; her ontogeny calcifies the Core plaza by tier (`DevelopmentSite.ball_grid`); the tower is her LFBGA-2048
+  (`TowerPackages`); the monolith her bare die with bond wires (`bare_die.gdshader`); her finishes (holo foil, deboss, hubs)
+  live in `qfn_plate.gdshaderinc`/`QfnBody`. Shots `--view=storefront|swap_package|tower|monolith|hubs`.
 - Size and layout: a territory is 724 m square (`JuliaHeightfield.SIZE_M`; LEARNINGS §11 "Size"). Place
   new buildings with `LandmarkPlan.find_site` inside `TerritoryLayout.BORDER_KEEP_M`, clear of the sites
   already placed, and add them to `territory_v2._road_places()` so a road (`scripts/world/roads/`) reaches them.

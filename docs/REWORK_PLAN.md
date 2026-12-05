@@ -579,8 +579,10 @@ look-only tour**; characters = **her chip creatures replace the human bodies**; 
 - **12.4 Buildings from her packages** [~] (LEARNINGS §43). `PackageShell` wears her Akiko-layer packages round a
   building (her plate of the territory on the roof, laminate leads, feet lit by the territory's pin levels): the arcade
   is an Abzu-DIP40, Sunny's pub a Śruti-PLL44, the swap hall a TSSOP-56 (its own wing roof keeps, the plate on it), and
-  her ontogeny calcifies the Core plaza with the tier (16 → 64 → 144 → 256 → 361 solder balls). Next: her finishes
-  (holo foil, deboss, raised hubs), the monolith, the landmark tower; the garage is an open terrace (nothing to dress).
+  her ontogeny calcifies the Core plaza with the tier (16 → 64 → 144 → 256 → 361 solder balls), the landmark tower is her
+  LFBGA-2048 (eight stacked layers), the Void's monolith her bare die (ORIGO) bonded to a lead frame, and her finishes
+  are drawn (holo foil on foil organisms, debossed pads, raised hubs with spot-UV on the rim). Next: her four engraving
+  stages on the ground by tier; the garage is an open terrace (nothing to dress).
 - **12.5 The site's arcade games in the arcades** [x] (LEARNINGS §42). Ssang ported natively (a cabinet + a dive world);
   NoNukes (Folklore Duel) and her cartridges were already in; the site's six catalogue games stand as site cabinets on
   the front wall that open the site's page in the browser.

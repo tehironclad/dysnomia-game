@@ -13,7 +13,7 @@ void fragment() {
 	vec4 pc;
 	vec3 pe;
 	float pm;
-	qfn_plate(fp, dFdx(fp), dFdy(fp), 0, pc, pe, pm);
+	qfn_plate_v(fp, dFdx(fp), dFdy(fp), 0, clamp(dot(NORMAL, VIEW), 0.0, 1.0), pc, pe, pm);
 	vec3 c = mix(col_metal, pc.rgb, pc.a);
 	float lum = dot(c, vec3(0.299, 0.587, 0.114));
 	ALBEDO = mix(c, vec3(lum, lum, lum * 1.05), grey);

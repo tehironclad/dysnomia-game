@@ -71,3 +71,18 @@ func test_ontogeny() -> void:
 			check(p.length() >= 11.5, "clear of the room and the pylons")
 	eq(DevelopmentSite.ball_grid(4), DevelopmentSite.ball_grid(4), "the same for everyone")
 	eq(DevelopmentSite.BALLS.slice(1, 5).map(func(n): return n * n), [16, 64, 144, 256], "her ontogeny's counts")
+
+
+## The monolith's bond wires (her QFN-16's sixteen) and the rim's hubs (sixteen), and her LFBGA-2048's joints.
+func test_monolith_hubs_tower() -> void:
+	var w := VoidMonolith.wires()
+	eq(w.size(), 16, "sixteen bond wires")
+	for pair in w:
+		check((pair[1] as Vector3).y < (pair[0] as Vector3).y, "each falls from its pad to the ground")
+		check(absf((pair[1] as Vector3).x) > absf((pair[0] as Vector3).x), "and lands out from the die")
+	eq(QfnBody.hub_spots().size(), 16, "sixteen raised hubs")
+	var spec := {"kind": "supertall", "roof": 320.0}
+	var ms := LandmarkPlan.masses(spec)
+	var js := TowerPackages.joints(ms, 320.0)
+	eq(js.size(), 7, "the supertall: one mass at each of the seven joints between her eight layers")
+	eq(TowerPackages.ball_spots(js[0]).size(), 64, "sixteen balls a side under each slab")

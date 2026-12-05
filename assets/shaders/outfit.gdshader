@@ -122,7 +122,7 @@ void fragment() {
 		vec4 pc;
 		vec3 pe;
 		float pm;
-		qfn_plate(fp, fdx, fdy, 0, pc, pe, pm);
+		qfn_plate_v(fp, fdx, fdy, 0, clamp(dot(NORMAL, VIEW), 0.0, 1.0), pc, pe, pm);
 		c = mix(col_metal, pc.rgb, pc.a);
 		metal = mix(0.85, pm, pc.a);
 		// Enamel (matte, little specular) on a plate of the laminate (shiny).

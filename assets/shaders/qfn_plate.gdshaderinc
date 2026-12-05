@@ -78,10 +78,18 @@ float qfn_motif(vec2 p, float scale, vec2 dpx, vec2 dpy) {
 	return textureGrad(motif_atlas, (tile + m) / QFN_ATLAS, dpx * g, dpy * g).r;
 }
 
+// Her prismatic holo foil (folio 163, /Sh_HoloFoil): a thin-film hue for a view term and a place on the plate.
+vec3 qfn_holo(float t) {
+	return 0.5 + 0.5 * cos(6.28318 * (vec3(0.0, 0.33, 0.67) + t));
+}
+
 // The plate at p. mode 0: her drawing (night body, cyan rim, tie-bars, the sixteen pads, the pin-1 dot, the die paddle
 // in the laminate with the organism's motif in her ink). mode 1: the back print (ours): the same body, rim, pads and
 // pin-1 dot with the motif drawn large in the laminate instead of the paddle. col.a = the plate's coverage.
-void qfn_plate(vec2 p, vec2 dpx, vec2 dpy, int mode, out vec4 col, out vec3 emit, out float metal) {
+// Her finishes (2026-12-05): every read pad is debossed (a multiply on its upper-left inner edge); a foil organism's
+// ruby rim and paddle take her prismatic holo foil inside her bounds (0.2–0.8 of the paddle's diagonal), shifting with
+// `view` (dot(NORMAL, VIEW); < 0 = no view term: the foil is drawn flat). qfn_plate() is the same without a view.
+void qfn_plate_v(vec2 p, vec2 dpx, vec2 dpy, int mode, float view, out vec4 col, out vec3 emit, out float metal) {
 	float px = max(length(vec2(dpx.x, dpy.x)), length(vec2(dpx.y, dpy.y))) + 0.0001;
 	emit = vec3(0.0);
 	metal = 0.0;
@@ -92,6 +100,9 @@ void qfn_plate(vec2 p, vec2 dpx, vec2 dpy, int mode, out vec4 col, out vec3 emit
 	vec3 c = mix(qfn_body0, qfn_body1, clamp((p.y - 34.0) / 132.0 * 0.85 + (p.x - 34.0) / 132.0 * 0.15, 0.0, 1.0));
 	// The rim: Dysnomia cyan, her ruby for a foil organism (a little bolder than her 1.3 so it reads small).
 	vec3 rc = foil ? qfn_ruby : qfn_edge;
+	if (foil && view >= 0.0) {
+		rc = mix(rc, qfn_holo(view * 1.7 + (p.x - p.y) / 200.0), 0.35);  // the ruby holo rim
+	}
 	float rim = qfn_stroke(db + 1.4, foil ? 3.2 : 2.4, px);
 	c = mix(c, rc, rim);
 	emit += rc * rim * 0.45;
@@ -122,6 +133,10 @@ void qfn_plate(vec2 p, vec2 dpx, vec2 dpy, int mode, out vec4 col, out vec3 emit
 		} else {
 			float f = qfn_fill(dp, px);
 			c = mix(c, mix(qfn_pad, bc, 0.22 + 0.26 * lv), f);
+			// Debossed (her Mylar, multiply): the pressed pad's upper-left inner edge in shadow.
+			float inner = qfn_stroke(dp + 1.3, 1.5, px) * f;
+			float lit_dir = clamp(dot(normalize(p - at + vec2(0.001)), vec2(-0.7071, -0.7071)), 0.0, 1.0);
+			c *= 1.0 - 0.38 * inner * lit_dir;
 			bool mine = side == foil_bank;
 			float s = qfn_stroke(dp + 0.6, mine ? 2.0 : 1.2, px);
 			c = mix(c, mine ? qfn_ruby : bc, s);
@@ -136,6 +151,11 @@ void qfn_plate(vec2 p, vec2 dpx, vec2 dpy, int mode, out vec4 col, out vec3 emit
 		if (organism >= 0) {
 			float u = clamp((p.x + p.y - 136.0) / 128.0, 0.0, 1.0);
 			vec3 fc = u < 0.5 ? mix(foil_0, foil_1, u * 2.0) : mix(foil_1, foil_2, (u - 0.5) * 2.0);
+			if (foil && view >= 0.0) {
+				// her prismatic holo foil, inside its bounds (0.2–0.8 of the diagonal)
+				float hb = smoothstep(0.2, 0.26, u) * (1.0 - smoothstep(0.74, 0.8, u));
+				fc = mix(fc, qfn_holo(view * 1.7 + u * 1.3), 0.55 * hb);
+			}
 			c = mix(c, fc, f);
 			float m = qfn_motif(p, 1.0, dpx, dpy) * f;
 			c = mix(c, qfn_ink, m);
@@ -154,4 +174,9 @@ void qfn_plate(vec2 p, vec2 dpx, vec2 dpy, int mode, out vec4 col, out vec3 emit
 		emit += fc * m * 0.3;
 	}
 	col = vec4(c, a);
+}
+
+// The plate at p, without the view-dependent finish (callers that have no view term).
+void qfn_plate(vec2 p, vec2 dpx, vec2 dpy, int mode, out vec4 col, out vec3 emit, out float metal) {
+	qfn_plate_v(p, dpx, dpy, mode, -1.0, col, emit, metal);
 }
