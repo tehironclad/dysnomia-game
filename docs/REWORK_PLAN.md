@@ -614,6 +614,8 @@ look-only tour**; characters = **her chip creatures replace the human bodies**; 
   the story, Alley the automaton guide). One puzzle a room teaches its band; each room's ledger keeps the verified facts
   of WP 9.8's scenes; each window shows one live fact. `SevenColours` ports the site's lib/seven-colours.js (golden
   transcripts, `tools/golden/seven_colours.js`); `FictionPanel` is the terminal.
+- **12.12 Her organisms bank by bank** [x] (LEARNINGS §49; study item 7). `QfnAnatomy`: her anatomy of each stock die on
+  the land's four bank gates and in the Inspector; the site's /package bank cards.
 
 ## 6. Verification
 

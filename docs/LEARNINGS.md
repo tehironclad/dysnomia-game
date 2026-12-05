@@ -2110,3 +2110,12 @@ merged.
   a command line; `ChatInputGuard` holds the game's keys while it is open; the story keeps its place for the session.
   Shot: `--scene=res://scenes/places/void_place.tscn --open=terminal [--if-play=N]` (`--open=seal` for the seal).
 
+## 49. Her organisms bank by bank (2026-12-05)
+
+- Hers: what lies at each side of each stock die, as her QFNs Book vol. I and her QFN-44 canon write it ("Pins 1–4
+  (North): Aerated steam intake…"); summarised in the site's intake appendix (maria-notebook-deep-2026-12-04.md). Only
+  her 14 stock organisms; her four red foils and ORIGO have none in her files, so they show none.
+- `QfnAnatomy` (`scripts/qfn/qfn_anatomy.gd`; the site's `lib/qfn-anatomy.js` holds the same table): each bank gate's
+  label gains a fourth line, "her Velella: chitinous sail tare and drag" (QfnBody), and the package's Inspector entry
+  the whole die. The site's /package names it on each bank card and at Pin 0 (the slug). Shot: `--view=package`.
+

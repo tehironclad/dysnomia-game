@@ -391,6 +391,9 @@ func _build_gates() -> void:
 		var l := Label3D.new()
 		l.name = "Gate_" + side
 		l.text = gate_text(b, package.gwat)
+		var her := QfnAnatomy.at(int(package.pkg.k), side)
+		if her != "":  # her organism's anatomy on this side of the die (QfnAnatomy)
+			l.text += "\nher %s: %s" % [package.pkg.name, her]
 		l.font = DeepFieldTheme.mono_font()
 		l.font_size = 44
 		l.pixel_size = 0.01
@@ -473,6 +476,9 @@ func _register() -> void:
 		lines.append("%s %s · %s · %s %s · fed by %s: %s · pads %s" % [
 			String(b.side).to_upper(), b.proc, b.family, b.verb, b.call, b.src,
 			"—" if b.value == null else str(b.value), "—" if b.levels == null else str(b.levels)])
+	var her := QfnAnatomy.line(int(package.pkg.k))
+	if her != "":
+		lines.append(her + " (her QFNs Book vol. I and QFN-44 canon; on the four gates.)")
 	lines.append("The pin map and the bank formulas are the author's (QFN.md §5.1); %s." % QfnPackage.OURS)
 	for r in _quarters:
 		lines.append("Quarter · %s: design %s, here %s%s" % [r.name, r.bank if r.bank != "" else "—", r.quarter, "" if r.ok else " (differs)"])
