@@ -29,6 +29,8 @@ var _picks_state := "idle"    ## idle | reading | ok | failed
 var _picks_block := -1
 var _busy := false
 var _shown_current := ""
+var _rows_sig := ""   ## the ladder as last drawn (rebuilt only when it changes)
+var _work_sig := ""   ## the work area's inputs as last drawn
 
 static var _ref: WeakRef = null
 
@@ -159,25 +161,37 @@ func refresh_view() -> void:
 	_note.text = note
 	_note.visible = note != ""
 	_walk.visible = Levels.is_new(facts) and not (get_tree().current_scene != null and get_tree().current_scene.scene_file_path == Travel.NOTHING_SCENE)
-	for c in _ladder.get_children():
-		c.queue_free()
 	var current := ""
 	for L in lad:
-		_ladder.add_child(_row(L))
 		if L["state"] == "current" and current == "":
 			current = L["id"]
+	var rows: Array = lad.duplicate()
 	if u == true:
 		current = "open"
-		var sub := Label.new()
-		sub.theme_type_variation = "MutedLabel"
-		sub.text = "PAST THE BEGINNING · every one counted from the chain"
-		_ladder.add_child(sub)
-		for L in Levels.moves_ladder(mv["facts"], mv["have"]):
-			_ladder.add_child(_row(L))
+		rows.append({"sub": true})
+		rows.append_array(Levels.moves_ladder(mv["facts"], mv["have"]))
 	elif current == "" and u == null:
 		current = "checking"
-	if current != _shown_current or current == "open":
+	# Rebuild only what changed (2026-12-06: every Session read rebuilt the whole panel, and it flickered).
+	var sig := str(rows)
+	if sig != _rows_sig:
+		_rows_sig = sig
+		for c in _ladder.get_children():
+			c.queue_free()
+		for L in rows:
+			if L.has("sub"):
+				var sub := Label.new()
+				sub.theme_type_variation = "MutedLabel"
+				sub.text = "PAST THE BEGINNING · every one counted from the chain"
+				_ladder.add_child(sub)
+			else:
+				_ladder.add_child(_row(L))
+	var work_sig := current + "|" + (sig if current == "open" else str(facts.get("gas")) + str(facts.get("affection")))
+	# (Mid-step, the signing panel is never rebuilt under you: only a new step replaces it.)
+	var signing := current in ["forge", "bind", "name", "wake", "play"]
+	if current != _shown_current or (work_sig != _work_sig and not signing):
 		_shown_current = current
+		_work_sig = work_sig
 		_build_work(current)
 	elif current == "join":
 		_fill_picks()

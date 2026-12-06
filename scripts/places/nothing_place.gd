@@ -44,6 +44,7 @@ func _ready() -> void:
 			if a.begins_with("--evolve="):
 				_evolve_t = clampf(float(a.substr(9)), 0.0, 1.0)
 	_environment()
+	_build_ground()
 	_build_stations()
 	_build_floor()
 	_build_stars()
@@ -215,7 +216,7 @@ func _build_stations() -> void:
 		root.add_child(lamp)
 		var lab := Label3D.new()
 		lab.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-		lab.pixel_size = 0.006
+		lab.pixel_size = 0.008
 		lab.font_size = 40
 		lab.outline_size = 10
 		lab.position.y = 2.7
@@ -223,6 +224,18 @@ func _build_stations() -> void:
 		lab.visibility_range_end = 26.0
 		root.add_child(lab)
 		_stations[id] = {"root": root, "label": lab, "light": lamp, "mesh": mi, "mat": mat}
+
+
+## Something to stand on in the nothing: an unseen plane at y = 0 (2026-12-06: with none, you fell through, the
+## controller's safety lift threw you 3 m up, and you fell again every two seconds: the camera bobbed, Use and the
+## jumps failed). The glass floor below is only how it looks once your LAU exists.
+func _build_ground() -> void:
+	var body := StaticBody3D.new()
+	body.name = "Ground"
+	var cs := CollisionShape3D.new()
+	cs.shape = WorldBoundaryShape3D.new()
+	body.add_child(cs)
+	add_child(body)
 
 
 ## The floor of the Void, once there is a LAU to stand on it: a glass path from where you arrived to the gates.
@@ -276,16 +289,16 @@ func _make_mote() -> Node3D:
 	var root := Node3D.new()
 	root.name = "Mote"
 	var s := SphereMesh.new()
-	s.radius = 0.11
-	s.height = 0.22
+	s.radius = 0.08
+	s.height = 0.16
 	var mi := MeshInstance3D.new()
 	mi.mesh = s
-	mi.material_override = _glow_mat(Color(0.75, 0.9, 1.0), 4.0)
+	mi.material_override = _glow_mat(Color(0.75, 0.9, 1.0), 1.4)  # a mote, not a sun: at 4.0 its bloom hid the way ahead
 	mi.position.y = 1.2
 	root.add_child(mi)
 	var l := OmniLight3D.new()
 	l.omni_range = 4.5
-	l.light_energy = 0.9
+	l.light_energy = 0.7
 	l.light_color = Color(0.7, 0.85, 1.0)
 	l.position.y = 1.2
 	root.add_child(l)
@@ -354,9 +367,19 @@ func _refresh() -> void:
 					extra = "\n“%s”" % String(Session.player.username)
 			"affection":
 				extra = "\nyour Ⓐ: " + _aff_text()
-		st["label"].text = "%s%s\n%s%s" % [s["name"], "  ✓" if lit == "done" else ("  —" if lit == "unknown" else ""),
-			String(s["use"]) if lit != "done" else "done", extra]
-		st["label"].modulate = c
+		# The step to do now speaks up; a done one shrinks to a small plate lower down, so it never covers the next
+		# (2026-12-06: the ember's sign sat on top of the forge's, both too small to read).
+		var lab: Label3D = st["label"]
+		if lit == "done":
+			lab.text = "%s  ✓" % s["name"]
+			lab.font_size = 30
+			lab.position.y = 1.7
+			lab.modulate = Color(c, 0.7)
+		else:
+			lab.text = "%s%s\n%s%s" % [s["name"], "  —" if lit == "unknown" else "", String(s["use"]), extra]
+			lab.font_size = 52 if lit == "current" else 40
+			lab.position.y = 2.9 if lit == "current" else 2.5
+			lab.modulate = c
 	_floor.visible = w["floor"]
 	_stars.multimesh.visible_instance_count = 700 if w["sky"] else (60 if w["ember"] else 0)
 	_env.ambient_light_energy = 0.55 if w["sky"] else (0.25 if w["floor"] else 0.12)

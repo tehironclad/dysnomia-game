@@ -45,3 +45,15 @@ func test_typed_verbs() -> void:
 	for L in Levels.LEVELS:
 		if L["id"] != "connect":
 			check(ids.has(L["id"]), "a station for level %s" % L["id"])
+
+
+func test_something_to_stand_on() -> void:
+	# The nothing had no floor: you fell through, were lifted 3 m and fell again, every two seconds.
+	var scene: Node = (load("res://scenes/places/nothing_place.tscn") as PackedScene).instantiate()
+	(Engine.get_main_loop() as SceneTree).root.add_child(scene)
+	var ground := scene.get_node_or_null("Ground") as StaticBody3D
+	check(ground != null, "an unseen ground")
+	if ground:
+		var cs := ground.get_child(0) as CollisionShape3D
+		check(cs != null and cs.shape is WorldBoundaryShape3D, "a plane under the whole nothing")
+	scene.queue_free()
