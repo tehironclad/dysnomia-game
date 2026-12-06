@@ -8,6 +8,13 @@ extends Node
 const SHADER := preload("res://assets/shaders/deep_field_sky.gdshader")
 ## Dysnomia orbits ~37,350 km from Eris (radius ~1,163 km): ~3.6° across.
 const ERIS_ANGULAR_DIAMETER_DEG := 3.57
+## Where Eris hangs (Dysnomia is tidally locked: it never moves), as the sky shader draws it (eris_dir).
+const ERIS_DIR := Vector3(0.35, 0.42, -0.84)
+## Eris-shine (2026-12-06, "top tier": night had no key light at all, so the land and the walls went flat black): sunlight
+## off Eris's ice, brightest when the sun lights the face we see (Eris full), fading in as night falls. Scenery from the
+## same block clock as the day, the same for everyone.
+const ERISSHINE_MAX := 0.42
+var _eris_light: DirectionalLight3D
 const RESYNC_S := 600.0
 const SUN_MAX_ENERGY := 1.15  ## ~1/9,000 of Earth's daylight is still ~100–250× a full moon; eyes adapt
 ## Her book's night (lib/qfn.js THEMES.neon): the ground #2e1065 → #0e0520, her grain ink #bb97d8, Dysnomia cyan.
@@ -229,6 +236,7 @@ func _place_sun(frac: float) -> void:
 		material.set_shader_parameter("sun_dir", dir)  # Eris is lit by the sun even while it is below our horizon
 	_sun.visible = elev > -0.05
 	var n := night_of(elev)
+	_place_erisshine(dir, n)
 	if absf(n - _night) > 0.02:
 		_night = n
 		if material:
@@ -237,6 +245,28 @@ func _place_sun(frac: float) -> void:
 
 
 var _night := -1.0
+
+
+## Pure: how much of Eris's face we see lit, 0 (new) .. 1 (full), for the sun's direction.
+static func eris_lit(sun_dir: Vector3) -> float:
+	return 0.5 - 0.5 * sun_dir.normalized().dot(ERIS_DIR.normalized())
+
+
+func _place_erisshine(sun_dir: Vector3, n: float) -> void:
+	if _sun == null:
+		return
+	if _eris_light == null:
+		_eris_light = DirectionalLight3D.new()
+		_eris_light.name = "Erisshine"
+		_eris_light.transform.basis = Basis.looking_at(-ERIS_DIR.normalized(), Vector3.UP)  # shines along −Z, from Eris
+		_eris_light.light_color = Color(0.74, 0.77, 0.88)
+		_eris_light.light_angular_distance = ERIS_ANGULAR_DIAMETER_DEG  # a broad disc: soft shadows
+		_eris_light.shadow_enabled = bool(Config.preset().get("shadows", true))
+		_eris_light.shadow_blur = 1.5
+		_eris_light.directional_shadow_max_distance = 140.0
+		_sun.get_parent().add_child.call_deferred(_eris_light)
+	_eris_light.light_energy = ERISSHINE_MAX * eris_lit(sun_dir) * n
+	_eris_light.visible = _eris_light.light_energy > 0.01
 
 
 ## Pure: how much night it is for a sun elevation (the sun's direction's y): 1 below the horizon,
