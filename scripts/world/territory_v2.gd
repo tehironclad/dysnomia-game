@@ -556,9 +556,9 @@ func _frame(view: String) -> void:
 					break
 		var at: Vector2 = guardians.spots[k]
 		var inward := -QfnBody.outward(RimGuardians.side_of(k))
-		var eye := at + inward * 22.0 + Vector2(inward.y, -inward.x) * 6.0
-		camera.global_position = core.to_global(Vector3(eye.x, terrain.get_height_at(core.global_position.x + eye.x, core.global_position.z + eye.y) - core.global_position.y + 7.0, eye.y))
-		camera.look_at(core.to_global(Vector3(at.x, guardians._y(at) + 3.5, at.y) - Vector3(inward.x, 0, inward.y) * 3.0))
+		var eye := at + inward * 20.0 + Vector2(inward.y, -inward.x) * 7.0
+		camera.global_position = core.to_global(Vector3(eye.x, terrain.get_height_at(core.global_position.x + eye.x, core.global_position.z + eye.y) - core.global_position.y + 6.0, eye.y))
+		camera.look_at(core.to_global(Vector3(at.x, guardians._y(at) + 6.0, at.y) - Vector3(inward.x, 0, inward.y) * 6.0))
 		camera.fov = 62.0
 	elif view == "post" and ledger:  # the Post Office's front (the Ledger Quarter): her CTC-28 block, the booth, the sticks
 		camera.global_position = ledger.to_global(Vector3(-9.0, 4.2, 13.0))

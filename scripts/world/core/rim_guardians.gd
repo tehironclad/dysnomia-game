@@ -28,7 +28,8 @@ const GUARDIANS := [
 	{"stroke": "Khor", "wylie": "DUS_KHOR_SRUNG_MA", "jp": "Megu", "gloss": "Circulate · Loop", "receiver": "Isochronous Antikythera Receiver", "tesla": "an Antikythera wheel"},
 ]
 const SIDES := ["north", "east", "south", "west"]
-const REACH := 4.2
+const REACH := 7.0
+const SCALE := 2.2  ## a guardian and its machine, against the 14 m pads (the figure stands 3.3 m, Wardenclyffe 24 m)
 const ARC := Color("#c9b6ff")
 const ARC_HOT := Color("#ffffff")
 const FILE := "user://guardians.cfg"
@@ -42,6 +43,7 @@ var closed := false
 var _h: Callable
 var _figures: Array = []   # HumanAvatar (null: unread, no daemon stands there)
 var _roots: Array = []
+var _lights: Array = []    # OmniLight3D per guardian (null asleep), flickering with the arcs
 var _arcs: Array = []      # ImmediateMesh per guardian
 var _arc_mat: StandardMaterial3D
 var _parts: Array = []     # [k, node, kind] for the apparatus that move
@@ -77,7 +79,7 @@ static func spot_of(k: int) -> Vector2:
 static func keep_out() -> Array:
 	var out: Array = []
 	for k in GUARDIANS.size():
-		out.append([spot_of(k) + QfnBody.outward(side_of(k)) * 1.8, 6.5])
+		out.append([spot_of(k) + QfnBody.outward(side_of(k)) * 1.8 * SCALE, 9.0])
 	return out
 
 
@@ -156,6 +158,7 @@ func _build_one(k: int) -> void:
 	root.name = "Srungma_%s" % GUARDIANS[k]["stroke"]
 	root.position = Vector3(at.x, _y(at), at.y)
 	root.rotation.y = atan2(-out.x, -out.y)  # +Z (the figure's front) faces the Core
+	root.scale = Vector3.ONE * SCALE
 	add_child(root)
 	_roots.append(root)
 	var st: Dictionary = states[k]
@@ -315,7 +318,12 @@ func _apparatus(k: int, app: Node3D, awake: bool) -> void:
 			dome.radius = 1.7
 			dome.height = 1.7
 			dome.is_hemisphere = true
-			_mesh(app, dome, copper, Vector3(0, h, 0))
+			var dome_mat := copper.duplicate() as StandardMaterial3D
+			if awake:
+				dome_mat.emission_enabled = true
+				dome_mat.emission = ARC
+				dome_mat.emission_energy_multiplier = 0.8
+			_mesh(app, dome, dome_mat, Vector3(0, h, 0))
 			for t in 18:  # her 108 turns, drawn as 18 rings of the coil
 				_mesh(app, _torus(0.55, 0.6), copper, Vector3(0, 0.3 + t * 0.07, 0), Vector3.ZERO)
 			from = Vector3(0, h + 1.6, 0)
@@ -369,6 +377,16 @@ func _apparatus(k: int, app: Node3D, awake: bool) -> void:
 				lamp.set_meta("loop_lamp", i)
 			from = Vector3(0, 3.2, 0)
 	app.set_meta("arc_from", from)
+	# Awake: a light at its machine that flickers with each strike.
+	var light: OmniLight3D = null
+	if awake:
+		light = OmniLight3D.new()
+		light.light_color = ARC
+		light.omni_range = 9.0
+		light.light_energy = 1.5
+		light.position = from
+		app.add_child(light)
+	_lights.append(light)
 
 
 # --- Live --------------------------------------------------------------------------------------
@@ -417,15 +435,21 @@ func _draw_arcs(k: int) -> void:
 	var c: Array = QfnBody.pad_centres(side_of(k))
 	var i0 := (k % 2) * 2
 	im.surface_begin(Mesh.PRIMITIVE_TRIANGLES)
+	var struck := false
 	for s in 2:
 		var pad: Vector2 = c[i0 + s]
-		var to := Vector3(pad.x, _y(pad) + 0.2, pad.y)
+		# Strike somewhere on the pad, not always its centre.
+		var to := Vector3(pad.x + _rng.randf_range(-4, 4), _y(pad) + 0.2, pad.y + _rng.randf_range(-4, 4))
 		if _rng.randf() < 0.25 + 0.2 * int(lv[s]):
-			_bolt(im, from, to, 0.05 + 0.025 * int(lv[s]), 10)
+			_bolt(im, from, to, 0.12 + 0.06 * int(lv[s]), 14, true)
+			struck = true
 	im.surface_end()
+	var light: OmniLight3D = _lights[k]
+	if light:
+		light.light_energy = 6.0 if struck else 0.8
 
 
-func _bolt(im: ImmediateMesh, a: Vector3, b: Vector3, w: float, n: int) -> void:
+func _bolt(im: ImmediateMesh, a: Vector3, b: Vector3, w: float, n: int, branch := false) -> void:
 	var pts: Array = [a]
 	var d := b - a
 	var len := d.length()
@@ -444,6 +468,13 @@ func _bolt(im: ImmediateMesh, a: Vector3, b: Vector3, w: float, n: int) -> void:
 			for v in [p - o, p + o, q + o, p - o, q + o, q - o]:
 				im.surface_set_color(col)
 				im.surface_add_vertex(v)
+	# A forked side branch or two, thinner, dying out.
+	if branch:
+		for f in 2:
+			var j := _rng.randi_range(2, pts.size() - 3)
+			var p0: Vector3 = pts[j]
+			var dir2 := ((b - a).normalized() + Vector3(_rng.randf_range(-1, 1), _rng.randf_range(-0.6, 0.4), _rng.randf_range(-1, 1))).normalized()
+			_bolt(im, p0, p0 + dir2 * len * _rng.randf_range(0.12, 0.25), w * 0.5, 5, false)
 
 
 ## After the loop closes: for a few seconds a ring of lightning runs round the rim through all eight.
