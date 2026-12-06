@@ -145,6 +145,7 @@ func _announce_place() -> void:
 		Travel.PUB_SCENE: place = "pub"
 		Travel.HALL_SCENE: place = "hall"
 		Travel.VOID_SCENE: place = "void"
+		Travel.LEDGER_SCENE: place = "post"
 	var q = get("qing")
 	var qing := String(q) if q is String and String(q) != "" else String(GameManager.territory_address)
 	var net := get_node_or_null("/root/Net")

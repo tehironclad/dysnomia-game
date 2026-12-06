@@ -24,6 +24,7 @@ static func preferred() -> Dictionary:
 		"fair": FairSite.AT,
 		"arcade_door": ArcadeFront.AT,
 		"garage": GarageSite.AT,
+		"post_office": LedgerFront.AT,
 	}
 
 

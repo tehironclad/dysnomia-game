@@ -35,6 +35,8 @@ static func speaker_key(l: Dictionary) -> String:
 
 ## Rebuilds from the board (chain order): the latest MAX distinct speakers.
 func update_from(lines: Array) -> void:
+	if spots.is_empty():
+		return  # a place with no echo spots (the Post Office: its queue is the speakers)
 	var latest := {}  # key → line (their newest)
 	var order: Array = []
 	for i in range(lines.size() - 1, -1, -1):

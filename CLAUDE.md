@@ -365,6 +365,11 @@
   port's data block from the JS when the story changes). `FictionPanel` is the terminal; windows show `read_facts()`, "—" unread.
   Shot `--scene=res://scenes/places/void_place.tscn --open=terminal --if-play=N`. Her Auncient Court (`AuncientCourt`, LEARNINGS §54):
   her five clockwork stuffed bears (her plush; a LAU's curve once read), off the Void's back-left; `--view=court`.
+- The Ledger Quarter (LEARNINGS §55): autoload `Ledger` books every `Wallet.tx_stage` write and lights her Cardinal
+  Scheuchzer's four lamps (`Scheuchzer`: simulate · sign · receipt · re-read, her threats for failures; `ScheuchzerLamps`
+  overlay). Her Post Office (`LedgerFront` at (26, −18), door "ledger"; `LedgerPlace`): the room's last 7 lines queue at
+  JOE's window, the statue, your book, the tally wall (`TallyBook` from AFFECTION Transfer logs; `TallyStick`/`TallyMesh`).
+  Shots `--scene=res://scenes/places/ledger_place.tscn --view=queue|counter|scheuchzer|tally|book [--ledger-preview=N]`.
 - Her moieties (`Moiety`, LEARNINGS §44): ■ Raven (more Hypobar) / ◆ Eagle (more Epibar) from a player's own bars; yours on
   the identity card, everyone's here on tower tags/bands, remote tags and the HUD's SIDES HERE. The music is in her 22
   (`Edo22`: 22 equal steps, the territory's EDO-22 detent as tonic) for the drone, block notes and the rave.

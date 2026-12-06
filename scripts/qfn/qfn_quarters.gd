@@ -16,8 +16,9 @@ const DESIGN := {
 	"fair": {"name": "the Affection Fair", "bank": "south"},
 	"arcade_door": {"name": "the arcade / pub door", "bank": "south"},
 	"garage": {"name": "the vehicle pad", "bank": ""},
+	"post_office": {"name": "the Post Office (the Ledger)", "bank": ""},
 }
-const ORDER := ["room_door", "void_monolith", "swap_hall", "tower", "fair", "arcade_door", "garage"]
+const ORDER := ["room_door", "void_monolith", "swap_hall", "tower", "fair", "arcade_door", "garage", "post_office"]
 
 ## Where the code puts them today (their preferred spots) and the design disagrees. Recorded, not moved:
 ## the Room's door opens south (+Z) onto the arrival; the arcade door mirrors the monolith east of the

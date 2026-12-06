@@ -36,6 +36,7 @@ ChatFeed="*res://scripts/autoload/chat_feed.gd"
 Invites="*res://scripts/net/invites.gd"
 Alerts="*res://scripts/autoload/alerts.gd"
 Jukebox="*res://scripts/audio/jukebox.gd"
+Ledger="*res://scripts/ledger/ledger.gd"
 
 [audio]
 

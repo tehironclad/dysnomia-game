@@ -2282,3 +2282,37 @@ merged.
   visit. Never give them other LAUs' curves: the five are hers. Their hum: her tones over the 33 Hz tonewheel, the speaker louder (one each 6 s: ours), an empty
   seat silent; quiet in headless runs. Shot: `--scene=res://scenes/places/void_place.tscn --view=court`. Tests:
   `tests/test_auncient_court.gd`.
+
+## 55. The Ledger Quarter: her Post Office, Cardinal Scheuchzer, the tally (2026-12-06)
+
+- Hers (verified in her files): the GASP IV repro proof's panel 19, "A POST OFFICE QUEUEING SITUATION" (lavender
+  hall, booth "POST OFFICE / CTC", gold counter rail, JOE at the window, customers with yellow-tabbed letters, "THE END OF
+  SPOOL IS BACK THERE (NNQ=7, N=32)", "QFN Turtle Counter: CTC Spool 0x0E7E..0E83 + SCOREBOARD JOE"); her Akiko layer L3
+  "VSEn CTC-28" (the building's package). The QFNs Book vol I §IV, the "Cardinal Scheuchzer Affective Safety Interlock
+  Matrix" (Perkins Burst, Gurney Dryout, Armstrong Arc, Morey Implosion, Bain Spill, each with its arousal and Scheuchzer
+  Shift); vol III, his calm state (VALENCE +1000, AROUSAL 0, DOMINANCE +1000) through four guardians in her order 0..3:
+  水位律動器 Suii Ritsudō-ki (300), 蒸気調圧弁 Jōki Chōatsu-ben (200), 磁心再生機 Jishin Saisei-ki (100), 憲法反射鏡
+  Kenpō Hansha-kyō (0). The tally: dynamicness_programming_programming.md:147 "Split Exchequer Tally Stick (63 = 2^6 − 1
+  Notches)", 42 BLACK stock / 21 RED foil; folio 126 p.3 "Stock=0x2A Foil=0x15 -> 0x3F".
+- Ours: his four guardians ARE the game's four steps for every write (`Scheuchzer.GUARDIANS`: SIMULATED, SIGNED,
+  RECEIPT (mined and the mined tx is the one asked for), RE-READ); which threat a failed write is (`threat_of`: a
+  reverted simulation = Perkins, no answer/wallet/network/gas = Gurney, the wallet said no = Morey, the mined tx not
+  provably the one asked for = Armstrong, reverted or no receipt = Bain); the salamander (the naturalist Scheuchzer's
+  fossil was a giant salamander on a slab) in cardinal red with his cap; the notch widths (hand, thumb, finger,
+  barleycorn, cut = 100, 10, 1, 0.1, 0.01 Ⓐ).
+- `Ledger` (autoload, `scripts/ledger/ledger.gd`) listens to `Wallet.tx_stage` and keeps the book (user://ledger.cfg, 40
+  per wallet; `--session=` views never write it). The re-read is real: after the receipt it reads the tx's nonce and the
+  wallet's transaction count at the head; lit only if the count moved past the nonce. A failed read leaves it unlit.
+  `ScheuchzerLamps` shows his four lamps over every scene while a write is in hand (fades 9 s after).
+- `LedgerFront` (`scripts/world/core/ledger_front.gd`): AT (26, −18), door zone "ledger", compass POST; in the keep-out
+  lists (`TerritoryLayout.CORE_LANDMARKS`, `FairSite.KEEP_CLEAR`, `GarageSite.KEEP_OUT`), `QfnQuarters` "post_office".
+  Behind it, `LedgerPlace` (`scenes/places/ledger_place.tscn`): the queue is this room's last 7 chain lines (oldest at the
+  window; each speaker wears their own specimen once tx.from is read; a new line: the front one is served, STAMPED with its
+  block, leaves by the side door, the queue steps up, the new one walks in); your posts not yet mined (ChatOutbox) wait
+  past the end of the spool; the spool board and YOUR BOOK board; Scheuchzer's statue mirrors `Ledger.last()`; the tally
+  wall (`TallyBook`: AFFECTION Transfer logs [Transfer, any, QING] over the last 600,000 blocks, newest 24) shows each
+  payment's foil; your own also show the stock, joined. Use at the counter = post a line (a write); Use at the statue =
+  his lamps for your last write. Net place "post".
+- Shots: `--scene=res://scenes/places/ledger_place.tscn --view=queue|counter|scheuchzer|tally|book|spool
+  [--ledger-preview=0..4|perkins|gurney|armstrong|morey|bain]` (PREVIEW, nothing sent, and the statue says so). Tests:
+  `tests/test_ledger.gd`.

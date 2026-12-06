@@ -20,6 +20,7 @@ var dev_snapshot := {}   # the earlier measurement in use until the live read la
 var dev_source := "—"
 var monolith: VoidMonolith
 var arcade: ArcadeFront
+var ledger: LedgerFront    # the Post Office (the Ledger Quarter): her booth, Scheuchzer, the tally
 var fair: FairSite
 var garage: GarageSite
 var landmark: Landmark      # skyline landmark + base jumping (scripts/world/skyline/)
@@ -81,6 +82,7 @@ const PROMPTS := {
 	"world": "WORLD: your range here (latent until deployed)",
 	"arcade": "go into the arcade: cabinets, pool and cards",
 	"pub": "go into Sunny's Pub: the bar, the arcade, pool and cards",
+	"ledger": "go into the Post Office: the room's letters, Scheuchzer's lamps, the tally",
 	"fuel": "Fuel: Fornax to this QING raises Ω per Su for everyone",
 	"tip": "Tip 1 Ⓐ to this tower's builder",
 }
@@ -190,6 +192,13 @@ func _ready() -> void:
 	arcade.position = Vector3(ArcadeFront.AT.x, terrain.get_height_at(core.global_position.x + ArcadeFront.AT.x, core.global_position.z + ArcadeFront.AT.y) - core_y - 0.3, ArcadeFront.AT.y)
 	arcade.look_at(core.global_position + Vector3(0.0, arcade.global_position.y - core.global_position.y, 0.0), Vector3.UP, true)
 	CoreDressing.dress_arcade(arcade, DeepField.to_color(terrain.params["color"]))
+	ledger = LedgerFront.new()  # the Post Office (the Ledger Quarter), north-east: the arcade's mirror
+	ledger.name = "PostOffice"
+	core.add_child(ledger)
+	ledger.build(territory)
+	ledger.position = Vector3(LedgerFront.AT.x, terrain.get_height_at(core.global_position.x + LedgerFront.AT.x, core.global_position.z + LedgerFront.AT.y) - core_y - 0.3, LedgerFront.AT.y)
+	ledger.look_at(core.global_position + Vector3(0.0, ledger.global_position.y - core.global_position.y, 0.0), Vector3.UP, true)
+	Solid.box(ledger, Vector3(10.0, 5.6, 7.0), Vector3(0.0, 2.8, -3.5))
 	arcade_roof = ArcadeRoof.new()  # Galactic Golf on the arcade's roof (every territory; LEARNINGS §36)
 	arcade_roof.name = "ArcadeRoof"
 	arcade.add_child(arcade_roof)
@@ -532,6 +541,9 @@ func _frame(view: String) -> void:
 		camera.global_position = arcade.to_global(Vector3(-13.0, 11.0, 12.0))
 		camera.look_at(arcade.to_global(Vector3(0.0, 3.5, -3.0)))
 		camera.fov = 60.0
+	elif view == "post" and ledger:  # the Post Office's front (the Ledger Quarter): her CTC-28 block, the booth, the sticks
+		camera.global_position = ledger.to_global(Vector3(-9.0, 4.2, 13.0))
+		camera.look_at(ledger.to_global(Vector3(0.0, 2.8, -2.0)))
 	elif view == "roof" and arcade:  # the arcade from its lift side: the roof lift, the parapet, the lane
 		camera.global_position = arcade.to_global(Vector3(15.0, 5.5, 7.0))
 		camera.look_at(arcade.to_global(Vector3(0.0, 6.2, -3.5)))
@@ -655,6 +667,7 @@ func _qfn_sites() -> Dictionary:
 		"fair": Vector2(fair.position.x, fair.position.z),
 		"arcade_door": ArcadeFront.AT,
 		"garage": Vector2(garage.position.x, garage.position.z),
+		"post_office": LedgerFront.AT,
 	}
 	if exchanges and exchanges.hall:
 		var h := exchanges.position + exchanges.hall.position
@@ -690,6 +703,9 @@ func _add_plaza_life() -> void:
 	if arcade:
 		var d := arcade_door()
 		pl.append({"name": "the pub" if arcade.is_pub else "the arcade", "key": "pub" if arcade.is_pub else "arcade", "at": h.call(d.x, d.y)})
+	if ledger:
+		var ld := ledger_door()
+		pl.append({"name": "the Post Office", "key": "post", "at": h.call(ld.x, ld.y)})
 	for p in _road_places():
 		var key: String = {"vehicle pad": "pad", "Affection Fair": "fair", "Swap Hall": "swap"}.get(String(p["name"]), "")
 		if key != "":
@@ -723,6 +739,8 @@ func _compass_places() -> Array:
 		out.append({"name": "VOID", "at": Vector2(monolith.global_position.x, monolith.global_position.z)})
 	if arcade:
 		out.append({"name": "PUB" if arcade.is_pub else "ARCADE", "at": Vector2(arcade.global_position.x, arcade.global_position.z)})
+	if ledger:
+		out.append({"name": "POST", "at": Vector2(ledger.global_position.x, ledger.global_position.z)})
 	for p in _road_places():
 		var nm := String(p["name"])
 		if nm == "landing ring":
@@ -817,6 +835,8 @@ static func zone_at(local: Vector3, monolith_local: Vector3) -> String:
 		return "world"
 	if xz.distance_to(arcade_door()) < ArcadeFront.DOOR_REACH:
 		return "arcade"
+	if xz.distance_to(ledger_door()) < LedgerFront.DOOR_REACH:
+		return "ledger"
 	if xz.distance_to(fuel_at()) < 3.2:
 		return "fuel"
 	return ""
@@ -861,6 +881,11 @@ func _door_spot(kind: String) -> Dictionary:
 			out = arcade.global_transform.basis.z
 			d = arcade.door
 			owns = false
+		"ledger":
+			at = ledger.to_global(Vector3(0.0, 0.3, 0.12))
+			out = ledger.global_transform.basis.z
+			d = ledger.door
+			owns = false
 	out = Vector3(out.x, 0.0, out.z).normalized()
 	at.y = terrain.get_height_at(at.x, at.z)
 	return {"at": at, "out": out, "depth": depth, "door": d, "owns": owns}
@@ -890,6 +915,11 @@ func _arrive_from(kind: String) -> void:
 ## The arcade's door (relative to the Core): its front faces the Core.
 static func arcade_door() -> Vector2:
 	return ArcadeFront.AT - ArcadeFront.AT.normalized() * 4.2
+
+
+## The Post Office's door (relative to the Core): its front faces the Core, as the arcade's.
+static func ledger_door() -> Vector2:
+	return LedgerFront.AT - LedgerFront.AT.normalized() * 4.2
 
 
 var _last_head := -1
@@ -1008,7 +1038,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		hud.hide_prompt()
 		match _near:
 			"su": actions.open_su()
-			"room", "void", "arcade": _enter_door(_near)
+			"room", "void", "arcade", "ledger": _enter_door(_near)
 			"beat": actions.open_beat()
 			"world": actions.open_world()
 			"fuel": venue.open_fuel()
