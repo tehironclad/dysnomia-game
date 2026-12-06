@@ -644,6 +644,9 @@ look-only tour**; characters = **her chip creatures replace the human bodies**; 
   Use; all eight ending at Khor closes the loop.
 - **12.24 Her embryo at the Core** [x] (LEARNINGS §58; RESEARCH_UNIQUE_2026-12-06 #5). Plant, Animal or Fungus by the
   territory's own pins, at her stage for its tier (16/64/144/256 balls), answering verified Beats and Su.
+- **12.25 The look: top tier** [~] (LEARNINGS §59). Renderer pass, Erisshine, labels near-only, kit shopfronts with rooms
+  behind the glass, towers rebuilt (set-back glass, furnished rooms, lobbies), a furnished plaza, her package in metal,
+  the colour hierarchy. Next: the ground beyond the plaza, the swap hall's front, materials on the remaining boxes.
 
 ## 6. Verification
 

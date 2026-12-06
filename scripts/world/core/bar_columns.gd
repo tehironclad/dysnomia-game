@@ -14,6 +14,8 @@ const ARC_FROM := 200.0  # 270° is straight behind the Room (-Z)
 const ARC_TO := 340.0
 const FLOOR_M := 3.0
 const TOWER_SHADER := preload("res://assets/shaders/tower.gdshader")
+## A tower's form, picked by its wallet (ours; detail only, the height is the number).
+const FORMS := [{"chamfer": 0.07, "stepped": true}, {"chamfer": 0.2929, "stepped": true}, {"chamfer": 0.16, "stepped": false}]
 
 var _cols := {}  # wallet → {root, body, mat, label, crown, beacon, last, flash}
 var _tint := Color("#7fd3ff")
@@ -172,11 +174,17 @@ func _make(wallet: String) -> Dictionary:
 	mat.set_shader_parameter("seed", float(BigInt.mod_int(BigInt.from_hex(wallet), 997)))
 	# The tower (2026-12-06): up to three chamfered sections stepping back (TowerMesh), a lit cornice at each step, a cap
 	# with a mast and its red light, a lobby at the foot. Detail only: the height is the number.
+	# Its form, from the wallet (the same for everyone): FORMS[0] the slim chamfered block stepping back, [1] a glass
+	# octagon stepping back, [2] a straight shaft.
+	var form := BigInt.mod_int(BigInt.from_hex(wallet), FORMS.size())
+	var cham: float = FORMS[form]["chamfer"]
+	mat.set_shader_parameter("glass_corners", cham > 0.15)
+	mat.set_shader_parameter("chamfer_k", cham)
 	var sections: Array = []
 	for k in 3:
 		var sec := MeshInstance3D.new()
 		sec.name = "Section%d" % k
-		sec.mesh = TowerMesh.prism(0.07)
+		sec.mesh = TowerMesh.prism(cham)
 		sec.material_override = mat
 		root.add_child(sec)
 		sections.append(sec)
@@ -188,11 +196,11 @@ func _make(wallet: String) -> Dictionary:
 	var cornices: Array = []
 	for k in 3:
 		var cn := MeshInstance3D.new()
-		cn.mesh = TowerMesh.prism(0.07)
+		cn.mesh = TowerMesh.prism(cham)
 		cn.material_override = steel
 		root.add_child(cn)
 		var lip := MeshInstance3D.new()
-		lip.mesh = TowerMesh.prism(0.07)
+		lip.mesh = TowerMesh.prism(cham)
 		var lc := _tint.lerp(Color.WHITE, 0.2)
 		lip.material_override = CoreDressing.glow(Color(lc.r * 0.3, lc.g * 0.3, lc.b * 0.3), 0.6)  # unshaded: the colour is the brightness
 		lip.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -266,7 +274,7 @@ func _make(wallet: String) -> Dictionary:
 	root.add_child(beacon)
 	return {"root": root, "body": body, "sections": sections, "cornices": cornices, "mast": mast, "aviation": aviation,
 		"podium": podium, "lobby": lobby, "solid": solid, "mat": mat, "label": lab, "crown": crown, "beacon": beacon,
-		"last": PackedInt64Array(), "flash": 0.0, "h": 0.0, "w": 0.0, "shaped": Vector2(-1, -1)}
+		"last": PackedInt64Array(), "flash": 0.0, "h": 0.0, "w": 0.0, "shaped": Vector2(-1, -1), "form": form}
 
 
 ## Shape a tower for height `h`, width `w`: its sections (TowerMesh.sections), a cornice at each step and the cap, the
@@ -280,7 +288,7 @@ func _shape(c: Dictionary, h: float, w: float) -> void:
 	if c["shaped"] == Vector2(h, w):
 		return
 	c["shaped"] = Vector2(h, w)
-	var secs := TowerMesh.sections(h, w)
+	var secs := TowerMesh.sections(h, w, bool(FORMS[int(c.get("form", 0))]["stepped"]))
 	var sections: Array = c["sections"]
 	var cornices: Array = c["cornices"]
 	for k in 3:

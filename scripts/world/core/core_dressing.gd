@@ -36,6 +36,13 @@ static func pbr(id: String, col: Color, uv_scale: float, metal: float = 1.0, rou
 	return m
 
 
+## An unshaded glow at `k` of the colour's brightness (an unshaded material's colour IS its brightness: the
+## multiplier alone does not dim it). The colour hierarchy (2026-12-06): the territory's tint at full strength only on
+## its hero pieces (the Room's band, signs, the Heart); inlays and edges carry it dimmed.
+static func glow_dim(c: Color, k: float, e: float = 1.0) -> StandardMaterial3D:
+	return glow(Color(c.r * k, c.g * k, c.b * k), e)
+
+
 static func glow(c: Color, e: float) -> StandardMaterial3D:
 	var m := StandardMaterial3D.new()
 	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
@@ -124,7 +131,7 @@ func _plaza() -> void:
 	_mesh(self, _cyl(PLAZA_R, PLAZA_R + 0.25, 0.14, 96), Vector3(0.0, -0.03, 0.0), pave).name = "Paving"
 	# Kerb and inlaid rings.
 	_mesh(self, _torus(PLAZA_R - 0.12, PLAZA_R + 0.32, 128, 8), Vector3(0.0, 0.03, 0.0), dark_metal(), Vector3(1.0, 0.45, 1.0)).name = "Kerb"
-	var line := glow(tint.lerp(Color.WHITE, 0.2), 1.3)
+	var line := glow_dim(tint.lerp(Color.WHITE, 0.2), 0.45, 1.0)
 	for r in [10.6, PLAZA_R - 0.6]:
 		var ring := _mesh(self, _torus(r - 0.05, r + 0.05, 128, 4), Vector3(0.0, 0.05, 0.0), line, Vector3(1.0, 0.25, 1.0))
 		ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -139,7 +146,7 @@ func _plaza() -> void:
 			strips.append(Transform3D(b, Vector3(cos(a) * mid, 0.045, sin(a) * mid)))
 		else:
 			joints.append(Transform3D(b, Vector3(cos(a) * mid, 0.045, sin(a) * mid)))
-	multi(self, _box(Vector3(0.07, 0.02, PLAZA_R - 11.8)), strips, glow(tint, 0.9), false).name = "LightLines"
+	multi(self, _box(Vector3(0.07, 0.02, PLAZA_R - 11.8)), strips, glow_dim(tint, 0.3), false).name = "LightLines"
 	multi(self, _box(Vector3(0.05, 0.02, PLAZA_R - 11.8)), joints, dark_metal(), false).name = "Joints"
 	# Bollards round the rim, lit caps (two MultiMeshes), gaps at the roads.
 	var posts: Array = []
@@ -151,7 +158,7 @@ func _plaza() -> void:
 	var post_xf := posts.map(func(t): return t.translated(Vector3(0.0, 0.45, 0.0)))
 	var cap_xf := posts.map(func(t): return t.translated(Vector3(0.0, 0.93, 0.0)))
 	multi(self, _cyl(0.1, 0.14, 0.9, 8), post_xf, dark_metal()).name = "Bollards"
-	multi(self, _cyl(0.11, 0.11, 0.06, 8), cap_xf, glow(tint.lerp(Color.WHITE, 0.4), 2.2), false).name = "BollardLights"
+	multi(self, _cyl(0.11, 0.11, 0.06, 8), cap_xf, glow(Color(1.0, 0.86, 0.66), 1.6), false).name = "BollardLights"  # lamp-white
 
 
 func _room(room_r: float) -> void:

@@ -67,11 +67,11 @@ static func _box(st: SurfaceTool, lo: Vector2, hi: Vector2) -> void:
 
 ## Pure: a tower's sections for height `h` (m) and width `w` (m): [[base y, height, width], …] from the ground up.
 ## Tall towers step back twice (her wedding-cake setbacks are ours: 56 % · 29 % · 15 % of the height, each narrower);
-## a short one is one block; a tower of no floors is a slab.
-static func sections(h: float, w: float) -> Array:
+## a short one (or one not `stepped`) is one block; a tower of no floors is a slab.
+static func sections(h: float, w: float, stepped: bool = true) -> Array:
 	if h < 1.0:
 		return [[0.0, maxf(h, 0.15), w]]
-	if h < 10.0:
+	if h < 10.0 or not stepped:
 		return [[0.0, h, w]]
 	var out: Array = []
 	var y := 0.0

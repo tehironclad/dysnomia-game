@@ -2384,3 +2384,44 @@ merged.
 - `CoreEmbryo` (`scripts/world/core/core_embryo.gd`), rebuilt by `territory_v2._grow_embryo` when the stage changes. Shots:
   `--view=embryo [--embryo=plant|animal|fungus:0..3]` (tools only, the plate says PREVIEW). Tests: `tests/test_core_embryo.gd`.
 
+
+## 59. The look: top tier, not prototype (2026-12-06)
+
+Asked for (2026-12-06: "buildings still look like garbage", "why do the graphics look so clunky", "I want everything top
+tier not prototype"). Her QFN and auncient designs stay the subject; this is how they are built and lit. What made it read
+as a prototype: code boxes with flat unlit colours, a neon outline on every edge, the territory's tint on everything at
+full strength, labels up to 4× size out to 900 m, an empty plaza, and previews rendered at Medium.
+
+- **Renderer** (`Config.QUALITY_PRESETS`, `Config.apply`): SSAO from Medium, screen-space reflections from High, SDFGI on
+  Ultra (outdoors only), ACES tonemap (AgX lifted the night to a milky grey: reverted), a grade (contrast 1.08,
+  saturation 0.96) and a wide soft bloom (threshold 0.95). Judge renders at `--quality=3`: the screenshot default is
+  Medium and undersells everything.
+- **A key light at night** (`DeepFieldSky._place_erisshine`): sunlight off Eris's ice from `ERIS_DIR`, a
+  DirectionalLight3D "Erisshine" (pale blue, soft shadows from the preset), energy `ERISSHINE_MAX · eris_lit(sun) · night`
+  (`eris_lit` = 0.5 − 0.5·dot(sun, Eris): full Eris when the sun is behind us).
+- **Labels** (`LegibleLabels`): grow at most 1.5×, fade out between 30 and 180 m; plates and gate facts read up close
+  (`NearLabel`).
+- **Shopfronts** (`KitFacade`, `StorefrontKit`): the ground floor is the CC0 Sci-Fi MegaKit (window walls with real glass,
+  cleared by `KitFacade.clear_glass`; `Column_Astra` either side of the door; a steel cornice), the block above steps back
+  0.6 m. Kit walls are interior modules: rotate −90° about y so the detailed face (+x) faces out, position by `FACE_X`.
+  Behind each window a room by interior mapping (`shop_window.gdshader` + `interior.gdshaderinc`: no geometry, the view
+  ray is cast into a box; kinds 0 arcade cabinets with players at them, 1 pub shelves, 2 her pigeonholes, 3 chart
+  screens, 4 a tower lobby; a second plane inside the room carries figures and desks). Walls are her package's moulding
+  (`package_wall.gdshader` via `StorefrontKit.wall_material`: speckle, parting-line seams, ejector dimples, a bevel, a
+  hairline edge). Canopies with downlights, cones that fade to the ground, light pools, sconces, roof gear.
+- **Towers** (`BarColumns`, `TowerMesh`, `tower.gdshader`): width from the arc's room (`width_for`, tested: a full board
+  of 24 never touches), three set-back sections over 10 m, steel cornices, a mast with its red light, a stone lobby
+  facing the Core, a lit edge round the podium (`TowerMesh.frame`, the moiety's colour). The facade: glass 0.2 m behind
+  dark mullions (the reveals drawn where the ray meets them), rooms with a desk, a screen, someone at some desks, blinds
+  part way down in some; lit share `(0.06 + 0.4·energy)·(0.3 + 0.7·night)` by a fixed hash (the same for everyone); a fine
+  accent line every fifth floor; corners dark with one hairline. Height is still the number.
+- **The plaza** (`PlazaProps`, `CoreDressing`): glossy PBR paving (`metal_plate_02`), eight streetlamps with warm light
+  and pools, four benches, crate and barrel clusters by the arcade and the Post Office (kit props).
+- **Her package in metal**: leads are tin-plated metal shaped like a real lead (`PackageShell`); tie-bars gilded metal
+  with a fine lit line (`QfnBody`).
+- **Colour hierarchy**: the territory's tint at full strength only on hero pieces (signs, the Room's band, the Heart,
+  the pads); inlays, edges and trims carry it dimmed (`CoreDressing.glow_dim`); lamps are warm white. An unshaded
+  material's colour IS its brightness: its emission multiplier does not dim it, scale the colour.
+- **Rules for new work**: no large unshaded flat-colour surfaces; lit lines are hairlines; prefer kit pieces and PBR
+  textures (`assets/textures/polyhaven`) to code boxes; a new building gets a ground floor people could walk into.
+- Shots: `--view=skyline|tower_close|arcade_front|post_front|storefront --quality=3`.

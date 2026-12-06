@@ -49,6 +49,7 @@ var opportunities: OpportunitiesPanel
 var score: TerritoryScore
 var border: BorderRing
 var roads: TerritoryRoads  # the Core's ring road and roads to every place (scripts/world/roads/)
+var rocks: RockField
 var chat_life: ChatLife  # room chat in the world: bubbles, echoes, glow, tower markers
 var act_loop: ActLoop  # the diegetic loop: act markers, the Steward, the HUD tracker (scripts/world/play/)
 var _settings: PanelContainer
@@ -332,6 +333,7 @@ func _ready() -> void:
 	roads.name = "Roads"
 	add_child(roads)
 	_build_roads()
+	_build_rocks()
 	await _step("roads", "Markers and the Steward…")
 	# --- Online (Net): other players here, free chat and voice; nothing when offline.
 	if view == "":
@@ -489,6 +491,11 @@ func _frame(view: String) -> void:
 		camera.position = Vector3(0.0, core_h + 2.0, 40.0)
 		camera.look_at(Vector3(0.0, core_h + 40.0, -170.0))
 		camera.fov = 70.0
+	elif view == "land_near":
+		# The ground just past the plaza at eye level: the Core plain, a tie-bar, the ring road, the rim (LEARNINGS §59)
+		camera.position = Vector3(26.0, core_h + 1.7, 30.0)
+		camera.look_at(Vector3(70.0, core_h + 0.5, 64.0))
+		camera.fov = 65.0
 	elif view == "core":
 		camera.position = Vector3(6.0, core_h + 4.0, 34.0)
 		camera.look_at(Vector3(0.0, core_h + 8.0, 0.0))
@@ -821,6 +828,22 @@ func _compass_places() -> Array:
 	if bog and bog.patches.has("e"):  # her Cedar Bog's station (BogFauna): her Sun and the model's numbers
 		out.append({"name": "BOG", "at": bog.patches["e"]})
 	return out
+
+
+## Her moon's stones over the land (RockField, LEARNINGS §59): clear of the roads, every place (the landmark's site
+## too, before its tier raises it) and the Core's package.
+func _build_rocks() -> void:
+	var places: Array = []
+	for p in _road_places():
+		places.append({"at": p["at"], "r": float(p["r"])})
+	if landmark:
+		var r := landmark.ring_local()
+		places.append({"at": Vector2(landmark.position.x, landmark.position.z), "r": LandmarkPlan.PLAZA_R})
+		places.append({"at": Vector2(r.x, r.z), "r": LandmarkPlan.RING_R})
+	rocks = RockField.new()
+	add_child(rocks)
+	rocks.build(String(territory["address"]), func(x, z): return terrain.get_height_at(x, z), roads.field, places,
+		Shares.crowd(1000) / 1000.0)
 
 
 func _build_roads() -> void:

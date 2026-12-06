@@ -35,6 +35,18 @@ void vertex() {
 	ln = NORMAL;
 }
 
+// The moulding's relief (m, ≤ 0): the seams are grooves, the ejector marks shallow dents, the speckle a fine tooth.
+float relief(vec2 uv) {
+	vec2 pc = (uv + half_size.xy * 3.0) / panel;
+	vec2 pf = fract(pc);
+	vec2 dd = min(pf, 1.0 - pf) * panel;
+	float groove = 1.0 - smoothstep(0.0, 0.03, min(dd.x, dd.y));
+	vec2 c = (pf - 0.5) * panel;
+	float has = step(0.72, h21(floor(pc) + seed));
+	float dent = (1.0 - smoothstep(0.12, 0.2, length(c))) * has;
+	return -0.012 * groove - 0.004 * dent + 0.0015 * vnoise(uv * 38.0 + seed);
+}
+
 void fragment() {
 	vec3 an = abs(ln);
 	bool roof = an.y > 0.5;
@@ -71,6 +83,16 @@ void fragment() {
 	col = mix(col, col * 2.4 + accent * 0.05, bevel);
 	rough = mix(rough, 0.22, bevel);
 	em += accent * (1.0 - smoothstep(0.0, 0.035, edge)) * 0.35 * (0.3 + 0.7 * night);  // a hairline, not a neon outline
+	if (!roof) {
+		// The relief as a normal map (tangent space: x along the wall, y up), by finite differences.
+		float e = 0.01;
+		float h0 = relief(uv);
+		float hx = relief(uv + vec2(e, 0.0));
+		float hy = relief(uv + vec2(0.0, e));
+		vec3 nm = normalize(vec3(-(hx - h0) / e, -(hy - h0) / e, 1.0));
+		NORMAL_MAP = nm * 0.5 + 0.5;
+		NORMAL_MAP_DEPTH = 1.0;
+	}
 	ALBEDO = col;
 	ROUGHNESS = rough;
 	METALLIC = 0.12;

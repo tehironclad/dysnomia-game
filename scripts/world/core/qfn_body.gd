@@ -206,11 +206,13 @@ func _build_body() -> void:
 	_band(st, rounded_square(p - PADDLE_W * 0.5, 2.0, pn, 4), rounded_square(p + PADDLE_W * 0.5, 2.0 + PADDLE_W, pn, 4), 0.14, foil_at)
 	var lam := StandardMaterial3D.new()
 	lam.vertex_color_use_as_albedo = true
-	lam.metallic = 0.5  # a mirror under a black sky reads black; her foil is bright
-	lam.roughness = 0.3
+	# Polished foil: mostly reflection (the lamps and the lit shops in it), a little of its own glow (2026-12-06: half
+	# diffuse, the plaza lamps above it lit it into a glowing salmon strip).
+	lam.metallic = 0.85
+	lam.roughness = 0.24
 	lam.emission_enabled = true
-	lam.emission = (sweep[0] as Color) * 0.4  # her darkest stop glows; the pale ones only catch the light
-	lam.albedo_color = Color(0.8, 0.8, 0.8)
+	lam.emission = (sweep[0] as Color) * 0.18
+	lam.albedo_color = Color(0.62, 0.62, 0.62)
 	st.commit(mesh)
 	mesh.surface_set_material(3, lam)
 	mi.mesh = mesh

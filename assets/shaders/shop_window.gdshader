@@ -74,7 +74,7 @@ vec3 back_wall(vec2 p) {
 		vec2 gi = floor(g);
 		float joint = 1.0 - box(fract(g), vec2(0.008), vec2(0.992));
 		float vein = smoothstep(0.86, 1.0, 0.5 + 0.5 * sin(p.y * 6.0 + sin(p.x * 1.9 + h21(gi) * 6.0) * 1.6 + h21(gi + 3.0) * 9.0));
-		col = vec3(0.13, 0.12, 0.11) * (0.75 + 0.3 * h21(gi)) + vec3(0.2, 0.18, 0.15) * vein * 0.5;
+		col = vec3(0.05, 0.05, 0.055) * (0.75 + 0.3 * h21(gi)) + vec3(0.2, 0.19, 0.17) * vein * 0.6;  // dark marble
 		col *= warm * (0.7 + 0.5 * smoothstep(0.5, 2.4, p.y));
 		col *= 1.0 - 0.7 * joint;
 		float mid = pane.x * 0.5 + seed * 3.0;
@@ -127,8 +127,13 @@ void fragment() {
 	} else if (h.x < 2.5) {  // the ceiling: a light strip running along the room
 		float strip = smoothstep(0.18, 0.0, abs(hp.z - depth * 0.45));
 		col = vec3(0.02) + mix(warm, vec3(1.0), 0.4) * strip * 2.2;
-	} else {  // the side walls
-		col = warm * 0.08 + tint * 0.05 * step(0.5, fract(hp.z * 1.2));
+	} else {  // the side walls: the arcade's cabinets and the pub's shelves run on along them, dimmer; else dark panels
+		if (kind == 0 || kind == 1) {
+			col = back_wall(vec2(hp.z + 7.0 * step(pane.x * 0.5, hp.x), hp.y)) * 0.6;
+		} else {
+			float pj = 1.0 - box(fract(vec2(hp.z / 1.2, hp.y / 1.4)), vec2(0.01), vec2(0.99));
+			col = warm * (0.05 + 0.05 * smoothstep(0.4, 2.4, hp.y)) * (1.0 - 0.6 * pj);
+		}
 	}
 	col *= 1.0 / (1.0 + hp.z * 0.12);
 	// The second layer, a plane `zl` into the room: what stands in front of the back wall.

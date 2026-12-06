@@ -19,6 +19,8 @@ uniform float pulse = -1.0;       // a new block: a band climbing the tower (0..
 uniform float tower_h = 10.0;     // the tower's height (m)
 uniform float night = 1.0;        // 0 by day, 1 by night
 uniform float base_y = 0.0;       // the tower's foot (world y)
+uniform bool glass_corners = false; // a wide chamfer (an octagon) is curtain wall too, not a dark corner
+uniform float chamfer_k = 0.07;     // TowerMesh.prism's chamfer (of the unit width)
 
 const float CW = 1.5;   // a window's width (m)
 const float FH = 3.0;   // a floor (m)
@@ -27,6 +29,7 @@ varying vec3 wpos;
 varying vec3 wnrm;
 varying vec3 onrm;
 varying vec3 opos;
+varying float wscale;   // the section's width in metres (its x/z scale)
 
 float h21(vec2 p) {
 	vec3 p3 = fract(vec3(p.xyx) * 0.1031);
@@ -39,6 +42,7 @@ void vertex() {
 	wnrm = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz);
 	onrm = NORMAL;
 	opos = VERTEX;
+	wscale = length(MODEL_MATRIX[0].xyz);
 }
 
 // A lit room behind a pane: `pf` the point on the glass (m from the pane's lower-left), `rd` the view ray in the pane's
@@ -91,7 +95,7 @@ void fragment() {
 	float v = wpos.y - base_y;
 	bool roof = n.y > 0.6;
 	bool under = n.y < -0.6;
-	bool chamfer = abs(onrm.x) > 0.3 && abs(onrm.z) > 0.3;
+	bool chamfer = !glass_corners && abs(onrm.x) > 0.3 && abs(onrm.z) > 0.3;
 	vec3 em = vec3(0.0);
 	vec3 alb = vec3(0.04, 0.045, 0.06);
 	float rough = 0.4;
@@ -113,12 +117,20 @@ void fragment() {
 		vec3 view_w = normalize((INV_VIEW_MATRIX * vec4(VIEW, 0.0)).xyz);
 		// The view ray into the building in the facade's frame (x along, y up, z in).
 		vec3 rd = vec3(dot(-view_w, tng), -view_w.y, max(dot(view_w, n), 1e-3));
-		float u = dot(wpos, tng);
-		vec2 cell = vec2(floor(u / CW), floor(v / FH));
-		vec2 f = vec2(fract(u / CW), fract(v / FH)) * vec2(CW, FH);
+		// Whole panes on every face: the face's width (object space → metres) shared out into panes near CW wide.
+		vec3 on = normalize(onrm);
+		bool diag = abs(on.x) > 0.3 && abs(on.z) > 0.3;
+		float face_o = diag ? chamfer_k * 1.41421 : 1.0 - 2.0 * chamfer_k;
+		float face_w = face_o * wscale;
+		float panes = max(1.0, floor(face_w / CW + 0.5));
+		float cw = face_w / panes;
+		float u = (dot(opos.xz, vec2(-on.z, on.x)) + face_o * 0.5) * wscale;
+		float face_id = floor(atan(on.z, on.x) * 1.27324 + 4.5);
+		vec2 cell = vec2(floor(u / cw) + face_id * 17.0, floor(v / FH));
+		vec2 f = vec2(fract(u / cw) * cw, fract(v / FH) * FH);
 		// The frame: mullions 0.12 m, the spandrel at each slab 0.55 m; the glass sits 0.2 m back.
 		vec2 lo = vec2(0.06, 0.55);
-		vec2 hi = vec2(CW - 0.06, FH);
+		vec2 hi = vec2(cw - 0.06, FH);
 		bool frame = f.x < lo.x || f.x > hi.x || f.y < lo.y;
 		float fres = pow(1.0 - clamp(dot(n, view_w), 0.0, 1.0), 4.0);
 		if (frame) {
