@@ -1,6 +1,6 @@
 {
-	"block": 28136594,
-	"players": 55,
+	"block": 28240232,
+	"players": 57,
 	"source": "Σ YUE.Bar(QING) over known players, Multicall3 at this block",
 	"territories": {
 		"0x1299bbac80f7038c19c20843f80608bd80c14a74": {
@@ -28,8 +28,8 @@
 			"reactors": 1
 		},
 		"0x2b78b345880807ac9be28c1309ab55d6fa8796de": {
-			"epi": "1249504109",
-			"hypo": "153778853",
+			"epi": "1251645396",
+			"hypo": "154086257",
 			"name": "TehSunFlowrScioety QING",
 			"reactors": 2
 		},
@@ -94,10 +94,10 @@
 			"reactors": 3
 		},
 		"0xb0ba7d36b7f0505879179ece7401f24eb653c6e1": {
-			"epi": "9555878118",
-			"hypo": "287056819",
+			"epi": "9555911317",
+			"hypo": "287211590",
 			"name": "Zürich QING",
-			"reactors": 30
+			"reactors": 31
 		},
 		"0xb7ecdb308a92cf9837e677cc07da51b649a19fd6": {
 			"epi": "79264",
@@ -142,10 +142,10 @@
 			"reactors": 2
 		},
 		"0xd127839b83cbf537c29b7d268c135f745a0da2e8": {
-			"epi": "199257",
-			"hypo": "2704",
+			"epi": "199340",
+			"hypo": "2730",
 			"name": "Illinois Coin QING",
-			"reactors": 10
+			"reactors": 11
 		},
 		"0xdd0118dffcccc1ce809b35b97a69dcd56a4a4a04": {
 			"epi": "70",
@@ -160,16 +160,22 @@
 			"reactors": 1
 		},
 		"0xe4169cf239e2fdc6e6e4a3a6fa0a703058ce400b": {
-			"epi": "2670275403",
-			"hypo": "1140933587",
+			"epi": "2670275432",
+			"hypo": "1141809221",
 			"name": "RatKing QING",
-			"reactors": 10
+			"reactors": 11
 		},
 		"0xeb83f838fd42b496409f996b2895e2ca415b3106": {
 			"epi": "352419725",
 			"hypo": "278212010",
 			"name": "Garden of Eedn",
 			"reactors": 3
+		},
+		"0xec665d480ad538df65457fdd37cd30a8ed1331ce": {
+			"epi": "32",
+			"hypo": "10",
+			"name": "cryptosurf QING",
+			"reactors": 1
 		},
 		"0xfbd0aa20acc2335bf29f6bf7f07881dc5300a391": {
 			"epi": "92671",

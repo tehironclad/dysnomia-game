@@ -23,7 +23,7 @@ attach that repo read-only.
 | The game's backend `https://entropy-dysnomia.vercel.app` | **Gone**: `DEPLOYMENT_NOT_FOUND` on every route. | [live] |
 | The site, now | **`https://enterdysnomia.com`** (since 2026-11-25; `systm0.vercel.app` answers 307 to it). Its API relays to the pulse node on the box, and falls back to reading the chain itself. The game's default (`Contracts.DEFAULT_SITE_API`); a saved retired default is moved to it on load, a typed address is kept. | [live] |
 | The game's Supabase project | Host does not resolve (NXDOMAIN). Realtime multiplayer and voice are dead. | [live] |
-| Players | ~**55** YUE players (`data/players.json`, block 28,122,418); 28 "onboarded roster" players in Oct. | [src] |
+| Players | ~**57** YUE players (`data/players.json`, block 28,240,217; 55 at 28,122,418); 28 "onboarded roster" players in Oct. | [src] |
 | Identities | **21,255** LAUs, only ~1,650 distinct usernames (KEK ×9,424, "." ×4,720 …). | [src] |
 | Chat volume | **8,201** Void messages; **22,764** room messages across 934 rooms (Shell City alone: 16,905). | [src] |
 | Block time | ≈ 10.3 s | [src] |
@@ -328,7 +328,7 @@ and 1-wei nudges to break a round number. Gas for Su + Beat ≈ 2.8M.
 |---|---|---|
 | **Chain, `NewQing` logs** | every territory: address, Integrative (**= the asset token**, equals `QING.Asset()`; verified on the two newest), Waat, block | one call from block 0. Then per QING (Multicall3): Entropy, Asset, name, symbol, CoverCharge, BouncerDivisor, GWAT, Compliment |
 | `https://systm0.vercel.app/data/qing-registry.json` | 940 territories (2026-11-17), fields: address, lau (**actually the asset token**), waat (decimal string), block, txHash, name, symbol, entropy, gwat, coverCharge, bouncerDivisor, totalSupply, creator, lat, lon, coordSource | good **seed snapshot**; catch up from its last block with NewQing logs |
-| `…/data/players.json` | 55 `{yue, wallet, last}` (block 28,122,418) | seed list of real players |
+| `…/data/players.json` | 57 `{yue, wallet, last}` (block 28,240,217) | seed list of real players |
 | `…/data/room-snapshot.json` | per-room counts, people, top speakers, latest 300 lines | seed for rooms |
 | `…/data/lau-names.json`, `name-claims.json` | named identities; OG claims | |
 | `GET /api/qing-chat?qing=&limit≤200&after=&before=` | room messages (`ts` in unix **seconds**) | live chain behind a 10 s CDN cache |
