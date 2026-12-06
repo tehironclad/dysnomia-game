@@ -210,10 +210,15 @@ func _build_terrace(depth: float) -> void:
 	t.outer_radius = RADIUS + 0.1
 	t.rings = 80
 	ring.mesh = t
-	ring.material_override = Landmark._glow(_tint, 1.2)
+	ring.material_override = Landmark._glow(_dim(_tint, 0.3), 1.0)  # an inlay, not a neon ring (LEARNINGS §59)
 	ring.scale = Vector3(1, 0.25, 1)
 	ring.position.y = 0.03
 	add_child(ring)
+
+
+## A colour at `k` of its brightness (an unshaded glow's colour IS its brightness).
+static func _dim(c: Color, k: float) -> Color:
+	return Color(c.r * k, c.g * k, c.b * k)
 
 
 func _box(size: Vector3, at: Vector3, mat: Material, yaw: float = 0.0, solid: bool = false, parent: Node3D = null) -> MeshInstance3D:
@@ -263,10 +268,8 @@ func _build_hall() -> void:
 	var wall := Landmark._metal(Color(0.42, 0.44, 0.5))
 	wall.metallic = 0.12
 	wall.roughness = 0.55
-	var dark := Landmark._metal(Color(0.07, 0.075, 0.09))
-	dark.metallic = 0.4
-	dark.roughness = 0.15
-	var glow := Landmark._glow(_tint, 2.2)
+	var dark := CoreDressing.pbr("metal_plate_02", Color(0.2, 0.2, 0.22), 0.35, 0.5, 0.35)  # a polished trading floor
+	var glow := Landmark._glow(_dim(_tint, 0.45), 1.4)
 	var gold := Landmark._glow(Color("#ffd27a"), 2.0)
 	_mullion = Landmark._metal(Color(0.3, 0.31, 0.35))
 	_mullion.metallic = 0.85
@@ -297,7 +300,7 @@ func _build_hall() -> void:
 		var yaw := -atan2(b.y - a.y, b.x - a.x)
 		_box(Vector3(a.distance_to(b) + 0.05, H - 0.4, 0.12), Vector3(mid.x, (H - 0.4) * 0.5, mid.y), glass, yaw, true)
 		_box(Vector3(0.16, H, 0.16), Vector3(a.x, H * 0.5, a.y), _mullion)  # a steel mullion with a thin lit strip
-		_box(Vector3(0.03, H - 0.6, 0.03), Vector3(a.x, H * 0.5, a.y + 0.09), Landmark._glow(_tint, 1.4))
+		_box(Vector3(0.03, H - 0.6, 0.03), Vector3(a.x, H * 0.5, a.y + 0.09), Landmark._glow(_dim(_tint, 0.4), 1.0))
 	# Door frame (gold), the door gap stays open
 	for s in [-1.0, 1.0]:
 		_box(Vector3(0.18, 4.2, 0.3), Vector3(s * DOOR_HALF, 2.1, _front_z(DOOR_HALF)), gold)
@@ -332,6 +335,9 @@ func _build_hall() -> void:
 		Solid.cylinder(_built, 0.45, 6.0, c.position)
 	# The sign and the ticker over the door
 	var fz := _front_z(0) + 0.35
+	# The sign's own panel and its tube (2026-12-06: the title floated in front of the glass).
+	StorefrontKit.sign_box(_built, Vector2(12.4, 1.9), Vector3(0, H - 1.25, fz - 0.3), _tint.lerp(Color.WHITE, 0.35))
+	fz += 0.02
 	var title := _label("SWAP HALL", Vector3(0, H - 1.25, fz), 0.02, 120, DeepFieldTheme.INK, false)
 	title.outline_size = 14
 	_ticker = _label("", Vector3(0, H - 2.55, fz), 0.009, 48, Color("#ffd27a"))
@@ -358,7 +364,7 @@ func _build_hall() -> void:
 	_wall_board.outline_modulate = Color(0, 0, 0.02, 0.95)
 	# Ceiling light panels over the floor (self-lit, so the hall reads bright at any quality)
 	for k in [-1.0, 1.0]:
-		_box(Vector3(6.0, 0.06, 1.2), Vector3(k * 5.5, H - 0.08, -1.0), Landmark._glow(Color(1.0, 0.95, 0.86), 0.8))
+		_box(Vector3(6.0, 0.06, 1.2), Vector3(k * 5.5, H - 0.08, -1.0), Landmark._glow(Color(0.62, 0.59, 0.53), 1.0))
 	# The hanging four-face board over the floor
 	var hang := Node3D.new()
 	hang.position = Vector3(0, 5.9, 2.6)
@@ -397,13 +403,37 @@ func _build_hall() -> void:
 	_box(Vector3(1.3, 0.06, 4.1), Vector3(yx, 1.13, -3.0), Landmark._glow(Color("#ff8fd0"), 1.8))
 	_yue_sign = _label("", Vector3(yx - 0.7, 2.8, -3.0), 0.0075, 48, Color("#ffb8e6"), true, -PI * 0.5)
 	# Lights
-	for p in [Vector3(-6, H - 1.0, -2), Vector3(6, H - 1.0, -2), Vector3(0, H - 1.0, 4), Vector3(0, 2.5, -1.5)]:
-		var o := OmniLight3D.new()
-		o.position = p
-		o.light_color = Color(1.0, 0.94, 0.86).lerp(_tint, 0.2)
-		o.light_energy = 2.6  # was 6: the hall's front blew out to white
-		o.omni_range = 16.0
-		_built.add_child(o)
+	# Downlights from the ceiling onto the floor (2026-12-06: omni lights a metre under the roof blew its underside out
+	# into three white blobs), and one low fill over the counter.
+	for p in [Vector3(-6, H - 0.3, -2), Vector3(6, H - 0.3, -2), Vector3(0, H - 0.3, 3.5)]:
+		var sp := SpotLight3D.new()
+		sp.position = p
+		sp.rotation.x = -PI * 0.5
+		sp.light_color = Color(1.0, 0.94, 0.86).lerp(_tint, 0.15)
+		sp.light_energy = 4.0
+		sp.spot_range = H + 2.0
+		sp.spot_angle = 55.0
+		sp.spot_attenuation = 0.6
+		_built.add_child(sp)
+	var fill := OmniLight3D.new()
+	fill.position = Vector3(0, 2.5, -1.5)
+	fill.light_color = Color(1.0, 0.94, 0.86)
+	fill.light_energy = 1.2
+	fill.omni_range = 12.0
+	_built.add_child(fill)
+	# Under the wing roof's overhang: downlights onto the terrace in front of the glass, each with its pool.
+	for x in [-8.0, -2.8, 2.8, 8.0]:
+		var z := _front_z(x) + 2.6
+		var dl := SpotLight3D.new()
+		dl.position = Vector3(x, H + 0.2, z)
+		dl.rotation.x = -PI * 0.5
+		dl.light_color = Color(1.0, 0.86, 0.66)
+		dl.light_energy = 3.0
+		dl.spot_range = H + 2.0
+		dl.spot_angle = 38.0
+		_built.add_child(dl)
+		_box(Vector3(0.5, 0.04, 0.5), Vector3(x, H + 0.27, z), Landmark._glow(Color(1.0, 0.86, 0.66), 2.0))
+		StorefrontKit.light_pool(_built, Vector3(x, 0.05, z), Vector2(4.5, 4.5), Color(1.0, 0.86, 0.66), 0.16)
 	var sign_l := OmniLight3D.new()
 	sign_l.position = Vector3(0, H - 2.0, _front_z(0) + 2.5)
 	sign_l.light_color = Color("#ffd27a")

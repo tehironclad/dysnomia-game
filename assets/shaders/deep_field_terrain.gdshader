@@ -161,8 +161,11 @@ void fragment() {
 		hatch = max(hatch, cross_h);
 	}
 	hatch *= grain_strength;
-	albedo = mix(albedo, GRAIN * 0.32, hatch * 0.16);
-	light += GRAIN * (hatch * 0.02 + plate_grain * 0.035) * glow * grain_strength;
+	// Her engraving is how the land reads from afar; at the eye the regolith takes over (2026-12-06: at eye level the
+	// hatching's light read as a neon grid).
+	float far_e = mix(0.2, 1.0, smoothstep(18.0, 90.0, dist));
+	albedo = mix(albedo, GRAIN * 0.32, hatch * 0.16 * far_e);
+	light += GRAIN * (hatch * 0.02 + plate_grain * 0.035) * glow * grain_strength * far_e;
 	if (engrave >= 3) {
 		// Her rubric: a red block framing Pin 0 (the Core plain's square edge).
 		float cheb = max(abs(rel.x), abs(rel.y));
@@ -189,9 +192,12 @@ void fragment() {
 		float ho = exp(-d_o / halo_w) * (1.0 - step(ink_m * 0.98, d_o));
 		float hsg = exp(-d_s / halo_w) * (1.0 - step(ink_m * 0.98, d_s));
 		float lit = 0.35 + 0.65 * (lvl / 3.0);
-		light += laminate * (co * 0.6 + ho * 0.05) * glow;
-		light += kt * (cs * (0.12 + 0.48 * lit) + hsg * 0.05 * lit) * glow;
-		albedo = mix(albedo, laminate * 0.35, co * 0.5);
+		// Her ink glows as her plate from afar; at the eye it is an inlay in the regolith, its glow a third (2026-12-06:
+		// a metre-wide glowing line at your feet read as a neon strip).
+		float ink_near = mix(0.3, 1.0, smoothstep(14.0, 80.0, dist));
+		light += laminate * (co * 0.6 + ho * 0.05) * glow * ink_near;
+		light += kt * (cs * (0.12 + 0.48 * lit) + hsg * 0.05 * lit) * glow * ink_near;
+		albedo = mix(albedo, laminate * mix(0.6, 0.35, ink_near), co * 0.5);
 		albedo = mix(albedo, kt * 0.3, cs * 0.3);
 		on_ink = max(co, cs);
 
@@ -243,10 +249,12 @@ void fragment() {
 	vec2 uv2 = world_pos.xz * detail_scale * 0.237 + vec2(0.37, 0.71);
 	vec3 rg = mix(texture(regolith_albedo, uv1).rgb, texture(regolith_albedo, uv2).rgb, 0.4);
 	float near_f = (1.0 - smoothstep(60.0, 320.0, dist)) * detail_strength;
-	albedo = mix(albedo, albedo * 0.45 + rg * 0.25 * (1.0 - on_ink), near_f);
+	// Near the eye the regolith shows in the moonlight (Erisshine) and the lamps: more of it, and deeper relief.
+	float eye_f = 1.0 - smoothstep(25.0, 110.0, dist);
+	albedo = mix(albedo, albedo * 0.4 + rg * mix(0.25, 0.42, eye_f) * (1.0 - on_ink), near_f);
 	vec3 nm = mix(texture(regolith_normal, uv1).rgb, texture(regolith_normal, uv2).rgb, 0.35);
 	NORMAL_MAP = mix(vec3(0.5, 0.5, 1.0), nm, near_f);
-	NORMAL_MAP_DEPTH = 1.2;
+	NORMAL_MAP_DEPTH = 1.2 + 0.8 * eye_f;
 	// Relief: risers and walls catch a faint edge light in the quarter's kingdom tint (from the geometry only),
 	// so the land's shape reads at night.
 	light += kt * steep * 0.05 * relief_light * glow;

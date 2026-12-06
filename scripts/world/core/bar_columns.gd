@@ -232,6 +232,7 @@ func _make(wallet: String) -> Dictionary:
 	var lm := ShaderMaterial.new()
 	lm.shader = StorefrontKit.WINDOW_SHADER
 	lm.set_shader_parameter("kind", 4)  # a lobby: stone, two lifts, a desk
+	lm.set_shader_parameter("warm", Color(1.0, 0.93, 0.84))  # a lobby's neutral white, not a bar's amber
 	lm.set_shader_parameter("tint", _tint)
 	lm.set_shader_parameter("seed", float(BigInt.mod_int(BigInt.from_hex(wallet), 89)))
 	lm.set_shader_parameter("depth", 4.0)

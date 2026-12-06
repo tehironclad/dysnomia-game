@@ -49,10 +49,10 @@ void vertex() {
 // frame (x along, y up, z in). A desk and its screen stand a metre in (a second plane), blinds hang in some rooms.
 vec3 room(vec3 rd, vec2 pf, vec2 pane, vec2 cell, float r) {
 	vec4 h = interior_hit(rd, vec3(1.0, 0.0, 0.0), vec3(0.0, 1.0, 0.0), vec3(0.0, 0.0, -1.0), pf, pane, 3.2);
-	vec3 lamp = vec3(1.0, 0.7, 0.42);
-	lamp = mix(lamp, vec3(0.8, 0.87, 1.0), step(0.55, r));
-	lamp = mix(lamp, vec3(0.3, 0.48, 1.0), step(0.88, r));
-	lamp *= 0.5 + 0.55 * h21(cell * 2.3 + seed);
+	vec3 lamp = vec3(1.0, 0.68, 0.38);
+	lamp = mix(lamp, vec3(0.82, 0.88, 1.0), step(0.7, r));
+	lamp = mix(lamp, vec3(0.3, 0.5, 1.0), step(0.92, r));
+	lamp *= 0.75 + 0.6 * h21(cell * 2.3 + seed);
 	vec3 c;
 	if (h.x < 0.5) {  // the back wall, brightest under the ceiling light, a picture or a shelf
 		c = lamp * (0.16 + 0.22 * smoothstep(0.6, 2.4, h.z));
@@ -167,6 +167,8 @@ void fragment() {
 				vec3 sky = mix(vec3(0.006, 0.009, 0.022), vec3(0.04, 0.055, 0.11) + tint * 0.04, clamp(fres + pf.y * 0.06 + tilt * 0.25, 0.0, 1.0));
 				em = sky * (0.5 + 0.5 * night);
 				float lit = step(h21(cell + seed * 1.37), (0.06 + energy * 0.4) * (0.3 + 0.7 * night));
+				// Some floors work late: lit end to end (a fixed hash of the floor, more of them with the energy).
+				lit = max(lit, step(h21(vec2(cell.y, seed * 2.1)), (0.04 + energy * 0.16) * night));
 				if (lit > 0.5) {
 					float r = h21(cell * 1.7 + seed);
 					em = room(rd, pf, pane, cell, r) * (0.9 + 0.25 * r) * (1.0 - fres * 0.7) + em * (0.3 + fres);

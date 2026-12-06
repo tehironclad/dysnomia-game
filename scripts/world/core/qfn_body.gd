@@ -208,11 +208,11 @@ func _build_body() -> void:
 	lam.vertex_color_use_as_albedo = true
 	# Polished foil: mostly reflection (the lamps and the lit shops in it), a little of its own glow (2026-12-06: half
 	# diffuse, the plaza lamps above it lit it into a glowing salmon strip).
-	lam.metallic = 0.85
-	lam.roughness = 0.24
+	lam.metallic = 0.55
+	lam.roughness = 0.6  # satin: the Eris-shine at a grazing angle glinted off it as a glowing strip
 	lam.emission_enabled = true
-	lam.emission = (sweep[0] as Color) * 0.18
-	lam.albedo_color = Color(0.62, 0.62, 0.62)
+	lam.emission = (sweep[0] as Color) * 0.1
+	lam.albedo_color = Color(0.34, 0.34, 0.34)
 	st.commit(mesh)
 	mesh.surface_set_material(3, lam)
 	mi.mesh = mesh

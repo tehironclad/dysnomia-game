@@ -840,10 +840,17 @@ func _build_rocks() -> void:
 		var r := landmark.ring_local()
 		places.append({"at": Vector2(landmark.position.x, landmark.position.z), "r": LandmarkPlan.PLAZA_R})
 		places.append({"at": Vector2(r.x, r.z), "r": LandmarkPlan.RING_R})
+	# The Core's own things on its plain (pebbles may lie there): the shops, the monolith, the towers' arc, the gates.
+	var c := Vector2(core.global_position.x, core.global_position.z)
+	for b in [[ArcadeFront.AT, 10.0], [LedgerFront.AT, 9.0], [MONOLITH_AT, 7.0]]:
+		places.append({"at": c + Vector2(b[0].x, b[0].y), "r": float(b[1])})
+	places.append({"arc": [BarColumns.RINGS[0] - 6.0, BarColumns.RINGS[1] + 6.0, BarColumns.ARC_FROM - 8.0, BarColumns.ARC_TO + 8.0]})
+	for g in [Vector2(0, -1), Vector2(1, 0), Vector2(0, 1), Vector2(-1, 0)]:
+		places.append({"at": c + g * (TerritoryRoads.RING_R + QfnBody.GATE_OUT), "r": 9.0})
 	rocks = RockField.new()
 	add_child(rocks)
 	rocks.build(String(territory["address"]), func(x, z): return terrain.get_height_at(x, z), roads.field, places,
-		Shares.crowd(1000) / 1000.0)
+		Shares.crowd(1000) / 1000.0, c)
 
 
 func _build_roads() -> void:

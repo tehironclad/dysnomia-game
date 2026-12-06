@@ -74,7 +74,7 @@ vec3 back_wall(vec2 p) {
 		vec2 gi = floor(g);
 		float joint = 1.0 - box(fract(g), vec2(0.008), vec2(0.992));
 		float vein = smoothstep(0.86, 1.0, 0.5 + 0.5 * sin(p.y * 6.0 + sin(p.x * 1.9 + h21(gi) * 6.0) * 1.6 + h21(gi + 3.0) * 9.0));
-		col = vec3(0.05, 0.05, 0.055) * (0.75 + 0.3 * h21(gi)) + vec3(0.2, 0.19, 0.17) * vein * 0.6;  // dark marble
+		col = vec3(0.17, 0.165, 0.16) * (0.85 + 0.2 * h21(gi)) - vec3(0.09) * vein;  // pale marble, grey veins
 		col *= warm * (0.7 + 0.5 * smoothstep(0.5, 2.4, p.y));
 		col *= 1.0 - 0.7 * joint;
 		float mid = pane.x * 0.5 + seed * 3.0;

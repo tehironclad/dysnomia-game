@@ -2415,6 +2415,19 @@ full strength, labels up to 4× size out to 900 m, an empty plaza, and previews 
   dark mullions (the reveals drawn where the ray meets them), rooms with a desk, a screen, someone at some desks, blinds
   part way down in some; lit share `(0.06 + 0.4·energy)·(0.3 + 0.7·night)` by a fixed hash (the same for everyone); a fine
   accent line every fifth floor; corners dark with one hairline. Height is still the number.
+- **Tower forms** (`BarColumns.FORMS`, by the wallet mod 3, the same for everyone): the slim chamfered block stepping
+  back, a glass octagon stepping back, a straight shaft. Panes are shared out per face (`chamfer_k`, whole panes on every
+  face); some floors work late (a fixed hash of the floor, more with the energy); lobbies are pale marble under a neutral
+  white with two lifts and a desk.
+- **The ground** (`RockField`, `deep_field_terrain.gdshader`): her moon's stones by the ten thousand: pebbles (a
+  procedural 80-face stone in the scanned rock's texture, 45 m chunks ending at 60 m), rocks (the scan's lightest LOD,
+  ending at 230 m) and solid boulders, placed by the address's hash through a 4 m occupancy grid (`occupancy`: roads,
+  places, the towers' arc, the gates), pebbles allowed on the Core plain past the plaza. Near the eye the regolith shows
+  (more albedo, deeper normals) and her engraved hatching fades in with distance (18–90 m), so at eye level it is
+  ground, from the air her plate. `--view=land_near`.
+- **Lights near surfaces**: an omni light a metre under a ceiling blows the ceiling out into white blobs: use downward
+  spot lights (the swap hall). Mirror-like metal at a grazing angle toward Eris glints into a glowing strip (the die
+  paddle): satin it.
 - **The plaza** (`PlazaProps`, `CoreDressing`): glossy PBR paving (`metal_plate_02`), eight streetlamps with warm light
   and pools, four benches, crate and barrel clusters by the arcade and the Post Office (kit props).
 - **Her package in metal**: leads are tin-plated metal shaped like a real lead (`PackageShell`); tie-bars gilded metal
