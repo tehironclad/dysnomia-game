@@ -109,6 +109,10 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("levels") and not LevelsPanel.is_open():
 		get_viewport().set_input_as_handled()
 		LevelsPanel.open(get_tree().root)
+		return
+	if event.is_action_pressed("specimen_book") and not SpecimenBookPanel.is_open():
+		get_viewport().set_input_as_handled()
+		SpecimenBookPanel.open(get_tree().root)
 
 
 ## Settings: a compact HUD keeps the card's first facts, the compass and the acts.

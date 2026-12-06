@@ -386,6 +386,10 @@
   canopies, pools); towers `tower.gdshader` (set-back glass, furnished rooms) with `BarColumns.width_for`; the plaza
   `PlazaProps`; night key light `Erisshine`. Colour hierarchy: the tint at full strength on hero pieces only, inlays via
   `CoreDressing.glow_dim` (an unshaded colour IS its brightness). No large flat unshaded surfaces; lit lines are hairlines.
+- Her Specimen Book (LEARNINGS §60): `SpecimenBook` (pure: catalogue of her 19 organisms, 18 segments + 3 machines, 8 Srung-ma;
+  `finds_of(q)`, `quarter_at`, the hunt `index_of`; your record in `user://specimen_book.cfg` per wallet), `BookWatch` (arrival,
+  quarters past 130 m, awake Srung-ma, crater meteorites; ticker + chime), `SpecimenBookPanel` (F6 `specimen_book`; warps to where
+  the missing live), compass marks via `territory_v2._book_places`. Check `tools/probe_book.gd -- --book-write`; shot `--book=<page>`.
 - Her moieties (`Moiety`, LEARNINGS §44): ■ Raven (more Hypobar) / ◆ Eagle (more Epibar) from a player's own bars; yours on
   the identity card, everyone's here on tower tags/bands, remote tags and the HUD's SIDES HERE. The music is in her 22
   (`Edo22`: 22 equal steps, the territory's EDO-22 detent as tonic) for the drone, block notes and the rave.

@@ -5,7 +5,7 @@ extends PanelContainer
 
 const ACTIONS := [
 	["move_forward", "Move forward"], ["move_back", "Move back"], ["move_left", "Move left"], ["move_right", "Move right"],
-	["jump", "Jump (triple jump in low gravity)"], ["sprint", "Run (hold; with the run toggle on: sprint)"], ["walk_toggle", "Run toggle (always run; moving is a walk)"], ["levels", "The beginning levels (create your person, wake your YUE, join a QING)"], ["radar", "Radar: off · players in this QING · players across Dysnomia"], ["crouch_descend", "Crouch / descend (flying) · glass lift at the YUE Exchange: down to the lobby"],
+	["jump", "Jump (triple jump in low gravity)"], ["sprint", "Run (hold; with the run toggle on: sprint)"], ["walk_toggle", "Run toggle (always run; moving is a walk)"], ["levels", "The beginning levels (create your person, wake your YUE, join a QING)"], ["radar", "Radar: off · players in this QING · players across Dysnomia"], ["specimen_book", "Her Specimen Book: what you have found walking her land, and where to find the rest"], ["crouch_descend", "Crouch / descend (flying) · glass lift at the YUE Exchange: down to the lobby"],
 	["look_left", "Look left (arrow keys / right stick: look while running)"], ["look_up", "Look up"],
 	["toggle_fly", "Fly on / off (off in the air: you keep going, fall and land)"], ["toggle_camera", "First / third person"], ["interact", "Use: pylon Su · door: enter the hall · centre Beat · plinth WORLD · monolith: the Void · cabinet: dive in · pool or card table: sit down · fair stall: play (then the one button) · Swap Hall counter: swap on PulseX · YUE Exchange desk: Hong / Hung · the sky deck's tee: Galactic Golf"],
 	["inspect", "How is this drawn?"], ["open_field", "The Field (all territories)"],

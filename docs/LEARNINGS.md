@@ -2438,3 +2438,27 @@ full strength, labels up to 4× size out to 900 m, an empty plaza, and previews 
 - **Rules for new work**: no large unshaded flat-colour surfaces; lit lines are hairlines; prefer kit pieces and PBR
   textures (`assets/textures/polyhaven`) to code boxes; a new building gets a ground floor people could walk into.
 - Shots: `--view=skyline|tower_close|arcade_front|post_front|storefront --quality=3`.
+
+## 60. Her Specimen Book: something to find (2026-12-06)
+
+Asked for: "sooner or later I'm just walking around the map, what's next". A field guide filled by exploring, after her
+specimen books: `SpecimenBook` (pure catalogue + rules + your record), `BookWatch` (the world's eye), `SpecimenBookPanel`
+(F6, `specimen_book`).
+
+- **What there is to find** (48 entries + meteorites): her 19 organisms (ORIGO + QFN-01…18; her 4 red foils marked ★),
+  her 18 segment packages + her 3 machines, her 8 Srung-ma. What a territory holds is pure (`SpecimenBook.finds_of`:
+  `OrganismClass.k_of`, `Qingdom.of(q).quarters[].form`, `RimGuardians.wake`), the same for everyone.
+- **How you find it**: arriving records the territory's organism; standing out on a quarter's land (past
+  `QUARTER_FROM_M` = 130 m, the quarter by the dominant axis, north = −z) records its form; standing within 10 m of an
+  awake Srung-ma records it; walking into a crater a chain-rolled shower left (`WeatherForecast.strikes`,
+  `crater_count`) records its meteorite (`meteorite:<qing>:<window>:<i>`) and puts its glint out (`Crater.take_meteorite`;
+  every crater now holds a glinting meteorite). Each find: a HUD ticker with the count and a chime (`FairSfx` streak; a
+  fanfare for a rare one or a finished page).
+- **Your record is yours**: `user://specimen_book.cfg`, one section per wallet ("guest" without one), each find with the
+  territory and the head block. Never a chain fact; nothing else reads it. Tool runs write only with `--book-write`.
+- **What's next**: the panel lists, for each missing entry, how many territories hold it and the best developed three
+  (`DevelopmentSnapshot`) with a Warp; "HERE" when the territory you stand in holds it (and which quarter). The hunt index
+  (`SpecimenBook.index_of`, ~940 territories) builds once a session on a worker thread (~5 s). The compass strip carries
+  the missing quarters' forms (kingdom sigil + name) and the nearest unfound awake Srung-ma; a find takes it off.
+- Checks: `tests/test_specimen_book.gd`; `tools/probe_book.gd -- --book-write` (walks every quarter and awake Srung-ma
+  headlessly into a scratch book). Shot: `screenshot.gd -- --book[=organisms|forms|srungma|meteorites] [--book-write]`.

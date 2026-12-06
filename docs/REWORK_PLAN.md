@@ -647,6 +647,8 @@ look-only tour**; characters = **her chip creatures replace the human bodies**; 
 - **12.25 The look: top tier** [~] (LEARNINGS §59). Renderer pass, Erisshine, labels near-only, kit shopfronts with rooms
   behind the glass, towers rebuilt (set-back glass, furnished rooms, lobbies), a furnished plaza, her package in metal,
   the colour hierarchy. Next: the ground beyond the plaza, the swap hall's front, materials on the remaining boxes.
+- **12.26 Her Specimen Book** [x] (LEARNINGS §60). Something to find: her organisms, segments, machines, Srung-ma and
+  meteorites recorded as you walk; a hunt list with warps (F6) and the compass point at what is next.
 
 ## 6. Verification
 

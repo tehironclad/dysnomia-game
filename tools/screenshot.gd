@@ -48,7 +48,7 @@ extends SceneTree
 ##       at that block, labelled PREVIEW; front door: the right column; a territory: the arrival card. Nothing stored)
 ##       [--alert-replay=N] (a territory with --session: the room's real lines (N, read further back if needed) pass
 ##       through the mention alert again; a line naming the session's LAU makes the real toast, marked "replayed")
-##       [--alert-panel] (the notification panel open: the away card at its top) · [--levels] (the beginning levels panel)
+##       [--alert-panel] (the notification panel open: the away card at its top) · [--levels] (the beginning levels panel) · [--book[=organisms|forms|srungma|meteorites]] (her Specimen Book open; --book-write records the arrival)
 ## With --qing, the territory is loaded from the chain first (read-only).
 
 var _out := ""
@@ -93,6 +93,7 @@ var _alert_replay := 0
 var _alert_panel := false
 var _radar := ""  ## --radar=here|dysnomia: the radar shown in that mode (WP 12.2)
 var _levels := false  ## --levels: the beginning levels panel (WP 12.1), for this --session wallet or none
+var _book := ""  ## --book[=page]: her Specimen Book open (F6), once the hunt index is read (with --book-write the arrival is recorded first)
 var _tg := ""  # dock | bar | history | tv: wait for the server's Telegram lines (--net-url + a bridging server), then show them
 var _tg_text := ""
 var _flash := false  # preview a head on the player (local only), e.g. alien or rat:crown  # a scene panel with toggle(): guide | help  # su | room | beat | void: open that move's panel (previews only)
@@ -161,6 +162,8 @@ func _initialize() -> void:
 			_alert_panel = true
 		elif a == "--levels":
 			_levels = true
+		elif a == "--book" or a.begins_with("--book="):
+			_book = a.substr(7) if a.begins_with("--book=") else "organisms"
 		elif a.begins_with("--radar="):
 			_radar = a.substr(8)
 		elif a.begins_with("--tg="):
@@ -343,7 +346,7 @@ func _run() -> void:
 			current_scene.preview_update(_update)
 	var cam: Camera3D = null
 	var from := Transform3D()
-	if _away or _alert_replay > 0 or _alert_panel or _levels or _radar != "":
+	if _away or _alert_replay > 0 or _alert_panel or _levels or _radar != "" or _book != "":
 		await _alerts_preview()
 	for i in _frames:
 		if _move != "":
@@ -477,6 +480,20 @@ func _alerts_preview() -> void:
 				root.get_node("Net").ask_info()
 			for i in 60:
 				await process_frame
+	if _book != "":
+		for i in 30:
+			await process_frame
+		var bp = load("res://scripts/ui/book/specimen_book_panel.gd").open(root)
+		bp.set("_page", _book)
+		for i in 600:  # the hunt index reads ~940 territories on a worker thread
+			await process_frame
+			if String(bp.get_script().get("_index_state")) == "ok":
+				break
+		for i in 10:
+			await process_frame
+		bp.refresh()
+		for i in 10:
+			await process_frame
 	if _levels:
 		for i in 30:
 			await process_frame

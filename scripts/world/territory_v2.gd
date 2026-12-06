@@ -51,6 +51,7 @@ var border: BorderRing
 var roads: TerritoryRoads  # the Core's ring road and roads to every place (scripts/world/roads/)
 var rocks: RockField
 var chat_life: ChatLife  # room chat in the world: bubbles, echoes, glow, tower markers
+var book: BookWatch  # her Specimen Book's eye in the world: what you stand by goes in your book (scripts/world/book/)
 var act_loop: ActLoop  # the diegetic loop: act markers, the Steward, the HUD tracker (scripts/world/play/)
 var _settings: PanelContainer
 var _monitor: Control
@@ -351,6 +352,12 @@ func _ready() -> void:
 	act_loop.setup(territory, state, core, hud, actions, border, columns, player,
 		func(x, z): return terrain.get_height_at(core.global_position.x + x, core.global_position.z + z) - core_y, view != "")
 	# --- end Acts
+	# Her Specimen Book (LEARNINGS §60): what you find walking here goes in your book (F6).
+	if view == "" or OS.get_cmdline_user_args().has("--book-write"):
+		book = BookWatch.new()
+		add_child(book)
+		book.setup(territory, player, core, hud, guardians, weather)
+		book.found.connect(func(_id): hud.compass.set_places(_compass_places()))  # a find leaves the compass
 	await _step("acts", "Detail and labels…")
 	# Props end where they'd cover a few pixels (the fair, garage, halls from afar); state-sized
 	# geometry (the skyline towers, development) is never culled by size.
@@ -827,6 +834,40 @@ func _compass_places() -> Array:
 			"at": Vector2(core.global_position.x, core.global_position.z) + p["at"]})
 	if bog and bog.patches.has("e"):  # her Cedar Bog's station (BogFauna): her Sun and the model's numbers
 		out.append({"name": "BOG", "at": bog.patches["e"]})
+	out.append_array(_book_places())
+	return out
+
+
+## What's next, on the compass (her Specimen Book, LEARNINGS §60): each quarter whose form is not in your book yet, out
+## on its land, and the nearest awake Srung-ma you have not stood by. Gone once found.
+func _book_places() -> Array:
+	var out: Array = []
+	if book == null:
+		return out
+	var mine := SpecimenBook.found(Session.wallet)
+	var c := Vector2(core.global_position.x, core.global_position.z)
+	var f: Dictionary = book.get("_finds")
+	var dirs := {"north": Vector2(0, -1), "east": Vector2(1, 0), "south": Vector2(0, 1), "west": Vector2(-1, 0)}
+	for side in f.get("quarters", {}):
+		var id := String(f.quarters[side])
+		if id == "" or mine.has(id):
+			continue
+		var e := SpecimenBook.entry(id)
+		var kd: Dictionary = Qingdom.KINGDOMS[Qingdom.BANK_KINGDOM[side]]
+		out.append({"name": "%s %s" % [kd.sigil, String(e.get("name", "")).to_upper()], "at": c + dirs[side] * (SpecimenBook.QUARTER_FROM_M + 40.0)})
+	if guardians:
+		var best := -1
+		var best_d := INF
+		var me := Vector2(player.global_position.x, player.global_position.z) - c if player else Vector2.ZERO
+		for g in f.get("awake", []):
+			if mine.has("srungma:" + String(RimGuardians.GUARDIANS[g].stroke)) or g >= guardians.spots.size():
+				continue
+			var d := me.distance_to(guardians.spots[g])
+			if d < best_d:
+				best_d = d
+				best = g
+		if best >= 0:
+			out.append({"name": "SRUNG-MA " + String(RimGuardians.GUARDIANS[best].stroke).to_upper(), "at": c + guardians.spots[best]})
 	return out
 
 

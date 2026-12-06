@@ -34,6 +34,37 @@ static func make(parent: Node, at: Vector3, radius: float, fresh: bool) -> Crate
 	rm.roughness = 1.0
 	rim.material_override = rm
 	c.add_child(rim)
+	# The meteorite itself (her Specimen Book, LEARNINGS §60): a dark stone in the middle with a slow glint, so a crater
+	# reads as something to walk into. BookWatch puts the glint out once it is in your book.
+	var met := MeshInstance3D.new()
+	met.name = "Meteorite"
+	var ms := SphereMesh.new()
+	ms.radius = 0.32
+	ms.height = 0.44
+	ms.radial_segments = 7
+	ms.rings = 4
+	met.mesh = ms
+	var mm := StandardMaterial3D.new()
+	mm.albedo_color = Color(0.1, 0.09, 0.09)
+	mm.metallic = 0.7
+	mm.roughness = 0.35
+	mm.emission_enabled = true
+	mm.emission = Color("#ffb46b")
+	mm.emission_energy_multiplier = 0.6
+	met.material_override = mm
+	met.position = Vector3(0.0, 0.12, 0.0)
+	met.rotation = Vector3(0.4, 0.9, 0.2)
+	c.add_child(met)
+	var glint := OmniLight3D.new()
+	glint.name = "Glint"
+	glint.light_color = Color("#ffb46b")
+	glint.light_energy = 0.8
+	glint.omni_range = 3.5
+	glint.position = Vector3(0.0, 0.7, 0.0)
+	c.add_child(glint)
+	var gt := c.create_tween().set_loops()
+	gt.tween_property(mm, "emission_energy_multiplier", 1.6, 1.2).set_trans(Tween.TRANS_SINE)
+	gt.tween_property(mm, "emission_energy_multiplier", 0.4, 1.2).set_trans(Tween.TRANS_SINE)
 	if fresh:
 		var ember := MeshInstance3D.new()
 		var sp := SphereMesh.new()
@@ -65,6 +96,18 @@ static func make(parent: Node, at: Vector3, radius: float, fresh: bool) -> Crate
 			light.queue_free()
 			ember.queue_free())
 	return c
+
+
+## The meteorite is in someone's book: the stone stays, its glint goes out (null-safe; idempotent).
+static func take_meteorite(c: Node) -> void:
+	if c == null or not is_instance_valid(c):
+		return
+	var g := c.get_node_or_null("Glint")
+	if g:
+		g.queue_free()
+	var m := c.get_node_or_null("Meteorite") as MeshInstance3D
+	if m and m.material_override is StandardMaterial3D and (m.material_override as StandardMaterial3D).emission_enabled:
+		(m.material_override as StandardMaterial3D).emission_enabled = false
 
 
 static func _scorch() -> StandardMaterial3D:
