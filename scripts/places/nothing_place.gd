@@ -33,6 +33,9 @@ var _forged_before := -1  ## the forge's first known answer this visit: 1 alread
 var _evolving: LauEvolutionView
 var _evolved := false
 var _evolve_t := -1.0  ## --evolve=<t>: previews hold her timeline at t once the design is in
+var _forge_card: ForgeCard
+## Where each station's sign stands (a taller place, a higher sign; the done plate sits lower on every one).
+const SIGN_Y := {"forge": 3.6, "name": 4.3, "bind": 4.5, "gas": 3.0, "wake": 3.2, "play": 4.0, "affection": 2.6}
 
 
 func _ready() -> void:
@@ -43,13 +46,32 @@ func _ready() -> void:
 				_preview = a.substr(10)
 			if a.begins_with("--evolve="):
 				_evolve_t = clampf(float(a.substr(9)), 0.0, 1.0)
+			if a.begins_with("--forge-card="):  # the forge's card, filled in (PREVIEW: nothing is forged)
+				var nm := a.substr(13)
+				(func():
+					await get_tree().process_frame
+					_open_forge()
+					_forge_card.preview_fill(nm)).call_deferred()
 	_environment()
 	_build_ground()
 	_build_stations()
 	_build_floor()
 	_build_stars()
 	exit_at = Vector3(0, -999, 0)  # no exit door: the gates are the way out, or LEAVE / Esc → front door
-	setup_player(NothingPlan.SPAWN, 0.0)
+	var spawn := NothingPlan.SPAWN
+	if Levels.tool_run():
+		for a in OS.get_cmdline_user_args():
+			if a.begins_with("--at="):  # tools' stills: stand a few metres before a station, facing it
+				var st := NothingPlan.station(a.substr(5))
+				if not st.is_empty():
+					spawn = Vector3(st["at"].x + 4.0, 0.1, st["at"].y + 6.0)
+	var yaw := 0.0
+	if spawn != NothingPlan.SPAWN:
+		for a in OS.get_cmdline_user_args():
+			if a.begins_with("--at="):
+				var st2 := NothingPlan.station(a.substr(5))
+				yaw = atan2(-(st2["at"].x - spawn.x), -(st2["at"].y - spawn.z))
+	setup_player(spawn, yaw)
 	setup_hud("THE NOTHING")
 	_rebuild_keys()
 	_build_console()
@@ -126,89 +148,9 @@ func _build_stations() -> void:
 		var at: Vector2 = s["at"]
 		root.position = Vector3(at.x, 0.0, at.y)
 		add_child(root)
-		var mi := MeshInstance3D.new()
 		var mat := _glow_mat(COLOR_DARK, 0.0)
-		match id:
-			"gas":  # an ember on a stone
-				var stone := CylinderMesh.new()
-				stone.top_radius = 0.35
-				stone.bottom_radius = 0.45
-				stone.height = 0.7
-				var st := MeshInstance3D.new()
-				st.mesh = stone
-				st.position.y = 0.35
-				st.material_override = _glow_mat(Color(0.08, 0.08, 0.1), 0.0)
-				root.add_child(st)
-				var e := SphereMesh.new()
-				e.radius = 0.16
-				e.height = 0.26
-				mi.mesh = e
-				mi.position.y = 0.85
-			"forge":  # a block with a glowing slot
-				var b := BoxMesh.new()
-				b.size = Vector3(1.4, 0.9, 0.8)
-				mi.mesh = b
-				mi.position.y = 0.45
-				var top := MeshInstance3D.new()
-				var tb := BoxMesh.new()
-				tb.size = Vector3(1.0, 0.08, 0.12)
-				top.mesh = tb
-				top.position.y = 0.93
-				top.name = "Slot"
-				top.material_override = _glow_mat(Color(1.0, 0.75, 0.3), 0.6)
-				root.add_child(top)
-			"bind":  # CHO's ring, standing
-				var t := TorusMesh.new()
-				t.inner_radius = 1.05
-				t.outer_radius = 1.2
-				t.rings = 48
-				t.ring_segments = 8
-				mi.mesh = t
-				mi.rotation.x = PI * 0.5
-				mi.position.y = 1.3
-			"name":  # a slab
-				var b2 := BoxMesh.new()
-				b2.size = Vector3(1.2, 1.6, 0.25)
-				mi.mesh = b2
-				mi.position.y = 0.8
-			"wake":  # an egg on a pedestal
-				var p := CylinderMesh.new()
-				p.top_radius = 0.3
-				p.bottom_radius = 0.4
-				p.height = 0.5
-				var pd := MeshInstance3D.new()
-				pd.mesh = p
-				pd.position.y = 0.25
-				pd.material_override = _glow_mat(Color(0.1, 0.1, 0.12), 0.0)
-				root.add_child(pd)
-				var egg := SphereMesh.new()
-				egg.radius = 0.32
-				egg.height = 0.82
-				mi.mesh = egg
-				mi.position.y = 0.92
-			"play":  # a still heart
-				var h := SphereMesh.new()
-				h.radius = 0.5
-				h.height = 0.9
-				mi.mesh = h
-				mi.position.y = 1.2
-			"affection":  # a ring of pink light on the floor
-				var w := TorusMesh.new()
-				w.inner_radius = 0.8
-				w.outer_radius = 0.95
-				w.rings = 32
-				w.ring_segments = 6
-				mi.mesh = w
-				mi.position.y = 0.05
-			"join":  # the gates' marker: a low column; the gates themselves stand round it (_build_gates)
-				var c := CylinderMesh.new()
-				c.top_radius = 0.2
-				c.bottom_radius = 0.3
-				c.height = 1.0
-				mi.mesh = c
-				mi.position.y = 0.5
-		mi.material_override = mat
-		root.add_child(mi)
+		# Each step's place, made to be seen (NothingStations: the brazier, the furnace and anvil, the gyroscope…).
+		var mi := NothingStations.build(id, root, mat)
 		var lamp := OmniLight3D.new()
 		lamp.omni_range = 7.0
 		lamp.light_energy = 0.0
@@ -372,14 +314,17 @@ func _refresh() -> void:
 		var lab: Label3D = st["label"]
 		if lit == "done":
 			lab.text = "%s  ✓" % s["name"]
+			lab.visibility_range_end = 9.0  # a done step's plate is read up close only: it never stands in front of the next step's sign
 			lab.font_size = 30
-			lab.position.y = 1.7
+			lab.position.y = float(SIGN_Y.get(id, 2.7)) - 0.6
 			lab.modulate = Color(c, 0.7)
 		else:
 			lab.text = "%s%s\n%s%s" % [s["name"], "  —" if lit == "unknown" else "", String(s["use"]), extra]
+			lab.visibility_range_end = 26.0
 			lab.font_size = 52 if lit == "current" else 40
-			lab.position.y = 2.9 if lit == "current" else 2.5
+			lab.position.y = float(SIGN_Y.get(id, 2.7)) + (0.3 if lit == "current" else 0.0)
 			lab.modulate = c
+	_dress_done()
 	_floor.visible = w["floor"]
 	_stars.multimesh.visible_instance_count = 700 if w["sky"] else (60 if w["ember"] else 0)
 	_env.ambient_light_energy = 0.55 if w["sky"] else (0.25 if w["floor"] else 0.12)
@@ -634,6 +579,40 @@ func _sign(key: String, nm: String, sym: String) -> void:
 	await Session.refresh()
 
 
+## The forge's card: your LAU's name and its symbol, suggested from the name (ForgeCard); FORGE signs as every step does.
+func _open_forge() -> void:
+	if _forge_card != null and is_instance_valid(_forge_card):
+		return
+	_forge_card = ForgeCard.new()
+	_forge_card.forge.connect(func(nm, sym):
+		_say("The forge takes %s · $%s." % [nm, sym])
+		_sign("forge", nm, sym))
+	_forge_card.closed.connect(func(): _forge_card = null)
+	add_child(_forge_card)
+	if player:
+		player.process_mode = Node.PROCESS_MODE_DISABLED
+		_forge_card.closed.connect(func(): player.process_mode = Node.PROCESS_MODE_INHERIT)
+
+
+## What a done step leaves: your LAU's plate over the anvil, your name carved in the monolith (both read, never typed).
+func _dress_done() -> void:
+	var ps: PlayerState = Session.player if _preview == "" else null
+	if _stations.has("forge"):
+		var plate := _stations["forge"]["root"].get_node("Shape/Plate") as Node3D
+		var lau := ps.lau if ps != null and ps.has_lau() else String(Session.forged_lau)
+		var forged: bool = _facts.get("forge") == true
+		plate.visible = forged
+		if forged:
+			var nm := String(ps.lau_name) if ps != null else ""
+			var sym := String(ps.lau_symbol) if ps != null else ""
+			var t := "YOUR LAU\n%s%s" % [("%s · $%s\n" % [nm, sym]) if nm != "" else "", TableBook.short(lau) if lau != "" else "—"]
+			(plate.get_node("Text") as Label3D).text = t
+			(plate.get_node("Back") as Label3D).text = t
+	if _stations.has("name"):
+		var carved := _stations["name"]["root"].get_node("Shape/Carved") as Label3D
+		carved.text = String(ps.username).to_upper() if ps != null and _facts.get("name") == true and String(ps.username) != "" else ""
+
+
 func _open_swap() -> void:
 	if _swap_layer != null and is_instance_valid(_swap_layer):
 		return
@@ -725,17 +704,11 @@ func _process(delta: float) -> void:
 	_t += delta
 	if player == null or DoorSequence.active_in(self):
 		return
-	# Life in the lit things: the ember flickers, the heart beats once it has, the ring turns once bound.
+	# Life in the lit things (NothingStations.tick): the brazier roars once your wallet holds PLS, the hammer strikes
+	# at the forge, the gyroscope turns, the egg's veins run, the heart beats once you have played.
 	var w := NothingPlan.world(_facts)
-	if _stations.has("gas") and w["ember"]:
-		var e: MeshInstance3D = _stations["gas"]["mesh"]
-		e.scale = Vector3.ONE * (1.0 + 0.12 * sin(_t * 9.0) + 0.06 * sin(_t * 23.0))
-	if _stations.has("play") and w["sky"]:
-		var h: MeshInstance3D = _stations["play"]["mesh"]
-		var beat := pow(maxf(0.0, sin(_t * 2.4)), 12.0)
-		h.scale = Vector3.ONE * (1.0 + 0.12 * beat)
-	if _stations.has("bind") and w["ring"]:
-		_stations["bind"]["mesh"].rotation.y += delta * 0.6
+	for id in _stations:
+		NothingStations.tick(id, _stations[id]["root"], NothingPlan.light(id, _facts), bool(w["ember"]), _t, delta, _busy)
 	if _mote and _mote.visible:
 		_mote.position.y = sin(_t * 2.0) * 0.06
 	_update_body()
@@ -776,8 +749,7 @@ func _use() -> void:
 		"gas":
 			_do({"verb": "gas"})
 		"forge":
-			_say("Name your person: type FORGE <name> <SYMBOL> (a symbol is a short ticker, like MOTE).")
-			_open_line("FORGE ")
+			_open_forge()
 		"name":
 			_open_line("NAME ")
 		"affection":
@@ -794,7 +766,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("chat"):
 		get_viewport().set_input_as_handled()
 		_open_line()
-	elif event.is_action_pressed("interact") and not panel_open():
+	elif event.is_action_pressed("interact") and not panel_open() and _forge_card == null:
 		get_viewport().set_input_as_handled()
 		_use()
 	elif event.is_action_pressed("controls_help") and help:

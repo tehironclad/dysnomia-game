@@ -2282,6 +2282,21 @@ merged.
 - Shots: `--scene=res://scenes/places/nothing_place.tscn --session=0x… --nothing=<level id|open>` (PREVIEW: forced facts,
   nothing signed). Tests: `tests/test_nothing.gd`.
 
+- **Grander, and a real forge (2026-12-06, the owner: "no symbol selection available when forging … the forge and ember
+  need to be more extravagant.. same with the rest of the levels").** Use at the forge opens `ForgeCard`: the LAU's
+  name and its symbol side by side, symbols suggested from the name (`ForgeCard.suggest`: initials, first word,
+  consonants, first letters; click one or type), the LAU as it will be minted ("MOON BEAM · $MB"), FORGE → the same
+  `OnboardingPanel.tx_for` + `Wallet.send` path (the typed `FORGE <name> <SYMBOL>` still works; a name alone no longer
+  silently takes its first four letters unseen). The stations are `NothingStations` (each under a scaled "Shape"
+  node, its sign not): the ember a carved brazier whose fire, sparks and rising embers start once the wallet holds PLS
+  (a flickering fire light), the forge a furnace with an arched glowing mouth, a chimney throwing sparks, a molten
+  channel to an anvil and a hammer that strikes (every 2.4 s while it is the step, 0.9 s while the wallet signs), then
+  your LAU's plate floating over the anvil (its name · $symbol once read, and its address), CHO's ring a three-ring
+  gyroscope with orbiting motes, the name stone a monolith with a seam of light and your name carved once set, the egg
+  in a cradle of ribs with running veins, CHOA's heart two lobes that beat with a ring rippling out, the Ⓐ well a pink
+  spiral. Done steps' signs read only within 9 m (they stood in front of the next step's sign). Shots:
+  `--scene=res://scenes/places/nothing_place.tscn --session=0x… --nothing=<step> --at=<station> [--forge-card=<name>]`.
+
 ## 53. Her YI → LAU → bear timeline (2026-12-05)
 
 - Hers: `yi_lau_evolution_dashboard.html` ("matching generate_yi_lau_evolution.py") plays 30 s: a YI Lissajous from the
