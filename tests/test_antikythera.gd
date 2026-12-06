@@ -105,3 +105,9 @@ func test_the_layout_holds_together() -> void:
 	var gap: float = (m.centres[0] as Vector2).distance_to(m.centres[6]) - hub_r - saros_r
 	check(gap > 2.0 * Antikythera.MODULE and gap < 0.5, "her 224 and 223 nearly touch: %.2f m" % gap)
 	m.free()
+
+
+func test_short_plates() -> void:
+	eq(Antikythera.plate_short(1, {}), "BEN · 28 teeth")
+	eq(Antikythera.plate_short(1, {"ok": true, "tooth": 26}), "BEN · 26 / 28")
+	eq(Antikythera.plate_short(4, {"ok": false}), "YECH · —")

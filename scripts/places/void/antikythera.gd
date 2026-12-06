@@ -119,6 +119,16 @@ static func radius(teeth: int) -> float:
 	return teeth * MODULE * 0.5
 
 
+## Pure: the plate seen from afar: the letter's name and the tooth (or "—").
+static func plate_short(i: int, r: Dictionary) -> String:
+	var p: Dictionary = Antikythera.PARTS[i]
+	if r.is_empty():
+		return "%s · %d teeth" % [p["name"], int(p["teeth"])]
+	if not bool(r.get("ok", false)):
+		return "%s · —" % p["name"]
+	return "%s · %d / %d" % [p["name"], int(r["tooth"]), int(p["teeth"])]
+
+
 ## Pure: the brass plate under a part: hers, then what turned it (or "—" and why).
 static func plate_text(i: int, r: Dictionary, block: int = -1) -> String:
 	var p: Dictionary = PARTS[i]

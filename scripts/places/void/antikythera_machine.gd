@@ -55,6 +55,10 @@ var _click_acc := 0.0
 var _screw_node: Node3D
 var _saros_hand: Node3D
 var _tank_r: Array = []
+var _plate_full: Array = []   # the plate's whole text (read up close)
+var _plate_far: Array = []    # its short text (from afar)
+var _plate_t := 0.0
+const PLATE_NEAR_M := 4.5
 
 
 func build(detent = null) -> void:
@@ -204,9 +208,11 @@ func _chamber(i: int, dark: Material) -> void:
 	pl.outline_size = 6
 	pl.outline_modulate = Color(0.08, 0.04, 0.0, 0.9)
 	pl.position = Vector3(post_at.x, DECK_Y + 1.55, post_at.y)
-	pl.text = Antikythera.plate_text(i, {})
 	add_child(pl)
 	plates[i] = pl
+	_plate_full.append(Antikythera.plate_text(i, {}))
+	_plate_far.append(Antikythera.plate_short(i, {}))
+	pl.text = _plate_far[i]
 
 
 ## Her Ը: the liquidity and interest throttle (her 25,000 uL/s): a pipe with a hand wheel.
@@ -508,7 +514,9 @@ func turn(res: Dictionary) -> void:
 	var lit := 0
 	for i in reads.size():
 		var r: Dictionary = reads[i]
-		(plates[i] as Label3D).text = Antikythera.plate_text(i, r, block)
+		_plate_full[i] = Antikythera.plate_text(i, r, block)
+		_plate_far[i] = Antikythera.plate_short(i, r)
+		_plate_t = 0.0
 		(plates[i] as Label3D).modulate = Color(1.0, 0.93, 0.8, 0.95) if r["ok"] else Color(1.0, 0.6, 0.55, 0.85)
 		if not r["ok"]:
 			_rings[i] = false
@@ -533,7 +541,9 @@ func show_missing(why: String) -> void:
 	busy = false
 	_status.text = "The crank needs your Soul: %s" % why
 	for i in plates.size():
-		(plates[i] as Label3D).text = Antikythera.plate_text(i, {"ok": false, "error": why})
+		_plate_full[i] = Antikythera.plate_text(i, {"ok": false, "error": why})
+		_plate_far[i] = Antikythera.plate_short(i, {"ok": false})
+	_plate_t = 0.0
 
 
 ## A new head block: Ա ticks on (one tooth a block, from the block it was read at).
@@ -583,8 +593,23 @@ func _process(delta: float) -> void:
 			f.position.y = DECK_Y + f.scale.y * 0.5
 	if _saros_hand:
 		_saros_hand.rotation.y = gears[6].rotation.y if gears[6] else 0.0
+	_plate_t -= delta
+	if _plate_t <= 0.0:
+		_plate_t = 0.25
+		_near_plates()
 	if _screw_node:
 		_screw_node.rotation.y += delta * 2.4
+
+
+## Plates read in full only up close (several in view would talk over one another); from afar, name and tooth.
+func _near_plates() -> void:
+	var cam := get_viewport().get_camera_3d() if is_inside_tree() else null
+	for i in plates.size():
+		var pl: Label3D = plates[i]
+		if pl == null:
+			continue
+		var near := cam != null and cam.global_position.distance_to(pl.global_position) < PLATE_NEAR_M
+		pl.text = _plate_full[i] if near else _plate_far[i]
 
 
 func _ring(i: int) -> void:
