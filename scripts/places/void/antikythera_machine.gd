@@ -197,8 +197,8 @@ func _chamber(i: int, dark: Material) -> void:
 	add_child(post)
 	var pl := Label3D.new()
 	pl.font = DeepFieldTheme.mono_font()
-	pl.font_size = 26
-	pl.pixel_size = 0.0032
+	pl.font_size = 28
+	pl.pixel_size = 0.0042
 	pl.billboard = BaseMaterial3D.BILLBOARD_FIXED_Y
 	pl.modulate = Color(1.0, 0.93, 0.8, 0.95)
 	pl.outline_size = 6
@@ -257,10 +257,10 @@ func _deck(dark: Material) -> void:
 	cm.radial_segments = 72
 	deck.mesh = cm
 	var glass := StandardMaterial3D.new()
-	glass.albedo_color = Color(0.05, 0.04, 0.03, 0.85)
+	glass.albedo_color = Color(0.09, 0.07, 0.05, 0.92)  # smoked glass, matte: no lamp glare on it
 	glass.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	glass.metallic = 0.5
-	glass.roughness = 0.15
+	glass.metallic = 0.0
+	glass.roughness = 0.75
 	deck.material_override = glass
 	deck.position = Vector3(0, DECK_Y - 0.15, 0)
 	add_child(deck)
