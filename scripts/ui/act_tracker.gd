@@ -15,6 +15,7 @@ var _goals: VBoxContainer
 var _foot: Label
 var _daily: Label
 var _daily_t := 0.0
+var _exped: Label  ## Daily Expeditions (Expeditions; LEARNINGS §62)
 var _why: Label
 var _compact := false
 
@@ -33,6 +34,8 @@ func set_compact(on: bool) -> void:
 		_foot.visible = not on
 	if _daily:
 		_daily.visible = not on
+	if _exped:
+		_exped.visible = not on
 
 
 func _ready() -> void:
@@ -77,12 +80,20 @@ func _ready() -> void:
 	_daily.mouse_filter = Control.MOUSE_FILTER_PASS
 	_daily.tooltip_text = "Today's challenge: one arcade game a UTC day, free, the same seed for everyone (the first block after 00:00 UTC). In the arcade's ★ TODAY cabinet, or from the front door."
 	v.add_child(_daily)
+	_exped = Label.new()
+	_exped.theme_type_variation = "MonoLabel"
+	_exped.add_theme_font_size_override("font_size", DeepFieldTheme.FS_CAPTION)
+	_exped.add_theme_color_override("font_color", Color("#ffd36b"))
+	_exped.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_exped.mouse_filter = Control.MOUSE_FILTER_PASS
+	_exped.tooltip_text = "Daily Expeditions: three tasks a UTC day from her Specimen Book, the same for everyone (picked by the first block after 00:00 UTC). Done by going there today; days in a row are your streak."
+	v.add_child(_exped)
 	_show_daily()
 
 
 func _process(delta: float) -> void:
 	_daily_t += delta
-	if _daily_t >= 30.0:
+	if _daily_t >= 5.0:
 		_daily_t = 0.0
 		_show_daily()
 
@@ -93,6 +104,31 @@ func _show_daily() -> void:
 	var seed: Dictionary = st["seed"]
 	var tries := "%d/%d tries" % [int(st["left"]), DailyChallenge.ATTEMPTS] if seed["state"] != "failed" else "seed —, practice"
 	_daily.text = "★ TODAY · %s · %s · %s · the arcade's ★ cabinet" % [st["title"], tries, st["left_text"]]
+	_show_expeditions()
+
+
+## "◆ EXPEDITIONS 1/3 · next: Find her Chironex · streak 4 · F6"
+func _show_expeditions() -> void:
+	if _exped == null:
+		return
+	var s = get_node_or_null("/root/Session")
+	var ex := Expeditions.today(String(s.get("wallet")) if s != null else "")
+	var k := ControlsHelp.key_of("specimen_book")
+	if ex.state != "ok":
+		_exped.text = "◆ EXPEDITIONS · %s" % ("today's block not read yet (—)" if ex.state == "failed" else "reading today's block…")
+		return
+	var done: Dictionary = ex.done
+	var next := ""
+	for t in ex.tasks:
+		if not done.has(String(t.id)):
+			next = String(t.title)
+			break
+	var n := 0
+	for t in ex.tasks:
+		if done.has(String(t.id)):
+			n += 1
+	_exped.text = "◆ EXPEDITIONS %d/%d · %s%s · %s" % [n, ex.tasks.size(), ("next: " + next) if next != "" else "all done today",
+		(" · streak %d" % int(ex.streak)) if int(ex.streak) > 0 else "", k]
 
 
 static func _clear(box: Container) -> void:

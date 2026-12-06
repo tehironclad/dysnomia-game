@@ -4,7 +4,8 @@ extends RefCounted
 ## guide you fill by exploring. Every territory carries her things, and the book records the ones you have stood by:
 ##   organisms  her 19 dies (ORIGO the bare die and QFN-01…18; four are her red foils): arrive in a territory of it
 ##   forms      her 18 segment packages and her 3 machines: walk out into a quarter whose land is shaped by it
-##   Srung-ma   her eight daemon receivers on the package rim: stand by one that is awake (both its pins lit)
+##   Srung-ma   her daemon receivers on the package rim: stand by one that is awake (both its pins lit); the north bank's
+##              two are hollow everywhere while GWAT() is 0, so six can be found now (findable_guardians)
 ##   meteorites a chain-rolled shower's strike points (WeatherForecast.strikes): walk into a crater once it has landed
 ## What each territory holds is pure (Qingdom.of, QfnPackage.of, RimGuardians.wake, WeatherForecast): the same for
 ## everyone. The record of what YOU found is yours, kept on this machine (user://specimen_book.cfg, one page per wallet,
@@ -34,10 +35,20 @@ static func catalogue() -> Array:
 		var kd: Dictionary = Qingdom.KINGDOMS[String(s.kingdom)]
 		out.append({"id": "form:" + String(s.id), "page": "forms", "name": String(s.name), "what": String(s.what),
 			"color": kd.night, "rare": String(s.kingdom) == "machine", "note": "%s %s · %s" % [kd.sigil, kd.name, String(s.id)]})
-	for k in RimGuardians.GUARDIANS.size():
+	for k in findable_guardians():
 		var g: Dictionary = RimGuardians.GUARDIANS[k]
 		out.append({"id": "srungma:" + String(g.stroke), "page": "srungma", "name": "%s · %s" % [g.stroke, g.jp],
 			"what": String(g.receiver), "color": Color("#c9b6ff"), "rare": false, "note": "%s (%s), with %s" % [g.gloss, RimGuardians.side_of(k), g.tesla]})
+	return out
+
+
+## Her Srung-ma that can be awake anywhere now: not the north bank's two (Gzhi, Skor), hollow on every territory while
+## QING.GWAT() reads 0 (LEARNINGS §57; every Waat is a whole multiple of Offset). They come back when the chain does.
+static func findable_guardians() -> Array:
+	var out: Array = []
+	for k in RimGuardians.GUARDIANS.size():
+		if RimGuardians.side_of(k) != "north":
+			out.append(k)
 	return out
 
 

@@ -651,6 +651,8 @@ look-only tour**; characters = **her chip creatures replace the human bodies**; 
   meteorites recorded as you walk; a hunt list with warps (F6) and the compass point at what is next.
 - **12.27 Regolith Rally** [x] (LEARNINGS §61). A checkpoint rally round the territory in the pad's vehicles: out to every
   quarter and place, home through the arch; beams, a timer, chimes, your best per vehicle.
+- **12.28 Daily Expeditions** [x] (LEARNINGS §62). Three tasks a day from the chain's day block, the same for everyone;
+  done by going there; a streak and titles; on the HUD tracker, the book's first page and the compass.
 
 ## 6. Verification
 

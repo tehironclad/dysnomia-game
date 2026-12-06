@@ -370,6 +370,9 @@ func _ready() -> void:
 		add_child(book)
 		book.setup(territory, player, core, hud, guardians, weather)
 		book.found.connect(func(_id): hud.compass.set_places(_compass_places()))  # a find leaves the compass
+		book.expedition_done.connect(func(_id): hud.compass.set_places(_compass_places()))
+		if rally:
+			rally.finished.connect(func(_ms, _kind): book.expedition_event("rally"))  # Daily Expeditions (LEARNINGS §62)
 	await _step("acts", "Detail and labels…")
 	# Props end where they'd cover a few pixels (the fair, garage, halls from afar); state-sized
 	# geometry (the skyline towers, development) is never culled by size.
@@ -883,6 +886,18 @@ func _book_places() -> Array:
 		var e := SpecimenBook.entry(id)
 		var kd: Dictionary = Qingdom.KINGDOMS[Qingdom.BANK_KINGDOM[side]]
 		out.append({"name": "%s %s" % [kd.sigil, String(e.get("name", "")).to_upper()], "at": c + dirs[side] * (SpecimenBook.QUARTER_FROM_M + 40.0)})
+	# Today's expeditions (LEARNINGS §62) that stand in this territory, until done today (in your book or not).
+	var ex := Expeditions.today(Session.wallet)
+	for t in ex.get("tasks", []):
+		var tid := String(t.id)
+		if (ex.done as Dictionary).has(tid):
+			continue
+		for side in f.get("quarters", {}):
+			if String(f.quarters[side]) == tid and mine.has(tid):  # (a missing find is marked above already)
+				out.append({"name": "◆ " + String(SpecimenBook.entry(tid).get("name", "")).to_upper(), "at": c + dirs[side] * (SpecimenBook.QUARTER_FROM_M + 40.0)})
+		for g in f.get("awake", []):
+			if tid == "srungma:" + String(RimGuardians.GUARDIANS[g].stroke) and guardians and g < guardians.spots.size():
+				out.append({"name": "◆ SRUNG-MA " + String(RimGuardians.GUARDIANS[g].stroke).to_upper(), "at": c + guardians.spots[g]})
 	if guardians:
 		var best := -1
 		var best_d := INF

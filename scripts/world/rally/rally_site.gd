@@ -7,6 +7,7 @@ extends Node3D
 ## abandons the run.
 
 signal changed  ## the next checkpoint moved (the compass refreshes)
+signal finished(ms: int, kind: String)  ## a run home through the arch (an expedition may want one)
 
 const ARCH_W := 10.0
 const ARCH_H := 6.5
@@ -267,6 +268,7 @@ func _finish(v: MoonVehicle) -> void:
 	var ms := int(_t_ms)
 	var was := RallyPlan.best(qing, String(v.kind))
 	var new_best := RallyPlan.record(qing, String(v.kind), ms)
+	finished.emit(ms, String(v.kind))
 	FairSfx.play(_player, "fanfare" if new_best else "bell", 1.0, -2.0)
 	if _hud:
 		_hud.ticker("RALLY FINISHED · %s in the %s · %s" % [RallyPlan.time_text(ms), VehicleSpecs.display_name(String(v.kind)),

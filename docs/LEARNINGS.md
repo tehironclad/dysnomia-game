@@ -2445,8 +2445,9 @@ Asked for: "sooner or later I'm just walking around the map, what's next". A fie
 specimen books: `SpecimenBook` (pure catalogue + rules + your record), `BookWatch` (the world's eye), `SpecimenBookPanel`
 (F6, `specimen_book`).
 
-- **What there is to find** (48 entries + meteorites): her 19 organisms (ORIGO + QFN-01…18; her 4 red foils marked ★),
-  her 18 segment packages + her 3 machines, her 8 Srung-ma. What a territory holds is pure (`SpecimenBook.finds_of`:
+- **What there is to find** (46 entries + meteorites): her 19 organisms (ORIGO + QFN-01…18; her 4 red foils marked ★),
+  her 18 segment packages + her 3 machines, her Srung-ma that can be awake now (six: the north bank's Gzhi and Skor are
+  hollow on every territory while QING.GWAT() reads 0, `SpecimenBook.findable_guardians`). What a territory holds is pure (`SpecimenBook.finds_of`:
   `OrganismClass.k_of`, `Qingdom.of(q).quarters[].form`, `RimGuardians.wake`), the same for everyone.
 - **How you find it**: arriving records the territory's organism; standing out on a quarter's land (past
   `QUARTER_FROM_M` = 130 m, the quarter by the dominant axis, north = −z) records its form; standing within 10 m of an
@@ -2479,3 +2480,21 @@ Asked for alongside the Specimen Book ("more gameplay things"). `RallyPlan` (pur
 - **Times are yours**: `user://rally.cfg`, per territory and vehicle kind, on this machine; never posted, never a chain fact.
 - Checks: `tests/test_rally.gd`; `tools/probe_rally.gd` (gets in the rover, carries it through every checkpoint, checks the
   finish; scratch times file). Shot: `screenshot.gd -- --view=rally --rally`.
+
+## 62. Daily Expeditions: a reason to come back (2026-12-06)
+
+Asked for: "something to keep players engaged". `Expeditions` (pure + your log), driven by `BookWatch` and `RallySite`,
+shown on the HUD tracker and the book's first page ("◆ Today's expeditions").
+
+- **Three tasks a UTC day**, the same for everyone: `Expeditions.for_day(day, hash)` with SHA-256("expedition:<day>:<hash>")
+  of the daily challenge's seed block (the first PulseChain block at or after 00:00 UTC, `DailySeed`); none until that
+  block is read ("—" / "reading…"). Task 1 one of her 19 organisms (arrive in a territory of it), task 2 one of her 21
+  segments and machines (walk out into a quarter shaped by it), task 3 a findable Srung-ma (stand by it awake) or a
+  finished Regolith Rally. Each is in her catalogue, so the book's hunt list shows where to go (and "HERE").
+- **Done by going there today**: `BookWatch.expedition_event(id)` fires for everything you stand by, already in your book
+  or not, and `RallySite.finished` fires "rally". A ticker and a coin chime per task, a fanfare when the day is done.
+- **Your log is yours**: `user://expeditions.cfg`, one section per wallet and day, `_complete` when all three are done.
+  `streak` (complete days in a row ending today, or yesterday while today is open), `best_streak`, and titles from the
+  best streak (3 Field hand, 7 Collector, 14 Naturalist, 30 Her apprentice) and the book's finished pages. Never a chain fact.
+- The compass marks today's tasks that stand in this territory until done (even ones already in your book).
+- Checks: `tests/test_expeditions.gd`. Shot: `screenshot.gd -- --book=today` (reads the day's block).

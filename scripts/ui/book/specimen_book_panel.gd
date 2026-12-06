@@ -16,7 +16,7 @@ static var _index := {}          ## id → [addresses], once built (shared by ev
 static var _index_state := "idle"  ## idle | reading | ok
 static var _task := -1
 
-var _page := "organisms"
+var _page := "today"
 var _head: Label
 var _tabs: HBoxContainer
 var _grid: GridContainer
@@ -110,6 +110,17 @@ func _init() -> void:
 func _ready() -> void:
 	_ensure_index()
 	refresh()
+	_read_day()
+
+
+## Today's expeditions need the day's seed block: read it if nothing has yet, then redraw.
+func _read_day() -> void:
+	var ex := Expeditions.today(_owner())
+	if ex.state == "ok":
+		return
+	await DailySeed.find(String(ex.day))
+	if is_instance_valid(self) and visible:
+		refresh()
 
 
 func close() -> void:
@@ -156,19 +167,29 @@ func refresh() -> void:
 	_head.text = "HER SPECIMEN BOOK · %d OF %d%s" % [pr[0], pr[1], (" · %d METEORITE%s" % [pr[2], "" if pr[2] == 1 else "S"]) if pr[2] > 0 else ""]
 	for c in _tabs.get_children():
 		c.queue_free()
-	for page in SpecimenBook.PAGES + ["meteorites"]:
+	var ex := Expeditions.today(_owner())
+	for page in ["today"] + SpecimenBook.PAGES + ["meteorites"]:
 		var b := Button.new()
 		b.toggle_mode = true
 		b.button_pressed = page == _page
-		var cnt := ("%d/%d" % SpecimenBook.page_progress(_found, page)) if page != "meteorites" else str(pr[2])
-		b.text = "%s  %s" % [SpecimenBook.PAGE_TITLES[page], cnt]
+		var cnt := ""
+		if page == "today":
+			cnt = ("%d/%d" % [(ex.done as Dictionary).size(), (ex.tasks as Array).size()]) if ex.state == "ok" else "—"
+		elif page == "meteorites":
+			cnt = str(pr[2])
+		else:
+			cnt = "%d/%d" % SpecimenBook.page_progress(_found, page)
+		b.text = "%s  %s" % ["◆ Today's expeditions" if page == "today" else SpecimenBook.PAGE_TITLES[page], cnt]
 		b.pressed.connect(func():
 			_page = page
 			refresh())
 		_tabs.add_child(b)
 	for c in _grid.get_children():
 		c.queue_free()
-	if _page == "meteorites":
+	if _page == "today":
+		_grid.columns = 1
+		_today_page(ex)
+	elif _page == "meteorites":
 		_grid.columns = 1
 		_meteorite_page()
 	else:
@@ -310,6 +331,71 @@ static func _dev_rank(address: String) -> int:
 	if rec.is_empty():
 		return -1
 	return Development.tier_of(BigInt.from_decimal(String(rec.get("hypo", "0"))))
+
+
+## Today's expeditions: the day's three tasks (the same for everyone, from the chain's first block of the UTC day), what
+## you have done, where to go for the rest; your streak and the titles it and the book have earned.
+func _today_page(ex: Dictionary) -> void:
+	var head := Label.new()
+	head.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	if ex.state != "ok":
+		head.text = "Today's expeditions come from the first PulseChain block after 00:00 UTC (the daily challenge's block): %s" % (
+			"not read (—). Try again shortly." if ex.state == "failed" else "reading it…")
+		_grid.add_child(head)
+		return
+	head.text = "%s · three tasks, the same for everyone, from block %d · %s · done by going there today (already in your book counts)" % [
+		String(ex.day), int(ex.block), String(ex.left_text)]
+	_grid.add_child(head)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 8)
+	_grid.add_child(row)
+	var done: Dictionary = ex.done
+	for t in ex.tasks:
+		var card := PanelContainer.new()
+		var have := done.has(String(t.id))
+		var sb := DeepFieldTheme.accent_style(Color("#64e3a8") if have else Color("#ffd36b"), 0.9)
+		sb.content_margin_left = 12
+		sb.content_margin_right = 12
+		sb.content_margin_top = 10
+		sb.content_margin_bottom = 10
+		card.add_theme_stylebox_override("panel", sb)
+		card.custom_minimum_size = Vector2(300, 0)
+		card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		var v := VBoxContainer.new()
+		v.add_theme_constant_override("separation", 3)
+		card.add_child(v)
+		var n := Label.new()
+		n.text = ("✓ " if have else "◆ ") + String(t.title)
+		n.add_theme_color_override("font_color", Color("#64e3a8") if have else Color("#ffd36b"))
+		n.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		v.add_child(n)
+		var w := Label.new()
+		w.theme_type_variation = "MutedLabel"
+		w.add_theme_font_size_override("font_size", DeepFieldTheme.FS_CAPTION)
+		w.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		w.text = "%s\n%s" % [String(t.what), String(t.how)]
+		v.add_child(w)
+		if have:
+			var d: Dictionary = done[String(t.id)]
+			var dl := Label.new()
+			dl.add_theme_font_size_override("font_size", DeepFieldTheme.FS_CAPTION)
+			dl.add_theme_color_override("font_color", Color("#64e3a8"))
+			dl.text = "done at %s%s" % [String(d.get("where", "—")), (" · block %d" % int(d.get("block", -1))) if int(d.get("block", -1)) >= 0 else ""]
+			v.add_child(dl)
+		elif String(t.kind) != "rally":
+			var e := SpecimenBook.entry(String(t.id))
+			if not e.is_empty():
+				_hunt(v, e)
+		row.add_child(card)
+	var st := Label.new()
+	st.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	var best := int(ex.best)
+	var nt := Expeditions.next_title(best)
+	var earned := Expeditions.titles(best, _found)
+	st.text = "Streak: %d day%s in a row (your best %d)%s\nTitles: %s" % [int(ex.streak), "" if int(ex.streak) == 1 else "s", best,
+		(" · next title, %s, at %d days" % nt) if not nt.is_empty() else "", ", ".join(earned) if not earned.is_empty() else "none yet (a 3-day streak, or a finished page of the book)"]
+	st.add_theme_color_override("font_color", Color("#ffd36b"))
+	_grid.add_child(st)
 
 
 func _meteorite_page() -> void:

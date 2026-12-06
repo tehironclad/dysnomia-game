@@ -7,7 +7,7 @@ const ILLINOIS := "0xd127839b83cbf537c29b7d268c135f745a0da2e8"
 
 func test_catalogue() -> void:
 	var cat := SpecimenBook.catalogue()
-	eq(cat.size(), 19 + 18 + 3 + 8, "her 19 organisms, 18 segments + 3 machines, 8 Srung-ma")
+	eq(cat.size(), 19 + 18 + 3 + 6, "her 19 organisms, 18 segments + 3 machines, the 6 Srung-ma that can be awake")
 	var ids := {}
 	for e in cat:
 		check(not ids.has(e.id), "unique: " + String(e.id))
