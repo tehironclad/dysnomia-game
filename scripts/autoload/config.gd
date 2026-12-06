@@ -677,8 +677,7 @@ func apply() -> void:
 		_environment.glow_enabled = p["glow"]
 		# The look (2026-12-06, "top tier, not prototype"): reflections from High (the plaza's paving and the towers' glass
 		# give back the neon), global illumination on Ultra (SDFGI: the signs and lit windows light the walls and the
-		# ground round them), AgX tonemapping (neon keeps its colour as it brightens instead of clipping to white), a
-		# wide soft bloom that only the bright things reach, and one gentle grade.
+		# ground round them), a wide soft bloom that only the bright things reach, and one gentle grade.
 		_environment.ssr_enabled = bool(p.get("ssr", false)) and not compat
 		if _environment.ssr_enabled:
 			_environment.ssr_max_steps = 56
@@ -694,11 +693,12 @@ func apply() -> void:
 			_environment.sdfgi_cascades = 4
 			_environment.sdfgi_min_cell_size = 0.25
 		if not compat:
-			_environment.tonemap_mode = Environment.TONE_MAPPER_AGX
-			_environment.tonemap_exposure = 1.15
+			# ACES (tried AgX 2026-12-06: it lifted the night to a milky grey and took the punch out of the neon).
+			_environment.tonemap_mode = Environment.TONE_MAPPER_ACES
+			_environment.tonemap_exposure = 1.0
 			_environment.adjustment_enabled = true
-			_environment.adjustment_contrast = 1.07
-			_environment.adjustment_saturation = 0.94
+			_environment.adjustment_contrast = 1.08
+			_environment.adjustment_saturation = 0.96
 			_environment.adjustment_brightness = 1.0
 		if p["glow"]:
 			_environment.glow_hdr_threshold = 0.95
