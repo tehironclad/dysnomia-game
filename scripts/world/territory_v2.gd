@@ -327,6 +327,7 @@ func _ready() -> void:
 	border.name = "Borders"
 	add_child(border)
 	border.setup(territory, terrain, player if view == "" else null, hud if view == "" else null)
+	weather.polled.connect(border.weather_from)  # their weather, named over the field (IDEAS #10)
 	if view == "":
 		border.place_arrival()
 	# --- end Borders
@@ -577,6 +578,22 @@ func _frame(view: String) -> void:
 		tc.y = terrain.get_height_at(tc.x, tc.z) + 0.5
 		camera.look_at(tc)
 		camera.fov = 60.0
+	elif view == "power" and roads and not roads.roads.is_empty():
+		# Power out along the roads (UtilityLines): beside the first road where it is ~150 m out, looking along it
+		var c2 := Vector2(core.global_position.x, core.global_position.z)
+		var best := Vector2.ZERO
+		var nxt := Vector2.ZERO
+		for l in roads.roads:
+			for i in (l as PackedVector2Array).size() - 1:
+				if absf((l[i] - c2).length() - 150.0) < absf((best - c2).length() - 150.0):
+					best = l[i]
+					nxt = l[i + 1]
+		var d := (nxt - best).normalized()
+		var eye2 := best - d * 30.0 + Vector2(-d.y, d.x) * 14.0
+		camera.position = Vector3(eye2.x, terrain.get_height_at(eye2.x, eye2.y) + 4.0, eye2.y)
+		var tg := best + d * 40.0
+		camera.look_at(Vector3(tg.x, terrain.get_height_at(tg.x, tg.y) + 4.0, tg.y))
+		camera.fov = 62.0
 	elif view == "horizon" or view == "sun":
 		# The weather's sky (WeatherForecast; LEARNINGS §26): out on the land at eye height, looking along the horizon
 		# (curtains, storms) or, with "sun", straight at the sun (an eclipse's corona).

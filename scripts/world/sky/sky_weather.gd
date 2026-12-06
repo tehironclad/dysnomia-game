@@ -22,6 +22,9 @@ const FOG_DUST := Color(0.42, 0.37, 0.31)
 
 signal block_seen(number: int, hash: String)  ## a new head block, with its hash (the score's note)
 signal season_changed(text: String)           ## "season 281 · Quiet Lattice" (Season), once its block is read
+signal polled(window_hash: String, window_start: int, head: int)  ## each poll, once the window's hash is known (neighbours' weather)
+
+var window_hash := ""
 
 var season_text := ""
 var _season_i := -1
@@ -157,12 +160,15 @@ func _poll() -> void:
 			if not is_inside_tree():
 				return
 			if rb.get("ok", false) and rb["result"] is Dictionary:
-				forecast = WeatherForecast.decide(String(rb["result"].get("hash", "")), address, start)
+				window_hash = String(rb["result"].get("hash", ""))
+				forecast = WeatherForecast.decide(window_hash, address, start)
 				_window = w
 				_announce_forecast()
 	_apply_state()
 	_explain()
 	_polling = false
+	if window_hash != "" and head >= 0:
+		polled.emit(window_hash, WeatherForecast.window_start(head), head)
 
 
 func _announce_forecast() -> void:

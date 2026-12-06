@@ -405,3 +405,8 @@ func _build_lamps() -> void:
 		mi.multimesh = mm
 		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		_lamps.add_child(mi)
+	# Power out along the roads: poles, crossarms and sagging conductors (UtilityLines), rebuilt with the lamps.
+	if _height.is_valid():
+		var ul := UtilityLines.new()
+		_lamps.add_child(ul)
+		ul.build(roads, places, _height)

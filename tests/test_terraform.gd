@@ -77,3 +77,21 @@ func test_where_and_how_many() -> void:
 	eq(TerraformBook.stake_check(c.sites, B, 0, -210), "too near site %s (24 m apart at least)" % TerraformBook.id_of(_tx(17)))
 	eq(TerraformBook.stake_check(c.sites, B, 0, 60), "out on the land only (130 m or more from the Core)")
 	eq(TerraformBook.stake_check(c.sites, B, 0, 260), "", "B may stake one more")
+
+
+func test_power_lines_follow_the_roads() -> void:
+	# UtilityLines (LEARNINGS §63 note): poles beside a road, broken where a place stands, never on the Core's plain.
+	var road := PackedVector2Array([Vector2(0, 0), Vector2(0, 340)])
+	var ch := UtilityLines.chains([road], [{"at": Vector2(0, 200), "r": 20.0}], 362.0)
+	eq(ch.size(), 2, "the place at 200 m splits the line in two")
+	for c in ch:
+		for p in c:
+			var at: Vector2 = p.at
+			check(at.length() > UtilityLines.CORE_KEEP_M, "off the Core's plain")
+			check(at.distance_to(Vector2(0, 200)) >= 30.0, "clear of the place")
+			near(absf(at.x), UtilityLines.OFFSET_M, 0.001, "beside the road")
+	var wires: Array = []
+	UtilityLines._span(wires, Vector3(0, 10, 0), Vector3(44, 10, 0))
+	eq(wires.size(), UtilityLines.SEGS)
+	var mid: Transform3D = wires[UtilityLines.SEGS / 2]
+	check(mid.origin.y < 10.0 - UtilityLines.SAG_M * 0.6, "it sags in the middle: %s" % str(mid.origin))

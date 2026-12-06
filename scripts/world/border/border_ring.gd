@@ -186,12 +186,79 @@ func _build_label(side: String) -> void:
 		sub.text = "%s · %s · NEXT QING %s · JOIN TO CROSS" % [String(q.get("symbol", "")), org, Neighbours.NAMES[side].to_upper()]
 		sub.position = big.position + Vector3(0.0, -11.0, 0.0)
 		add_child(sub)
+		var wl := Label3D.new()  # their weather (weather_from): the same window hash, their address
+		wl.name = "Weather_" + side
+		wl.billboard = BaseMaterial3D.BILLBOARD_FIXED_Y
+		wl.shaded = false
+		wl.font = big.font
+		wl.font_size = 64
+		wl.pixel_size = 0.07
+		wl.outline_size = 8
+		wl.outline_modulate = Color(0, 0, 0, 0.7)
+		wl.position = sub.position + Vector3(0.0, -8.5, 0.0)
+		wl.text = ""
+		add_child(wl)
 	else:
 		big.text = "EDGE OF THE MAP · NO QING LIES %s" % Neighbours.NAMES[side].to_upper()
 		big.modulate = Color(0.55, 0.6, 0.72, 0.8)
 		big.font_size = 72
 		big.pixel_size = 0.05
 		big.position = Vector3(o.x * (half + 8.0), 14.0, o.y * (half + 8.0))
+
+
+## The neighbours' weather (2026-12-06, IDEAS #10): the window hash SkyWeather read, mixed with each neighbour's address
+## (WeatherForecast.decide, the same rule as here), named under their name over the field, and their ground showing
+## what it leaves (frost, settled dust); a storm stands over their land as a wall of blown dust. Their weather, from
+## the chain, the same for everyone; nothing here is local.
+var _weather_wall := {}  ## side → MeshInstance3D
+
+
+func weather_from(window_hash: String, window_start: int, head: int) -> void:
+	for side in sides:
+		var q: Dictionary = sides[side]["q"]
+		var f := WeatherForecast.decide(window_hash, String(q.get("address", "")), window_start)
+		var st := WeatherForecast.state_at(f, head)
+		var kind := String(f["kind"])
+		var lab := get_node_or_null("Weather_" + side) as Label3D
+		if lab:
+			var t := ""
+			if st.phase == "during":
+				t = "%s NOW · ~%s LEFT" % [WeatherForecast.name_of(kind).to_upper(), WeatherForecast.minutes(int(st.blocks_left))]
+			elif st.phase == "before":
+				t = "%s IN ~%s" % [WeatherForecast.name_of(kind).to_upper(), WeatherForecast.minutes(int(st.blocks_until))]
+			lab.text = t
+			lab.modulate = WeatherForecast.COLORS.get(kind, Color.WHITE)
+		var g: DeepFieldTerrain = _ground.get(side)
+		if g and g.material:
+			g.material.set_shader_parameter("frost", WeatherForecast.frost_at(f, head))
+			g.material.set_shader_parameter("dust_settled", WeatherForecast.dust_at(f, head))
+		var blowing: bool = kind == "storm" and st.phase == "during"
+		if blowing and not _weather_wall.has(side):
+			_weather_wall[side] = _dust_wall(side, float(f.get("strength", 0.7)))
+		elif not blowing and _weather_wall.has(side):
+			(_weather_wall[side] as Node).queue_free()
+			_weather_wall.erase(side)
+
+
+func _dust_wall(side: String, strength: float) -> MeshInstance3D:
+	var o := Neighbours.outward(side)
+	var half := JuliaHeightfield.SIZE_M * 0.5
+	var mi := MeshInstance3D.new()
+	mi.name = "DustWall_" + side
+	var bm := BoxMesh.new()
+	var along := side == "n" or side == "s"
+	bm.size = Vector3(JuliaHeightfield.SIZE_M if along else 2.0, 90.0, 2.0 if along else JuliaHeightfield.SIZE_M)
+	mi.mesh = bm
+	var m := StandardMaterial3D.new()
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.albedo_color = Color(0.5, 0.44, 0.37, 0.18 + 0.2 * strength)
+	m.cull_mode = BaseMaterial3D.CULL_DISABLED
+	mi.material_override = m
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	mi.position = Vector3(o.x * (half + 140.0), 40.0, o.y * (half + 140.0))
+	add_child(mi)
+	return mi
 
 
 ## Worker thread: the neighbours' heightfields (cached on disk after the first).

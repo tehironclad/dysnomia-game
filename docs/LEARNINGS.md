@@ -1300,6 +1300,11 @@ H2O 2,016 flavour numbers.
   by the ticker, the front door's board and the Inspector. Cues "flare", "zap", "frost", "eclipse". Shots:
   `--weather=flare|frost|eclipse[:strength]` with `--view=horizon` (along the horizon from 150 m south) or
   `--view=sun --day-fraction=0.42` (straight at the sun).
+- **The neighbours' weather (2026-12-06, IDEAS #10).** `SkyWeather.polled(window_hash, window_start, head)` after every
+  poll; `BorderRing.weather_from` decides each neighbour's window with the same hash and *their* address and writes it
+  under their name over the field ("DUST STORM IN ~80 s", "METHANE FROST NOW · ~4 min LEFT", in the kind's colour),
+  sets their ground's `frost` and `dust_settled` from `frost_at`/`dust_at`, and stands a wall of blown dust over their
+  land while their storm blows. A storm can be seen coming from the next QING; the same for everyone.
 - **Your own music** (`MusicJukebox`, autoload `Jukebox`, SERVER.md §8e): every .ogg/.mp3/.wav in `user://music`
   (Settings › Music › Open folder) and one folder of your choice, on the Music bus; `,` `;` `.` previous / pause /
   next; the territory score ducks under it. **Song requests** over the game server: `C_SONG` 60 / `S_SONG` 120
@@ -2551,3 +2556,8 @@ on the one on-chain record every reader can check: the QING's room lines (CHOA.C
   `terraform`). The ticker says whether the posted line counts, and why not.
 - Checks: `tests/test_terraform.gd`. Shot: `screenshot.gd -- --view=terraform --day-fraction=0.4` (a PREVIEW: the
   three steps and the four kingdoms between the south and east quarters, never read from the chain).
+- **Power out along the roads** (same day, "better infrastructure"): `UtilityLines` (built with the road lamps by
+  `TerritoryRoads`) stands a pole every 44 m, 8.5 m off each road's centre line, from past the Core's ring (72 m) out to
+  the places and gates, broken wherever a place stands; a crossarm, three glass insulators (a dotted line of light at
+  night) and three conductors sagging 0.7 m (6 pieces a span). Four MultiMeshes in all; only the poles cast shadows.
+  Scenery that follows the territory's own roads. Shot: `--view=power`.

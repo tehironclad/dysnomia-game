@@ -294,7 +294,9 @@
   everyone, labelled with the deciding block (`StaticSparks`, terrain `frost`, sky `flare`/`eclipse`);
   `SkyWeather` polls the head, ramps the storm (`DustStorm`, the sky shader's `storm` veil, fog, the sun) and runs
   `MeteorShower`; one block in 4 throws a shooting star. Settings: "Weather from the chain". Never invent weather
-  locally. Shots: `--weather=storm|meteors|flare|frost|eclipse[:strength]` (PREVIEW; `--view=horizon|sun`).
+  locally. Shots: `--weather=storm|meteors|flare|frost|eclipse[:strength]` (PREVIEW; `--view=horizon|sun`). The neighbours'
+  weather shows over their field (`BorderRing.weather_from`, fed by `SkyWeather.polled`). Power lines follow the roads
+  (`UtilityLines`, `--view=power`).
 - Music (`scripts/audio/jukebox.gd`, autoload `Jukebox`, SERVER.md §8e): the player's own .ogg/.mp3/.wav from
   `user://music` + a chosen folder, keys `,` `;` `.`, the score ducks; song requests `NetJukebox` (C 60 / S 120,
   feature "jukebox"), shown as lines; direct audio links play only with the opt-in on. Settings › Music.
