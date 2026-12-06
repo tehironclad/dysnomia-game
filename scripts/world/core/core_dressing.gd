@@ -119,7 +119,8 @@ static func _open_at(a: float) -> bool:
 
 func _plaza() -> void:
 	# Paving: a low disc of dark metal plates over the flat Core plain.
-	var pave := pbr("metal_plate_02", Color(0.2, 0.21, 0.25), 0.22, 0.6, 0.8)
+	# Glossy dark plates (2026-12-06): with reflections on (High+) the neon lies in the paving.
+	var pave := pbr("metal_plate_02", Color(0.13, 0.135, 0.16), 0.22, 0.75, 0.42)
 	_mesh(self, _cyl(PLAZA_R, PLAZA_R + 0.25, 0.14, 96), Vector3(0.0, -0.03, 0.0), pave).name = "Paving"
 	# Kerb and inlaid rings.
 	_mesh(self, _torus(PLAZA_R - 0.12, PLAZA_R + 0.32, 128, 8), Vector3(0.0, 0.03, 0.0), dark_metal(), Vector3(1.0, 0.45, 1.0)).name = "Kerb"

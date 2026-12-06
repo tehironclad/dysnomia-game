@@ -108,13 +108,13 @@ const QUALITY_PRESETS: Array[Dictionary] = [
 	{"ssao": false, "ssil": false, "glow": true, "volumetric_fog": false, "shadow_distance": 90.0, "shadow_splits": 2, "msaa": Viewport.MSAA_DISABLED,
 		"scale": 0.67, "scale_min": 0.5, "scale_max": 0.85, "budget_mp": 1.0, "shadows": false, "simple_sky": false, "detail": 0.6,
 		"far": 1000.0, "fog_far": true, "crowd": 0.5, "particles": 0.5, "mesh_step": 4, "nb_step": 2, "shadow_atlas": 1024},
-	{"ssao": false, "ssil": false, "glow": true, "volumetric_fog": false, "shadow_distance": 90.0, "shadow_splits": 2, "msaa": Viewport.MSAA_DISABLED,
+	{"ssao": true, "ssil": false, "glow": true, "volumetric_fog": false, "shadow_distance": 90.0, "shadow_splits": 2, "msaa": Viewport.MSAA_DISABLED,
 		"scale": 0.8, "scale_min": 0.6, "scale_max": 1.0, "budget_mp": 2.1, "shadows": true, "simple_sky": false, "detail": 1.0,
 		"far": 0.0, "fog_far": false, "crowd": 0.75, "particles": 0.75, "mesh_step": 2, "nb_step": 1},
-	{"ssao": true, "ssil": true, "glow": true, "volumetric_fog": false, "shadow_distance": 120.0, "shadow_splits": 4, "msaa": Viewport.MSAA_2X,
+	{"ssao": true, "ssil": true, "ssr": true, "glow": true, "volumetric_fog": false, "shadow_distance": 120.0, "shadow_splits": 4, "msaa": Viewport.MSAA_2X,
 		"scale": 1.0, "scale_min": 0.7, "scale_max": 1.0, "budget_mp": 3.7, "shadows": true, "simple_sky": false, "detail": 1.0,
 		"far": 0.0, "fog_far": false, "crowd": 1.0, "particles": 1.0, "mesh_step": 2, "nb_step": 1},
-	{"ssao": true, "ssil": true, "glow": true, "volumetric_fog": true, "shadow_distance": 320.0, "shadow_splits": 4, "msaa": Viewport.MSAA_4X,
+	{"ssao": true, "ssil": true, "ssr": true, "sdfgi": true, "glow": true, "volumetric_fog": true, "shadow_distance": 320.0, "shadow_splits": 4, "msaa": Viewport.MSAA_4X,
 		"scale": 1.0, "scale_min": 0.85, "scale_max": 1.0, "budget_mp": 8.3, "shadows": true, "simple_sky": false, "detail": 1.0,
 		"far": 0.0, "fog_far": false, "crowd": 1.0, "particles": 1.0, "mesh_step": 2, "nb_step": 1, "far_min": 1800.0, "shadow_atlas": 8192, "ultra_fx": true},
 ]
@@ -675,6 +675,39 @@ func apply() -> void:
 		_environment.ssao_enabled = p["ssao"]
 		_environment.ssil_enabled = p["ssil"]
 		_environment.glow_enabled = p["glow"]
+		# The look (2026-12-06, "top tier, not prototype"): reflections from High (the plaza's paving and the towers' glass
+		# give back the neon), global illumination on Ultra (SDFGI: the signs and lit windows light the walls and the
+		# ground round them), AgX tonemapping (neon keeps its colour as it brightens instead of clipping to white), a
+		# wide soft bloom that only the bright things reach, and one gentle grade.
+		_environment.ssr_enabled = bool(p.get("ssr", false)) and not compat
+		if _environment.ssr_enabled:
+			_environment.ssr_max_steps = 56
+			_environment.ssr_fade_in = 0.15
+			_environment.ssr_fade_out = 2.0
+			_environment.ssr_depth_tolerance = 0.25
+		_environment.sdfgi_enabled = bool(p.get("sdfgi", false)) and not compat and _outdoor
+		if _environment.sdfgi_enabled:
+			_environment.sdfgi_use_occlusion = true
+			_environment.sdfgi_read_sky_light = false
+			_environment.sdfgi_bounce_feedback = 0.4
+			_environment.sdfgi_energy = 1.2
+			_environment.sdfgi_cascades = 4
+			_environment.sdfgi_min_cell_size = 0.25
+		if not compat:
+			_environment.tonemap_mode = Environment.TONE_MAPPER_AGX
+			_environment.tonemap_exposure = 1.15
+			_environment.adjustment_enabled = true
+			_environment.adjustment_contrast = 1.07
+			_environment.adjustment_saturation = 0.94
+			_environment.adjustment_brightness = 1.0
+		if p["glow"]:
+			_environment.glow_hdr_threshold = 0.95
+			_environment.glow_hdr_scale = 1.6
+			_environment.glow_bloom = 0.04
+			_environment.glow_intensity = 0.85
+			_environment.glow_strength = 1.1
+			for lv in 7:
+				_environment.set_glow_level(lv, [0.0, 1.0, 0.8, 1.0, 0.7, 0.45, 0.0][lv])
 		_environment.volumetric_fog_enabled = p["volumetric_fog"]
 		if p["volumetric_fog"]:
 			# Ultra: volumetric fog is on only so FogVolumes (the Core's light, 2026-11-30) can draw. Godot's
