@@ -21,7 +21,7 @@ extends RefCounted
 ## OURS: which number picks which form (Qingdom), the scale, and how each form becomes relief (FORM_RELIEF).
 ## Pure and viewer-independent: 64-bit doubles, the same plan and heights on every machine.
 
-const VERSION := 2  ## 2: her organism–segment pairs (Qingdom.pair)
+const VERSION := 3  ## 2: her organism–segment pairs (Qingdom.pair); 3: the ranges of her two trigrams
 const OURS := "how a form becomes relief is ours; the forms and their names are hers"
 const SIZE_M := 724.0
 const HALF := 362.0
@@ -44,11 +44,16 @@ const AMP := [4.0, 7.0, 10.0, 13.0]  ## a unit's height by pin level (before the
 const HW := [40.0, 56.0, 72.0, 88.0]  ## a unit's half-width by pin level (never past 0.62 of its distance from the Core)
 const SLOPE_DOME := 0.62
 const SLOPE_MESA := 0.45
+const SLOPE_MOUNT := 0.4  ## a range part's steepest grade (≈ 22°); parts add, so a flank can be steeper
+const AXIS_IN := 36.0  ## ranges fade out toward the quarters' axes (their chains, the roads to the gates)…
+const AXIS_OUT := 150.0  ## …and are whole this far from the nearest axis
 
 const CH_MESA := 0
 const CH_DOME := 1
 const CH_CUT := 2
 const CH_INK := 3
+const CH_MOUNT := 4  ## a range's parts: they add
+const CH_MOUNT_CUT := 5  ## a range's basins and craters: the deepest wins
 const T_RING := 0
 const T_SEG := 1
 const T_DISC := 2
@@ -57,6 +62,7 @@ const T_ELL := 4
 const T_TRI := 5
 const SRC_ORGANISM := 0
 const SRC_SEGMENT := 1
+const SRC_RANGE := 2
 
 ## One primitive in a plan's `prims` (PackedFloat64Array), STRIDE numbers each.
 const STRIDE := 18
@@ -150,6 +156,7 @@ class Builder:
 	var src := 0
 	var lvl := -1
 	var _die := true
+	var _mode := 0  ## 0 her die · 1 a quarter's axis · 2 a range's diagonal (u out, v across) · 3 metres
 	var _s := 1.0
 	var _ax := 0.0
 	var _az := 0.0
@@ -158,6 +165,7 @@ class Builder:
 
 	func set_die() -> void:
 		_die = true
+		_mode = 0
 		_s = DIE_M
 		src = SRC_ORGANISM
 		lvl = -1
@@ -165,6 +173,7 @@ class Builder:
 	func set_side(side: String, level: int) -> void:
 		var S: Array = SIDES[side]
 		_die = false
+		_mode = 1
 		_s = 1.0
 		_ax = S[0]
 		_az = S[1]
@@ -173,12 +182,44 @@ class Builder:
 		src = SRC_SEGMENT
 		lvl = level
 
+	## A range's frame: u out along the diagonal (ax, az), v across it (metres; the site's ranges()).
+	func set_range(ax: float, az: float) -> void:
+		_die = false
+		_mode = 2
+		_s = 1.0
+		_ax = ax
+		_az = az
+		src = SRC_RANGE
+		lvl = -1
+
+	## Plain metres, Core-relative (the foothills).
+	func set_metres() -> void:
+		_die = false
+		_mode = 3
+		_s = 1.0
+		src = SRC_RANGE
+		lvl = -1
+
 	## The x and z of a world point, as doubles (a Vector2 holds 32-bit floats).
 	func ptx(u: float, v: float) -> float:
-		return (u - DIE_CX) * DIE_M if _die else _ax * u + _px * v
+		match _mode:
+			0:
+				return (u - DIE_CX) * DIE_M
+			2:
+				return _ax * u - _az * v
+			3:
+				return u
+		return _ax * u + _px * v
 
 	func ptz(u: float, v: float) -> float:
-		return (v - DIE_CY) * DIE_M if _die else _az * u + _pz * v
+		match _mode:
+			0:
+				return (v - DIE_CY) * DIE_M
+			2:
+				return _az * u + _ax * v
+			3:
+				return v
+		return _az * u + _pz * v
 
 	func dirx(th: float) -> float:
 		return cos(th) if _die else cos(th) * _ax + sin(th) * _px
@@ -189,12 +230,12 @@ class Builder:
 	func add(type: int, geo: Array, o: Dictionary) -> void:
 		var ch: int = o.ch
 		var stroke := type == T_RING or type == T_SEG
-		var mesa := ch == CH_MESA or (ch == CH_CUT and bool(o.get("mesa", false)))
+		var mesa := ch == CH_MESA or ((ch == CH_CUT or ch == CH_MOUNT_CUT) and bool(o.get("mesa", false)))
 		var a: float = float(o.get("a", 0.0))
 		var b: float = float(o.get("b", 8.0))
 		var amp: float = float(o.get("amp", 0.0))
 		if ch != CH_INK:
-			var cap := SLOPE_MESA * (b - a) / 1.5 if mesa else SLOPE_DOME * b / 1.54
+			var cap := SLOPE_MESA * (b - a) / 1.5 if mesa else (SLOPE_MOUNT if ch == CH_MOUNT or ch == CH_MOUNT_CUT else SLOPE_DOME) * b / 1.54
 			if amp > cap:
 				amp = cap
 		var reach := -1e9 if ch == CH_INK else (b if mesa else (b if stroke else 0.0))
@@ -726,8 +767,169 @@ static func plan(q: Dictionary) -> Dictionary:
 				top = maxi(top, int(l))
 			B.set_side(side, top)
 			_form(String(f.id), B, chain_units(lv))
+	# Her trigrams' ranges, from the record's Entropy (a Qingdom.of() result alone carries none: no ranges).
+	var yi = null
+	var tg = null
+	var ent = q.get("entropy") if not q.has("quarters") else null
+	if ent != null and String(ent) != "":
+		var e := BigInt.from_decimal(String(ent))
+		yi = BigInt.mod_int(e, 64)
+		tg = _ranges(B, int(yi), BigInt.mod_int(e, 2147483646) + 1)
 	return {"version": VERSION, "k": kk, "id": k.id, "organism": k.pkg.name, "quarters": quarters,
-		"prims": B.out, "count": B.out.size() / STRIDE}
+		"prims": B.out, "count": B.out.size() / STRIDE, "yi": yi, "trigrams": tg}
+
+
+# --- Her trigrams' ranges (2026-12-06, the owner: "make the qings more mountainous") ------------------------------
+# Her card fields give every territory a YI hexagram, # = Entropy mod 64 (QfnPackage); her FET cards name its two
+# trigrams the same way all 5,790 times: upper = TRIGRAMS[# >> 3], lower = TRIGRAMS[# & 7]. The landform each trigram
+# raises is ours, after its name (RANGE_RELIEF). The four wedges between the quarters hold the ranges (NE and SW the
+# upper trigram's, SE and NW the lower's), kept off the axes; low foothills ring the outer land. Placement is drawn from
+# Entropy by MINSTD (exact in ints and in the site's doubles), in the site's order (lib/qingdom-land.js ranges()).
+
+const TRIGRAMS := ["Qian:Heaven", "Dui:Lake", "Li:Flame", "Zhen:Thunder", "Xun:Wind", "Kan:Water", "Gen:Mountain", "Kun:Earth"]
+const RANGE_RELIEF := {
+	"Qian:Heaven": "a broad high tableland, flat on top",
+	"Dui:Lake": "a low rim of hills round a wide frozen lake bed",
+	"Li:Flame": "volcanic cones, each with a crater at its top",
+	"Zhen:Thunder": "a field of steep spires on a raised swell",
+	"Xun:Wind": "long parallel ridges, combed by a wind that never blew",
+	"Kan:Water": "a ring of peaks round a deep frozen basin",
+	"Gen:Mountain": "a true range: tall peaks joined by ridgelines, with rocky shoulders",
+	"Kun:Earth": "broad rolling massifs",
+}
+const TAU_JS := 6.283185307179586
+
+
+static func trigrams(yi) -> Dictionary:
+	if yi == null:
+		return {}
+	return {"upper": TRIGRAMS[int(yi) >> 3], "lower": TRIGRAMS[int(yi) & 7]}
+
+
+class Minstd:
+	var s := 1
+
+	func _init(seed: int) -> void:
+		s = seed % 2147483647
+		if s <= 0:
+			s += 2147483646
+
+	func next() -> float:
+		s = (s * 48271) % 2147483647
+		return float(s) / 2147483647.0
+
+
+static func MT(amp: float, b: float) -> Dictionary:
+	return {"ch": CH_MOUNT, "amp": amp, "b": b, "ink": false}
+
+
+static func MC(amp: float, b: float) -> Dictionary:
+	return {"ch": CH_MOUNT_CUT, "amp": amp, "b": b, "ink": false}
+
+
+static func _ranges(B: Builder, yi: int, seed: int):
+	var t := trigrams(yi)
+	var R := Minstd.new(seed)
+	var h := sqrt(0.5)
+	for d in [[1, -1, "upper"], [1, 1, "lower"], [-1, 1, "upper"], [-1, -1, "lower"]]:
+		B.set_range(float(d[0]) * h, float(d[1]) * h)
+		_wedge(B, String(t[d[2]]), R)
+	B.set_metres()
+	for f in 12:
+		var a := R.next() * TAU_JS
+		var r := 190.0 + 135.0 * R.next()
+		var x := cos(a) * r
+		var z := sin(a) * r
+		var rad := 26.0 + 22.0 * R.next()
+		var amp := 6.0 + 9.0 * R.next()
+		var b := 26.0 + 22.0 * R.next()
+		B.disc(x, z, rad, MT(amp, b))
+	return t
+
+
+static func _hill(B: Builder, u: float, v: float, r: float, amp: float) -> void:
+	B.disc(u, v, r, MT(amp, r))
+
+
+static func _spurs(B: Builder, R: Minstd, u: float, v: float, n: int, length: float, amp: float) -> void:
+	for k in n:
+		var a := R.next() * TAU_JS
+		var l := length * (0.7 + 0.6 * R.next())
+		B.seg(u, v, u + cos(a) * l, v + sin(a) * l, MT(amp, 16.0))
+
+
+## One wedge's landform (the site's wedge(); the draws in its order, one by one).
+static func _wedge(B: Builder, tri: String, R: Minstd) -> void:
+	var rc := 238.0 + 40.0 * R.next()
+	match tri:
+		"Gen:Mountain":
+			_hill(B, rc, 0.0, 100.0, 14.0)
+			for v in [-64.0, -32.0, 0.0, 32.0, 64.0]:
+				var u: float = rc + (R.next() * 2.0 - 1.0) * 22.0
+				var vv: float = v + (R.next() * 2.0 - 1.0) * 10.0
+				var r: float = 42.0 + 14.0 * R.next()
+				_hill(B, u, vv, r, 16.0 + 10.0 * R.next())
+				var su: float = u + (R.next() * 2.0 - 1.0) * 6.0
+				var sv: float = vv + (R.next() * 2.0 - 1.0) * 6.0
+				var sr: float = 20.0 + 6.0 * R.next()
+				_hill(B, su, sv, sr, 5.0 + 3.0 * R.next())
+				_spurs(B, R, u, vv, 3, 44.0, 4.0 + 1.5 * R.next())
+		"Qian:Heaven":
+			B.disc(rc, 0.0, 92.0, MT(20.0, 46.0))
+			var qu := rc + (R.next() * 2.0 - 1.0) * 14.0
+			var qv := (R.next() * 2.0 - 1.0) * 14.0
+			B.disc(qu, qv, 52.0, MT(10.0, 30.0))
+			_spurs(B, R, rc, 0.0, 4, 70.0, 4.0)
+		"Li:Flame":
+			for v in [-50.0, 50.0]:
+				var u: float = rc + (R.next() * 2.0 - 1.0) * 28.0
+				var vv: float = v + (R.next() * 2.0 - 1.0) * 14.0
+				_hill(B, u, vv, 72.0, 22.0 + 6.0 * R.next())
+				_hill(B, u, vv, 32.0, 10.0)
+				B.disc(u, vv, 10.0 + 3.0 * R.next(), MC(9.0, 12.0))
+				B.ring(u, vv, 12.0, MT(3.0, 6.0))
+		"Zhen:Thunder":
+			_hill(B, rc, 0.0, 100.0, 14.0)
+			var n := 8 + int(floor(R.next() * 4.0))
+			for j in n:
+				var a2 := R.next() * TAU_JS
+				var d2 := 62.0 * sqrt(R.next())
+				var cu := rc + cos(a2) * d2
+				var cv := sin(a2) * d2
+				var r1 := 26.0 + 8.0 * R.next()
+				_hill(B, cu, cv, r1, 10.0 + 4.0 * R.next())
+				var r2 := 14.0 + 4.0 * R.next()
+				_hill(B, cu, cv, r2, 4.0 + 2.0 * R.next())
+		"Xun:Wind":
+			_hill(B, rc, 0.0, 100.0, 10.0)
+			var th := (R.next() * 2.0 - 1.0) * 0.6
+			for w in range(-2, 3):
+				var cu2 := rc + w * 30 * sin(th)
+				var cv2 := w * 30 * cos(th)
+				var hl := 60.0 + 25.0 * R.next()
+				B.seg(cu2 - hl * cos(th), cv2 + hl * sin(th), cu2 + hl * cos(th), cv2 - hl * sin(th), MT(11.0 + 3.0 * R.next(), 24.0))
+		"Kan:Water":
+			var rr := 50.0 + 8.0 * R.next()
+			B.ring(rc, 0.0, rr, MT(12.0, 40.0))
+			for k1 in 8:
+				var a3 := k1 * TAU_JS / 8 + (R.next() * 2.0 - 1.0) * 0.2
+				var hr := 26.0 + 8.0 * R.next()
+				_hill(B, rc + cos(a3) * rr, sin(a3) * rr, hr, 14.0 + 8.0 * R.next())
+			B.disc(rc, 0.0, 34.0, MC(10.0, 22.0))
+		"Dui:Lake":
+			var r2 := 60.0 + 8.0 * R.next()
+			B.ring(rc, 0.0, r2, MT(6.0, 30.0))
+			for k2 in 10:
+				var a4 := k2 * TAU_JS / 10 + (R.next() * 2.0 - 1.0) * 0.2
+				var hr2 := 20.0 + 6.0 * R.next()
+				_hill(B, rc + cos(a4) * r2, sin(a4) * r2, hr2, 7.0 + 5.0 * R.next())
+			B.disc(rc, 0.0, 58.0, MC(6.0, 34.0))
+		_:  # Kun:Earth
+			for m in 3:
+				var ku := rc + (R.next() * 2.0 - 1.0) * 40.0
+				var kv := (m - 1) * 46 + (R.next() * 2.0 - 1.0) * 12.0
+				var kr := 72.0 + 24.0 * R.next()
+				_hill(B, ku, kv, kr, 16.0 + 10.0 * R.next())
 
 
 static func quarter_of(x: float, z: float) -> String:
@@ -832,6 +1034,8 @@ static func forms_in(P: PackedFloat64Array, items: PackedInt32Array, i0: int, i1
 	var rm := 0.0
 	var rd := 0.0
 	var sk := 0.0
+	var mt := 0.0
+	var mk := 0.0
 	var ink_o := INK_M
 	var ink_s := INK_M
 	var ink_l := -1
@@ -860,9 +1064,21 @@ static func forms_in(P: PackedFloat64Array, items: PackedInt32Array, i0: int, i1
 		elif ch == CH_DOME:
 			if c > rd:
 				rd = c
+		elif ch == CH_MOUNT:
+			mt += c
+		elif ch == CH_MOUNT_CUT:
+			if c > mk:
+				mk = c
 		elif c > sk:
 			sk = c
 	var raised := terrace(rm, TERRACE, RISER) + rd
+	if mt > 0.0 or mk > 0.0:  # her trigrams' ranges: kept off the quarters' axes; the range or the forms, the higher
+		var ax := absf(x) if absf(x) < absf(z) else absf(z)
+		var mask := smooth(AXIS_IN, AXIS_OUT, ax)
+		if mask * mt > raised:
+			raised = mask * mt
+		if mask * mk > sk:
+			sk = mask * mk
 	return [raised - sk, raised, ink_o, ink_s, ink_l]
 
 
@@ -989,6 +1205,8 @@ static func grid_rows(P: PackedFloat64Array, b: Dictionary, samples: int, r0: in
 			var rm := 0.0
 			var rd := 0.0
 			var sk := 0.0
+			var mt := 0.0
+			var mk := 0.0
 			for j in range(start[ci], start[ci + 1]):
 				var o := items[j] * STRIDE
 				var d := dist(P, o, x, z)
@@ -1002,9 +1220,21 @@ static func grid_rows(P: PackedFloat64Array, b: Dictionary, samples: int, r0: in
 				elif ch == CH_DOME:
 					if c > rd:
 						rd = c
+				elif ch == CH_MOUNT:
+					mt += c
+				elif ch == CH_MOUNT_CUT:
+					if c > mk:
+						mk = c
 				elif c > sk:
 					sk = c
 			var raised := terrace(rm, TERRACE, RISER) + rd
+			if mt > 0.0 or mk > 0.0:  # her trigrams' ranges, as forms_in()
+				var axd := absf(x) if absf(x) < absf(z) else absf(z)
+				var mask := smooth(AXIS_IN, AXIS_OUT, axd)
+				if mask * mt > raised:
+					raised = mask * mt
+				if mask * mk > sk:
+					sk = mask * mk
 			var r := sqrt(x * x + z * z)
 			var de := HALF - maxf(absf(x), absf(z))
 			var env := smooth(PLAIN_IN_M, PLAIN_OUT_M, r) * smooth(ENV_IN, ENV_OUT, de)

@@ -1832,6 +1832,26 @@ plateaus ≤ 0.45 before terracing), so the land stays walkable; only terrace ri
 1 m (the collider's resolution): p50 ≈ 6°, p95 ≈ 23°, max ≈ 58° on risers, < 1 % over 40° (the Julia ground: p95
 24–33°, max 36–57°, up to 2.8 % over 40°). Heights 0–35 m.
 
+**Her trigrams' ranges (v3, 2026-12-06, the owner: "make the qings more mountainous").** Maria says nothing about
+how high a QING's ground stands (her plates are flat drawings; every "Mountain" in her books is the trigram Gen in her
+hexagram tables), so the heights are ours, read from her tables: her card fields give every territory a YI hexagram,
+# = Entropy mod 64 (`QfnPackage`), and her 5,790 FET cards name its two trigrams the same way every time: upper =
+`TRIGRAMS[# >> 3]`, lower = `TRIGRAMS[# & 7]`, order Qian:Heaven, Dui:Lake, Li:Flame, Zhen:Thunder, Xun:Wind,
+Kan:Water, Gen:Mountain, Kun:Earth (checked over the atlas: one pair per #). The four wedges between the quarters hold
+ranges (NE and SW the upper trigram's landform, SE and NW the lower's), ~238–278 m out along the diagonal, plus 12 low
+foothills round the outer land; each trigram's landform is ours, after its name (`RANGE_RELIEF`): Gen a true range
+(a massif, five peaks, summits, spurs), Qian a stepped tableland, Li volcanic cones with craters, Zhen a field of
+spires, Xun parallel combed ridges, Kan a ring of peaks round a frozen basin, Dui a low rim round a wide lake bed, Kun
+rolling massifs. Channels `CH_MOUNT` (a range's parts ADD: massif + peak + summit + spur) and `CH_MOUNT_CUT` (basins,
+craters: the deepest); the range and the forms take the higher; `smooth(AXIS_IN 36, AXIS_OUT 150, min(|x|, |z|))` keeps
+ranges off the quarters' axes (their chains, the roads to the gates). Each part's steepest grade `SLOPE_MOUNT` 0.4;
+parts add, so faces get steeper: on Illinois/RatKing at 2 m p95 35–39°, max ~67°, 3.5–4.7 % over 40° (was p95 ≈ 23°,
+< 1 %); tops 70–90 m. Placement is drawn from Entropy by MINSTD (`s = s·48271 mod 2³¹−1`, seed Entropy mod 2³¹−2 + 1:
+exact in JS doubles and GDScript ints), every draw in the site's order, so the goldens match to 1e-6 (the site's
+`lib/qingdom-land.js` v3 and the game's `QingdomLand` v3; `JuliaHeightfield.VERSION` 7, `TerritoryRoads.VERSION` 3). A
+Qingdom.of() result alone carries no Entropy: no ranges (the warp's ink chart draws only her ink, which ranges have
+none of). Places still find level ground (`boot_territory`: the swap hall at 0.5 m relief).
+
 **The ink field.** With the heights, `JuliaHeightfield` bakes an ink field (`ink`, `ink_n`² RGB, `ink_n` = the samples
 up to 725, so ≈ 1 m texels on the main ground and 4 m on a neighbour's): R = distance to the nearest outline of the
 organism's form, G = of the segments' forms (0…16 m → 0…255), B = that segment unit's pin level ((L + 1)·64 − 1, 0 = no

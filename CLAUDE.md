@@ -485,7 +485,8 @@
   `tests/test_qingdom_land.gd`): `plan(q)` → organism die (12.8 m a unit) + four segment chains (124–318 m on each
   axis, unit size by `quarter.levels`) as primitives; `height/sample(plan, x, z)`; `bins` + `grid_rows`/`ink_rows` for
   fast grids. `JuliaHeightfield` (name kept) samples it at 725² with an ink field (`ink`, `ink_image()`); Core plain
-  16 m to 120 m, border 0 m. The ground shader draws her plate (night body, kingdom tints, ink by level, woodcut grain,
+  16 m to 120 m, border 0 m; since v3 her YI hexagram's two trigrams (FET table) raise ranges in the four diagonal wedges
+  (`RANGE_RELIEF`, `CH_MOUNT` adds, kept off the axes; LEARNINGS §38d). The ground shader draws her plate (night body, kingdom tints, ink by level, woodcut grain,
   EDO contours); the sky draws the organism as a constellation (`DeepFieldSky.constellation`). The site's Land tab
   (`qing.html`, `lib/qingdom-chart.js`) draws the same map. Shots: `--view=aerial|relief|ground|border_n --qing=0x…`.
 

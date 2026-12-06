@@ -5,7 +5,7 @@ extends TestCase
 const ILLINOIS := "0xd127839b83cbf537c29b7d268c135f745a0da2e8"
 ## Pinned at n=33. If the land changes on purpose, bump JuliaHeightfield.VERSION (invalidates caches) and update this.
 ## v5 (2026-12-03): the qingdom land replaces the Julia set (QingdomLand v1, matched to the site's lib/qingdom-land.js).
-const PINNED := {"0xd127839b83cbf537c29b7d268c135f745a0da2e8": -3640964597094835478}  # v6: her pairs
+const PINNED := {"0xd127839b83cbf537c29b7d268c135f745a0da2e8": -487399483541141537}  # v7: her trigrams' ranges
 
 
 func _q(addr: String) -> Dictionary:
@@ -86,7 +86,7 @@ func test_ground_has_real_relief_and_meets_the_border() -> void:
 			lo = minf(lo, h)
 			hi = maxf(hi, h)
 		check(hi - hf.core_height >= 4.0, "%s: forms rise %.1f m over the Core" % [q["name"], hi - hf.core_height])
-		check(hi <= JuliaHeightfield.PLATEAU_M + 24.0, "%s: bounded (%.1f m)" % [q["name"], hi])
+		check(hi <= JuliaHeightfield.PLATEAU_M + 80.0, "%s: bounded (%.1f m; her trigrams' ranges stand up to ~65 m over the plain)" % [q["name"], hi])
 		check(lo >= 0.0, "%s: no pit under the border's level (%.1f m)" % [q["name"], lo])
 		for i in hf.n:
 			near(hf.heights[i], 0.0, 1e-6, "north border at 0 m")
@@ -100,9 +100,9 @@ func test_walkable_at_full_resolution() -> void:
 	for a in [ILLINOIS, "0xe4169cf239e2fdc6e6e4a3a6fa0a703058ce400b"]:
 		var hf := JuliaHeightfield.compute(_q(a), 363)
 		var st := hf.slope_stats()
-		check(float(st["p95"]) < 30.0, "%s: p95 %.1f°" % [a, float(st["p95"])])
-		check(float(st["max"]) < 62.0, "%s: max %.1f°" % [a, float(st["max"])])
-		check(float(st["steep_pct"]) < 2.0, "%s: %.2f%% over 40°" % [a, float(st["steep_pct"])])
+		check(float(st["p95"]) < 42.0, "%s: p95 %.1f° (ranges since v3: most of the land still under 45°)" % [a, float(st["p95"])])
+		check(float(st["max"]) < 72.0, "%s: max %.1f°" % [a, float(st["max"])])
+		check(float(st["steep_pct"]) < 6.0, "%s: %.2f%% over 40° (a range's steep faces; its ridges climb)" % [a, float(st["steep_pct"])])
 
 
 func test_inside_marks_the_raised_forms() -> void:

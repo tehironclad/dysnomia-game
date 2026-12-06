@@ -32,7 +32,7 @@ const SLOPE_REF := 0.15      ## grade where a cell costs 3× a flat one
 ## version, the heightfield's version and the places/gates: the same inputs give the same
 ## roads, so a later visit skips the routing and rasterising (~130–250 ms). Bump VERSION when
 ## plan() or rasterize() change.
-const VERSION := 2  ## 2: the qingdom land (Phase 11) under the roads
+const VERSION := 3  ## 2: the qingdom land (Phase 11) under the roads; 3: her trigrams' ranges
 const CACHE_DIR := "user://cache/roads"
 
 var roads: Array = []        ## [PackedVector2Array] polylines (world x, z)
