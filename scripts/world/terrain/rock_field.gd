@@ -3,7 +3,7 @@ extends Node3D
 ## The land's stones (2026-12-06, LEARNINGS §59: the ground read as a dark void with lines). Her moon's regolith is strewn
 ## with them: pebbles near the eye, rocks, a few boulders, so the land has scale and catches the light. Two scanned moon
 ## rocks (Poly Haven, CC0, assets/models/polyhaven) in MultiMeshes cut into 90 m chunks, each chunk ending where its stones
-## would be a few pixels (pebbles 70 m, rocks 230 m). Placed by a hash of the territory's address, so everyone sees the
+## would be a few pixels (pebbles 60 m, rocks 160 m, boulders 420 m); only boulders cast shadows (perf). Placed by a hash of the territory's address, so everyone sees the
 ## same field; never on a road, a place's footprint, or near the border; rocks and boulders keep off the Core's package
 ## (r < 86 m), pebbles only off the plaza and the package's rim and pads (r < 30, 68–86 m). Scenery, not chain data.
 ## Boulders are solid.
@@ -17,8 +17,8 @@ const ROAD_KEEP := TerritoryRoads.HALF_W + 2.0
 ## kind → count at High, size range (m, the stone's long side), chunk visibility end (m), shadows
 const KINDS := {
 	"pebble": {"n": 36000, "size": Vector2(0.12, 0.5), "end": 60.0, "shadow": false, "mesh": "", "lod": "pebble"},
-	"rock": {"n": 1100, "size": Vector2(0.7, 1.8), "end": 230.0, "shadow": true, "mesh": "moon_rock_01", "lod": "low"},
-	"boulder": {"n": 70, "size": Vector2(2.6, 6.5), "end": 650.0, "shadow": true, "mesh": "moon_rock_03", "lod": "high"},
+	"rock": {"n": 800, "size": Vector2(0.7, 1.8), "end": 160.0, "shadow": false, "mesh": "moon_rock_01", "lod": "low"},
+	"boulder": {"n": 50, "size": Vector2(2.6, 6.5), "end": 420.0, "shadow": true, "mesh": "moon_rock_03", "lod": "high"},
 }
 const MODEL := "res://assets/models/polyhaven/%s/%s_1k.gltf"
 

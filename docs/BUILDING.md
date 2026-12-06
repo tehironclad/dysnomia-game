@@ -421,3 +421,19 @@ crates, bins and barrels stay out of the far stand-ins (`FarProxy.LIVE_GROUP`), 
 the stools left the material batches for one MultiMesh of their own (4 surfaces) and the loose drinks, candles and
 the cue stand are their own nodes (+40 draw calls). Nothing has a body while nobody moves; a knocked prop has one
 only while it moves (≤ 32).
+
+### The look pass (2026-12-06, LEARNINGS §59)
+
+Illinois, High (`--quality=3`), lavapipe, 60 frames, at night (the Eris-shine casting):
+
+| View | draw calls | objects | primitives |
+|---|---|---|---|
+| `--view=core` | 755 | 1,123 | 1.12 M |
+| player camera, before trimming | 1,367 | 3,252 | 1.06 M |
+| player camera, now | 912 | 2,511 | 0.81 M |
+
+What it took: the plaza's lamps and benches as one MultiMesh per part (~110 objects → ~10), towers' cornices, masts and
+lobbies cast no shadow, rocks no shadow (boulders only) and shorter ranges, the Eris-shine's shadows in two cascades to
+90 m (four to 140 m cost ~400 draw calls). The player camera's objects were over budget before this pass (1,677); the
+night now pays for one shadowing light as the day always did.
+

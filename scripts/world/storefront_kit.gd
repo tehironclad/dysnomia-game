@@ -132,6 +132,29 @@ static func canopy(parent: Node3D, width: float, depth: float, y: float, accent:
 
 
 ## A soft pool of light on the ground (additive, flat).
+## The pool's and the cone's materials alone (for MultiMeshes of many: PlazaProps).
+static func pool_material(color: Color, strength: float) -> ShaderMaterial:
+	if _pool_shader == null:
+		_pool_shader = Shader.new()
+		_pool_shader.code = POOL_SHADER
+	var m := ShaderMaterial.new()
+	m.shader = _pool_shader
+	m.set_shader_parameter("color", color)
+	m.set_shader_parameter("strength", strength)
+	return m
+
+
+static func cone_material(color: Color, strength: float) -> ShaderMaterial:
+	if _cone_shader == null:
+		_cone_shader = Shader.new()
+		_cone_shader.code = CONE_SHADER
+	var m := ShaderMaterial.new()
+	m.shader = _cone_shader
+	m.set_shader_parameter("color", color)
+	m.set_shader_parameter("strength", strength)
+	return m
+
+
 static func light_pool(parent: Node3D, at: Vector3, size: Vector2, color: Color, strength: float) -> void:
 	if _pool_shader == null:
 		_pool_shader = Shader.new()

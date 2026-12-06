@@ -263,7 +263,9 @@ func _place_erisshine(sun_dir: Vector3, n: float) -> void:
 		_eris_light.light_angular_distance = ERIS_ANGULAR_DIAMETER_DEG  # a broad disc: soft shadows
 		_eris_light.shadow_enabled = bool(Config.preset().get("shadows", true))
 		_eris_light.shadow_blur = 1.5
-		_eris_light.directional_shadow_max_distance = 140.0
+		# Two cascades to 90 m (perf, LEARNINGS §59: four to 140 m redrew every caster ~4× more, ~400 draw calls at High).
+		_eris_light.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
+		_eris_light.directional_shadow_max_distance = 90.0
 		_sun.get_parent().add_child.call_deferred(_eris_light)
 	_eris_light.light_energy = ERISSHINE_MAX * eris_lit(sun_dir) * n
 	_eris_light.visible = _eris_light.light_energy > 0.01

@@ -198,6 +198,7 @@ func _make(wallet: String) -> Dictionary:
 		var cn := MeshInstance3D.new()
 		cn.mesh = TowerMesh.prism(cham)
 		cn.material_override = steel
+		cn.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF  # a slab: the sections' own shadows carry it (perf)
 		root.add_child(cn)
 		var lip := MeshInstance3D.new()
 		lip.mesh = TowerMesh.prism(cham)
@@ -213,6 +214,7 @@ func _make(wallet: String) -> Dictionary:
 	mm.height = 1.0
 	mast.mesh = mm
 	mast.material_override = steel
+	mast.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	root.add_child(mast)
 	var aviation := MeshInstance3D.new()
 	var am := SphereMesh.new()
@@ -237,6 +239,7 @@ func _make(wallet: String) -> Dictionary:
 	lm.set_shader_parameter("seed", float(BigInt.mod_int(BigInt.from_hex(wallet), 89)))
 	lm.set_shader_parameter("depth", 4.0)
 	lobby.material_override = lm
+	lobby.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	root.add_child(lobby)
 	var band := MeshInstance3D.new()
 	band.name = "Band"
