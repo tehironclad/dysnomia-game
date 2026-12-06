@@ -89,13 +89,14 @@ func dress(p_kind: String, base: Vector3, size: Vector3, territory: Dictionary, 
 	package = QfnPackage.of(territory) if String(territory.get("entropy", "")) != "" else {}
 	var metal_c := PlayerSpecimen.metal_color(String(package.get("material", ""))) if not package.is_empty() else Color(0.6, 0.6, 0.62)
 	var metal := StandardMaterial3D.new()
-	metal.albedo_color = metal_c.lightened(0.15)
-	metal.metallic = 0.95
-	metal.roughness = 0.16
+	metal.albedo_color = metal_c.lerp(Color(0.85, 0.86, 0.88), 0.35)  # her laminate over tin plating
+	metal.metallic = 1.0
+	metal.roughness = 0.2
 	metal.rim_enabled = true
-	metal.rim = 0.6
+	metal.rim = 0.8
+	metal.rim_tint = 0.6
 	metal.emission_enabled = true
-	metal.emission = metal_c * 0.32  # her foil is bright: a mirror under a black sky reads black
+	metal.emission = metal_c * 0.1  # a little of its own: a mirror under a black sky reads black
 	if roof:
 		_roof(base, size, k, territory, long_sides)
 	# The leads and their lit feet.
@@ -166,10 +167,13 @@ static func _lead_mesh(lead: String, h: float) -> ArrayMesh:
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	match lead:
 		"gull":
-			# Out from the wall at half height, down to the ground: a gull-wing.
+			# Out from the wall at half height, down to the ground: a gull-wing. A real lead's shape (2026-12-06: they read
+			# as a fence): a wide shoulder where it leaves the body, narrowing to a thin pin, a bend at the knee.
 			var y0 := h * 0.5
-			_box(st, Vector3(0, y0, 0.45), Vector3(LEAD_W, LEAD_T, 0.9))
-			_box(st, Vector3(0, y0 * 0.5, 0.9), Vector3(LEAD_W, y0 + LEAD_T, LEAD_T))
+			_box(st, Vector3(0, y0, 0.2), Vector3(LEAD_W * 2.2, LEAD_T, 0.4))         # the shoulder
+			_box(st, Vector3(0, y0, 0.62), Vector3(LEAD_W * 1.2, LEAD_T, 0.5))        # the arm
+			_box(st, Vector3(0, y0 - 0.12, 0.9), Vector3(LEAD_W, 0.3, LEAD_T))        # the knee
+			_box(st, Vector3(0, (y0 - 0.27) * 0.5, 0.9), Vector3(LEAD_W * 0.7, y0 - 0.27, LEAD_T * 0.8))  # the pin
 		"j":
 			# Down the face from under the roof, tucked under at the foot: a J.
 			_box(st, Vector3(0, h * 0.5 + 0.1, 0.32), Vector3(LEAD_W, h - 0.2, LEAD_T))
