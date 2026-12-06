@@ -20,12 +20,12 @@ void fragment() {
 const CONE_SHADER := """shader_type spatial;
 render_mode unshaded, blend_add, depth_draw_never, cull_disabled, shadows_disabled;
 uniform vec3 color : source_color = vec3(1.0, 0.85, 0.6);
-uniform float strength = 0.18;
-varying float yy;
-void vertex() { yy = VERTEX.y; }
+uniform float strength = 0.05;
 void fragment() {
-	float edge = pow(abs(dot(NORMAL, VIEW)), 1.5);
-	ALBEDO = color * strength * edge * clamp(0.5 - yy, 0.0, 1.0);
+	// Brightest by the lamp, gone at the ground; brightest through the beam's middle, faint at its edges.
+	float down = 1.0 - UV.y;
+	float facing = pow(abs(dot(NORMAL, VIEW)), 2.0);
+	ALBEDO = color * strength * facing * down * down;
 }
 """
 static var _pool_shader: Shader
@@ -119,7 +119,7 @@ static func canopy(parent: Node3D, width: float, depth: float, y: float, accent:
 		p.material_override = puck
 		p.position = Vector3(x, y - 0.09, depth * 0.55)
 		parent.add_child(p)
-		cone(parent, Vector3(x, y - 0.1, depth * 0.55), y - 0.1, 0.55, warm, 0.1)
+		cone(parent, Vector3(x, y - 0.1, depth * 0.55), y - 0.1, 0.55, warm, 0.06)
 	var spot := SpotLight3D.new()
 	spot.light_color = warm
 	spot.light_energy = 3.0
@@ -204,7 +204,7 @@ static func sconce(parent: Node3D, at: Vector3, color: Color) -> void:
 	m.roughness = 0.3
 	box(parent, Vector3(0.22, 0.32, 0.16), at + Vector3(0, 0, 0.08), m)
 	box(parent, Vector3(0.16, 0.04, 0.12), at + Vector3(0, -0.17, 0.1), glow(color, 3.5))
-	cone(parent, at + Vector3(0, -0.18, 0.18), at.y - 0.2, 0.9, color, 0.12)
+	cone(parent, at + Vector3(0, -0.18, 0.18), at.y - 0.2, 0.9, color, 0.05)
 
 
 ## Roof plant over a block of `size` whose roof is at `top`: two units with fans, a vent stack, a mast with a red light.

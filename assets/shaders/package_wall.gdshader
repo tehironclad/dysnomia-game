@@ -12,7 +12,7 @@ uniform vec3 half_size = vec3(5.5, 3.0, 3.5);
 uniform vec2 panel = vec2(1.8, 1.2);
 uniform float night = 1.0;
 uniform float seed = 0.0;
-uniform float seam_glow = 0.35;
+uniform float seam_glow = 0.55;
 
 varying vec3 lp;
 varying vec3 ln;
@@ -42,7 +42,7 @@ void fragment() {
 	float ht = lp.y + half_size.y;
 	// The moulding compound: speckle over grain.
 	float sp = vnoise(uv * 38.0 + seed) * 0.45 + vnoise(uv * 7.0 + seed * 3.0) * 0.35 + vnoise(uv * 1.3) * 0.2;
-	vec3 col = body * (0.8 + 0.42 * sp);
+	vec3 col = body * (0.9 + 0.5 * sp);
 	float rough = 0.42 + 0.18 * sp;
 	vec3 em = vec3(0.0);
 	if (!roof) {
