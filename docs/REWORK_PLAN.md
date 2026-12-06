@@ -636,6 +636,9 @@ look-only tour**; characters = **her chip creatures replace the human bodies**; 
   every game, cartridge, basin, site game and studio (`ArcadeCatalog.hall()`).
 - **12.21 The Ledger Quarter** [x] (LEARNINGS §55; RESEARCH_UNIQUE_2026-12-06 #2). Her Post Office at the Core (due east): this room's last NNQ = 7 lines queue at JOE's window, her Cardinal Scheuchzer lights four lamps
   (simulate · sign · receipt · re-read) for every write anywhere, split tally sticks for every AFFECTION payment in.
+- **12.22 Her Antikythera** [x] (LEARNINGS §56; RESEARCH_UNIQUE_2026-12-06 #1). Her nine-part machine hung under the
+  Void's glass: a crank turns every wheel to your cascade's numbers at one block, each ringing her EDO-22 note; a lift
+  down to the deck of her MONIAC chambers; her WAR/VITUS/WORLD drives as uncut blanks.
 
 ## 6. Verification
 

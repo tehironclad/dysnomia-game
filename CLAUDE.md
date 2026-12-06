@@ -370,6 +370,11 @@
   overlay). Her Post Office (`LedgerFront` at (32, 0), door "ledger"; `LedgerPlace`): the room's last 7 lines queue at
   JOE's window, the statue, your book, the tally wall (`TallyBook` from AFFECTION Transfer logs; `TallyStick`/`TallyMesh`).
   Shots `--scene=res://scenes/places/ledger_place.tscn --view=queue|counter|scheuchzer|tally|book [--ledger-preview=N]`.
+- Her Antikythera (LEARNINGS §56): her nine Armenian-lettered wheels (TSVOS V5: 224/28/36/56/51/19/223/60/22 teeth) hang
+  under the Void's glass (`AntikytheraMachine`; rules `Antikythera`; `GearMesh`, `GearBells`). The crank on Ա's arbor runs
+  `Cascade.read`; each wheel turns to its number mod its teeth and rings her EDO-22 note; a lift at the rim goes to the deck
+  of her MONIAC chambers. Letters by NAME (no Armenian font). Shots `--scene=res://scenes/places/void_place.tscn
+  --view=antikythera|antikythera_top|antikythera_deck|crank [--qing=0x… --session=0x… --crank --frames=160]`.
 - Her moieties (`Moiety`, LEARNINGS §44): ■ Raven (more Hypobar) / ◆ Eagle (more Epibar) from a player's own bars; yours on
   the identity card, everyone's here on tower tags/bands, remote tags and the HUD's SIDES HERE. The music is in her 22
   (`Edo22`: 22 equal steps, the territory's EDO-22 detent as tonic) for the drone, block notes and the rave.

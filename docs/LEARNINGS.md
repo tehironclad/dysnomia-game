@@ -2318,3 +2318,30 @@ merged.
 - Shots: `--scene=res://scenes/places/ledger_place.tscn --view=queue|counter|scheuchzer|tally|book|spool
   [--ledger-preview=0..4|perkins|gurney|armstrong|morey|bain]` (PREVIEW, nothing sent, and the statue says so). Tests:
   `tests/test_ledger.gd`.
+
+## 56. Her Antikythera under the Void (2026-12-06)
+
+- Hers (TSVOS V5 ch. 20–21, verified): "9 single capital Armenian letters (Ա, Բ, Գ, Դ, Ե, Զ, Է, Ը, Թ) … for the 9 Moving
+  Parts of the Antikythera Machinery"; Ա "b1 Main Drive Wheel at the Kronecker Point VOID", 224 teeth (= 7 × 32 = 8 × 28);
+  Բ Eris 28 (QI.ReactWaat), Գ Fomalhaute 36 (XIA.Charge), Դ Fornax 56 (XIE.Power), Ե Tethys 51 (ZI.Spin), Զ Phobos 19
+  (PANG.Push, Metonic), Է Phoebe 223 (RING, the Saros), Ը Dione 60 (META.Beat), Թ Deimos/Yeo 22 (META.Beat); each part's
+  MONIAC chamber (Header & Sump 5,000,000 uL; Income Y 600 mm; Consumption C 450; Savings S 150; Investment I 150;
+  Government G 100; Taxation T 100; Liquidity L/r 25,000 uL/s; Archimedean Return Screw 300 RPM) and EDO-22 kink k
+  (4, 9, 20, 21, 19, 12, 21, 15, 2). Her WAR.Faa, Vitus.Mint and WORLD.Code rows are not on the chain.
+- Ours: which output of the cascade read turns each wheel (her table names the call; where it returns several we chose:
+  XIE.Power's Omicron, ZI.Spin's and PANG.Push's Iota, META.Beat's Dione for Ը and Deimos for Թ, RING.Moments for Է);
+  Ա turns with the block (one tooth a block); tooth = number mod teeth (BigInt); each read wheel turns a full turn and on
+  at 26 teeth/s and rings her note when it settles, so her nine notes come in the order your numbers set; bells (bronze
+  partials) at her kink over the territory's detent (Waat mod 22), four octaves up; chamber fill = tooth ÷ teeth; the
+  layout (her module × 0.042 m: Ա 9.4 m across), the glass deck, the lift, the crank, the Saros dial.
+- `Antikythera` (`scripts/places/void/antikythera.gd`, pure), `AntikytheraMachine` (the build, the turning),
+  `GearMesh` (toothed wheels, cached), `GearBells` (synth; the nine bells render on a worker thread). Her letters show by
+  NAME (AYB, BEN, GIM, DA, YECH, ZA, E, ET, TO) with their code points: no font the game ships has Armenian.
+- In the Void: the platform's glass is clearer (alpha 0.5) so the wheels show under it; the crank stands on Ա's arbor at
+  (−4.85, −2.0); Use runs `Cascade.read(wallet, LAU, the QING you came from)` (nine eth_calls from your wallet, one
+  block; no wallet or LAU: the plates say why, nothing turns). The lift at 160° on the rim (rail segments 14–15 left out)
+  goes to the deck at −5.2 m. A hop that fails leaves its wheel still, its plate "—".
+- Shots: `--scene=res://scenes/places/void_place.tscn --view=antikythera|antikythera_top|antikythera_deck|crank
+  [--qing=0x… --session=0x… --crank --frames=160]` (read-only: the crank's read is eth_calls). Tests:
+  `tests/test_antikythera.gd` (her teeth and kinks, big numbers, readings, melody, plates, the layout holds together).
+

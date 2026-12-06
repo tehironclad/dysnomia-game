@@ -7,6 +7,8 @@ extends PlaceBase
 ## The seal (WP 9.4) stands off to the left: nine symbols round an ouroboros, pick the right three.
 ## The terminal (WP 9.8) stands off to the right: seven scenes, one per layer of the contracts.
 ## Her Auncient Court floats off the back-left: her five clockwork stuffed bears (AuncientCourt).
+## Her Antikythera hangs under the glass (AntikytheraMachine): a crank on the platform turns its nine wheels with your
+## numbers; a glass lift at the rim goes down to the deck among its chambers.
 
 const PLATFORM_R := 9.0
 ## radius, height, how many lines. Four a ring, each ring turned a third of a step from the last, so the twelve
@@ -31,6 +33,14 @@ const COURT_AT := Vector3(-7.6, 0.4, -8.4)
 var court: AuncientCourt
 var _fiction: FictionPanel
 var _near_terminal := false
+var machine: AntikytheraMachine
+var _spot := ""            ## seal | terminal | crank | lift_down | lift_up | lift_call | ""
+var _riding := false
+var _ride_t := 0.0
+var _ride_down := true
+var _ride_carry := false   ## the player rides (false: the lift comes to them empty)
+var _head_t := 0.0
+const LIFT_GAP := [14, 15]  ## the rail segments left out at her machine's lift (160°)
 
 
 func _ready() -> void:
@@ -64,6 +74,11 @@ func _ready() -> void:
 	court.scale = Vector3.ONE * 1.3
 	add_child(court)
 	court.build(DisplayServer.get_name() == "headless")
+	machine = AntikytheraMachine.new()
+	add_child(machine)
+	machine.build(QfnPackage.of(Registry.get_territory(GameManager.territory_address)).get("edo"))
+	if OS.get_cmdline_user_args().has("--crank"):
+		_auto_crank.call_deferred()
 	var rim: Array = []
 	for i in SpeakerEchoes.MAX:
 		var a := deg_to_rad(lerpf(200.0, 340.0, float(i) / float(SpeakerEchoes.MAX - 1)))
@@ -75,7 +90,11 @@ func _ready() -> void:
 
 
 ## Fixed views for tools/screenshot.gd: --view=court.
-const VIEWS := {"court": [Vector3(-3.4, 2.4, -3.6), Vector3(-9.6, 1.6, -11.0)]}
+const VIEWS := {"court": [Vector3(-3.4, 2.4, -3.6), Vector3(-9.6, 1.6, -11.0)],
+	"antikythera": [Vector3(1.5, -3.6, 8.5), Vector3(-1.0, -2.9, -3.0)],
+	"antikythera_deck": [Vector3(-9.0, -3.4, 5.5), Vector3(-3.5, -3.0, -3.5)],
+	"antikythera_top": [Vector3(0.0, 4.2, 6.5), Vector3(0.0, -2.4, -2.5)],
+	"crank": [Vector3(-2.2, 1.9, 1.4), Vector3(-4.85, 0.6, -2.0)]}
 
 
 func _apply_view() -> void:
@@ -165,7 +184,7 @@ func _platform() -> void:
 	c.radial_segments = 64
 	disc.mesh = c
 	var glass := StandardMaterial3D.new()
-	glass.albedo_color = Color(0.04, 0.035, 0.07, 0.82)
+	glass.albedo_color = Color(0.04, 0.035, 0.07, 0.5)  # clearer since 2026-12-06: her Antikythera turns under it
 	glass.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	glass.metallic = 0.6
 	glass.roughness = 0.08
@@ -280,15 +299,119 @@ func _process(delta: float) -> void:
 		_ring_root.rotation.y = _spin
 	if _seal_ring:
 		_seal_ring.rotation.z = _spin * 4.0
+	_head_t -= delta
+	if _head_t <= 0.0 and machine:
+		_head_t = 10.0
+		_tick_head()
+	if _riding:
+		_ride_tick(delta)
+		return
 	if player == null or _side_open() or (chat_ctl and chat_ctl.is_open()) or _near_exit:
 		return
-	var near := Vector2(player.global_position.x - SEAL_AT.x, player.global_position.z - SEAL_AT.z).length() < SEAL_REACH
-	var near_t := Vector2(player.global_position.x - TERMINAL_AT.x, player.global_position.z - TERMINAL_AT.z).length() < SEAL_REACH
-	if near != _near_seal or near_t != _near_terminal:
-		_near_seal = near
-		_near_terminal = near_t
+	var s := _spot_at(player.global_position)
+	_near_seal = s == "seal"
+	_near_terminal = s == "terminal"
+	if s != _spot:
+		_spot = s
 		var k := ControlsHelp.key_of("interact")
-		PromptFade.set_text(prompt_label, ("%s  read the seal" % k) if near else (("%s  use the terminal" % k) if near_t else ""))
+		var t := ""
+		match s:
+			"seal": t = "%s  read the seal" % k
+			"terminal": t = "%s  use the terminal" % k
+			"crank": t = "%s  turn her Antikythera's crank: your nine numbers, one block" % k
+			"lift_down": t = "%s  lift down into her machine" % k
+			"lift_up": t = "%s  lift up to the platform" % k
+			"lift_call": t = "%s  call the lift" % k
+		PromptFade.set_text(prompt_label, t)
+
+
+## What Use does where the player stands.
+func _spot_at(p: Vector3) -> String:
+	var xz := Vector2(p.x, p.z)
+	if p.y > -1.0:
+		if xz.distance_to(Vector2(SEAL_AT.x, SEAL_AT.z)) < SEAL_REACH:
+			return "seal"
+		if xz.distance_to(Vector2(TERMINAL_AT.x, TERMINAL_AT.z)) < SEAL_REACH:
+			return "terminal"
+		if machine and xz.distance_to(Vector2(machine.crank_at.x, machine.crank_at.z)) < AntikytheraMachine.CRANK_REACH:
+			return "crank"
+	if machine:
+		var lc := machine.lift_centre()
+		var d := xz.distance_to(Vector2(lc.x, lc.z))
+		var up_here := p.y > -1.0
+		if d < AntikytheraMachine.LIFT_PAD_R + (0.2 if not up_here else 0.0) or (up_here and d < AntikytheraMachine.LIFT_PAD_R + 1.4):
+			if up_here:
+				return "lift_down" if not machine.lift_down else "lift_call"
+			return "lift_up" if machine.lift_down else "lift_call"
+	return ""
+
+
+# --- Her Antikythera: the crank, the lift, the head ---------------------------------------------
+
+func _crank() -> void:
+	if machine.busy:
+		return
+	var qing := String(GameManager.territory_address)
+	var ps: PlayerState = Session.player
+	if qing == "":
+		machine.show_missing("come from a territory: the cascade runs at its QING")
+		return
+	if Session.wallet == "" or ps == null or not ps.has_lau():
+		machine.show_missing("connect a wallet with a LAU (the cascade starts from your Soul)")
+		return
+	machine.start_crank()
+	var res: Dictionary = await Cascade.read(Session.wallet, ps.lau, qing)
+	if is_inside_tree():
+		machine.turn(res)
+
+
+## --crank (tools): turn it once the session's player is read (or say why not).
+func _auto_crank() -> void:
+	for i in 60:
+		if Session.player != null and Session.player.has_lau():
+			break
+		await get_tree().create_timer(0.5).timeout
+	_crank()
+
+
+func _tick_head() -> void:
+	var h: int = await Chain.refresh_head()
+	if is_inside_tree() and machine:
+		machine.set_head(h)
+
+
+func _start_ride(down: bool, carry: bool) -> void:
+	_riding = true
+	_ride_t = 0.0
+	_ride_down = down
+	_ride_carry = carry
+	_spot = "?"
+	PromptFade.set_text(prompt_label, "")
+	if carry:
+		player.set_physics_process(false)
+		player.velocity = Vector3.ZERO
+
+
+func _ride_tick(delta: float) -> void:
+	_ride_t += delta
+	var h := -AntikytheraMachine.DECK_Y
+	var T := LandmarkPlan.lift_duration(h)
+	var d := LandmarkPlan.lift_travel(minf(_ride_t, T), h)
+	var y := -d if _ride_down else -h + d
+	var lc := machine.lift_centre()
+	machine.lift.position = Vector3(lc.x, y, lc.z)
+	if _ride_carry and is_instance_valid(player):
+		var at := player.global_position
+		var off := Vector2(at.x - lc.x, at.z - lc.z).limit_length(AntikytheraMachine.LIFT_PAD_R - 0.4)
+		player.global_position = Vector3(lc.x + off.x, y + 0.12, lc.z + off.y)
+	if _ride_t >= T:
+		_riding = false
+		machine.lift_down = _ride_down
+		if _ride_carry:
+			player.velocity = Vector3.ZERO
+			player.set_physics_process(true)
+			if _ride_down:
+				info_label.text = "Her Antikythera from below: nine wheels, her MONIAC chambers on their arbors. The plates say what turned each one."
 
 
 func _side_open() -> bool:
@@ -296,14 +419,18 @@ func _side_open() -> bool:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if _side_open():
+	if _side_open() or _riding:
 		return
-	if (_near_seal or _near_terminal) and not _near_exit and event.is_action_pressed("interact") and not panel_open() and not (chat_ctl and chat_ctl.is_open()):
+	if _spot in ["seal", "terminal", "crank", "lift_down", "lift_up", "lift_call"] and not _near_exit and event.is_action_pressed("interact") \
+			and not panel_open() and not (chat_ctl and chat_ctl.is_open()):
 		get_viewport().set_input_as_handled()
-		if _near_seal:
-			_open_seal()
-		else:
-			_open_terminal()
+		match _spot:
+			"seal": _open_seal()
+			"terminal": _open_terminal()
+			"crank": _crank()
+			"lift_down": _start_ride(true, true)
+			"lift_up": _start_ride(false, true)
+			"lift_call": _start_ride(not machine.lift_down, false)
 		return
 	super._unhandled_input(event)
 
@@ -381,6 +508,8 @@ func _collisions() -> void:
 	body.add_child(cs)
 	# A low invisible rail so you don't walk off by accident (you can still jump).
 	for i in 32:
+		if i in LIFT_GAP:
+			continue  # the way onto her machine's lift
 		var a := TAU * i / 32.0
 		var w := CollisionShape3D.new()
 		var b := BoxShape3D.new()
