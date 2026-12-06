@@ -2,7 +2,7 @@ class_name BaseJump
 extends Node
 ## Base jumping: from the landmark's sky deck (Landmark.jump_requested), from
 ## your own skyline tower (its height is your Hypobar here), or from any drop of
-## JUMP_MIN_M or more. Freefall with the territory's wind, a wingsuit to glide
+## JUMP_MIN_M or more off something you stood on (never the fall from your own jumps). Freefall with the territory's wind, a wingsuit to glide
 ## and steer, a canopy to land; the camera pulls back and follows. The flight
 ## maths is JumpPhysics (pure, tested).
 ##
@@ -17,6 +17,8 @@ const AAD_AGL := 30.0     ## automatic canopy if still in freefall this low and 
 const AAD_SINK := 14.0
 
 enum { IDLE, FLYING, LIFT }
+
+var _last_floor_y := -1.0e9  ## where the player last stood (world y): a base jump is a drop off it
 
 var state := IDLE
 var mode := JumpPhysics.Mode.FREEFALL
@@ -175,8 +177,12 @@ func _process(delta: float) -> void:
 	if not _player.is_physics_processing() or GameManager.is_flying:
 		_set_focus("", {})
 		return
-	# A drop of JUMP_MIN_M or more under a falling player is a base jump.
-	if not _player.is_on_floor() and _player.velocity.y < -5.0 and _void_below() >= LandmarkPlan.JUMP_MIN_M:
+	# A drop of JUMP_MIN_M or more off something you stood on (a tower top, a roof, a deck, a cliff) is a base jump. Not
+	# the height of your own jumps: three low-gravity jumps from the ground reach ~30 m, and the fall back down started
+	# the jump mode by itself (2026-12-06, "it gets annoying").
+	if _player.is_on_floor():
+		_last_floor_y = _player.global_position.y
+	elif _player.velocity.y < -5.0 and ledge_drop(_last_floor_y, _player.global_position.y - _void_below()) >= LandmarkPlan.JUMP_MIN_M:
 		var src := "practice"
 		var mine := _my_tower()
 		if not mine.is_empty() and _near_top(mine, 8.0):
@@ -184,6 +190,11 @@ func _process(delta: float) -> void:
 		_begin(_player.velocity, src, {})
 		return
 	_tower_prompts()
+
+
+## Pure: how far below the ledge you last stood on the ground under you now lies (m). A jump from the ground is ~0.
+static func ledge_drop(last_floor_y: float, ground_y: float) -> float:
+	return last_floor_y - ground_y
 
 
 func _void_below() -> float:
