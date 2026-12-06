@@ -27,6 +27,7 @@ var landmark: Landmark      # skyline landmark + base jumping (scripts/world/sky
 var base_jump: BaseJump
 var exchanges: Exchanges    # the Swap Hall and the YUE Exchange (scripts/world/exchange/)
 var qfn_body: QfnBody       # the territory as her QFN-16 package round the Core (LEARNINGS §37)
+var guardians: RimGuardians # her eight Srung-ma on the package's rim, each between its two pads (LEARNINGS §57)
 var phenomena: Phenomena
 var weather: SkyWeather  # dust storms and meteor showers the chain's block hashes roll (scripts/world/sky/)
 var actions: CoreActions
@@ -139,6 +140,11 @@ func _ready() -> void:
 	qfn_body.name = "QfnBody"
 	core.add_child(qfn_body)
 	qfn_body.build(territory, func(x, z): return terrain.get_height_at(core.global_position.x + x, core.global_position.z + z) - terrain.heightfield.core_height)
+	guardians = RimGuardians.new()
+	core.add_child(guardians)
+	guardians.build(territory, func(x, z): return terrain.get_height_at(core.global_position.x + x, core.global_position.z + z) - terrain.heightfield.core_height)
+	guardians.stroke_done.connect(func(_k, text): hud.ticker(text, Color("#c9b6ff"), 9.0))
+	guardians.loop_closed.connect(func(): hud.ticker("THE LOOP IS CLOSED · Gzhi → Skor → Bkag → Gcud → Khyil → Gul → Phye → Khor: her eight Srung-ma, all visited", Color("#ffd36b"), 12.0))
 	await _step("core", "Reading the territory…")
 	state = TerritoryState.new()
 	state.name = "State"
@@ -541,6 +547,19 @@ func _frame(view: String) -> void:
 		camera.global_position = arcade.to_global(Vector3(-13.0, 11.0, 12.0))
 		camera.look_at(arcade.to_global(Vector3(0.0, 3.5, -3.0)))
 		camera.fov = 60.0
+	elif view.begins_with("srungma") and guardians:  # --view=srungma[:k]: her guardian k (default: the first awake), its arcs to its pads
+		var k := int(view.substr(8)) if view.length() > 8 else 4
+		if view.length() <= 8:
+			for i in RimGuardians.GUARDIANS.size():
+				if String(guardians.states[i]["state"]) == "awake":
+					k = i
+					break
+		var at: Vector2 = guardians.spots[k]
+		var inward := -QfnBody.outward(RimGuardians.side_of(k))
+		var eye := at + inward * 22.0 + Vector2(inward.y, -inward.x) * 6.0
+		camera.global_position = core.to_global(Vector3(eye.x, terrain.get_height_at(core.global_position.x + eye.x, core.global_position.z + eye.y) - core.global_position.y + 7.0, eye.y))
+		camera.look_at(core.to_global(Vector3(at.x, guardians._y(at) + 3.5, at.y) - Vector3(inward.x, 0, inward.y) * 3.0))
+		camera.fov = 62.0
 	elif view == "post" and ledger:  # the Post Office's front (the Ledger Quarter): her CTC-28 block, the booth, the sticks
 		camera.global_position = ledger.to_global(Vector3(-9.0, 4.2, 13.0))
 		camera.look_at(ledger.to_global(Vector3(0.0, 2.8, -2.0)))
@@ -984,6 +1003,10 @@ func _process(delta: float) -> void:
 	var z := zone_at(player.global_position - core.global_position, monolith.global_position - core.global_position)
 	if z == "":
 		z = _tip_zone()
+	if z == "" and guardians:
+		var gk := guardians.near(player.global_position - core.global_position)
+		if gk >= 0:
+			z = "guardian:%d" % gk
 	if z != _near:
 		_near = z
 		if z == "":
@@ -995,6 +1018,8 @@ func _process(delta: float) -> void:
 				extra = "  ·  %s  venue: cover and guest list (you are a bouncer)" % ControlsHelp.key_of("bar_menu")
 			if z == "tip":
 				hud.show_prompt("%s  Tip 1 Ⓐ to %s, who built this tower" % [ControlsHelp.key_of("interact"), _tip_name])
+			elif z.begins_with("guardian:"):
+				hud.show_prompt(guardians.prompt(int(z.substr(9))))
 			else:
 				hud.show_prompt("%s  %s%s" % [ControlsHelp.key_of("interact"), PROMPTS[key], extra])
 
@@ -1036,6 +1061,10 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("interact") and _near != "" and _can_use_doors():
 		get_viewport().set_input_as_handled()
 		hud.hide_prompt()
+		if _near.begins_with("guardian:"):
+			guardians.do_stroke(int(_near.substr(9)))
+			_near = ""
+			return
 		match _near:
 			"su": actions.open_su()
 			"room", "void", "arcade", "ledger": _enter_door(_near)

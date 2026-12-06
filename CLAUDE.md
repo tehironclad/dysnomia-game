@@ -375,6 +375,9 @@
   `Cascade.read`; each wheel turns to its number mod its teeth and rings her EDO-22 note; a lift at the rim goes to the deck
   of her MONIAC chambers. Letters by NAME (no Armenian font). Shots `--scene=res://scenes/places/void_place.tscn
   --view=antikythera|antikythera_top|antikythera_deck|crank [--qing=0x… --session=0x… --crank --frames=160]`.
+- Her Srung-ma (LEARNINGS §57): `RimGuardians` (child of the Core): her eight daemon receivers between their pad pairs on the
+  package rim, each with its Tesla apparatus; awake only when both pins are lit (`wake`, from `QfnPackage.of`), arcs to the
+  pads; Use = its stroke (Sue…Megu); all eight ending at Khor closes the loop. Shot `--view=srungma[:k]`.
 - Her moieties (`Moiety`, LEARNINGS §44): ■ Raven (more Hypobar) / ◆ Eagle (more Epibar) from a player's own bars; yours on
   the identity card, everyone's here on tower tags/bands, remote tags and the HUD's SIDES HERE. The music is in her 22
   (`Edo22`: 22 equal steps, the territory's EDO-22 detent as tonic) for the drone, block notes and the rave.

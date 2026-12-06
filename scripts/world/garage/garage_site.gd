@@ -54,7 +54,7 @@ var _site: Dictionary = {}
 static func find_site(height_fn: Callable, extra: Array = [], land_floor: float = -2.5) -> Dictionary:
 	var best := {"ok": false, "score": INF}
 	var fallback := {"ok": false, "land": -1.0}
-	var keep: Array = KEEP_OUT + extra
+	var keep: Array = KEEP_OUT + extra + RimGuardians.keep_out()  # her Srung-ma on the rim
 	for gx in range(-19, 20):
 		for gz in range(-19, 20):
 			var c := Vector2(gx * 5.0, gz * 5.0)

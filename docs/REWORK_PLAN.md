@@ -639,6 +639,9 @@ look-only tour**; characters = **her chip creatures replace the human bodies**; 
 - **12.22 Her Antikythera** [x] (LEARNINGS §56; RESEARCH_UNIQUE_2026-12-06 #1). Her nine-part machine hung under the
   Void's glass: a crank turns every wheel to your cascade's numbers at one block, each ringing her EDO-22 note; a lift
   down to the deck of her MONIAC chambers; her WAR/VITUS/WORLD drives as uncut blanks.
+- **12.23 Her Srung-ma on the rim** [x] (LEARNINGS §57; RESEARCH_UNIQUE_2026-12-06 #4). Her eight daemon receivers, one
+  per pin pair, each with its Tesla apparatus, woken only when both its pins are lit; lightning to its pads; its stroke on
+  Use; all eight ending at Khor closes the loop.
 
 ## 6. Verification
 

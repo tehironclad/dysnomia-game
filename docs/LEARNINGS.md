@@ -2345,3 +2345,24 @@ merged.
   [--qing=0x… --session=0x… --crank --frames=160]` (read-only: the crank's read is eth_calls). Tests:
   `tests/test_antikythera.gd` (her teeth and kinks, big numbers, readings, melody, plates, the layout holds together).
 
+## 57. Her eight Srung-ma on the rim, with Tesla's machines (2026-12-06)
+
+- Hers (verified): notebook `kronecker_graphs_krowz_vaesen…md` §7, "The 8 Tibetan Srung-ma Daemon QFN Receivers", one per
+  pin pair: GZHI_RTSA (pins 1 & 2, Basics), CHU_TSHAD (3 & 4, Catchment Basin: "Tesla Rotary Spark-Weir"), RLANGS_SHUGS
+  (5 & 6, Meniscus Latch: "Tesla Valvular Conduit Diode & 1,736 ns Bifilar Latch"), RTSA_THIG (7 & 8, "24-Disk Bladeless
+  ReBAR"), GLOG_KHYIL (9 & 10, "108-Turn Extra-Coil & Telluric … Wardenclyffe … Standing Wave"), RANG_GUL (11 & 12,
+  "Teleautomaton Syntonic AND-Gate … QING (16) × GWAT (4)"), THIG_LE (13 & 14, "Radiant-Matter Weyl & Apostolic Camera
+  … Shutter"), DUS_KHOR (15 & 16, "Isochronous Antikythera"). `federal_syriac…blink10.md`: their strokes and Japanese
+  twins (Gzhi/Sue 据 Set·Seat, Skor/Mawa 回 Turn·Orbit, Bkag/Tome 止 Latch·Detent, Gcud/Yori 縒 Ply·Braid, Khyil/Maki 巻
+  Wind·Scroll, Gul/Furi 振 Swing·Dispatch, Phye/Ake 開 Open·Expose, Khor/Megu 巡 Circulate·Loop).
+- Ours: each stands between its two pads (`RimGuardians.spot_of`, ~80 m out) with its apparatus behind it (a ground rod;
+  a spinning electrode wheel; the one-way loop pipe with a pulse; 24 discs on a shaft; a lattice tower with its dome and
+  coil; a radio boat in a basin with its two AND lamps; a tripod camera whose iris opens; a bronze wheel and the loop's
+  eight lamps). The waking rule: awake only when BOTH pins are lit (level > 0: her AND gate); an unread bank leaves no
+  daemon there (plate "—"), never a guess; the north bank with GWAT() 0 is hollow. Awake: arcs strike from the apparatus
+  to its two pads every flicker (more often at higher levels) and its machine runs; asleep, it sits. Use: its stroke as a
+  motion and a line (pins, levels, state, bank); visiting all eight ending at Khor closes the loop (a ring of lightning
+  round the rim; `user://guardians.cfg` per QING; never written by tool runs). Levels are `QfnPackage.of(territory)`,
+  as the pads draw them: territory state only. Romaji, not kanji (no CJK font shipped). In `GarageSite`'s keep-out.
+- Shots: `--view=srungma[:k]` (default the first awake). Tests: `tests/test_rim_guardians.gd`.
+
