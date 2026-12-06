@@ -59,6 +59,8 @@ var weather_enabled: bool = true
 var characters: String = "chip"
 ## A smaller HUD: the territory card's first facts and the acts only (no activity feed, goals, rewards line).
 var compact_hud: bool = false
+## The HUD's "What to do here" folded to its header (ActTracker; the `act_tracker` key or a click on its header).
+var acts_folded: bool = false
 ## The season's name on the HUD clock (Season); off unless wanted.
 var season_on_clock: bool = false
 
@@ -806,6 +808,7 @@ func save_settings() -> void:
 	c.set_value("world", "weather", weather_enabled)
 	c.set_value("world", "characters", characters)
 	c.set_value("display", "compact_hud", compact_hud)
+	c.set_value("display", "acts_folded", acts_folded)
 	c.set_value("display", "season_on_clock", season_on_clock)
 	c.set_value("audio", "master_volume", master_volume)
 	c.set_value("audio", "music_volume", music_volume)
@@ -846,6 +849,7 @@ func load_settings() -> void:
 	weather_enabled = bool(c.get_value("world", "weather", weather_enabled))
 	characters = "people" if String(c.get_value("world", "characters", characters)) == "people" else "chip"
 	compact_hud = bool(c.get_value("display", "compact_hud", compact_hud))
+	acts_folded = bool(c.get_value("display", "acts_folded", acts_folded))
 	season_on_clock = bool(c.get_value("display", "season_on_clock", season_on_clock))
 	master_volume = float(c.get_value("audio", "master_volume", master_volume))
 	music_volume = float(c.get_value("audio", "music_volume", music_volume))

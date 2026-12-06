@@ -35,3 +35,21 @@ func test_rewards_line_is_plain_words() -> void:
 	check(ActTracker.REWARDS.contains("+1 YUE"), "Su's reward is said")
 	check(not ActTracker.REWARDS.contains("CHEON") and not ActTracker.REWARDS.contains("0x"), "no calls, no hex, in the first line")
 	check(PauseMenu.ROWS.has("tour"), "the tour can be replayed from the menu")
+
+
+func test_what_to_do_folds() -> void:
+	# The owner (2026-12-06): "this menu needs to be collapsable too". Folded, only its title stays.
+	var t := ActTracker.new()
+	(Engine.get_main_loop() as SceneTree).root.add_child(t)
+	t.set_folded(true)
+	check(t._head.visible and t._head.text.begins_with("WHAT TO DO HERE") and t._head.text.contains("▸"), "the title stays, with its key")
+	for c in t._body:
+		check(not (c as Control).visible, "%s hidden while folded" % c.name)
+	t.set_folded(false)
+	check(t._why.visible and t._acts.visible and t._daily.visible, "unfolded: all of it again")
+	t.set_compact(true)
+	t.set_folded(true)
+	t.set_folded(false)
+	check(not t._why.visible and t._acts.visible, "unfolding keeps the compact HUD's rules")
+	check(not ControlsHelp.key_of("act_tracker").is_empty(), "its key is bound")
+	t.queue_free()

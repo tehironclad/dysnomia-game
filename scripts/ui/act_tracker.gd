@@ -18,11 +18,16 @@ var _daily_t := 0.0
 var _exped: Label  ## Daily Expeditions (Expeditions; LEARNINGS §62)
 var _why: Label
 var _compact := false
+var _head: Label
+var _body: Array = []  ## everything under the title: hidden while folded
+var folded := false
 
 
 ## A compact HUD: the acts only (no rewards line, goals, foot or daily line).
 func set_compact(on: bool) -> void:
 	_compact = on
+	if folded:
+		return  # folded wins; unfolding re-applies the compact rules
 	if _why:
 		_why.visible = not on
 	if _goals:
@@ -46,10 +51,16 @@ func _ready() -> void:
 	v.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(v)
 	var head := Label.new()
+	_head = head
 	head.theme_type_variation = "DisplayLabel"
 	head.add_theme_font_size_override("font_size", DeepFieldTheme.FS_CAPTION)
 	head.add_theme_color_override("font_color", DeepFieldTheme.MUTED)
-	head.text = "WHAT TO DO HERE"
+	head.mouse_filter = Control.MOUSE_FILTER_STOP  # a click on the title folds it
+	head.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	head.gui_input.connect(func(e):
+		if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT:
+			set_folded(not folded, true)
+			accept_event())
 	v.add_child(head)
 	var why := Label.new()  # the three rewards in plain words, before any number (IDEAS §1)
 	_why = why
@@ -88,7 +99,39 @@ func _ready() -> void:
 	_exped.mouse_filter = Control.MOUSE_FILTER_PASS
 	_exped.tooltip_text = "Daily Expeditions: three tasks a UTC day from her Specimen Book, the same for everyone (picked by the first block after 00:00 UTC). Done by going there today; days in a row are your streak."
 	v.add_child(_exped)
+	for c in v.get_children():
+		if c != head:
+			_body.append(c)
+	var cfg = get_node_or_null("/root/Config")
+	set_folded(bool(cfg.get("acts_folded")) if cfg != null else false, false)
 	_show_daily()
+
+
+## Folds it to its title (and back). `remember` keeps the choice (Config.acts_folded) for the next launch.
+func set_folded(on: bool, remember: bool = false) -> void:
+	folded = on
+	for c in _body:
+		(c as Control).visible = not on
+	if not on:
+		set_compact(_compact)
+		if _goals and _goals.get_child_count() == 0:
+			var sep := _goals.get_parent().get_child(_goals.get_index() - 1)
+			if sep:
+				sep.visible = false
+	var k := ControlsHelp.key_of("act_tracker")
+	_head.text = ("WHAT TO DO HERE  ▸  %s" % k) if on else ("WHAT TO DO HERE  ▾  %s" % k)
+	_head.tooltip_text = "Show what to do here (%s, or click)" % k if on else "Fold it to this line (%s, or click)" % k
+	if remember:
+		var cfg = get_node_or_null("/root/Config")
+		if cfg != null:
+			cfg.set("acts_folded", on)
+			cfg.call("save_settings")
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("act_tracker") and not event.is_echo():
+		get_viewport().set_input_as_handled()
+		set_folded(not folded, true)
 
 
 func _process(delta: float) -> void:
@@ -182,8 +225,8 @@ func show_loop(acts: Array, goals: Array, block: int) -> void:
 		l.tooltip_text = String(g["source"])
 		l.mouse_filter = Control.MOUSE_FILTER_PASS
 		_goals.add_child(l)
-	_goals.get_parent().get_child(_goals.get_index() - 1).visible = not goals.is_empty() and not _compact  # the rule above the goals
-	_goals.visible = not _compact
+	_goals.get_parent().get_child(_goals.get_index() - 1).visible = not goals.is_empty() and not _compact and not folded  # the rule above the goals
+	_goals.visible = not _compact and not folded
 	var more := goals.size() - SHOW_GOALS
 	_foot.text = ("block %s" % TokenFormat.group(str(block)) if block > 0 else "block —") + " · ◆ marks the spot · " + \
 		("%d more goal%s with the Steward at the Core" % [more, "" if more == 1 else "s"] if more > 0 else "the Steward at the Core knows more")
