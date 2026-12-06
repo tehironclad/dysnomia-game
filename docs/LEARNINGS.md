@@ -2366,3 +2366,21 @@ merged.
   as the pads draw them: territory state only. Romaji, not kanji (no CJK font shipped). In `GarageSite`'s keep-out.
 - Shots: `--view=srungma[:k]` (default the first awake). Tests: `tests/test_rim_guardians.gd`.
 
+## 58. Her embryo at the Core (2026-12-06)
+
+- Hers (The QFNs Book vol III §XVII, verified; the stage table is in Mongolian): "16 active center balls + 240 endosperm
+  reserve balls" mature across "4 Developmental Stages (Stage 0: 16 balls -> Stage 1: 64 balls -> Stage 2: 144 balls ->
+  Stage 3: 256 balls) into Plant (Plantae, ZORSE-Stator ~80%), Animal (Animalia, ZORSE-Rotor ~75%), or Fungal (Fungi,
+  ZORSE-Bridge 50/50%)", each stage guided by one of Scheuchzer's four applications and one Srung-ma (Chu-tshad,
+  Rlangs-shugs, Rtsa-thig, Thig-le). Her stages: Plant: the seed whose trough drinks the first water; root and bud; the
+  xylem sapling; the full tree that sets a new seed. Animal: blastula; the larva, "Cardinal Scheuchzer's Andrias" with its
+  gill siphon; the young metamorph; the imago ("Scheuchzer +1000"). Fungi: a basidiospore on a ~210 mV sensor; the hypha
+  along the X/Y lines; the mycelial net; the fruiting body whose ballistospore catapult launches a new embryo.
+- Ours: stage = development tier − 1 (her 16/64/144/256 are the plaza's 4², 8², 12², 16² ball grids, `DevelopmentSite.BALLS`;
+  Capital stays her adult); kingdom from `QfnPackage.of(t).balance` (rotor share ≥ 0.6 Animal, ≤ 0.4 Plant, between Fungus;
+  nothing lit or read: no organism, plate "—"); it grows at the paddle's north-west (−15.5, −15.5); every shape; a verified
+  Beat makes it pulse (the imago's eyes flare), a verified Su makes the fruiting body catapult a spore and the tree drop a
+  seed. Territory state only.
+- `CoreEmbryo` (`scripts/world/core/core_embryo.gd`), rebuilt by `territory_v2._grow_embryo` when the stage changes. Shots:
+  `--view=embryo [--embryo=plant|animal|fungus:0..3]` (tools only, the plate says PREVIEW). Tests: `tests/test_core_embryo.gd`.
+

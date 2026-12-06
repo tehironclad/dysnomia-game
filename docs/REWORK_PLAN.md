@@ -642,6 +642,8 @@ look-only tour**; characters = **her chip creatures replace the human bodies**; 
 - **12.23 Her Srung-ma on the rim** [x] (LEARNINGS §57; RESEARCH_UNIQUE_2026-12-06 #4). Her eight daemon receivers, one
   per pin pair, each with its Tesla apparatus, woken only when both its pins are lit; lightning to its pads; its stroke on
   Use; all eight ending at Khor closes the loop.
+- **12.24 Her embryo at the Core** [x] (LEARNINGS §58; RESEARCH_UNIQUE_2026-12-06 #5). Plant, Animal or Fungus by the
+  territory's own pins, at her stage for its tier (16/64/144/256 balls), answering verified Beats and Su.
 
 ## 6. Verification
 

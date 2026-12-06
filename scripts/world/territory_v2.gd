@@ -27,6 +27,7 @@ var landmark: Landmark      # skyline landmark + base jumping (scripts/world/sky
 var base_jump: BaseJump
 var exchanges: Exchanges    # the Swap Hall and the YUE Exchange (scripts/world/exchange/)
 var qfn_body: QfnBody       # the territory as her QFN-16 package round the Core (LEARNINGS §37)
+var embryo: CoreEmbryo     # her embryo at the Core: kingdom from the pins, stage from the tier (LEARNINGS §58)
 var guardians: RimGuardians # her eight Srung-ma on the package's rim, each between its two pads (LEARNINGS §57)
 var phenomena: Phenomena
 var weather: SkyWeather  # dust storms and meteor showers the chain's block hashes roll (scripts/world/sky/)
@@ -184,6 +185,8 @@ func _ready() -> void:
 	actions.name = "Actions"
 	add_child(actions)
 	actions.setup(territory, state, core, hud, phenomena, monolith)
+	actions.beat_confirmed.connect(func(_b): if embryo: embryo.on_beat())
+	actions.su_measured.connect(func(_a, _b, _c, _d): if embryo: embryo.on_su())
 	venue = VenueActions.new()
 	venue.name = "Venue"
 	add_child(venue)
@@ -560,6 +563,12 @@ func _frame(view: String) -> void:
 		camera.global_position = core.to_global(Vector3(eye.x, terrain.get_height_at(core.global_position.x + eye.x, core.global_position.z + eye.y) - core.global_position.y + 6.0, eye.y))
 		camera.look_at(core.to_global(Vector3(at.x, guardians._y(at) + 6.0, at.y) - Vector3(inward.x, 0, inward.y) * 6.0))
 		camera.fov = 62.0
+	elif view == "embryo" and embryo:  # her embryo at the paddle's north-west
+		var e := core.to_global(Vector3(CoreEmbryo.AT.x, 0.0, CoreEmbryo.AT.y))
+		var sz: float = [3.0, 5.0, 9.0, 18.0][maxi(embryo.stage, 0)]
+		camera.global_position = e + Vector3(sz * 0.9, sz * 0.55 + 1.5, sz * 0.9)
+		camera.look_at(e + Vector3(0, sz * 0.3, 0))
+		camera.fov = 58.0
 	elif view == "post" and ledger:  # the Post Office's front (the Ledger Quarter): her CTC-28 block, the booth, the sticks
 		camera.global_position = ledger.to_global(Vector3(-9.0, 4.2, 13.0))
 		camera.look_at(ledger.to_global(Vector3(0.0, 2.8, -2.0)))
@@ -645,6 +654,7 @@ func _set_development(tier: int, hypo: PackedInt64Array, energy: float, board: A
 	dev_tier = tier
 	columns.set_energy(energy)
 	development.set_tier(dev_tier, energy)
+	_grow_embryo()
 	core.set_development(dev_tier, energy)  # the Heart's rings (HeartOrrery)
 	var staging := _staged and not is_built  # the build's development stage: the grand fair alone was ~2.4 s
 	if fair:
@@ -664,6 +674,22 @@ func _set_development(tier: int, hypo: PackedInt64Array, energy: float, board: A
 	sky.set_aurora(energy if dev_tier >= 4 else 0.0)
 	if roads:
 		_build_roads()
+
+
+## Her embryo (CoreEmbryo) at the stage this tier has reached; rebuilt only when the stage changes.
+func _grow_embryo() -> void:
+	var st := CoreEmbryo.stage_of(dev_tier)
+	var preview := ""
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--embryo=") and Levels.tool_run():
+			preview = a.substr(9)
+	if embryo and (embryo.stage == st or preview != ""):
+		return
+	if embryo:
+		embryo.queue_free()
+	embryo = CoreEmbryo.new()
+	core.add_child(embryo)
+	embryo.build(territory, dev_tier, func(x, z): return terrain.get_height_at(core.global_position.x + x, core.global_position.z + z) - terrain.heightfield.core_height, preview)
 
 
 static func _dec(v) -> String:
