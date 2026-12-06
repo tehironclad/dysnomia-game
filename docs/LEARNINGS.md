@@ -2501,4 +2501,6 @@ shown on the HUD tracker and the book's first page ("◆ Today's expeditions").
   `streak` (complete days in a row ending today, or yesterday while today is open), `best_streak`, and titles from the
   best streak (3 Field hand, 7 Collector, 14 Naturalist, 30 Her apprentice) and the book's finished pages. Never a chain fact.
 - The compass marks today's tasks that stand in this territory until done (even ones already in your book).
+- On the front door: `ExpeditionCard` in the right column under NEXT (the three tasks with ✓/◆, done count, streak, time
+  left; "Book ▸" opens the book on Today). It reads the day's block itself if nothing has yet.
 - Checks: `tests/test_expeditions.gd`. Shot: `screenshot.gd -- --book=today` (reads the day's block).
