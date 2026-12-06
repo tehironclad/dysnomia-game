@@ -66,7 +66,8 @@ void fragment() {
 		float mullion = 1.0 - step(0.05, f.x) * step(f.x, 0.95);
 		float spandrel = 1.0 - step(0.17, f.y);
 		float glass = (1.0 - mullion) * (1.0 - spandrel);
-		float lit = step(h21(cell + seed * 1.37), (0.1 + energy * 0.78) * (0.3 + 0.7 * night));
+		// A real city at night: at most about half the rooms lit (2026-12-06: ~90 % lit read as cream boxes from afar).
+		float lit = step(h21(cell + seed * 1.37), (0.08 + energy * 0.42) * (0.3 + 0.7 * night));
 		vec3 view_w = normalize((INV_VIEW_MATRIX * vec4(VIEW, 0.0)).xyz);
 		float fres = pow(1.0 - clamp(dot(n, view_w), 0.0, 1.0), 4.0);
 		if (glass > 0.5) {
@@ -81,15 +82,19 @@ void fragment() {
 				vec2 pf = vec2((f.x - 0.05) / 0.9 * CW * 0.9, (f.y - 0.17) / 0.83 * FH * 0.83);
 				vec4 h = interior_hit(-view_w, tng, vec3(0.0, 1.0, 0.0), n, pf, vec2(CW * 0.9, FH * 0.83), 3.0);
 				float r = h21(cell * 1.7 + seed);
-				vec3 lamp = mix(vec3(1.0, 0.78, 0.5), mix(vec3(0.75, 0.88, 1.0), tint, 0.4), step(0.62, r));
+				// Each room its own light: warm lamps mostly, some cool white, a few the blue of a screen.
+				vec3 lamp = vec3(1.0, 0.72, 0.42);
+				lamp = mix(lamp, vec3(0.78, 0.86, 1.0), step(0.6, r));
+				lamp = mix(lamp, vec3(0.25, 0.45, 1.0), step(0.86, r));
+				lamp *= 0.55 + 0.6 * h21(cell * 2.3 + seed);
 				vec3 c;
 				if (h.x < 0.5) {
-					c = lamp * (0.32 + 0.25 * h21(cell + 5.0));
+					c = lamp * (0.2 + 0.18 * h21(cell + 5.0));
 					c *= 1.0 - 0.6 * step(0.8, h21(cell * 3.1)) * step(abs(h.y - CW * 0.45 - 0.2 * sin(TIME * 0.2 + r * 6.0)), 0.18) * step(h.z, 1.7);  // someone at the back
 				} else if (h.x < 1.5) {
-					c = lamp * 0.14;
+					c = lamp * 0.08;
 				} else if (h.x < 2.5) {
-					c = lamp * (0.25 + 1.4 * smoothstep(0.35, 0.0, abs(h.w - 1.2)));
+					c = lamp * (0.12 + 1.1 * smoothstep(0.3, 0.0, abs(h.w - 1.2)));
 				} else {
 					c = lamp * 0.2;
 				}
