@@ -26,7 +26,10 @@ func build(record: Dictionary = {}) -> void:
 	trim.metallic = 0.85
 	trim.roughness = 0.28
 	# Her moulded body in a deep lavender-black, on a plinth with a lit groove.
-	_box(size, Vector3(0.0, 2.8, -3.5), StorefrontKit.wall_material(size, Color(0.075, 0.06, 0.11), LAVENDER, 11.0))
+	var upper := Vector3(size.x, size.y - KitFacade.GROUND_H, size.z)
+	_box(upper, Vector3(0.0, KitFacade.GROUND_H + upper.y * 0.5, -3.5), StorefrontKit.wall_material(upper, Color(0.075, 0.06, 0.11), LAVENDER, 11.0))
+	var core := Vector3(size.x, KitFacade.GROUND_H, size.z - KitFacade.SET_BACK)
+	_box(core, Vector3(0.0, core.y * 0.5, -3.5 - KitFacade.SET_BACK * 0.5), StorefrontKit.wall_material(core, Color(0.075, 0.06, 0.11), LAVENDER, 12.0))
 	StorefrontKit.plinth(self, size, Vector3(0.0, -0.3, -3.5), LAVENDER)
 	var shell := PackageShell.new()
 	shell.name = "Package"
@@ -34,14 +37,10 @@ func build(record: Dictionary = {}) -> void:
 	# Her J-leads on the sides and back; the front keeps its windows clear (leads only at its corners).
 	shell.dress("ctc28", Vector3(0.0, 0.0, -3.5), size, record, [[-4.6, 4.6]], true, [1, 3])
 	# Her booth windows either side of the door: the pigeonholes behind the counter, letters in them.
+	KitFacade.storefront(self, size.x, 2, LAVENDER, 2.0, 11.0)
 	for sx in [-1.0, 1.0]:
-		StorefrontKit.window(self, Vector2(2.8, 2.5), Vector3(sx * 3.15, 2.05, 0.0), 2, LAVENDER, trim, 11.0 + sx)
-		_box(Vector3(3.0, 0.1, 0.3), Vector3(sx * 3.15, 0.74, 0.16), _glow(GOLD, 2.2))  # her gold counter rail
-	_box(Vector3(2.0, 3.0, 0.1), Vector3(0.0, 1.5, 0.03), _flat(Color(0.02, 0.02, 0.04)))
-	_box(Vector3(2.3, 0.12, 0.2), Vector3(0.0, 3.06, 0.06), _glow(BOOTH, 2.6))
-	for sx in [-1.0, 1.0]:
-		_box(Vector3(0.12, 3.0, 0.2), Vector3(sx * 1.08, 1.5, 0.06), _glow(BOOTH, 2.6))
-	door = PassDoor.make("slide", 2.0, 2.94, BOOTH)
+		_box(Vector3(2.9, 0.08, 0.22), Vector3(sx * 3.33, 0.9, 0.16), _glow(GOLD, 2.0))  # her gold counter rail
+	door = PassDoor.make("slide", 2.0, 2.7, BOOTH)
 	door.position = Vector3(0.0, 0.0, 0.12)
 	add_child(door)
 	StorefrontKit.canopy(self, 3.4, 1.6, 3.3, LAVENDER)

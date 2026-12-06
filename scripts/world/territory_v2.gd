@@ -582,6 +582,14 @@ func _frame(view: String) -> void:
 		camera.global_position = at + Vector3(10.0, th * 0.35 + 2.0, 13.0)
 		camera.look_at(at + Vector3(0, th * 0.5, 0))
 		camera.fov = 60.0
+	elif view == "arcade_front" and arcade:  # the arcade's storefront at eye level
+		camera.global_position = arcade.to_global(Vector3(4.5, 2.0, 10.5))
+		camera.look_at(arcade.to_global(Vector3(0.0, 2.6, -0.5)))
+		camera.fov = 60.0
+	elif view == "post_front" and ledger:  # the Post Office's storefront at eye level
+		camera.global_position = ledger.to_global(Vector3(-4.5, 2.0, 10.0))
+		camera.look_at(ledger.to_global(Vector3(0.0, 2.6, -0.5)))
+		camera.fov = 60.0
 	elif view == "post" and ledger:  # the Post Office's front (the Ledger Quarter): her CTC-28 block, the booth, the sticks
 		camera.global_position = ledger.to_global(Vector3(-9.0, 4.2, 13.0))
 		camera.look_at(ledger.to_global(Vector3(0.0, 2.8, -2.0)))

@@ -31,7 +31,11 @@ func build(address: String, accent: Color, record: Dictionary = {}) -> void:
 	var glow := _glow(sign_col, 3.0)
 	# The block: her moulded package body (StorefrontKit; warm brown for Sunny's), on a plinth with a lit groove.
 	var body_col := Color(0.2, 0.12, 0.08) if is_pub else Color(0.06, 0.065, 0.095)
-	_box(size, Vector3(0.0, 3.0, -3.5), StorefrontKit.wall_material(size, body_col, sign_col.lerp(accent, 0.4), 3.0 if is_pub else 7.0))
+	# Upstairs her package's moulded body; the ground floor's core steps back behind the kit storefront (KitFacade).
+	var upper := Vector3(size.x, size.y - KitFacade.GROUND_H, size.z)
+	_box(upper, Vector3(0.0, KitFacade.GROUND_H + upper.y * 0.5, -3.5), StorefrontKit.wall_material(upper, body_col, sign_col.lerp(accent, 0.4), 3.0 if is_pub else 7.0))
+	var core := Vector3(size.x, KitFacade.GROUND_H, size.z - KitFacade.SET_BACK)
+	_box(core, Vector3(0.0, core.y * 0.5, -3.5 - KitFacade.SET_BACK * 0.5), StorefrontKit.wall_material(core, body_col, sign_col.lerp(accent, 0.4), 4.0))
 	StorefrontKit.plinth(self, size, Vector3(0.0, -0.3, -3.5), sign_col)
 	# The block wears her package (WP 12.4, PackageShell): an Abzu-DIP40, or Sunny's a Śruti-PLL44; the door keeps its gap.
 	var shell := PackageShell.new()
@@ -40,15 +44,10 @@ func build(address: String, accent: Color, record: Dictionary = {}) -> void:
 	# The DIP's legs march down the two side walls; the shop front is its notched end (pin 1's).
 	shell.dress("pll44" if is_pub else "dip40", Vector3(0.0, 0.0, -3.5), size, record,
 		[[-5.2, 5.2]] if is_pub else [[-1.3, 1.3]], true, [1, 3])
-	# Shop windows either side of the door: rooms you can see into (her cabinets; Sunny's bottles).
-	for sx in [-1.0, 1.0]:
-		StorefrontKit.window(self, Vector2(3.2, 2.4), Vector3(sx * 3.4, 2.0, 0.0), 1 if is_pub else 0, sign_col, trim, sx)
-	# The door: a dark opening with a lit frame, under a canopy.
-	_box(Vector3(2.0, 3.0, 0.1), Vector3(0.0, 1.5, 0.03), _flat(Color(0.02, 0.02, 0.03)))
-	_box(Vector3(2.3, 0.12, 0.2), Vector3(0.0, 3.06, 0.06), glow)
-	for sx in [-1.0, 1.0]:
-		_box(Vector3(0.12, 3.0, 0.2), Vector3(sx * 1.08, 1.5, 0.06), glow)
-	door = PassDoor.make("slide", 2.0, 2.94, sign_col)
+	# The ground floor: a storefront of modelled kit pieces (KitFacade), rooms you can see into behind the glass (her
+	# cabinets; Sunny's bottles), the door between wall columns.
+	KitFacade.storefront(self, size.x, 1 if is_pub else 0, sign_col, 2.0, 3.0 if is_pub else 7.0)
+	door = PassDoor.make("slide", 2.0, 2.7, sign_col)
 	door.position = Vector3(0.0, 0.0, 0.12)
 	add_child(door)
 	StorefrontKit.canopy(self, 3.6, 1.7, 3.3, sign_col)
