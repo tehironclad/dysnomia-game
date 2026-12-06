@@ -594,6 +594,23 @@ func _frame(view: String) -> void:
 		var tg := best + d * 40.0
 		camera.look_at(Vector3(tg.x, terrain.get_height_at(tg.x, tg.y) + 4.0, tg.y))
 		camera.fov = 62.0
+	elif view == "lobby" and columns:
+		# A tower's lobby and its directory (IDEAS #16): in front of the tallest player's podium, once the bars are read
+		var aim := func() -> void:
+			var best: Dictionary = {}
+			for w in columns.get("_cols"):
+				var cc: Dictionary = columns.get("_cols")[w]
+				if best.is_empty() or float(cc.get("h", 0.0)) > float(best.get("h", 0.0)):
+					best = cc
+			if best.is_empty():
+				return
+			var r: Node3D = best.root
+			var f := -r.global_transform.basis.z
+			camera.global_position = r.global_position + f * (float(best.get("w", 6.0)) * 0.5 + 8.0) + Vector3(0, 2.6, 0)
+			camera.look_at(r.global_position + Vector3(0, 2.6, 0))
+			camera.fov = 55.0
+		for i in 12:
+			get_tree().create_timer(1.0 + i).timeout.connect(aim)
 	elif view == "horizon" or view == "sun":
 		# The weather's sky (WeatherForecast; LEARNINGS §26): out on the land at eye height, looking along the horizon
 		# (curtains, storms) or, with "sun", straight at the sun (an eclipse's corona).

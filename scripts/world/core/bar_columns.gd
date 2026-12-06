@@ -116,6 +116,7 @@ func update_board(board: Array, block: int, me: String = "") -> void:
 			c["flash"] = 1.0
 		var lab: Label3D = c["label"]
 		lab.text = tower_label(i, w, hb, me != "" and w == me, side)
+		(c["directory"] as Label3D).text = directory_text(i, w, hb, side)
 		lab.position.y = h + 2.4
 		# rank = priority (the tallest names win the space); yours is always next after #1
 		_declutter.track(lab, i if not (me != "" and w == me) else mini(i, 1))
@@ -141,6 +142,13 @@ static func tower_label(i: int, w: String, hb: PackedInt64Array, mine: bool, sid
 		return head
 	var f := floors_for(hb)
 	return "%s\n%s Hypobar · %d floor%s%s" % [head, TokenFormat.group(BigInt.to_decimal(hb)), f, "" if f == 1 else "s", "\nYOU" if mine else ""]
+
+
+## Pure: the lobby's directory: "#2 · 0xabcd…1234 · ■ · 42 FLOORS · 3,401,220 HYPOBAR" (everything from the bars read).
+static func directory_text(i: int, w: String, hb: PackedInt64Array, side: String = "") -> String:
+	var f := floors_for(hb)
+	return "#%d · %s%s · %d FLOOR%s · %s HYPOBAR" % [i + 1, short(w), (" · " + Moiety.glyph(side)) if side != "" else "", f,
+		"" if f == 1 else "S", TokenFormat.group(BigInt.to_decimal(hb))]
 
 
 ## The podium band in its moiety's colour (her platinum for ■ Raven, her ruby for ◆ Eagle; even: the territory's tint).
@@ -276,8 +284,22 @@ func _make(wallet: String) -> Dictionary:
 	beacon.omni_range = 14.0
 	beacon.visible = false
 	root.add_child(beacon)
+	# The directory over the lobby glass (IDEAS #16, "towers with floors you can read"): whose it is, its floors and its
+	# Hypobar, set into the podium's fascia facing the plaza; read up close only.
+	var dir := Label3D.new()
+	dir.name = "Directory"
+	dir.font = DeepFieldTheme.mono_font()
+	dir.font_size = 24
+	dir.pixel_size = 0.0055
+	dir.modulate = _tint.lerp(Color.WHITE, 0.7)
+	dir.outline_size = 0
+	dir.double_sided = false
+	dir.rotation.y = PI  # faces the Core (−Z), as the lobby does
+	dir.visibility_range_end = 55.0
+	dir.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	root.add_child(dir)
 	return {"root": root, "body": body, "sections": sections, "cornices": cornices, "mast": mast, "aviation": aviation,
-		"podium": podium, "lobby": lobby, "solid": solid, "mat": mat, "label": lab, "crown": crown, "beacon": beacon,
+		"podium": podium, "lobby": lobby, "solid": solid, "mat": mat, "label": lab, "crown": crown, "beacon": beacon, "directory": dir,
 		"last": PackedInt64Array(), "flash": 0.0, "h": 0.0, "w": 0.0, "shaped": Vector2(-1, -1), "form": form}
 
 
@@ -339,6 +361,10 @@ func _shape(c: Dictionary, h: float, w: float) -> void:
 	(lobby.material_override as ShaderMaterial).set_shader_parameter("pane", q.size)
 	lobby.position = Vector3(0, 1.35, -pw * 0.5 - 0.012)
 	lobby.rotation.y = PI  # faces the Core (−Z)
+	var dir: Label3D = c["directory"]
+	dir.visible = h >= 3.0
+	dir.position = Vector3(0, 2.78, -pw * 0.5 - 0.03)
+	dir.width = maxf(40.0, (pw - 0.6) / dir.pixel_size)
 	var band: MeshInstance3D = c["root"].get_node("Band")
 	band.scale = Vector3(pw + 0.04, 0.06, pw + 0.04)
 	band.position.y = ph + 0.02

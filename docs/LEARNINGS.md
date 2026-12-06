@@ -2561,3 +2561,6 @@ on the one on-chain record every reader can check: the QING's room lines (CHOA.C
   the places and gates, broken wherever a place stands; a crossarm, three glass insulators (a dotted line of light at
   night) and three conductors sagging 0.7 m (6 pieces a span). Four MultiMeshes in all; only the poles cast shadows.
   Scenery that follows the territory's own roads. Shot: `--view=power`.
+- **Towers you can read** (IDEAS #16): every player's tower has a directory set into its podium's fascia over the lobby
+  glass, facing the plaza: `#1 · 0x530c…f95f · ◆ · 13 FLOORS · 1,028,939,769 HYPOBAR` (`BarColumns.directory_text`, all
+  from the bars read; near only, 55 m). Shot: `--view=lobby` (the tallest tower's lobby once the bars are read).

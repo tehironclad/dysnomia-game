@@ -38,6 +38,8 @@ func test_tower_tags_carry_numbers_only_on_the_podium() -> void:
 	check(BarColumns.tower_label(0, w, hb, false).contains("Hypobar"), "#1 says its Hypobar")
 	check(BarColumns.tower_label(2, w, hb, false).contains("floor"), "#3 too")
 	eq(BarColumns.tower_label(6, w, hb, false), "#7 %s" % BarColumns.short(w), "the rest: rank and name only")
+	var d := BarColumns.directory_text(6, w, hb, "")
+	check(d.begins_with("#7 · %s" % BarColumns.short(w)) and d.contains("FLOOR") and d.contains("HYPOBAR"), "every lobby reads its floors: %s" % d)
 	check(BarColumns.tower_label(6, w, hb, true).ends_with("\nYOU"), "your own tower always says its numbers")
 
 
