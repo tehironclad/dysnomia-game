@@ -9,9 +9,12 @@ extends Node
 ## camera's distance matters.
 
 const MIN_PX := 14.0  ## the em: numerals and lower case are about 0.7 of it
-const MAX_SCALE := 4.0
-const FAR_MIN_M := 40.0
-const FAR_MAX_M := 900.0
+## 2026-12-06 ("top tier, not prototype"): labels grew to 4× their size and lasted to 900 m, so the skyline was
+## covered in giant floating text. Now they grow a little (1.5×) and fade out past a few hundred metres at most;
+## a building's own sign carries its name further than a tag ever should.
+const MAX_SCALE := 1.5
+const FAR_MIN_M := 30.0
+const FAR_MAX_M := 180.0
 const FOCAL_REF := 620.0  ## px: 720p at a 60° FOV (the range is set once; bigger screens read further)
 
 var _items: Array = []  ## [Label3D, its own scale]
@@ -62,7 +65,8 @@ func _add(l: Label3D) -> void:
 			return
 	if l.visibility_range_end <= 0.0:
 		l.visibility_range_end = far_for(l.font_size * l.pixel_size * l.scale.x)
-		l.visibility_range_end_margin = l.visibility_range_end * 0.05
+		l.visibility_range_end_margin = l.visibility_range_end * 0.2
+		l.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
 	_items.append([l, l.scale.x])
 
 

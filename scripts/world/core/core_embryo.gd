@@ -94,6 +94,7 @@ func build(territory: Dictionary, tier: int, height_fn: Callable, preview := "")
 	_plate.outline_size = 8
 	_plate.outline_modulate = Color(0.02, 0.05, 0.03, 0.9)
 	_plate.text = plate_text(kingdom, stage, balance) + ("\nPREVIEW: not this territory's" if preview != "" else "")
+	NearLabel.near(_plate, 40.0)
 	add_child(_plate)
 	_plate.position = Vector3(0, [2.2, 3.6, 7.0, 14.0][maxi(stage, 0)], 0)
 	if kingdom == "" or stage < 0:

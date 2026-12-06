@@ -191,6 +191,7 @@ func _build_one(k: int) -> void:
 	lab.outline_modulate = Color(0.03, 0.02, 0.06, 0.9)
 	lab.position = Vector3(0, 4.3, 0)
 	lab.text = plate(k, st)
+	NearLabel.near(lab, 22.0)  # (in the guardian's 2.2× space: ~48 m)
 	root.add_child(lab)
 	_labels.append(lab)
 	# The arcs (drawn each flicker while awake).

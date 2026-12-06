@@ -402,6 +402,7 @@ func _build_gates() -> void:
 		l.outline_modulate = Color(0.01, 0.015, 0.03, 0.85)
 		l.billboard = BaseMaterial3D.BILLBOARD_FIXED_Y
 		l.position = Vector3(g.x, top + 3.0, g.y)
+		NearLabel.near(l, 45.0)  # the gate's facts: read up close, not across the plaza
 		add_child(l)
 	var mesh := ArrayMesh.new()
 	frame.commit(mesh)
