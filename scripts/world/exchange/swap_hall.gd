@@ -254,6 +254,9 @@ static func _front_z(x: float) -> float:
 	return SIDE_FRONT + BULGE * sqrt(maxf(0.0, 1.0 - f * f))
 
 
+var _mullion: StandardMaterial3D
+
+
 func _build_hall() -> void:
 	# Satin panels, not mirror metal: a metal wall shows the (black) sky it reflects, so the hall
 	# read as a dark box at Low quality (no SSIL/SSAO); these take the hall's own lights.
@@ -265,15 +268,19 @@ func _build_hall() -> void:
 	dark.roughness = 0.15
 	var glow := Landmark._glow(_tint, 2.2)
 	var gold := Landmark._glow(Color("#ffd27a"), 2.0)
+	_mullion = Landmark._metal(Color(0.3, 0.31, 0.35))
+	_mullion.metallic = 0.85
+	_mullion.roughness = 0.25
 	# Floor: a polished trading floor with lit lanes
 	_box(Vector3(W, 0.12, (_front_z(0) - BACK)), Vector3(0, 0.06, (BACK + _front_z(0)) * 0.5), dark)
 	for k in range(-2, 3):
 		_box(Vector3(0.08, 0.02, 9.0), Vector3(k * 3.6, 0.13, 0.5), Landmark._glow(_tint, 0.9))
-	# Back and side walls (solid), a band of light at the top
-	_box(Vector3(W, H, 0.5), Vector3(0, H * 0.5, BACK), wall, 0.0, true)
+	# Back and side walls (solid): her TSSOP's moulded body (StorefrontKit), a band of light at the top
+	_box(Vector3(W, H, 0.5), Vector3(0, H * 0.5, BACK), StorefrontKit.wall_material(Vector3(W, H, 0.5), Color(0.09, 0.095, 0.12), _tint, 5.0), 0.0, true)
 	for s in [-1.0, 1.0]:
 		var side_len := SIDE_FRONT - BACK
-		_box(Vector3(0.5, H, side_len), Vector3(s * W * 0.5, H * 0.5, (BACK + SIDE_FRONT) * 0.5), wall, 0.0, true)
+		_box(Vector3(0.5, H, side_len), Vector3(s * W * 0.5, H * 0.5, (BACK + SIDE_FRONT) * 0.5),
+			StorefrontKit.wall_material(Vector3(0.5, H, side_len), Color(0.09, 0.095, 0.12), _tint, 6.0 + s), 0.0, true)
 		_box(Vector3(0.12, 0.25, side_len), Vector3(s * (W * 0.5 + 0.28), H - 0.6, (BACK + SIDE_FRONT) * 0.5), glow)
 	# The curved glass front: panels along the arc, the door open in the middle
 	var n := 10
@@ -289,7 +296,8 @@ func _build_hall() -> void:
 		var mid := (a + b) * 0.5
 		var yaw := -atan2(b.y - a.y, b.x - a.x)
 		_box(Vector3(a.distance_to(b) + 0.05, H - 0.4, 0.12), Vector3(mid.x, (H - 0.4) * 0.5, mid.y), glass, yaw, true)
-		_box(Vector3(0.14, H, 0.14), Vector3(a.x, H * 0.5, a.y), glow)  # mullion
+		_box(Vector3(0.16, H, 0.16), Vector3(a.x, H * 0.5, a.y), _mullion)  # a steel mullion with a thin lit strip
+		_box(Vector3(0.03, H - 0.6, 0.03), Vector3(a.x, H * 0.5, a.y + 0.09), Landmark._glow(_tint, 1.4))
 	# Door frame (gold), the door gap stays open
 	for s in [-1.0, 1.0]:
 		_box(Vector3(0.18, 4.2, 0.3), Vector3(s * DOOR_HALF, 2.1, _front_z(DOOR_HALF)), gold)
@@ -350,7 +358,7 @@ func _build_hall() -> void:
 	_wall_board.outline_modulate = Color(0, 0, 0.02, 0.95)
 	# Ceiling light panels over the floor (self-lit, so the hall reads bright at any quality)
 	for k in [-1.0, 1.0]:
-		_box(Vector3(6.0, 0.06, 1.2), Vector3(k * 5.5, H - 0.08, -1.0), Landmark._glow(Color(1.0, 0.97, 0.92), 1.4))
+		_box(Vector3(6.0, 0.06, 1.2), Vector3(k * 5.5, H - 0.08, -1.0), Landmark._glow(Color(1.0, 0.95, 0.86), 0.8))
 	# The hanging four-face board over the floor
 	var hang := Node3D.new()
 	hang.position = Vector3(0, 5.9, 2.6)
@@ -392,9 +400,9 @@ func _build_hall() -> void:
 	for p in [Vector3(-6, H - 1.0, -2), Vector3(6, H - 1.0, -2), Vector3(0, H - 1.0, 4), Vector3(0, 2.5, -1.5)]:
 		var o := OmniLight3D.new()
 		o.position = p
-		o.light_color = Color(1.0, 0.96, 0.9).lerp(_tint, 0.25)
-		o.light_energy = 6.0
-		o.omni_range = 20.0
+		o.light_color = Color(1.0, 0.94, 0.86).lerp(_tint, 0.2)
+		o.light_energy = 2.6  # was 6: the hall's front blew out to white
+		o.omni_range = 16.0
 		_built.add_child(o)
 	var sign_l := OmniLight3D.new()
 	sign_l.position = Vector3(0, H - 2.0, _front_z(0) + 2.5)

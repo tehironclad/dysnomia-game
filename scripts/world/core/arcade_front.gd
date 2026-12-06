@@ -22,34 +22,28 @@ static func pub_for(address: String) -> bool:
 ## Registry here: tools parse this class before the autoloads exist.)
 func build(address: String, accent: Color, record: Dictionary = {}) -> void:
 	is_pub = pub_for(address)
-	var wall := StandardMaterial3D.new()
-	wall.albedo_color = Color(0.32, 0.2, 0.13) if is_pub else Color(0.13, 0.14, 0.17)
-	wall.roughness = 0.85 if is_pub else 0.4
-	wall.metallic = 0.0 if is_pub else 0.6
+	var size := Vector3(11.0, 6.0, 7.0)
 	var trim := StandardMaterial3D.new()
-	trim.albedo_color = Color(0.18, 0.12, 0.08) if is_pub else Color(0.22, 0.23, 0.27)
-	trim.metallic = 0.2 if is_pub else 0.8
-	trim.roughness = 0.5
+	trim.albedo_color = Color(0.18, 0.12, 0.08) if is_pub else Color(0.32, 0.33, 0.37)
+	trim.metallic = 0.3 if is_pub else 0.85
+	trim.roughness = 0.45 if is_pub else 0.28
 	var sign_col := Color(1.0, 0.78, 0.25) if is_pub else accent.lerp(Color(1.0, 0.3, 0.8), 0.5)
 	var glow := _glow(sign_col, 3.0)
-	_box(Vector3(11.0, 6.0, 7.0), Vector3(0.0, 3.0, -3.5), wall)  # the block
+	# The block: her moulded package body (StorefrontKit; warm brown for Sunny's), on a plinth with a lit groove.
+	var body_col := Color(0.2, 0.12, 0.08) if is_pub else Color(0.06, 0.065, 0.095)
+	_box(size, Vector3(0.0, 3.0, -3.5), StorefrontKit.wall_material(size, body_col, sign_col.lerp(accent, 0.4), 3.0 if is_pub else 7.0))
+	StorefrontKit.plinth(self, size, Vector3(0.0, -0.3, -3.5), sign_col)
 	# The block wears her package (WP 12.4, PackageShell): an Abzu-DIP40, or Sunny's a Śruti-PLL44; the door keeps its gap.
 	var shell := PackageShell.new()
 	shell.name = "Package"
 	add_child(shell)
 	# The DIP's legs march down the two side walls; the shop front is its notched end (pin 1's).
-	shell.dress("pll44" if is_pub else "dip40", Vector3(0.0, 0.0, -3.5), Vector3(11.0, 6.0, 7.0), record,
-		[[-1.3, 1.3]], true, [1, 3])
-	# Shop window either side of the door: glass lit from inside.
-	var window := StandardMaterial3D.new()
-	window.albedo_color = Color(1.0, 0.75, 0.4, 0.8) if is_pub else Color(0.4, 0.5, 1.0, 0.8)
-	window.emission_enabled = true
-	window.emission = window.albedo_color
-	window.emission_energy_multiplier = 0.9
+	shell.dress("pll44" if is_pub else "dip40", Vector3(0.0, 0.0, -3.5), size, record,
+		[[-5.2, 5.2]] if is_pub else [[-1.3, 1.3]], true, [1, 3])
+	# Shop windows either side of the door: rooms you can see into (her cabinets; Sunny's bottles).
 	for sx in [-1.0, 1.0]:
-		_box(Vector3(3.2, 2.4, 0.1), Vector3(sx * 3.4, 2.0, 0.02), window)
-		_box(Vector3(3.4, 0.15, 0.25), Vector3(sx * 3.4, 3.3, 0.05), trim)
-	# The door: a dark opening with a lit frame.
+		StorefrontKit.window(self, Vector2(3.2, 2.4), Vector3(sx * 3.4, 2.0, 0.0), 1 if is_pub else 0, sign_col, trim, sx)
+	# The door: a dark opening with a lit frame, under a canopy.
 	_box(Vector3(2.0, 3.0, 0.1), Vector3(0.0, 1.5, 0.03), _flat(Color(0.02, 0.02, 0.03)))
 	_box(Vector3(2.3, 0.12, 0.2), Vector3(0.0, 3.06, 0.06), glow)
 	for sx in [-1.0, 1.0]:
@@ -57,40 +51,47 @@ func build(address: String, accent: Color, record: Dictionary = {}) -> void:
 	door = PassDoor.make("slide", 2.0, 2.94, sign_col)
 	door.position = Vector3(0.0, 0.0, 0.12)
 	add_child(door)
-	# The sign
+	StorefrontKit.canopy(self, 3.6, 1.7, 3.3, sign_col)
+	for sx in [-1.0, 1.0]:  # on the pilasters CoreDressing stands at ±5.65
+		StorefrontKit.sconce(self, Vector3(sx * 5.65, 3.4, 0.35), Color(1.0, 0.85, 0.6))
+	# The sign, on a framed box with a neon outline.
+	StorefrontKit.sign_box(self, Vector2(6.6, 1.25), Vector3(0.0, 4.75, 0.0), sign_col)
 	var sign := Label3D.new()
 	sign.text = "SUNNY'S PUB" if is_pub else "ARCADE"
 	sign.font = DeepFieldTheme.display_font()
 	sign.font_size = 100
-	sign.pixel_size = 0.012
-	sign.outline_size = 18
-	sign.outline_modulate = Color(0, 0, 0, 0.8)
-	sign.modulate = sign_col
-	sign.position = Vector3(0.0, 4.6, 0.12)
+	sign.pixel_size = 0.0095
+	sign.outline_size = 14
+	sign.outline_modulate = Color(sign_col, 0.35)
+	sign.modulate = sign_col.lerp(Color.WHITE, 0.25)
+	sign.position = Vector3(0.0, 4.75, 0.26)
 	add_child(sign)
 	var sub := Label3D.new()
 	sub.text = "arcade · pool · cards · a drink with Sunny" if is_pub else "%s · paid to this QING · pool & cards in the back" % Prices.menu_line()
 	sub.font = DeepFieldTheme.mono_font()
-	sub.font_size = 36
-	sub.pixel_size = 0.01
+	sub.font_size = 30
+	sub.pixel_size = 0.0068
 	sub.modulate = Color(1, 1, 1, 0.85)
-	sub.position = Vector3(0.0, 3.7, 0.12)
+	sub.outline_size = 6
+	sub.outline_modulate = Color(0, 0, 0, 0.85)
+	sub.position = Vector3(0.0, 3.9, 0.08)
 	add_child(sub)
 	if is_pub:
-		_sun_sign(Vector3(-4.75, 4.7, 0.15))
-		_sun_sign(Vector3(4.75, 4.7, 0.15))
+		_sun_sign(Vector3(-4.75, 4.75, 0.15))
+		_sun_sign(Vector3(4.75, 4.75, 0.15))
+	StorefrontKit.roof_gear(self, Vector3(4.0, 0.0, 2.2), Vector3(-3.0, 6.4, -6.0), 0xa1c)
 	var lamp := OmniLight3D.new()
 	lamp.light_color = sign_col
-	lamp.light_energy = 2.2
+	lamp.light_energy = 1.6
 	lamp.omni_range = 9.0
-	lamp.position = Vector3(0.0, 4.0, 2.0)
+	lamp.position = Vector3(0.0, 4.4, 2.2)
 	add_child(lamp)
 	# Walls you can't walk through.
 	var body := StaticBody3D.new()
 	add_child(body)
 	var cs := CollisionShape3D.new()
 	var sh := BoxShape3D.new()
-	sh.size = Vector3(11.0, 6.0, 7.0)
+	sh.size = size
 	cs.shape = sh
 	cs.position = Vector3(0.0, 3.0, -3.5)
 	body.add_child(cs)

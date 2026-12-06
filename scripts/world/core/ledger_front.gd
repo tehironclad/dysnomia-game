@@ -20,30 +20,23 @@ var door: PassDoor
 
 ## `record`: the territory's registry record (its package dresses the block); {} = an unread plate.
 func build(record: Dictionary = {}) -> void:
-	var wall := StandardMaterial3D.new()
-	wall.albedo_color = Color(0.16, 0.13, 0.24)
-	wall.roughness = 0.55
-	wall.metallic = 0.3
+	var size := Vector3(10.0, 5.6, 7.0)
 	var trim := StandardMaterial3D.new()
-	trim.albedo_color = Color(0.24, 0.2, 0.34)
-	trim.metallic = 0.6
-	trim.roughness = 0.4
-	_box(Vector3(10.0, 5.6, 7.0), Vector3(0.0, 2.8, -3.5), wall)
+	trim.albedo_color = Color(0.36, 0.33, 0.46)
+	trim.metallic = 0.85
+	trim.roughness = 0.28
+	# Her moulded body in a deep lavender-black, on a plinth with a lit groove.
+	_box(size, Vector3(0.0, 2.8, -3.5), StorefrontKit.wall_material(size, Color(0.075, 0.06, 0.11), LAVENDER, 11.0))
+	StorefrontKit.plinth(self, size, Vector3(0.0, -0.3, -3.5), LAVENDER)
 	var shell := PackageShell.new()
 	shell.name = "Package"
 	add_child(shell)
-	shell.dress("ctc28", Vector3(0.0, 0.0, -3.5), Vector3(10.0, 5.6, 7.0), record, [[-1.3, 1.3]], true, [1, 3])
-	# Her lavender booth windows either side of the door, the gold counter rail under them.
-	var glass := StandardMaterial3D.new()
-	glass.albedo_color = Color(LAVENDER, 0.85)
-	glass.emission_enabled = true
-	glass.emission = LAVENDER
-	glass.emission_energy_multiplier = 0.75
+	# Her J-leads on the sides and back; the front keeps its windows clear (leads only at its corners).
+	shell.dress("ctc28", Vector3(0.0, 0.0, -3.5), size, record, [[-4.6, 4.6]], true, [1, 3])
+	# Her booth windows either side of the door: the pigeonholes behind the counter, letters in them.
 	for sx in [-1.0, 1.0]:
-		_box(Vector3(2.8, 2.6, 0.1), Vector3(sx * 3.2, 2.1, 0.02), glass)
-		_box(Vector3(3.0, 0.1, 0.3), Vector3(sx * 3.2, 0.85, 0.12), _glow(GOLD, 2.2))
-		for k in 3:
-			_box(Vector3(0.06, 2.6, 0.12), Vector3(sx * 3.2 + (k - 1) * 0.93, 2.1, 0.06), _flat(Color(BOOTH, 1.0).darkened(0.35)))
+		StorefrontKit.window(self, Vector2(2.8, 2.5), Vector3(sx * 3.15, 2.05, 0.0), 2, LAVENDER, trim, 11.0 + sx)
+		_box(Vector3(3.0, 0.1, 0.3), Vector3(sx * 3.15, 0.74, 0.16), _glow(GOLD, 2.2))  # her gold counter rail
 	_box(Vector3(2.0, 3.0, 0.1), Vector3(0.0, 1.5, 0.03), _flat(Color(0.02, 0.02, 0.04)))
 	_box(Vector3(2.3, 0.12, 0.2), Vector3(0.0, 3.06, 0.06), _glow(BOOTH, 2.6))
 	for sx in [-1.0, 1.0]:
@@ -51,35 +44,47 @@ func build(record: Dictionary = {}) -> void:
 	door = PassDoor.make("slide", 2.0, 2.94, BOOTH)
 	door.position = Vector3(0.0, 0.0, 0.12)
 	add_child(door)
-	# The sign: hers, then ours.
+	StorefrontKit.canopy(self, 3.4, 1.6, 3.3, LAVENDER)
+	for sx in [-1.0, 1.0]:
+		StorefrontKit.sconce(self, Vector3(sx * 4.75, 3.65, 0.0), Color(1.0, 0.88, 0.7))
+	# The sign: hers, on a framed box with a lavender neon outline; ours under it.
+	StorefrontKit.sign_box(self, Vector2(7.6, 1.05), Vector3(0.0, 4.75, 0.0), LAVENDER)
 	var sign := Label3D.new()
 	sign.text = "POST OFFICE / CTC"
 	sign.font = DeepFieldTheme.display_font()
 	sign.font_size = 96
-	sign.pixel_size = 0.0085
-	sign.modulate = LAVENDER.lerp(Color.WHITE, 0.3)
-	sign.outline_size = 14
-	sign.outline_modulate = Color(0.05, 0.03, 0.1, 0.9)
-	sign.position = Vector3(0.0, 4.55, 0.08)
+	sign.pixel_size = 0.0075
+	sign.modulate = LAVENDER.lerp(Color.WHITE, 0.4)
+	sign.outline_size = 12
+	sign.outline_modulate = Color(LAVENDER, 0.35)
+	sign.position = Vector3(0.0, 4.75, 0.26)
 	add_child(sign)
 	var sub := Label3D.new()
 	sub.text = "THE LEDGER · every write, simulated · signed · received · re-read"
 	sub.font = DeepFieldTheme.mono_font()
-	sub.font_size = 40
-	sub.pixel_size = 0.0055
+	sub.font_size = 30
+	sub.pixel_size = 0.0062
 	sub.modulate = GOLD
-	sub.outline_size = 8
+	sub.outline_size = 6
 	sub.outline_modulate = Color(0, 0, 0, 0.85)
-	sub.position = Vector3(0.0, 3.75, 0.08)
+	sub.position = Vector3(0.0, 3.9, 0.08)
 	add_child(sub)
-	# Two split tally sticks crossed over the door (hers: the Exchequer stock and foil).
+	# Two split tally sticks crossed over the sign (hers: the Exchequer stock and foil).
 	for sx in [-1.0, 1.0]:
 		var stick := MeshInstance3D.new()
-		stick.mesh = TallyMesh.stick(TallyStick.notches("12340000000000000000"), true)
+		stick.mesh = TallyMesh.stick(TallyStick.notches("12340000000000000000"), sx > 0.0)
 		stick.material_override = TallyMesh.material()
-		stick.position = Vector3(sx * 0.0, 3.3, 0.18)
-		stick.rotation = Vector3(0, 0, sx * 0.55)
+		stick.position = Vector3(sx * 4.35, 4.75, 0.3)
+		stick.rotation = Vector3(0, 0, sx * 0.9)
+		stick.scale = Vector3.ONE * 1.4
 		add_child(stick)
+	StorefrontKit.roof_gear(self, Vector3(4.0, 0.0, 2.0), Vector3(2.6, 6.0, -6.0), 0x1ed)
+	var lamp := OmniLight3D.new()
+	lamp.light_color = LAVENDER
+	lamp.light_energy = 1.4
+	lamp.omni_range = 9.0
+	lamp.position = Vector3(0.0, 4.2, 2.2)
+	add_child(lamp)
 
 
 func near_door(player_global: Vector3) -> bool:

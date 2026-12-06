@@ -89,11 +89,13 @@ func dress(p_kind: String, base: Vector3, size: Vector3, territory: Dictionary, 
 	package = QfnPackage.of(territory) if String(territory.get("entropy", "")) != "" else {}
 	var metal_c := PlayerSpecimen.metal_color(String(package.get("material", ""))) if not package.is_empty() else Color(0.6, 0.6, 0.62)
 	var metal := StandardMaterial3D.new()
-	metal.albedo_color = metal_c
-	metal.metallic = 0.55
-	metal.roughness = 0.3
+	metal.albedo_color = metal_c.lightened(0.15)
+	metal.metallic = 0.95
+	metal.roughness = 0.16
+	metal.rim_enabled = true
+	metal.rim = 0.6
 	metal.emission_enabled = true
-	metal.emission = metal_c * 0.2  # her foil is bright: a mirror under a black sky reads black
+	metal.emission = metal_c * 0.32  # her foil is bright: a mirror under a black sky reads black
 	if roof:
 		_roof(base, size, k, territory, long_sides)
 	# The leads and their lit feet.

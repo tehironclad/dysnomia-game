@@ -1,20 +1,29 @@
-// A skyline tower's facade: dark metal with a grid of windows (1.4 m wide,
-// one per 3 m floor). How many windows are lit follows the territory's energy
-// (its Epibar total); which ones is a fixed hash of the window, so the city
-// looks the same to everyone. Trim lines mark each floor.
+// A skyline tower's facade (redrawn 2026-12-06: the towers were flat boxes): a curtain wall of floor-to-ceiling glass
+// between thin mullions and a spandrel band at each floor slab, the chamfered corners lit as LED strips in the territory's
+// tint. Behind each lit pane there is a room (interior mapping, interior.gdshaderinc: a floor, a ceiling light, walls, its
+// own lamp colour), so the city has depth from every angle; dark panes reflect the sky. How many rooms are lit follows
+// the territory's energy (its Epibar total); which ones is a fixed hash of the window, the same for everyone; fewer by
+// day (DeepFieldSky's night). A band of light climbs the tower on each new block; it flashes when the tower grows.
 shader_type spatial;
 render_mode diffuse_burley, specular_schlick_ggx;
+
+#include "res://assets/shaders/interior.gdshaderinc"
 
 uniform vec3 tint : source_color = vec3(0.5, 0.8, 1.0);
 uniform float energy = 0.5;       // 0..1 (Development.energy_of)
 uniform float seed = 0.0;
 uniform float flash = 0.0;        // the tower just grew
-uniform float pulse = -1.0;       // a new block: a band of light climbing the tower (0..1 of its height; <0 none)
-uniform float tower_h = 10.0;     // the tower's height (m), for the band
-uniform float night = 1.0;        // 0 by day (fewer windows lit), 1 by night (DeepFieldSky's clock)
+uniform float pulse = -1.0;       // a new block: a band climbing the tower (0..1 of its height; < 0 none)
+uniform float tower_h = 10.0;     // the tower's height (m)
+uniform float night = 1.0;        // 0 by day, 1 by night
+uniform float base_y = 0.0;       // the tower's foot (world y)
 
-varying vec3 lpos;
-varying vec3 lnrm;
+const float CW = 1.5;   // a window's width (m)
+const float FH = 3.0;   // a floor (m)
+
+varying vec3 wpos;
+varying vec3 wnrm;
+varying vec3 onrm;
 
 float h21(vec2 p) {
 	vec3 p3 = fract(vec3(p.xyx) * 0.1031);
@@ -23,32 +32,86 @@ float h21(vec2 p) {
 }
 
 void vertex() {
-	lpos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz - MODEL_MATRIX[3].xyz;
-	lnrm = NORMAL;
+	wpos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	wnrm = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz);
+	onrm = NORMAL;
 }
 
 void fragment() {
-	vec3 n = abs(lnrm);
-	// Facade coordinates: horizontal along the face, vertical up.
-	float u = n.x > 0.5 ? lpos.z : lpos.x;
-	float v = lpos.y;
-	vec2 cell = vec2(floor(u / 1.4), floor(v / 3.0));
-	vec2 f = vec2(fract(u / 1.4), fract(v / 3.0));
-	float window = step(0.18, f.x) * step(f.x, 0.82) * step(0.3, f.y) * step(f.y, 0.82);
-	float lit = step(h21(cell + seed + (n.x > 0.5 ? 17.0 : 0.0)), (0.08 + energy * 0.82) * (0.3 + 0.7 * night));
-	float trim = 1.0 - step(0.035, f.y);
-	vec3 base = vec3(0.045, 0.05, 0.065);
-	float roof = step(0.5, lnrm.y);
-	ALBEDO = mix(base, vec3(0.02, 0.025, 0.035), window);
-	METALLIC = 0.6;
-	ROUGHNESS = mix(0.35, 0.08, window);
-	vec3 warm = mix(vec3(1.0, 0.82, 0.55), tint, 0.35);
-	vec3 e = warm * window * lit * (0.45 + 0.4 * h21(cell * 1.7 + seed)) * (1.0 - roof);
-	e += tint * trim * 0.6 * (1.0 - roof);
-	e += tint * flash * 1.5;
-	if (pulse >= 0.0) {
-		float band = exp(-pow((v / max(tower_h, 1.0) - pulse) * 14.0, 2.0));
-		e += tint * band * 0.9 * (1.0 - roof);
+	vec3 n = normalize(wnrm);
+	float v = wpos.y - base_y;
+	bool roof = n.y > 0.6;
+	bool under = n.y < -0.6;
+	bool chamfer = abs(onrm.x) > 0.3 && abs(onrm.z) > 0.3;
+	vec3 em = vec3(0.0);
+	vec3 alb = vec3(0.04, 0.045, 0.06);
+	float rough = 0.4;
+	float metal = 0.7;
+	if (roof || under) {
+		alb = vec3(0.05, 0.05, 0.06);
+		rough = 0.8;
+	} else if (chamfer) {
+		// The corners: an LED strip in the tint, brighter at night, a seam at each floor.
+		float seam = 1.0 - step(0.06, fract(v / FH));
+		alb = vec3(0.02);
+		em = tint * (0.55 + 0.9 * night) * (1.0 - seam * 0.8);
+	} else {
+		vec3 tng = normalize(vec3(-n.z, 0.0, n.x));
+		float u = dot(wpos, tng);
+		vec2 cell = vec2(floor(u / CW), floor(v / FH));
+		vec2 f = vec2(fract(u / CW), fract(v / FH));
+		float mullion = 1.0 - step(0.05, f.x) * step(f.x, 0.95);
+		float spandrel = 1.0 - step(0.17, f.y);
+		float glass = (1.0 - mullion) * (1.0 - spandrel);
+		float lit = step(h21(cell + seed * 1.37), (0.1 + energy * 0.78) * (0.3 + 0.7 * night));
+		vec3 view_w = normalize((INV_VIEW_MATRIX * vec4(VIEW, 0.0)).xyz);
+		float fres = pow(1.0 - clamp(dot(n, view_w), 0.0, 1.0), 4.0);
+		if (glass > 0.5) {
+			// Dark glass: the sky's colour at a grazing angle.
+			alb = vec3(0.01, 0.015, 0.025);
+			rough = 0.05;
+			metal = 0.9;
+			em = mix(vec3(0.02, 0.025, 0.05), tint * 0.25 + vec3(0.06, 0.04, 0.1), fres) * (0.5 + 0.5 * night);
+			if (lit > 0.5) {
+				// A lit room behind the pane.
+				vec2 pf = vec2((f.x - 0.05) / 0.9 * CW * 0.9, (f.y - 0.17) / 0.83 * FH * 0.83);
+				vec4 h = interior_hit(-view_w, tng, vec3(0.0, 1.0, 0.0), n, pf, vec2(CW * 0.9, FH * 0.83), 3.0);
+				float r = h21(cell * 1.7 + seed);
+				vec3 lamp = mix(vec3(1.0, 0.78, 0.5), mix(vec3(0.75, 0.88, 1.0), tint, 0.4), step(0.62, r));
+				vec3 c;
+				if (h.x < 0.5) {
+					c = lamp * (0.32 + 0.25 * h21(cell + 5.0));
+					c *= 1.0 - 0.6 * step(0.8, h21(cell * 3.1)) * step(abs(h.y - CW * 0.45 - 0.2 * sin(TIME * 0.2 + r * 6.0)), 0.18) * step(h.z, 1.7);  // someone at the back
+				} else if (h.x < 1.5) {
+					c = lamp * 0.14;
+				} else if (h.x < 2.5) {
+					c = lamp * (0.25 + 1.4 * smoothstep(0.35, 0.0, abs(h.w - 1.2)));
+				} else {
+					c = lamp * 0.2;
+				}
+				c *= 1.0 / (1.0 + h.w * 0.18);
+				em = c * (0.85 + 0.3 * r) * (1.0 - fres * 0.6) + em * fres;
+			}
+		} else if (spandrel > 0.5) {
+			alb = vec3(0.06, 0.065, 0.08);
+			rough = 0.35;
+			float top_line = step(0.14, f.y) * step(f.y, 0.17);
+			float accent_floor = step(0.5, fract(cell.y / 5.0 + 0.1));
+			em = tint * top_line * (0.25 + 0.6 * accent_floor) * (0.4 + 0.6 * night);
+		} else {
+			alb = vec3(0.22, 0.23, 0.26);
+			rough = 0.25;
+			metal = 0.9;
+			em = tint * 0.03 * night;
+		}
 	}
-	EMISSION = e;
+	em += tint * flash * 1.5;
+	if (pulse >= 0.0 && !roof) {
+		float band = exp(-pow((v / max(tower_h, 1.0) - pulse) * 14.0, 2.0));
+		em += tint * band * 0.9;
+	}
+	ALBEDO = alb;
+	ROUGHNESS = rough;
+	METALLIC = metal;
+	EMISSION = em;
 }

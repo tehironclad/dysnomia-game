@@ -87,17 +87,10 @@ func update_board(board: Array, block: int, me: String = "") -> void:
 		var hb: PackedInt64Array = row["hypobar"]
 		var h := height_for(hb)
 		var width := 5.0 if i == 0 else 3.6
-		var body: MeshInstance3D = c["body"]
-		body.scale = Vector3(width, h, width)
-		body.position.y = h * 0.5
+		_shape(c, h, width)
 		var solid: StaticBody3D = c["solid"]
 		((solid.get_child(0) as CollisionShape3D).shape as BoxShape3D).size = Vector3(width, h, width)
-		var podium: MeshInstance3D = c["root"].get_node("Podium")
-		podium.scale = Vector3(width + 1.3, 1.7, width + 1.3)
-		podium.position.y = 0.85
 		var band: MeshInstance3D = c["root"].get_node("Band")
-		band.scale = Vector3(width + 1.34, 0.06, width + 1.34)
-		band.position.y = 1.4
 		var side := Moiety.side(hb, row.get("epibar", PackedInt64Array()))
 		band.material_override = _band_mat(side)
 		solid.position.y = h * 0.5
@@ -150,34 +143,79 @@ func tower_of(wallet: String) -> Dictionary:
 	var c: Dictionary = _cols.get(wallet.to_lower(), _cols.get(wallet, {}))
 	if c.is_empty() or not is_instance_valid(c["root"]):
 		return {}
-	var body: MeshInstance3D = c["body"]
-	return {"root": c["root"], "height": body.scale.y, "width": body.scale.x}
+	return {"root": c["root"], "height": float(c.get("h", 0.0)), "width": float(c.get("w", 0.0))}
 
 
 func _make(wallet: String) -> Dictionary:
 	var root := Node3D.new()
 	root.name = "Tower_" + wallet.substr(2, 8)
 	add_child(root)
-	var body := MeshInstance3D.new()
 	var bx := BoxMesh.new()
 	bx.size = Vector3.ONE
-	body.mesh = bx
 	var mat := ShaderMaterial.new()
 	mat.shader = TOWER_SHADER
 	mat.set_shader_parameter("tint", _tint)
 	mat.set_shader_parameter("energy", energy)
 	mat.set_shader_parameter("night", _night)
 	mat.set_shader_parameter("seed", float(BigInt.mod_int(BigInt.from_hex(wallet), 997)))
-	body.material_override = mat
-	root.add_child(body)
+	# The tower (2026-12-06): up to three chamfered sections stepping back (TowerMesh), a lit cornice at each step, a cap
+	# with a mast and its red light, a lobby at the foot. Detail only: the height is the number.
+	var sections: Array = []
+	for k in 3:
+		var sec := MeshInstance3D.new()
+		sec.name = "Section%d" % k
+		sec.mesh = TowerMesh.prism(0.16)
+		sec.material_override = mat
+		root.add_child(sec)
+		sections.append(sec)
+	var body: MeshInstance3D = sections[0]
+	var steel := StandardMaterial3D.new()
+	steel.albedo_color = Color(0.12, 0.125, 0.14)
+	steel.metallic = 0.85
+	steel.roughness = 0.3
+	var cornices: Array = []
+	for k in 3:
+		var cn := MeshInstance3D.new()
+		cn.mesh = TowerMesh.prism(0.16)
+		cn.material_override = steel
+		root.add_child(cn)
+		var lip := MeshInstance3D.new()
+		lip.mesh = TowerMesh.prism(0.16)
+		lip.material_override = CoreDressing.glow(_tint, 2.0)
+		lip.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		root.add_child(lip)
+		cornices.append([cn, lip])
+	var mast := MeshInstance3D.new()
+	var mm := CylinderMesh.new()
+	mm.top_radius = 0.04
+	mm.bottom_radius = 0.09
+	mm.height = 1.0
+	mast.mesh = mm
+	mast.material_override = steel
+	root.add_child(mast)
+	var aviation := MeshInstance3D.new()
+	var am := SphereMesh.new()
+	am.radius = 0.12
+	am.height = 0.24
+	aviation.mesh = am
+	aviation.material_override = CoreDressing.glow(Color(1.0, 0.12, 0.08), 4.0)
+	aviation.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	root.add_child(aviation)
 	var solid := Solid.box(root, Vector3.ONE, Vector3.ZERO)  # resized with the tower
-	# The tower's base: a dark podium and a lit band, sized with the tower
-	# (detail only: the height is the number).
+	# The foot: a lobby of the same moulded body as the shops, its glass front facing the Core, and the lit band.
 	var podium := MeshInstance3D.new()
 	podium.name = "Podium"
-	podium.mesh = bx
-	podium.material_override = CoreDressing.dark_metal()
 	root.add_child(podium)
+	var lobby := MeshInstance3D.new()
+	lobby.name = "Lobby"
+	var lm := ShaderMaterial.new()
+	lm.shader = StorefrontKit.WINDOW_SHADER
+	lm.set_shader_parameter("kind", 1 if BigInt.mod_int(BigInt.from_hex(wallet), 2) == 0 else 3)
+	lm.set_shader_parameter("tint", _tint)
+	lm.set_shader_parameter("seed", float(BigInt.mod_int(BigInt.from_hex(wallet), 89)))
+	lm.set_shader_parameter("depth", 4.0)
+	lobby.material_override = lm
+	root.add_child(lobby)
 	var band := MeshInstance3D.new()
 	band.name = "Band"
 	band.mesh = bx
@@ -213,7 +251,72 @@ func _make(wallet: String) -> Dictionary:
 	beacon.omni_range = 14.0
 	beacon.visible = false
 	root.add_child(beacon)
-	return {"root": root, "body": body, "solid": solid, "mat": mat, "label": lab, "crown": crown, "beacon": beacon, "last": PackedInt64Array(), "flash": 0.0}
+	return {"root": root, "body": body, "sections": sections, "cornices": cornices, "mast": mast, "aviation": aviation,
+		"podium": podium, "lobby": lobby, "solid": solid, "mat": mat, "label": lab, "crown": crown, "beacon": beacon,
+		"last": PackedInt64Array(), "flash": 0.0, "h": 0.0, "w": 0.0, "shaped": Vector2(-1, -1)}
+
+
+## Shape a tower for height `h`, width `w`: its sections (TowerMesh.sections), a cornice at each step and the cap, the
+## mast and its light, the lobby at the foot. Rebuilt only when the size changes.
+func _shape(c: Dictionary, h: float, w: float) -> void:
+	c["h"] = h
+	c["w"] = w
+	var root: Node3D = c["root"]
+	(c["mat"] as ShaderMaterial).set_shader_parameter("base_y", root.global_position.y if root.is_inside_tree() else root.position.y)
+	(c["mat"] as ShaderMaterial).set_shader_parameter("tower_h", h)
+	if c["shaped"] == Vector2(h, w):
+		return
+	c["shaped"] = Vector2(h, w)
+	var secs := TowerMesh.sections(h, w)
+	var sections: Array = c["sections"]
+	var cornices: Array = c["cornices"]
+	for k in 3:
+		var sec: MeshInstance3D = sections[k]
+		var cn: MeshInstance3D = cornices[k][0]
+		var lip: MeshInstance3D = cornices[k][1]
+		sec.visible = k < secs.size()
+		cn.visible = sec.visible
+		lip.visible = sec.visible
+		if not sec.visible:
+			continue
+		var s: Array = secs[k]
+		var y0: float = s[0]
+		var sh: float = s[1]
+		var sw: float = s[2]
+		sec.scale = Vector3(sw, sh, sw)
+		sec.position = Vector3(0, y0 + sh * 0.5, 0)
+		# A cornice where this section ends (the step back to the next, or the cap on top), its edge lit.
+		cn.scale = Vector3(sw + 0.3, 0.32, sw + 0.3)
+		cn.position = Vector3(0, y0 + sh + 0.16, 0)
+		lip.scale = Vector3(sw + 0.34, 0.06, sw + 0.34)
+		lip.position = Vector3(0, y0 + sh + 0.05, 0)
+	var top_w: float = secs[secs.size() - 1][2]
+	var mast: MeshInstance3D = c["mast"]
+	var mast_h := 1.5 + top_w * 0.6
+	mast.scale = Vector3(1, mast_h, 1)
+	mast.position = Vector3(top_w * 0.2, h + 0.32 + mast_h * 0.5, -top_w * 0.2)
+	(c["aviation"] as Node3D).position = Vector3(top_w * 0.2, h + 0.32 + mast_h + 0.08, -top_w * 0.2)
+	(c["mast"] as Node3D).visible = h >= 3.0
+	(c["aviation"] as Node3D).visible = h >= 3.0
+	var pw := w + 1.3
+	var ph := 3.0 if h >= 3.0 else 0.4
+	var podium: MeshInstance3D = c["podium"]
+	var pm := BoxMesh.new()
+	pm.size = Vector3(pw, ph, pw)
+	podium.mesh = pm
+	podium.material_override = StorefrontKit.wall_material(pm.size, Color(0.055, 0.06, 0.08), _tint, float(int(pw * 13.0)))
+	podium.position = Vector3(0, ph * 0.5, 0)
+	var lobby: MeshInstance3D = c["lobby"]
+	lobby.visible = h >= 3.0
+	var q := QuadMesh.new()
+	q.size = Vector2(pw - 1.0, 2.2)
+	lobby.mesh = q
+	(lobby.material_override as ShaderMaterial).set_shader_parameter("pane", q.size)
+	lobby.position = Vector3(0, 1.3, -pw * 0.5 - 0.012)
+	lobby.rotation.y = PI  # faces the Core (−Z)
+	var band: MeshInstance3D = c["root"].get_node("Band")
+	band.scale = Vector3(pw + 0.04, 0.06, pw + 0.04)
+	band.position.y = ph + 0.02
 
 
 ## Pure: a tower carries a flame from this many days running (PlayerRecord's streak).
@@ -272,7 +375,7 @@ func _apply_flames() -> void:
 			var fl: CPUParticles3D = c["flame"]
 			fl.emitting = on
 			fl.visible = on
-			fl.position.y = (c["body"] as Node3D).scale.y + 0.4
+			fl.position.y = float(c.get("h", 0.0)) + 0.4
 
 
 ## Night (DeepFieldSky.night_changed): more windows lit after dark, fewer by day.
@@ -290,7 +393,11 @@ func pulse() -> void:
 	_pulse_t = 0.0
 
 
+var _blink_t := 0.0
+
+
 func _process(delta: float) -> void:
+	_blink_t += delta
 	var pulsing := _pulse_t >= 0.0
 	if pulsing:
 		_pulse_t += delta
@@ -304,8 +411,10 @@ func _process(delta: float) -> void:
 			if _pulse_t >= PULSE_S:
 				m.set_shader_parameter("pulse", -1.0)
 			else:
-				m.set_shader_parameter("tower_h", (c["body"] as Node3D).scale.y)
+				m.set_shader_parameter("tower_h", float(c.get("h", 1.0)))
 				m.set_shader_parameter("pulse", _pulse_t / PULSE_S)
 		(c["crown"] as Node3D).rotation.y += delta * 0.8
+		var av: Node3D = c["aviation"]
+		av.visible = float(c.get("h", 0.0)) >= 3.0 and fmod(_blink_t + float(c.get("w", 0.0)) * 0.37, 1.6) < 0.35  # the red light's blink
 	if pulsing and _pulse_t >= PULSE_S:
 		_pulse_t = -1.0
