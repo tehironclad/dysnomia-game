@@ -571,6 +571,10 @@ func _frame(view: String) -> void:
 		camera.global_position = e + Vector3(side.x * sz * 1.0 - away.x * sz * 0.15, sz * 0.45 + 1.5, side.y * sz * 1.0 - away.y * sz * 0.15)
 		camera.look_at(e + Vector3(0, sz * 0.32, 0))
 		camera.fov = 58.0
+	elif view == "skyline" and columns:  # the players' towers on their arc behind the Room, from the plaza
+		camera.global_position = core.to_global(Vector3(9.0, 5.5, 16.0))
+		camera.look_at(core.to_global(Vector3(-2.0, 13.0, -38.0)))
+		camera.fov = 66.0
 	elif view == "post" and ledger:  # the Post Office's front (the Ledger Quarter): her CTC-28 block, the booth, the sticks
 		camera.global_position = ledger.to_global(Vector3(-9.0, 4.2, 13.0))
 		camera.look_at(ledger.to_global(Vector3(0.0, 2.8, -2.0)))
