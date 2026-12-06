@@ -81,7 +81,7 @@ func _ready() -> void:
 		_auto_crank.call_deferred()
 	var rim: Array = []
 	for i in SpeakerEchoes.MAX:
-		var a := deg_to_rad(lerpf(200.0, 340.0, float(i) / float(SpeakerEchoes.MAX - 1)))
+		var a := deg_to_rad(lerpf(225.0, 315.0, float(i) / float(SpeakerEchoes.MAX - 1)))  # clear of her crank (202°) and the Saros dial (338°)
 		var at := Vector3(cos(a) * (PLATFORM_R - 1.6), 0.0, sin(a) * (PLATFORM_R - 1.6))
 		rim.append(Transform3D(Basis.looking_at(-at, Vector3.UP, true), at))
 	echoes.spots = rim
