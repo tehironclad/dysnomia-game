@@ -28,7 +28,7 @@ const AT := Vector2(0.0, 112.0 * TerritoryLayout.SCALE)   ## preferred spot (rel
 const REACH := 205.0 * TerritoryLayout.SCALE  ## the search covers centres this far from the Core (≈290 m)
 const HALF := 40.0                ## the fair builds within ±38 m
 const RADIUS := 42.0              ## round terrace that carries it
-const KEEP_CLEAR := [Vector2(0, 0), Vector2(26, 18), Vector2(-26, 18), Vector2(0, -11.5), Vector2(0, 16), Vector2(26, -18)]  ## Core, arcade, monolith, plinth, arrival, Post Office
+const KEEP_CLEAR := [Vector2(0, 0), Vector2(26, 18), Vector2(-26, 18), Vector2(0, -11.5), Vector2(0, 16), Vector2(32, 0)]  ## Core, arcade, monolith, plinth, arrival, Post Office
 const CLEAR_M := 62.0             ## how far the fair's centre stays from those
 const MIN_CORE := 78.0 * TerritoryLayout.SCALE  ## and from the Core itself (≈110 m): out beyond the Core's ring road
 

@@ -192,7 +192,7 @@ func _ready() -> void:
 	arcade.position = Vector3(ArcadeFront.AT.x, terrain.get_height_at(core.global_position.x + ArcadeFront.AT.x, core.global_position.z + ArcadeFront.AT.y) - core_y - 0.3, ArcadeFront.AT.y)
 	arcade.look_at(core.global_position + Vector3(0.0, arcade.global_position.y - core.global_position.y, 0.0), Vector3.UP, true)
 	CoreDressing.dress_arcade(arcade, DeepField.to_color(terrain.params["color"]))
-	ledger = LedgerFront.new()  # the Post Office (the Ledger Quarter), north-east: the arcade's mirror
+	ledger = LedgerFront.new()  # the Post Office (the Ledger Quarter), due east of the Core
 	ledger.name = "PostOffice"
 	core.add_child(ledger)
 	ledger.build(territory)

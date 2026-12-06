@@ -3,10 +3,12 @@ extends Node3D
 ## The Ledger Quarter's building at the Core (2026-12-06): her Post Office. Hers: the GASP IV repro proof's panel 19,
 ## "A POST OFFICE QUEUEING SITUATION": a lavender booth "POST OFFICE / CTC", a gold counter rail, JOE at the window, the
 ## customers' yellow-tabbed letters, "THE END OF SPOOL IS BACK THERE (NNQ=7, N=32)"; her Akiko layer L3 is the
-## "VSEn CTC-28" package, which the block wears (PackageShell). Ours: the building, where it stands (north-east of the
-## Core, the arcade's mirror), the crossed tally sticks over the door. Territory state only (the package of the land).
+## "VSEn CTC-28" package, which the block wears (PackageShell). Ours: the building, where it stands (east of the Core),
+## the crossed tally sticks over the door. Territory state only (the package of the land).
 
-const AT := Vector2(26.0, -18.0)  ## relative to the Core; mirrors the arcade (26, 18)
+## Relative to the Core: due east, facing the Cone pylon. Not (26, −18), the arcade's mirror: the players' skyline towers
+## stand on an arc behind the Room (BarColumns, 200°–340° at 36–43 m) that a building there would cut into.
+const AT := Vector2(32.0, 0.0)
 const DOOR_REACH := 3.2
 const LAVENDER := Color("#c9b8ea")
 const BOOTH := Color("#7f8fe8")

@@ -125,3 +125,28 @@ func test_book_text() -> void:
 	eq(Scheuchzer.lamps_of(p), 2)
 	check(bool(p["preview"]), "a preview says so")
 	eq(String(lp.preview_record("bain")["threat"]), "bain")
+
+
+func test_the_post_office_door_and_its_ground() -> void:
+	var tv2: Script = load("res://scripts/world/territory_v2.gd")
+	var mono := Vector3(-26, 0, 18)
+	var d: Vector2 = tv2.ledger_door()
+	eq(tv2.zone_at(Vector3(d.x, 0, d.y), mono), "ledger", "Use at its door")
+	eq(tv2.zone_at(Vector3(0, 0, 16), mono), "", "the arrival spot is free")
+	eq(tv2.zone_at(Vector3(9, 0, 0), mono), "su", "the Cone pylon is still Su")
+	# Its footprint (the block behind the door, facing the Core) stays clear of every skyline tower slot (BarColumns'
+	# arc behind the Room, either ring, the widest tower with its podium) and of the arcade's block.
+	var u := LedgerFront.AT.normalized()
+	var perp := Vector2(-u.y, u.x)
+	var tower_half := (5.0 + 1.3) * 0.5
+	for k in 29:
+		var a := deg_to_rad(lerpf(BarColumns.ARC_FROM, BarColumns.ARC_TO, float(k) / 28.0))
+		for r in BarColumns.RINGS:
+			var t := Vector2(cos(a), sin(a)) * float(r) - LedgerFront.AT
+			var along := t.dot(u)  # 0 at the door, 7 at the back wall
+			var across := absf(t.dot(perp))
+			var dx := maxf(0.0, maxf(-along, along - 7.0))
+			var dy := maxf(0.0, across - 5.0)
+			check(Vector2(dx, dy).length() > tower_half + 1.0, "a tower at %.0f° r %.0f clears the Post Office" % [rad_to_deg(a), r])
+	check(LedgerFront.AT.distance_to(ArcadeFront.AT) > 15.0, "apart from the arcade")
+	check(TerritoryLayout.CORE_LANDMARKS.has(LedgerFront.AT) and FairSite.KEEP_CLEAR.has(LedgerFront.AT), "in the keep-out lists")

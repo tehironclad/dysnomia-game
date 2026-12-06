@@ -19,7 +19,7 @@ const HALF_M := EDGE_M * 0.5
 const SCALE := EDGE_M / 512.0  ## the v1 edge: spots tuned on it scale by this (√2)
 const BORDER_KEEP_M := HALF_M - 24.0  ## footprints stay inside |x|, |z| ≤ this (the force fields stand at HALF_M)
 ## The Core's own landmarks: Core, arcade, monolith, plinth, arrival.
-const CORE_LANDMARKS := [Vector2(0, 0), Vector2(26, 18), Vector2(-26, 18), Vector2(0, -11.5), Vector2(0, 16), Vector2(26, -18)]
+const CORE_LANDMARKS := [Vector2(0, 0), Vector2(26, 18), Vector2(-26, 18), Vector2(0, -11.5), Vector2(0, 16), Vector2(32, 0)]
 ## Where the player arrives (in front of the Room's door, facing north).
 const ARRIVAL := Vector2(0.0, 16.0)
 const SITE_GRID_M := 16.0  ## site searches try centres on this grid

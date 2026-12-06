@@ -20,7 +20,7 @@ const BAY_SPREAD := 68.0         ## degrees either side of the outward axis
 const REACH := 3.6               ## how close to a vehicle you must be to get in
 ## [centre, clearance] relative to the Core: the Core's disc, arcade, monolith, pads, arrival
 const KEEP_OUT := [[Vector2(0, 0), 30.0], [Vector2(26, 18), 9.0], [Vector2(-26, 18), 7.0],
-	[Vector2(15.5, 9), 4.0], [Vector2(-15.5, 9), 4.0], [Vector2(0, 16), 2.0], [Vector2(28.9, -20.0), 8.0]]  # last: the Post Office
+	[Vector2(15.5, 9), 4.0], [Vector2(-15.5, 9), 4.0], [Vector2(0, 16), 2.0], [Vector2(35.5, 0.0), 8.0]]  # last: the Post Office
 const STATE_COLORS := [Color("#a8e6ff"), Color("#ff8fa0"), Color("#8e97a9")]  # OPEN, LOCKED, UNKNOWN
 
 var vehicles := {}  ## kind → MoonVehicle

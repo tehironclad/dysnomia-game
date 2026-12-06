@@ -2304,7 +2304,9 @@ merged.
   per wallet; `--session=` views never write it). The re-read is real: after the receipt it reads the tx's nonce and the
   wallet's transaction count at the head; lit only if the count moved past the nonce. A failed read leaves it unlit.
   `ScheuchzerLamps` shows his four lamps over every scene while a write is in hand (fades 9 s after).
-- `LedgerFront` (`scripts/world/core/ledger_front.gd`): AT (26, −18), door zone "ledger", compass POST; in the keep-out
+- `LedgerFront` (`scripts/world/core/ledger_front.gd`): AT (32, 0), due east facing the Cone pylon (not (26, −18), the
+  arcade's mirror: the skyline towers' arc behind the Room, `BarColumns` 200°–340° at 36–43 m, would cut into it; first
+  render 2026-12-06 showed a tower beside it), door zone "ledger", compass POST; in the keep-out
   lists (`TerritoryLayout.CORE_LANDMARKS`, `FairSite.KEEP_CLEAR`, `GarageSite.KEEP_OUT`), `QfnQuarters` "post_office".
   Behind it, `LedgerPlace` (`scenes/places/ledger_place.tscn`): the queue is this room's last 7 chain lines (oldest at the
   window; each speaker wears their own specimen once tx.from is read; a new line: the front one is served, STAMPED with its

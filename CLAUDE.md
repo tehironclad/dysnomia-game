@@ -367,7 +367,7 @@
   her five clockwork stuffed bears (her plush; a LAU's curve once read), off the Void's back-left; `--view=court`.
 - The Ledger Quarter (LEARNINGS §55): autoload `Ledger` books every `Wallet.tx_stage` write and lights her Cardinal
   Scheuchzer's four lamps (`Scheuchzer`: simulate · sign · receipt · re-read, her threats for failures; `ScheuchzerLamps`
-  overlay). Her Post Office (`LedgerFront` at (26, −18), door "ledger"; `LedgerPlace`): the room's last 7 lines queue at
+  overlay). Her Post Office (`LedgerFront` at (32, 0), door "ledger"; `LedgerPlace`): the room's last 7 lines queue at
   JOE's window, the statue, your book, the tally wall (`TallyBook` from AFFECTION Transfer logs; `TallyStick`/`TallyMesh`).
   Shots `--scene=res://scenes/places/ledger_place.tscn --view=queue|counter|scheuchzer|tally|book [--ledger-preview=N]`.
 - Her moieties (`Moiety`, LEARNINGS §44): ■ Raven (more Hypobar) / ◆ Eagle (more Epibar) from a player's own bars; yours on

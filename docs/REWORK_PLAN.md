@@ -634,8 +634,7 @@ look-only tour**; characters = **her chip creatures replace the human bodies**; 
   `assets/data/fet_atlas.json`, `FetAtlas`); the ATLAS Duel cabinet plays them on her EDO, YI and Rec figures.
 - **12.20 Arcade boxes** [x] (LEARNINGS §42). Similar games share a cabinet, picked in its menu: eight cabinets for
   every game, cartridge, basin, site game and studio (`ArcadeCatalog.hall()`).
-- **12.21 The Ledger Quarter** [x] (LEARNINGS §55; RESEARCH_UNIQUE_2026-12-06 #2). Her Post Office at the Core (north-east,
-  the arcade's mirror): this room's last NNQ = 7 lines queue at JOE's window, her Cardinal Scheuchzer lights four lamps
+- **12.21 The Ledger Quarter** [x] (LEARNINGS §55; RESEARCH_UNIQUE_2026-12-06 #2). Her Post Office at the Core (due east): this room's last NNQ = 7 lines queue at JOE's window, her Cardinal Scheuchzer lights four lamps
   (simulate · sign · receipt · re-read) for every write anywhere, split tally sticks for every AFFECTION payment in.
 
 ## 6. Verification
