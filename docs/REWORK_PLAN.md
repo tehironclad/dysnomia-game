@@ -649,6 +649,8 @@ look-only tour**; characters = **her chip creatures replace the human bodies**; 
   the colour hierarchy. Next: the ground beyond the plaza, the swap hall's front, materials on the remaining boxes.
 - **12.26 Her Specimen Book** [x] (LEARNINGS §60). Something to find: her organisms, segments, machines, Srung-ma and
   meteorites recorded as you walk; a hunt list with warps (F6) and the compass point at what is next.
+- **12.27 Regolith Rally** [x] (LEARNINGS §61). A checkpoint rally round the territory in the pad's vehicles: out to every
+  quarter and place, home through the arch; beams, a timer, chimes, your best per vehicle.
 
 ## 6. Verification
 

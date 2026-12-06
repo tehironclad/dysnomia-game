@@ -51,6 +51,7 @@ var border: BorderRing
 var roads: TerritoryRoads  # the Core's ring road and roads to every place (scripts/world/roads/)
 var rocks: RockField
 var chat_life: ChatLife  # room chat in the world: bubbles, echoes, glow, tower markers
+var rally: RallySite  # Regolith Rally: a checkpoint rally round the territory from the pad (scripts/world/rally/)
 var book: BookWatch  # her Specimen Book's eye in the world: what you stand by goes in your book (scripts/world/book/)
 var act_loop: ActLoop  # the diegetic loop: act markers, the Steward, the HUD tracker (scripts/world/play/)
 var _settings: PanelContainer
@@ -335,6 +336,17 @@ func _ready() -> void:
 	add_child(roads)
 	_build_roads()
 	_build_rocks()
+	# Regolith Rally (LEARNINGS §61): the start arch at the pad, checkpoints out to every quarter and place.
+	if garage and (view == "" or OS.get_cmdline_user_args().has("--rally")):
+		rally = RallySite.new()
+		add_child(rally)
+		var rp: Array = []
+		for p in _road_places():
+			if String(p["name"]) != "vehicle pad" and String(p["name"]) != "landing ring":
+				rp.append({"name": String(p["name"]), "at": p["at"], "r": float(p.get("r", 0.0))})
+		rally.setup(String(territory["address"]), garage, core, hud, player,
+			func(x, z): return terrain.get_height_at(core.global_position.x + x, core.global_position.z + z) - core.global_position.y, rp)
+		rally.changed.connect(func(): hud.compass.set_places(_compass_places()))
 	await _step("roads", "Markers and the Steward…")
 	# --- Online (Net): other players here, free chat and voice; nothing when offline.
 	if view == "":
@@ -498,6 +510,20 @@ func _frame(view: String) -> void:
 		camera.position = Vector3(0.0, core_h + 2.0, 40.0)
 		camera.look_at(Vector3(0.0, core_h + 40.0, -170.0))
 		camera.fov = 70.0
+	elif view == "rally" and rally:
+		# Regolith Rally (LEARNINGS §61): behind the start arch, looking out along the course at the first beams
+		rally.preview()
+		var st := core.global_position + Vector3(rally._start.x, 0, rally._start.y)
+		var first: Vector2 = rally.cps[0]["at"]
+		var dir := (Vector2(first.x, first.y) - rally._start).normalized()
+		var perp := Vector3(-dir.y, 0, dir.x)
+		var eye := st + perp * 15.0 - Vector3(dir.x, 0, dir.y) * 8.0
+		eye.y = terrain.get_height_at(eye.x, eye.z) + 3.0
+		camera.position = eye
+		var tgt := st + Vector3(dir.x, 0, dir.y) * 50.0
+		tgt.y = terrain.get_height_at(tgt.x, tgt.z) + 6.0
+		camera.look_at(tgt)
+		camera.fov = 66.0
 	elif view == "land_near":
 		# The ground just past the plaza at eye level: the Core plain, a tie-bar, the ring road, the rim (LEARNINGS §59)
 		camera.position = Vector3(26.0, core_h + 1.7, 30.0)
@@ -835,6 +861,8 @@ func _compass_places() -> Array:
 	if bog and bog.patches.has("e"):  # her Cedar Bog's station (BogFauna): her Sun and the model's numbers
 		out.append({"name": "BOG", "at": bog.patches["e"]})
 	out.append_array(_book_places())
+	if rally:
+		out = rally.places() + out  # a running rally's next checkpoint comes first
 	return out
 
 

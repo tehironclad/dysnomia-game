@@ -390,6 +390,9 @@
   `finds_of(q)`, `quarter_at`, the hunt `index_of`; your record in `user://specimen_book.cfg` per wallet), `BookWatch` (arrival,
   quarters past 130 m, awake Srung-ma, crater meteorites; ticker + chime), `SpecimenBookPanel` (F6 `specimen_book`; warps to where
   the missing live), compass marks via `territory_v2._book_places`. Check `tools/probe_book.gd -- --book-write`; shot `--book=<page>`.
+- Regolith Rally (LEARNINGS §61): `RallyPlan` (pure course: the four quarters at 200 m + road places at their edge, clockwise from the
+  arch, home; best times in `user://rally.cfg`) and `RallySite` (arch past the pad, Use while driving starts; light-beam checkpoints,
+  compass + timer, abandon on getting out). Check `tools/probe_rally.gd`; shot `--view=rally --rally`.
 - Her moieties (`Moiety`, LEARNINGS §44): ■ Raven (more Hypobar) / ◆ Eagle (more Epibar) from a player's own bars; yours on
   the identity card, everyone's here on tower tags/bands, remote tags and the HUD's SIDES HERE. The music is in her 22
   (`Edo22`: 22 equal steps, the territory's EDO-22 detent as tonic) for the drone, block notes and the rave.

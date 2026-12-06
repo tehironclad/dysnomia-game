@@ -2462,3 +2462,20 @@ specimen books: `SpecimenBook` (pure catalogue + rules + your record), `BookWatc
   the missing quarters' forms (kingdom sigil + name) and the nearest unfound awake Srung-ma; a find takes it off.
 - Checks: `tests/test_specimen_book.gd`; `tools/probe_book.gd -- --book-write` (walks every quarter and awake Srung-ma
   headlessly into a scratch book). Shot: `screenshot.gd -- --book[=organisms|forms|srungma|meteorites] [--book-write]`.
+
+## 61. Regolith Rally: a checkpoint rally round the territory (2026-12-06)
+
+Asked for alongside the Specimen Book ("more gameplay things"). `RallyPlan` (pure) + `RallySite` (at the pad).
+
+- **The course** is the territory's own (`RallyPlan.course(start, places)`): the four quarters' far land at 200 m (where
+  her segment chains lie, so a run also fills the book's quarters) and each road place (`territory_v2._road_places`:
+  the fair, the swap hall, the landmark from Settlement), a place's checkpoint just outside its footprint on the Core's
+  side (or its far side when that is too near the Core), clockwise round the Core from the start arch, home through the
+  arch. Kept 30 m off the border; checkpoints within a pass of each other merge. Same for everyone.
+- **A run**: drive a pad vehicle through the arch (9 m past the pad, on its outward side) and press Use. Each checkpoint
+  is a beam of light (the next bright, the one after faint) with a ground ring of `PASS_M` = 13 m; its name and distance
+  are on the compass (`RallySite.places()`, first in `_compass_places`) and a timer sits under the compass. A chime per
+  checkpoint, a fanfare for a new best. Getting out abandons the run. The how-to card (`GameHowto`) opens on the start.
+- **Times are yours**: `user://rally.cfg`, per territory and vehicle kind, on this machine; never posted, never a chain fact.
+- Checks: `tests/test_rally.gd`; `tools/probe_rally.gd` (gets in the rover, carries it through every checkpoint, checks the
+  finish; scratch times file). Shot: `screenshot.gd -- --view=rally --rally`.
