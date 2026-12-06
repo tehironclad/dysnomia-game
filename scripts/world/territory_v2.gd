@@ -208,6 +208,11 @@ func _ready() -> void:
 	ledger.position = Vector3(LedgerFront.AT.x, terrain.get_height_at(core.global_position.x + LedgerFront.AT.x, core.global_position.z + LedgerFront.AT.y) - core_y - 0.3, LedgerFront.AT.y)
 	ledger.look_at(core.global_position + Vector3(0.0, ledger.global_position.y - core.global_position.y, 0.0), Vector3.UP, true)
 	Solid.box(ledger, Vector3(10.0, 5.6, 7.0), Vector3(0.0, 2.8, -3.5))
+	var props := PlazaProps.new()  # the plaza furnished: streetlamps round the kerb, benches facing the Heart
+	core.add_child(props)
+	props.build(DeepField.to_color(terrain.params["color"]))
+	PlazaProps.cluster(arcade, Vector3(6.4, 0.0, 0.9), -0.3)
+	PlazaProps.cluster(ledger, Vector3(-6.0, 0.0, 0.9), 0.4)
 	arcade_roof = ArcadeRoof.new()  # Galactic Golf on the arcade's roof (every territory; LEARNINGS §36)
 	arcade_roof.name = "ArcadeRoof"
 	arcade.add_child(arcade_roof)
