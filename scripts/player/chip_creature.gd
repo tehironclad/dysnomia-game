@@ -117,9 +117,9 @@ static func centre(skeleton: Skeleton3D) -> Vector3:
 ## Moves the shoulders out to the package's edges, level with the arm pins (6 and 15). Changes upperarm_l/r's rest
 ## and pose position on this skeleton only (each avatar instantiates its own rig). Idempotent.
 static func shift_arms(skeleton: Skeleton3D) -> void:
-	if skeleton.has_meta("chip_arms"):
+	if String(skeleton.get_meta("arms", "")) == "chip":
 		return
-	skeleton.set_meta("chip_arms", true)
+	skeleton.set_meta("arms", "chip")  # (TeddyBear.shift_arms sets "bear": whichever body is worn last places them)
 	var c := centre(skeleton)
 	for pair in [["upperarm_r", ARM_R, -1.0], ["upperarm_l", ARM_L, 1.0]]:
 		var b := skeleton.find_bone(pair[0])

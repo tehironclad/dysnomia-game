@@ -84,9 +84,37 @@ static func girth(des: Dictionary, t: float) -> float:
 
 # --- the mesh -------------------------------------------------------------------------------------------------------------
 
+## Where the shoulders sit: on the body's upper flanks, well below the head (2026-12-06: at the chip creature's package
+## edge they rose to the head's lower rim, and standing, the arms read as growing out of its cheeks).
+const SHOULDER := Vector3(0.265, 1.17, 0.02)
+
+
+## Pure: a shoulder's global rest position (`side` +1 left, −1 right): just inside the body's surface at SHOULDER's height.
+static func shoulder_at(side: float) -> Vector3:
+	return Vector3(side * SHOULDER.x, SHOULDER.y, SHOULDER.z)
+
+
+## Moves the shoulders to the bear's (the rest of upperarm_l/r on this skeleton only; idempotent; replaces the chip
+## creature's if it wore one before).
+static func shift_arms(skeleton: Skeleton3D) -> void:
+	if String(skeleton.get_meta("arms", "")) == "bear":
+		return
+	skeleton.set_meta("arms", "bear")
+	for pair in [["upperarm_l", 1.0], ["upperarm_r", -1.0]]:
+		var b := skeleton.find_bone(pair[0])
+		if b < 0:
+			continue
+		var parent := skeleton.get_bone_parent(b)
+		var pg := skeleton.get_bone_global_rest(parent) if parent >= 0 else Transform3D()
+		var rest := skeleton.get_bone_rest(b)
+		rest.origin = pg.affine_inverse() * shoulder_at(pair[1])
+		skeleton.set_bone_rest(b, rest)
+		skeleton.set_bone_pose_position(b, rest.origin)
+
+
 static func mesh(skeleton: Skeleton3D, body_kind: String, des: Dictionary) -> ArrayMesh:
-	ChipCreature.shift_arms(skeleton)
-	var key := body_kind + "|chibi|" + String(des["key"])
+	shift_arms(skeleton)
+	var key := body_kind + "|chibi2|" + String(des["key"])
 	if _meshes.has(key):
 		return _meshes[key]
 	var st := SurfaceTool.new()
@@ -118,7 +146,7 @@ static func mesh(skeleton: Skeleton3D, body_kind: String, des: Dictionary) -> Ar
 		var ua: Transform3D = g.call("upperarm" + s)
 		var la: Transform3D = g.call("lowerarm" + s)
 		var hd: Transform3D = g.call("hand" + s)
-		var root := Vector3(ua.origin.x * 0.62, ua.origin.y - 0.03, ua.origin.z)
+		var root := Vector3(ua.origin.x * 0.7, ua.origin.y, ua.origin.z)  # sunk into the flank, so the arm grows out of the body
 		var paw := la.origin.lerp(hd.origin, 0.38)
 		_capsule(st, bi.call("upperarm" + s), root, la.origin, 0.12, 0.11, Part.FUR)
 		_capsule(st, bi.call("lowerarm" + s), la.origin, paw, 0.11, 0.115, Part.FUR)

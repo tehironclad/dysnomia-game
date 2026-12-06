@@ -61,8 +61,17 @@ func test_mesh_print_and_avatar() -> void:
 			if img.get_pixel(x, y).a > 0.5:
 				lit += 1
 	check(lit > 40, "the curve, the Shio, the Rod and the Cone are drawn (%d)" % lit)
+	# The shoulders sit on the body's upper flanks, clear below the head (they once rose to its cheeks).
+	var sk := av.skeleton
+	for pair in [["upperarm_l", 1.0], ["upperarm_r", -1.0]]:
+		var at := sk.get_bone_global_rest(sk.find_bone(pair[0])).origin
+		check(at.distance_to(TeddyBear.shoulder_at(pair[1])) < 0.001, "%s on the bear's shoulder" % pair[0])
+		var head_bottom := TeddyBear.HEAD_C.y - TeddyBear.HEAD_R.y * TeddyBear.head_scale(d)
+		check(at.y < head_bottom - 0.15, "%s %.2f m under the head" % [pair[0], head_bottom - at.y])
 	av.set_tardigrade({})
 	check(av.find_child("LauBear", true, false) == null, "no design: back to the chip")
+	var l := sk.get_bone_global_rest(sk.find_bone("upperarm_l")).origin
+	check(absf(l.x - (ChipCreature.SIDE * 0.5 + 0.03)) < 0.001, "back to the chip: its shoulders at the package's edge")
 	av.queue_free()
 
 
