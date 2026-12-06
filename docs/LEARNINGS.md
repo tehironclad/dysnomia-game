@@ -1288,6 +1288,18 @@ H2O 2,016 flavour numbers.
   and the particle emitters.
 - **Previews:** `screenshot.gd -- --weather=storm|meteors[:strength]` holds the weather at full strength (meteors
   held mid-flight: a software renderer's frames are seconds long), labelled PREVIEW in the Inspector; never the chain.
+- **Three more kinds (2026-12-06, the owner: "more weather").** Carved out of the clear share, so every window that
+  was a storm or a shower still is (tested): **a solar storm 8 %** (`flare`, 18–30 blocks: the sky shader's curtains
+  lifted high and quick with a red crown, day or night, and `StaticSparks`: jagged arcs from the regolith near the
+  camera, a flash and the "zap" cue; charged dust and metal on an airless body), **a methane frost 7 %** (`frost`,
+  24–40 blocks: Eris's own ice frozen out onto the regolith, the terrain shader's `frost` rime with a view-dependent
+  glitter near the eye; `WeatherForecast.frost_at` forms it over 4 blocks, keeps it while it lasts and sublimates it
+  by the window's end, the same on every machine) and **an eclipse 5 %** (`eclipse`, 6–10 blocks: Eris's shadow over
+  the sun: the disc goes dark, a corona ring and streamers, the stars brighter, the sunlight to a twentieth; only
+  seen while the sun is up). Clear is now 34 %. Names and colours: `WeatherForecast.NAMES`/`COLORS`/`what_of`, used
+  by the ticker, the front door's board and the Inspector. Cues "flare", "zap", "frost", "eclipse". Shots:
+  `--weather=flare|frost|eclipse[:strength]` with `--view=horizon` (along the horizon from 150 m south) or
+  `--view=sun --day-fraction=0.42` (straight at the sun).
 - **Your own music** (`MusicJukebox`, autoload `Jukebox`, SERVER.md §8e): every .ogg/.mp3/.wav in `user://music`
   (Settings › Music › Open folder) and one folder of your choice, on the Music bus; `,` `;` `.` previous / pause /
   next; the territory score ducks under it. **Song requests** over the game server: `C_SONG` 60 / `S_SONG` 120

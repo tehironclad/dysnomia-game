@@ -40,7 +40,7 @@ static func events(hash_hex: String, window_start: int, head: int, territories: 
 
 ## Pure: one line for an event: "RatKing QING · meteor shower now, ~2 min left" / "… dust storm in ~7 min".
 static func line(ev: Dictionary) -> String:
-	var what := "dust storm" if ev["kind"] == "storm" else "meteor shower"
+	var what := WeatherForecast.name_of(String(ev["kind"]))
 	if ev["phase"] == "during":
 		return "%s · %s now, ~%s left" % [ev["name"], what, WeatherForecast.minutes(int(ev["blocks_left"]))]
 	return "%s · %s in ~%s (block %d)" % [ev["name"], what, WeatherForecast.minutes(int(ev["blocks_until"])), int(ev["start"])]
@@ -48,7 +48,7 @@ static func line(ev: Dictionary) -> String:
 
 ## Pure: the short form for a narrow card: "RatKing QING · shower in ~7 min".
 static func short_line(ev: Dictionary) -> String:
-	var what := "storm" if ev["kind"] == "storm" else "shower"
+	var what := WeatherForecast.name_of(String(ev["kind"]), true)
 	var name := String(ev["name"])
 	if name.length() > 22:
 		name = name.left(21) + "…"

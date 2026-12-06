@@ -3,7 +3,11 @@ extends RefCounted
 ## Weather from the chain (2026-11-29). Dysnomia has no air, so most of the time the
 ## sky is clear: stars, Eris, the sun. Every now and then something rolls through:
 ## an electrostatic dust storm (lofted regolith; lunar "horizon glow" scaled up) or
-## a meteor shower. Which, when and how hard is a real number: the chain's own
+## a meteor shower; since 2026-12-06 also a solar storm (the sun's particles light
+## curtains and throw static sparks), a methane frost (Eris's own ice, frozen out of
+## the dark onto the regolith, sublimating after) or an eclipse (Eris's shadow over
+## the sun). The new kinds were carved out of the clear share, so a window that was a
+## storm or a shower before still is. Which, when and how hard is a real number: the chain's own
 ## block hashes, so every player at a territory sees the same weather at the same
 ## moment, and nobody (not the server, not this machine) picks it.
 ##
@@ -18,16 +22,39 @@ extends RefCounted
 
 const WINDOW_BLOCKS := 180        ## ~30 min at PulseChain's ~10 s blocks
 const STORM_PCT := 18             ## windows with a dust storm
-const METEORS_PCT := 28           ## windows with a meteor shower (the rest are clear)
+const METEORS_PCT := 28           ## windows with a meteor shower
+const FLARE_PCT := 8              ## windows with a solar storm (2026-12-06; from the clear share)
+const FROST_PCT := 7              ## windows with a methane frost
+const ECLIPSE_PCT := 5            ## windows with Eris's shadow over the sun (the rest are clear)
 const LEAD_MIN_BLOCKS := 12       ## an event never starts in the window's first 2 minutes…
 const TAIL_KEEP_BLOCKS := 40      ## …and always ends before the window does
 const STORM_MIN_BLOCKS := 14      ## ~2.5 min
 const STORM_SPAN_BLOCKS := 12     ## up to ~4.5 min
 const METEORS_MIN_BLOCKS := 9     ## ~1.5 min
 const METEORS_SPAN_BLOCKS := 9    ## up to ~3 min
+const FLARE_MIN_BLOCKS := 18      ## ~3 min
+const FLARE_SPAN_BLOCKS := 12     ## up to ~5 min
+const FROST_MIN_BLOCKS := 24      ## lies ~4 min…
+const FROST_SPAN_BLOCKS := 16     ## …up to ~7 min, then sublimates by the window's end
+const ECLIPSE_MIN_BLOCKS := 6     ## ~1 min of shadow
+const ECLIPSE_SPAN_BLOCKS := 4    ## up to ~1.7 min
 const SPARKLE_ONE_IN := 4         ## blocks that throw one shooting star
 
-const KINDS := ["clear", "storm", "meteors"]
+const KINDS := ["clear", "storm", "meteors", "flare", "frost", "eclipse"]
+## Plain names: [long, short] (the HUD, the front door's board, the Inspector).
+const NAMES := {"storm": ["dust storm", "storm"], "meteors": ["meteor shower", "shower"], "flare": ["solar storm", "solar storm"],
+	"frost": ["methane frost", "frost"], "eclipse": ["eclipse (Eris's shadow)", "eclipse"]}
+const SPANS := {"storm": [STORM_MIN_BLOCKS, STORM_SPAN_BLOCKS], "meteors": [METEORS_MIN_BLOCKS, METEORS_SPAN_BLOCKS],
+	"flare": [FLARE_MIN_BLOCKS, FLARE_SPAN_BLOCKS], "frost": [FROST_MIN_BLOCKS, FROST_SPAN_BLOCKS],
+	"eclipse": [ECLIPSE_MIN_BLOCKS, ECLIPSE_SPAN_BLOCKS]}
+
+
+const COLORS := {"storm": Color("#e0c9a8"), "meteors": Color("#ffe9b0"), "flare": Color("#ff9ad5"), "frost": Color("#cfe6ff"),
+	"eclipse": Color("#d8d4ff")}
+
+
+static func name_of(kind: String, short: bool = false) -> String:
+	return String(NAMES.get(kind, ["clear", "clear"])[1 if short else 0])
 
 
 ## The window a block belongs to and that window's first block.
@@ -56,14 +83,16 @@ static func decide(hash_hex: String, address: String, start: int) -> Dictionary:
 	if not _is_hash(hash_hex):
 		return out
 	var roll := draw(hash_hex, address, 1) % 100
-	if roll < STORM_PCT:
-		out["kind"] = "storm"
-	elif roll < STORM_PCT + METEORS_PCT:
-		out["kind"] = "meteors"
-	else:
+	var edge := 0
+	for k in [["storm", STORM_PCT], ["meteors", METEORS_PCT], ["flare", FLARE_PCT], ["frost", FROST_PCT], ["eclipse", ECLIPSE_PCT]]:
+		edge += int(k[1])
+		if roll < edge:
+			out["kind"] = String(k[0])
+			break
+	if out["kind"] == "clear":
 		return out
-	var min_len := STORM_MIN_BLOCKS if out["kind"] == "storm" else METEORS_MIN_BLOCKS
-	var span := STORM_SPAN_BLOCKS if out["kind"] == "storm" else METEORS_SPAN_BLOCKS
+	var min_len: int = SPANS[out["kind"]][0]
+	var span: int = SPANS[out["kind"]][1]
 	var length := min_len + draw(hash_hex, address, 3) % (span + 1)
 	var latest := WINDOW_BLOCKS - TAIL_KEEP_BLOCKS - length
 	var offset := LEAD_MIN_BLOCKS + draw(hash_hex, address, 2) % maxi(1, latest - LEAD_MIN_BLOCKS)
@@ -148,6 +177,24 @@ static func dust_at(forecast: Dictionary, head: int) -> float:
 	return float(forecast.get("strength", 0.0)) * (1.0 - float(head - e) / float(window_end - e))
 
 
+## How much frost lies on the ground at `head` (0..1): it forms over the first blocks of the event, lies while it lasts and
+## sublimates after, gone by the window's end (every machine the same).
+static func frost_at(forecast: Dictionary, head: int) -> float:
+	if String(forecast.get("kind", "")) != "frost" or int(forecast.get("start", -1)) < 0:
+		return 0.0
+	var s := int(forecast["start"])
+	var e := int(forecast["end"])
+	var st := float(forecast.get("strength", 0.0))
+	if head < s:
+		return 0.0
+	if head < e:
+		return st * clampf(float(head - s + 1) / 4.0, 0.0, 1.0)
+	var window_end := (int(forecast.get("window", 0)) + 1) * WINDOW_BLOCKS
+	if head >= window_end or window_end <= e:
+		return 0.0
+	return st * (1.0 - float(head - e) / float(window_end - e))
+
+
 ## Plain words for the HUD and the Inspector.
 static func describe(forecast: Dictionary, head: int) -> String:
 	var kind := String(forecast.get("kind", "clear"))
@@ -155,8 +202,7 @@ static func describe(forecast: Dictionary, head: int) -> String:
 	var decided := "decided by block %d's hash" % (int(forecast.get("window", 0)) * WINDOW_BLOCKS)
 	if kind == "clear":
 		return "Clear until block %d (%s)." % [(int(forecast.get("window", 0)) + 1) * WINDOW_BLOCKS, decided]
-	var what := "a dust storm from the %s" % compass(float(forecast.get("azimuth_deg", 0.0))) if kind == "storm" \
-		else "a meteor shower, radiant %s %d° up" % [compass(float(forecast.get("azimuth_deg", 0.0))), int(forecast.get("elevation_deg", 0.0))]
+	var what := what_of(forecast)
 	var strength := "strength %d %%" % int(round(float(forecast.get("strength", 0.0)) * 100.0))
 	match String(st["phase"]):
 		"before":
@@ -164,6 +210,23 @@ static func describe(forecast: Dictionary, head: int) -> String:
 		"during":
 			return "Now: %s, until block %d (~%s left), %s; %s." % [what, int(forecast["end"]), minutes(int(st["blocks_left"])), strength, decided]
 	return "Passed: %s, blocks %d–%d; clear now (%s)." % [what, int(forecast["start"]), int(forecast["end"]) - 1, decided]
+
+
+## "a dust storm from the SW", "a meteor shower, radiant NE 40° up", "a solar storm", "a methane frost", "an eclipse…".
+static func what_of(forecast: Dictionary) -> String:
+	var az := compass(float(forecast.get("azimuth_deg", 0.0)))
+	match String(forecast.get("kind", "clear")):
+		"storm":
+			return "a dust storm from the %s" % az
+		"meteors":
+			return "a meteor shower, radiant %s %d° up" % [az, int(forecast.get("elevation_deg", 0.0))]
+		"flare":
+			return "a solar storm (high curtains, static sparks)"
+		"frost":
+			return "a methane frost (the regolith rimed, sublimating after)"
+		"eclipse":
+			return "an eclipse: Eris's shadow over the sun"
+	return "clear"
 
 
 static func minutes(blocks: int) -> String:

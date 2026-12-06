@@ -1071,7 +1071,7 @@ func _show_weather(evs: Array, head: int) -> void:
 		l.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 		l.tooltip_text = WeatherBoard.line(ev)
 		l.mouse_filter = Control.MOUSE_FILTER_PASS
-		l.add_theme_color_override("font_color", Color("#e0c9a8") if ev["kind"] == "storm" else Color("#ffe9b0"))
+		l.add_theme_color_override("font_color", WeatherForecast.COLORS.get(String(ev["kind"]), Color("#ffe9b0")))
 		row.add_child(l)
 		var b := Button.new()
 		b.text = "Go"

@@ -35,6 +35,10 @@ uniform vec3 dust_color : source_color = vec3(0.47, 0.42, 0.36);
 uniform vec3 aurora_color : source_color = vec3(0.35, 1.0, 0.6);
 // A City's aurora (Development tier ≥ 4), as bright as its energy (Epibar total).
 uniform float aurora = 0.0;
+// A solar storm (SkyWeather, from a window's hash): the sun's particles light curtains high and red over the green.
+uniform float flare = 0.0;
+// Eris's shadow on Dysnomia (SkyWeather, from a window's hash): the sun's disc goes dark, its corona and the stars show.
+uniform float eclipse = 0.0;
 // The sky's clock, set by DeepFieldSky only while there is an aurora or a storm (a
 // few times a second), so ordinary skies never re-render every frame.
 uniform float sky_time = 0.0;
@@ -123,17 +127,22 @@ float mandel_glow(vec2 p, float px) {
 
 void sky() {
 	vec3 d = EYEDIR;
-	vec3 col = base_color + stars(d);
+	vec3 col = base_color + stars(d) * (1.0 + eclipse * 0.9);
 	vec3 so = vec3(mod(star_seed, 97.0), mod(star_seed * 0.37, 89.0), mod(star_seed * 0.11, 83.0));
 	if (!simple) {
-	if (aurora > 0.0) {
-		// Curtains: vertical streaks low over the horizon, waving slowly.
+	float au = max(aurora, flare);
+	if (au > 0.0) {
+		// Curtains: vertical streaks low over the horizon, waving slowly; a solar storm lifts them high and quick.
 		float az = atan(d.z, d.x);
-		float wave = sin(az * 7.0 + sky_time * 0.08 + n_noise(vec3(az * 3.0, sky_time * 0.05, 0.0)) * 4.0);
-		float curtain = smoothstep(0.03, 0.12, d.y) * (1.0 - smoothstep(0.14, 0.32, d.y));
-		float patch = smoothstep(0.45, 0.75, n_fbm(vec3(az * 1.3, 0.0, sky_time * 0.01) + so * 0.1));
-		float streaks = 0.5 + 0.5 * sin(az * 90.0 + n_noise(vec3(az * 20.0, d.y * 6.0, sky_time * 0.1)) * 6.0);
-		col += mix(aurora_color, vec3(0.35, 1.0, 0.6), 0.5) * curtain * patch * (0.4 + 0.6 * wave) * streaks * aurora * 0.22;
+		float speed = 1.0 + flare * 5.0;
+		float wave = sin(az * 7.0 + sky_time * 0.08 * speed + n_noise(vec3(az * 3.0, sky_time * 0.05 * speed, 0.0)) * 4.0);
+		float curtain = smoothstep(0.03, 0.12, d.y) * (1.0 - smoothstep(0.14 + flare * 0.3, 0.32 + flare * 0.45, d.y));
+		float patch = smoothstep(0.45 - flare * 0.25, 0.75, n_fbm(vec3(az * 1.3, 0.0, sky_time * 0.01 * speed) + so * 0.1));
+		float streaks = 0.5 + 0.5 * sin(az * 90.0 + n_noise(vec3(az * 20.0, d.y * 6.0, sky_time * 0.1 * speed)) * 6.0);
+		vec3 green = mix(aurora_color, vec3(0.35, 1.0, 0.6), 0.5 + 0.5 * flare);
+		float top = smoothstep(0.12, 0.4, d.y);   // a storm's red crowns the green
+		vec3 tint = mix(green, vec3(1.0, 0.25, 0.42), top * flare);
+		col += tint * curtain * patch * (0.4 + 0.6 * wave) * streaks * (aurora * 0.22 + flare * 0.85);
 	}
 	}
 
@@ -213,7 +222,15 @@ void sky() {
 		float sd = acos(clamp(dot(d, LIGHT0_DIRECTION), -1.0, 1.0));
 		// Small hot disc + a soft halo so the sun reads as the sun (no air: no blue sky)
 		float above = smoothstep(-0.05, 0.08, LIGHT0_DIRECTION.y);
-		col += vec3(1.0, 0.96, 0.9) * (exp(-sd * sd / 0.00004) * 6.0 + exp(-sd / 0.03) * 0.35 * above + exp(-sd / 0.12) * 0.06 * above);
+		col += vec3(1.0, 0.96, 0.9) * (exp(-sd * sd / 0.00004) * 6.0 * (1.0 - 0.985 * eclipse) + (exp(-sd / 0.03) * 0.35 + exp(-sd / 0.12) * 0.06) * above * (1.0 - 0.9 * eclipse));
+		if (eclipse > 0.0) {
+			// The corona: a pearly ring and streamers round the dark disc.
+			vec3 sr = normalize(cross(LIGHT0_DIRECTION, vec3(0.0, 1.0, 0.0)));
+			vec3 su = cross(sr, LIGHT0_DIRECTION);
+			float ca = atan(dot(d, su), dot(d, sr));
+			float streamers = 0.6 + 0.4 * sin(ca * 5.0 + 1.3) * sin(ca * 3.0);
+			col += vec3(0.92, 0.94, 1.0) * eclipse * above * (exp(-pow((sd - 0.0075) / 0.0022, 2.0)) * 2.2 + exp(-max(sd - 0.007, 0.0) / 0.03) * 0.55 * streamers);
+		}
 	}
 
 	// A dust storm: sheets of lofted regolith blowing past, thickest at the horizon,

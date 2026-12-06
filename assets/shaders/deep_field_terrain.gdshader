@@ -54,6 +54,7 @@ uniform float organism_k = 0.0;      // her organism's number (0–18): it phase
 uniform float ink_texel = 1.0;       // metres per ink texel: lines never thinner than the field can hold
 uniform float ink_px = 0.9;          // the ink's least width in pixels (wider on a lifted neighbour, seen from afar)
 uniform float dust_settled = 0.0;    // 0..1: regolith a storm lofted, settled over everything (SkyWeather; fades by block)
+uniform float frost = 0.0;           // 0..1: methane frost on the regolith (SkyWeather; from a window's hash; sublimates by block)
 // Roads (TerritoryRoads): distance to the nearest road, 0..1 = 0..road_field_m metres,
 // over the territory square. Routed from the territory's own ground and places.
 uniform bool has_roads = false;
@@ -261,8 +262,18 @@ void fragment() {
 	albedo *= 1.0 - 0.3 * steep;
 	// Settled storm dust: a pale, dull film over everything but the steepest faces.
 	albedo = mix(albedo, vec3(0.60, 0.55, 0.48) * grain, dust_settled * 0.4 * (1.0 - steep));
+	// Methane frost (Eris's own ice, frozen out of the dark): a pale blue-white rime, thinner on slopes and roads, and near
+	// the eye a glitter of crystals that catch the light as you move (a per-cell hash shifted by the view).
+	float fr = frost * (1.0 - 0.75 * steep) * (1.0 - 0.8 * on_road) * (0.75 + 0.25 * grain);
+	albedo = mix(albedo, vec3(0.62, 0.69, 0.78) * (0.85 + 0.15 * grain), fr * 0.7);
+	if (fr > 0.0) {
+		vec2 cell = floor(world_pos.xz * 11.0);
+		float g = fract(sin(dot(cell, vec2(12.9898, 78.233))) * 43758.5453);
+		float tw = step(0.993, fract(g * 91.7 + dot(VIEW, vec3(3.1, 1.7, 2.3)) * 3.0));
+		light += vec3(0.75, 0.86, 1.0) * tw * fr * 0.9 * eye_f;
+	}
 	ALBEDO = albedo * ground_lift;
-	ROUGHNESS = mix(mix(0.92, texture(regolith_rough, uv1).r, near_f * 0.6), 0.7, on_road);
-	SPECULAR = 0.05;
+	ROUGHNESS = mix(mix(mix(0.92, texture(regolith_rough, uv1).r, near_f * 0.6), 0.7, on_road), 0.38, fr * 0.6);
+	SPECULAR = mix(0.05, 0.35, fr);
 	EMISSION = light;
 }

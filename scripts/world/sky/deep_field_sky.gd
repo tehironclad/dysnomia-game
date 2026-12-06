@@ -166,6 +166,30 @@ func storm() -> float:
 	return _storm
 
 
+## A solar storm's curtains (SkyWeather, from a window's hash), 0..1: day or night, higher and quicker than a City's.
+func set_flare(strength: float) -> void:
+	_flare = clampf(strength, 0.0, 1.0)
+	if material:
+		material.set_shader_parameter("flare", _flare * (0.35 + 0.65 * maxf(_night, 0.0)))
+
+
+## Eris's shadow on the sun (SkyWeather, from a window's hash), 0..1: the disc darkens, the corona and stars show, the
+## sunlight falls to a twentieth.
+func set_eclipse(amount: float) -> void:
+	var v := clampf(amount, 0.0, 1.0)
+	if is_equal_approx(v, _eclipse):
+		return
+	_eclipse = v
+	if material:
+		material.set_shader_parameter("eclipse", _eclipse)
+	if _last_fraction >= 0.0:
+		_place_sun(_last_fraction)
+
+
+var _flare := 0.0
+var _eclipse := 0.0
+
+
 ## How much of its full daylight the sun gives now (0 at night), before any storm dims it.
 func sun_fraction() -> float:
 	if _sun == null or _last_fraction < 0.0:
@@ -202,7 +226,7 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
-	if (_aurora > 0.0 or _storm > 0.0) and material:
+	if (_aurora > 0.0 or _storm > 0.0 or _flare > 0.0) and material:
 		_aurora_t += delta
 		if fmod(_aurora_t, 0.25) < delta:  # 4 Hz: the curtains / dust sheets drift, the sky isn't redrawn every frame
 			material.set_shader_parameter("sky_time", _aurora_t)
@@ -231,7 +255,7 @@ func _place_sun(frac: float) -> void:
 	# brighter than a full moon, and eyes adapt: by day the land gets real, hard,
 	# airless sunlight (black sky, sharp shadows). Night falls to the filaments.
 	# A dust storm veils the sun: down to a third of its light at full strength.
-	_sun.light_energy = clampf(elev * 3.0, 0.0, 1.0) * SUN_MAX_ENERGY * (1.0 - 0.65 * _storm)
+	_sun.light_energy = clampf(elev * 3.0, 0.0, 1.0) * SUN_MAX_ENERGY * (1.0 - 0.65 * _storm) * (1.0 - 0.95 * _eclipse)
 	if material:
 		material.set_shader_parameter("sun_dir", dir)  # Eris is lit by the sun even while it is below our horizon
 	_sun.visible = elev > -0.05
@@ -241,6 +265,7 @@ func _place_sun(frac: float) -> void:
 		_night = n
 		if material:
 			material.set_shader_parameter("aurora", _aurora * (0.15 + 0.85 * n))  # an aurora is a night thing
+			material.set_shader_parameter("flare", _flare * (0.35 + 0.65 * n))
 		night_changed.emit(n)
 
 

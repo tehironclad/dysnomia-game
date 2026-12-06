@@ -32,6 +32,12 @@ var env: Environment
 var hud: HudV2
 var storm: DustStorm
 var meteors: MeteorShower
+var sparks: StaticSparks       ## a solar storm's static (2026-12-06)
+var flare := 0.0               ## a solar storm's, 0..1, ramped
+var eclipse := 0.0             ## Eris's shadow, 0..1, ramped
+var _flare_target := 0.0
+var _eclipse_target := 0.0
+var _frost := -1.0
 var forecast := {}
 var head := -1
 var intensity := 0.0        ## the storm's, 0..1, ramped
@@ -72,6 +78,10 @@ func setup(p_sky: DeepFieldSky, p_env: Environment, p_hud: HudV2, height_at: Cal
 	add_child(meteors)
 	meteors.setup(height_at)
 	meteors.struck.connect(_on_struck)
+	sparks = StaticSparks.new()
+	sparks.name = "StaticSparks"
+	add_child(sparks)
+	sparks.setup(height_at)
 	_remember_fog()
 	var cfg := get_node_or_null("/root/Config")
 	if cfg and "weather_enabled" in cfg:
@@ -165,7 +175,7 @@ func _announce_forecast() -> void:
 	if _announced.has(key):
 		return
 	_announced[key] = true
-	var what := "DUST STORM" if forecast["kind"] == "storm" else "METEOR SHOWER"
+	var what := WeatherForecast.name_of(String(forecast["kind"])).to_upper()
 	hud.ticker("FORECAST · %s at block %d (~%s) · from block %d's hash" % [what, int(forecast["start"]),
 		WeatherForecast.minutes(int(st["blocks_until"])), int(forecast["window"]) * WeatherForecast.WINDOW_BLOCKS],
 		DeepFieldTheme.MUTED, 30.0)
@@ -181,6 +191,8 @@ func _apply_state() -> void:
 		_target = float(forecast.get("strength", 0.0))
 	else:
 		_target = 0.0
+	_flare_target = float(forecast.get("strength", 0.0)) if during and kind == "flare" else 0.0
+	_eclipse_target = 1.0 if during and kind == "eclipse" else 0.0
 	var shower := during and kind == "meteors"
 	if shower != meteors.is_on():
 		meteors.set_shower(shower, float(forecast.get("strength", 0.0)), float(forecast.get("azimuth_deg", 0.0)), float(forecast.get("elevation_deg", 40.0)))
@@ -195,6 +207,13 @@ func _apply_state() -> void:
 					int(forecast["start"]), int(forecast["end"]) - 1, decided], Color("#e0c9a8"), 30.0)
 				Cues.play(self, "storm")
 				_steward_says("storm")
+			elif kind in ["flare", "frost", "eclipse"]:
+				var words := {"flare": "SOLAR STORM · curtains overhead, static in the regolith (keep clear of the sparks)",
+					"frost": "METHANE FROST · Eris's ice freezes out onto the regolith; it sublimates after",
+					"eclipse": "ECLIPSE · Eris's shadow crosses the sun: the corona and the stars come out"}
+				hud.ticker("%s · blocks %d–%d · decided by block %d's hash" % [words[kind], int(forecast["start"]), int(forecast["end"]) - 1, decided],
+					WeatherForecast.COLORS.get(kind, Color.WHITE), 30.0)
+				Cues.play(self, kind)
 			else:
 				hud.ticker("METEOR SHOWER · radiant %s · blocks %d–%d · decided by block %d's hash" % [WeatherForecast.compass(float(forecast["azimuth_deg"])),
 					int(forecast["start"]), int(forecast["end"]) - 1, decided], Color("#ffe9b0"), 30.0)
@@ -228,6 +247,15 @@ func _aftermath(st: Dictionary) -> void:
 				meteors.targets.append(at)  # the meteor lands there, then the crater is placed (_on_struck)
 			else:
 				_craters.append(Crater.make(self, at, CRATER_R, false))
+	var fr := WeatherForecast.frost_at(forecast, head) if enabled else 0.0
+	if not is_equal_approx(fr, _frost):
+		_frost = fr
+		if _terrain_mat:
+			_terrain_mat.set_shader_parameter("frost", fr)
+	if kind == "frost" and phase == "after" and _announced.has("%d:during" % w) and not _announced.has("%d:after" % w):
+		_announced["%d:after" % w] = true
+		if hud:
+			hud.ticker("THE FROST SUBLIMATES · gone by block %d" % ((w + 1) * WeatherForecast.WINDOW_BLOCKS), WeatherForecast.COLORS["frost"], 20.0)
 	var dust := WeatherForecast.dust_at(forecast, head) if enabled else 0.0
 	if not is_equal_approx(dust, _dust):
 		_dust = dust
@@ -252,6 +280,13 @@ func _on_struck(at: Vector3) -> void:
 
 
 func _process(delta: float) -> void:
+	if not is_equal_approx(flare, _flare_target):
+		flare = move_toward(flare, _flare_target, delta / RAMP_S)
+		sky.set_flare(flare)
+		sparks.intensity = flare
+	if not is_equal_approx(eclipse, _eclipse_target):
+		eclipse = move_toward(eclipse, _eclipse_target, delta / (RAMP_S * 2.0))  # the shadow comes over slowly
+		sky.set_eclipse(eclipse)
 	if is_equal_approx(intensity, _target):
 		return
 	intensity = move_toward(intensity, _target, delta / RAMP_S)
@@ -304,9 +339,9 @@ func _on_config_applied() -> void:
 
 func _explain() -> void:
 	Inspector.register(self, "Weather",
-		"%s\nRule: time is cut into windows of %d blocks (~30 min). The hash of a window's first block, mixed with this territory's address (the Deep Field's FNV-1a + murmur mix), decides the window: clear (%d %%), a dust storm (%d %%) or a meteor shower (%d %%), when it starts, how long, how strong and from where. One hash, every territory its own sky; every player the same. One block in %d also throws a shooting star.%s" % [
-			describe(), WeatherForecast.WINDOW_BLOCKS, 100 - WeatherForecast.STORM_PCT - WeatherForecast.METEORS_PCT,
-			WeatherForecast.STORM_PCT, WeatherForecast.METEORS_PCT, WeatherForecast.SPARKLE_ONE_IN,
+		"%s\nRule: time is cut into windows of %d blocks (~30 min). The hash of a window's first block, mixed with this territory's address (the Deep Field's FNV-1a + murmur mix), decides the window: clear (%d %%), a dust storm (%d %%), a meteor shower (%d %%), a solar storm (%d %%), a methane frost (%d %%) or an eclipse by Eris's shadow (%d %%), when it starts, how long, how strong and from where. One hash, every territory its own sky; every player the same. One block in %d also throws a shooting star.%s" % [
+			describe(), WeatherForecast.WINDOW_BLOCKS, 100 - WeatherForecast.STORM_PCT - WeatherForecast.METEORS_PCT - WeatherForecast.FLARE_PCT - WeatherForecast.FROST_PCT - WeatherForecast.ECLIPSE_PCT,
+			WeatherForecast.STORM_PCT, WeatherForecast.METEORS_PCT, WeatherForecast.FLARE_PCT, WeatherForecast.FROST_PCT, WeatherForecast.ECLIPSE_PCT, WeatherForecast.SPARKLE_ONE_IN,
 			"" if enabled else "\nWeather is off in Settings: the sky stays clear."])
 	if season_text != "":
 		Inspector.register(_season_anchor(), "Season",
@@ -323,6 +358,13 @@ func _season_anchor() -> Node:
 		_season_node.name = "SeasonExplanation"
 		add_child(_season_node)
 	return _season_node
+
+
+func _preview_sparks() -> void:
+	for i in 30:
+		await get_tree().process_frame  # the camera must be placed first
+	for i in StaticSparks.MAX_ARCS:
+		sparks._spark()  # a few arcs held in the picture
 
 
 ## A tool's preview: the weather held at full strength, never from the chain.
@@ -347,4 +389,16 @@ func _set_preview(spec: String) -> void:
 	elif kind == "dust":  # the ground after a storm
 		if _terrain_mat:
 			_terrain_mat.set_shader_parameter("dust_settled", strength)
+	elif kind == "flare":
+		flare = strength
+		sky.set_flare(flare)
+		sparks.intensity = 0.0
+		sparks.hold = true
+		_preview_sparks.call_deferred()
+	elif kind == "frost":
+		if _terrain_mat:
+			_terrain_mat.set_shader_parameter("frost", strength)
+	elif kind == "eclipse":
+		eclipse = 1.0
+		sky.set_eclipse(1.0)
 	_explain()

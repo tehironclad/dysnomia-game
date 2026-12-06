@@ -31,7 +31,7 @@ func test_decide_is_deterministic_and_bounded() -> void:
 
 func test_every_kind_happens_and_territories_differ() -> void:
 	# Over many windows the mix lands on every kind, at the documented rates (±8 %).
-	var counts := {"clear": 0, "storm": 0, "meteors": 0}
+	var counts := {"clear": 0, "storm": 0, "meteors": 0, "flare": 0, "frost": 0, "eclipse": 0}
 	var differ := 0
 	var n := 600
 	for i in n:
@@ -43,6 +43,11 @@ func test_every_kind_happens_and_territories_differ() -> void:
 			differ += 1
 	near(float(counts["storm"]) / n, WeatherForecast.STORM_PCT / 100.0, 0.08, "storm rate")
 	near(float(counts["meteors"]) / n, WeatherForecast.METEORS_PCT / 100.0, 0.08, "shower rate")
+	near(float(counts["flare"]) / n, WeatherForecast.FLARE_PCT / 100.0, 0.05, "solar storm rate")
+	near(float(counts["frost"]) / n, WeatherForecast.FROST_PCT / 100.0, 0.05, "frost rate")
+	near(float(counts["eclipse"]) / n, WeatherForecast.ECLIPSE_PCT / 100.0, 0.05, "eclipse rate")
+	for k in counts:
+		check(int(counts[k]) > 0, "%s happens" % k)
 	check(differ > n / 2, "two territories read different weather from one hash")
 
 
@@ -108,3 +113,39 @@ func test_strikes_craters_and_dust_follow_the_blocks() -> void:
 	near(WeatherForecast.dust_at(st, 150), 0.8 * (1.0 - 30.0 / 60.0), 1e-9, "half gone half way to the window's end")
 	near(WeatherForecast.dust_at(st, 180), 0.0, 1e-9, "gone with the window")
 	near(WeatherForecast.dust_at(f, 130), 0.0, 1e-9, "a shower leaves no dust")
+
+
+func test_new_kinds_keep_the_old_weather() -> void:
+	# The solar storm, the frost and the eclipse came out of the clear share: a storm or shower window is still one.
+	for i in 400:
+		var h := "0x%064x" % (i * 104729 + 7)
+		var roll := WeatherForecast.draw(h, A1, 1) % 100
+		var k := String(WeatherForecast.decide(h, A1, i * WeatherForecast.WINDOW_BLOCKS)["kind"])
+		if roll < WeatherForecast.STORM_PCT:
+			eq(k, "storm")
+		elif roll < WeatherForecast.STORM_PCT + WeatherForecast.METEORS_PCT:
+			eq(k, "meteors")
+		else:
+			check(k != "storm" and k != "meteors", "new kinds only where it was clear")
+
+
+func test_frost_forms_lies_and_sublimates() -> void:
+	var w := 10
+	var f := {"kind": "frost", "start": w * WeatherForecast.WINDOW_BLOCKS + 20, "end": w * WeatherForecast.WINDOW_BLOCKS + 50,
+		"strength": 0.8, "window": w, "hash": H1}
+	var s := int(f["start"])
+	eq(WeatherForecast.frost_at(f, s - 1), 0.0, "none before")
+	check(WeatherForecast.frost_at(f, s) < 0.8 and WeatherForecast.frost_at(f, s) > 0.0, "forming")
+	near(WeatherForecast.frost_at(f, s + 10), 0.8, 0.0001, "lying")
+	var mid := WeatherForecast.frost_at(f, int(f["end"]) + 40)
+	check(mid > 0.0 and mid < 0.8, "sublimating: %f" % mid)
+	eq(WeatherForecast.frost_at(f, (w + 1) * WeatherForecast.WINDOW_BLOCKS), 0.0, "gone by the window's end")
+	eq(WeatherForecast.frost_at({"kind": "storm", "start": 1, "end": 2}, 1), 0.0, "only frost")
+
+
+func test_new_kinds_in_words() -> void:
+	for k in ["flare", "frost", "eclipse"]:
+		var f := {"kind": k, "start": 100, "end": 120, "strength": 0.7, "azimuth_deg": 90.0, "elevation_deg": 30.0, "window": 0, "hash": H1}
+		check(WeatherForecast.describe(f, 110).begins_with("Now: "), "%s: %s" % [k, WeatherForecast.describe(f, 110)])
+		check(WeatherForecast.name_of(k) != "clear" and WeatherForecast.COLORS.has(k), k)
+	eq(WeatherBoard.short_line({"name": "X", "kind": "eclipse", "phase": "before", "blocks_until": 6, "start": 1, "blocks_left": -1}), "X · eclipse in ~60 s")

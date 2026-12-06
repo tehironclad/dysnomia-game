@@ -290,10 +290,11 @@
   pointed at it + `net_bot.gd -- --tg-say=…`, then `screenshot.gd -- --net-url=… [--net-key=…] --tg=dock|history|bar|tv`.
 - Weather (`scripts/world/sky/`, LEARNINGS §26): the sky is clear (no nebula, no clouds: no air). `WeatherForecast`
   (pure) reads each 180-block window's first block hash, mixed with the address, as clear / a dust storm / a meteor
-  shower (when, how long, how strong, from where), the same for everyone, labelled with the deciding block;
+  shower, a solar storm, a methane frost or an eclipse by Eris's shadow (when, how long, how strong, from where), the same for
+  everyone, labelled with the deciding block (`StaticSparks`, terrain `frost`, sky `flare`/`eclipse`);
   `SkyWeather` polls the head, ramps the storm (`DustStorm`, the sky shader's `storm` veil, fog, the sun) and runs
   `MeteorShower`; one block in 4 throws a shooting star. Settings: "Weather from the chain". Never invent weather
-  locally. Shots: `--weather=storm|meteors[:strength]` (PREVIEW).
+  locally. Shots: `--weather=storm|meteors|flare|frost|eclipse[:strength]` (PREVIEW; `--view=horizon|sun`).
 - Music (`scripts/audio/jukebox.gd`, autoload `Jukebox`, SERVER.md §8e): the player's own .ogg/.mp3/.wav from
   `user://music` + a chosen folder, keys `,` `;` `.`, the score ducks; song requests `NetJukebox` (C 60 / S 120,
   feature "jukebox"), shown as lines; direct audio links play only with the opt-in on. Settings › Music.

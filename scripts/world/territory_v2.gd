@@ -554,6 +554,20 @@ func _frame(view: String) -> void:
 		tgt.y = terrain.get_height_at(tgt.x, tgt.z) + 6.0
 		camera.look_at(tgt)
 		camera.fov = 66.0
+	elif view == "horizon" or view == "sun":
+		# The weather's sky (WeatherForecast; LEARNINGS §26): out on the land at eye height, looking along the horizon
+		# (curtains, storms) or, with "sun", straight at the sun (an eclipse's corona).
+		var at := Vector3(0.0, 0.0, 150.0)
+		at.y = terrain.get_height_at(at.x, at.z) + 1.7
+		camera.position = at
+		var sun_l := sky.get("_sun") as DirectionalLight3D
+		if view == "sun" and float(sky.get("_fraction_override")) >= 0.0:
+			sky._place_sun(float(sky.get("_fraction_override")))  # place it now (the sky's clock moves it next frame)
+		if view == "sun" and sun_l:
+			camera.look_at(at + sun_l.global_transform.basis.z * 100.0)  # a light shines along its −Z: the sun is behind it
+		else:
+			camera.look_at(at + Vector3(0.0, 22.0, -100.0))
+		camera.fov = 70.0
 	elif view == "land_near":
 		# The ground just past the plaza at eye level: the Core plain, a tie-bar, the ring road, the rim (LEARNINGS §59)
 		camera.position = Vector3(26.0, core_h + 1.7, 30.0)
