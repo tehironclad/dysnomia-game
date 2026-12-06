@@ -98,6 +98,12 @@ func build(territory: Dictionary, tier: int, height_fn: Callable, preview := "")
 	_plate.position = Vector3(0, [2.2, 3.6, 7.0, 14.0][maxi(stage, 0)], 0)
 	if kingdom == "" or stage < 0:
 		return
+	var light := OmniLight3D.new()
+	light.light_color = {"plant": Color("#9dffb0"), "animal": Color("#ff9fb3"), "fungus": Color("#cfefff")}[kingdom]
+	light.omni_range = [3.0, 5.0, 9.0, 16.0][stage]
+	light.light_energy = 1.4
+	light.position = Vector3(2.0, [1.0, 2.0, 4.0, 7.0][stage], 2.0)
+	add_child(light)
 	match kingdom:
 		"plant": _plant(stage)
 		"animal": _animal(stage)
@@ -168,8 +174,9 @@ func _rod(parent: Node3D, mat: Material, a: Vector3, b: Vector3, r0: float, r1 :
 
 ## Plant: her seed in its trough; root and bud; the xylem sapling; the full tree.
 func _plant(s: int) -> void:
-	var bark := _mat(Color("#5b3d24"), 0.85)
-	var leaf := _mat(Color("#3f9a4e"), 0.55, 0.0, 0.15)
+	var bark := _mat(Color("#6b4a2e"), 0.85, 0.0, 0.12)
+	var leaf := _mat(Color("#5fd47a"), 0.55, 0.0, 0.45)  # luminous under a black sky (her neon ground)
+	var leaf2 := _mat(Color("#a8f5b8"), 0.5, 0.0, 0.6)
 	var xylem := _mat(Color("#9dffb0"), 0.4, 0.0, 2.2)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 0x91a7
@@ -227,9 +234,13 @@ func _plant(s: int) -> void:
 				var tip := at + Vector3(cos(a) * 3.6, 2.6 + rng.randf() * 1.2, sin(a) * 3.6)
 				_rod(self, bark, at, tip, 0.22, 0.09)
 				tips.append(tip)
-			for tip in tips:
-				_anim(_ell(self, leaf, tip + Vector3(0, 0.6, 0), Vector3(2.2, 1.5, 2.2)), "sway")
-			_anim(_ell(self, leaf, Vector3(0, h + 1.2, 0), Vector3(3.2, 2.0, 3.2)), "sway")
+			for tip in tips:  # each branch's crown: clusters of leaves, the light ones on top
+				for c in 3:
+					var off := Vector3(rng.randf_range(-1.2, 1.2), rng.randf_range(0.0, 1.2), rng.randf_range(-1.2, 1.2))
+					_anim(_ell(self, leaf if c < 2 else leaf2, tip + off, Vector3.ONE * rng.randf_range(0.9, 1.5)), "sway")
+			for c in 5:
+				var a := TAU * c / 5.0
+				_anim(_ell(self, leaf2, Vector3(cos(a) * 1.4, h + 1.4, sin(a) * 1.4), Vector3.ONE * 1.4), "sway")
 			for k in 10:  # her new seeds, hanging lit in the canopy
 				var tip: Vector3 = tips[k % tips.size()]
 				var sd := _ell(self, _mat(Color("#c8f07a"), 0.2, 0.3, 2.0), tip + Vector3(rng.randf_range(-1, 1), -0.4, rng.randf_range(-1, 1)), Vector3.ONE * 0.16, 6)
@@ -238,7 +249,7 @@ func _plant(s: int) -> void:
 
 ## Animal: the blastula; the Andrias larva in its pool; the young metamorph; the imago.
 func _animal(s: int) -> void:
-	var skin := _mat(Color("#b3122e"), 0.42)
+	var skin := _mat(Color("#c8203c"), 0.42, 0.0, 0.3)
 	skin.clearcoat_enabled = true
 	skin.clearcoat = 0.4
 	var gill := _mat(Color("#ff7fa8"), 0.5, 0.0, 0.8)
@@ -274,6 +285,8 @@ func _animal(s: int) -> void:
 			_ell(body, skin, Vector3(1.05, 0.05, 0), Vector3(0.36, 0.14, 0.42))  # the broad flat head
 			for i in 5:
 				_ell(body, skin, Vector3(0.6 - i * 0.32, 0.0, 0), Vector3(0.24, 0.17 - i * 0.012, 0.27 - i * 0.02))
+			for i in 9:  # glowing spots down its back
+				_ell(body, _mat(Color("#ffd36b"), 0.3, 0.0, 1.6), Vector3(0.75 - i * 0.22, 0.17 - absf(i - 4) * 0.004, (0.06 if i % 2 == 0 else -0.06)), Vector3.ONE * 0.035)
 			for i in 6:
 				var t := float(i) / 5.0
 				_ell(body, skin, Vector3(-1.0 - t * 1.1, 0.02, 0), Vector3(0.2 - t * 0.12, 0.16 - t * 0.06, 0.06))
@@ -291,8 +304,8 @@ func _animal(s: int) -> void:
 ## Fungus: the spore on its sensor; the first hypha along X and Y; the mycelial net; the fruiting body.
 func _fungus(s: int) -> void:
 	var thread := _mat(Color("#e8f3ff"), 0.4, 0.0, 1.8)
-	var flesh := _mat(Color("#d9c7a8"), 0.7)
-	var cap := _mat(Color("#8a4a2a"), 0.5)
+	var flesh := _mat(Color("#e6d8bd"), 0.7, 0.0, 0.2)
+	var cap := _mat(Color("#b0603a"), 0.5, 0.0, 0.3)
 	match s:
 		0:
 			var chip := BoxMesh.new()
@@ -349,10 +362,10 @@ func _fungus(s: int) -> void:
 			hood.add_child(dm)
 			for k in 36:  # the gills under the cap
 				var a := TAU * k / 36.0
-				_rod(hood, _mat(Color("#f0e1c4"), 0.8, 0.0, 0.3), Vector3(cos(a) * 0.6, -0.05, sin(a) * 0.6), Vector3(cos(a) * 4.4, -0.05, sin(a) * 4.4), 0.03)
-			for k in 14:  # pale spots
+				_rod(hood, _mat(Color("#bff4ff"), 0.8, 0.0, 1.4), Vector3(cos(a) * 0.6, -0.05, sin(a) * 0.6), Vector3(cos(a) * 4.4, -0.05, sin(a) * 4.4), 0.035)
+			for k in 14:  # pale spots, glowing
 				var a := TAU * k / 14.0 + 0.3
-				_ell(hood, _mat(Color("#f6e7cf"), 0.6, 0.0, 0.4), Vector3(cos(a) * 2.8, 1.0 + (k % 3) * 0.2, sin(a) * 2.8), Vector3(0.35, 0.08, 0.35))
+				_ell(hood, _mat(Color("#fff2d8"), 0.6, 0.0, 1.2), Vector3(cos(a) * 2.8, 1.0 + (k % 3) * 0.2, sin(a) * 2.8), Vector3(0.35, 0.08, 0.35))
 			for d in [Vector3.RIGHT, Vector3.LEFT, Vector3.FORWARD, Vector3.BACK]:
 				_rod(self, thread, Vector3(0, 0.05, 0), d * 9.0 + Vector3(0, 0.05, 0), 0.04, 0.015)
 			_anim(hood, "breathe_small")

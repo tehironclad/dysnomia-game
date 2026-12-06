@@ -566,9 +566,9 @@ func _frame(view: String) -> void:
 	elif view == "embryo" and embryo:  # her embryo at the paddle's north-west
 		var e := core.to_global(Vector3(CoreEmbryo.AT.x, 0.0, CoreEmbryo.AT.y))
 		var sz: float = [3.0, 5.0, 9.0, 18.0][maxi(embryo.stage, 0)]
-		var away := CoreEmbryo.AT.normalized()  # from outside the plaza, looking back past it toward the Core
-		var side := Vector2(-away.y, away.x)
-		camera.global_position = e + Vector3(away.x * sz * 1.05 + side.x * sz * 0.35, sz * 0.5 + 1.5, away.y * sz * 1.05 + side.y * sz * 0.35)
+		var away := CoreEmbryo.AT.normalized()  # from the plaza's west side: clear of the Heart and the towers' arc
+		var side := Vector2(away.y, -away.x)
+		camera.global_position = e + Vector3(side.x * sz * 1.0 - away.x * sz * 0.15, sz * 0.45 + 1.5, side.y * sz * 1.0 - away.y * sz * 0.15)
 		camera.look_at(e + Vector3(0, sz * 0.32, 0))
 		camera.fov = 58.0
 	elif view == "post" and ledger:  # the Post Office's front (the Ledger Quarter): her CTC-28 block, the booth, the sticks
