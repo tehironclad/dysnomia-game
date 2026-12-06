@@ -11,10 +11,11 @@ extends RefCounted
 
 const FILE := "user://expeditions.cfg"
 const TASKS := 3
+const SUMMITS_FROM := "2026-12-07"  ## days from here may ask for one of her trigrams' summits (earlier days kept as they were)
 ## Titles for a streak of days in a row (the most you have held, not just the current run).
 const STREAK_TITLES := [[3, "Field hand"], [7, "Collector"], [14, "Naturalist"], [30, "Her apprentice"]]
 ## Titles for her book's finished pages.
-const PAGE_TITLES := {"organisms": "Keeper of her organisms", "forms": "Surveyor of her quarters", "srungma": "Friend of the Srung-ma"}
+const PAGE_TITLES := {"organisms": "Keeper of her organisms", "forms": "Surveyor of her quarters", "srungma": "Friend of the Srung-ma", "summits": "Climber of her trigrams"}
 
 static var path := FILE
 
@@ -36,7 +37,12 @@ static func for_day(day: String, block_hash: String) -> Array:
 	var fe := SpecimenBook.entry("form:" + String(f.id))
 	out.append({"id": fe.id, "kind": "form", "title": "Walk out to her %s" % fe.name, "what": String(fe.what),
 		"how": "walk out into a quarter shaped by it (past %d m)" % int(SpecimenBook.QUARTER_FROM_M)})
-	if pick.call(2, 2) == 0:
+	if day >= SUMMITS_FROM and pick.call(2, 3) == 2:  # her trigrams' summits (Summits), from the day they stood
+		var tri: String = QingdomLand.TRIGRAMS[pick.call(4, 8)]
+		var se := SpecimenBook.entry("summit:" + tri)
+		out.append({"id": se.id, "kind": "summit", "title": "Climb her %s" % se.name, "what": String(se.what),
+			"how": "stand on the top of a %s range (a territory whose YI hexagram holds %s)" % [tri.get_slice(":", 1), tri]})
+	elif (pick.call(2, 3) if day >= SUMMITS_FROM else pick.call(2, 2)) == 0:
 		var can := SpecimenBook.findable_guardians()
 		var g: Dictionary = RimGuardians.GUARDIANS[can[pick.call(3, can.size())]]
 		out.append({"id": "srungma:" + String(g.stroke), "kind": "srungma", "title": "Stand by her Srung-ma %s" % g.stroke,

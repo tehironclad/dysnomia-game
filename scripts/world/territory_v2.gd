@@ -53,6 +53,9 @@ var rocks: RockField
 var chat_life: ChatLife  # room chat in the world: bubbles, echoes, glow, tower markers
 var steles: QuarterSteles  # her segments marked on the land, one stele per quarter (scripts/world/book/)
 var terraform: TerraformField  # terraforming together: her terra → firma → life as room lines (scripts/world/terraform/)
+var engine_house: EngineHouse  # her engine house in the east quarter (scripts/games/her/)
+var summits: Summits  # her trigrams' summits: a cairn on each range's top (scripts/games/her/)
+var her_spots: HerGameSpots  # where her mini-games are played from (the engine house, the bog's Sun station)
 var rally: RallySite  # Regolith Rally: a checkpoint rally round the territory from the pad (scripts/world/rally/)
 var book: BookWatch  # her Specimen Book's eye in the world: what you stand by goes in your book (scripts/world/book/)
 var act_loop: ActLoop  # the diegetic loop: act markers, the Steward, the HUD tracker (scripts/world/play/)
@@ -359,6 +362,26 @@ func _ready() -> void:
 	terraform.setup(String(territory["address"]), core, hud, player,
 		func(x, z): return terrain.get_height_at(cxz.x + x, cxz.y + z) - core.global_position.y,
 		func(x, z): return RockField.road_distance(roads.field, cxz.x + x, cxz.y + z), keep)
+	# Her engine house (east, her Machine kingdom) and her trigrams' summits (LEARNINGS §64).
+	var rel_h := func(x, z): return terrain.get_height_at(cxz.x + x, cxz.y + z) - core.global_position.y
+	engine_house = EngineHouse.new()
+	add_child(engine_house)
+	engine_house.build(territory, core, rel_h, func(x, z): return RockField.road_distance(roads.field, cxz.x + x, cxz.y + z))
+	summits = Summits.new()
+	add_child(summits)
+	summits.build(core, rel_h, QingdomLand.trigrams(QfnPackage.of(territory).get("hexagram")))
+	her_spots = HerGameSpots.new()
+	add_child(her_spots)
+	her_spots.setup(hud if view == "" else null, player)
+	her_spots.add("engine", engine_house.door, 7.0, "run her %s (her engine house)" % String(EngineSim.ENGINES[engine_house.engine_i].name),
+		func():
+			var p := EnginePanel.new()
+			p.title = "HER ENGINE HOUSE"
+			p.accent = Color("#ffb347")
+			p.engine_i = engine_house.engine_i
+			p.seed = (String(territory["address"]) + str(Time.get_ticks_msec())).hash()
+			p.best_key = String(territory["address"]).to_lower()
+			return p)
 	# Regolith Rally (LEARNINGS §61): the start arch at the pad, checkpoints out to every quarter and place.
 	if garage and (view == "" or OS.get_cmdline_user_args().has("--rally")):
 		rally = RallySite.new()
@@ -399,6 +422,7 @@ func _ready() -> void:
 		book.expedition_done.connect(func(_id): hud.compass.set_places(_compass_places()))
 		if rally:
 			rally.finished.connect(func(_ms, _kind): book.expedition_event("rally"))  # Daily Expeditions (LEARNINGS §62)
+		book.summits = summits  # standing on a range's top: her trigram's summit
 	await _step("acts", "Detail and labels…")
 	# Props end where they'd cover a few pixels (the fair, garage, halls from afar); state-sized
 	# geometry (the skyline towers, development) is never culled by size.
@@ -611,6 +635,30 @@ func _frame(view: String) -> void:
 			camera.fov = 55.0
 		for i in 12:
 			get_tree().create_timer(1.0 + i).timeout.connect(aim)
+	elif (view == "engine" or view == "engine_desk") and engine_house:
+		# Her engine house (LEARNINGS §64): before its door, or (engine_desk) its control desk open (PREVIEW: nothing kept)
+		var dr := Vector3(engine_house.door.x, 0.0, engine_house.door.y)
+		var away := (dr - engine_house.global_position).normalized()
+		var eye := dr + away * 24.0 + Vector3(away.z, 0, -away.x) * 12.0
+		eye.y = maxf(terrain.get_height_at(eye.x, eye.z), engine_house.global_position.y) + 4.0
+		camera.position = eye
+		camera.look_at(engine_house.global_position + Vector3(0, 5.0, 0))
+		camera.fov = 62.0
+		if view == "engine_desk":
+			her_spots.open_spot.call_deferred("engine")
+	elif view == "bog_keeper" and her_spots:
+		her_spots.open_spot.call_deferred("bog")
+	elif view.begins_with("summit") and summits and not summits.tops.is_empty():
+		# Her trigrams' summits: a cairn on a range's top, seen from below it
+		var si := clampi(int(view.substr(7)) if view.length() > 7 else 0, 0, summits.tops.size() - 1)
+		var top: Dictionary = summits.tops[si]
+		var c3 := core.global_position + Vector3(top.at.x, float(top.h), top.at.y)
+		var back := (Vector2(top.at) * -1.0).normalized()
+		var eye2 := c3 + Vector3(back.x, 0, back.y) * 26.0
+		eye2.y = maxf(terrain.get_height_at(eye2.x, eye2.z), c3.y) + 5.0
+		camera.position = eye2
+		camera.look_at(c3 + Vector3(0, 2, 0))
+		camera.fov = 60.0
 	elif view == "horizon" or view == "sun":
 		# The weather's sky (WeatherForecast; LEARNINGS §26): out on the land at eye height, looking along the horizon
 		# (curtains, storms) or, with "sun", straight at the sun (an eclipse's corona).
@@ -942,6 +990,14 @@ func _add_bog() -> void:
 	bog.name = "BogFauna"
 	add_child(bog)
 	bog.setup(String(territory["address"]), func(x, z): return terrain.get_height_at(x, z), avoid, func(): return Chain.head_block)
+	if her_spots and bog.patches.has("e"):  # her Sun station: keep her bog yourself (BogKeeper)
+		her_spots.add("bog", bog.patches["e"], 8.0, "keep her Cedar Bog (her model, by hand)", func():
+			var p := BogPanel.new()
+			p.title = "HER CEDAR BOG"
+			p.accent = Color("#10b981")
+			p.seed = (String(territory["address"]) + str(Time.get_ticks_msec())).hash()
+			p.best_key = String(territory["address"]).to_lower()
+			return p)
 
 
 ## The compass strip's places (world x, z): the Core and every door and building.
@@ -961,6 +1017,8 @@ func _compass_places() -> Array:
 			"at": Vector2(core.global_position.x, core.global_position.z) + p["at"]})
 	if bog and bog.patches.has("e"):  # her Cedar Bog's station (BogFauna): her Sun and the model's numbers
 		out.append({"name": "BOG", "at": bog.patches["e"]})
+	if engine_house:
+		out.append({"name": "ENGINE", "at": engine_house.door})
 	out.append_array(_book_places())
 	if rally:
 		out = rally.places() + out  # a running rally's next checkpoint comes first
@@ -984,8 +1042,15 @@ func _book_places() -> Array:
 		var e := SpecimenBook.entry(id)
 		var kd: Dictionary = Qingdom.KINGDOMS[Qingdom.BANK_KINGDOM[side]]
 		out.append({"name": "%s %s" % [kd.sigil, String(e.get("name", "")).to_upper()], "at": c + dirs[side] * (SpecimenBook.QUARTER_FROM_M + 40.0)})
-	# Today's expeditions (LEARNINGS §62) that stand in this territory, until done today (in your book or not).
 	var ex := Expeditions.today(Session.wallet)
+	# Her trigrams' summits here (LEARNINGS §64) not yet in your book, or asked for by today's expeditions.
+	if summits:
+		for s in summits.tops:
+			var sid := "summit:" + String(s.trigram)
+			var asked := (ex.get("tasks", []) as Array).any(func(t): return String(t.id) == sid) and not (ex.done as Dictionary).has(sid)
+			if asked or not mine.has(sid):
+				out.append({"name": "%s%s SUMMIT" % ["◆ " if asked else "▲ ", String(s.trigram).get_slice(":", 1).to_upper()], "at": c + s.at})
+	# Today's expeditions (LEARNINGS §62) that stand in this territory, until done today (in your book or not).
 	for t in ex.get("tasks", []):
 		var tid := String(t.id)
 		if (ex.done as Dictionary).has(tid):

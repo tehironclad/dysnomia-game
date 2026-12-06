@@ -77,6 +77,9 @@ func _ready() -> void:
 	machine = AntikytheraMachine.new()
 	add_child(machine)
 	machine.build(QfnPackage.of(Registry.get_territory(GameManager.territory_address)).get("edo"))
+	for a in OS.get_cmdline_user_args():
+		if Levels.tool_run() and a.begins_with("--her="):  # tools' stills: her MONIAC or her bears open (PREVIEW)
+			open_her_game.call_deferred(a.substr(6))
 	if OS.get_cmdline_user_args().has("--crank"):
 		_auto_crank.call_deferred()
 	var rim: Array = []
@@ -322,7 +325,41 @@ func _process(delta: float) -> void:
 			"lift_down": t = "%s  lift down into her machine" % k
 			"lift_up": t = "%s  lift up to the platform" % k
 			"lift_call": t = "%s  call the lift" % k
+			"moniac": t = "%s  work her MONIAC's valves: bring her chambers to their heads" % k
+			"court": t = "%s  dance with her clockwork bears" % k
 		PromptFade.set_text(prompt_label, t)
+
+
+var _her: HerGamePanel
+
+
+## Her MONIAC (on the deck) or her clockwork bears (the Court): a HerGamePanel over the place (LEARNINGS §64).
+func open_her_game(which: String) -> HerGamePanel:
+	if _her != null and is_instance_valid(_her):
+		return _her
+	var q: Dictionary = Registry.get_territory(GameManager.territory_address)
+	var addr := String(q.get("address", "")).to_lower()
+	if which == "moniac":
+		var m := MoniacPanel.new()
+		m.title = "HER MONIAC"
+		m.accent = Color("#5fd3ff")
+		m.seed = (addr + str(Time.get_ticks_msec())).hash()
+		m.best_key = addr
+		_her = m
+	else:
+		var b := BearPanel.new()
+		b.title = "HER CLOCKWORK BEARS"
+		b.accent = Color("#ef4444")
+		b.edo = QfnPackage.of(q).get("edo") if not q.is_empty() else null
+		b.seed = (addr + DailyChallenge.day_of(int(Time.get_unix_time_from_system()))).hash()  # one song a day here
+		b.best_key = addr
+		_her = b
+	get_tree().root.add_child(_her)
+	PromptFade.set_text(prompt_label, "")
+	if player:
+		player.process_mode = Node.PROCESS_MODE_DISABLED
+		_her.closed.connect(func(_s): player.process_mode = Node.PROCESS_MODE_INHERIT)
+	return _her
 
 
 ## What Use does where the player stands.
@@ -335,6 +372,8 @@ func _spot_at(p: Vector3) -> String:
 			return "terminal"
 		if machine and xz.distance_to(Vector2(machine.crank_at.x, machine.crank_at.z)) < AntikytheraMachine.CRANK_REACH:
 			return "crank"
+		if xz.distance_to(Vector2(COURT_AT.x, COURT_AT.z)) < 5.5:
+			return "court"
 	if machine:
 		var lc := machine.lift_centre()
 		var d := xz.distance_to(Vector2(lc.x, lc.z))
@@ -343,6 +382,8 @@ func _spot_at(p: Vector3) -> String:
 			if up_here:
 				return "lift_down" if not machine.lift_down else "lift_call"
 			return "lift_up" if machine.lift_down else "lift_call"
+		if not up_here:
+			return "moniac"  # on the deck among her chambers: her MONIAC, by hand
 	return ""
 
 
@@ -421,7 +462,7 @@ func _side_open() -> bool:
 func _unhandled_input(event: InputEvent) -> void:
 	if _side_open() or _riding:
 		return
-	if _spot in ["seal", "terminal", "crank", "lift_down", "lift_up", "lift_call"] and not _near_exit and event.is_action_pressed("interact") \
+	if _spot in ["seal", "terminal", "crank", "lift_down", "lift_up", "lift_call", "moniac", "court"] and not _near_exit and event.is_action_pressed("interact") \
 			and not panel_open() and not (chat_ctl and chat_ctl.is_open()):
 		get_viewport().set_input_as_handled()
 		match _spot:
@@ -431,6 +472,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			"lift_down": _start_ride(true, true)
 			"lift_up": _start_ride(false, true)
 			"lift_call": _start_ride(not machine.lift_down, false)
+			"moniac", "court": open_her_game(_spot)
 		return
 	super._unhandled_input(event)
 

@@ -271,7 +271,7 @@ func _hunt(v: VBoxContainer, e: Dictionary) -> void:
 	if at.is_empty():
 		l.text = "where: nowhere yet (no territory holds it now)"
 		return
-	var how: String = {"organisms": "arrive there", "forms": "walk out to its quarter", "srungma": "stand by it on the rim"}.get(e.page, "")
+	var how: String = {"organisms": "arrive there", "forms": "walk out to its quarter", "srungma": "stand by it on the rim", "summits": "climb to the top of its range"}.get(e.page, "")
 	l.text = "in %d territor%s · %s" % [at.size(), "y" if at.size() == 1 else "ies", how]
 	var reg = get_node_or_null("/root/Registry")
 	if reg == null:

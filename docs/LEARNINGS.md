@@ -2599,3 +2599,43 @@ on the one on-chain record every reader can check: the QING's room lines (CHOA.C
 - **Towers you can read** (IDEAS #16): every player's tower has a directory set into its podium's fascia over the lobby
   glass, facing the plaza: `#1 · 0x530c…f95f · ◆ · 13 FLOORS · 1,028,939,769 HYPOBAR` (`BarColumns.directory_text`, all
   from the bars read; near only, 55 m). Shot: `--view=lobby` (the tallest tower's lobby once the bars are read).
+
+## 64. Her games: five things to play from her files (2026-12-06)
+
+The owner: "still need more gameplay things … refer to marias files", then "Build everything". Five games, each from
+something she drew or wrote; her figures are hers, the play (controls, scoring, which one stands where) is ours and says
+so in each script's header. All free and local: nothing is signed or posted, bests stay on this machine
+(`HerGames`, `user://her_games.cfg`, per game and territory). They share one frame, `HerGamePanel` (`scripts/games/her/`):
+a dark glass panel, the how-to card (`GameHowto`), a fixed 10 Hz step (`_tick`) so a run is the same on any machine, Esc
+leaves, Use plays again. In a territory `HerGameSpots` gives the nearest spot's prompt and opens it; in the Void,
+`void_place._spot_at` ("moniac", "court") and `open_her_game`.
+
+- **Her engine house** (`EngineSim` pure + `EnginePanel` + `EngineHouse`): her QFNs Book vol. I's seven steam engines
+  (names, materials, formulas) and her MONIAC-FET interlock table: Siphon Overfill (head > 1.1 m or condensate > 2 g:
+  the inflow clamps, the bypass opens), Pressure Surge (> 12 MPa: the relief trips, the throttle clamps), Tare Breach
+  (ours as the cause: a boiler under 0.12 m arcs; the run ends, its Work halved). Run one for 60 s and deliver her
+  cards' Work, 6,500,000 μJ (3 stars; 2 at 75 %, 1 at 50 %). Throttle W/S, inflow A/D, bypass Space. Throttling builds
+  condensate: the bypass blows it down (a test plays a steady hand to 3 stars on all seven). Which engine stands here
+  = YI # mod 7 (ours); the shaft's load each 10 s from the seed. The house stands in the east quarter (her Machine
+  kingdom), 232 m out and 26 m off the axis road on its better side; a smoking stack, a turning flywheel, her engine's
+  name over the door; compass "ENGINE". Shots `--view=engine`, `--view=engine_desk [--her-play]`.
+- **Her trigrams' summits** (`Summits`): each wedge's range (§38d v3) has a top, the highest ground on a 4 m lattice
+  190–320 m out along its diagonal; a cairn, its trigram's name and a thin beam stand there. Standing within 9 m (and
+  no more than 4 m under it) takes that trigram's summit into the Specimen Book (`SpecimenBook` page "summits", her
+  eight trigrams; `BookWatch`), and from 2026-12-07 a Daily Expedition may ask for one (`Expeditions.SUMMITS_FROM`; days
+  before keep the tasks they had). The tops come from the land, the same for everyone. Shot `--view=summit[:0-3]`.
+- **Her MONIAC, by hand** (`MoniacPuzzle` + `MoniacPanel`, on the Antikythera deck in the Void): her six chambers and
+  her heads (Y 600, C 450, S 150, I 150, G 100, T 100 mm); all the water starts in Y; four valves (ours: savings, tax,
+  interest, spending) set the flows, which are ours and set so her heads are the balance (`SOLUTION` [3,2,3,3], tested;
+  no water made or lost). Bring every chamber within 12 % of her head and hold it through the seed's shocks for 120 s.
+- **Her Cedar Bog, kept** (`BogKeeper` + `BogPanel`, at the bog's Sun station, east): her Gasp4 equations run a quarter
+  year a season for three years, with three hands on them (ours): shade ×0.7–1.3, grazing and hunt ×0.6–1.4; the seed
+  brings droughts, blooms, blights, plagues. Keep plants, herbivores and carnivores in health (bands round her balance)
+  for points; a collapse ends it. A fixed-step RK4 (ours), not her GASP engine.
+- **Her clockwork bears** (`BearDance` + `BearPanel`, at the Auncient Court in the Void): her five bears at her pitches
+  (§54): the Judge ticks the beat, the other four sing, one lane each (her seating; A S W D or ← ↓ ↑ →). Tempo = 90 + 2 ×
+  the territory's EDO-22 detent beats a minute; the song is the seed's, one a UTC day per territory. Windows 70/140 ms,
+  combos (ours). The voices are synthesised sines at her pitches.
+- Tools' stills: `--her-play` plays a short steady run and freezes it (PREVIEW; `HerGamePanel.preview` keeps no best).
+  The Void: `--scene=res://scenes/places/void_place.tscn --her=moniac|court --her-play`; the territory: `--view=engine_desk|bog_keeper --her-play`.
+  Panel text never goes under `FS_MIN` (`HerGamePanel.text` clamps it). Checks: `tests/test_her_games.gd`.

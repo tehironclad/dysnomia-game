@@ -405,6 +405,12 @@
   `🌱 terra x z` / `🌱 firma|life <id>`, ≥ 130 m out, 24 m apart, 3 a wallet, a step per 360 blocks, anyone may step);
   `TerraformField` reads, draws (her quarter's kingdom grows) and posts (F8 `terraform` stakes; Use steps). AFFECTION
   changes no land: never say it does. Shot `--view=terraform`.
+- Her games (LEARNINGS §64, `scripts/games/her/`, all on `HerGamePanel`: fixed 10 Hz step, how-to card, local bests `HerGames`;
+  free, nothing posted): her engine house (`EngineSim`/`EnginePanel`/`EngineHouse`, east quarter: her seven engines + her
+  interlock table), her trigrams' summits (`Summits`: cairns on each range's top, a Specimen Book page), her MONIAC by hand
+  (`MoniacPuzzle`, the Void's deck), her Cedar Bog kept (`BogKeeper`, the bog's Sun station), her clockwork bears
+  (`BearDance`, the Court). Spots: `HerGameSpots` (territory), `void_place.open_her_game`. Shots `--view=engine|engine_desk|
+  bog_keeper|summit[:i] --her-play`; Void `--her=moniac|court --her-play` (PREVIEW, frozen, nothing kept).
 - Her moieties (`Moiety`, LEARNINGS §44): ■ Raven (more Hypobar) / ◆ Eagle (more Epibar) from a player's own bars; yours on
   the identity card, everyone's here on tower tags/bands, remote tags and the HUD's SIDES HERE. The music is in her 22
   (`Edo22`: 22 equal steps, the territory's EDO-22 detent as tonic) for the drone, block notes and the rave.

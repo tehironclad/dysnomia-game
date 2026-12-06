@@ -16,9 +16,9 @@ const FILE := "user://specimen_book.cfg"
 const QUARTER_FROM_M := 130.0  ## where a quarter's segment chain begins (QingdomLand: its chains run 124–318 m out)
 const GUARDIAN_REACH_M := 10.0
 const METEORITE_REACH_M := 4.5
-const PAGES := ["organisms", "forms", "srungma"]
+const PAGES := ["organisms", "forms", "srungma", "summits"]
 const PAGE_TITLES := {"organisms": "Her organisms", "forms": "Her segments & machines", "srungma": "Her Srung-ma",
-	"meteorites": "Meteorites"}
+	"summits": "Her trigrams' summits", "meteorites": "Meteorites"}
 
 static var path := FILE  ## tests point this elsewhere
 
@@ -39,6 +39,10 @@ static func catalogue() -> Array:
 		var g: Dictionary = RimGuardians.GUARDIANS[k]
 		out.append({"id": "srungma:" + String(g.stroke), "page": "srungma", "name": "%s · %s" % [g.stroke, g.jp],
 			"what": String(g.receiver), "color": Color("#c9b6ff"), "rare": false, "note": "%s (%s), with %s" % [g.gloss, RimGuardians.side_of(k), g.tesla]})
+	for tri in QingdomLand.TRIGRAMS:  # her eight trigrams' summits (Summits): stand on the top of one of its ranges
+		out.append({"id": "summit:" + String(tri), "page": "summits", "name": "%s summit" % String(tri).get_slice(":", 1),
+			"what": String(QingdomLand.RANGE_RELIEF[tri]), "color": Color("#ffe6a8"), "rare": tri == "Gen:Mountain",
+			"note": "her trigram %s, from her FET cards' table" % tri})
 	return out
 
 
@@ -65,7 +69,7 @@ static func entry(id: String) -> Dictionary:
 ## Pure: what a territory holds: its organism, its four quarters' forms (side → id, "" where a quarter has no form),
 ## and which of the eight Srung-ma stand awake there (their indexes).
 static func finds_of(q: Dictionary) -> Dictionary:
-	var out := {"org": "", "quarters": {}, "awake": []}
+	var out := {"org": "", "quarters": {}, "awake": [], "summits": []}
 	if q.is_empty():
 		return out
 	var k := OrganismClass.k_of(q.get("entropy"))
@@ -76,6 +80,11 @@ static func finds_of(q: Dictionary) -> Dictionary:
 		var f = x.get("form")
 		out.quarters[String(x.side)] = ("form:" + String(f.id)) if f is Dictionary and not (f as Dictionary).is_empty() else ""
 	var pkg := QfnPackage.of(q)
+	var tg := QingdomLand.trigrams(pkg.get("hexagram"))
+	if not tg.is_empty():  # her two trigrams' ranges stand here (QingdomLand v3)
+		for tri in [tg.upper, tg.lower]:
+			if not (out.summits as Array).has("summit:" + String(tri)):
+				out.summits.append("summit:" + String(tri))
 	for g in RimGuardians.GUARDIANS.size():
 		if String(RimGuardians.wake(pkg, g).get("state", "")) == "awake":
 			out.awake.append(g)

@@ -18,6 +18,7 @@ var _core: Node3D
 var _hud
 var _guardians: RimGuardians
 var _weather: SkyWeather
+var summits: Summits      ## her trigrams' summits here (set by the territory once built)
 var _t := 0.0
 var _ready_done := false
 var preview := false     ## tools: nothing is written
@@ -79,6 +80,10 @@ func _process(delta: float) -> void:
 		for g in _finds.awake:
 			if g < _guardians.spots.size() and rel.distance_to(_guardians.spots[g]) < SpecimenBook.GUARDIAN_REACH_M:
 				_take("srungma:" + String(RimGuardians.GUARDIANS[g].stroke), RimGuardians.side_of(g))
+	if summits:  # standing on a range's top: her trigram's summit
+		var tri := Summits.standing_on(summits.tops, rel, _player.global_position.y - _core.global_position.y)
+		if tri != "":
+			_take("summit:" + tri, "")
 	_meteorites(rel)
 
 
