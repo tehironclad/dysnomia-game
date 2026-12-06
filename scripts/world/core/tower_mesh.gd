@@ -36,6 +36,35 @@ static func prism(chamfer: float = 0.16) -> ArrayMesh:
 	return mesh
 
 
+## A unit square frame (1 × 1 outside, `border` wide, 1 high, centred): a lit edge round a roof.
+static func frame(border: float = 0.04) -> ArrayMesh:
+	var key := "frame%.3f" % border
+	if _cache.has(key):
+		return _cache[key]
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var b := clampf(border, 0.005, 0.45)
+	for bar in [[Vector2(-0.5, -0.5), Vector2(0.5, -0.5 + b)], [Vector2(-0.5, 0.5 - b), Vector2(0.5, 0.5)],
+			[Vector2(-0.5, -0.5 + b), Vector2(-0.5 + b, 0.5 - b)], [Vector2(0.5 - b, -0.5 + b), Vector2(0.5, 0.5 - b)]]:
+		_box(st, bar[0], bar[1])
+	var mesh := st.commit()
+	_cache[key] = mesh
+	return mesh
+
+
+static func _box(st: SurfaceTool, lo: Vector2, hi: Vector2) -> void:
+	var y0 := -0.5
+	var y1 := 0.5
+	var c := [Vector3(lo.x, y0, lo.y), Vector3(hi.x, y0, lo.y), Vector3(hi.x, y0, hi.y), Vector3(lo.x, y0, hi.y),
+		Vector3(lo.x, y1, lo.y), Vector3(hi.x, y1, lo.y), Vector3(hi.x, y1, hi.y), Vector3(lo.x, y1, hi.y)]
+	_quad(st, c[4], c[5], c[6], c[7], Vector3.UP)
+	_quad(st, c[0], c[1], c[2], c[3], Vector3.DOWN)
+	_quad(st, c[0], c[1], c[5], c[4], Vector3.FORWARD)
+	_quad(st, c[3], c[2], c[6], c[7], Vector3.BACK)
+	_quad(st, c[0], c[3], c[7], c[4], Vector3.LEFT)
+	_quad(st, c[1], c[2], c[6], c[5], Vector3.RIGHT)
+
+
 ## Pure: a tower's sections for height `h` (m) and width `w` (m): [[base y, height, width], …] from the ground up.
 ## Tall towers step back twice (her wedding-cake setbacks are ours: 56 % · 29 % · 15 % of the height, each narrower);
 ## a short one is one block; a tower of no floors is a slab.

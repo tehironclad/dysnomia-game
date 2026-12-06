@@ -1,7 +1,9 @@
-// A skyline tower's facade (redrawn 2026-12-06: the towers were flat boxes): a curtain wall of floor-to-ceiling glass
-// between thin mullions and a spandrel band at each floor slab, the chamfered corners lit as LED strips in the territory's
-// tint. Behind each lit pane there is a room (interior mapping, interior.gdshaderinc: a floor, a ceiling light, walls, its
-// own lamp colour), so the city has depth from every angle; dark panes reflect the sky. How many rooms are lit follows
+// A skyline tower's facade (redrawn 2026-12-06: the towers were flat boxes): a curtain wall of glass set 0.2 m back
+// between dark mullions and a spandrel at each slab (the reveals drawn where the view ray meets them, so the wall has
+// depth), the chamfered corners dark with one hairline of light, an accent line every fifth floor. Behind each lit pane
+// there is a room (interior mapping, interior.gdshaderinc: a floor, a ceiling panel, walls, its own lamp colour, a desk
+// and screen a metre in, someone at some of them, blinds part way down in some), so the city has depth from every
+// angle; dark panes reflect the sky, each a little differently. How many rooms are lit follows
 // the territory's energy (its Epibar total); which ones is a fixed hash of the window, the same for everyone; fewer by
 // day (DeepFieldSky's night). A band of light climbs the tower on each new block; it flashes when the tower grows.
 shader_type spatial;
@@ -24,6 +26,7 @@ const float FH = 3.0;   // a floor (m)
 varying vec3 wpos;
 varying vec3 wnrm;
 varying vec3 onrm;
+varying vec3 opos;
 
 float h21(vec2 p) {
 	vec3 p3 = fract(vec3(p.xyx) * 0.1031);
@@ -35,6 +38,52 @@ void vertex() {
 	wpos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	wnrm = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz);
 	onrm = NORMAL;
+	opos = VERTEX;
+}
+
+// A lit room behind a pane: `pf` the point on the glass (m from the pane's lower-left), `rd` the view ray in the pane's
+// frame (x along, y up, z in). A desk and its screen stand a metre in (a second plane), blinds hang in some rooms.
+vec3 room(vec3 rd, vec2 pf, vec2 pane, vec2 cell, float r) {
+	vec4 h = interior_hit(rd, vec3(1.0, 0.0, 0.0), vec3(0.0, 1.0, 0.0), vec3(0.0, 0.0, -1.0), pf, pane, 3.2);
+	vec3 lamp = vec3(1.0, 0.7, 0.42);
+	lamp = mix(lamp, vec3(0.8, 0.87, 1.0), step(0.55, r));
+	lamp = mix(lamp, vec3(0.3, 0.48, 1.0), step(0.88, r));
+	lamp *= 0.5 + 0.55 * h21(cell * 2.3 + seed);
+	vec3 c;
+	if (h.x < 0.5) {  // the back wall, brightest under the ceiling light, a picture or a shelf
+		c = lamp * (0.16 + 0.22 * smoothstep(0.6, 2.4, h.z));
+		float pic = step(abs(h.y - pane.x * (0.3 + 0.4 * h21(cell + 9.0))), 0.28) * step(abs(h.z - 1.55), 0.22) * step(0.5, h21(cell * 4.1));
+		c = mix(c, lamp * 0.05 + vec3(0.02, 0.03, 0.05), pic);
+	} else if (h.x < 1.5) {  // the floor: dark, the light's pool on it
+		c = lamp * (0.05 + 0.08 * exp(-pow(h.w - 1.6, 2.0)));
+	} else if (h.x < 2.5) {  // the ceiling: a panel light down the middle of the room
+		c = lamp * 0.05 + mix(lamp, vec3(1.0), 0.5) * 1.3 * step(abs(h.w - 1.6), 0.5) * step(abs(h.y - pane.x * 0.5), 0.35);
+	} else {  // the side walls, falling off
+		c = lamp * 0.1 * (1.0 - 0.5 * smoothstep(0.0, 3.0, h.w));
+	}
+	c *= 1.0 / (1.0 + h.w * 0.16);
+	// The desk a metre in: its dark front, a screen on it in some rooms; someone sits at it in fewer.
+	float zt = 1.1 / max(rd.z, 1e-3);
+	vec2 d = pf + rd.xy * zt;
+	float desk_on = step(0.35, h21(cell * 5.3 + seed));
+	float dx = d.x - pane.x * (0.25 + 0.5 * h21(cell * 6.1));
+	if (desk_on > 0.5 && h.w > 1.1 && d.y > 0.0 && d.y < 0.78 && abs(dx) < 0.55) {
+		c = lamp * 0.03 + vec3(0.008);
+	} else if (desk_on > 0.5 && h.w > 1.1 && d.y > 0.82 && d.y < 1.18 && abs(dx - 0.1) < 0.24 && h21(cell * 7.7) > 0.4) {
+		c = mix(vec3(0.35, 0.55, 1.0), vec3(0.9, 0.95, 1.0), step(0.7, h21(cell * 8.3))) * (0.55 + 0.1 * sin(TIME * 0.7 + r * 9.0));
+	} else if (desk_on > 0.5 && h.w > 1.1 && h21(cell * 3.1) > 0.7 && length(vec2(dx + 0.15, (d.y - 1.25) * 0.8)) < 0.13) {
+		c = lamp * 0.02;  // a head
+	} else if (desk_on > 0.5 && h.w > 1.1 && h21(cell * 3.1) > 0.7 && abs(dx + 0.15) < 0.2 && d.y > 0.6 && d.y < 1.12) {
+		c = lamp * 0.02;  // shoulders
+	}
+	// Blinds: lowered part way in some rooms, lit through, their slats.
+	float bl = step(0.55, h21(cell * 9.7 + seed)) * pane.y * (1.0 - 0.75 * h21(cell * 11.3));
+	if (pf.y > pane.y - bl) {
+		// Lit from behind: the slats glow dimly, their gaps darker, brighter toward the room's light.
+		float slat = smoothstep(0.3, 0.5, abs(fract(pf.y / 0.05) - 0.5));
+		c = lamp * (0.06 + 0.1 * slat) * (0.7 + 0.6 * exp(-pow(pf.x / pane.x - 0.5, 2.0) * 6.0));
+	}
+	return c;
 }
 
 void fragment() {
@@ -51,67 +100,66 @@ void fragment() {
 		alb = vec3(0.05, 0.05, 0.06);
 		rough = 0.8;
 	} else if (chamfer) {
-		// The corners: dark metal with one thin LED line down the middle, a seam at each floor.
-		float seam = 1.0 - step(0.06, fract(v / FH));
-		alb = vec3(0.12, 0.125, 0.14);
-		rough = 0.3;
-		metal = 0.9;
-		vec3 led = mix(tint, vec3(1.0), 0.55);
-		em = led * (0.12 + 0.35 * night) * (1.0 - seam * 0.9);
+		// The corners: dark anodised metal, one hairline of light down the middle (her rim, ours at tower scale).
+		vec3 ct = normalize(vec3(-onrm.z, 0.0, onrm.x));
+		float s = abs(dot(opos, ct));
+		float line = 1.0 - smoothstep(0.004, 0.008, s);
+		alb = vec3(0.035, 0.037, 0.045);
+		rough = 0.35;
+		metal = 0.8;
+		em = mix(tint, vec3(1.0), 0.3) * line * (0.08 + 0.55 * night);
 	} else {
 		vec3 tng = normalize(vec3(-n.z, 0.0, n.x));
+		vec3 view_w = normalize((INV_VIEW_MATRIX * vec4(VIEW, 0.0)).xyz);
+		// The view ray into the building in the facade's frame (x along, y up, z in).
+		vec3 rd = vec3(dot(-view_w, tng), -view_w.y, max(dot(view_w, n), 1e-3));
 		float u = dot(wpos, tng);
 		vec2 cell = vec2(floor(u / CW), floor(v / FH));
-		vec2 f = vec2(fract(u / CW), fract(v / FH));
-		float mullion = 1.0 - step(0.05, f.x) * step(f.x, 0.95);
-		float spandrel = 1.0 - step(0.17, f.y);
-		float glass = (1.0 - mullion) * (1.0 - spandrel);
-		// A real city at night: at most about half the rooms lit (2026-12-06: ~90 % lit read as cream boxes from afar).
-		float lit = step(h21(cell + seed * 1.37), (0.08 + energy * 0.42) * (0.3 + 0.7 * night));
-		vec3 view_w = normalize((INV_VIEW_MATRIX * vec4(VIEW, 0.0)).xyz);
+		vec2 f = vec2(fract(u / CW), fract(v / FH)) * vec2(CW, FH);
+		// The frame: mullions 0.12 m, the spandrel at each slab 0.55 m; the glass sits 0.2 m back.
+		vec2 lo = vec2(0.06, 0.55);
+		vec2 hi = vec2(CW - 0.06, FH);
+		bool frame = f.x < lo.x || f.x > hi.x || f.y < lo.y;
 		float fres = pow(1.0 - clamp(dot(n, view_w), 0.0, 1.0), 4.0);
-		if (glass > 0.5) {
-			// Dark blue glass: the night sky in it, brighter toward a grazing angle and up the facade.
-			alb = vec3(0.004, 0.008, 0.016);
-			rough = 0.04;
-			metal = 0.95;
-			vec3 sky = mix(vec3(0.008, 0.012, 0.03), vec3(0.05, 0.07, 0.14) + tint * 0.05, clamp(fres + f.y * 0.15, 0.0, 1.0));
-			em = sky * (0.6 + 0.4 * night);
-			if (lit > 0.5) {
-				// A lit room behind the pane.
-				vec2 pf = vec2((f.x - 0.05) / 0.9 * CW * 0.9, (f.y - 0.17) / 0.83 * FH * 0.83);
-				vec4 h = interior_hit(-view_w, tng, vec3(0.0, 1.0, 0.0), n, pf, vec2(CW * 0.9, FH * 0.83), 3.0);
-				float r = h21(cell * 1.7 + seed);
-				// Each room its own light: warm lamps mostly, some cool white, a few the blue of a screen.
-				vec3 lamp = vec3(1.0, 0.72, 0.42);
-				lamp = mix(lamp, vec3(0.78, 0.86, 1.0), step(0.6, r));
-				lamp = mix(lamp, vec3(0.25, 0.45, 1.0), step(0.86, r));
-				lamp *= 0.55 + 0.6 * h21(cell * 2.3 + seed);
-				vec3 c;
-				if (h.x < 0.5) {
-					c = lamp * (0.2 + 0.18 * h21(cell + 5.0));
-					c *= 1.0 - 0.6 * step(0.8, h21(cell * 3.1)) * step(abs(h.y - CW * 0.45 - 0.2 * sin(TIME * 0.2 + r * 6.0)), 0.18) * step(h.z, 1.7);  // someone at the back
-				} else if (h.x < 1.5) {
-					c = lamp * 0.08;
-				} else if (h.x < 2.5) {
-					c = lamp * (0.12 + 1.1 * smoothstep(0.3, 0.0, abs(h.w - 1.2)));
-				} else {
-					c = lamp * 0.2;
-				}
-				c *= 1.0 / (1.0 + h.w * 0.18);
-				em = c * (0.85 + 0.3 * r) * (1.0 - fres * 0.6) + em * fres;
+		if (frame) {
+			if (f.y < lo.y && f.x > lo.x && f.x < hi.x) {
+				// The spandrel: a dark panel, a fine accent line along its top on every fifth floor.
+				alb = vec3(0.045, 0.048, 0.058);
+				rough = 0.3;
+				metal = 0.75;
+				float top = step(lo.y - 0.05, f.y);
+				float accent_floor = step(4.5, mod(cell.y + 2.0, 5.0));
+				em = mix(tint, vec3(1.0), 0.2) * top * (0.03 + 0.5 * accent_floor) * (0.3 + 0.7 * night);
+			} else {
+				alb = vec3(0.05, 0.052, 0.06);
+				rough = 0.4;
+				metal = 0.7;
 			}
-		} else if (spandrel > 0.5) {
-			alb = vec3(0.06, 0.065, 0.08);
-			rough = 0.35;
-			float top_line = step(0.14, f.y) * step(f.y, 0.17);
-			float accent_floor = step(0.5, fract(cell.y / 5.0 + 0.1));
-			em = tint * top_line * (0.25 + 0.6 * accent_floor) * (0.4 + 0.6 * night);
 		} else {
-			alb = vec3(0.22, 0.23, 0.26);
-			rough = 0.25;
-			metal = 0.9;
-			em = tint * 0.03 * night;
+			// Where the ray meets the recessed glass; short of it, the reveal (the mullion's or the sill's side).
+			float rec = 0.2;
+			vec2 g = f + rd.xy / rd.z * rec;
+			if (g.x < lo.x || g.x > hi.x || g.y < lo.y || g.y > hi.y) {
+				alb = vec3(0.03, 0.032, 0.04);
+				rough = 0.5;
+				metal = 0.6;
+				em = vec3(0.0);
+			} else {
+				vec2 pane = hi - lo;
+				vec2 pf = g - lo;
+				alb = vec3(0.004, 0.006, 0.012);
+				rough = 0.03 + 0.04 * h21(cell * 1.9 + seed);
+				metal = 0.9;
+				// No pane is perfectly flat: each catches the sky a little differently.
+				float tilt = h21(cell * 3.7 + seed) - 0.5;
+				vec3 sky = mix(vec3(0.006, 0.009, 0.022), vec3(0.04, 0.055, 0.11) + tint * 0.04, clamp(fres + pf.y * 0.06 + tilt * 0.25, 0.0, 1.0));
+				em = sky * (0.5 + 0.5 * night);
+				float lit = step(h21(cell + seed * 1.37), (0.06 + energy * 0.4) * (0.3 + 0.7 * night));
+				if (lit > 0.5) {
+					float r = h21(cell * 1.7 + seed);
+					em = room(rd, pf, pane, cell, r) * (0.9 + 0.25 * r) * (1.0 - fres * 0.7) + em * (0.3 + fres);
+				}
+			}
 		}
 	}
 	em += tint * flash * 1.5;

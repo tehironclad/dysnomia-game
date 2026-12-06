@@ -47,6 +47,20 @@ static func height_for(hypobar: PackedInt64Array) -> float:
 	return 0.15 if f == 0 else f * FLOOR_M
 
 
+## Pure: tower `i`'s width (m) when `n` stand on the arc: as wide as its neighbours on its side leave room for (2026-12-06:
+## fixed 3.6 m towers read as toys from the plaza), the leader widest. A full board of 24 keeps them apart.
+static func width_for(i: int, n: int) -> float:
+	var per_side := ceilf(maxf(1.0, n - 1) / 2.0)
+	var r: float = RINGS[0] if i % 2 == 0 or n <= 3 else RINGS[1]
+	var gap := deg_to_rad((ARC_TO - ARC_FROM) * 0.5 / per_side) * r
+	return clampf(gap * 0.5, 2.6, 7.0 if i == 0 else 5.6)
+
+
+## Pure: the podium's width under a tower `w` wide (width_for already leaves room for it beside its neighbours).
+static func podium_for(w: float) -> float:
+	return w + clampf(w * 0.3, 0.8, 1.6)
+
+
 static func short(wallet: String) -> String:
 	return "%s…%s" % [wallet.left(6), wallet.right(4)]
 
@@ -86,7 +100,7 @@ func update_board(board: Array, block: int, me: String = "") -> void:
 		c["root"].rotation.y = -a + PI * 0.5
 		var hb: PackedInt64Array = row["hypobar"]
 		var h := height_for(hb)
-		var width := 5.0 if i == 0 else 3.6
+		var width := width_for(i, n)
 		_shape(c, h, width)
 		var solid: StaticBody3D = c["solid"]
 		((solid.get_child(0) as CollisionShape3D).shape as BoxShape3D).size = Vector3(width, h, width)
@@ -150,8 +164,6 @@ func _make(wallet: String) -> Dictionary:
 	var root := Node3D.new()
 	root.name = "Tower_" + wallet.substr(2, 8)
 	add_child(root)
-	var bx := BoxMesh.new()
-	bx.size = Vector3.ONE
 	var mat := ShaderMaterial.new()
 	mat.shader = TOWER_SHADER
 	mat.set_shader_parameter("tint", _tint)
@@ -181,7 +193,8 @@ func _make(wallet: String) -> Dictionary:
 		root.add_child(cn)
 		var lip := MeshInstance3D.new()
 		lip.mesh = TowerMesh.prism(0.07)
-		lip.material_override = CoreDressing.glow(_tint.lerp(Color.WHITE, 0.5), 0.9)
+		var lc := _tint.lerp(Color.WHITE, 0.2)
+		lip.material_override = CoreDressing.glow(Color(lc.r * 0.3, lc.g * 0.3, lc.b * 0.3), 0.6)  # unshaded: the colour is the brightness
 		lip.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		root.add_child(lip)
 		cornices.append([cn, lip])
@@ -210,7 +223,7 @@ func _make(wallet: String) -> Dictionary:
 	lobby.name = "Lobby"
 	var lm := ShaderMaterial.new()
 	lm.shader = StorefrontKit.WINDOW_SHADER
-	lm.set_shader_parameter("kind", 1 if BigInt.mod_int(BigInt.from_hex(wallet), 2) == 0 else 3)
+	lm.set_shader_parameter("kind", 4)  # a lobby: stone, two lifts, a desk
 	lm.set_shader_parameter("tint", _tint)
 	lm.set_shader_parameter("seed", float(BigInt.mod_int(BigInt.from_hex(wallet), 89)))
 	lm.set_shader_parameter("depth", 4.0)
@@ -218,7 +231,7 @@ func _make(wallet: String) -> Dictionary:
 	root.add_child(lobby)
 	var band := MeshInstance3D.new()
 	band.name = "Band"
-	band.mesh = bx
+	band.mesh = TowerMesh.frame(0.035)  # a lit edge round the podium's roof, not a lit slab over it
 	band.material_override = CoreDressing.glow(_tint, 1.6)
 	band.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	root.add_child(band)
@@ -298,7 +311,7 @@ func _shape(c: Dictionary, h: float, w: float) -> void:
 	(c["aviation"] as Node3D).position = Vector3(top_w * 0.2, h + 0.32 + mast_h + 0.08, -top_w * 0.2)
 	(c["mast"] as Node3D).visible = h >= 3.0
 	(c["aviation"] as Node3D).visible = h >= 3.0
-	var pw := w + 1.3
+	var pw := podium_for(w)
 	var ph := 3.0 if h >= 3.0 else 0.4
 	var podium: MeshInstance3D = c["podium"]
 	var pm := BoxMesh.new()
@@ -309,10 +322,10 @@ func _shape(c: Dictionary, h: float, w: float) -> void:
 	var lobby: MeshInstance3D = c["lobby"]
 	lobby.visible = h >= 3.0
 	var q := QuadMesh.new()
-	q.size = Vector2(pw - 1.0, 2.2)
+	q.size = Vector2(pw - 1.0, 2.5)
 	lobby.mesh = q
 	(lobby.material_override as ShaderMaterial).set_shader_parameter("pane", q.size)
-	lobby.position = Vector3(0, 1.3, -pw * 0.5 - 0.012)
+	lobby.position = Vector3(0, 1.35, -pw * 0.5 - 0.012)
 	lobby.rotation.y = PI  # faces the Core (−Z)
 	var band: MeshInstance3D = c["root"].get_node("Band")
 	band.scale = Vector3(pw + 0.04, 0.06, pw + 0.04)

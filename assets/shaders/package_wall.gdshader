@@ -70,7 +70,7 @@ void fragment() {
 	float bevel = 1.0 - smoothstep(0.0, 0.14, edge);
 	col = mix(col, col * 2.4 + accent * 0.05, bevel);
 	rough = mix(rough, 0.22, bevel);
-	em += accent * (1.0 - smoothstep(0.0, 0.035, edge)) * 0.9 * (0.4 + 0.6 * night);
+	em += accent * (1.0 - smoothstep(0.0, 0.035, edge)) * 0.35 * (0.3 + 0.7 * night);  // a hairline, not a neon outline
 	ALBEDO = col;
 	ROUGHNESS = rough;
 	METALLIC = 0.12;

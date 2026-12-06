@@ -435,16 +435,20 @@ func _draw_arcs(k: int) -> void:
 	var lv: Array = states[k]["levels"]
 	var c: Array = QfnBody.pad_centres(side_of(k))
 	var i0 := (k % 2) * 2
-	im.surface_begin(Mesh.PRIMITIVE_TRIANGLES)
-	var struck := false
+	# Which pads it strikes this flicker (a surface with no bolt in it is an engine error, so decide first).
+	var hits: Array = []
 	for s in 2:
 		var pad: Vector2 = c[i0 + s]
 		# Strike somewhere on the pad, not always its centre.
 		var to := Vector3(pad.x + _rng.randf_range(-4, 4), _y(pad) + 0.2, pad.y + _rng.randf_range(-4, 4))
 		if _rng.randf() < 0.25 + 0.2 * int(lv[s]):
-			_bolt(im, from, to, 0.12 + 0.06 * int(lv[s]), 14, true)
-			struck = true
-	im.surface_end()
+			hits.append([to, 0.12 + 0.06 * int(lv[s])])
+	var struck := not hits.is_empty()
+	if struck:
+		im.surface_begin(Mesh.PRIMITIVE_TRIANGLES)
+		for hit in hits:
+			_bolt(im, from, hit[0], hit[1], 14, true)
+		im.surface_end()
 	var light: OmniLight3D = _lights[k]
 	if light:
 		light.light_energy = 6.0 if struck else 0.8

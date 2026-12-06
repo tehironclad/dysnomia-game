@@ -174,12 +174,26 @@ func _build_body() -> void:
 	_band(st, rounded_square(HALF - EDGE_W, RX - EDGE_W, ne, 10), rounded_square(HALF, RX, ne, 10), 0.17,
 		func(_p): return edge_col)
 	var p := PADDLE
-	for t in [[Vector2(-54, -54) * U, Vector2(-p, -p)], [Vector2(59, -59) * U, Vector2(p, -p)],
-			[Vector2(59, 59) * U, Vector2(p, p)], [Vector2(-59, 59) * U, Vector2(-p, p)]]:
-		_strip(st, t[0], t[1], TIE_W, 0.1, TIE * 0.8)  # NW stops short of the pin-1 dot, as hers does
+	var ties := [[Vector2(-54, -54) * U, Vector2(-p, -p)], [Vector2(59, -59) * U, Vector2(p, -p)],
+			[Vector2(59, 59) * U, Vector2(p, p)], [Vector2(-59, 59) * U, Vector2(-p, p)]]  # NW stops short of the pin-1 dot, as hers does
+	for t in ties:
+		_strip(st, t[0], t[1], 0.14, 0.13, TIE.lightened(0.25))  # a fine lit line down each bar's middle
 	_disc(st, Vector2(-58.5, -58.5) * U, 2.4 * U, 0.16, QfnPackage.PIN1)
 	st.commit(mesh)
 	mesh.surface_set_material(1, _glow_mat())
+	# 2b. the tie-bars themselves: gilded metal that takes the light (2026-12-06: flat unlit gold read as paint)
+	st = SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for t in ties:
+		_strip(st, t[0], t[1], TIE_W, 0.1, TIE)
+	st.commit(mesh)
+	var tie_mat := StandardMaterial3D.new()
+	tie_mat.vertex_color_use_as_albedo = true
+	tie_mat.metallic = 0.9
+	tie_mat.roughness = 0.32
+	tie_mat.emission_enabled = true
+	tie_mat.emission = TIE * 0.06
+	mesh.surface_set_material(2, tie_mat)
 	# 3. the die paddle frame in the package's laminate, her foil sweep along the diagonal
 	st = SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
@@ -198,7 +212,7 @@ func _build_body() -> void:
 	lam.emission = (sweep[0] as Color) * 0.4  # her darkest stop glows; the pale ones only catch the light
 	lam.albedo_color = Color(0.8, 0.8, 0.8)
 	st.commit(mesh)
-	mesh.surface_set_material(2, lam)
+	mesh.surface_set_material(3, lam)
 	mi.mesh = mesh
 	add_child(mi)
 
