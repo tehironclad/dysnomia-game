@@ -587,6 +587,17 @@ func celebrate(title: String, line: String, color: Color = DeepFieldTheme.ICE) -
 var _clock_t := 0.0
 
 
+## The right column ends above the radar (or the key row when the radar is off): the act tracker is given what is left
+## (ActTracker.fit) so nothing runs into anything (2026-12-06, the owner: "these overlap").
+func _fit_right() -> void:
+	if tracker == null or not tracker.is_inside_tree():
+		return
+	var limit := get_viewport().get_visible_rect().size.y - HudLayout.MARGIN - HudLayout.KEYS_H - HudLayout.GAP
+	if radar and radar.visible:
+		limit = radar.get_global_rect().position.y - HudLayout.GAP
+	tracker.fit(limit - tracker.get_global_rect().position.y)
+
+
 func _process(delta: float) -> void:
 	if _sky == null:
 		return
@@ -594,6 +605,7 @@ func _process(delta: float) -> void:
 	if _clock_t > 0.0:
 		return
 	_clock_t = 0.25  # the clock text is rebuilt 4×/s, not every frame
+	_fit_right()
 	var t := _sky.now_unix()
 	clock.text = (("block %s · %s" % [TokenFormat.group(str(Chain.head_block)), DysnomiaTime.format(t)]) if t >= 0 else "block — · time unknown") \
 		+ (("\n" + season) if season != "" and Config.season_on_clock else "") \

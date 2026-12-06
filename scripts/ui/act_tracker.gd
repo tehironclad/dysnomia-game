@@ -21,6 +21,8 @@ var _compact := false
 var _head: Label
 var _body: Array = []  ## everything under the title: hidden while folded
 var folded := false
+var max_h := 1.0e9   ## the room it has (HudV2.fit_right: from its top to above the radar); rows give way to fit
+var trimmed := 0     ## optional rows left out to fit (the title says so)
 
 
 ## A compact HUD: the acts only (no rewards line, goals, foot or daily line).
@@ -41,6 +43,60 @@ func set_compact(on: bool) -> void:
 		_daily.visible = not on
 	if _exped:
 		_exped.visible = not on
+
+
+## Fits it into `h` pixels (2026-12-06, the owner: "these overlap": it ran into the radar). The acts always stay;
+## the optional rows give way, least needed first: the rewards line, the foot, the goals, today's challenge, the
+## expeditions. Unfolding (F7) or more room brings them back.
+func fit(h: float) -> void:
+	if absf(h - max_h) < 2.0:
+		return
+	max_h = h
+	_fit()
+
+
+func _fit() -> void:
+	if folded or _head == null:
+		return
+	_restore_rows()
+	trimmed = 0
+	for r in [_why, _foot, _goals, _daily, _exped]:
+		if get_combined_minimum_size().y <= max_h:
+			break
+		if r != null and (r as Control).visible:
+			(r as Control).visible = false
+			trimmed += 1
+			if r == _goals:
+				var sep := _goals.get_parent().get_child(_goals.get_index() - 1) as Control
+				if sep:
+					sep.visible = false
+	_title()
+
+
+## The rows the HUD's mode shows (compact or not), before fitting.
+func _restore_rows() -> void:
+	if _why:
+		_why.visible = not _compact
+	if _goals:
+		_goals.visible = not _compact
+		var sep := _goals.get_parent().get_child(_goals.get_index() - 1) as Control
+		if sep:
+			sep.visible = not _compact and _goals.get_child_count() > 0
+	if _foot:
+		_foot.visible = not _compact
+	if _daily:
+		_daily.visible = not _compact
+	if _exped:
+		_exped.visible = not _compact
+
+
+func _title() -> void:
+	if _head == null:
+		return
+	var k := ControlsHelp.key_of("act_tracker")
+	_head.text = ("WHAT TO DO HERE  ▸  %s" % k) if folded else ("WHAT TO DO HERE  ▾  %s%s" % [k, ("  +%d" % trimmed) if trimmed > 0 else ""])
+	_head.tooltip_text = ("%d line%s left out to fit above the radar: a taller window, the radar off (%s) or the compact HUD shows the rest" % [trimmed,
+		"" if trimmed == 1 else "s", ControlsHelp.key_of("radar")]) if trimmed > 0 and not folded else _head.tooltip_text
 
 
 func _ready() -> void:
@@ -119,7 +175,9 @@ func set_folded(on: bool, remember: bool = false) -> void:
 			if sep:
 				sep.visible = false
 	var k := ControlsHelp.key_of("act_tracker")
-	_head.text = ("WHAT TO DO HERE  ▸  %s" % k) if on else ("WHAT TO DO HERE  ▾  %s" % k)
+	if not on:
+		_fit()
+	_title()
 	_head.tooltip_text = "Show what to do here (%s, or click)" % k if on else "Fold it to this line (%s, or click)" % k
 	if remember:
 		var cfg = get_node_or_null("/root/Config")
@@ -172,6 +230,7 @@ func _show_expeditions() -> void:
 			n += 1
 	_exped.text = "◆ EXPEDITIONS %d/%d · %s%s · %s" % [n, ex.tasks.size(), ("next: " + next) if next != "" else "all done today",
 		(" · streak %d" % int(ex.streak)) if int(ex.streak) > 0 else "", k]
+	_fit.call_deferred()  # its length may have changed what fits
 
 
 static func _clear(box: Container) -> void:
@@ -230,3 +289,4 @@ func show_loop(acts: Array, goals: Array, block: int) -> void:
 	var more := goals.size() - SHOW_GOALS
 	_foot.text = ("block %s" % TokenFormat.group(str(block)) if block > 0 else "block —") + " · ◆ marks the spot · " + \
 		("%d more goal%s with the Steward at the Core" % [more, "" if more == 1 else "s"] if more > 0 else "the Steward at the Core knows more")
+	_fit.call_deferred()
