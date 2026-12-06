@@ -569,19 +569,21 @@ func _draw_tally() -> void:
 			_tally_head.text = "THE TALLY · every AFFECTION payment into this QING, from its Transfer logs: —"
 			return
 	var me := String(Session.wallet).to_lower()
-	_tally_head.text = ("THE TALLY · %d AFFECTION payments into this QING, blocks %s–%s (its Transfer logs). The QING keeps the " +
-		"foil (red); the payer holds the stock (black): yours show both halves, joined.") % [_tally_rows.size(),
+	_tally_head.text = ("THE TALLY · %d AFFECTION payment%s into this QING, blocks %s–%s (its Transfer logs). The QING keeps the " +
+		"foil (red); the payer holds the stock (black): yours show both halves, joined.") % [_tally_rows.size(), "" if _tally_rows.size() == 1 else "s",
 		TokenFormat.group(str(span[0])), TokenFormat.group(str(span[1]))]
 	if _tally_rows.is_empty():
 		_tally_head.text += "\nNo payments in these blocks."
 	var g := tally_grid(_tally_rows.size())
 	var cols: int = g["cols"]
 	var sc: float = g["scale"]
+	var rows := ceili(float(_tally_rows.size()) / float(cols))
+	var top := 2.45 + float(rows - 1) * float(g["row"]) * 0.5 + 0.1  # centred on the board
 	for i in _tally_rows.size():
 		var row: Dictionary = _tally_rows[i]
 		var cw := 9.0 / float(cols)
 		var cx := -4.5 + cw * (float(i % cols) + 0.5)
-		var cy := 3.55 - float(i / cols) * float(g["row"])
+		var cy := top - float(i / cols) * float(g["row"])
 		var n := TallyStick.notches(String(row["amount_wei"]))
 		var holder := Node3D.new()
 		holder.set_meta("stick", true)
