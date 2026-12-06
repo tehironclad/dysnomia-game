@@ -160,7 +160,7 @@ func _build_beacon() -> void:
 func _build_pads() -> void:
 	for side in [-1.0, 1.0]:
 		var at := Vector3(side * 15.5, 0.0, 9.0)
-		var pad := PlaceBase.load_piece("Platform_Round1")
+		var pad := KitPieces.load_piece("Platform_Round1")
 		pad.position = at
 		add_child(pad)
 		var ring := MeshInstance3D.new()
@@ -174,18 +174,18 @@ func _build_pads() -> void:
 		add_child(ring)
 		for k in 4:
 			var a := TAU * k / 4.0 + PI * 0.25
-			var lamp := PlaceBase.load_piece("Prop_Light_Floor")
+			var lamp := KitPieces.load_piece("Prop_Light_Floor")
 			lamp.position = at + Vector3(cos(a) * 2.3, 0, sin(a) * 2.3)
 			add_child(lamp)
-		var crate := PlaceBase.load_piece("Prop_Crate3")
+		var crate := KitPieces.load_piece("Prop_Crate3")
 		crate.position = at + Vector3(side * 3.4, 0, -1.2)
 		add_child(crate)
 		Solid.wrap(crate)
-		var barrel := PlaceBase.load_piece("Prop_Barrel_Large")
+		var barrel := KitPieces.load_piece("Prop_Barrel_Large")
 		barrel.position = at + Vector3(side * 3.6, 0, 1.0)
 		add_child(barrel)
 		Solid.wrap(barrel)
-		var ap := PlaceBase.load_piece("Prop_AccessPoint")
+		var ap := KitPieces.load_piece("Prop_AccessPoint")
 		ap.position = at + Vector3(side * -3.0, 0, -2.6)
 		add_child(ap)
 		Solid.wrap(ap)

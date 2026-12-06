@@ -198,14 +198,14 @@ func _build_room(tint: Color) -> void:
 		var a := deg_to_rad(a_deg)
 		var dir := Vector3(cos(a), 0.0, sin(a))
 		for piece in ["WallAstra_Straight", "TopAstra_Straight"]:
-			var n := PlaceBase.load_piece(piece)
+			var n := KitPieces.load_piece(piece)
 			n.position = dir * (ROOM_RADIUS + 2.17)
 			n.rotation_degrees.y = -a_deg
 			n.scale = Vector3(1.0, 0.9, 1.0)
 			room.add_child(n)
 			if piece == "WallAstra_Straight":
 				Solid.wrap(n, 1.0)  # the walls are solid; the doorway (+Z) stays open
-	var frame := PlaceBase.load_piece("Door_Frame_Square")
+	var frame := KitPieces.load_piece("Door_Frame_Square")
 	frame.position = Vector3(0.0, 0.0, ROOM_RADIUS + 0.1)
 	frame.scale = Vector3(0.8, 0.8, 0.8)
 	room.add_child(frame)

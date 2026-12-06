@@ -129,24 +129,24 @@ static func cluster(parent: Node3D, at: Vector3, yaw: float = 0.0) -> void:
 	root.position = at
 	root.rotation.y = yaw
 	parent.add_child(root)
-	var c1 := PlaceBase.load_piece("Prop_Crate3")
+	var c1 := KitPieces.load_piece("Prop_Crate3")
 	c1.position = Vector3(0, 0.5, 0)
 	root.add_child(c1)
-	var c2 := PlaceBase.load_piece("Prop_Crate3")
+	var c2 := KitPieces.load_piece("Prop_Crate3")
 	c2.position = Vector3(0.15, 1.5, 0.05)
 	c2.rotation.y = 0.35
 	c2.scale = Vector3.ONE * 0.8
 	root.add_child(c2)
-	var c3 := PlaceBase.load_piece("Prop_Crate3")
+	var c3 := KitPieces.load_piece("Prop_Crate3")
 	c3.position = Vector3(1.05, 0.4, -0.2)
 	c3.rotation.y = -0.2
 	c3.scale = Vector3.ONE * 0.8
 	root.add_child(c3)
 	for k in 2:
-		var b := PlaceBase.load_piece("Prop_Barrel_Large")
+		var b := KitPieces.load_piece("Prop_Barrel_Large")
 		b.position = Vector3(-0.85 - k * 0.55, 0.0, 0.2 + k * 0.15)
 		root.add_child(b)
-	var cable := PlaceBase.load_piece("Prop_Cable_1")
+	var cable := KitPieces.load_piece("Prop_Cable_1")
 	cable.position = Vector3(-0.4, 0.0, 0.9)
 	cable.rotation.y = 1.2
 	root.add_child(cable)

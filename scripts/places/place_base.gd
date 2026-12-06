@@ -352,4 +352,4 @@ func _close_settings() -> void:
 
 
 static func load_piece(name: String) -> Node3D:
-	return (load("res://assets/buildings/scifi/%s.gltf" % name) as PackedScene).instantiate()
+	return KitPieces.load_piece(name)

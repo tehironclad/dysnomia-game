@@ -182,11 +182,11 @@ func _room(room_r: float) -> void:
 	# The door portal: columns either side, a canopy with a lit edge, a threshold.
 	var z := room_r + 0.9
 	for sx in [-1.0, 1.0]:
-		var col := PlaceBase.load_piece("Column_Astra")
+		var col := KitPieces.load_piece("Column_Astra")
 		col.position = Vector3(sx * 2.05, 0.0, z)
 		col.scale = Vector3(0.75, 0.88, 0.75)
 		add_child(col)
-		var lamp := PlaceBase.load_piece("Prop_Light_Floor")
+		var lamp := KitPieces.load_piece("Prop_Light_Floor")
 		lamp.position = Vector3(sx * 2.9, 0.0, z + 1.6)
 		add_child(lamp)
 	_mesh(self, _box(Vector3(5.0, 0.16, 2.2)), Vector3(0.0, 3.55, z + 0.5), metal).name = "Canopy"
@@ -223,10 +223,10 @@ static func dress_arcade(front: Node3D, accent: Color) -> void:
 	edge.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	for sx in [-1.0, 1.0]:
 		_mesh(front, _box(Vector3(0.5, 6.6, 0.5)), Vector3(sx * 5.65, 3.3, 0.1), metal).name = "Pilaster"
-		var lamp := PlaceBase.load_piece("Prop_Light_Floor")
+		var lamp := KitPieces.load_piece("Prop_Light_Floor")
 		lamp.position = Vector3(sx * 1.9, 0.0, 1.2)
 		front.add_child(lamp)
-		var vent := PlaceBase.load_piece("Prop_Vent_Big")
+		var vent := KitPieces.load_piece("Prop_Vent_Big")
 		vent.position = Vector3(sx * 5.9, 0.0, -3.5)
 		vent.rotation_degrees.y = 90.0 * sx
 		vent.scale = Vector3.ONE * 0.7

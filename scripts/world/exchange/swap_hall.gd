@@ -328,7 +328,7 @@ func _build_hall() -> void:
 	_box(Vector3(12.2, 0.1, 6.2), Vector3(0, H + 2.75, -1.5), glow)
 	# Columns either side of the door (the kit's Astra column)
 	for s in [-1.0, 1.0]:
-		var c := PlaceBase.load_piece("Column_Astra")
+		var c := KitPieces.load_piece("Column_Astra")
 		c.position = Vector3(s * (DOOR_HALF + 1.3), 0.1, _front_z(DOOR_HALF + 1.3) + 0.6)
 		c.scale = Vector3(1.2, 1.6, 1.2)
 		_built.add_child(c)
@@ -391,7 +391,7 @@ func _build_hall() -> void:
 	_box(Vector3(10.0, 1.1, 1.2), Vector3(0, 0.55, -4.4), wall, 0.0, true)
 	_box(Vector3(10.1, 0.06, 1.3), Vector3(0, 1.13, -4.4), gold)
 	for k in 3:
-		var term := PlaceBase.load_piece("Prop_Computer")
+		var term := KitPieces.load_piece("Prop_Computer")
 		term.position = Vector3(-3.4 + k * 3.4, 0.1, -5.5)
 		_built.add_child(term)
 	# On the desk's front face (it used to float over the desk, across the terminals)
@@ -454,7 +454,7 @@ func _build_lot() -> void:
 		_box(Vector3(c.distance_to(d), 0.05, 0.03), Vector3(mid.x, 1.1, mid.y), Landmark._glow(_tint, 1.4, 0.8), -atan2(d.y - c.y, d.x - c.x))
 	_label("SWAP HALL · SURVEYED LOT\nopens at Outpost development (any Hypobar here)\nthe counters below already trade, live", Vector3(0, 6.4, -2.0), 0.009, 56, DeepFieldTheme.INK, false)
 	for k in 2:
-		var term := PlaceBase.load_piece("Prop_Computer")
+		var term := KitPieces.load_piece("Prop_Computer")
 		term.position = Vector3(-2.0 + k * 4.0, 0.0, 3.0)
 		_built.add_child(term)
 		Solid.wrap(term)

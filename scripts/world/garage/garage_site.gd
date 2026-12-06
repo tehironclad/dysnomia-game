@@ -226,13 +226,13 @@ func _build_props() -> void:
 	sign.position = Vector3(o.x, 0, o.y) * (BAY_RING + 5.5) + Vector3(0, 7.2, 0)
 	sign.rotation.y = atan2(-o.x, -o.y)
 	add_child(sign)
-	var term := PlaceBase.load_piece("Prop_Computer")
+	var term := KitPieces.load_piece("Prop_Computer")
 	term.position = Vector3(-o.x * 11.5 + side.x * 3.0, 0, -o.y * 11.5 + side.y * 3.0)
 	term.rotation.y = atan2(-o.x, -o.y) + PI
 	add_child(term)
 	Solid.wrap(term)
 	for k in 2:
-		var crate := PlaceBase.load_piece("Prop_Crate3" if k == 0 else "Prop_Barrel_Large")
+		var crate := KitPieces.load_piece("Prop_Crate3" if k == 0 else "Prop_Barrel_Large")
 		var cp: Vector2 = -o * 11.0 - side * (3.0 + k * 1.8)
 		crate.position = Vector3(cp.x, 0, cp.y)
 		add_child(crate)
@@ -240,7 +240,7 @@ func _build_props() -> void:
 	# Floor lamps around the rim
 	for i in 6:
 		var a := TAU * (i + 0.5) / 6.0
-		var lamp := PlaceBase.load_piece("Prop_Light_Floor")
+		var lamp := KitPieces.load_piece("Prop_Light_Floor")
 		lamp.position = Vector3(cos(a), 0, sin(a)) * (RADIUS - 1.0)
 		add_child(lamp)
 

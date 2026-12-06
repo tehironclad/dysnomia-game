@@ -57,7 +57,7 @@ static func storefront(parent: Node3D, width: float, kind: int, tint: Color, doo
 ## The door's cell: a wall column either side, a lintel, the door's recess.
 static func _door_cell(parent: Node3D, cx: float, cell: float, door_w: float, steel: Material) -> void:
 	for sx in [-1.0, 1.0]:
-		var col := PlaceBase.load_piece("Column_Astra")
+		var col := KitPieces.load_piece("Column_Astra")
 		col.position = Vector3(cx + sx * (door_w * 0.5 + 0.28), 0.0, 0.05)
 		col.scale = Vector3(1.0, GROUND_H / 3.02, 0.6)
 		parent.add_child(col)
@@ -85,7 +85,7 @@ static func _door_cell(parent: Node3D, cx: float, cell: float, door_w: float, st
 
 ## One kit wall piece standing on the front at `at` (its outer face at at.z, facing +Z), its 4 m span scaled by `s`.
 static func piece(parent: Node3D, name: String, at: Vector3, s: float = 1.0) -> Node3D:
-	var n := PlaceBase.load_piece(name)
+	var n := KitPieces.load_piece(name)
 	n.rotation.y = -PI * 0.5  # the piece's +x (its detailed face) → +Z
 	n.scale = Vector3(1.0, 1.0, s)
 	n.position = Vector3(at.x, at.y, at.z - float(FACE_X.get(name, -2.0)))

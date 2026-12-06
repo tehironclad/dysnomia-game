@@ -88,7 +88,7 @@ func build(spec: Dictionary, lift_info: Dictionary, player: CharacterBody3D, hud
 		var yaw: float = -0.35 * k
 		_box(Vector3(3.2, 1.1, 0.9), Vector3(k * 3.0, 0.55, dz + absf(k) * 0.55), metal, true, yaw)
 		_box(Vector3(3.25, 0.05, 0.95), Vector3(k * 3.0, 1.12, dz + absf(k) * 0.55), pink, false, yaw)
-	var term := PlaceBase.load_piece("Prop_Computer")
+	var term := KitPieces.load_piece("Prop_Computer")
 	term.position = Vector3(0, 0.0, dz + 0.9)
 	term.rotation.y = PI
 	add_child(term)
