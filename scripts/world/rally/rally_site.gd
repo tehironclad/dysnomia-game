@@ -4,7 +4,8 @@ extends Node3D
 ## Each checkpoint stands as a beam of light you can see across the land (the next bright, the one after faint), with
 ## its name and distance on the compass; through every one in order and home through the arch. A timer, a chime at
 ## each checkpoint, your best per vehicle on this machine, a fanfare for a new one. Free, nothing on chain. Getting out
-## abandons the run.
+## abandons the run. Your best run drives again beside you as a ghost, with your split against it at each checkpoint
+## (RallyGhost).
 
 signal changed  ## the next checkpoint moved (the compass refreshes)
 signal finished(ms: int, kind: String)  ## a run home through the arch (an expedition may want one)
@@ -32,6 +33,12 @@ var _timer: Label
 var _layer: CanvasLayer
 var _howto: GameHowto
 var _near := false
+var _course_key := ""
+var _rec := PackedFloat32Array()  ## this run's path (RallyGhost samples)
+var _ghost: Dictionary = {}       ## the kept ghost for this course and vehicle, {} none
+var _ghost_node: Node3D
+var _ghost_body: Node3D
+var _last_split := ""
 
 
 func setup(p_qing: String, garage: GarageSite, core: Node3D, hud, player: Node3D, height_fn: Callable, places: Array) -> void:
@@ -46,6 +53,7 @@ func setup(p_qing: String, garage: GarageSite, core: Node3D, hud, player: Node3D
 	var out := pad.normalized() if pad.length() > 1.0 else Vector2(0, 1)
 	_start = pad + out * (GarageSite.RADIUS + 9.0)
 	cps = RallyPlan.course(_start, places)
+	_course_key = RallyGhost.course_key(cps)
 	_build_arch(out)
 	for i in cps.size() - 1:
 		_beams.append(_build_beam(i))
@@ -116,6 +124,8 @@ func _refresh_arch() -> void:
 	var t := "REGOLITH RALLY · %d checkpoints · %.1f km" % [cps.size() - 1, RallyPlan.length_m(_start, cps) / 1000.0]
 	if kind != "":
 		t += "\nyour best in the %s: %s" % [VehicleSpecs.display_name(kind), RallyPlan.time_text(b)]
+		if not RallyGhost.load_ghost(qing, kind, _course_key).is_empty():
+			t += " · its ghost drives with you"
 	_arch_label.text = t
 	(_arch_label.get_meta("back") as Label3D).text = t
 
@@ -182,6 +192,18 @@ func preview() -> void:
 	set_process(false)
 
 
+## Tools' still (--view=rally --rally-ghost=<kind>): a PREVIEW ghost just out past the arch (nothing kept, nothing read).
+func preview_ghost(kind: String) -> void:
+	var dir := ((cps[0]["at"] as Vector2) - _start).normalized()
+	var s := PackedFloat32Array()
+	for i in 2:
+		var p := _start + dir * (18.0 + i * 10.0)
+		RallyGhost.push(s, i * 1000.0, _at(p) - _core.global_position, atan2(-dir.x, -dir.y), 0.0, 0.0)
+	_ghost = {"samples": s, "ms": -1, "splits": []}
+	_t_ms = 0.0
+	_spawn_ghost(kind)
+
+
 ## What the compass shows: the next checkpoint while running.
 func places() -> Array:
 	if not running or idx >= cps.size():
@@ -210,21 +232,26 @@ func _process(delta: float) -> void:
 				_hud.hide_prompt()
 		return
 	_t_ms += delta * 1000.0
+	_drive_ghost()
 	if v == null:
 		return
+	_record(v)
 	var cp: Dictionary = cps[idx]
 	var d := _rel(v.global_position).distance_to(cp["at"])
-	_timer.text = "%s · %s  %s · %d m" % [RallyPlan.time_text(int(_t_ms)), "FINISH" if idx == cps.size() - 1 else "CP %d/%d" % [idx + 1, cps.size() - 1],
-		String(cp["name"]), int(d)]
+	_timer.text = "%s · %s  %s · %d m%s" % [RallyPlan.time_text(int(_t_ms)), "FINISH" if idx == cps.size() - 1 else "CP %d/%d" % [idx + 1, cps.size() - 1],
+		String(cp["name"]), int(d), ("   %s vs your best" % _last_split) if _last_split != "" else ""]
 	if d < RallyPlan.PASS_M:
 		_splits.append(int(_t_ms))
+		_last_split = RallyGhost.split_text(int(_t_ms), _ghost.get("splits", []), idx)
 		idx += 1
 		if idx >= cps.size():
 			_finish(v)
 			return
 		FairSfx.play(_player, "streak", 1.0 + 0.06 * idx, -4.0)
 		if _hud:
-			_hud.ticker("RALLY · checkpoint %d of %d · %s" % [idx, cps.size() - 1, RallyPlan.time_text(int(_t_ms))], Color("#ffd27a"), 4.0)
+			var vs := (" · %s vs your best" % _last_split) if _last_split != "" else ""
+			_hud.ticker("RALLY · checkpoint %d of %d · %s%s" % [idx, cps.size() - 1, RallyPlan.time_text(int(_t_ms)), vs],
+				Color("#7dffb0") if _last_split.begins_with("−") else (Color("#ff8a7a") if _last_split.begins_with("+") else Color("#ffd27a")), 4.0)
 		_show_beams()
 		changed.emit()
 
@@ -244,6 +271,11 @@ func _begin() -> void:
 	idx = 0
 	_t_ms = 0.0
 	_splits.clear()
+	_last_split = ""
+	_rec = PackedFloat32Array()
+	_record(v)
+	_ghost = RallyGhost.load_ghost(qing, String(v.kind), _course_key)
+	_spawn_ghost(String(v.kind))
 	if _hud:
 		_hud.hide_prompt()
 	_timer.visible = true
@@ -256,7 +288,7 @@ func _begin() -> void:
 	_howto.setup({"title": "Regolith Rally", "tag": "the vehicle pad · this territory", "accent": Color("#ffd27a"),
 		"rules": ["Drive through every checkpoint in order: each stands as a beam of light, its name and distance on the compass.",
 			"Out to each quarter's far land and past this territory's places, then home through the arch. The clock is running.",
-			"Your best in each vehicle is kept on this machine. Getting out ends the run."],
+			"Your best in each vehicle is kept on this machine, and drives again beside you as a ghost: your split against it at each checkpoint. Getting out ends the run."],
 		"controls": GarageSite.controls(String(v.kind)), "verb": "drive"})
 	_howto.open_card(GameHowto.Mode.COUNTDOWN, 6.0, false)
 	FairSfx.play(_player, "bell", 1.0, -4.0)
@@ -268,12 +300,15 @@ func _finish(v: MoonVehicle) -> void:
 	var ms := int(_t_ms)
 	var was := RallyPlan.best(qing, String(v.kind))
 	var new_best := RallyPlan.record(qing, String(v.kind), ms)
+	_record(v)
+	var kept := RallyGhost.keeps(new_best, _ghost, ms) and RallyGhost.save_ghost(qing, String(v.kind), _course_key, ms, _splits, _rec)
+	_clear_ghost()
 	finished.emit(ms, String(v.kind))
 	FairSfx.play(_player, "fanfare" if new_best else "bell", 1.0, -2.0)
 	if _hud:
 		_hud.ticker("RALLY FINISHED · %s in the %s · %s" % [RallyPlan.time_text(ms), VehicleSpecs.display_name(String(v.kind)),
-			"a new best!" if new_best and was >= 0 else ("your first time here" if new_best else "best %s" % RallyPlan.time_text(was))],
-			Color("#ffd27a"), 12.0)
+			"a new best!" if new_best and was >= 0 else ("your first time here" if new_best else "best %s" % RallyPlan.time_text(was))]
+			+ (" · next time this run drives with you as a ghost" if kept else ""), Color("#ffd27a"), 12.0)
 	_show_beams()
 	_refresh_arch()
 	if _howto:
@@ -284,9 +319,73 @@ func _finish(v: MoonVehicle) -> void:
 func _abandon(why: String) -> void:
 	running = false
 	_timer.visible = false
+	_clear_ghost()
 	_show_beams()
 	if _hud:
 		_hud.ticker("RALLY ABANDONED · %s" % why, DeepFieldTheme.MUTED, 5.0)
 	if _howto:
 		_howto.end()
 	changed.emit()
+
+
+# --- The ghost (RallyGhost) ----------------------------------------------------------------------------------------------
+
+func _record(v: MoonVehicle) -> void:
+	var e := v.body.transform.basis.get_euler() if v.body else Vector3.ZERO
+	RallyGhost.push(_rec, _t_ms, v.global_position - _core.global_position, v.rotation.y, e.x, e.z)
+
+
+## Your kept run as light: the same vehicle's shape, see-through, waiting at the arch for the clock.
+func _spawn_ghost(kind: String) -> void:
+	_clear_ghost()
+	if _ghost.is_empty():
+		return
+	var parts := VehicleModels.build(kind, DeepFieldTheme.ICE)
+	_ghost_node = Node3D.new()
+	_ghost_node.name = "RallyGhost"
+	add_child(_ghost_node)
+	_ghost_body = parts["body"]
+	_ghost_node.add_child(_ghost_body)
+	for w in parts["wheels"]:
+		_ghost_node.add_child(w["node"])
+	for f in parts["flames"]:
+		(f as Node3D).visible = false
+	var m := ShaderMaterial.new()
+	m.shader = load("res://assets/shaders/rally_ghost.gdshader")
+	for n in _ghost_node.find_children("*", "GeometryInstance3D", true, false):
+		var g := n as GeometryInstance3D
+		g.material_override = m
+		g.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	var lab := Label3D.new()
+	lab.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	lab.font = DeepFieldTheme.mono_font()
+	lab.font_size = 28
+	lab.pixel_size = 0.01
+	lab.outline_size = 6
+	lab.modulate = Color(0.6, 0.85, 1.0, 0.85)
+	lab.position.y = 3.2
+	var ms := int(_ghost.get("ms", -1))
+	lab.text = "YOUR BEST · %s" % (RallyPlan.time_text(ms) if ms >= 0 else "PREVIEW")
+	lab.visibility_range_end = 90.0
+	_ghost_node.add_child(lab)
+	_drive_ghost()
+
+
+func _drive_ghost() -> void:
+	if _ghost_node == null or _ghost.is_empty():
+		return
+	var s := RallyGhost.sample(_ghost.samples, _t_ms)
+	if s.is_empty():
+		return
+	_ghost_node.visible = not bool(s.done)  # home: it has nothing more to show
+	_ghost_node.global_position = _core.global_position + (s.at as Vector3)
+	_ghost_node.rotation = Vector3(0, float(s.yaw), 0)
+	if _ghost_body:
+		_ghost_body.transform.basis = Basis.from_euler(Vector3(float(s.pitch), 0.0, float(s.roll)))
+
+
+func _clear_ghost() -> void:
+	if _ghost_node:
+		_ghost_node.queue_free()
+	_ghost_node = null
+	_ghost_body = null

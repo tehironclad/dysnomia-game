@@ -392,7 +392,8 @@
   the missing live), compass marks via `territory_v2._book_places`. Check `tools/probe_book.gd -- --book-write`; shot `--book=<page>`.
 - Regolith Rally (LEARNINGS §61): `RallyPlan` (pure course: the four quarters at 200 m + road places at their edge, clockwise from the
   arch, home; best times in `user://rally.cfg`) and `RallySite` (arch past the pad, Use while driving starts; light-beam checkpoints,
-  compass + timer, abandon on getting out). Check `tools/probe_rally.gd`; shot `--view=rally --rally`.
+  compass + timer, abandon on getting out); your best run drives again as a ghost with splits (`RallyGhost`, `user://rally/`).
+  Check `tools/probe_rally.gd`; shot `--view=rally --rally [--rally-ghost=rover]`.
 - Daily Expeditions (LEARNINGS §62): `Expeditions` (pure: three tasks a UTC day from SHA-256 of `DailySeed`'s block, the same for
   everyone; your log `user://expeditions.cfg`, streak, titles), fed by `BookWatch.expedition_event` and `RallySite.finished`; the
   HUD tracker's ◆ line, the book's "Today" page (shot `--book=today`), compass marks. Only findable things: `SpecimenBook.findable_guardians`.

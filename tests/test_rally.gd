@@ -50,3 +50,54 @@ func test_place_checkpoints_stand_outside() -> void:
 	var fair: Array = c.filter(func(p): return String(p["name"]) == "AFFECTION FAIR")
 	eq(fair.size(), 1, "the fair is on the course")
 	check((fair[0]["at"] as Vector2).distance_to(Vector2(-32, 112)) >= 85.0, "outside its footprint")
+
+
+func test_ghost_samples() -> void:
+	var s := PackedFloat32Array()
+	check(RallyGhost.push(s, 0.0, Vector3(0, 1, 0), 0.0, 0.0, 0.0), "the first sample always")
+	check(not RallyGhost.push(s, 50.0, Vector3(5, 1, 0), 0.0, 0.0, 0.0), "not within a tenth of a second")
+	check(RallyGhost.push(s, 100.0, Vector3(10, 1, 0), PI * 0.5, 0.1, 0.0), "a tenth later")
+	check(RallyGhost.push(s, 300.0, Vector3(10, 1, 20), PI * 0.5, 0.0, 0.0), "")
+	eq(s.size(), RallyGhost.STRIDE * 3)
+	var a := RallyGhost.sample(s, 50.0)
+	check((a.at as Vector3).is_equal_approx(Vector3(5, 1, 0)), "halfway between its samples: %s" % str(a.at))
+	check(absf(float(a.yaw) - PI * 0.25) < 0.001, "its heading too")
+	check(not bool(a.done), "still driving")
+	var b := RallyGhost.sample(s, 200.0)
+	check((b.at as Vector3).is_equal_approx(Vector3(10, 1, 10)), "%s" % str(b.at))
+	check((RallyGhost.sample(s, -10.0).at as Vector3).is_equal_approx(Vector3(0, 1, 0)), "waits at the start before the clock")
+	var end := RallyGhost.sample(s, 999.0)
+	check(bool(end.done) and (end.at as Vector3).is_equal_approx(Vector3(10, 1, 20)), "home: done at the finish")
+	eq(RallyGhost.sample(PackedFloat32Array(), 10.0), {}, "no ghost, nothing")
+
+
+func test_ghost_splits_and_course() -> void:
+	eq(RallyGhost.split_text(61230, [60000, 120000], 0), "+1.23", "behind")
+	eq(RallyGhost.split_text(118770, [60000, 120000], 1), "−1.23", "ahead")
+	eq(RallyGhost.split_text(60000, [60000], 0), "±0.00")
+	eq(RallyGhost.split_text(60000, [], 0), "", "no ghost, no split")
+	var c1 := [{"name": "A", "at": Vector2(0, -200)}, {"name": "FINISH", "at": Vector2(0, 76)}]
+	var c2 := [{"name": "A", "at": Vector2(0, -210)}, {"name": "FINISH", "at": Vector2(0, 76)}]
+	eq(RallyGhost.course_key(c1), RallyGhost.course_key(c1.duplicate(true)), "the same course, the same key")
+	check(RallyGhost.course_key(c1) != RallyGhost.course_key(c2), "another course, another key")
+	check(RallyGhost.keeps(false, {}, 90000), "the first run on a course is kept")
+	check(not RallyGhost.keeps(false, {"ms": 80000}, 90000), "a slower run is not")
+	check(RallyGhost.keeps(true, {"ms": 80000}, 70000), "a new best is")
+
+
+func test_ghost_kept() -> void:
+	var was := RallyGhost.dir
+	RallyGhost.dir = "user://test_rally_ghost"
+	var s := PackedFloat32Array()
+	for i in 20:
+		RallyGhost.push(s, i * 100.0, Vector3(i, 0, 0), 0.0, 0.0, 0.0)
+	check(RallyGhost.save_ghost("0xAB", "rover", "k1", 1900, [900, 1900], s), "kept")
+	var g := RallyGhost.load_ghost("0xab", "rover", "k1")
+	eq(int(g.get("ms", -1)), 1900)
+	eq(g.get("splits"), [900, 1900])
+	eq((g.samples as PackedFloat32Array).size(), s.size())
+	eq(RallyGhost.load_ghost("0xab", "rover", "k2"), {}, "not on another course")
+	eq(RallyGhost.load_ghost("0xab", "hopper", "k1"), {}, "each vehicle its own")
+	DirAccess.remove_absolute(RallyGhost._file("0xab", "rover"))
+	DirAccess.remove_absolute(RallyGhost.dir)
+	RallyGhost.dir = was

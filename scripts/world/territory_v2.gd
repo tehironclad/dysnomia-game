@@ -540,6 +540,9 @@ func _frame(view: String) -> void:
 	elif view == "rally" and rally:
 		# Regolith Rally (LEARNINGS §61): behind the start arch, looking out along the course at the first beams
 		rally.preview()
+		for a in OS.get_cmdline_user_args():
+			if a.begins_with("--rally-ghost"):
+				rally.preview_ghost(a.get_slice("=", 1) if a.contains("=") else "rover")
 		var st := core.global_position + Vector3(rally._start.x, 0, rally._start.y)
 		var first: Vector2 = rally.cps[0]["at"]
 		var dir := (Vector2(first.x, first.y) - rally._start).normalized()

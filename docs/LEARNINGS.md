@@ -2482,8 +2482,15 @@ Asked for alongside the Specimen Book ("more gameplay things"). `RallyPlan` (pur
   are on the compass (`RallySite.places()`, first in `_compass_places`) and a timer sits under the compass. A chime per
   checkpoint, a fanfare for a new best. Getting out abandons the run. The how-to card (`GameHowto`) opens on the start.
 - **Times are yours**: `user://rally.cfg`, per territory and vehicle kind, on this machine; never posted, never a chain fact.
+- **Your ghost** (`RallyGhost`, 2026-12-06): every run records the vehicle ten times a second (Core-relative position,
+  heading, the body's pitch and roll; 7 floats a sample, up to 15 min). A new best (or the first run on a course with no
+  ghost) is kept in `user://rally/<territory>_<vehicle>.ghost` with its checkpoint splits and the course's fingerprint
+  (`course_key`: a ghost of another course is never shown). The next run in that vehicle shows it as light
+  (`rally_ghost.gdshader`: additive, rim-lit, a slow scan of bands; no shadow, no collision), "YOUR BEST · 1:42.10" over it,
+  and at each checkpoint your split against it (−1.23 ahead in green, +0.80 behind in red) in the ticker and the timer.
 - Checks: `tests/test_rally.gd`; `tools/probe_rally.gd` (gets in the rover, carries it through every checkpoint, checks the
-  finish; scratch times file). Shot: `screenshot.gd -- --view=rally --rally`.
+  finish, then a second run that must show the first as its ghost and split at every checkpoint; scratch files). Shots:
+  `screenshot.gd -- --view=rally --rally [--rally-ghost=<kind>]` (the ghost a PREVIEW).
 
 ## 62. Daily Expeditions: a reason to come back (2026-12-06)
 
