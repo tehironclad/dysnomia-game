@@ -2523,3 +2523,31 @@ shown on the HUD tracker and the book's first page ("◆ Today's expeditions").
 - On the front door: `ExpeditionCard` in the right column under NEXT (the three tasks with ✓/◆, done count, streak, time
   left; "Book ▸" opens the book on Today). It reads the day's block itself if nothing has yet.
 - Checks: `tests/test_expeditions.gd`. Shot: `screenshot.gd -- --book=today` (reads the day's block).
+
+## 63. Terraforming together: terra → firma → life as room lines (2026-12-06)
+
+Asked for: "terraforming activities … more on chain things … more from Maria's files". Her notes name a terraforming
+roadmap, **terra → firma → life** (§25 watch list: described, not live in any contract). AFFECTION's "terraform" calls
+mint into its own reserve and change no land (§13), so the game never says they do. The steps here are **ours**, built
+on the one on-chain record every reader can check: the QING's room lines (CHOA.Chat).
+
+- **Lines** (`TerraformBook`, pure): `🌱 terra <x> <z>` (Core-relative whole metres), `🌱 firma <id>`, `🌱 life <id>`
+  (`id` = the terra line's tx hash, first 10 characters). Format from block `FROM_BLOCK` 28,240,000.
+- **Rules** (`compile`, chain order; the first line that fits wins): a site stands out on the land (≥ 130 m from the
+  Core, ≤ 330 m on both axes), ≥ 24 m from every counted site; 3 per signer (tx.from), 64 per territory. Each step
+  comes ≥ 360 blocks (~1 h) after the last and **anyone may take it** (shared work; the plaque names who did each).
+  Lines that don't fit are listed with the reason (`dropped`). What grows is her quarter's kingdom (`Qingdom.BANK_KINGDOM`:
+  north ❖ Plant, east ◈ Machine, south ▲ Animal, west ✦ Fungal); how much, by blocks since its life line (`growth`:
+  a sprout at 0.15, ~0.6 after a day, full after four).
+- **In the world** (`TerraformField`, child of the territory): reads this QING's room logs from `FROM_BLOCK` (then only
+  new blocks, every 60 s; each 🌱 line's signer via `TableBook.tx_from`), draws each site: terra = raked ground, four
+  stakes, a rope of light and a survey lamp; firma = two terraces of compacted regolith seated on the ground's middle
+  height and reaching past its lowest; life = her kingdom: jointed stems with nodal collars (Plant), a condenser mast
+  with panels and pipes (Machine), burrow mounds and a clutch of glowing eggs (Animal), caps and mycelium hairlines
+  (Fungal). The plaque says who did each step, at which block, and when the next comes. Parts within 120/260 m.
+- **Playing**: out on the land, on level ground clear of roads and places (the game's help; the rule doesn't look),
+  `terraform` (F8) stakes a site where you stand; by a site, Use takes its next step when its block has come. Each is
+  one room line through `TableBook.post` (simulate → sign → receipt → read back), blocked steps show AccessSteps (goal
+  `terraform`). The ticker says whether the posted line counts, and why not.
+- Checks: `tests/test_terraform.gd`. Shot: `screenshot.gd -- --view=terraform --day-fraction=0.4` (a PREVIEW: the
+  three steps and the four kingdoms between the south and east quarters, never read from the chain).

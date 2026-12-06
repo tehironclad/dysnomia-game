@@ -398,6 +398,10 @@
 - Daily Expeditions (LEARNINGS §62): `Expeditions` (pure: three tasks a UTC day from SHA-256 of `DailySeed`'s block, the same for
   everyone; your log `user://expeditions.cfg`, streak, titles), fed by `BookWatch.expedition_event` and `RallySite.finished`; the
   HUD tracker's ◆ line, the book's "Today" page (shot `--book=today`), compass marks. Only findable things: `SpecimenBook.findable_guardians`.
+- Terraforming (LEARNINGS §63): her roadmap's terra → firma → life as this QING's room lines (`TerraformBook`: pure rules,
+  `🌱 terra x z` / `🌱 firma|life <id>`, ≥ 130 m out, 24 m apart, 3 a wallet, a step per 360 blocks, anyone may step);
+  `TerraformField` reads, draws (her quarter's kingdom grows) and posts (F8 `terraform` stakes; Use steps). AFFECTION
+  changes no land: never say it does. Shot `--view=terraform`.
 - Her moieties (`Moiety`, LEARNINGS §44): ■ Raven (more Hypobar) / ◆ Eagle (more Epibar) from a player's own bars; yours on
   the identity card, everyone's here on tower tags/bands, remote tags and the HUD's SIDES HERE. The music is in her 22
   (`Edo22`: 22 equal steps, the territory's EDO-22 detent as tonic) for the drone, block notes and the rave.
