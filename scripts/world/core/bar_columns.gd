@@ -164,24 +164,24 @@ func _make(wallet: String) -> Dictionary:
 	for k in 3:
 		var sec := MeshInstance3D.new()
 		sec.name = "Section%d" % k
-		sec.mesh = TowerMesh.prism(0.16)
+		sec.mesh = TowerMesh.prism(0.07)
 		sec.material_override = mat
 		root.add_child(sec)
 		sections.append(sec)
 	var body: MeshInstance3D = sections[0]
 	var steel := StandardMaterial3D.new()
-	steel.albedo_color = Color(0.12, 0.125, 0.14)
+	steel.albedo_color = Color(0.2, 0.205, 0.22)
 	steel.metallic = 0.85
 	steel.roughness = 0.3
 	var cornices: Array = []
 	for k in 3:
 		var cn := MeshInstance3D.new()
-		cn.mesh = TowerMesh.prism(0.16)
+		cn.mesh = TowerMesh.prism(0.07)
 		cn.material_override = steel
 		root.add_child(cn)
 		var lip := MeshInstance3D.new()
-		lip.mesh = TowerMesh.prism(0.16)
-		lip.material_override = CoreDressing.glow(_tint, 2.0)
+		lip.mesh = TowerMesh.prism(0.07)
+		lip.material_override = CoreDressing.glow(_tint.lerp(Color.WHITE, 0.5), 0.9)
 		lip.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		root.add_child(lip)
 		cornices.append([cn, lip])
@@ -304,7 +304,7 @@ func _shape(c: Dictionary, h: float, w: float) -> void:
 	var pm := BoxMesh.new()
 	pm.size = Vector3(pw, ph, pw)
 	podium.mesh = pm
-	podium.material_override = StorefrontKit.wall_material(pm.size, Color(0.055, 0.06, 0.08), _tint, float(int(pw * 13.0)))
+	podium.material_override = StorefrontKit.wall_material(pm.size, Color(0.07, 0.075, 0.095), _tint.lerp(Color.WHITE, 0.6), float(int(pw * 13.0)))
 	podium.position = Vector3(0, ph * 0.5, 0)
 	var lobby: MeshInstance3D = c["lobby"]
 	lobby.visible = h >= 3.0

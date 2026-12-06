@@ -51,10 +51,13 @@ void fragment() {
 		alb = vec3(0.05, 0.05, 0.06);
 		rough = 0.8;
 	} else if (chamfer) {
-		// The corners: an LED strip in the tint, brighter at night, a seam at each floor.
+		// The corners: dark metal with one thin LED line down the middle, a seam at each floor.
 		float seam = 1.0 - step(0.06, fract(v / FH));
-		alb = vec3(0.02);
-		em = tint * (0.55 + 0.9 * night) * (1.0 - seam * 0.8);
+		alb = vec3(0.12, 0.125, 0.14);
+		rough = 0.3;
+		metal = 0.9;
+		vec3 led = mix(tint, vec3(1.0), 0.55);
+		em = led * (0.12 + 0.35 * night) * (1.0 - seam * 0.9);
 	} else {
 		vec3 tng = normalize(vec3(-n.z, 0.0, n.x));
 		float u = dot(wpos, tng);
@@ -67,11 +70,12 @@ void fragment() {
 		vec3 view_w = normalize((INV_VIEW_MATRIX * vec4(VIEW, 0.0)).xyz);
 		float fres = pow(1.0 - clamp(dot(n, view_w), 0.0, 1.0), 4.0);
 		if (glass > 0.5) {
-			// Dark glass: the sky's colour at a grazing angle.
-			alb = vec3(0.01, 0.015, 0.025);
-			rough = 0.05;
-			metal = 0.9;
-			em = mix(vec3(0.02, 0.025, 0.05), tint * 0.25 + vec3(0.06, 0.04, 0.1), fres) * (0.5 + 0.5 * night);
+			// Dark blue glass: the night sky in it, brighter toward a grazing angle and up the facade.
+			alb = vec3(0.004, 0.008, 0.016);
+			rough = 0.04;
+			metal = 0.95;
+			vec3 sky = mix(vec3(0.008, 0.012, 0.03), vec3(0.05, 0.07, 0.14) + tint * 0.05, clamp(fres + f.y * 0.15, 0.0, 1.0));
+			em = sky * (0.6 + 0.4 * night);
 			if (lit > 0.5) {
 				// A lit room behind the pane.
 				vec2 pf = vec2((f.x - 0.05) / 0.9 * CW * 0.9, (f.y - 0.17) / 0.83 * FH * 0.83);

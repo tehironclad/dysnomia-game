@@ -575,6 +575,13 @@ func _frame(view: String) -> void:
 		camera.global_position = core.to_global(Vector3(9.0, 5.5, 16.0))
 		camera.look_at(core.to_global(Vector3(-2.0, 13.0, -38.0)))
 		camera.fov = 66.0
+	elif view == "tower_close" and columns:  # the leader's tower (straight behind the Room), close
+		var t := columns.tower_of(String(state.board[0]["wallet"])) if state and not state.board.is_empty() else {}
+		var at := (t["root"] as Node3D).global_position if not t.is_empty() else core.to_global(Vector3(0, 0, -36))
+		var th: float = t.get("height", 12.0) if not t.is_empty() else 12.0
+		camera.global_position = at + Vector3(10.0, th * 0.35 + 2.0, 13.0)
+		camera.look_at(at + Vector3(0, th * 0.5, 0))
+		camera.fov = 60.0
 	elif view == "post" and ledger:  # the Post Office's front (the Ledger Quarter): her CTC-28 block, the booth, the sticks
 		camera.global_position = ledger.to_global(Vector3(-9.0, 4.2, 13.0))
 		camera.look_at(ledger.to_global(Vector3(0.0, 2.8, -2.0)))
