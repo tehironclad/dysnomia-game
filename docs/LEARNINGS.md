@@ -2461,6 +2461,10 @@ specimen books: `SpecimenBook` (pure catalogue + rules + your record), `BookWatc
   (`DevelopmentSnapshot`) with a Warp; "HERE" when the territory you stand in holds it (and which quarter). The hunt index
   (`SpecimenBook.index_of`, ~940 territories) builds once a session on a worker thread (~5 s). The compass strip carries
   the missing quarters' forms (kingdom sigil + name) and the nearest unfound awake Srung-ma; a find takes it off.
+- **Her segments marked on the land** (`QuarterSteles`): in each quarter shaped by a segment or machine, a dark stele at
+  165 m on the axis, 14 m to the side farther from the road out, lit in the kingdom's colour: her sigil, the quarter, the
+  segment's name, her ID and words, a ring and a faint beam to find it from afar; "✓ IN YOUR BOOK" once found (refreshed
+  on each find). Rocks keep clear of it. Shot `--view=stele[:side]`.
 - Checks: `tests/test_specimen_book.gd`; `tools/probe_book.gd -- --book-write` (walks every quarter and awake Srung-ma
   headlessly into a scratch book). Shot: `screenshot.gd -- --book[=organisms|forms|srungma|meteorites] [--book-write]`.
 

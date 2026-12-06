@@ -51,6 +51,7 @@ var border: BorderRing
 var roads: TerritoryRoads  # the Core's ring road and roads to every place (scripts/world/roads/)
 var rocks: RockField
 var chat_life: ChatLife  # room chat in the world: bubbles, echoes, glow, tower markers
+var steles: QuarterSteles  # her segments marked on the land, one stele per quarter (scripts/world/book/)
 var rally: RallySite  # Regolith Rally: a checkpoint rally round the territory from the pad (scripts/world/rally/)
 var book: BookWatch  # her Specimen Book's eye in the world: what you stand by goes in your book (scripts/world/book/)
 var act_loop: ActLoop  # the diegetic loop: act markers, the Steward, the HUD tracker (scripts/world/play/)
@@ -335,6 +336,14 @@ func _ready() -> void:
 	roads.name = "Roads"
 	add_child(roads)
 	_build_roads()
+	# Her segments marked on the land (LEARNINGS §60): a stele in each quarter shaped by one, off the road out.
+	steles = QuarterSteles.new()
+	add_child(steles)
+	var cxz := Vector2(core.global_position.x, core.global_position.z)
+	steles.build(SpecimenBook.finds_of(territory), core,
+		func(x, z): return terrain.get_height_at(cxz.x + x, cxz.y + z) - core.global_position.y,
+		func(x, z): return RockField.road_distance(roads.field, cxz.x + x, cxz.y + z))
+	steles.refresh(SpecimenBook.found(Session.wallet))
 	_build_rocks()
 	# Regolith Rally (LEARNINGS §61): the start arch at the pad, checkpoints out to every quarter and place.
 	if garage and (view == "" or OS.get_cmdline_user_args().has("--rally")):
@@ -369,7 +378,10 @@ func _ready() -> void:
 		book = BookWatch.new()
 		add_child(book)
 		book.setup(territory, player, core, hud, guardians, weather)
-		book.found.connect(func(_id): hud.compass.set_places(_compass_places()))  # a find leaves the compass
+		book.found.connect(func(_id):
+			hud.compass.set_places(_compass_places())  # a find leaves the compass
+			if steles:
+				steles.refresh(SpecimenBook.found(Session.wallet)))
 		book.expedition_done.connect(func(_id): hud.compass.set_places(_compass_places()))
 		if rally:
 			rally.finished.connect(func(_ms, _kind): book.expedition_event("rally"))  # Daily Expeditions (LEARNINGS §62)
@@ -513,6 +525,18 @@ func _frame(view: String) -> void:
 		camera.position = Vector3(0.0, core_h + 2.0, 40.0)
 		camera.look_at(Vector3(0.0, core_h + 40.0, -170.0))
 		camera.fov = 70.0
+	elif view.begins_with("stele") and steles:
+		# Her segment's stele in a quarter (LEARNINGS §60): --view=stele[:north|east|south|west]
+		var all: Dictionary = steles.get("_steles")
+		var side := view.substr(6) if view.length() > 6 else ("west" if all.has("west") else String(all.keys()[0]) if not all.is_empty() else "")
+		if all.has(side):
+			var r: Node3D = all[side].root
+			var fwd := r.global_transform.basis.z
+			var eye := r.global_position + fwd * 9.0 + r.global_transform.basis.x * 3.0
+			eye.y = terrain.get_height_at(eye.x, eye.z) + 2.2
+			camera.position = eye
+			camera.look_at(r.global_position + Vector3(0, 3.2, 0))
+			camera.fov = 58.0
 	elif view == "rally" and rally:
 		# Regolith Rally (LEARNINGS §61): behind the start arch, looking out along the course at the first beams
 		rally.preview()
@@ -931,6 +955,10 @@ func _build_rocks() -> void:
 	places.append({"arc": [BarColumns.RINGS[0] - 6.0, BarColumns.RINGS[1] + 6.0, BarColumns.ARC_FROM - 8.0, BarColumns.ARC_TO + 8.0]})
 	for g in [Vector2(0, -1), Vector2(1, 0), Vector2(0, 1), Vector2(-1, 0)]:
 		places.append({"at": c + g * (TerritoryRoads.RING_R + QfnBody.GATE_OUT), "r": 9.0})
+	if steles:
+		for st in steles.get("_steles").values():
+			var r: Node3D = st.root
+			places.append({"at": Vector2(r.global_position.x, r.global_position.z), "r": 7.0})
 	rocks = RockField.new()
 	add_child(rocks)
 	rocks.build(String(territory["address"]), func(x, z): return terrain.get_height_at(x, z), roads.field, places,
