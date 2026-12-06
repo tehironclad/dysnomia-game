@@ -90,4 +90,29 @@ static func piece(parent: Node3D, name: String, at: Vector3, s: float = 1.0) -> 
 	n.scale = Vector3(1.0, 1.0, s)
 	n.position = Vector3(at.x, at.y, at.z - float(FACE_X.get(name, -2.0)))
 	parent.add_child(n)
+	clear_glass(n)
 	return n
+
+
+static var _glass: StandardMaterial3D
+
+
+## The kit's glass is nearly opaque (it was made for interiors lit from inside): clear it, so the rooms behind show.
+static func clear_glass(root: Node) -> void:
+	if _glass == null:
+		_glass = StandardMaterial3D.new()
+		_glass.albedo_color = Color(0.75, 0.85, 1.0, 0.1)
+		_glass.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		_glass.roughness = 0.03
+		_glass.metallic = 0.2
+		_glass.specular = 0.8
+		_glass.rim_enabled = true
+		_glass.rim = 0.4
+	for mi in root.find_children("*", "MeshInstance3D", true, false):
+		var m: Mesh = (mi as MeshInstance3D).mesh
+		if m == null:
+			continue
+		for i in m.get_surface_count():
+			var mat := m.surface_get_material(i)
+			if mat and String(mat.resource_name).contains("Glass"):
+				(mi as MeshInstance3D).set_surface_override_material(i, _glass)
