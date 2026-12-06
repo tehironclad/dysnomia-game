@@ -130,3 +130,15 @@ func test_activity_slot_fits_between_the_card_and_the_dock() -> void:
 	check(s["activity"].end.y <= s["room"].position.y, "above the chat dock")
 	check(s["activity"].end.x <= s["ticker"].position.x, "left of the ticker")
 	check(InputMap.has_action("activity_feed"), "the fold key is bound")
+
+
+func test_tool_runs_stay_offline() -> void:
+	# Renders, perf samples and probes (-s tool runs) never join the live server unless --net-url names one: they once
+	# filled the site's activity feed with "a guest entered … left after 2 min".
+	var ns = load("res://scripts/net/net.gd")
+	check(ns.may_go_online(PackedStringArray(["--path", "."]), PackedStringArray()), "the game goes online")
+	check(not ns.may_go_online(PackedStringArray(["--path", ".", "-s", "res://tools/screenshot.gd"]), PackedStringArray(["--view=core"])),
+		"a screenshot stays offline")
+	check(not ns.may_go_online(PackedStringArray(["--script", "res://tools/perf.gd"]), PackedStringArray()), "a perf sample too")
+	check(ns.may_go_online(PackedStringArray(["-s", "res://tools/screenshot.gd"]), PackedStringArray(["--net-url=ws://127.0.0.1:8787"])),
+		"unless it names a server")

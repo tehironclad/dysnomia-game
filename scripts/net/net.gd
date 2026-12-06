@@ -132,9 +132,24 @@ func _ready() -> void:
 func start() -> void:
 	if client == null or not online_enabled:
 		return
+	if not may_go_online(OS.get_cmdline_args(), OS.get_cmdline_user_args()):
+		return  # a tool run (screenshots, perf, probes) stays off the live server unless --net-url names one
 	_started = true
 	if client.status == "offline" and not _connecting and _retry_timer.is_stopped():
 		_connect()
+
+
+## Pure: may this process join a game server? A game, yes; a `-s` tool run (screenshot.gd, perf.gd, probes, bots
+## included) only when its command line names the server with --net-url= (2026-12-06: headless renders from a dev
+## machine joined the live server as guests and filled the site's activity feed with "a guest entered … left after 2 min").
+static func may_go_online(args: PackedStringArray, user_args: PackedStringArray) -> bool:
+	var tool_run := args.has("-s") or args.has("--script")
+	if not tool_run:
+		return true
+	for a in user_args:
+		if a.begins_with("--net-url="):
+			return true
+	return false
 
 
 func stop() -> void:
