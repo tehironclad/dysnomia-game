@@ -166,6 +166,7 @@ func _plan() -> void:
 		row.add_child(go)
 		var l := Label.new()
 		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		l.text_direction = Control.TEXT_DIRECTION_LTR  # a right-to-left name keeps the line left to right
 		l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		l.text = "%s\n%s · %s" % [" → ".join(stops.map(func(s): return _nm(s["qing"]) + _tier_tag(s["qing"]))), r["why"],
 			"%d stops" % stops.size()]
@@ -206,6 +207,7 @@ func _trail(j: Dictionary) -> void:
 		var l := Label.new()
 		l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		l.text_direction = Control.TEXT_DIRECTION_LTR  # a right-to-left name keeps the line left to right
 		row.add_child(l)
 		if i < stamps.size():
 			l.text = "✓ %d  %s · Su in block %d · tx %s" % [i + 1, _nm(s["qing"]), int(stamps[i]["block"]), AccessGates.short(String(stamps[i]["tx"]))]
@@ -347,6 +349,7 @@ func _tier_tag(q: String) -> String:
 func _line(parent: Control, text: String, color: Color) -> Label:
 	var l := Label.new()
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	l.text_direction = Control.TEXT_DIRECTION_LTR  # a right-to-left name keeps the line left to right
 	l.custom_minimum_size = Vector2(900, 0)
 	l.text = text
 	l.add_theme_color_override("font_color", color)
@@ -358,6 +361,7 @@ func _muted(parent: Control, text: String) -> Label:
 	var l := Label.new()
 	l.theme_type_variation = "MutedLabel"
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	l.text_direction = Control.TEXT_DIRECTION_LTR  # a right-to-left name keeps the line left to right
 	l.custom_minimum_size = Vector2(900, 0)
 	l.text = text
 	parent.add_child(l)

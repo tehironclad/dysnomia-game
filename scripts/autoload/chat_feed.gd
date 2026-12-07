@@ -42,6 +42,10 @@ var _batch: Array = []
 var _label := ""
 var _net_bound := false
 var _gas_for := ""
+## The room's verbs (WP 13.5, RoomVerbs): the scene in play sets its place and a handler (verb, noun) -> "" done | why.
+## A line starting with "/" is a verb, never posted.
+var verb_place := ""
+var verb_handler := Callable()
 
 
 func _ready() -> void:
@@ -101,6 +105,8 @@ func _watch_scene() -> void:
 		return
 	_scene = s
 	_bind_net()
+	if not verb_handler.is_valid():
+		verb_place = ""  # the scene that set it is gone
 	if s == null:
 		return
 	if s.scene_file_path in FEED_SCENES and GameManager.territory_address != "":
@@ -255,6 +261,8 @@ func show_telegram_access() -> void:
 ## Sends a line in the current mode. Returns "" or why nothing was sent (the
 ## text stays in the bar then).
 func submit(text: String) -> String:
+	if text.strip_edges().begins_with("/"):
+		return run_verb(text)
 	var why := ChatDraft.reject_reason(text)
 	if why == "empty":
 		return "Nothing to send."
@@ -286,6 +294,37 @@ func submit(text: String) -> String:
 	outbox.add(text, current.qing)
 	_pump()
 	return ""
+
+
+## A typed verb ("/su", "/go void"): the room's own table (RoomVerbs). "" when done (the bar closes), else why not. The
+## panels everyone has (journey, card, history) open here; the rest go to the scene's handler. Nothing is posted.
+func run_verb(text: String) -> String:
+	var place := verb_place if verb_handler.is_valid() else ""
+	if place == "":
+		return "No verbs here: type a line without the slash to post it."
+	var p := RoomVerbs.parse(place, text)
+	if String(p.get("verb", "")) == "":
+		return String(p.get("why", ""))
+	match String(p["verb"]):
+		"journey":
+			JourneyPanel.open(get_tree().root)
+			return ""
+		"card":
+			ReportCardPanel.open(get_tree().root)
+			return ""
+		"chat":
+			return "Type the line without the slash: Enter posts it."
+		"history":
+			if hud and hud.get("feed") != null and not hud.feed.is_history_open():
+				hud.feed.toggle_history()
+				return ""
+	return String(verb_handler.call(String(p["verb"]), String(p["noun"])))
+
+
+## The scene in play offers its room's verbs (territory_v2, the places).
+func set_verbs(place: String, handler: Callable) -> void:
+	verb_place = place
+	verb_handler = handler
 
 
 func _pump() -> void:

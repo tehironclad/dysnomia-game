@@ -474,6 +474,8 @@ func _ready() -> void:
 		hud.visible = view == "hud"
 	hud.compass.set_places(_compass_places())
 	hud.compass.place_clicked.connect(_walk_to)
+	hud.set_verbs("territory")
+	ChatFeed.set_verbs("territory", _do_verb)
 	_add_plaza_life()
 	# Day and night (the block clock): the towers' windows, the fair's lights and the aurora follow.
 	sky.night_changed.connect(_on_night)
@@ -1326,6 +1328,29 @@ func _chain_life() -> void:
 
 
 ## The compass strip: click a place (with the mouse free: the Esc menu) and walk there.
+## The Core's verbs typed in the chat bar (RoomVerbs "territory"; WP 13.5): "" when done, else why not. Su and Beat open
+## their panels (nothing signs from a typed line); go walks you to a room by the compass.
+func _do_verb(verb: String, noun: String) -> String:
+	if not is_built or actions == null:
+		return "Still arriving: —"
+	match verb:
+		"su":
+			actions.open_su()
+			return ""
+		"beat":
+			actions.open_beat()
+			return ""
+		"go":
+			var want: String = {"core": "CORE", "room": "CORE", "void": "VOID", "arcade": "ARCADE", "pub": "PUB", "post": "POST",
+				"swap": "SWAP", "fair": "FAIR", "pad": "PAD", "tower": "TOWER"}.get(noun, noun.to_upper())
+			for p in _compass_places():
+				if String(p["name"]) == want:
+					_walk_to(String(p["name"]), p["at"])
+					return ""
+			return "No %s in this territory." % noun
+	return "Not a verb here."
+
+
 func _walk_to(place: String, at: Vector2) -> void:
 	if view_mode != "" or player == null or not player.has_method("auto_walk_to"):
 		return

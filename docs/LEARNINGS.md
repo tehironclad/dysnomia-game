@@ -2879,3 +2879,40 @@ their marks, the card rule, the line format.
   The identity card's `trail` line. `JourneyPanel` (F8 `journey`): plan (three routes, Set out), under way (✓ stops with
   block/tx, warp to the next, each road's event with your cards, the wagon's `Wagon.short` at the end), post, file, abandon.
   Shots: `--journey=plan|trail` (trail = PREVIEW: real route and real block hashes, made-up txs and cards, nothing kept).
+
+## 74. Her Iris, Thistle and Report Card (2026-12-07, WP 13.4)
+Hers: the three words (spine §3.5). Ours: what fills them, arranged from reads the game already makes. `ReportCard`
+(`scripts/state/report_card.gd`, pure) + `ReportCardPanel` (F9 `report_card`, three columns; also `/card` in the chat bar).
+- Iris, pass or not yet: the beginning levels (`Levels.ladder(Levels.facts_now())`: all required done = passed; any
+  "unknown" = "—", never a fail), her eight basins (`BasinRecord.kept`: her item #225 + basin, from a paid run's tx/block),
+  the Seven Colours (all seven rooms solved in the Void's terminal: `FictionPanel.submit` → `ReportCard.keep_colours`,
+  `user://iris.cfg`, never from a tool run). The Iris mark on others' name tags is NOT built: basins and the Seven Colours
+  are kept on each player's own machine, so no one else could check them (it needs a shared, checked record first).
+- Thistle, how you speak: your room lines from the Ledger's verified writes ("Room line at X" / "n room lines at X (one
+  transaction)": count, rooms, last block and tx), signed by your wallet (tx.from). Only the Ledger's last `Ledger.KEEP`
+  (40) writes on this machine; it says so. Nothing scores what anyone says.
+- Report card, each row with its source and block: Su (`PlayerRecord.reactions`, "at least" when the scan stopped
+  early), the streak (current, best), your bars as a deck (`BarDeck.of_bars`: cards, Σ RAVEN/EAGLE floors, bars block),
+  Beats (the Ledger's verified "Beat at …"), journeys finished (`JourneyBook.past`, not abandoned, every stop stamped).
+  Unread rows are "—". Shot: `--report --session=0x…` (real reads for that wallet).
+
+## 75. The turn strip and the rooms' verbs (2026-12-07, WP 13.5)
+Hers: the seven part names (axle, body, rim, tire, 4-box engine, 2-stroke fire, write-back) and the form (her MUD / SCUMM
+rooms, ≤ her 14 verbs). Ours: the mapping of parts to steps, the verb tables, the typed form.
+- `TurnStrip` (`scripts/ledger/turn_strip.gd`, pure): `verb_of(label)` reads a write's label ("Su at X", "n room lines at
+  X (one transaction)", "Join (…)", "Swap …", …) as {verb, pays}; `parts(rec, who, where, lamps, threat)` → the seven
+  parts: 1 who (your LAU's username as written), 2 where (this QING), 3 pays, 4 verb; 5 block (simulate lamp), 6 fire
+  (sign), 7 write-back (receipt AND re-read: `Scheuchzer.lamps_of` = 4). `done(parts)` only when part 7 is lit: a receipt
+  alone is not done (the truth contract). A failure lights its part as a threat. Drawn as one line over Cardinal
+  Scheuchzer's lamps (`ScheuchzerLamps._strip`) on every write; the lamps' title no longer upper-cases names.
+  Shot: `--scene=res://scenes/places/ledger_place.tscn --qing=0x… --ledger-preview=0..4|<threat>` (its label becomes
+  "Su at <territory>", titled PREVIEW).
+- `RoomVerbs` (`scripts/world/rooms/room_verbs.gd`, pure): one table per place (territory = the Core's ring, hall, void,
+  arcade, pub, ledger), ≤ 6 verbs each, each with its key (bound: a test checks) and nouns (`go` takes a room in the
+  territory, `out` in a place). `line(place, key_of)` is the HUD's "HERE · …" line over the key row (HudV2.set_verbs; the
+  places' own in `PlaceBase.setup_hud`); `parse(place, "/go void")` → {verb, noun} or why not.
+- Typed: a chat-bar line starting with "/" is a verb and is NEVER posted (`ChatFeed.submit` → `run_verb`): journey, card,
+  history open here; the rest go to the scene's handler (`ChatFeed.set_verbs(place, handler)`): the territory's
+  `_do_verb` (su/beat open their panels, nothing signs from a typed line; go walks there by the compass), the places'
+  `PlaceBase._do_verb` (go out = the door; join = the chat bar's Join; the rest say where to walk and which key).
+- Not built from spine §3.2: arriving at the Core instead of the edge, and the three-player party.

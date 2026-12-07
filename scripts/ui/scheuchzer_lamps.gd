@@ -16,6 +16,7 @@ var _left := 0.0
 var _title: Label
 var _line: Label
 var _lamps: Control
+var _strip: Label  ## the turn in seven parts (TurnStrip, WP 13.5): who · where · pays · verb ▸ block · fire · write-back
 
 
 func _init() -> void:
@@ -33,6 +34,13 @@ func _init() -> void:
 	_title.add_theme_font_size_override("font_size", DeepFieldTheme.FS_CAPTION)
 	_title.add_theme_color_override("font_color", Color("#ffb3c0"))
 	col.add_child(_title)
+	_strip = Label.new()
+	_strip.add_theme_font_size_override("font_size", DeepFieldTheme.FS_CAPTION)
+	_strip.add_theme_color_override("font_color", Color("#ffe2a8"))
+	_strip.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_strip.text_direction = Control.TEXT_DIRECTION_LTR
+	_strip.custom_minimum_size = Vector2(540, 0)
+	col.add_child(_strip)
 	_lamps = Control.new()
 	_lamps.custom_minimum_size = Vector2(540, 58)
 	_lamps.draw.connect(_draw_lamps)
@@ -53,12 +61,28 @@ func show_record(rec: Dictionary) -> void:
 	_left = SHOW_AFTER_S if done else 1e9
 	visible = true
 	modulate.a = 1.0
-	_title.text = "CARDINAL SCHEUCHZER · %s" % String(rec.get("label", "a write")).to_upper().left(60)
+	_title.text = "CARDINAL SCHEUCHZER · %s%s" % ["PREVIEW · " if bool(rec.get("preview", false)) else "", String(rec.get("label", "a write")).left(60)]  # names as written (LEARNINGS §66)
 	var t := String(rec.get("threat", ""))
 	_line.text = Scheuchzer.line_of(rec)
+	var parts := TurnStrip.parts(rec, _who(), _where(), Scheuchzer.lamps_of(rec), t)
+	_strip.text = TurnStrip.line(parts) + ("   DONE" if TurnStrip.done(parts) else "")
 	_line.add_theme_color_override("font_color", THREAT if t != "" else Color(1, 1, 1, 0.82))
 	tooltip_text = _tooltip()
 	_lamps.queue_redraw()
+
+
+## Part 1, who: your LAU's username as written, else the short wallet.
+func _who() -> String:
+	var ps = Session.player
+	if ps != null and String(ps.username) != "":
+		return String(ps.username)
+	return AccessGates.short(String(Session.wallet)) if String(Session.wallet) != "" else ""
+
+
+## Part 2, where: this QING (the territory or the place's room).
+func _where() -> String:
+	var q := String(GameManager.territory_address)
+	return String(Registry.get_territory(q).get("name", "")) if q != "" else ""
 
 
 func _process(delta: float) -> void:

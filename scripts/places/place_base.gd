@@ -135,6 +135,53 @@ func setup_hud(title: String) -> void:
 	_panels.add_child(help)
 	add_child(NotificationPanel.new())  # invites, stakes, wagers: above a seated table too
 	_announce_place.call_deferred()
+	# This room's verbs (RoomVerbs, WP 13.5), over the key row and typed in the chat bar.
+	var rv := room_verbs()
+	if rv != "":
+		var vl := Label.new()
+		vl.name = "Verbs"
+		vl.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
+		vl.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+		vl.grow_vertical = Control.GROW_DIRECTION_BEGIN
+		vl.offset_right = -HudLayout.MARGIN
+		vl.offset_bottom = -HudLayout.MARGIN - HudLayout.KEYS_H
+		vl.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		vl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		vl.theme_type_variation = "MutedLabel"
+		vl.add_theme_color_override("font_color", place_tint().lerp(Color.WHITE, 0.45))
+		vl.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.9))
+		vl.add_theme_constant_override("outline_size", 6)
+		vl.text = RoomVerbs.line(rv, Callable(ControlsHelp, "key_of")) + "   ·   or /verb in the chat bar"
+		root.add_child(vl)
+		ChatFeed.set_verbs(rv, _do_verb)
+
+
+func _join_typed() -> void:
+	var why: String = await ChatFeed.join()  # the same Join as the chat bar's button: simulated, then the wallet asks
+	if is_instance_valid(info_label) and why != "":
+		info_label.text = why
+
+
+## The place's verb table (RoomVerbs.TABLES key); "" = none. Each place names its own.
+func room_verbs() -> String:
+	return ""
+
+
+## A typed verb here (ChatFeed.run_verb): "" when done, else why not / where to go to do it.
+func _do_verb(verb: String, _noun: String) -> String:
+	match verb:
+		"go":
+			_leave()
+			return ""
+		"join":
+			_join_typed()
+			return ""
+	var v := {}
+	for x in RoomVerbs.table(room_verbs()):
+		if String(x["id"]) == verb:
+			v = x
+	var k := String(v.get("key", ""))
+	return ("Walk up to it and press %s: %s." % [ControlsHelp.key_of(k), String(v.get("words", verb))]) if k != "" else "Not here."
 
 
 ## Online: tell the players in this QING's territory that we walked in here (NetEvents.PLACES).

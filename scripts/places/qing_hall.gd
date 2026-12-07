@@ -308,3 +308,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		_cipher.open_for(territory)
 		return
 	super._unhandled_input(event)
+
+
+## This room's verbs (RoomVerbs, WP 13.5).
+func room_verbs() -> String:
+	return "hall"

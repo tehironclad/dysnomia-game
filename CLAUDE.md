@@ -445,6 +445,13 @@
   per road from the stamp's blockHash faced with one of your `BarDeck` cards, a Beat at the last stop; `suggest` chains her trigrams;
   the `🛞 trail` room line + `parse`/`replay`), `JourneyBook` (`user://journeys.cfg`; `CoreActions._stamp_journey`), `JourneyPanel`
   (F8 `journey`), the identity card's trail line. Shot `--journey=plan|trail` (trail = PREVIEW).
+- Her Iris, Thistle and Report Card (Phase 13.4, LEARNINGS §74): `ReportCard` (pure: Iris pass/not yet from `Levels`, `BasinRecord`, the
+  Seven Colours kept in `user://iris.cfg`; Thistle from the Ledger's verified room lines; the report's rows with source + block, "—"
+  unread) → `ReportCardPanel` (F9 `report_card`). Shot `--report --session=0x…`.
+- The turn strip and the rooms' verbs (Phase 13.5, LEARNINGS §75): `TurnStrip` (pure: a write's label → her seven parts, who · where ·
+  pays · verb ▸ block · fire · write-back, done only when the re-read is lit; drawn over `ScheuchzerLamps`), `RoomVerbs` (pure: ≤ 6 verbs
+  per place, the HUD's "HERE" line, `parse("/go void")`); a chat-bar line starting with "/" is a verb, never posted (`ChatFeed.run_verb`,
+  `set_verbs(place, handler)`: `territory_v2._do_verb`, `PlaceBase._do_verb` + `room_verbs()`).
 - Local cards (Phase 13.9, LEARNINGS §72): `FetAtlas.local(record)` = her cards of the land's hexagram (Entropy mod 64); the ATLAS
   Duel deals your hand from them in a territory (the ATLAS plays all 5,790); unread = the whole ATLAS.
 - Her moieties (`Moiety`, LEARNINGS §44): ■ Raven (more Hypobar) / ◆ Eagle (more Epibar) from a player's own bars; yours on

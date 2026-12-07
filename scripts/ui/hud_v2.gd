@@ -21,6 +21,7 @@ var _banner: VBoxContainer
 var clock: Label
 var hint: HBoxContainer
 var ticker_box: VBoxContainer
+var verbs: Label            # this room's verbs, over the key row (RoomVerbs)
 var compass: CompassStrip   # the places by bearing and distance (HudLayout "compass")
 var season := ""            # "season 281 · Quiet Lattice" (Season; SkyWeather reads its block)
 var where_box: PanelContainer
@@ -117,6 +118,10 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("journey") and not JourneyPanel.is_open():
 		get_viewport().set_input_as_handled()
 		JourneyPanel.open(get_tree().root)
+		return
+	if event.is_action_pressed("report_card") and not ReportCardPanel.is_open():
+		get_viewport().set_input_as_handled()
+		ReportCardPanel.open(get_tree().root)
 
 
 ## Settings: a compact HUD keeps the card's first facts, the compass and the acts.
@@ -335,9 +340,30 @@ func _build_keys() -> void:
 		l.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.9))  # readable over bright regolith
 		l.add_theme_constant_override("outline_size", 6)
 		hint.add_child(l)
+	verbs = Label.new()  # this room's verbs (RoomVerbs, WP 13.5): set_verbs
+	verbs.name = "Verbs"
+	verbs.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
+	verbs.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	verbs.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	verbs.offset_right = -HudLayout.MARGIN - Radar.SIZE - HudLayout.GAP  # left of the radar and its caption
+	verbs.offset_bottom = -HudLayout.MARGIN - HudLayout.KEYS_H
+	verbs.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	verbs.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	verbs.theme_type_variation = "MutedLabel"
+	verbs.add_theme_color_override("font_color", Color("#ffd27a").lerp(DeepFieldTheme.MUTED, 0.35))
+	verbs.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.9))
+	verbs.add_theme_constant_override("outline_size", 6)
+	_root.add_child(verbs)
 	var notes := NotificationPanel.new()  # invites, stakes, wagers (its own layer: scripts/ui/notify/)
 	notes.dock_bell(notify_slot)  # the bell sits in the top-right corner
 	add_child(notes)
+
+
+## This room's verbs over the key row (RoomVerbs.line), and how to type them.
+func set_verbs(place: String) -> void:
+	if verbs:
+		var l := RoomVerbs.line(place, Callable(ControlsHelp, "key_of"))
+		verbs.text = (l + "   ·   or /verb in the chat bar") if l != "" else ""
 
 
 ## [[key, words]] of the HUD's key row (bound keys, read from the InputMap).

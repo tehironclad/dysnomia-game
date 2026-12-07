@@ -93,6 +93,7 @@ var _alert_replay := 0
 var _alert_panel := false
 var _radar := ""  ## --radar=here|dysnomia: the radar shown in that mode (WP 12.2)
 var _levels := false  ## --levels: the beginning levels panel (WP 12.1), for this --session wallet or none
+var _report := false  ## --report: your report card (F9): Iris, Thistle, Report Card (real reads with --session=0x…)
 var _journey := ""  ## --journey=plan|trail: your journey panel (F8); trail = a PREVIEW journey along the first suggested route
 var _book := ""  ## --book[=page]: her Specimen Book open (F6), once the hunt index is read (with --book-write the arrival is recorded first)
 var _tg := ""  # dock | bar | history | tv: wait for the server's Telegram lines (--net-url + a bridging server), then show them
@@ -163,6 +164,8 @@ func _initialize() -> void:
 			_alert_panel = true
 		elif a == "--levels":
 			_levels = true
+		elif a == "--report":
+			_report = true
 		elif a.begins_with("--journey="):
 			_journey = a.substr(10)
 		elif a == "--book" or a.begins_with("--book="):
@@ -349,7 +352,7 @@ func _run() -> void:
 			current_scene.preview_update(_update)
 	var cam: Camera3D = null
 	var from := Transform3D()
-	if _away or _alert_replay > 0 or _alert_panel or _levels or _radar != "" or _book != "" or _journey != "":
+	if _away or _alert_replay > 0 or _alert_panel or _levels or _radar != "" or _book != "" or _journey != "" or _report:
 		await _alerts_preview()
 	for i in _frames:
 		if _move != "":
@@ -483,6 +486,12 @@ func _alerts_preview() -> void:
 				root.get_node("Net").ask_info()
 			for i in 60:
 				await process_frame
+	if _report:
+		for i in 240:  # the session's record and bars read first
+			await process_frame
+		load("res://scripts/ui/report/report_card_panel.gd").open(root)
+		for i in 10:
+			await process_frame
 	if _journey != "":
 		for i in 30:
 			await process_frame

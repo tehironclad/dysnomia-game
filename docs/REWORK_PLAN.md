@@ -553,7 +553,7 @@ P10 [x] 10.1 [x] 10.2 [x] 10.3 [x] 10.4 [x] 10.5 [x] 10.6   (2026-12-03; 10.4 re
 P11 [x] 11.K [x] 11.P1 [x] 11.P2 [x] 11.P3 [x] 11.P4 [x] 11.W1 [x] 11.W2 [x] 11.W3 [x] 11.W4 [x] 11.W5 [x] 11.L1 [x] 11.L2 [x] 11.L3 [x] 11.L4 [x] 11.L5 [x] 11.L6   (2026-12-03; no fractals left in the ground, sky, pictures or players)
     [x] 11.H1 [x] 11.H2 [x] 11.O   (2026-12-04; her pairs and SHA steps, from her notebook read in full; seen from outside)
 P12 [x] 12.0 [x] 12.1 [x] 12.2 [x] 12.3 [~] 12.4 [x] 12.5 [x] 12.6   (2026-12-05; the player's road: levels first)
-P13 [x] 13.1 [x] 13.2 [x] 13.3 [ ] 13.4 [ ] 13.5 [x] 13.6 [x] 13.7 [x] 13.8 [x] 13.9   (2026-12-07; the spine: your bars are your deck)
+P13 [x] 13.1 [x] 13.2 [x] 13.3 [x] 13.4 [x] 13.5 [x] 13.6 [x] 13.7 [x] 13.8 [x] 13.9   (2026-12-07; the spine: your bars are your deck)
 ```
 
 ---
@@ -665,8 +665,12 @@ look-only tour**; characters = **her chip creatures replace the human bodies**; 
 - **13.3 The journey** [x] (LEARNINGS §73; spine §3.3): a route of 3–6 QINGs along her trigrams, each stop stamped by your
   Su's receipt, a trail event on each road from the stamp's block hash faced with one of your cards, a Beat at the end, the
   trail log as a replayable `🛞 trail` room line (`Journey`, `JourneyBook`, `JourneyPanel` F8).
-- **13.4 The report card** [ ] (spine §3.5): Iris, Thistle, Report Card.
-- **13.5 The turn strip and the rooms' verbs** [ ] (spine §3.1, §3.2).
+- **13.4 The report card** [x] (LEARNINGS §74; spine §3.5): Iris (the levels, her eight basins, the Seven Colours: pass
+  or not yet), Thistle (your verified room lines), Report Card (Su, streak, deck, Beats, journeys, each with its block);
+  `ReportCard`, `ReportCardPanel` F9. Not built: the Iris mark on others' tags (no shared record to check).
+- **13.5 The turn strip and the rooms' verbs** [x] (LEARNINGS §75; spine §3.1, §3.2): every write as one turn in her seven
+  parts over Scheuchzer's lamps (`TurnStrip`; done only at write-back), one verb table per room (≤ 6; `RoomVerbs`) on the
+  HUD and typed as `/verb` in the chat bar (never posted). Not built: arrival at the Core, the three-player party.
 - **13.6 A habitat per QING** [x] (LEARNINGS §69; docs/DESIGN_UNIQUE_QINGS_2026-12-07.md §4–5): her organism's habitat
   (13 habitats over her 19 organisms: ground colours, a surface pattern, specks, a field of its forms) and the
   latitude's climate (the sun's path tilts; polar ice). `Habitat`, `HabitatField`.

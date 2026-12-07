@@ -669,3 +669,8 @@ func open_panel(which: String) -> void:
 		for a in OS.get_cmdline_user_args():
 			if a.begins_with("--if-play="):
 				_fiction.preview_play(int(a.substr(10)))
+
+
+## This room's verbs (RoomVerbs, WP 13.5).
+func room_verbs() -> String:
+	return "void"

@@ -119,6 +119,8 @@ func submit(cmd: String) -> void:
 	var room_before: int = _state.get("room", 0)
 	_state = r["state"]
 	_say(r["out"], int(_state["room"]) != room_before)
+	if int(_state.get("score", 0)) >= 7 and not Levels.tool_run():  # Iris (WP 13.4): all seven rooms solved
+		ReportCard.keep_colours(String(Session.wallet), int(_state.get("moves", 0)))
 	if cmd.strip_edges() != "" and (_recall.is_empty() or _recall.back() != cmd):
 		_recall.append(cmd)
 	_recall_i = -1

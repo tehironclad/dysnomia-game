@@ -154,3 +154,8 @@ func _fixtures() -> void:
 	out.rotation_degrees.y = 180.0
 	add_child(out)
 
+
+
+## This room's verbs (RoomVerbs, WP 13.5).
+func room_verbs() -> String:
+	return "arcade"

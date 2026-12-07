@@ -587,3 +587,8 @@ func _apply_view() -> void:
 	add_child(cam)
 	cam.look_at_from_position(VIEWS[view][0], VIEWS[view][1])
 	cam.current = true
+
+
+## This room's verbs (RoomVerbs, WP 13.5).
+func room_verbs() -> String:
+	return "pub"

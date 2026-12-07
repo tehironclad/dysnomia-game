@@ -488,6 +488,9 @@ func _refresh_ledger() -> void:
 		records = ledger.records
 	if _preview != "":
 		rec = preview_record(_preview)
+		var tn := String(Registry.get_territory(String(GameManager.territory_address)).get("name", ""))
+		if tn != "":
+			rec["label"] = "Su at %s" % tn  # the turn strip reads a move's label (TurnStrip); still marked PREVIEW
 		if ledger and ledger.lamps:
 			ledger.lamps.show_record(rec)  # the overlay too, titled PREVIEW
 	statue.show_record(rec)
@@ -687,3 +690,8 @@ func _apply_view() -> void:
 	add_child(cam)
 	cam.look_at_from_position(VIEWS[view][0], VIEWS[view][1])
 	cam.current = true
+
+
+## This room's verbs (RoomVerbs, WP 13.5).
+func room_verbs() -> String:
+	return "ledger"
