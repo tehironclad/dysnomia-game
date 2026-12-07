@@ -75,3 +75,32 @@ static func yi_parts(yi_name: String) -> Array:
 	if i < 0:
 		return [yi_name, ""]
 	return [yi_name.left(i), yi_name.substr(i + 1).trim_suffix(")")]
+
+
+static var _by_yi := {}
+
+
+## Her cards whose YI hexagram is `yi` (0–63), as card numbers in order; [] outside 0–63. Every hexagram has 9–174.
+static func of_yi(yi: int) -> Array:
+	_load()
+	if _by_yi.is_empty() and not _rows.is_empty():
+		var at := _fields.find("yi")
+		for r in _rows:
+			var k := int(r[at])
+			if not _by_yi.has(k):
+				_by_yi[k] = []
+			_by_yi[k].append(int(r[0]))
+	return _by_yi.get(yi, [])
+
+
+## A territory's local cards (WP 13.9): its hexagram (her YI rule: Entropy mod 64, QfnPackage.of) deals her cards of
+## that hexagram. {yi, name, gloss, cards}; {} while the Entropy is unread (never a guessed hexagram).
+static func local(record: Dictionary) -> Dictionary:
+	var yi = QfnPackage.of(record).get("hexagram") if not record.is_empty() else null
+	if yi == null:
+		return {}
+	var cards := of_yi(int(yi))
+	if cards.is_empty():
+		return {}
+	var parts := yi_parts(String(card(int(cards[0])).get("yi_name", "")))
+	return {"yi": int(yi), "name": String(parts[0]).strip_edges(), "gloss": String(parts[1]).strip_edges(), "cards": cards}

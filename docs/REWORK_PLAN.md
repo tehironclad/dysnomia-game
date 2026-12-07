@@ -553,7 +553,7 @@ P10 [x] 10.1 [x] 10.2 [x] 10.3 [x] 10.4 [x] 10.5 [x] 10.6   (2026-12-03; 10.4 re
 P11 [x] 11.K [x] 11.P1 [x] 11.P2 [x] 11.P3 [x] 11.P4 [x] 11.W1 [x] 11.W2 [x] 11.W3 [x] 11.W4 [x] 11.W5 [x] 11.L1 [x] 11.L2 [x] 11.L3 [x] 11.L4 [x] 11.L5 [x] 11.L6   (2026-12-03; no fractals left in the ground, sky, pictures or players)
     [x] 11.H1 [x] 11.H2 [x] 11.O   (2026-12-04; her pairs and SHA steps, from her notebook read in full; seen from outside)
 P12 [x] 12.0 [x] 12.1 [x] 12.2 [x] 12.3 [~] 12.4 [x] 12.5 [x] 12.6   (2026-12-05; the player's road: levels first)
-P13 [x] 13.1 [x] 13.2 [ ] 13.3 [ ] 13.4 [ ] 13.5 [x] 13.6 [x] 13.7 [x] 13.8 [ ] 13.9   (2026-12-07; the spine: your bars are your deck)
+P13 [x] 13.1 [x] 13.2 [ ] 13.3 [ ] 13.4 [ ] 13.5 [x] 13.6 [x] 13.7 [x] 13.8 [x] 13.9   (2026-12-07; the spine: your bars are your deck)
 ```
 
 ---
@@ -674,7 +674,8 @@ look-only tour**; characters = **her chip creatures replace the human bodies**; 
 - **13.8 The town dressed in its token** [x] (LEARNINGS §71; §4.3): `TownDress` reads the QING's own name and symbol
   (its picture, else a letter of its own script, else its initials as written); `TownBanners` hangs it from the plaza's
   eight lamps and as blade signs on the arcade and the post office, in every form.
-- **13.9 Local cards** [ ] (§4.5): each territory deals its own hexagram's FET cards; the journey picks stops by them.
+- **13.9 Local cards** [x] (LEARNINGS §72; §4.5): in a territory the ATLAS Duel deals your hand from her cards of the
+  land's hexagram (`FetAtlas.local`, Entropy mod 64: 9–174 cards); the ATLAS plays all 5,790; unread = the whole ATLAS.
 
 ## 6. Verification
 

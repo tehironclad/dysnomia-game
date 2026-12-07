@@ -441,6 +441,8 @@
 - The town dressed in its token (Phase 13.8, LEARNINGS §71): `TownDress.of(record)` (pure: the QING's own name/symbol → its sign:
   a picture, else a letter of its own script, else initials as written; {} unread = nothing hung) → `TownBanners` (banners on the
   plaza's eight lamps; `TownBanners.blade` on the arcade and post office in every form). Shot `--view=banners --qing=0x…`.
+- Local cards (Phase 13.9, LEARNINGS §72): `FetAtlas.local(record)` = her cards of the land's hexagram (Entropy mod 64); the ATLAS
+  Duel deals your hand from them in a territory (the ATLAS plays all 5,790); unread = the whole ATLAS.
 - Her moieties (`Moiety`, LEARNINGS §44): ■ Raven (more Hypobar) / ◆ Eagle (more Epibar) from a player's own bars; yours on
   the identity card, everyone's here on tower tags/bands, remote tags and the HUD's SIDES HERE. The music is in her 22
   (`Edo22`: 22 equal steps, the territory's EDO-22 detent as tonic) for the drone, block notes and the rave.

@@ -10,13 +10,60 @@ const ATLAS_STATS := ["EDO", "YI", "REC"]
 const ATLAS_WOUND := [6, 16, 200]
 const KINGDOM_BANK := {"plant": "north", "machine": "east", "animal": "south", "fungal": "west"}
 
+## Local cards (WP 13.9): in a territory whose hexagram is read, your hand is dealt from her cards of that hexagram
+## (FetAtlas.local: 9–174 of them) and the ATLAS plays its whole deck; so your YI is the land's, every hand here. Unread
+## (or out of a territory): both sides from the whole ATLAS, as before.
+var local := {}
+var _local_set := false
+var _local_pile: Array = []
+
+
+## Tests and previews: play this territory record's hand (or {} for the whole ATLAS).
+func use_local(record: Dictionary) -> void:
+	local = FetAtlas.local(record)
+	_local_set = true
+
+
+func _load_local() -> void:
+	if _local_set:
+		return
+	local = {}
+	var gm: Node = Engine.get_main_loop().root.get_node_or_null("GameManager")
+	var reg: Node = Engine.get_main_loop().root.get_node_or_null("Registry")
+	if gm != null and reg != null and String(gm.territory_address) != "":
+		local = FetAtlas.local(reg.get_territory(String(gm.territory_address)))
+
+
+func _reset() -> void:
+	_load_local()
+	_local_pile = []
+	super._reset()
+
+
+## Yours from this land's hexagram, the ATLAS's from the whole deck.
+func _draw_pair() -> void:
+	if local.is_empty():
+		super._draw_pair()
+		return
+	if _local_pile.is_empty():
+		_local_pile = (local["cards"] as Array).map(func(n): return int(n) - 1)
+		for i in range(_local_pile.size() - 1, 0, -1):
+			var j := rng.randi_range(0, i)
+			var t = _local_pile[i]
+			_local_pile[i] = _local_pile[j]
+			_local_pile[j] = t
+	if deck.is_empty():
+		_reset_deck_tail()
+	mine = _local_pile.pop_back()
+	theirs = deck.pop_back()
+
 
 func title() -> String:
 	return "ATLAS Duel"
 
 
 func blurb() -> String:
-	return "Her 5,790 FET cards. Pick EDO, YI or REC, beat the ATLAS."
+	return "Your hand: this land's hexagram. Beat her ATLAS."
 
 
 func deck_size() -> int:
@@ -80,8 +127,12 @@ func card_ink(i: int) -> Color:
 
 
 func footer_line() -> String:
+	if not local.is_empty():
+		return "your hand: hexagram #%02d %s · %d of her cards · the ATLAS: all 5,790" % [local["yi"], local["name"], (local["cards"] as Array).size()]
 	return "her FET ATLAS · The QFNs Book, vols I–III · her figures, our rules"
 
 
 func dealer_line() -> String:
+	if not local.is_empty():
+		return "Your hand: this land's hexagram #%02d %s · %d of her cards · the ATLAS plays all 5,790" % [local["yi"], local["name"], (local["cards"] as Array).size()]
 	return "Her FET ATLAS · 5,790 cards · her figures, our rules"

@@ -2844,3 +2844,14 @@ Bengali, Thaana, Ol Chiki…); three names hide zero-width characters ("a\u200bb
   beyond the bundled faces come from `DeepFieldTheme`'s system fallback (Noto / Noto CJK / Noto Color Emoji).
 - Inspector: "Town dressing" (`TownDress.explain`). Shot: `--view=banners --qing=0x…` (from the plaza out to lamp 0 and the
   arcade). Tests: `tests/test_town_dress.gd`.
+
+## 72. Local cards: each land deals its hexagram (2026-12-07, WP 13.9)
+Hers: each of her 5,790 FET cards carries a YI hexagram (#0–63); every hexagram has 9–174 cards (all 64 used). Chain: a
+territory's hexagram is Entropy mod 64 (`QfnPackage.of(q).hexagram`). Ours: the rule that the land deals its hexagram.
+- `FetAtlas.of_yi(yi)` (card numbers, indexed once), `FetAtlas.local(record)` → {yi, name, gloss, cards}; {} while the
+  Entropy is unread (never a guessed hexagram).
+- ATLAS Duel (`atlas_duel.gd`): in a territory (`GameManager.territory_address` → Registry) your hand is dealt from the
+  land's cards and the ATLAS from all 5,790 (`_draw_pair`); so your YI is the land's in every hand there: a land with a
+  high hexagram is strong at YI, a low one weak, and you play it differently (ours, on purpose). The footer and dealer lines
+  name the hand. Not in the daily rotation, so no server replay depends on it. `use_local(record)` for tests/previews.
+  Shot: `--scene=res://scenes/places/arcade_place.tscn --qing=0x… --dive=atlas_duel --dive-phase=inside --classic`.

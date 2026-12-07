@@ -76,3 +76,40 @@ func test_atlas_duel() -> void:
 		check(g.lives == 3, "a near thing costs no life")
 	check(g.verdict.begins_with("EDO "), g.verdict)
 	g.free()
+
+
+## Local cards (WP 13.9): every hexagram deals its own cards; a territory's hand is its hexagram's (Entropy mod 64).
+func test_local_cards() -> void:
+	var total := 0
+	for yi in 64:
+		var cs := FetAtlas.of_yi(yi)
+		check(cs.size() >= 9 and cs.size() <= 174, "hexagram %d: %d cards" % [yi, cs.size()])
+		for n in cs.slice(0, 3):
+			eq(int(FetAtlas.card(n)["yi"]), yi)
+		total += cs.size()
+	eq(total, 5790, "every card in exactly one hexagram")
+	eq(FetAtlas.of_yi(64), [])
+	eq(FetAtlas.local({}), {}, "unread: no hand, never a guessed hexagram")
+	var l := FetAtlas.local({"entropy": "68"})  # 68 mod 64 = 4
+	eq(l["yi"], 4)
+	eq(l["cards"], FetAtlas.of_yi(4))
+	check(String(l["name"]) != "" and not String(l["name"]).contains("("), l["name"])
+
+
+func test_atlas_duel_deals_the_local_hand() -> void:
+	var g = load(AD).new()
+	g.use_local({"entropy": "68"})
+	g.start(7)
+	var mine := {}
+	for r in 30:
+		eq(int(g.stats_at(g.mine)[1]), 4, "your card is this land's hexagram")
+		mine[g.mine] = true
+		g._draw_pair()
+	check(mine.size() > 5, "dealt across the hand, not one card")
+	check(g.dealer_line().contains("#04"), g.dealer_line())
+	var w = load(AD).new()
+	w.use_local({})
+	w.start(7)
+	check(w.dealer_line().contains("5,790 cards"), "unread: the whole ATLAS")
+	g.free()
+	w.free()
