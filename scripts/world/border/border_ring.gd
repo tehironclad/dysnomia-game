@@ -81,13 +81,13 @@ func place_arrival() -> bool:
 	if player == null or arr.is_empty() or String(arr.get("address", "")) != String(territory["address"]).to_lower():
 		return false
 	var side := String(arr["side"])
-	var at := Neighbours.arrival(side, float(arr.get("along", 0.0)))
+	var at := Neighbours.core_arrival(side, TerritoryRoads.RING_R)  # at the Core, on the ring road (not at the edge)
 	player.position = Vector3(at.x, main_terrain.get_height_at(at.x, at.y) + 1.0, at.y)
 	var inward := -Neighbours.outward(Neighbours.OPPOSITE[side])
 	player.rotation.y = atan2(-inward.x, -inward.y)
 	if hud and hud.has_method("ticker"):
-		hud.ticker("CROSSED the %s border from %s" % [Neighbours.NAMES[Neighbours.OPPOSITE[side]],
-			String(Registry.get_territory(String(arr.get("from", ""))).get("name", "—"))], DeepFieldTheme.ICE, 12.0)
+		hud.ticker("CROSSED the %s border from %s · the road brings you to the Core" % [Neighbours.NAMES[Neighbours.OPPOSITE[side]],
+			BorderRing.qname(Registry.get_territory(String(arr.get("from", ""))))], DeepFieldTheme.ICE, 12.0)
 	return true
 
 

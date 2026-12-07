@@ -180,6 +180,8 @@ static func size_ok(msg: PackedByteArray) -> bool:
 		return NetDaily.size_ok(msg)  # the daily challenge: its own section (net_daily.gd)
 	if NetTg.SIZES.has(t):
 		return NetTg.size_ok(msg)  # the Telegram bridge: its own section (telegram/net_tg.gd)
+	if NetParty.SIZES.has(t):
+		return NetParty.size_ok(msg)  # parties: their own section (net_party.gd)
 	if NetJukebox.SIZES.has(t):
 		return NetJukebox.size_ok(msg)  # song requests: their own section (net_jukebox.gd)
 	return MAX_SIZE.has(t) and msg.size() <= int(MAX_SIZE[t]) and msg.size() >= int(MIN_SIZE.get(t, 1))

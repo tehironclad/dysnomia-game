@@ -93,6 +93,10 @@ func test_border_geometry() -> void:
 	eq(Neighbours.arrival("n", 10.0), Vector2(10.0, H - 6.0), "out north → in at the neighbour's south edge")
 	eq(Neighbours.arrival("w", -40.0), Vector2(H - 6.0, -40.0), "out west → in at its east edge")
 	eq(Neighbours.arrival("e", 999.0), Vector2(-(H - 6.0), H - 6.0), "clamped along the edge")
+	# A crossing lands at the Core (WP 13.10): on the ring road, on the side crossed.
+	eq(Neighbours.core_arrival("n", 60.0), Vector2(0, 60.0), "out of their north → in on our south ring road")
+	eq(Neighbours.core_arrival("w", 60.0), Vector2(60.0, 0), "out of their west → in on our east")
+	check(Neighbours.core_arrival("e", TerritoryRoads.RING_R).length() < JuliaHeightfield.SIZE_M * 0.25, "near the Core, not the edge")
 	eq(Neighbours.offset("e"), Vector3(2.0 * H, 0, 0))
 	eq(Neighbours.offset("n"), Vector3(0, 0, -2.0 * H))
 	eq(Neighbours.offset("e"), Vector3(724, 0, 0), "the territory edge is 724 m")

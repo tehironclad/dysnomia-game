@@ -54,6 +54,7 @@ extends SceneTree
 var _out := ""
 var _scene := String(ProjectSettings.get_setting("application/run/main_scene", "res://scenes/ui/front_door.tscn"))
 var _qing := ""
+var _cross := ""  ## --cross-from=n|e|s|w: arrive as if across that border of the neighbour (lands at the Core's ring road; no --view)
 var _frames := 90
 var _quality := -1
 var _warp := ""
@@ -75,6 +76,7 @@ var _golf := ""  ## --golf=aim|swing|fly|green|hole|result|howto|wide (with a de
 var _fair_codes: Array = []
 var _chat := ""  # bar | history: the chat bar open (with --chat-text) or the history panel
 var _chat_text := ""
+var _party := ""  # --party=<name>,<name>: a PREVIEW party in the dock + its room line (no server, nothing sent)
 var _chat_replay := 0  # replay the room's last N real lines as new (bubbles, echoes rising, feed rows)
 var _field_search := ""
 var _field_filter: Array = []
@@ -109,6 +111,8 @@ func _initialize() -> void:
 			_scene = a.substr(8)
 		elif a.begins_with("--qing="):
 			_qing = a.substr(7)
+		elif a.begins_with("--cross-from="):
+			_cross = a.substr(13)
 		elif a.begins_with("--frames="):
 			_frames = int(a.substr(9))
 		elif a.begins_with("--session="):
@@ -138,6 +142,8 @@ func _initialize() -> void:
 			_chat = a.substr(7)
 		elif a.begins_with("--chat-text="):
 			_chat_text = a.substr(12)
+		elif a.begins_with("--party="):
+			_party = a.substr(8)
 		elif a.begins_with("--chat-replay="):
 			_chat_replay = int(a.substr(14))
 		elif a.begins_with("--field-search="):
@@ -213,6 +219,8 @@ func _run() -> void:
 		var gm = root.get_node("GameManager")
 		gm.territory_address = _qing
 		gm.is_chain_sourced = true
+		if _cross != "":
+			gm.arrival = {"address": _qing.to_lower(), "side": _cross, "along": 0.0, "from": ""}
 	change_scene_to_file(_scene)
 	if _session != "":
 		root.get_node("Session").set_wallet(_session)
@@ -306,7 +314,7 @@ func _run() -> void:
 		if fs:
 			fs.preview_game(_fair, _fair_phase, _fair_codes)
 			await create_timer(2.5).timeout
-	if _chat != "" or _chat_replay > 0:
+	if _chat != "" or _chat_replay > 0 or _party != "":
 		await _chat_preview()
 	if _field_search != "" or not _field_filter.is_empty():
 		for i in 10:
@@ -440,6 +448,16 @@ func _chat_preview() -> void:
 			cf.bubble.emit(l)
 			for i in 3:
 				await process_frame
+	if _party != "":
+		var me := String(root.get_node("Session").wallet)
+		var ms: Array = [{"w": me if me != "" else "0x" + "0".repeat(40), "n": "you"}]
+		var i := 0
+		for n in _party.split(",", false):
+			i += 1
+			ms.append({"w": "0x" + ("%02x" % i).repeat(20), "n": n})  # PREVIEW members: not wallets anyone owns
+		cf._on_party({"id": "preview", "qing": "0x" + "0".repeat(40), "members": ms.slice(0, NetParty.MAX)})
+		for k in 4:
+			await process_frame
 	if _chat == "bar":
 		cf.hud.bar.open(_chat_text)
 	elif _chat == "history":

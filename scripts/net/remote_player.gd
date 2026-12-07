@@ -112,6 +112,8 @@ func apply_info(info: Dictionary) -> void:
 			chat_feed.register_speaker(w, self)
 		if names and not names.resolved.is_connected(_on_name):
 			names.resolved.connect(_on_name)
+		if net and net.has_signal("party_changed") and not net.party_changed.is_connected(_on_party):
+			net.party_changed.connect(_on_party)
 	var claimed := "%s|%s" % [info.get("name", ""), info.get("head", "")]
 	if names and w != "" and w == wallet and claimed != _claimed:
 		names.refresh(w)  # they switched LAU or picked another head: read their name again
@@ -249,8 +251,27 @@ func _show_speaking(on: bool) -> void:
 	if on == _speaking:
 		return
 	_speaking = on
-	tag.text = ("◉ " + _tag_text) if on else _tag_text
+	var mark := "🐻 " if _in_party() else ""  # your party (NetParty): a bear before the name
+	tag.text = ("◉ " + mark + _tag_text) if on else mark + _tag_text
 	tag.modulate = Color(0.45, 1.0, 0.7) if on else _tag_col
+
+
+## Whether this player is in your party (Net.party, NetParty).
+func _in_party() -> bool:
+	var net := get_node_or_null("/root/Net")
+	if net == null or wallet == "":
+		return false
+	for m in (net.get("party") as Dictionary).get("members", []):
+		if String(m["w"]) == wallet:
+			return true
+	return false
+
+
+## The party changed: redraw the tag.
+func _on_party(_pt: Dictionary) -> void:
+	if is_inside_tree():
+		_speaking = not _speaking
+		_show_speaking(not _speaking)
 
 
 func _exit_tree() -> void:

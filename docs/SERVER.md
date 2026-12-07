@@ -576,3 +576,21 @@ Open folder, `user://music`) or one folder of their choice, on the Music bus; th
   first `https://` link whose path ends in `.ogg` or `.mp3` (`NetJukebox.link_of`) is downloaded (HTTPRequest, ≤ 25 MB,
   2 redirects, cached under its SHA-256 in `user://cache/jukebox`), checked to load as audio, and queued as the next
   track. Anything else in a request is text and stays text.
+
+## 8f. Parties (for developers)
+
+Her "3-Kid Coop" (LEARNINGS §76): up to three signed-in players who arrive in a QING together share a party. The server
+forms it (it sees every join), so every member is told the same party. `scripts/net/net_party.gd` (`NetParty`); the welcome
+lists `"party"`.
+- Formed on `C_JOIN` (and on signing in while already in a room): a wallet joining a QING (`"<qing>"` or `"<qing>/<place>"`)
+  joins, in order: the party of the inviter whose "Join me" it accepted in the last 180 s (if it has room and is in that
+  QING), else the oldest party in that QING still open (formed ≤ 90 s ago) with fewer than 3, else a new party of one
+  (open 90 s). Moving between the QING's own places changes nothing.
+- Left: joining another QING; `C_PARTY_LEAVE` (62) `{}` ("/alone" in the chat bar); `C_LEAVE` when none of the wallet's
+  connections is in a room (the front door); offline past `NetEvents.OFFLINE_GRACE_S` (a reconnect inside the grace keeps
+  it and is re-told). One member left = the party ends.
+- `S_PARTY` (122) `{party: {id, qing, members: [{w, n}]}}` goes to every member on each change, and to the one who left;
+  `members: []` = no party. Clients keep only a party they are in (`NetParty.clean`: valid wallets, ≤ 3, ≥ 2) and show
+  the chain's name for each wallet, never `n`.
+- Guests are never in a party. A party is company: no score, share or chain fact rides on it.
+

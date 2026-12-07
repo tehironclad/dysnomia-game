@@ -171,12 +171,29 @@ func _bind_net() -> void:
 	if n.has_signal("chat_received"):
 		n.connect("chat_received", _on_net_chat)
 		_net_bound = true
+	if n.has_signal("party_changed"):
+		n.connect("party_changed", _on_party)
 	if n.has_signal("telegram_changed"):
 		n.connect("telegram_changed", func():
 			if mode == "telegram" and not can_telegram_mode():
 				set_mode("post")  # the server went, or stopped bridging: quietly back
 			else:
 				note_changed.emit())
+
+
+## Your party changed (NetParty, her 3-Kid Coop): the dock's row redraws, and the room's chat says who arrived with you or
+## went on alone, as a free line on this machine (never posted, never on chain).
+signal party_changed(party: Dictionary)
+var party := {}
+
+
+func _on_party(pt: Dictionary) -> void:
+	var me := String(Session.wallet)
+	var t := NetParty.change_text(party, pt, me)
+	party = pt
+	if t != "" and current:
+		current.add_say(ChatLines.say_line("", "🐻 party", t, Time.get_ticks_msec()))
+	party_changed.emit(pt)
 
 
 func _on_net_chat(wallet, uname, text, world_pos = null) -> void:
@@ -299,6 +316,10 @@ func submit(text: String) -> String:
 ## A typed verb ("/su", "/go void"): the room's own table (RoomVerbs). "" when done (the bar closes), else why not. The
 ## panels everyone has (journey, card, history) open here; the rest go to the scene's handler. Nothing is posted.
 func run_verb(text: String) -> String:
+	var said := text.strip_edges().to_lower()
+	if said == "/alone":  # out of your party (NetParty): anywhere, not one room's verb
+		var n := net()
+		return String(n.call("leave_party")) if n != null and n.has_method("leave_party") else "Not online: no party."
 	var place := verb_place if verb_handler.is_valid() else ""
 	if place == "":
 		return "No verbs here: type a line without the slash to post it."

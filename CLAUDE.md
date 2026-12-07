@@ -452,6 +452,10 @@
   pays · verb ▸ block · fire · write-back, done only when the re-read is lit; drawn over `ScheuchzerLamps`), `RoomVerbs` (pure: ≤ 6 verbs
   per place, the HUD's "HERE" line, `parse("/go void")`); a chat-bar line starting with "/" is a verb, never posted (`ChatFeed.run_verb`,
   `set_verbs(place, handler)`: `territory_v2._do_verb`, `PlaceBase._do_verb` + `room_verbs()`).
+- Arrival and the party (Phase 13.10, LEARNINGS §76): a border crossing lands on the ring road facing the Core
+  (`Neighbours.core_arrival`; shot `--cross-from=n`). `NetParty` (C_PARTY_LEAVE 62 / S_PARTY 122, feature "party", SERVER.md
+  §8f): up to 3 signed-in players arriving in a QING within 90 s (or by "Join me") share a party, formed by the server;
+  shown in the dock (`ChatFeedPanel` party row), as free room lines, "🐻 " on tags; "/alone" leaves. Shot `--party=a,b`.
 - Local cards (Phase 13.9, LEARNINGS §72): `FetAtlas.local(record)` = her cards of the land's hexagram (Entropy mod 64); the ATLAS
   Duel deals your hand from them in a territory (the ATLAS plays all 5,790); unread = the whole ATLAS.
 - Her moieties (`Moiety`, LEARNINGS §44): ■ Raven (more Hypobar) / ◆ Eagle (more Epibar) from a player's own bars; yours on

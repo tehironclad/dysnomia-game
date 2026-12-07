@@ -26,6 +26,7 @@ const GOLD := Color("#ffd27a")
 const UI_PREFS := "user://ui.cfg"  # this machine's UI choices (the dock folded or not)
 
 var header: Label
+var party_row: Label  ## your party (NetParty): the others' names as written; hidden when none
 var stat: Label
 var unread_chip: Label
 var sub: Label
@@ -87,6 +88,16 @@ func _init() -> void:
 	header.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	header.clip_text = true
 	head_row.add_child(header)
+	party_row = Label.new()
+	party_row.add_theme_font_size_override("font_size", DeepFieldTheme.FS_CAPTION)
+	party_row.add_theme_color_override("font_color", Color("#ffd27a"))
+	party_row.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	party_row.clip_text = true
+	party_row.text_direction = Control.TEXT_DIRECTION_LTR
+	party_row.tooltip_text = "Your party: up to three players who arrived in this QING together (within %d s), or by a \"Join me\". The game server forms it; it is company, free, never on chain and never a score. /alone leaves it." % int(NetParty.WINDOW_S)
+	party_row.mouse_filter = Control.MOUSE_FILTER_PASS
+	party_row.visible = false
+	col.add_child(party_row)
 	stat = Label.new()
 	stat.theme_type_variation = "MonoLabel"
 	stat.add_theme_color_override("font_color", DeepFieldTheme.MUTED)
@@ -211,6 +222,8 @@ func _build_history() -> void:
 
 
 func _ready() -> void:
+	ChatFeed.party_changed.connect(func(_pt): _refresh_party())
+	_refresh_party()
 	ChatFeed.current_changed.connect(bind_feed)
 	ChatFeed.outbox_changed.connect(_render_own)
 	if Session.has_signal("changed"):
@@ -262,6 +275,7 @@ func set_source(s: String) -> void:
 	_build_foot()
 	_render_rows()
 	_refresh_header()
+	_refresh_party()
 	if history.visible:
 		_render_history()
 
@@ -659,6 +673,14 @@ static func row_alpha(from_newest: int, fresh: bool) -> float:
 
 
 # --- Header and states --------------------------------------------------------------------------
+
+func _refresh_party() -> void:
+	var t := NetParty.row(ChatFeed.party, String(Session.wallet))
+	if t != "" and String(ChatFeed.party.get("id", "")) == "preview":
+		t = "PREVIEW · " + t  # screenshot.gd --party: no server formed it
+	party_row.text = t
+	party_row.visible = t != "" and source != "telegram"
+
 
 func _refresh_header() -> void:
 	if source == "telegram":

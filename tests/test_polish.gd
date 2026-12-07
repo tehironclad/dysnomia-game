@@ -98,3 +98,10 @@ func test_acts_follow_the_chain() -> void:
 	check(not r["first_code"], "WORLD acts stay locked")
 	rd.beat["yeo"] = "0x0"
 	check(not Acts.evaluate(_ps(lau, yue, "x"), rd, {}, {})["range"], "Yeo 0 is not range")
+
+
+func test_score_voices_stay_in_the_scale() -> void:
+	for a in 3:
+		for b in 3:
+			var v := TerritoryScore.voices({"c": [a / 1000.0 + 0.0001, b / 1000.0 + 0.0001]}, "7", null)
+			eq(v.size(), 4, "c = %d,%d: four voices (the top degree no longer runs off the table)" % [a, b])

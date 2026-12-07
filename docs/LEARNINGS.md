@@ -2915,4 +2915,26 @@ rooms, ≤ her 14 verbs). Ours: the mapping of parts to steps, the verb tables, 
   history open here; the rest go to the scene's handler (`ChatFeed.set_verbs(place, handler)`): the territory's
   `_do_verb` (su/beat open their panels, nothing signs from a typed line; go walks there by the compass), the places'
   `PlaceBase._do_verb` (go out = the door; join = the chat bar's Join; the rest say where to walk and which key).
-- Not built from spine §3.2: arriving at the Core instead of the edge, and the three-player party.
+- Spine §3.2's other two items, arriving at the Core and the three-player party, are §76.
+
+## 76. Arrival at the Core, and the party (her 3-Kid Coop) (2026-12-07, WP 13.10)
+Hers: the "3-Kid Coop" (her header `tsfi_oregon_trail_maniac_skills_foundation.h`) and the spine's "your bears in the
+room". Ours: what "together" means, the window, the server's book, the words.
+- Arrival: a warp already landed 16 m from the Core. A border crossing used to land you just inside the border you came
+  through (~360 m out); now `BorderRing.place_arrival` puts you on the ring road (`TerritoryRoads.RING_R`, 60 m) on the
+  side you came from (`Neighbours.core_arrival(side, r)`: from the north border → (0, 60), facing the Core), and the
+  ticker says "the road brings you to the Core". The outer land stays to be found. Shot: `--cross-from=n|e|s|w`.
+- The party (`NetParty`, `scripts/net/net_party.gd`; protocol docs/SERVER.md §8f): the game server sees every join, so it
+  forms parties and every member is told the same one. Rules: up to `MAX` 3 signed-in wallets (guests never); "together"
+  = into the same QING within `WINDOW_S` (90 s) of the party's first arrival (a party of one stays open that long), or a
+  "Join me" accepted (`expect_join`, `EXPECT_S` 180 s: you join the inviter's party if it has room); the QING's places
+  ("qing/place" rooms) keep it; another QING, "/alone" (C_PARTY_LEAVE 62), the front door (C_LEAVE with no room left)
+  or offline past the events' grace (`NetEvents.OFFLINE_GRACE_S`) leave it; one member left = no party. A reconnect
+  inside the grace keeps it (the server re-tells the new connection).
+- Shown: the dock's gold row under the tabs ("🐻 PARTY · maria · s⊕vereign"; its tooltip says arrived together,
+  free, not on chain, and how to leave: `ChatFeedPanel._refresh_party`), a free room line on each change ("s⊕vereign arrived with you · a party of 2", "…went
+  on alone", "your party ended", `NetParty.change_text`; never posted), and "🐻 " before a member's name tag
+  (`RemotePlayer._in_party`). Names are the chain's for each verified wallet (`Net._on_party` → `LauNames`), never what
+  the other game claimed, and never upper-cased. Nothing here is a chain fact: a party is company, not a share or a score.
+- Checks: `tests/test_party.gd` (the book and the words), `tools/net_selftest.gd` (together, places, /alone, a guest,
+  a reconnect inside the grace). Shot: `--party=<name>,<name> --session=0x…` (a PREVIEW party, nothing sent).

@@ -33,6 +33,7 @@ signal refused(what: String, error: String)       # S_REFUSED: an invite, answer
 signal bump_received(from_id: int, target_id: int, yaw: float, level: int)  # NetBump
 signal event(ev: Dictionary)                      # NetEvents.S_EVENT, cleaned (the activity feed)
 signal song_requested(wallet: String, name: String, text: String)  # NetJukebox.S_SONG, cleaned
+signal party_changed(party: Dictionary)  # NetParty.S_PARTY, cleaned; {} = no party (or not one we are in)
 signal tg_line(line: Dictionary)                  # NetTg.S_TG: one Telegram line (an edit replaces its id), cleaned
 signal tg_history(lines: Array)                   # NetTg.S_TG_HISTORY: the last lines, after the welcome
 signal tg_status(d: Dictionary)                   # NetTg.S_TG_STATUS: {what: send|prefs, ok, error, retry_s, moments}
@@ -486,6 +487,11 @@ func _handle(m: PackedByteArray) -> void:
 			var ev := NetEvents.clean_event(NetProto.json_body(m).get("ev"))
 			if not ev.is_empty():
 				event.emit(ev)
+		NetParty.S_PARTY:
+			var pt := NetParty.clean(NetProto.json_body(m))
+			if not pt.is_empty() and not (pt["members"] as Array).any(func(x): return x["w"] == wallet):
+				pt = {}  # a party we are not in is none of ours
+			party_changed.emit(pt)
 		NetJukebox.S_SONG:
 			var sr := NetJukebox.clean_song(NetProto.json_body(m))
 			if not sr.is_empty():
@@ -632,6 +638,18 @@ func send_tg_prefs(moments: bool) -> bool:
 	if not has_telegram() or wallet == "":
 		return false
 	return _send(NetTg.prefs_msg(moments))
+
+
+## True when this server forms parties (S_WELCOME "party").
+func has_party() -> bool:
+	return is_online() and features.has("party")
+
+
+## "I go alone": out of the party (signed-in only).
+func send_party_leave() -> bool:
+	if not has_party() or wallet == "":
+		return false
+	return _send(NetParty.leave_msg())
 
 
 ## True when this server relays song requests (S_WELCOME "jukebox").

@@ -93,7 +93,7 @@ static func voices(params: Dictionary, entropy_decimal: String, detent = null) -
 	var c: Array = params.get("c", [0.0, 0.0])
 	var a := int(absf(float(c[0])) * 1000.0)
 	var b := int(absf(float(c[1])) * 1000.0)
-	var picks := [0, 2 + a % 3, 4 + b % 3, 7 + (a + b) % 3]
+	var picks := [0, 2 + a % 3, 4 + b % 3, mini(7 + (a + b) % 3, DEGREES.size() - 1)]  # DEGREES ends at 8
 	var out: Array = []
 	for i in picks.size():
 		var f: float = Edo22.hz(root, DEGREES[picks[i]])

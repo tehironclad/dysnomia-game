@@ -82,6 +82,7 @@ var daily: DailyServer         # the daily challenge (NetDaily): attempts, repla
 var stats := {"connections": 0, "auths": 0, "auth_failures": 0, "chats": 0, "voice_frames": 0, "states": 0,
 	"bytes_in": 0, "bytes_out": 0, "kicked": 0, "throttled": 0, "refused": 0, "invites": 0, "matches": 0, "moves": 0}
 var invites := InviteBook.new()
+var party := NetParty.new()    # her 3-Kid Coop (NetParty): who arrived together
 var matches := {}             # match id → record (see _open_match)
 ## The Telegram bridge (NetTg, TelegramBridge): only when TELEGRAM_BOT_TOKEN is set in the
 ## environment; null otherwise (and the welcome does not list "telegram").
@@ -412,7 +413,7 @@ func _poll_peer(p: Peer, now: float) -> void:
 		# current clients build the text themselves from nonce + issued and their own host.
 		_send(p, NetProto.json_msg(NetProto.S_WELCOME, {"id": p.id, "nonce": p.nonce, "issued": p.issued, "server": NetProto.login_name(server_name),
 			"v": NetProto.VERSION, "login": NetProto.login_message(server_name, p.host, p.nonce, p.issued), "voice_radius": voice_radius, "boot": boot_id,
-			"features": NetProto.FEATURES + NetBump.FEATURES + NetEvents.FEATURES + NetDaily.FEATURES + NetJukebox.FEATURES + _tg_features()}))
+			"features": NetProto.FEATURES + NetBump.FEATURES + NetEvents.FEATURES + NetDaily.FEATURES + NetJukebox.FEATURES + NetParty.FEATURES + _tg_features()}))
 		if telegram and telegram.enabled():
 			_send(p, NetTg.history_msg(telegram.history))
 	var n := 0
@@ -473,7 +474,7 @@ func _drop(p: Peer, why: String) -> void:
 	if p.opened:
 		log_line("peer %d left (%s) %s" % [p.id, p.wallet if p.wallet != "" else "guest", why])
 	if p.wallet != "" and _peers_of(p.wallet).is_empty():
-		_gone[p.wallet] = {"at": _now(), "n": p.name}  # "went offline" unless back within the grace
+		_gone[p.wallet] = {"at": _now(), "n": p.name}  # "went offline" (and out of the party) unless back within the grace
 	if p.auth_task >= 0:
 		_orphan_tasks.append(p.auth_task)  # a signature check still running: waited for in housekeeping
 		p.auth_task = -1
@@ -536,6 +537,8 @@ func _handle(p: Peer, msg: PackedByteArray, now: float) -> void:
 				_throttled(p, now)
 				return
 			_leave_room(p)
+			if p.wallet != "" and _peers_of(p.wallet).all(func(o): return o.room == ""):
+				_party_tell(party.leave(p.wallet, _now()), p.wallet)  # left the territory for the front door
 		NetProto.C_AUTH:
 			if not p.b_ctrl.take(now):
 				_throttled(p, now)
@@ -557,6 +560,12 @@ func _handle(p: Peer, msg: PackedByteArray, now: float) -> void:
 			_place(p, msg, now)
 		NetEvents.C_CLAIM:
 			_claim(p, msg, now)
+		NetParty.C_PARTY_LEAVE:
+			if not p.b_ctrl.take(now):
+				_throttled(p, now)
+				return
+			if p.wallet != "":
+				_party_tell(party.leave(p.wallet, _now()), p.wallet)
 		NetJukebox.C_SONG:
 			_song(p, msg, now)
 		NetDaily.C_DAILY_START, NetDaily.C_DAILY_SUBMIT, NetDaily.C_DAILY_BOARD:
@@ -676,6 +685,8 @@ func _join(p: Peer, b: Dictionary) -> void:
 	_room_send(room, _peer_msg(p), p.id)
 	log_line("peer %d (%s) joined %s · %d here" % [p.id, p.wallet if p.wallet != "" else "guest", room, members.size()])
 	_announce_arrival(p, room)
+	if p.wallet != "":
+		_party_tell(party.join(p.wallet, p.name, room, _now()))
 
 
 func _leave_room(p: Peer) -> void:
@@ -1087,6 +1098,15 @@ func _peers_of(wallet: String) -> Array:
 	return out
 
 
+## Tells the members of each changed party (and `gone`, the one who left) who is in it now (NetParty.S_PARTY).
+func _party_tell(changed: Array, gone: String = "") -> void:
+	for pid in changed:
+		var n: Array = party.notice(String(pid), gone)
+		if not (n[0] as Array).is_empty():
+			_to_wallets(n[0], NetProto.json_msg(NetParty.S_PARTY, n[1]))
+		gone = ""  # only the party they left
+
+
 func _to_wallets(wallets: Array, msg: PackedByteArray) -> void:
 	var done := {}
 	for w in wallets:
@@ -1178,6 +1198,7 @@ func _answer(p: Peer, b: Dictionary) -> void:
 	var inv: Dictionary = r["invite"]
 	if inv["state"] == "accepted" and String(inv["game"]) == InviteBook.JOIN:
 		# "Join me": no game, the invited player travels to the inviter (their own game does the walk)
+		party.expect_join(inv["to"], inv["from"], _now())  # and arrives in the inviter's party (NetParty)
 		_to_wallets([inv["from"], inv["to"]], NetProto.json_msg(NetProto.S_INVITE, {"invite": inv}))
 		_event({"k": "join", "w": inv["to"], "n": _name_of(inv["to"]), "w2": inv["from"], "n2": _name_of(inv["from"]),
 			"room": inv["room"], "place": InviteBook.join_place(String(inv["door"]))}, "signed")
@@ -1405,10 +1426,15 @@ func _announce_online(p: Peer) -> void:
 		return
 	if _gone.has(p.wallet):
 		_gone.erase(p.wallet)  # back within the grace: a reconnect, not news
+		if party.of.has(p.wallet):
+			_party_tell([party.of[p.wallet]])  # still in the party: tell the new connection who is in it
+		elif p.room != "":
+			_party_tell(party.join(p.wallet, p.name, p.room, _now()))
 		return
 	_event({"k": "online", "w": p.wallet, "n": p.name}, "signed")
 	if p.room != "":
 		_arrived[p.wallet] = {"room": p.room, "at": _now()}
+		_party_tell(party.join(p.wallet, p.name, p.room, _now()))  # signed in where they stand
 
 
 func _announce_arrival(p: Peer, room: String) -> void:
@@ -1486,6 +1512,8 @@ func _events_housekeeping(now: float) -> void:
 			_gone.erase(w)
 			if _peers_of(w).is_empty():
 				_event({"k": "offline", "w": w, "n": String(g["n"])}, "signed")
+				_party_tell(party.leave(w, now), "")  # offline past the grace: out of the party
+	party.tick(now)
 	if _ev_wallet.size() > 2000:
 		_ev_wallet.clear()
 	for k in _placed.keys():

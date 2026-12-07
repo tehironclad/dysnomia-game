@@ -62,6 +62,13 @@ static func nearest_border(x: float, z: float) -> Dictionary:
 
 ## Where a player crossing out through `side` (at `along` metres along it)
 ## arrives in the neighbour: just inside its opposite border, same `along`.
+## Where a crossing out of the neighbour's `side` lands in this territory: at the Core, not at the edge (spine §3.2; WP 13.10,
+## LEARNINGS §76): on the Core's ring road (`ring_r`, TerritoryRoads.RING_R), on the side you crossed, facing the Core. The
+## crossing still happens at the border; the road brings you in.
+static func core_arrival(side: String, ring_r: float) -> Vector2:
+	return outward(OPPOSITE.get(side, "s")) * ring_r
+
+
 static func arrival(side: String, along: float, inset: float = 6.0) -> Vector2:
 	var half := JuliaHeightfield.SIZE_M * 0.5
 	var a := clampf(along, -half + inset, half - inset)

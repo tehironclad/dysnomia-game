@@ -36,6 +36,8 @@ signal telegram_changed
 signal telegram_status(ok: bool, text: String)
 ## A song request from a player in this QING's room (NetJukebox), cleaned; the name is the chain's.
 signal song_requested(wallet: String, name: String, text: String)
+## Your party changed (NetParty, her 3-Kid Coop): `party` = {id, qing, members: [{w, n}]} with the chain's names, {} = none.
+signal party_changed(party: Dictionary)
 
 const SETTINGS_PATH := "user://net.cfg"
 const DISCOVERY_PATH := "/api/game-server"
@@ -67,6 +69,7 @@ var _connecting := false
 var _retry_s := RETRY_FIRST_S
 var _retry_timer: Timer
 var _room := ""
+var party := {}  ## your party now (NetParty), names from the chain; {} = none
 var _pending_chat: Array = []
 var _signing := false
 var _logged_offline := false
@@ -107,6 +110,7 @@ func _ready() -> void:
 	client.tg_history.connect(_on_tg_history)
 	client.tg_status.connect(_on_tg_status)
 	client.song_requested.connect(_on_song_requested)
+	client.party_changed.connect(_on_party)
 	client.signer = _wallet_signer
 	names = LauNames.new()
 	names.name = "Names"
@@ -273,6 +277,7 @@ func _on_status(s: String) -> void:
 		_auto_waiting = false
 		if not tg_lines.is_empty():
 			tg_lines.clear()  # offline: no Telegram here (not "no lines")
+		_on_party({})  # offline: the server has dropped us from any party
 		telegram_changed.emit()
 		if _started and _retry_timer.is_stopped() and not _connecting:
 			_offline("no answer from " + resolved_url if resolved_url != "" else "offline")
@@ -539,6 +544,36 @@ func _on_chat(_id: int, w: String, nm: String, text: String, pos: Vector3) -> vo
 	if is_muted(w):
 		return
 	chat_received.emit(w, nm, text, pos)
+
+
+# ── Parties (NetParty) ─────────────────────────────────────────────────────────
+
+func _on_party(pt: Dictionary) -> void:
+	if not pt.is_empty():
+		for m in pt["members"]:
+			m["n"] = names.display(String(m["w"]))  # the chain's name for each verified wallet, never the claimed one
+	var before := party
+	party = pt
+	if before != pt:
+		party_changed.emit(pt)
+
+
+## The other members' names (yours left out), in the party's order; [] = no party.
+func party_others() -> Array:
+	var out: Array = []
+	for m in party.get("members", []):
+		if String(m["w"]) != String(client.wallet if client else ""):
+			out.append(String(m["n"]))
+	return out
+
+
+## "I go alone". "" = asked; else why not.
+func leave_party() -> String:
+	if party.is_empty():
+		return "You are not in a party."
+	if client == null or not client.send_party_leave():
+		return "Not sent (the connection dropped)."
+	return ""
 
 
 # ── Song requests (NetJukebox) ──────────────────────────────────────────────

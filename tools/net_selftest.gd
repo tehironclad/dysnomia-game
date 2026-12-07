@@ -28,6 +28,7 @@ const KEY_C := "0x5d3a7c9e1b2f4a6c8e0d2b4f6a8c1e3d5f7b9a0c2e4d6f8a1b3c5e7d9f0a2b
 var failures := 0
 var checks := 0
 var server: Node
+var _party_before := ""
 var clients: Array = []
 var evs := {}  # client name → [events]
 
@@ -158,6 +159,9 @@ func _run() -> void:
 	ok(await wait_until(func(): return b.peers.has(a.my_id) and a.peers.has(b.my_id) and b.peers.has(g.my_id), 5.0), "peers see each other in the QING room")
 	ok(String(b.peers.get(a.my_id, {}).get("name", "")) == "Alice" and String(b.peers[a.my_id]["wallet"]) == a.wallet, "B sees A's name and verified wallet")
 	ok(bool(b.peers.get(g.my_id, {}).get("guest", false)), "B sees G as a guest")
+	if server:
+		ok(server.party.of.get(a.wallet, "") != "" and server.party.of.get(a.wallet, "") == server.party.of.get(b.wallet, "-"),
+			"A and B arrived in the QING together: one party (NetParty, %s)" % server.party.of.get(a.wallet, ""))
 	await _events(url, a, b, g)
 	await _songs(a, b, g)
 	var b_in0: int = b.counters["state_bytes_in"]
@@ -336,6 +340,7 @@ func _run() -> void:
 
 	# ── places: "<qing>/arcade" is a room of its own (PlaceBase's presence) ──
 	await _places(a, b, g)
+	await _party(a, b, g)
 
 	# ── malformed input from a signed-in client: wrong JSON types, truncated binary ──
 	# Every handler must shrug (refuse, strike or ignore): no script error on the server
@@ -356,6 +361,7 @@ func _run() -> void:
 		return EthSign.sign_personal(message, KEY_A)
 	_await_resync = true
 	var b_online0 := got_ev("B", "online", a.wallet).size()
+	_party_before = server.party.of.get(a.wallet, "") if server else ""
 	a.close()
 	ok(await wait_until(func(): return not b.peers.has(a.my_id) or b.peers.size() < 3, 5.0), "B saw A leave")
 	var first_seen := {}  # peer id → the first S_PEER B got for it
@@ -373,6 +379,9 @@ func _run() -> void:
 	ok(got_ev("B", "guest").size() + got_ev("G", "guest").size() == g_guest0, "…and the room is not told 'a guest arrived'")
 	ok(await wait_until(func(): return _resynced, 5.0), "after the reconnect the server sent A its games again (S_MATCH %s)" % _match_id)
 	await wait_s(1.5)
+	if server:
+		ok(_party_before != "" and server.party.of.get(a.wallet, "") == _party_before and server.party.of.get(b.wallet, "") == _party_before,
+			"a reconnect inside the grace keeps A's party with B (NetParty, %s)" % _party_before)
 	ok(got_ev("B", "online", a.wallet).size() == b_online0 and got_ev("B", "offline", a.wallet).is_empty(), "a reconnect inside the grace is not news: no went offline / came online for A")
 
 	# A token goes back only to the server that issued it
@@ -422,6 +431,41 @@ func _places(a: Node, b: Node, g: Node) -> void:
 	a.send_state(Vector3(0, 2, 0), 0.0, NetProto.F_ON_FLOOR, 0, true)
 	b.send_state(Vector3(3, 2, 0), 0.0, NetProto.F_ON_FLOOR, 0, true)
 	await wait_s(0.3)
+
+
+## Parties (NetParty, her 3-Kid Coop): A and B signed in in ROOM together share one (the guest never does); the arcade
+## kept it; "I go alone" ends it for both.
+func _party(a: Node, b: Node, g: Node) -> void:
+	ok(a.has_party() and g.wallet == "", "the welcome lists the party feature")
+	if server:
+		var pid: String = server.party.of.get(a.wallet, "")
+		ok(pid != "" and server.party.of.get(b.wallet, "") == pid, "A and B arrived together: one party (%s)" % pid)
+		ok(not server.party.of.has(""), "the guest is in no party")
+		a.join(ROOM + "/hall", a.profile)
+		await wait_until(func(): return not g.peers.has(a.my_id), 3.0)
+		a.join(ROOM, a.profile)
+		await wait_until(func(): return g.peers.has(a.my_id), 3.0)
+		ok(server.party.of.get(a.wallet, "") == pid, "walking into the hall and out keeps the same party")
+	var got := {"A": [], "B": [], "G": []}
+	a.party_changed.connect(func(pt): got["A"].append(pt))
+	b.party_changed.connect(func(pt): got["B"].append(pt))
+	g.party_changed.connect(func(pt): got["G"].append(pt))
+	ok(a.send_party_leave(), "A goes alone")
+	ok(await wait_until(func(): return not got["A"].is_empty() and not got["B"].is_empty(), 3.0), "both are told")
+	ok(not got["A"].is_empty() and got["A"][-1].is_empty() and not got["B"].is_empty() and got["B"][-1].is_empty(),
+		"…that there is no party now: %s" % str(got))
+	ok(got["G"].is_empty(), "the guest hears nothing")
+	ok(not g.send_party_leave(), "a guest's game sends no party message")
+	if server:
+		ok(not server.party.of.has(a.wallet) and not server.party.of.has(b.wallet), "the server's book is empty for them")
+	# together again: both step into the hall within the window (a new party), then back out to the plaza
+	a.join(ROOM + "/hall", a.profile)
+	b.join(ROOM + "/hall", b.profile)
+	ok(await wait_until(func(): return not got["A"].is_empty() and (got["A"][-1] as Dictionary).get("members", []).size() == 2, 3.0),
+		"stepping into the hall together makes a party again, and A is told who is in it")
+	a.join(ROOM, a.profile)
+	b.join(ROOM, b.profile)
+	await wait_until(func(): return g.peers.has(a.my_id) and g.peers.has(b.my_id), 3.0)
 
 
 const KEY_Z := "0x7e1c3a5b9d2f4e6a8c0b1d3f5e7a9c2b4d6f8e0a1c3b5d7f9e2a4c6b8d0f1e3a"

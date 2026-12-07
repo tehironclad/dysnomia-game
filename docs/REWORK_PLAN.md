@@ -553,7 +553,7 @@ P10 [x] 10.1 [x] 10.2 [x] 10.3 [x] 10.4 [x] 10.5 [x] 10.6   (2026-12-03; 10.4 re
 P11 [x] 11.K [x] 11.P1 [x] 11.P2 [x] 11.P3 [x] 11.P4 [x] 11.W1 [x] 11.W2 [x] 11.W3 [x] 11.W4 [x] 11.W5 [x] 11.L1 [x] 11.L2 [x] 11.L3 [x] 11.L4 [x] 11.L5 [x] 11.L6   (2026-12-03; no fractals left in the ground, sky, pictures or players)
     [x] 11.H1 [x] 11.H2 [x] 11.O   (2026-12-04; her pairs and SHA steps, from her notebook read in full; seen from outside)
 P12 [x] 12.0 [x] 12.1 [x] 12.2 [x] 12.3 [~] 12.4 [x] 12.5 [x] 12.6   (2026-12-05; the player's road: levels first)
-P13 [x] 13.1 [x] 13.2 [x] 13.3 [x] 13.4 [x] 13.5 [x] 13.6 [x] 13.7 [x] 13.8 [x] 13.9   (2026-12-07; the spine: your bars are your deck)
+P13 [x] 13.1 [x] 13.2 [x] 13.3 [x] 13.4 [x] 13.5 [x] 13.6 [x] 13.7 [x] 13.8 [x] 13.9 [x] 13.10   (2026-12-07; the spine: your bars are your deck)
 ```
 
 ---
@@ -670,7 +670,7 @@ look-only tour**; characters = **her chip creatures replace the human bodies**; 
   `ReportCard`, `ReportCardPanel` F9. Not built: the Iris mark on others' tags (no shared record to check).
 - **13.5 The turn strip and the rooms' verbs** [x] (LEARNINGS §75; spine §3.1, §3.2): every write as one turn in her seven
   parts over Scheuchzer's lamps (`TurnStrip`; done only at write-back), one verb table per room (≤ 6; `RoomVerbs`) on the
-  HUD and typed as `/verb` in the chat bar (never posted). Not built: arrival at the Core, the three-player party.
+  HUD and typed as `/verb` in the chat bar (never posted). Arrival at the Core and the party: 13.10.
 - **13.6 A habitat per QING** [x] (LEARNINGS §69; docs/DESIGN_UNIQUE_QINGS_2026-12-07.md §4–5): her organism's habitat
   (13 habitats over her 19 organisms: ground colours, a surface pattern, specks, a field of its forms) and the
   latitude's climate (the sun's path tilts; polar ice). `Habitat`, `HabitatField`.
@@ -682,6 +682,9 @@ look-only tour**; characters = **her chip creatures replace the human bodies**; 
   eight lamps and as blade signs on the arcade and the post office, in every form.
 - **13.9 Local cards** [x] (LEARNINGS §72; §4.5): in a territory the ATLAS Duel deals your hand from her cards of the
   land's hexagram (`FetAtlas.local`, Entropy mod 64: 9–174 cards); the ATLAS plays all 5,790; unread = the whole ATLAS.
+- **13.10 Arrival at the Core, and the party** [x] (LEARNINGS §76; spine §3.2): a border crossing lands on the ring
+  road facing the Core; up to three signed-in players arriving in a QING within 90 s (or by an accepted "Join me") share
+  a party formed by the game server (`NetParty`, SERVER.md §8f), shown in the dock, the room's chat and on name tags.
 
 ## 6. Verification
 
