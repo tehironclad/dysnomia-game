@@ -2824,3 +2824,23 @@ its block), yet every one stood a full arcade block and post office. Design note
   office's `Solid` box belong to the block. Tests: `tests/test_camp.gd`. Shots: `--view=storefront|ground --qing=<a Wild
   QING>` (e.g. 🦝 0xf2efa1…).
 - The Room's door already shows a cover (`core.set_door_closed`, from `QING.cover_charge`).
+
+## 71. The town dressed in its token (2026-12-07, WP 13.8)
+Chain: each QING's name and symbol are its asset token's ("<name> QING", "q<symbol>"), 943 distinct. Measured over
+`territories.json`: 718 names in plain Latin, but their symbols often carry a picture (MrStu q🕊️, Ozymandias q👹,
+Heavenly Dragon q天龍 🐉); 117 names are emoji/symbols (🦝, ☀️, ㉾ the mass founder's mark); the rest are written in 35+
+scripts (Han, Hebrew, Armenian, Greek, Khmer, Syriac, Javanese, Deseret, Glagolitic, Cherokee, Brahmi, Cuneiform,
+Bengali, Thaana, Ol Chiki…); three names hide zero-width characters ("a\u200bb"). Ours: what we read and where it hangs.
+- **`TownDress.of(record)`** (`scripts/world/town/town_dress.gd`, pure) → {title (name less " QING"), mark (symbol less
+  "q"), glyph, picture, script, rtl}; {} for an unread or empty name, and then nothing is hung. The glyph: the first
+  picture (emoji/symbol blocks) in the mark, then the title; else the first letter of any script beyond Latin; else the
+  title's initials (each word's first Latin letter or digit past punctuation), never upper-cased (§66). Graphemes come
+  from the text server (`string_get_character_breaks`), so 🕊️, 👨🏻‍⚕️ and Javanese syllables stay whole; joiners,
+  variation selectors and spaces are dropped. Every registry name yields a sign (test).
+- **`TownBanners`** (child of the Core): a cloth banner on each of PlazaProps' eight lamps (two MultiMeshes), its front
+  facing the Heart with the sign and the name as written (body font, word-wrapped), its back the sign alone; a picture
+  keeps its own colours (modulate white), a letter takes the territory's tint. `TownBanners.blade(parent, at, d, tint)`:
+  a projecting shop sign, both faces, on the arcade (block and camp) and the post office (office and booth). Fonts: glyphs
+  beyond the bundled faces come from `DeepFieldTheme`'s system fallback (Noto / Noto CJK / Noto Color Emoji).
+- Inspector: "Town dressing" (`TownDress.explain`). Shot: `--view=banners --qing=0x…` (from the plaza out to lamp 0 and the
+  arcade). Tests: `tests/test_town_dress.gd`.

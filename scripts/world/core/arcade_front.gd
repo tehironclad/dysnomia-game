@@ -16,6 +16,7 @@ var camp := false     ## WP 13.7: a camp (Wild or unmeasured) or the block (Outp
 var _built: Node3D
 var _accent := Color.WHITE
 var _record := {}
+var _dress := {}  ## WP 13.8: the town's sign and name (TownDress), on a blade sign by the door
 
 
 static func pub_for(address: String) -> bool:
@@ -29,6 +30,7 @@ func build(address: String, accent: Color, record: Dictionary = {}, tier := -1) 
 	is_pub = pub_for(address)
 	_accent = accent
 	_record = record
+	_dress = TownDress.of(record)
 	set_tier(tier)
 
 
@@ -87,6 +89,7 @@ func _build_camp() -> void:
 	_built.add_child(sub)
 	for sx in [-1.0, 1.0]:
 		CampKit.lantern(_built, Vector3(sx * 1.7, 0.0, 0.9), 2.2, sx > 0.0)
+	TownBanners.blade(_built, Vector3(-ArcadeRoof.BLOCK_HALF_W, 3.0, 0.0), _dress, accent)
 	var body := StaticBody3D.new()
 	_built.add_child(body)
 	var cs := CollisionShape3D.new()

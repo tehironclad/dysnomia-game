@@ -19,12 +19,16 @@ var door: PassDoor
 var camp := false  ## WP 13.7: her booth (Wild or unmeasured) or the office (Outpost up)
 var _built: Node3D
 var _record := {}
+var _tint := LAVENDER
+var _dress := {}  ## WP 13.8: the town's sign and name (TownDress), on a blade sign by the door
 
 
 ## `record`: the territory's registry record (its package dresses the block); {} = an unread plate. `tier`: its
 ## Development tier (−1 unmeasured): below Outpost the office is her booth alone (WP 13.7), as in her panel.
-func build(record: Dictionary = {}, tier := -1) -> void:
+func build(record: Dictionary = {}, tier := -1, tint := LAVENDER) -> void:
 	_record = record
+	_tint = tint
+	_dress = TownDress.of(record)
 	set_tier(tier)
 
 
@@ -92,6 +96,7 @@ func _build_booth() -> void:
 		stick.scale = Vector3.ONE * 1.1
 		_built.add_child(stick)
 	CampKit.lantern(_built, Vector3(-w * 0.5 - 0.7, 0.0, 0.8), 2.2, true)
+	TownBanners.blade(_built, Vector3(w * 0.5 + 0.15, 2.2, 0.0), _dress, _tint)
 	Solid.box(_built, Vector3(w, h + 0.2, d), Vector3(0.0, (h + 0.2) * 0.5, -d * 0.5 - 0.05))
 
 
@@ -162,6 +167,7 @@ func _build_office() -> void:
 	lamp.position = Vector3(0.0, 4.2, 2.2)
 	_built.add_child(lamp)
 	Solid.box(_built, Vector3(10.0, 5.6, 7.0), Vector3(0.0, 2.8, -3.5))
+	TownBanners.blade(_built, Vector3(5.2, 2.9, 0.0), _dress, _tint)
 
 
 func near_door(player_global: Vector3) -> bool:

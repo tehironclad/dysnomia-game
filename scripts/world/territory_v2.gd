@@ -214,12 +214,17 @@ func _ready() -> void:
 	ledger = LedgerFront.new()  # the Post Office (the Ledger Quarter), due east of the Core
 	ledger.name = "PostOffice"
 	core.add_child(ledger)
-	ledger.build(territory, tier0)
+	ledger.build(territory, tier0, DeepField.to_color(terrain.params["color"]))
 	ledger.position = Vector3(LedgerFront.AT.x, terrain.get_height_at(core.global_position.x + LedgerFront.AT.x, core.global_position.z + LedgerFront.AT.y) - core_y - 0.3, LedgerFront.AT.y)
 	ledger.look_at(core.global_position + Vector3(0.0, ledger.global_position.y - core.global_position.y, 0.0), Vector3.UP, true)
 	var props := PlazaProps.new()  # the plaza furnished: streetlamps round the kerb, benches facing the Heart
 	core.add_child(props)
 	props.build(DeepField.to_color(terrain.params["color"]))
+	var dress := TownDress.of(territory)  # the town dressed in its token (WP 13.8): banners on the plaza's lamps
+	var banners := TownBanners.new()
+	core.add_child(banners)
+	banners.build(dress, DeepField.to_color(terrain.params["color"]))
+	Inspector.register(banners, "Town dressing", TownDress.explain(dress))
 	PlazaProps.cluster(arcade, Vector3(6.4, 0.0, 0.9), -0.3)
 	PlazaProps.cluster(ledger, Vector3(-6.0, 0.0, 0.9), 0.4)
 	arcade_roof = ArcadeRoof.new()  # Galactic Golf on the arcade's roof (every territory; LEARNINGS §36)
@@ -737,6 +742,12 @@ func _frame(view: String) -> void:
 		camera.position = Vector3(eye.x, terrain.get_height_at(eye.x, eye.y) + 2.6, eye.y)
 		camera.look_at(Vector3(c.x, y + (2.0 if side == "e" else 0.2), c.y))
 		camera.fov = 55.0
+	elif view == "banners":  # the town's banners (TownBanners, WP 13.8): from the plaza, out to a lamp and the arcade
+		var la := deg_to_rad(PlazaProps.LAMP_ANGLES[0])
+		var lamp := Vector3(cos(la), 0.0, sin(la)) * PlazaProps.LAMP_R
+		camera.position = core.global_position + lamp * 0.45 + Vector3(-3.0, 2.2, -2.0)
+		camera.look_at(core.global_position + lamp + Vector3(0.0, 2.9, 0.0))
+		camera.fov = 62.0
 	elif view == "habitat" and habitat_field and not habitat_field.spots.is_empty():  # her organism's kin (HabitatField)
 		habitat_field.frame(camera, terrain.get_height_at)
 	elif view == "relief":  # from the highest ground, back over the terraces

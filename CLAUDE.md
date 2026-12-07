@@ -438,6 +438,9 @@
 - Build only what exists (Phase 13.7, LEARNINGS §70): below Outpost (`Development.is_camp`) the arcade is a camp (`CampKit`: a
   habitat-tinted tent under the scaffold of its block, the golf deck on top) and the post office her booth; the blocks rise with
   the first bars (`ArcadeFront.set_tier`/`LedgerFront.set_tier`, picked at build by `territory_v2._early_tier`). Sunny's Pub always.
+- The town dressed in its token (Phase 13.8, LEARNINGS §71): `TownDress.of(record)` (pure: the QING's own name/symbol → its sign:
+  a picture, else a letter of its own script, else initials as written; {} unread = nothing hung) → `TownBanners` (banners on the
+  plaza's eight lamps; `TownBanners.blade` on the arcade and post office in every form). Shot `--view=banners --qing=0x…`.
 - Her moieties (`Moiety`, LEARNINGS §44): ■ Raven (more Hypobar) / ◆ Eagle (more Epibar) from a player's own bars; yours on
   the identity card, everyone's here on tower tags/bands, remote tags and the HUD's SIDES HERE. The music is in her 22
   (`Edo22`: 22 equal steps, the territory's EDO-22 detent as tonic) for the drone, block notes and the rave.
