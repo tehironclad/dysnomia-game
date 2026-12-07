@@ -186,7 +186,7 @@ Hypobar there as the stake. Until then the plinth's range preview stays as it is
 1. **The bars deck** (3.4): one session. Smallest, uses the existing duel, and gives Su its first use. **Built
    2026-12-07** (WP 13.1, LEARNINGS §67: the Bars Duel cabinet).
 2. **The wagon panel** (3.3, holdings as wheels): one session. Replaces the readiness diagnosis on the HUD and at the
-   Heart.
+   Heart. **Built 2026-12-07** (WP 13.2, LEARNINGS §68: `Wagon` + `WagonView` under the Heart's Beat).
 3. **The journey** (3.3, route, stops as Su, trail events, the log): one to two sessions.
 4. **The report card** (3.5): one session.
 5. **The turn strip** (3.1) and **the rooms' verb tables** (3.2): one session each.

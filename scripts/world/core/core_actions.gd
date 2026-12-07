@@ -31,6 +31,8 @@ var lattice: WorldLattice
 var action: ActionPanel
 ## The path forward under a move that can't be signed yet (AccessSteps).
 var access: AccessSteps
+## Your wagon (Wagon, LEARNINGS §68): the four Beat holdings as wheels, under the Beat panel.
+var wagon_view: WagonView
 var _busy := false
 
 
@@ -51,10 +53,24 @@ func setup(q: Dictionary, p_state: TerritoryState, p_core: TerritoryCore, p_hud:
 	center.add_child(stack)
 	action = ActionPanel.new()
 	stack.add_child(action)
+	var wp := PanelContainer.new()
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color(0.024, 0.031, 0.055, 0.94)
+	sb.border_color = DeepFieldTheme.HAIRLINE_STRONG
+	sb.set_border_width_all(1)
+	sb.set_content_margin_all(10)
+	wp.add_theme_stylebox_override("panel", sb)
+	wagon_view = WagonView.new()
+	wp.add_child(wagon_view)
+	wp.visible = false
+	stack.add_child(wp)
+	wagon_view.fix.connect(_fix_wheel)
 	access = AccessSteps.embed(stack)
 	access.custom_minimum_size = Vector2(560, 0)
 	action.closed.connect(_on_closed)
 	action.closed.connect(func(): access.visible = false)
+	action.closed.connect(func(): wagon_view.get_parent().visible = false)
+	Session.changed.connect(_on_session_wagon)
 	Wallet.tx_stage.connect(func(_l, stage, _i):
 		if stage == "failed": Cues.play(self, "fail")
 		elif stage == "confirmed": Cues.play(self, "confirm"))
@@ -72,6 +88,7 @@ func _on_closed() -> void:
 
 func _open_action(title: String) -> void:
 	access.visible = false
+	wagon_view.get_parent().visible = false
 	action.show_panel(title)
 	opened.emit()
 
@@ -187,17 +204,12 @@ func open_beat() -> void:
 		access.update_for(ib, "beat", {"qing": qing}, {"front_door": func(): access._to_front_door("identity")})
 		return
 	var rd: Readiness = Session.readiness
+	_show_wagon()
 	if rd == null:
-		action.set_body("Reading your readiness…")
+		action.set_body("Reading your four holdings…")
 		return
 	if not (rd.state == "ready" or rd.state == "fragile"):
-		var lines: PackedStringArray = ["Not ready to Beat: %s" % rd.reason, "", "The four holdings (all four, or Beat panics with 0x12):"]
-		for k in ["fomalhaute", "fornax", "tethys", "qzu"]:
-			var v: Dictionary = rd.holdings.get(k, {"verdict": "missing", "detail": "—"})
-			lines.append("  %-11s %s · %s" % [k.to_upper(), v["verdict"], v["detail"]])
-		lines.append("")
-		lines.append("Probe: [CHEON.Su(Phobos), META.Beat(Phobos Waat)] from your wallet at block %d." % rd.block)
-		action.set_body("\n".join(lines))
+		action.set_body("Not ready to Beat: %s\n\nProbe: [CHEON.Su(Phobos), META.Beat(Phobos Waat)] from your wallet at block %d. Your wagon below shows which wheel is off." % [rd.reason, rd.block])
 		action.set_status("No transaction offered: it would revert.", Color("#ffd27a"))
 		access.update_for(rd.reason, "beat", {"qing": qing})
 		return
@@ -213,6 +225,25 @@ func open_beat() -> void:
 	action.set_status(sb)
 	action.set_primary("Sign Beat", sb == "", _do_beat.bind(p))
 	access.update_for(sb, "beat", {"qing": qing})
+
+
+## The wagon under the Beat panel, from what Session has read (one probe, one block).
+func _show_wagon() -> void:
+	wagon_view.show_wagon(Wagon.of(Session.readiness, Session.player, Session.wallet))
+	wagon_view.get_parent().visible = true
+
+
+func _on_session_wagon() -> void:
+	if action.is_open() and wagon_view.get_parent().visible:
+		wagon_view.show_wagon(Wagon.of(Session.readiness, Session.player, Session.wallet))
+
+
+## A wheel's fix: the game's own panels, preset to the token (ReactorMoves); they keep the write rule.
+func _fix_wheel(key: String, kind: String) -> void:
+	if kind == "place":
+		ReactorMoves.open_holdings(self, key)
+	else:
+		ReactorMoves.open_swap(self, key)
 
 
 func _do_beat(p: Dictionary) -> void:

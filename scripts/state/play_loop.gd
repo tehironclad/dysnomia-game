@@ -15,6 +15,7 @@ extends RefCounted
 ##   total_hypo: PackedInt64Array        Σ Hypobar here (a floor)
 ##   readiness: String                   Readiness.state ("" = unread)
 ##   readiness_reason: String
+##   wagon: String                       Wagon.short: the four Beat wheels in a line ("wheels 2/4 · off: Tethys")
 ##   streak: {current, best, today_done, seconds_left}   PlayerRecord (YUE mint logs)
 ##   room: {loaded: bool, last_block: int (-1 = no line in the history read), head: int,
 ##          cover: PackedInt64Array|null, admitted: bool|null}
@@ -196,7 +197,9 @@ static func acts(snap: Dictionary) -> Array:
 			"doable": true, "blocker": "", "priority": 70})
 	else:
 		var why := String(snap.get("readiness_reason", rs))
-		beat.merge({"title": "Beat: not yet", "detail": why, "doable": false, "blocker": why, "priority": 20})
+		var wheels := String(snap.get("wagon", ""))
+		var said := ("your wagon: " + wheels) if wheels != "" else why
+		beat.merge({"title": "Beat: not yet", "detail": said, "doable": false, "blocker": said, "priority": 20})
 	out.append(beat)
 
 	# The room: speak when it is quiet; Join a covered room.

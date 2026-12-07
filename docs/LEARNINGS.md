@@ -2743,3 +2743,29 @@ possible" (NoNukes thread, 2026-06-15), and bars had no use beyond the towers. N
   fixed deck. Shots: `--scene=res://scenes/places/arcade_place.tscn --dive=bars_duel --dive-phase=inside|menu [--classic]
   [--session=0x…]` (measured 2026-12-07 with `0x18f6…3111`: Illinois Coin, your bars at block 28,244,528, against
   Dysnomia's Illinois Coin, 11 players' bars at the snapshot's 28,243,320).
+
+## 68. Your wagon: the four Beat holdings as four wheels (2026-12-07)
+The spine's second build (docs/DESIGN_SPINE_2026-12-07.md §3.3). "Can I Beat?" used to be a readiness diagnosis (verdict
+words per holding). Now it is a wagon whose four wheels are the four holdings META.Beat needs (§4): Fomalhaute on your
+LAU, Fornax on your LAU (more than dust), some Tethys anywhere, some qZů anywhere. **The wagon is ours** (the spine's
+journey uses it next); the four holdings and the 0x12 panic are the chain's.
+- **`Wagon`** (`scripts/state/wagon.gd`, pure) maps `Readiness.verdicts` to a wheel: **sound** (ok), **cracked** (thin,
+  round: Beat can fail in some blocks), **off** (missing, dust, held in the wrong place: Beat panics 0x12), **grey**
+  (not read). `Readiness.verdicts` reads an unread balance as zero, so `Wagon.wheel_state` checks
+  `PlayerState.holdings_read`: a verdict that isn't a pass over a failed balance read is **grey, never off**. An absent
+  holder (no LAU or YUE yet) is a true zero. The wagon's state comes before the wheels: no-wallet, reading, unknown,
+  no-lau, no-yue, blocked (ZeroHoldings), then stuck / ready / fragile. **It rolls only on the probe's word**
+  (`Readiness.state` ready/fragile), never from the wheels alone. Every headline carries the probe's block.
+- **A wheel's fix** (`ReactorMoves.fix_for`): "place" (wallet → LAU, `HoldingsPanel` preset) only when the token sits
+  in the wallet and a LAU exists; otherwise "buy" (the Swap Hall's `SwapPanel` preset, PulseX). A holding on the YUE
+  can't come back (a YUE gives nothing back, §35), so it is bought. Nothing in the wagon writes; those panels keep the
+  write rule.
+- **`WagonView`** (`scripts/ui/wagon_view.gd`): a side view, the near wheels Fomalhaute and Fornax, the far ones Tethys
+  and qZů. Sound wheels turn in their colour (ours), cracked ones are amber and split, off ones are an empty dashed red
+  ring, unread ones grey. Below are one row per wheel (hidden when all four are sound) and the fix button. Under the Heart's Beat
+  panel (`CoreActions._show_wagon`), refreshed on `Session.changed`. The HUD tracker's Beat line (`PlaySnapshot`
+  "wagon" → `PlayLoop`) reads "your wagon: wheels 2/4 · off: Fomalhaute, Fornax" when the state is not-ready.
+- Measured 2026-12-07: of 20 real players, 13 roll (`bunbun` with two cracked wheels: thin Fomalhaute, thin qZů);
+  `DEOEK` (`0xb3d0…70d0`) is stuck with Fomalhaute and Fornax in the wallet (wrong place: "Put … on your LAU"); six
+  have all four off. Shots: `--view=hud --open=beat --session=0xb3d08a184e4bff273f2ac451a2871a37cb3e70d0` (stuck),
+  `…0x18f621662d6a1f23700ea32d146b32195dc33111` (rolls). Tests: `tests/test_wagon.gd`.

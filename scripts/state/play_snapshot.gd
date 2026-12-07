@@ -36,6 +36,8 @@ static func build(state: TerritoryState, wallet: String, ps: PlayerState, rd: Re
 	if rd != null and rd.state != "unknown":
 		s["readiness"] = rd.state
 		s["readiness_reason"] = rd.reason
+		if rd.state == "not-ready":  # the wheels are the why only here (blocked/not-started have their own)
+			s["wagon"] = Wagon.short(Wagon.of(rd, ps, wallet))
 	if record != null and record.ok:
 		s["streak"] = {"current": record.current, "best": record.best, "today_done": record.today_done, "seconds_left": record.seconds_left}
 	if bars_block >= 0:
