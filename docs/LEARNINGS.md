@@ -3062,3 +3062,8 @@ her contract listing (entropy-ai-pulse `dysnomia-knowledge.js` worldContract / w
   launch, which is certain: WORLD has no state yet) or, cycled, a cell a player here took first with their Hypobar here
   now (a what-if, named so). THE RAID and YOUR KEEP's name (the asset's name()/symbol() read). Shot:
   `--scene=res://scenes/territory/territory_v2.tscn --qing=0x… --session=0x… --open=war --frames=240`.
+- Live sample (block 28,250,819, MrStu QING): 0x18f6…3111, all four wheels on, reads reach ±0 (the centre cell only),
+  roll exactly 1 (none of MrStu's token on its LAU, so it could take only an empty cell), roll ceiling 8,999,046,532,045,885,637
+  wei of Fomalhaute, stake 66 Hypobar, loot 66 VITUS, renown 0. DEOEK (0xb3d0…70d0) there: Beat panics (no Fomalhaute or
+  Fornax on its LAU), so any Code would revert. Bars are thousands while a real roll runs up to ~10^16: once a player holds
+  this QING's token on the LAU, a cell banked with bars falls to almost any roll; a roll of 1 only takes empty cells.

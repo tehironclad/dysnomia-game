@@ -34,7 +34,7 @@ var _code_btn: Button
 var d := {}
 var rivals: Array = []  ## [{label, hypobar}] from the board here, you excluded
 var against := 0  ## 0 = an empty cell; i = rivals[i - 1]
-var _cell := Vector2i(1, 1)
+var _cell := Vector2i(0, 0)  ## the centre: the one cell every reach covers
 
 
 static func open(host: Node, p_territory: Dictionary, p_state: TerritoryState = null) -> WarTable:
