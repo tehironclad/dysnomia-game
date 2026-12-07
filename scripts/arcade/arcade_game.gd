@@ -83,6 +83,11 @@ func controls() -> Array:
 	return []
 
 
+## Why a run can't start yet ("" = it can). The cabinet keeps Play disabled and the credit unspent while it isn't "".
+func start_blocker() -> String:
+	return ""
+
+
 ## A fresh run, deterministic from the seed.
 func start(seed: int) -> void:
 	attract_mode = false

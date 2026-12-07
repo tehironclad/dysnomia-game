@@ -67,6 +67,12 @@ const GAMES := [
 		"world": "res://scripts/arcade/dive/folklore_duel_world.gd",
 	},
 	{
+		"id": "bars_duel", "title": "Bars Duel",
+		"blurb": "Your bars are your deck. RAVEN or EAGLE, beat Dysnomia.",
+		"script": "res://scripts/arcade/bars_duel.gd",
+		"world": "res://scripts/arcade/dive/folklore_duel_world.gd",
+	},
+	{
 		"id": "atlas_duel", "title": "ATLAS Duel",
 		"blurb": "Her 5,790 FET cards. Pick EDO, YI or REC, beat the ATLAS.",
 		"script": "res://scripts/arcade/atlas_duel.gd",
@@ -222,8 +228,8 @@ const GAME_BOXES := [
 		"ids": ["entropy_drift", "void_lanes", "qing_orbit", "yue_courier"]},
 	{"id": "box_numbers", "title": "Number Games", "blurb": "Bars, primes and pacts: three games of her numbers.",
 		"ids": ["bar_raiser", "motzkin_sieve", "pact_forge"]},
-	{"id": "box_cards", "title": "Card Duels", "blurb": "Pick a figure, beat the house: the NoNukes folklore deck or her FET ATLAS.",
-		"ids": ["folklore_duel", "atlas_duel"]},
+	{"id": "box_cards", "title": "Card Duels", "blurb": "Pick a figure, beat the house: your own bars, the NoNukes folklore deck or her FET ATLAS.",
+		"ids": ["bars_duel", "folklore_duel", "atlas_duel"]},
 ]
 ## Games that keep a cabinet of their own.
 const SINGLES := ["ssang"]

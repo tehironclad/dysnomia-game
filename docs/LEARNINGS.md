@@ -2714,3 +2714,32 @@ territory card still overlapping the activity feed. Measured with eth_call / tra
 - **The activity feed never covers the territory card**: it always starts under the card; what doesn't fit above the room
   dock gives way (oldest lines, then the online notices, then all but its header), re-fitted twice a second
   (`ActivityFeed._place/_fit`). Before, a tall card met a capped feed position and the feed rode over its last rows.
+
+## 67. Your deck is your bars: the Bars Duel (2026-12-07)
+
+The first build from `docs/DESIGN_SPINE_2026-12-07.md` (§3.4): Maria asked for "the most basic and general 'cards' game
+possible" (NoNukes thread, 2026-06-15), and bars had no use beyond the towers. Now a player's bars are a deck.
+- **`BarDeck`** (`scripts/games/cards/bar_deck.gd`, pure). A card is one QING and two chain numbers there: RAVEN = Hypobar,
+  EAGLE = Epibar (her moieties, §44), each played as the floors of the tower it builds (`BarColumns.floors_for`, 0..16).
+  **Your deck:** one card per QING in `Session.bars` (YUE.Bar over every QING, one Multicall at `bars_block`); your own
+  numbers. **Dysnomia's deck** (the house): one card per territory in `DevelopmentSnapshot.addresses()` (new: shipped +
+  cached), the known players' totals at the snapshot's block. Strongest first; the same bars give the same deck.
+  `compare`: floors, then the exact bars (BigInt); only exactly equal bars go to the dice. Every card shows its block.
+- **States, never a zero:** `BarDeck.blocker` names no wallet ("Connect a wallet: your deck is your bars."), unread
+  ("Reading your bars…") and empty ("No bars yet: one Su at any QING deals you its card."). Dysnomia's deck unread → "—".
+- **`BarsDuel`** (`scripts/arcade/bars_duel.gd`, cabinet "Bars Duel", first in the Card Duels box; the Folklore Duel's
+  table dive). Your card from your pile, Dysnomia's from its own (one index space: yours 0..m−1, then the house's). A loss
+  by ≥ 4 floors is a wound. The rules are the Folklore Duel's (ours). The same QING can meet itself: your share there
+  against all its players' bars. The house is named DYSNOMIA, never "the moon" (the duel's copy test bans the word).
+- **Hooks added to the shared duel** (`folklore_duel.gd`): `stat_count`, `tie_break`/`tie_text` (before the dice),
+  `can_deal`/`empty_lines` (an empty table, nothing dealt), `_draw_pair`; titles shrink with their length. Folklore and
+  ATLAS play as before.
+- **`ArcadeGame.start_blocker()`** (new, "" = can start) → `ArcadeCabinet.start_blocker()` → `GamesPlace`: Play stays
+  disabled with the reason in the menu, and `_start_run` refuses before `use_credit`, so **an empty deck never spends a
+  credit**. The menu refreshes on `Session.changed` (your bars can land while it is open); the demo re-reads every 2 s.
+- **Known gap:** `Session._read_bars` skips a QING whose sub-call failed, so a failed read there deals no card (a missing
+  card, never a wrong one).
+- Tests: `tests/test_bar_deck.gd`; the generic arcade harness (`test_arcade._new_game`) gives games with `use_decks` a
+  fixed deck. Shots: `--scene=res://scenes/places/arcade_place.tscn --dive=bars_duel --dive-phase=inside|menu [--classic]
+  [--session=0x…]` (measured 2026-12-07 with `0x18f6…3111`: Illinois Coin, your bars at block 28,244,528, against
+  Dysnomia's Illinois Coin, 11 players' bars at the snapshot's 28,243,320).

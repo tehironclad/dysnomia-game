@@ -433,6 +433,11 @@ func playable() -> bool:
 	return game != null and bool(entry.get("playable", true)) and entry.get("kind", "game") != "cartridge"
 
 
+## Why this cabinet's game can't start a run yet ("" = it can): ArcadeGame.start_blocker (Bars Duel: no deck yet).
+func start_blocker() -> String:
+	return String(game.start_blocker()) if game != null and game.has_method("start_blocker") else ""
+
+
 ## Wakes the screen when the player is near; freezes it when far.
 func set_awake(on: bool) -> void:
 	if on == _awake or entry.get("kind", "") == "site":  # a still picture: drawn once

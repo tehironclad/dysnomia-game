@@ -421,6 +421,10 @@
   post `🎪 engine <mJ> <ticket> v1:<ledger>` (`TicketCode.ENGINE` 12, `FairBoard` replays); the Void's Court singers are
   Beat's four holdings (`CourtDesk`, `ReactorMoves.SINGERS`, the Judge's real Beat); `FurnaceMap` (Ω at every QING) colours
   the Field's Furnace mode. Shots `--view=engine_desk --session=0x…`, `--her=court_desk`, `--field-color=furnace`.
+- Your bars are your deck (Phase 13, LEARNINGS §67): `BarDeck` (pure: a card per QING in `Session.bars`, RAVEN/EAGLE = Hypobar/Epibar
+  tower floors, settled by the exact bars; Dysnomia's house deck from `DevelopmentSnapshot`) played by `BarsDuel` (cabinet "Bars Duel",
+  first in Card Duels). A game that can't start says why in `ArcadeGame.start_blocker()`: Play stays off and no credit is spent.
+  Shot: `--scene=res://scenes/places/arcade_place.tscn --dive=bars_duel --dive-phase=inside|menu [--classic] [--session=0x…]`.
 - Her moieties (`Moiety`, LEARNINGS §44): ■ Raven (more Hypobar) / ◆ Eagle (more Epibar) from a player's own bars; yours on
   the identity card, everyone's here on tower tags/bands, remote tags and the HUD's SIDES HERE. The music is in her 22
   (`Edo22`: 22 equal steps, the territory's EDO-22 detent as tonic) for the drone, block notes and the rave.

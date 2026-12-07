@@ -592,6 +592,10 @@ func _build_dive() -> void:
 	dive.entered.connect(func():
 		if not _running:
 			dive.show_menu())
+	# Session's reads (your bars) can land while the menu is open: Bars Duel's Play waits on them.
+	Session.changed.connect(func():
+		if dive != null and dive.is_active() and not _running and not _busy:
+			_refresh_play())
 
 
 func _open_cabinet(c: ArcadeCabinet) -> void:
@@ -669,7 +673,8 @@ func _refresh_play(note: String = "") -> void:
 		dive.pay_button.text = "How to pay %s for a play →" % ArcadePay.fee_text()
 	dive.start_button.text = ("Play · %d left · %s" % [n, ControlsHelp.key_of("arcade_start")]) if n > 0 else "Play (buy a play first) · %s" % ControlsHelp.key_of("arcade_start")
 	dive.start_button.visible = _cab.playable() and not _running
-	dive.start_button.disabled = _busy or n <= 0
+	var cant := _cab.start_blocker() if _cab.playable() else ""
+	dive.start_button.disabled = _busy or n <= 0 or cant != ""
 	var info := "%s: AFFECTION.transfer to %s's QING contract (its own balance), checked in the receipt on chain before the game starts. A strip is one approval, gas once; each run is seeded by its play (SHA-256 of the strip's tx and the play number). Plays left here: %d." % [
 		Prices.menu_line(), String(territory.get("name", "")), n]
 	if site:
@@ -680,6 +685,8 @@ func _refresh_play(note: String = "") -> void:
 		info = "GAME OVER · score %s%s\n%s" % [ArcadeScores.grouped(_last_score), (" · #%d on this cabinet's board" % _last_rank) if _last_rank > 0 else "", info]
 	if blocker != "" and not _running and _cab.playable():
 		info += "\n" + blocker
+	if cant != "" and not _running:
+		info += "\n" + cant
 	if note != "":
 		info += "\n" + note
 	dive.menu_info.text = info
@@ -736,6 +743,10 @@ func _show_access(goal: String) -> void:
 
 func _start_run() -> void:
 	if _cab == null or _running or _busy or not dive.is_inside() or not _cab.playable():
+		return
+	var cant := _cab.start_blocker()
+	if cant != "":
+		_refresh_play(cant)
 		return
 	var credit := ArcadePay.use_credit(Session.wallet, qing)
 	if credit.is_empty():

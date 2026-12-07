@@ -553,6 +553,7 @@ P10 [x] 10.1 [x] 10.2 [x] 10.3 [x] 10.4 [x] 10.5 [x] 10.6   (2026-12-03; 10.4 re
 P11 [x] 11.K [x] 11.P1 [x] 11.P2 [x] 11.P3 [x] 11.P4 [x] 11.W1 [x] 11.W2 [x] 11.W3 [x] 11.W4 [x] 11.W5 [x] 11.L1 [x] 11.L2 [x] 11.L3 [x] 11.L4 [x] 11.L5 [x] 11.L6   (2026-12-03; no fractals left in the ground, sky, pictures or players)
     [x] 11.H1 [x] 11.H2 [x] 11.O   (2026-12-04; her pairs and SHA steps, from her notebook read in full; seen from outside)
 P12 [x] 12.0 [x] 12.1 [x] 12.2 [x] 12.3 [~] 12.4 [x] 12.5 [x] 12.6   (2026-12-05; the player's road: levels first)
+P13 [x] 13.1 [ ] 13.2 [ ] 13.3 [ ] 13.4 [ ] 13.5   (2026-12-07; the spine: your bars are your deck)
 ```
 
 ---
@@ -653,6 +654,15 @@ look-only tour**; characters = **her chip creatures replace the human bodies**; 
   quarter and place, home through the arch; beams, a timer, chimes, your best per vehicle.
 - **12.28 Daily Expeditions** [x] (LEARNINGS §62). Three tasks a day from the chain's day block, the same for everyone;
   done by going there; a streak and titles; on the HUD tracker, the book's first page and the compass.
+
+### Phase 13 — the spine (2026-12-07; docs/DESIGN_SPINE_2026-12-07.md)
+
+- **13.1 The bars deck** [x] (LEARNINGS §67; spine §3.4). Your deck is your bars: one card per QING with bars, RAVEN and
+  EAGLE as tower floors, settled by the exact bars; Dysnomia's developed QINGs as the house; the Bars Duel cabinet.
+- **13.2 The wagon panel** [ ] (spine §3.3): the four Beat holdings as four wheels.
+- **13.3 The journey** [ ] (spine §3.3): a route of QINGs, each stop a Su, trail events from block hashes settled by cards.
+- **13.4 The report card** [ ] (spine §3.5): Iris, Thistle, Report Card.
+- **13.5 The turn strip and the rooms' verbs** [ ] (spine §3.1, §3.2).
 
 ## 6. Verification
 

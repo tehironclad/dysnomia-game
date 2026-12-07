@@ -85,6 +85,19 @@ static func lookup(address: String) -> Dictionary:
 	return s
 
 
+## Every territory measured with bars (shipped or cached), sorted. Each one's record is lookup(address).
+static func addresses() -> Array:
+	_load()
+	var out := {}
+	for a in _shipped:
+		out[a] = true
+	for a in _cache:
+		out[a] = true
+	var keys := out.keys()
+	keys.sort()
+	return keys
+
+
 static func shipped_block() -> int:
 	_load()
 	return _shipped_block

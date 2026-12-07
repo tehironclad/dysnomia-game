@@ -86,6 +86,31 @@ func stat_names() -> Array:
 	return STATS
 
 
+## How many stats a card has (BarsDuel plays two).
+func stat_count() -> int:
+	return stat_names().size()
+
+
+## Equal stats before the dice: 1 = you, -1 = the house, 0 = truly equal (then the dice). BarsDuel settles equal
+## floors by the exact bars.
+func tie_break(_k: int) -> int:
+	return 0
+
+
+## The verdict's words when tie_break settled it.
+func tie_text() -> String:
+	return ""
+
+
+## False while there is nothing to deal (BarsDuel: an unread or empty deck); the screen then shows empty_lines().
+func can_deal() -> bool:
+	return deck_size() > 0
+
+
+func empty_lines() -> Array:
+	return []
+
+
 ## How stat k of card i reads on the card.
 func stat_text(i: int, k: int) -> String:
 	return str(stats_at(i)[k])
@@ -137,10 +162,7 @@ func _reset() -> void:
 
 
 func _deal() -> void:
-	if deck.size() < 2:
-		_reset_deck_tail()
-	mine = deck.pop_back()
-	theirs = deck.pop_back()
+	_draw_pair()
 	round_n += 1
 	pick = 0
 	phase = "pick"
@@ -148,6 +170,14 @@ func _deal() -> void:
 	verdict = ""
 	dice = [0, 0]
 	_ai_t = 0.6
+
+
+## Sets `mine` and `theirs` for the next round (BarsDuel draws them from two piles).
+func _draw_pair() -> void:
+	if deck.size() < 2:
+		_reset_deck_tail()
+	mine = deck.pop_back()
+	theirs = deck.pop_back()
 
 
 func _reset_deck_tail() -> void:
@@ -166,17 +196,18 @@ func their_stats() -> Array:
 func _tick(dt: float) -> void:
 	flash = maxf(0.0, flash - dt * 2.0)
 	phase_t += dt
-	if deck_size() == 0:
-		end_game()
+	if not can_deal():
+		if playing:
+			end_game()
 		return
 	if phase == "show":
 		if phase_t >= SHOW_TIME:
 			_deal()
 		return
 	if pressed & IN_LEFT:
-		pick = posmod(pick - 1, 3)
+		pick = posmod(pick - 1, stat_count())
 	if pressed & IN_RIGHT:
-		pick = (pick + 1) % 3
+		pick = (pick + 1) % stat_count()
 	if pressed & IN_FIRE:
 		_play()
 	elif phase_t >= TURN_TIME:
@@ -188,21 +219,23 @@ func _play() -> void:
 	score += 5  # a round faced
 	var a: int = my_stats()[pick]
 	var b: int = their_stats()[pick]
-	if a == b:
+	var tb := tie_break(pick) if a == b else 0
+	if a == b and tb == 0:
 		dice = [rng.randi_range(1, 6), rng.randi_range(1, 6)]
-	var w := judge(a, b, dice[0], dice[1])
+	var w := tb if tb != 0 else judge(a, b, dice[0], dice[1])
+	var how := tie_text() if tb != 0 else ((" · DICE %d–%d" % dice) if a == b else "")
 	if w > 0:
 		wins += 2
 		streak += 1
 		score += 20 + 10 * mini(streak - 1, 5)
-		verdict = "%s %s BEATS %s%s" % [stat_names()[pick], stat_text(mine, pick), stat_text(theirs, pick), (" · DICE %d–%d" % dice) if a == b else ""]
+		verdict = "%s %s BEATS %s%s" % [stat_names()[pick], stat_text(mine, pick), stat_text(theirs, pick), how]
 		flash = 1.0
 		flash_c = GOLD
 		phase = "show"
 		phase_t = 0.0
 	else:
 		var wound := b - a >= wound_gap(pick)
-		verdict = "%s %s LOSES TO %s%s%s" % [stat_names()[pick], stat_text(mine, pick), stat_text(theirs, pick), (" · DICE %d–%d" % dice) if a == b else "",
+		verdict = "%s %s LOSES TO %s%s%s" % [stat_names()[pick], stat_text(mine, pick), stat_text(theirs, pick), how,
 			" · A WOUND" if wound else " · A NEAR THING"]
 		_lose(wound)
 
@@ -223,7 +256,7 @@ func _demo_input() -> int:
 	_ai_t -= DT
 	var best := 0
 	var s := my_stats()
-	for i in 3:
+	for i in stat_count():
 		if s[i] > s[best]:
 			best = i
 	if pick != best:
@@ -243,6 +276,12 @@ func _demo_input() -> int:
 func _draw_game() -> void:
 	if flash > 0.0:
 		draw_rect(Rect2(Vector2.ZERO, Vector2(SIZE)), Color(flash_c, 0.08 * flash))
+	if not can_deal():
+		var lines := empty_lines()
+		for i in lines.size():
+			text_centered(70 + i * 22, String(lines[i]), 12 if i == 0 else 9, GOLD if i == 0 else INK)
+		text_centered(232, footer_line(), 7, DIM)
+		return
 	text_centered(28, "ROUND %d · CARDS TAKEN %d" % [round_n, wins], 9, MUTED)
 	if mine >= 0:
 		_card(Vector2(18, 40), mine, true)
@@ -264,9 +303,10 @@ func _card(at: Vector2, i: int, face_up: bool) -> void:
 	if not face_up:
 		text_centered(at.y + 76, foe_name(), 10, DIM, at.x, r.size.x)
 		return
-	text_centered(at.y + 22, card_title(i), 14, GOLD, at.x, r.size.x)
+	var ct := card_title(i)
+	text_centered(at.y + 22, ct, 14 if ct.length() <= 10 else (11 if ct.length() <= 13 else 9), GOLD, at.x, r.size.x)
 	text_centered(at.y + 36, card_sub(i), 8, MUTED, at.x, r.size.x)
-	for k in 3:
+	for k in stat_count():
 		var y := at.y + 60 + k * 24
 		var sel: bool = (at.x < 100 and k == pick and phase == "pick")
 		var col := ICE if sel else INK

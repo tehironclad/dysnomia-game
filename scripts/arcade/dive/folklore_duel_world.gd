@@ -51,6 +51,13 @@ func _face(c: int) -> Array:
 
 func _sync(_delta: float) -> void:
 	var g = game
+	if not g.can_deal():  # Bars Duel with no deck yet: an empty table, nothing dealt
+		if _shown[2] != "empty":
+			table.show_hands([[], []], false)
+			table.set_seats([{"name": "YOU", "total": -1, "total_text": "", "turn": false, "note": ""},
+				{"name": g.foe_name(), "total": -1, "total_text": "", "turn": false, "note": ""}])
+			_shown = [-1, -1, "empty"]
+		return
 	var show_theirs: bool = g.phase == "show"
 	var key := [g.mine, g.theirs if show_theirs else -1, "%d/%s" % [g.pick, g.phase]]
 	if key != _shown:
@@ -67,7 +74,10 @@ func hud() -> Dictionary:
 	var g = game
 	var out := {"stats": PackedStringArray(["ROUND %d" % g.round_n, "CARDS TAKEN %d" % g.wins, "WINS IN A ROW %d" % g.streak]),
 		"flash": g.flash, "flash_color": g.flash_c}
-	if g.phase == "pick":
+	if not g.can_deal():
+		var lines: Array = g.empty_lines()
+		out["center"] = String(lines[1]) if lines.size() > 1 else ""
+	elif g.phase == "pick":
 		out["bars"] = [["TURN", clampf(1.0 - g.phase_t / g.TURN_TIME, 0.0, 1.0), ICE]]
 	else:
 		out["center"] = g.verdict

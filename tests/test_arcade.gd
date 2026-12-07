@@ -59,6 +59,15 @@ func _cart_bytes(id: String) -> PackedByteArray:
 
 func _new_game(path: String) -> ArcadeGame:
 	var g = load(path).new()
+	if g.has_method("use_decks"):
+		# Bars Duel plays the player's bars: tests hold no wallet, so it gets a fixed deck (and Dysnomia's from the
+		# shipped snapshot), the same on every run.
+		var recs := {}
+		for a in DevelopmentSnapshot.addresses():
+			recs[a] = DevelopmentSnapshot.lookup(a)
+		g.use_decks([BarDeck.card("0x1111111111111111111111111111111111111111", "Test QING", BigInt.from_decimal("1028939769"),
+			BigInt.from_decimal("900000000000"), 1, BarDeck.YOU), BarDeck.card("0x2222222222222222222222222222222222222222",
+			"Small QING", BigInt.from_decimal("4000"), BigInt.from_decimal("26"), 1, BarDeck.YOU)], BarDeck.of_snapshot(recs))
 	return g
 
 
@@ -254,9 +263,9 @@ func test_catalog_entries_load() -> void:
 			g.step(ArcadeGame.DT)
 		check(g.attract_mode and not g.playing, e["id"] + " attract runs")
 		g.free()
-	eq(games, 10)
+	eq(games, 11)
 	check(not ArcadeCatalog.find("bar_raiser").is_empty(), "find by id")
-	check(ArcadeCatalog.playable().size() == 10 + 5, "10 games + 5 game cartridges (the author's 4, our Long Trail) are playable")
+	check(ArcadeCatalog.playable().size() == 11 + 5, "11 games + 5 game cartridges (the author's 4, our Long Trail) are playable")
 
 
 func test_games_deterministic() -> void:

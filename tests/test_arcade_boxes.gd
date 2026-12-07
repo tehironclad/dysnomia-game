@@ -22,7 +22,7 @@ func test_boxes_hold_like_games() -> void:
 		for g in b["games"]:
 			eq(g["kind"], "game", "%s: a game box holds games" % b["id"])
 	var cards := ArcadeCatalog.game_boxes().filter(func(b): return b["id"] == "box_cards")
-	eq((cards[0]["games"] as Array).map(func(g): return g["id"]), ["folklore_duel", "atlas_duel"])
+	eq((cards[0]["games"] as Array).map(func(g): return g["id"]), ["bars_duel", "folklore_duel", "atlas_duel"])
 	for e in ArcadeCatalog.pub():
 		for g in ArcadeCatalog.games_of(e):
 			check(g["playable"] and g["kind"] == "game", "the pub stands paid games only: %s" % g["id"])
