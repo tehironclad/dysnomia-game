@@ -14,6 +14,7 @@ var reach := -1  ## cells covered each way (-1 = unread)
 var beyond := false
 var sel := Vector2i(0, 0)
 var live := false
+var note := ""  ## shown under the board when the reach is unread (e.g. Beat fails here)
 
 
 func _init() -> void:
@@ -28,12 +29,12 @@ func set_reach(cells: int, past: bool) -> void:
 
 
 func _cell_px() -> float:
-	return minf(size.x, size.y) / float(WorldRules.BOARD_HALF * 2 + 1)
+	return minf(size.x, size.y - 60.0) / float(WorldRules.BOARD_HALF * 2 + 1)
 
 
 func _origin() -> Vector2:
 	var s := _cell_px() * (WorldRules.BOARD_HALF * 2 + 1)
-	return (size - Vector2(s, s)) * 0.5
+	return Vector2((size.x - s) * 0.5, 0.0)  # top-aligned: the words go under the board
 
 
 func _rect(di: int, dj: int) -> Rect2:
@@ -76,10 +77,12 @@ func _draw() -> void:
 		var b := _rect(reach, -reach).end
 		draw_rect(Rect2(a, b - a).grow(1), ICE, false, 2.0)
 		if beyond:
-			draw_string(font, Vector2(_origin().x, _origin().y - 6), "your reach goes past this board", HORIZONTAL_ALIGNMENT_LEFT, -1, fs, ICE)
+			draw_string(font, _origin() + Vector2(0, _cell_px() * (h * 2 + 1) + 2 * fs + 8), "your reach goes past this board", HORIZONTAL_ALIGNMENT_LEFT, -1, fs, ICE)
 	# The picked cell.
 	draw_rect(_rect(sel.x, sel.y).grow(-1), Color.WHITE, false, 3.0)
 	# Axis words.
 	var o := _origin()
 	var s := _cell_px() * (h * 2 + 1)
+	if note != "" and reach < 0:
+		draw_string(font, o + Vector2(0, s + 2 * fs + 8), note, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color("#ff8a7a"))
 	draw_string(font, o + Vector2(0, s + fs + 4), "word0 →  (−%d … +%d from the centre)" % [h, h], HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color("#9aa3b5"))

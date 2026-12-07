@@ -109,7 +109,7 @@ func _init() -> void:
 	mid.add_theme_constant_override("separation", 4)
 	row.add_child(mid)
 	board = WarBoard.new()
-	board.custom_minimum_size = Vector2(400, 420)
+	board.custom_minimum_size = Vector2(400, 440)
 	board.sel = _cell
 	board.picked.connect(func(di, dj):
 		_cell = Vector2i(di, dj)
@@ -183,8 +183,11 @@ func _rivals() -> void:
 func load_numbers() -> void:
 	var w := String(Session.wallet)
 	var ps: PlayerState = Session.player
+	await _read_asset()
+	if not is_instance_valid(self):
+		return
 	if w == "" or ps == null or not ps.ok:
-		d = {"none": "Connect a wallet: the sheet is yours."}
+		d["none"] = "Connect a wallet: the sheet is yours."
 		_fill_sheet()
 		_fill_roll()
 		return
@@ -193,15 +196,6 @@ func load_numbers() -> void:
 		var read: Dictionary = ps.holdings_read.get("fomalhaute", {})
 		if not read.has("lau") or bool(read["lau"]):
 			d["fomal"] = f
-	if state != null and state.asset.has_value():
-		var a := String(state.asset.value)
-		var res: Array = await Chain.multicall.run([Multicall.make_call(a, "name()"), Multicall.make_call(a, "symbol()")], "", "latest")
-		var nm = Multicall.value(res[0], ["string"]) if res.size() > 0 else null
-		var sy = Multicall.value(res[1], ["string"]) if res.size() > 1 else null
-		if nm != null:
-			d["asset_name"] = String(nm[0])
-		if sy != null:
-			d["asset_symbol"] = String(sy[0])
 	if not ps.has_yue():
 		d["none"] = "No YUE yet: Su, Beat and Code all wait for SEI.Start (the beginning levels)."
 		_fill_sheet()
@@ -215,6 +209,20 @@ func load_numbers() -> void:
 	d["su"] = su
 	_fill_sheet()
 	_fill_roll()
+
+
+## The asset's name() and symbol() (what a keep here would be named after). Territory data, read for guests too.
+func _read_asset() -> void:
+	if state == null or not state.asset.has_value():
+		return
+	var a := String(state.asset.value)
+	var res: Array = await Chain.multicall.run([Multicall.make_call(a, "name()"), Multicall.make_call(a, "symbol()")], "", "latest")
+	var nm = Multicall.value(res[0], ["string"]) if res.size() > 0 else null
+	var sy = Multicall.value(res[1], ["string"]) if res.size() > 1 else null
+	if nm != null:
+		d["asset_name"] = String(nm[0])
+	if sy != null:
+		d["asset_symbol"] = String(sy[0])
 
 
 func _beat_ok() -> bool:
@@ -244,13 +252,14 @@ func _fill_sheet() -> void:
 		_text(_sheet, String(d["none"]), GOLD)
 	var yeo = _bv("yeo")
 	var charge = _sv("charge")
-	var blk := "block %d" % int(d["beat"].get("block", -1)) if _beat_ok() else ("—" if d.has("beat") else "reading…")
+	var waiting := "—" if d.has("none") else "reading…"
+	var blk := "block %d" % int(d["beat"].get("block", -1)) if _beat_ok() else ("—" if d.has("beat") else waiting)
 	_row(_sheet, "Reach (Yeo)", "±" + _n(yeo) + (" · the centre cell only" if yeo != null and BigInt.is_zero(yeo) else ""), "META.Beat · " + blk)
 	var kind := WorldRules.charge_kind(charge) if charge != null else ""
-	var kind_words: String = {"none": "0: Code would do nothing", "one": "always 1: none of this QING's token on your LAU",
+	var kind_words: String = {"none": "Code would do nothing", "one": "always 1: none of this QING's token on your LAU",
 		"roll": "a roll, new every block"}.get(kind, "")
 	_row(_sheet, "Roll (Charge)", _n(charge) + ("  · " + kind_words if kind_words != "" else ""),
-		"CHEON.Su · " + ("block %d" % int(d["su"].get("block", -1)) if _su_ok() else ("—" if d.has("su") else "reading…")))
+		"CHEON.Su · " + ("block %d" % int(d["su"].get("block", -1)) if _su_ok() else ("—" if d.has("su") else waiting)))
 	_row(_sheet, "Roll ceiling", _n(d.get("fomal")) + "  (Fomalhaute on your LAU, wei)", "your LAU's balance")
 	_row(_sheet, "Stake", _n(_sv("hypo_after")) + " Hypobar here after a Su", "what a take banks into the cell")
 	_row(_sheet, "Loot", _n(_bv("dione")) + " VITUS a take", "Dione, META.Beat")
@@ -258,7 +267,9 @@ func _fill_sheet() -> void:
 	var wag := Wagon.of(Session.readiness, Session.player, String(Session.wallet))
 	_row(_sheet, "Wheels", Wagon.short(wag), "the four holdings (Beat panics without them)")
 	if d.has("beat") and not _beat_ok():
-		_text(_sheet, "Beat: " + String(d["beat"].get("message", "—")) + " → a Code here would revert.", BAD)
+		_text(_sheet, String(d["beat"].get("message", "Beat: —")) + " → a Code here would revert.", BAD)
+		board.note = "your reach: — (Beat fails here)"
+		board.queue_redraw()
 	if d.has("su") and not _su_ok():
 		_text(_sheet, "Su: " + String(d["su"].get("message", "—")), BAD)
 	if _beat_ok():
@@ -309,7 +320,7 @@ func _fill_roll() -> void:
 	_title(_roll, "THE RAID", "WAR.Faa · not deployed")
 	_text(_roll, "A raid aims at a place on this QING's creator ladder (someone's credit from a take). At launch the ladder is empty: Faa returns 0, nothing minted. Struck: H2O to your YUE, CO2 up for everyone.", TEXT)
 	_title(_roll, "YOUR KEEP", "GWAT.Gwat · not deployed")
-	var un := Session.player.username if Session.player != null and Session.player.username != "" else "—"
+	var un := Session.player.username if Session.player != null and Session.player.username != "" else "<your name>"
 	var an := String(d.get("asset_name", "—"))
 	var sy := String(d.get("asset_symbol", "—"))
 	_text(_roll, "%s · %s" % [WarRules.gwat_name(un, an), WarRules.gwat_symbol(sy)], GOLD)
