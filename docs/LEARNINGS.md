@@ -2804,3 +2804,23 @@ founder made 559), and ~30 territories with bars. The full reading and plan: `do
   (`Habitat.explain`) says what is hers, the chain's and ours. Tests: `tests/test_habitat.gd`.
 - Specks: an emissive speck must keep its energy as it shrinks below a pixel (a fixed 6 cm sigma, brightness ×
   (0.06/σ)² once σ grows with the pixel footprint); a width that grows with distance carpets the far land.
+
+## 70. Build only what exists: a Wild QING is a camp (2026-12-07, WP 13.7)
+Measured: 889 of 942 territories are Wild (no bars; `development.json` lists only those with bars, so absence = Wild at
+its block), yet every one stood a full arcade block and post office. Design note `docs/DESIGN_UNIQUE_QINGS_2026-12-07.md`
+§4.4. Ours: which building at which tier, and the camp's look.
+- **Rule** (`Development.SHOPS_AT` = 1, `Development.is_camp(t)`): below Outpost, or unmeasured (−1: a camp claims
+  nothing), the shops are a camp; from Outpost (any Hypobar) the blocks stand. Bars only grow, so a camp only ever
+  becomes a block. The swap hall's surveyed lot (already) follows the same rule.
+- **Camp** (`CampKit`, `scripts/world/town/camp_kit.gd`): the arcade is a ridge tent in canvas washed with the habitat's
+  tint (`CampKit.canvas(Habitat.of(record))`), under a scaffold on the block's footprint (x ±5.5, z −7…0; one mesh of
+  tubes, `CampKit.tubes`) carrying a plank deck at `ArcadeRoof.ROOF_Y`, so Galactic Golf tees off on every territory;
+  the door is a light curtain; lanterns. The post office is her booth (her panel 19 IS a booth): a lavender kiosk, a lit
+  window and gold rail each side of the door, her sign on the roof, the crossed tally sticks. Every door leads into the
+  same place as the block's. Sunny's Pub is her venue and stands at any tier.
+- **Swap** (`ArcadeFront.set_tier`, `LedgerFront.set_tier`): the form is picked at build from the snapshot tier
+  (`territory_v2._early_tier`), and a live read that raises the tier past Outpost takes the camp down and builds the block
+  in place (`_built` child "Camp"/"Shop", "Booth"/"Office"); `door` is re-read at use. `CoreDressing.dress_arcade` and the
+  office's `Solid` box belong to the block. Tests: `tests/test_camp.gd`. Shots: `--view=storefront|ground --qing=<a Wild
+  QING>` (e.g. 🦝 0xf2efa1…).
+- The Room's door already shows a cover (`core.set_door_closed`, from `QING.cover_charge`).

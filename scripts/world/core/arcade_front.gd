@@ -11,7 +11,11 @@ const DOOR_REACH := 3.2
 
 var is_pub := false
 var door_local := Vector3(0.0, 0.0, 4.2)  # in this node's space, in front of the door
-var door: PassDoor  ## sliding doors in the doorway (open as you come near; DoorSequence)
+var door: PassDoor  ## sliding doors in the doorway (open as you come near; DoorSequence); the camp's light curtain
+var camp := false     ## WP 13.7: a camp (Wild or unmeasured) or the block (Outpost up)
+var _built: Node3D
+var _accent := Color.WHITE
+var _record := {}
 
 
 static func pub_for(address: String) -> bool:
@@ -19,9 +23,83 @@ static func pub_for(address: String) -> bool:
 
 
 ## `record`: the territory's registry record (its package dresses the block); {} = an unread plate. (Not read from
-## Registry here: tools parse this class before the autoloads exist.)
-func build(address: String, accent: Color, record: Dictionary = {}) -> void:
+## Registry here: tools parse this class before the autoloads exist.) `tier`: its Development tier (−1 unmeasured):
+## below Outpost the arcade is a camp (WP 13.7), a tent under the scaffold of the block to come; Sunny's Pub stands always.
+func build(address: String, accent: Color, record: Dictionary = {}, tier := -1) -> void:
 	is_pub = pub_for(address)
+	_accent = accent
+	_record = record
+	set_tier(tier)
+
+
+## Camp or block for this tier; rebuilt only when that changes (bars only grow, so a camp only ever becomes a block).
+func set_tier(t: int) -> void:
+	var c := Development.is_camp(t) and not is_pub
+	if _built and c == camp:
+		return
+	camp = c
+	if _built:
+		remove_child(_built)
+		_built.queue_free()
+	_built = Node3D.new()
+	_built.name = "Camp" if camp else "Shop"
+	add_child(_built)
+	if camp:
+		_build_camp()
+	else:
+		_build_shop()
+
+
+## The camp: her arcade in a canvas tent, under the scaffold of the block it will be (x ±5.5, z −7…0, the roof deck at
+## ArcadeRoof.ROOF_Y, so Galactic Golf tees off here too). The door is a light curtain in the tent's front.
+func _build_camp() -> void:
+	var accent := _accent
+	var sign_col := accent.lerp(Color(1.0, 0.3, 0.8), 0.5)
+	var hb := Habitat.of(_record)
+	var top := ArcadeRoof.ROOF_Y - 0.35
+	CampKit.scaffold(_built, ArcadeRoof.BLOCK_HALF_W, -ArcadeRoof.BLOCK_DEPTH, 0.0, top, CampKit.tube_mat())
+	CampKit.deck(_built, Vector3(ArcadeRoof.BLOCK_HALF_W * 2.0 + 0.4, 0.3, ArcadeRoof.BLOCK_DEPTH + 0.4), Vector3(0.0, ArcadeRoof.ROOF_Y - 0.2, -ArcadeRoof.BLOCK_DEPTH * 0.5))
+	CampKit.tent(_built, 8.6, 5.8, 2.1, 4.3, -0.3, CampKit.canvas(hb))
+	door = PassDoor.make("curtain", 1.8, 2.3, sign_col)
+	door.position = Vector3(0.0, 0.0, -0.22)
+	_built.add_child(door)
+	# The sign: a banner board lashed to the scaffold's front, the price under it.
+	StorefrontKit.sign_box(_built, Vector2(6.0, 1.1), Vector3(0.0, 4.75, 0.1), sign_col)
+	var sign := Label3D.new()
+	sign.text = "ARCADE"
+	sign.font = DeepFieldTheme.display_font()
+	sign.font_size = 100
+	sign.pixel_size = 0.009
+	sign.outline_size = 14
+	sign.outline_modulate = Color(sign_col, 0.35)
+	sign.modulate = sign_col.lerp(Color.WHITE, 0.25)
+	sign.position = Vector3(0.0, 4.75, 0.36)
+	_built.add_child(sign)
+	var sub := Label3D.new()
+	sub.text = "a camp under the scaffold · %s · paid to this QING\nthe block rises with this QING's first bars" % Prices.menu_line()
+	sub.font = DeepFieldTheme.mono_font()
+	sub.font_size = 30
+	sub.pixel_size = 0.0058
+	sub.modulate = Color(1, 1, 1, 0.85)
+	sub.outline_size = 6
+	sub.outline_modulate = Color(0, 0, 0, 0.85)
+	sub.position = Vector3(0.0, 3.95, 0.36)
+	_built.add_child(sub)
+	for sx in [-1.0, 1.0]:
+		CampKit.lantern(_built, Vector3(sx * 1.7, 0.0, 0.9), 2.2, sx > 0.0)
+	var body := StaticBody3D.new()
+	_built.add_child(body)
+	var cs := CollisionShape3D.new()
+	var sh := BoxShape3D.new()
+	sh.size = Vector3(8.6, 3.9, 5.8)
+	cs.shape = sh
+	cs.position = Vector3(0.0, 1.95, -3.2)
+	body.add_child(cs)
+
+
+func _build_shop() -> void:
+	var accent := _accent
+	var record := _record
 	var size := Vector3(11.0, 6.0, 7.0)
 	var trim := StandardMaterial3D.new()
 	trim.albedo_color = Color(0.18, 0.12, 0.08) if is_pub else Color(0.32, 0.33, 0.37)
@@ -36,25 +114,25 @@ func build(address: String, accent: Color, record: Dictionary = {}) -> void:
 	_box(upper, Vector3(0.0, KitFacade.GROUND_H + upper.y * 0.5, -3.5), StorefrontKit.wall_material(upper, body_col, sign_col.lerp(accent, 0.4), 3.0 if is_pub else 7.0))
 	var core := Vector3(size.x, KitFacade.GROUND_H, size.z - KitFacade.SET_BACK)
 	_box(core, Vector3(0.0, core.y * 0.5, -3.5 - KitFacade.SET_BACK * 0.5), StorefrontKit.wall_material(core, body_col, sign_col.lerp(accent, 0.4), 4.0))
-	StorefrontKit.plinth(self, size, Vector3(0.0, -0.3, -3.5), sign_col)
+	StorefrontKit.plinth(_built, size, Vector3(0.0, -0.3, -3.5), sign_col)
 	# The block wears her package (WP 12.4, PackageShell): an Abzu-DIP40, or Sunny's a Śruti-PLL44; the door keeps its gap.
 	var shell := PackageShell.new()
 	shell.name = "Package"
-	add_child(shell)
+	_built.add_child(shell)
 	# The DIP's legs march down the two side walls; the shop front is its notched end (pin 1's).
 	shell.dress("pll44" if is_pub else "dip40", Vector3(0.0, 0.0, -3.5), size, record,
 		[[-5.2, 5.2]] if is_pub else [[-1.3, 1.3]], true, [1, 3])
 	# The ground floor: a storefront of modelled kit pieces (KitFacade), rooms you can see into behind the glass (her
 	# cabinets; Sunny's bottles), the door between wall columns.
-	KitFacade.storefront(self, size.x, 1 if is_pub else 0, sign_col, 2.0, 3.0 if is_pub else 7.0)
+	KitFacade.storefront(_built, size.x, 1 if is_pub else 0, sign_col, 2.0, 3.0 if is_pub else 7.0)
 	door = PassDoor.make("slide", 2.0, 2.7, sign_col)
 	door.position = Vector3(0.0, 0.0, 0.12)
-	add_child(door)
-	StorefrontKit.canopy(self, 3.6, 1.7, 3.3, sign_col)
+	_built.add_child(door)
+	StorefrontKit.canopy(_built, 3.6, 1.7, 3.3, sign_col)
 	for sx in [-1.0, 1.0]:  # on the pilasters CoreDressing stands at ±5.65
-		StorefrontKit.sconce(self, Vector3(sx * 5.65, 3.4, 0.35), Color(1.0, 0.85, 0.6))
+		StorefrontKit.sconce(_built, Vector3(sx * 5.65, 3.4, 0.35), Color(1.0, 0.85, 0.6))
 	# The sign, on a framed box with a neon outline.
-	StorefrontKit.sign_box(self, Vector2(6.6, 1.25), Vector3(0.0, 4.75, 0.0), sign_col)
+	StorefrontKit.sign_box(_built, Vector2(6.6, 1.25), Vector3(0.0, 4.75, 0.0), sign_col)
 	var sign := Label3D.new()
 	sign.text = "SUNNY'S PUB" if is_pub else "ARCADE"
 	sign.font = DeepFieldTheme.display_font()
@@ -64,7 +142,7 @@ func build(address: String, accent: Color, record: Dictionary = {}) -> void:
 	sign.outline_modulate = Color(sign_col, 0.35)
 	sign.modulate = sign_col.lerp(Color.WHITE, 0.25)
 	sign.position = Vector3(0.0, 4.75, 0.26)
-	add_child(sign)
+	_built.add_child(sign)
 	var sub := Label3D.new()
 	sub.text = "arcade · pool · cards · a drink with Sunny" if is_pub else "%s · paid to this QING · pool & cards in the back" % Prices.menu_line()
 	sub.font = DeepFieldTheme.mono_font()
@@ -74,20 +152,20 @@ func build(address: String, accent: Color, record: Dictionary = {}) -> void:
 	sub.outline_size = 6
 	sub.outline_modulate = Color(0, 0, 0, 0.85)
 	sub.position = Vector3(0.0, 3.9, 0.08)
-	add_child(sub)
+	_built.add_child(sub)
 	if is_pub:
 		_sun_sign(Vector3(-4.75, 4.75, 0.15))
 		_sun_sign(Vector3(4.75, 4.75, 0.15))
-	StorefrontKit.roof_gear(self, Vector3(4.0, 0.0, 2.2), Vector3(-3.0, 6.4, -6.0), 0xa1c)
+	StorefrontKit.roof_gear(_built, Vector3(4.0, 0.0, 2.2), Vector3(-3.0, 6.4, -6.0), 0xa1c)
 	var lamp := OmniLight3D.new()
 	lamp.light_color = sign_col
 	lamp.light_energy = 1.6
 	lamp.omni_range = 9.0
 	lamp.position = Vector3(0.0, 4.4, 2.2)
-	add_child(lamp)
+	_built.add_child(lamp)
 	# Walls you can't walk through.
 	var body := StaticBody3D.new()
-	add_child(body)
+	_built.add_child(body)
 	var cs := CollisionShape3D.new()
 	var sh := BoxShape3D.new()
 	sh.size = size
@@ -108,7 +186,7 @@ func _sun_sign(at: Vector3) -> void:
 	disc.material_override = gold
 	disc.rotation_degrees.x = 90.0
 	disc.position = at
-	add_child(disc)
+	_built.add_child(disc)
 	for i in 12:
 		var a := TAU * i / 12.0
 		var ray := MeshInstance3D.new()
@@ -118,7 +196,7 @@ func _sun_sign(at: Vector3) -> void:
 		ray.material_override = gold
 		ray.position = at + Vector3(cos(a) * 0.68, sin(a) * 0.68, 0.0)
 		ray.rotation.z = a - PI * 0.5
-		add_child(ray)
+		_built.add_child(ray)
 
 
 func near_door(player_global: Vector3) -> bool:
@@ -133,7 +211,7 @@ func _box(size: Vector3, at: Vector3, mat: Material) -> void:
 	mi.mesh = bm
 	mi.material_override = mat
 	mi.position = at
-	add_child(mi)
+	_built.add_child(mi)
 
 
 static func _flat(c: Color) -> StandardMaterial3D:

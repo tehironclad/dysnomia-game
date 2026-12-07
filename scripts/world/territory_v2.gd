@@ -207,17 +207,16 @@ func _ready() -> void:
 	arcade = ArcadeFront.new()
 	arcade.name = "Arcade"
 	core.add_child(arcade)
-	arcade.build(String(territory["address"]), DeepField.to_color(terrain.params["color"]), territory)
+	var tier0 := _early_tier()  # build only what exists (WP 13.7): the measured tier picks camp or block at once
+	arcade.build(String(territory["address"]), DeepField.to_color(terrain.params["color"]), territory, tier0)
 	arcade.position = Vector3(ArcadeFront.AT.x, terrain.get_height_at(core.global_position.x + ArcadeFront.AT.x, core.global_position.z + ArcadeFront.AT.y) - core_y - 0.3, ArcadeFront.AT.y)
 	arcade.look_at(core.global_position + Vector3(0.0, arcade.global_position.y - core.global_position.y, 0.0), Vector3.UP, true)
-	CoreDressing.dress_arcade(arcade, DeepField.to_color(terrain.params["color"]))
 	ledger = LedgerFront.new()  # the Post Office (the Ledger Quarter), due east of the Core
 	ledger.name = "PostOffice"
 	core.add_child(ledger)
-	ledger.build(territory)
+	ledger.build(territory, tier0)
 	ledger.position = Vector3(LedgerFront.AT.x, terrain.get_height_at(core.global_position.x + LedgerFront.AT.x, core.global_position.z + LedgerFront.AT.y) - core_y - 0.3, LedgerFront.AT.y)
 	ledger.look_at(core.global_position + Vector3(0.0, ledger.global_position.y - core.global_position.y, 0.0), Vector3.UP, true)
-	Solid.box(ledger, Vector3(10.0, 5.6, 7.0), Vector3(0.0, 2.8, -3.5))
 	var props := PlazaProps.new()  # the plaza furnished: streetlamps round the kerb, benches facing the Heart
 	core.add_child(props)
 	props.build(DeepField.to_color(terrain.params["color"]))
@@ -856,6 +855,12 @@ func _on_state_changed() -> void:
 			int(state.lit_bands()), state.fornax.display(_tok), state.eris.display(_tok), state.tethys.display(_tok)])
 
 
+## The tier the town is built at before any read lands (WP 13.7): the measured snapshot's, else −1 (unmeasured: the camp).
+func _early_tier() -> int:
+	var rec := DevelopmentSnapshot.lookup(String(territory["address"]))
+	return int(DevelopmentSnapshot.apply(rec)["tier"]) if not rec.is_empty() else -1
+
+
 ## Build the world at this territory's last measured development right away
 ## (shipped snapshot or this machine's last live read, labelled with its block);
 ## the live read replaces it when it lands. Same for every viewer, wallet or not.
@@ -891,6 +896,10 @@ func _set_development(tier: int, hypo: PackedInt64Array, energy: float, board: A
 		await _step("dev landmark", "Development…")
 	if exchanges:
 		exchanges.set_development(dev_tier)
+	if arcade:
+		arcade.set_tier(dev_tier)
+	if ledger:
+		ledger.set_tier(dev_tier)
 	terrain.set_development(dev_tier, energy)
 	sky.set_aurora(energy if dev_tier >= 4 else 0.0)
 	if roads:

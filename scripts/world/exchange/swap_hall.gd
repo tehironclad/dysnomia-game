@@ -86,8 +86,8 @@ func setup(qing: String, asset: String, hud: Node, player: CharacterBody3D, heig
 
 func set_tier(t: int, p_tower_note: String) -> void:
 	tower_note = p_tower_note
-	var lot := t <= 0
-	if tier >= 0 and (tier <= 0) == lot:
+	var lot := Development.is_camp(t)
+	if tier >= 0 and Development.is_camp(tier) == lot:
 		tier = t
 		_update_yue_sign()
 		return

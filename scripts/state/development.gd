@@ -16,13 +16,22 @@ extends RefCounted
 ## 11 outposts; 9 settlements; 4 towns; 4 cities; 1 capital (RatKing).
 
 const TIERS := [
-	{"name": "Wild", "min_log": -INF, "what": "no bars yet: bare regolith"},
-	{"name": "Outpost", "min_log": 0.0, "what": "a beacon on the Room"},
+	{"name": "Wild", "min_log": -INF, "what": "no bars yet: a camp (the arcade in a tent under its scaffold, her post office booth, a surveyed lot)"},
+	{"name": "Outpost", "min_log": 0.0, "what": "the shops built (arcade, post office, swap hall); a beacon on the Room"},
 	{"name": "Settlement", "min_log": 4.0, "what": "landing pads, lights, supplies"},
 	{"name": "Town", "min_log": 6.0, "what": "city lights along the Julia coast"},
 	{"name": "City", "min_log": 8.0, "what": "an aurora; brighter streets"},
 	{"name": "Capital", "min_log": 9.0, "what": "a light spire from the Heart into the sky"},
 ]
+
+
+## Build only what exists (WP 13.7): below this tier the shops are a camp (CampKit), the swap hall a surveyed lot.
+## An unmeasured territory (tier < 0) is a camp too: a camp claims nothing, and every door in it still works.
+const SHOPS_AT := 1
+
+
+static func is_camp(t: int) -> bool:
+	return t < SHOPS_AT
 
 
 ## Pure: tier index (0..5) for a Hypobar total.
