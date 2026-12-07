@@ -441,6 +441,10 @@
 - The town dressed in its token (Phase 13.8, LEARNINGS §71): `TownDress.of(record)` (pure: the QING's own name/symbol → its sign:
   a picture, else a letter of its own script, else initials as written; {} unread = nothing hung) → `TownBanners` (banners on the
   plaza's eight lamps; `TownBanners.blade` on the arcade and post office in every form). Shot `--view=banners --qing=0x…`.
+- The journey (Phase 13.3, LEARNINGS §73): `Journey` (pure: 3–6 QINGs, each stop stamped by your Su's receipt in order, a trail event
+  per road from the stamp's blockHash faced with one of your `BarDeck` cards, a Beat at the last stop; `suggest` chains her trigrams;
+  the `🛞 trail` room line + `parse`/`replay`), `JourneyBook` (`user://journeys.cfg`; `CoreActions._stamp_journey`), `JourneyPanel`
+  (F8 `journey`), the identity card's trail line. Shot `--journey=plan|trail` (trail = PREVIEW).
 - Local cards (Phase 13.9, LEARNINGS §72): `FetAtlas.local(record)` = her cards of the land's hexagram (Entropy mod 64); the ATLAS
   Duel deals your hand from them in a territory (the ATLAS plays all 5,790); unread = the whole ATLAS.
 - Her moieties (`Moiety`, LEARNINGS §44): ■ Raven (more Hypobar) / ◆ Eagle (more Epibar) from a player's own bars; yours on

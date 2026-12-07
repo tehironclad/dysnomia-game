@@ -334,9 +334,10 @@ func refresh() -> void:
 	var larva_line := Larva.describe(rec.reactions if rec != null and rec.ok else null, rec.complete if rec != null else true,
 		ps.has_yue(), rec.block if rec != null else -1)
 	_lines.tooltip_text = "wallet %s\nLAU %s\nYUE %s" % [w, ps.lau if ps.has_lau() else "—", ps.yue if ps.has_yue() else "—"]
-	_lines.text = "wallet %s\nLAU    %s\nYUE    %s\nSoul %s · Aura %s\n%s\n%s\n%s\nblock %d" % [
+	var trail_line := Journey.card_line(JourneyBook.current(w), JourneyBook.past(w), ControlsHelp.key_of("journey"))
+	_lines.text = "wallet %s\nLAU    %s\nYUE    %s\nSoul %s · Aura %s\n%s\n%s\n%s\n%s\nblock %d" % [
 		AccessGates.short(w), AccessGates.short(ps.lau) if ps.has_lau() else "— (none registered)", AccessGates.short(ps.yue) if ps.has_yue() else "— (not started)",
-		ps.soul if ps.soul != "" else "—", ps.aura if ps.aura != "" else DeepField.aura(w), side_line, trait_line, larva_line, ps.block]
+		ps.soul if ps.soul != "" else "—", ps.aura if ps.aura != "" else DeepField.aura(w), side_line, trait_line, larva_line, trail_line, ps.block]
 	var rd: Readiness = Session.readiness
 	if rd != null:
 		var label: String = {"no-account": "NO ACCOUNT", "not-started": "NOT STARTED", "blocked": "BLOCKED",

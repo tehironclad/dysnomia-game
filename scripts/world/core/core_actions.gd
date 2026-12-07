@@ -177,6 +177,7 @@ func _do_su(p: Dictionary) -> void:
 		action.set_status("Mined in block %d (status 1), but the bar re-read failed: —. It will show on the next refresh." % res["block"], Color("#ffd27a"))
 	core.cascade(0.7)
 	Cues.play(self, "cascade")
+	_stamp_journey(res)
 	state.refresh()
 	Session.refresh()
 	# Why they moved (WP 9.2): the two Fornax balances behind Omega and Omicron, at the receipt's block.
@@ -184,6 +185,23 @@ func _do_su(p: Dictionary) -> void:
 		var fx: Array = await BarLever.read_fornax(Session.wallet, ps.lau, qing, int(res["block"]))
 		if action.is_open():
 			action.set_body("\n".join(BarLever.card(_tname(), int(res["block"]), [lever[0], lever[1]], [lever[2], lever[3]], fx[0], fx[1])))
+
+
+## The journey (WP 13.3): this Su's receipt stamps the next stop when this QING is it.
+func _stamp_journey(res: Dictionary) -> void:
+	var r := JourneyBook.on_su(Session.wallet, qing, res)
+	if not r["stamped"]:
+		return
+	var j: Dictionary = r["journey"]
+	var i: int = r["index"]
+	var msg := "🛞 STOP %d OF %d STAMPED · %s · block %d" % [i + 1, (j["stops"] as Array).size(), _tname(), res["block"]]
+	if Journey.done(j):
+		msg += " · the last stop: a Beat here ends the trail"
+	else:
+		var e := Journey.event(j, i)
+		if not e.is_empty():
+			msg += " · on the road: %s" % e["title"]
+	hud.ticker(msg, Color("#ffd27a"))
 
 
 func _hint(p: Dictionary) -> String:
@@ -263,6 +281,8 @@ func _do_beat(p: Dictionary) -> void:
 	hud.ticker("YOUR BEAT · %s · block %d" % [_tname(), res["block"]], Color("#64e3a8"))
 	action.set_status("The Heart beat: mined in block %d, status 1." % res["block"], Color("#64e3a8"))
 	beat_confirmed.emit(int(res["block"]))
+	if not JourneyBook.on_beat(Session.wallet, qing, int(res["block"])).is_empty():
+		hud.ticker("🛞 THE END OF THE TRAIL · a Beat at %s · block %d" % [_tname(), res["block"]], Color("#ffd27a"))
 	state.refresh()
 	Session.refresh()
 

@@ -93,6 +93,7 @@ var _alert_replay := 0
 var _alert_panel := false
 var _radar := ""  ## --radar=here|dysnomia: the radar shown in that mode (WP 12.2)
 var _levels := false  ## --levels: the beginning levels panel (WP 12.1), for this --session wallet or none
+var _journey := ""  ## --journey=plan|trail: your journey panel (F8); trail = a PREVIEW journey along the first suggested route
 var _book := ""  ## --book[=page]: her Specimen Book open (F6), once the hunt index is read (with --book-write the arrival is recorded first)
 var _tg := ""  # dock | bar | history | tv: wait for the server's Telegram lines (--net-url + a bridging server), then show them
 var _tg_text := ""
@@ -162,6 +163,8 @@ func _initialize() -> void:
 			_alert_panel = true
 		elif a == "--levels":
 			_levels = true
+		elif a.begins_with("--journey="):
+			_journey = a.substr(10)
 		elif a == "--book" or a.begins_with("--book="):
 			_book = a.substr(7) if a.begins_with("--book=") else "organisms"
 		elif a.begins_with("--radar="):
@@ -346,7 +349,7 @@ func _run() -> void:
 			current_scene.preview_update(_update)
 	var cam: Camera3D = null
 	var from := Transform3D()
-	if _away or _alert_replay > 0 or _alert_panel or _levels or _radar != "" or _book != "":
+	if _away or _alert_replay > 0 or _alert_panel or _levels or _radar != "" or _book != "" or _journey != "":
 		await _alerts_preview()
 	for i in _frames:
 		if _move != "":
@@ -480,6 +483,14 @@ func _alerts_preview() -> void:
 				root.get_node("Net").ask_info()
 			for i in 60:
 				await process_frame
+	if _journey != "":
+		for i in 30:
+			await process_frame
+		var jp = load("res://scripts/ui/journey/journey_panel.gd").open(root)
+		if _journey == "trail":
+			await _journey_preview(jp)
+		for i in 10:
+			await process_frame
 	if _book != "":
 		for i in 30:
 			await process_frame
@@ -638,3 +649,48 @@ func _invite_preview() -> void:
 	if p:
 		p.open()
 	await create_timer(1.5).timeout
+
+
+## A PREVIEW journey for the panel's picture: the first route suggested from here, stamped by three real recent blocks
+## (their hashes decide the roads); the txs are zeros and the cards are made up for the picture. Nothing is kept.
+func _journey_preview(jp) -> void:
+	var gm = root.get_node("GameManager")
+	var reg = root.get_node("Registry")
+	var here := String(gm.territory_address).to_lower()
+	var J = load("res://scripts/games/journey/journey.gd")
+	var rows: Array = []
+	for q in reg.all():
+		rows.append({"address": String(q["address"]).to_lower(), "name": String(q.get("name", "")), "yi": J.yi_of(q), "tier": -1})
+	var routes: Array = J.suggest({"address": here, "yi": J.yi_of(reg.get_territory(here))}, rows, 5, 1)
+	if routes.is_empty():
+		return
+	var chain = root.get_node("Chain")
+	var head: Dictionary = await chain.rpc.block_number()
+	var hb: int = int(head.get("block", 0)) if head.get("ok", false) else 0
+	if hb <= 0:
+		return
+	var j: Dictionary = J.plan("0x" + "0".repeat(40), routes[0]["stops"], hb - 400)
+	var deck: Array = []
+	for i in 6:
+		deck.append({"qing": String(rows[i * 7]["address"]), "name": String(rows[i * 7]["name"]), "floors": [3 + i * 2, 12 - i],
+			"block": hb, "owner": "you"})
+	j["_deck"] = deck
+	for i in 3:
+		var b := hb - 300 + i * 100
+		var blk: Dictionary = await chain.rpc.get_block(b)
+		var bh := String((blk.get("result", {}) as Dictionary).get("hash", "")) if blk.get("ok", false) and blk.get("result") is Dictionary else ""
+		if bh == "":
+			break
+		var r: Dictionary = J.stamp(j, j["stops"][i]["qing"], "0x" + "%064x" % (i + 1), b, bh)
+		if not r["ok"]:
+			break
+		j = r["journey"]
+		j["_deck"] = deck
+		if i == 0:
+			var e: Dictionary = J.event(j, 0)
+			if int(e.get("stat", -1)) >= 0:
+				var f: Dictionary = J.face(j, 0, J.best_card(j, 0, deck))
+				if f["ok"]:
+					j = f["journey"]
+					j["_deck"] = deck
+	jp.preview(j, "PREVIEW (--journey=trail): the route is real, the stamps' blocks and hashes are real chain blocks, the txs and cards are made up for this picture; nothing is kept or posted.")

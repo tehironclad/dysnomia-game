@@ -2855,3 +2855,27 @@ territory's hexagram is Entropy mod 64 (`QfnPackage.of(q).hexagram`). Ours: the 
   high hexagram is strong at YI, a low one weak, and you play it differently (ours, on purpose). The footer and dealer lines
   name the hand. Not in the daily rotation, so no server replay depends on it. `use_local(record)` for tests/previews.
   Shot: `--scene=res://scenes/places/arcade_place.tscn --qing=0x… --dive=atlas_duel --dive-phase=inside --classic`.
+
+## 73. The journey: a route of QINGs, a Su at each stop (2026-12-07, WP 13.3)
+Hers: the form (her WAGONBED, Oregon Trail; spine §3.3). Chain: each stop's stamp is your own Su's receipt (tx, block,
+blockHash from `Wallet.send`), the end a Beat at the last stop. Ours: the routes along her trigrams, the trail events and
+their marks, the card rule, the line format.
+- `Journey` (`scripts/games/journey/journey.gd`, pure): `plan(wallet, stops, head)` (3–6 distinct QINGs) → `stamp(j, qing,
+  tx, block, hash)` (only the next stop, only after the plan and the last stamp, a tx once) → `beat(j, qing, block)` (the last
+  stop, after its stamp). The road after stop k: `event(j, k)` = `event_for(stamp k's blockHash, k, block)`, SHA-256
+  ("trail:<hash>:<k>"): byte 0 % 10 picks clear (3) / dust storm (2) / broken axle (1) RAVEN, meteor shower (2) / methane
+  frost (1) EAGLE, a stranger (1) either; byte 1 the mark (2–10 floors). `face(j, k, card)`: one of YOUR BarDeck cards, each
+  once a journey, passes when its floors (the better two for the stranger) reach the mark; an event still open when the next
+  stop is stamped is "missed". `leg_state`, `tally`, `summary`, `card_line`.
+- The trail log is one room line, `🛞 trail <stamped>/<stops> <last stamp's tx> v1:<qing8>.<block36>[.<card8>p|f],…[+b.<block36>]`
+  (≤ 280 chars at six stops); `parse` + `replay(parsed, {block: hash})` recompute the events from the blocks' hashes and
+  refuse a card played on a clear road or twice. Posted by the player from the panel (`ChatFeed.submit`, the usual
+  simulate → sign → receipt → read back).
+- `Journey.suggest(here, rows)`: routes from here where each next stop's LOWER trigram is the last stop's UPPER trigram
+  (hexagram = `yi_of`: Entropy mod 64 from its last six decimal digits, = `QfnPackage.of().hexagram`), most developed
+  (DevelopmentSnapshot tier) first, variants broken by SHA-256 of the address. An unread hexagram suggests nothing.
+- `JourneyBook` (`user://journeys.cfg`, per wallet): the current journey and the last 12. `CoreActions._do_su` →
+  `_stamp_journey(res)` (HUD ticker "🛞 STOP i OF n STAMPED · … · on the road: <event>"); `beat_confirmed` → `on_beat`.
+  The identity card's `trail` line. `JourneyPanel` (F8 `journey`): plan (three routes, Set out), under way (✓ stops with
+  block/tx, warp to the next, each road's event with your cards, the wagon's `Wagon.short` at the end), post, file, abandon.
+  Shots: `--journey=plan|trail` (trail = PREVIEW: real route and real block hashes, made-up txs and cards, nothing kept).
