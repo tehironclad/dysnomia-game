@@ -32,11 +32,14 @@ func _init() -> void:
 	var c := ConfigFile.new()
 	if c.load(CFG) == OK:
 		mode = String(c.get_value("radar", "mode", "here"))
+	if not FirstHour.radar_modes(MODES).has(mode):
+		mode = "here"  # the whole-moon mode comes after the first hour (FirstHour)
 	visible = mode != "off"
 
 
 func cycle() -> void:
-	mode = MODES[(MODES.find(mode) + 1) % MODES.size()]
+	var modes := FirstHour.radar_modes(MODES)  # no whole-moon mode in the first hour
+	mode = modes[(modes.find(mode) + 1) % modes.size()]
 	visible = mode != "off"
 	var c := ConfigFile.new()
 	c.set_value("radar", "mode", mode)

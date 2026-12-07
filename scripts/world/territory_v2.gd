@@ -314,7 +314,7 @@ func _ready() -> void:
 	_panels.add_child(guide)
 	pause = PauseMenu.new()
 	_panels.add_child(pause)
-	pause.build(["resume", "you", "controls", "guide", "tour", "photo", "photos", "settings", "field", "front_door", "quit"])
+	pause.build(["resume", "you", "controls", "guide", "tour"] + (["photo", "photos"] if FirstHour.over() else []) + ["settings", "field", "front_door", "quit"])
 	pause.resumed.connect(_resume)
 	pause.picked.connect(_on_pause_pick)
 	if view == "":
@@ -491,6 +491,8 @@ func _ready() -> void:
 		_arrive_from(_back_door)
 	elif view == "":
 		_first_landing()
+		if not Levels.tool_run():
+			_practice_stop()
 	if view == "" and OS.get_cmdline_user_args().has("--photo"):  # tools: photo mode's frame and strip
 		_toggle_photo()
 	if OS.get_cmdline_user_args().has("--controls"):  # tools: Settings › Controls… (the key remapper)
@@ -500,6 +502,23 @@ func _ready() -> void:
 		if a.begins_with("--settings-tab="):  # tools: Settings open on that page
 			_toggle_settings()
 			_settings.show_tab(a.substr(15))
+
+
+## A practice journey (WP 13.11): arriving here stamps its next stop when this QING is it (JourneyArrival).
+func _practice_stop() -> void:
+	var r := await JourneyArrival.stamp_here(self, String(Session.wallet), String(territory.get("address", "")))
+	if not r["stamped"] or not is_inside_tree():
+		return
+	var j: Dictionary = r["journey"]
+	var i: int = r["index"]
+	var msg := "🛞 PRACTICE · STOP %d OF %d REACHED · block %d" % [i + 1, (j["stops"] as Array).size(), int(r["block"])]
+	if Journey.done(j):
+		msg += " · the end of the trail (%s files it)" % ControlsHelp.key_of("journey")
+	else:
+		var e := Journey.event(j, i)
+		if not e.is_empty():
+			msg += " · on the road: %s (%s)" % [e["title"], ControlsHelp.key_of("journey")]
+	hud.ticker(msg, Color("#ffd27a"))
 
 
 ## The first ever arrival (this machine): the tour, after the warp's card has gone.
@@ -1474,7 +1493,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if photo != null and photo.active:
 		return  # photo mode has the keys
-	if event.is_action_pressed("photo_mode") and view_mode == "":
+	if event.is_action_pressed("photo_mode") and view_mode == "" and not FirstHour.allows("photo_mode"):
+		get_viewport().set_input_as_handled()
+		hud.ticker(FirstHour.hint("photo_mode", ControlsHelp.key_of("photo_mode")), DeepFieldTheme.ICE, 10.0)
+	elif event.is_action_pressed("photo_mode") and view_mode == "":
 		get_viewport().set_input_as_handled()
 		_toggle_photo()
 	elif event.is_action_pressed("open_field"):
@@ -1503,7 +1525,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		_close_panels(_settings)
 		_toggle_settings()
 	elif event.is_action_pressed("toggle_debug"):
-		_toggle_monitor()
+		if FirstHour.allows("toggle_debug"):
+			_toggle_monitor()
+		else:
+			hud.ticker(FirstHour.hint("toggle_debug", ControlsHelp.key_of("toggle_debug")), DeepFieldTheme.ICE, 10.0)
 
 
 ## Closes the open F1/F2/G/O panels (but `keep`): one panel at a time, and Esc closes them.

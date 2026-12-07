@@ -63,6 +63,7 @@ var compact_hud: bool = false
 var acts_folded: bool = false
 ## The season's name on the HUD clock (Season); off unless wanted.
 var season_on_clock: bool = false
+var show_everything: bool = false  ## FirstHour: show the extras before the first hour is over
 
 # Audio (linear 0..1; buses "Music" and "SFX" are created under Master)
 var master_volume: float = 0.8
@@ -810,6 +811,7 @@ func save_settings() -> void:
 	c.set_value("display", "compact_hud", compact_hud)
 	c.set_value("display", "acts_folded", acts_folded)
 	c.set_value("display", "season_on_clock", season_on_clock)
+	c.set_value("display", "show_everything", show_everything)
 	c.set_value("audio", "master_volume", master_volume)
 	c.set_value("audio", "music_volume", music_volume)
 	c.set_value("audio", "sfx_volume", sfx_volume)
@@ -851,6 +853,7 @@ func load_settings() -> void:
 	compact_hud = bool(c.get_value("display", "compact_hud", compact_hud))
 	acts_folded = bool(c.get_value("display", "acts_folded", acts_folded))
 	season_on_clock = bool(c.get_value("display", "season_on_clock", season_on_clock))
+	show_everything = bool(c.get_value("display", "show_everything", show_everything))
 	master_volume = float(c.get_value("audio", "master_volume", master_volume))
 	music_volume = float(c.get_value("audio", "music_volume", music_volume))
 	sfx_volume = float(c.get_value("audio", "sfx_volume", sfx_volume))

@@ -14,7 +14,13 @@ extends RefCounted
 ## and the hashes give the events (replay()).
 ##
 ## Journey: {v, wallet, planned_block, stops: [{qing, name}], stamps: [{tx, block, hash}], faced: {"k": {card, name, stat,
-## floor, pass}}, beat: {block} | {}, abandoned: bool}. Every number in it came from a receipt or a card.
+## floor, pass}}, beat: {block} | {}, abandoned: bool, practice: bool}. Every number in it came from a receipt or a card.
+##
+## A PRACTICE journey (spine §6: "practice journeys, no wallet, nothing signed, must exist"; WP 13.11, LEARNINGS §77) is
+## the same road for free: each stop is stamped by ARRIVING there (`arrive`: the head block read on arrival, its number and
+## hash; no tx), the trail events come from those hashes the same way, and you face them with a hand the house deals you:
+## PRACTICE_HAND of Dysnomia's cards (BarDeck.of_snapshot, the territories' totals), picked by the first stamp's hash
+## (`practice_hand`). No Beat, no room line, never on the report card: nothing in it is yours on chain.
 
 const MARK := "🛞"
 const MIN_STOPS := 3
@@ -39,13 +45,14 @@ const EVENTS := [
 ]
 const MARK_MIN := 2   ## an event's mark, in floors: MARK_MIN … MARK_MIN + MARK_SPAN - 1
 const MARK_SPAN := 9
+const PRACTICE_HAND := 6  ## the house's cards dealt for a practice journey
 
 
 # --- Planning -------------------------------------------------------------------------------------------------------------
 
 ## A new journey over `stops` ([{qing, name}] or addresses), planned at `planned_block` (the head when planned; stamps must
 ## come after it). {} when the route is not 3–6 distinct QINGs.
-static func plan(wallet: String, stops: Array, planned_block: int) -> Dictionary:
+static func plan(wallet: String, stops: Array, planned_block: int, practice: bool = false) -> Dictionary:
 	var out: Array = []
 	var seen := {}
 	for s in stops:
@@ -57,7 +64,11 @@ static func plan(wallet: String, stops: Array, planned_block: int) -> Dictionary
 	if out.size() < MIN_STOPS or out.size() > MAX_STOPS:
 		return {}
 	return {"v": VERSION, "wallet": wallet.to_lower(), "planned_block": planned_block, "stops": out, "stamps": [],
-		"faced": {}, "beat": {}, "abandoned": false}
+		"faced": {}, "beat": {}, "abandoned": false, "practice": practice}
+
+
+static func is_practice(j: Dictionary) -> bool:
+	return bool(j.get("practice", false))
 
 
 static func why_not(stops: Array) -> String:
@@ -90,6 +101,8 @@ static func done(j: Dictionary) -> bool:
 static func stamp(j: Dictionary, qing: String, tx: String, block: int, block_hash: String) -> Dictionary:
 	if j.is_empty() or bool(j.get("abandoned", false)):
 		return {"ok": false, "why": "no journey"}
+	if is_practice(j):
+		return {"ok": false, "why": "a practice journey is stamped by arriving, not by a Su"}
 	if done(j):
 		return {"ok": false, "why": "the trail is finished"}
 	var nxt := next_stop(j)
@@ -110,10 +123,52 @@ static func stamp(j: Dictionary, qing: String, tx: String, block: int, block_has
 	return {"ok": true, "why": "", "journey": out}
 
 
+## Practice: arriving at `qing` (the head block read on arrival: its number and hash) stamps the next stop when it is that
+## stop. Not before the journey was planned (the first stop may be stamped in the planning block: you stand there), and after
+## the last stamp. {ok, why, journey}.
+static func arrive(j: Dictionary, qing: String, block: int, block_hash: String) -> Dictionary:
+	if j.is_empty() or bool(j.get("abandoned", false)):
+		return {"ok": false, "why": "no journey"}
+	if not is_practice(j):
+		return {"ok": false, "why": "this journey is stamped by a Su at each stop"}
+	if done(j):
+		return {"ok": false, "why": "the trail is finished"}
+	var nxt := next_stop(j)
+	if String(nxt["qing"]) != qing.to_lower():
+		return {"ok": false, "why": "the next stop is %s" % _name(nxt)}
+	if block < int(j.get("planned_block", -1)):
+		return {"ok": false, "why": "that block came before the journey was planned"}
+	var stamps: Array = j["stamps"]
+	if not stamps.is_empty() and block <= int(stamps[-1]["block"]):
+		return {"ok": false, "why": "wait for a new block"}
+	if not _is_hash(block_hash):
+		return {"ok": false, "why": "the block has no hash: —"}
+	var out := j.duplicate(true)
+	(out["stamps"] as Array).append({"tx": "", "block": block, "hash": block_hash.to_lower(), "arrived": true})
+	return {"ok": true, "why": "", "journey": out}
+
+
+## Practice: the house's hand for this journey, PRACTICE_HAND cards of `house` (BarDeck.of_snapshot) picked by the first
+## stamp's hash (SHA-256("hand:<hash>:<i>"), distinct), in the deck's order; [] before the first stamp or for a real journey.
+static func practice_hand(j: Dictionary, house: Array) -> Array:
+	var stamps: Array = j.get("stamps", [])
+	if not is_practice(j) or stamps.is_empty() or house.is_empty():
+		return []
+	var picked := {}
+	var i := 0
+	while picked.size() < mini(PRACTICE_HAND, house.size()) and i < 64:
+		var d := _sha("hand:%s:%d" % [String(stamps[0]["hash"]), i])
+		picked[(d[0] * 256 + d[1]) % house.size()] = true
+		i += 1
+	var idx: Array = picked.keys()
+	idx.sort()
+	return idx.map(func(n): return house[n])
+
+
 ## A Beat confirmed at `qing` in `block`: the end of the trail when every stop is stamped and it is at the last stop, after
 ## its stamp. Returns the journey with the Beat, or {} if it does not end the trail.
 static func beat(j: Dictionary, qing: String, block: int) -> Dictionary:
-	if not done(j) or not (j.get("beat", {}) as Dictionary).is_empty():
+	if is_practice(j) or not done(j) or not (j.get("beat", {}) as Dictionary).is_empty():
 		return {}
 	var last: Dictionary = j["stops"][-1]
 	if String(last["qing"]) != qing.to_lower() or block <= int(j["stamps"][-1]["block"]):
@@ -190,8 +245,9 @@ static func face(j: Dictionary, k: int, card: Dictionary) -> Dictionary:
 		return {"ok": false, "why": {"pending": "the road is not reached yet", "clear": "the road is clear",
 			"missed": "the next stop is already stamped: this one was missed", "none": "the last stop has no road after it"}.get(st,
 			"already faced"), "pass": false}
-	if String(card.get("owner", "")) != BarDeck.YOU:
-		return {"ok": false, "why": "only a card from your own deck", "pass": false}
+	if not _playable(j, card):
+		return {"ok": false, "why": "only a card from your own deck" if not is_practice(j) else "only a card of the house's hand",
+			"pass": false}
 	var q := String(card.get("qing", "")).to_lower()
 	if used_cards(j).has(q):
 		return {"ok": false, "why": "that card is already played on this journey", "pass": false}
@@ -212,13 +268,18 @@ static func best_card(j: Dictionary, k: int, deck: Array) -> Dictionary:
 	var best := {}
 	var top := -1
 	for c in deck:
-		if String(c.get("owner", "")) != BarDeck.YOU or used.has(String(c["qing"]).to_lower()):
+		if not _playable(j, c) or used.has(String(c["qing"]).to_lower()):
 			continue
 		var f := card_floor(c, int(e["stat"]))
 		if f > top:
 			top = f
 			best = c
 	return best
+
+
+## Your own cards on a journey; the house's on a practice one.
+static func _playable(j: Dictionary, card: Dictionary) -> bool:
+	return String(card.get("owner", "")) == (BarDeck.HOUSE if is_practice(j) else BarDeck.YOU)
 
 
 ## {stops, stamped, faced, passed, missed, clear, beat}: the trail's tally.
@@ -243,7 +304,7 @@ static func summary(j: Dictionary) -> String:
 	if j.is_empty():
 		return "—"
 	var t := tally(j)
-	var s := "%d of %d stops stamped" % [t["stamped"], t["stops"]]
+	var s := ("practice · %d of %d stops reached" if is_practice(j) else "%d of %d stops stamped") % [t["stamped"], t["stops"]]
 	var hard: int = t["faced"] + t["missed"]
 	if hard > 0:
 		s += " · %d of %d trail events passed" % [t["passed"], hard]
@@ -262,7 +323,7 @@ static func card_line(cur: Dictionary, past: Array, key: String) -> String:
 			var st: Array = p["stamps"]
 			return "trail  last: %s · ended block %d%s" % [summary(p), int(st[-1]["block"]),
 				" (abandoned)" if bool(p.get("abandoned", false)) else ""]
-	return "trail  none yet (%s plans a journey: 3–6 QINGs, a Su at each)" % key
+	return "trail  none yet (%s plans a journey: 3–6 QINGs, a Su at each; or practise one free)" % key
 
 
 # --- The room line --------------------------------------------------------------------------------------------------------
@@ -272,7 +333,7 @@ static func card_line(cur: Dictionary, past: Array, key: String) -> String:
 ## first stamp.
 static func line(j: Dictionary) -> String:
 	var stamps: Array = j.get("stamps", [])
-	if stamps.is_empty():
+	if stamps.is_empty() or is_practice(j):  # a practice trail is never posted
 		return ""
 	var parts: Array = []
 	for i in stamps.size():

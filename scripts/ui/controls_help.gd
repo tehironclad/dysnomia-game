@@ -50,10 +50,11 @@ func _init() -> void:
 
 
 ## [[key, words]] for every listed action, then the fixed mouse/Esc rows.
-static func rows() -> Array:
+static func rows(hide: Dictionary = {}) -> Array:
 	var out: Array = []
 	for a in ACTIONS:
-		out.append([key_of(a[0]), a[1]])
+		if not hide.has(a[0]):
+			out.append([key_of(a[0]), a[1]])
 	out.append(["Mouse", "Look"])
 	out.append(["Click", "Capture the mouse to look around"])
 	out.append(["Esc", "The menu (resume, controls, guide, settings, the Field, front door, quit); close a panel"])
@@ -84,7 +85,7 @@ func _fill() -> void:
 	for g in _cols:
 		for c in g.get_children():
 			c.queue_free()
-	var rs := rows()
+	var rs := rows({} if FirstHour.over() else FirstHour.HIDDEN)  # the first hour's extras are not listed yet
 	var per := (rs.size() + COLS - 1) / COLS
 	for i in rs.size():
 		var g: GridContainer = _cols[mini(i / per, COLS - 1)]

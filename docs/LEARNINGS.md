@@ -2938,3 +2938,33 @@ room". Ours: what "together" means, the window, the server's book, the words.
   the other game claimed, and never upper-cased. Nothing here is a chain fact: a party is company, not a share or a score.
 - Checks: `tests/test_party.gd` (the book and the words), `tools/net_selftest.gd` (together, places, /alone, a guest,
   a reconnect inside the grace). Shot: `--party=<name>,<name> --session=0x…` (a PREVIEW party, nothing sent).
+
+## 77. Practice journeys (2026-12-07, WP 13.11)
+The spine's caution (§6): "practice journeys (no wallet, nothing signed) must exist, as for the fair's games". Ours, all
+of it: a practice journey is the same road for free.
+- `Journey.plan(…, practice = true)`; `Journey.arrive(j, qing, block, hash)` stamps the next stop by ARRIVING there:
+  `JourneyArrival.stamp_here` reads the head block once you land (eth_getBlockByNumber "latest": number and hash; up to 4
+  reads 6 s apart until a block newer than the last stamp; unread = not stamped, never a made-up block). The first stop
+  is stamped at "Practise" (you stand there); `territory_v2._practice_stop` stamps the rest on a fresh arrival (not on
+  coming out of a place, never in a tool run).
+- The trail events come from those blocks' hashes exactly as for a real journey (`event_for`). You face them with the
+  house's hand: `Journey.practice_hand(j, house)` = PRACTICE_HAND (6) of Dysnomia's cards (`BarDeck.of_snapshot`, the
+  territories' totals as tower floors) picked by SHA-256("hand:<first stamp's hash>:<i>"); your own cards stay home and
+  the house's never play on a real journey (`_playable`).
+- No Beat, no room line (`line` is ""), never on the report card (`ReportCard` skips practice); `Journey.stamp` refuses a
+  practice journey and `arrive` refuses a real one. The panel's routes each have "Set out" (a wallet) and "Practise"
+  (always). Shot: `--journey=practice` (PREVIEW: real route, blocks, hashes and house cards; the arrivals are the picture's).
+
+## 78. The first hour (2026-12-07, WP 13.12)
+The spine (§4): "Hide from the first hour: the Field's colour modes, seasons, radar modes, F-key panels beyond F2. The
+first hour is: the Nothing → a town → one Su → your first card → a first journey." Ours: what ends it, what is hidden.
+- `FirstHour` (`scripts/state/first_hour.gd`): over at your first card (a Su made: `Session.bars` read and non-empty), after
+  `MINUTES` (60) of play on this machine (`tick` from the HUD), or with Settings › Graphics › "Show everything"
+  (`Config.show_everything`); once over it stays over (`user://first_hour.cfg`). Unread bars end nothing; every hidden
+  thing is an extra, never a move, so nothing is locked. Tool runs see everything (`--first-hour` previews it).
+- Hidden until then: F3 the performance overlay, F6 the Specimen Book, F9 the report card, F10 photo mode
+  (`FirstHour.HIDDEN`: the key says when it comes instead, on the ticker; the F1 list leaves them out; the Esc menu has
+  no photo items), the radar's DYSNOMIA mode (`radar_modes`), the Field's colour modes but Organism. Seasons were already
+  opt-in (`Config.season_on_clock`). Not hidden, ours: F4 (the beginning levels) and F8 (the journey): they ARE the
+  first hour. Shots: `--scene=res://scenes/field/field.tscn --first-hour`, `--first-hour --toggle=help`.
+

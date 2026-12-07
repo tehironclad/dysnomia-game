@@ -17,6 +17,7 @@ var _fov: HSlider
 var _weather: CheckBox
 var _compact: CheckBox
 var _season: CheckBox
+var _everything: CheckBox
 var _people: CheckBox
 var _master: HSlider
 var _music: HSlider
@@ -110,6 +111,8 @@ func _ready() -> void:
 	grid = _grid(_page("Graphics"))
 	_season = _check(grid, "Season name on the clock")
 	_season.tooltip_text = "Every 100,000 blocks is a season named from its first block's hash; H explains it."
+	_everything = _check(grid, "Show everything (not just the first hour's)")
+	_everything.tooltip_text = "Until your first Su, or an hour of play, a few extras stay hidden: the performance overlay, the Specimen Book, the report card, photo mode, the radar's whole-moon mode and the Field's colour modes. On: show them all now."
 	_compact = _check(grid, "Compact HUD (fewer panels)")
 	_compact.tooltip_text = "The territory card's first facts, the compass and the acts only: no activity feed, goals or rewards line."
 	_weather = _check(grid, "Weather from the chain (dust storms, meteor showers)")
@@ -517,6 +520,7 @@ func _load_from_config() -> void:
 	_people.button_pressed = Config.characters == "people"
 	_compact.button_pressed = Config.compact_hud
 	_season.button_pressed = Config.season_on_clock
+	_everything.button_pressed = Config.show_everything
 	_master.value = Config.master_volume
 	_music.value = Config.music_volume
 	_sfx.value = Config.sfx_volume
@@ -543,6 +547,7 @@ func _apply() -> void:
 	Config.characters = "people" if _people.button_pressed else "chip"
 	Config.compact_hud = _compact.button_pressed
 	Config.season_on_clock = _season.button_pressed
+	Config.show_everything = _everything.button_pressed
 	for w in get_tree().get_nodes_in_group("sky_weather"):
 		w.set_enabled(Config.weather_enabled)
 	Config.master_volume = _master.value

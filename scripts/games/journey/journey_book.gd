@@ -76,6 +76,19 @@ static func on_su(wallet: String, qing: String, res: Dictionary) -> Dictionary:
 	return {"stamped": true, "why": "", "journey": r["journey"], "index": Journey.next_index(r["journey"]) - 1}
 
 
+## Practice: arrived at `qing` (the head block read on arrival). Stamps the next stop of a practice journey when it is that
+## stop. Returns {stamped: bool, why, journey, index}.
+static func on_arrive(wallet: String, qing: String, block: int, block_hash: String) -> Dictionary:
+	var j := current(wallet)
+	if not Journey.is_practice(j):
+		return {"stamped": false, "why": "no practice journey", "journey": j}
+	var r := Journey.arrive(j, qing, block, block_hash)
+	if not r["ok"]:
+		return {"stamped": false, "why": r["why"], "journey": j}
+	save_current(wallet, r["journey"])
+	return {"stamped": true, "why": "", "journey": r["journey"], "index": Journey.next_index(r["journey"]) - 1}
+
+
 ## A Beat confirmed at `qing` in `block`: the end of the trail when it is the last stop's, after its stamp.
 static func on_beat(wallet: String, qing: String, block: int) -> Dictionary:
 	var j := Journey.beat(current(wallet), qing, block)

@@ -96,7 +96,7 @@ var _alert_panel := false
 var _radar := ""  ## --radar=here|dysnomia: the radar shown in that mode (WP 12.2)
 var _levels := false  ## --levels: the beginning levels panel (WP 12.1), for this --session wallet or none
 var _report := false  ## --report: your report card (F9): Iris, Thistle, Report Card (real reads with --session=0x…)
-var _journey := ""  ## --journey=plan|trail: your journey panel (F8); trail = a PREVIEW journey along the first suggested route
+var _journey := ""  ## --journey=plan|trail|practice: your journey panel (F8); trail/practice = a PREVIEW journey along the first suggested route
 var _book := ""  ## --book[=page]: her Specimen Book open (F6), once the hunt index is read (with --book-write the arrival is recorded first)
 var _tg := ""  # dock | bar | history | tv: wait for the server's Telegram lines (--net-url + a bridging server), then show them
 var _tg_text := ""
@@ -516,6 +516,8 @@ func _alerts_preview() -> void:
 		var jp = load("res://scripts/ui/journey/journey_panel.gd").open(root)
 		if _journey == "trail":
 			await _journey_preview(jp)
+		elif _journey == "practice":
+			await _journey_practice(jp)
 		for i in 10:
 			await process_frame
 	if _book != "":
@@ -680,6 +682,37 @@ func _invite_preview() -> void:
 
 ## A PREVIEW journey for the panel's picture: the first route suggested from here, stamped by three real recent blocks
 ## (their hashes decide the roads); the txs are zeros and the cards are made up for the picture. Nothing is kept.
+## A PREVIEW practice journey: the first suggested route, its first two stops "reached" at real blocks (their real hashes
+## decide the road), the house's real hand. Nothing kept.
+func _journey_practice(jp) -> void:
+	var gm = root.get_node("GameManager")
+	var reg = root.get_node("Registry")
+	var here := String(gm.territory_address).to_lower()
+	var J = load("res://scripts/games/journey/journey.gd")
+	var rows: Array = []
+	for q in reg.all():
+		rows.append({"address": String(q["address"]).to_lower(), "name": String(q.get("name", "")), "yi": J.yi_of(q), "tier": -1})
+	var routes: Array = J.suggest({"address": here, "yi": J.yi_of(reg.get_territory(here))}, rows, 5, 1)
+	if routes.is_empty():
+		return
+	var chain = root.get_node("Chain")
+	var head: Dictionary = await chain.rpc.block_number()
+	var hb: int = int(head.get("block", 0)) if head.get("ok", false) else 0
+	if hb <= 0:
+		return
+	var j: Dictionary = J.plan("", routes[0]["stops"], hb - 300, true)
+	for i in 2:
+		var b := hb - 300 + i * 120
+		var blk: Dictionary = await chain.rpc.get_block(b)
+		var bh := String((blk.get("result", {}) as Dictionary).get("hash", "")) if blk.get("ok", false) and blk.get("result") is Dictionary else ""
+		var r: Dictionary = J.arrive(j, j["stops"][i]["qing"], b, bh)
+		if not r["ok"]:
+			break
+		j = r["journey"]
+	j["_deck"] = J.practice_hand(j, jp._house())
+	jp.preview(j, "PREVIEW (--journey=practice): the route, the blocks, their hashes and the house's cards are real; the arrivals are this picture's. Nothing is kept or posted.")
+
+
 func _journey_preview(jp) -> void:
 	var gm = root.get_node("GameManager")
 	var reg = root.get_node("Registry")

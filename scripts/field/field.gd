@@ -542,13 +542,19 @@ func _build_ui() -> void:
 	modes.add_theme_constant_override("separation", 6)
 	left.add_child(modes)
 	modes.add_child(_inline("Colour"))
-	for m in [["Organism", ColorMode.ORGANISM], ["Tier", ColorMode.DEVELOPMENT], ["Furnace", ColorMode.FURNACE], ["Laminate", ColorMode.LAMINATE], ["Age", ColorMode.AGE], ["Heat", ColorMode.HEAT]]:
+	var all_modes := [["Organism", ColorMode.ORGANISM], ["Tier", ColorMode.DEVELOPMENT], ["Furnace", ColorMode.FURNACE], ["Laminate", ColorMode.LAMINATE], ["Age", ColorMode.AGE], ["Heat", ColorMode.HEAT]]
+	var first_hour := not FirstHour.over()
+	if first_hour:  # the first hour (FirstHour): her organisms only; the other colourings come after
+		all_modes = all_modes.slice(0, 1)
+	for m in all_modes:
 		var b := Button.new()
 		b.text = m[0]
 		if m[1] == ColorMode.FURNACE:
 			b.tooltip_text = "Her furnaces: what a Su adds to your Hypobar at each QING (Ω = Fornax held there ÷ its Entropy), read at one block."
 		b.pressed.connect(func(): set_color_mode(m[1]))
 		modes.add_child(b)
+	if first_hour:
+		modes.add_child(_inline("more after your first Su"))
 	var frow := HBoxContainer.new()
 	frow.add_theme_constant_override("separation", 6)
 	left.add_child(frow)

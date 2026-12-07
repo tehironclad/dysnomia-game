@@ -149,7 +149,7 @@ static func report(rec: Dictionary, deck, bars_block: int, ledger: Array, journe
 	var fin := 0
 	var last := -1
 	for j in journeys:
-		if bool(j.get("abandoned", false)) or not Journey.done(j):
+		if bool(j.get("abandoned", false)) or not Journey.done(j) or Journey.is_practice(j):  # practice: nothing of yours
 			continue
 		fin += 1
 		last = maxi(last, int(j["stamps"][-1]["block"]))

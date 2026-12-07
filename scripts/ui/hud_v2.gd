@@ -111,6 +111,11 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		LevelsPanel.open(get_tree().root)
 		return
+	for a in FirstHour.HIDDEN:  # the first hour (FirstHour): these keys say when they come instead
+		if event.is_action_pressed(a) and not FirstHour.allows(a):
+			get_viewport().set_input_as_handled()
+			ticker(FirstHour.hint(a, ControlsHelp.key_of(a)), DeepFieldTheme.ICE, 10.0)
+			return
 	if event.is_action_pressed("specimen_book") and not SpecimenBookPanel.is_open():
 		get_viewport().set_input_as_handled()
 		SpecimenBookPanel.open(get_tree().root)
@@ -629,6 +634,7 @@ func _fit_right() -> void:
 
 
 func _process(delta: float) -> void:
+	FirstHour.tick(delta)  # the first hour's clock (play time on this machine)
 	if _sky == null:
 		return
 	_clock_t -= delta

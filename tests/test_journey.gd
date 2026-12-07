@@ -193,3 +193,72 @@ func test_book_stamps_from_a_receipt() -> void:
 	eq(JourneyBook.past(W).size(), 1)
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(JourneyBook.path))
 	JourneyBook.path = JourneyBook.FILE
+
+
+# --- Practice (WP 13.11) ---------------------------------------------------------------------------------------------------
+
+func _p() -> Dictionary:
+	return Journey.plan("", [{"qing": A, "name": "A"}, {"qing": B, "name": "B"}, {"qing": C, "name": "C"}], 100, true)
+
+
+static func _house(n: int) -> Array:
+	var out: Array = []
+	for i in n:
+		out.append({"qing": "0x%040x" % (i + 1), "name": "h%d" % i, "floors": [i % 9 + 1, (i * 5) % 9 + 1], "owner": BarDeck.HOUSE})
+	return out
+
+
+func test_practice_is_stamped_by_arriving() -> void:
+	var j := _p()
+	check(Journey.is_practice(j) and not Journey.is_practice(_j()))
+	eq(Journey.stamp(j, A, _h(1), 101, _h(2))["why"], "a practice journey is stamped by arriving, not by a Su")
+	eq(Journey.arrive(_j(), A, 101, _h(2))["ok"], false, "a real journey is not stamped by arriving")
+	var r := Journey.arrive(j, A, 100, _h(2))
+	check(r["ok"], "the first stop in the planning block: you stand there")
+	j = r["journey"]
+	eq(j["stamps"][0]["tx"], "", "no tx: nothing was signed")
+	eq(Journey.arrive(j, B, 100, _h(3))["why"], "wait for a new block")
+	eq(Journey.arrive(j, C, 101, _h(3))["ok"], false, "in order")
+	eq(Journey.arrive(j, B, 101, "0x12")["ok"], false, "no hash: —")
+	j = Journey.arrive(j, B, 101, _h(3))["journey"]
+	j = Journey.arrive(j, C, 102, _h(4))["journey"]
+	check(Journey.done(j), "every stop reached")
+	eq(Journey.beat(j, C, 103), {}, "no Beat on a practice road")
+	eq(Journey.line(j), "", "never a room line")
+	check(Journey.summary(j).begins_with("practice · 3 of 3 stops reached"), Journey.summary(j))
+	eq(Journey.event(j, 0), Journey.event_for(_h(2), 0, 100), "the events come from the hashes the same way")
+
+
+func test_practice_hand_is_the_houses() -> void:
+	var j := _p()
+	eq(Journey.practice_hand(j, _house(20)), [], "no hand before the first stop")
+	j = Journey.arrive(j, A, 101, _hard_hash(0))["journey"]
+	var hand := Journey.practice_hand(j, _house(20))
+	eq(hand.size(), Journey.PRACTICE_HAND)
+	eq(hand, Journey.practice_hand(j, _house(20)), "the same hash deals the same hand")
+	eq(Journey.practice_hand(j, _house(3)).size(), 3, "a small house deals what it has")
+	check(not Journey.face(j, 0, _card(D, 9, 9))["ok"], "your own cards stay home on a practice road")
+	var f := Journey.face(j, 0, hand[0])
+	check(f["ok"], f["why"])
+	eq(Journey.face(_j(), 0, hand[0])["ok"], false, "and the house's never play on a real one")
+
+
+func test_practice_never_reaches_the_report_card() -> void:
+	var j := _p()
+	for x in [[A, 101, 2], [B, 102, 3], [C, 103, 4]]:
+		j = Journey.arrive(j, x[0], x[1], _h(x[2]))["journey"]
+	var rows := ReportCard.report({}, null, -1, [], [j])
+	var jr: Array = rows.filter(func(r): return r["what"] == "Journeys")
+	check(not jr.is_empty() and String(jr[0]["value"]).begins_with("0 finished"), str(jr))
+
+
+func test_book_stamps_practice_on_arrival() -> void:
+	JourneyBook.path = "user://test_journeys.cfg"
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(JourneyBook.path))
+	JourneyBook.save_current("", _p())
+	eq(JourneyBook.on_su("", A, {"hash": _h(1), "block": 200, "receipt": {"blockHash": _h(2)}})["stamped"], false, "a Su stamps nothing")
+	var r := JourneyBook.on_arrive("", A, 200, _h(2))
+	check(r["stamped"] and int(r["index"]) == 0, str(r))
+	eq(JourneyBook.on_arrive("", A, 201, _h(3))["stamped"], false, "the next stop is B")
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(JourneyBook.path))
+	JourneyBook.path = JourneyBook.FILE

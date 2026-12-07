@@ -456,6 +456,11 @@
   (`Neighbours.core_arrival`; shot `--cross-from=n`). `NetParty` (C_PARTY_LEAVE 62 / S_PARTY 122, feature "party", SERVER.md
   §8f): up to 3 signed-in players arriving in a QING within 90 s (or by "Join me") share a party, formed by the server;
   shown in the dock (`ChatFeedPanel` party row), as free room lines, "🐻 " on tags; "/alone" leaves. Shot `--party=a,b`.
+- Practice journeys and the first hour (Phase 13.11–13.12, LEARNINGS §77–78): `Journey.plan(…, true)` + `Journey.arrive`
+  (`JourneyArrival.stamp_here` on arrival; the house's hand `practice_hand`; no Beat, no room line, never on the report card;
+  shot `--journey=practice`). `FirstHour` (over at the first card, 60 min, or Settings "Show everything"; kept): F3/F6/F9/F10
+  (`FirstHour.HIDDEN`), the radar's DYSNOMIA mode and the Field's colour modes wait; a new extra key goes in HIDDEN or not
+  at all. Tool runs see everything; `--first-hour` previews it.
 - Local cards (Phase 13.9, LEARNINGS §72): `FetAtlas.local(record)` = her cards of the land's hexagram (Entropy mod 64); the ATLAS
   Duel deals your hand from them in a territory (the ATLAS plays all 5,790); unread = the whole ATLAS.
 - Her moieties (`Moiety`, LEARNINGS §44): ■ Raven (more Hypobar) / ◆ Eagle (more Epibar) from a player's own bars; yours on
