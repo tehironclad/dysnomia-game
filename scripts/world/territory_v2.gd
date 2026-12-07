@@ -52,7 +52,6 @@ var roads: TerritoryRoads  # the Core's ring road and roads to every place (scri
 var rocks: RockField
 var chat_life: ChatLife  # room chat in the world: bubbles, echoes, glow, tower markers
 var steles: QuarterSteles  # her segments marked on the land, one stele per quarter (scripts/world/book/)
-var terraform: TerraformField  # terraforming together: her terra → firma → life as room lines (scripts/world/terraform/)
 var engine_house: EngineHouse  # her engine house in the east quarter (scripts/games/her/)
 var summits: Summits  # her trigrams' summits: a cairn on each range's top (scripts/games/her/)
 var her_spots: HerGameSpots  # where her mini-games are played from (the engine house, the bog's Sun station)
@@ -350,18 +349,6 @@ func _ready() -> void:
 		func(x, z): return RockField.road_distance(roads.field, cxz.x + x, cxz.y + z))
 	steles.refresh(SpecimenBook.found(Session.wallet))
 	_build_rocks()
-	# Terraforming (LEARNINGS §63): this QING's 🌱 room lines as sites out on the land; F8 stakes one, Use takes its next step.
-	terraform = TerraformField.new()
-	add_child(terraform)
-	var keep: Array = []
-	for p in _road_places():
-		keep.append({"at": (p["at"] as Vector2) - cxz, "r": float(p["r"])})
-	for st in steles.get("_steles").values():
-		var sr: Node3D = st.root
-		keep.append({"at": Vector2(sr.global_position.x, sr.global_position.z) - cxz, "r": 7.0})
-	terraform.setup(String(territory["address"]), core, hud, player,
-		func(x, z): return terrain.get_height_at(cxz.x + x, cxz.y + z) - core.global_position.y,
-		func(x, z): return RockField.road_distance(roads.field, cxz.x + x, cxz.y + z), keep)
 	# Her engine house (east, her Machine kingdom) and her trigrams' summits (LEARNINGS §64).
 	var rel_h := func(x, z): return terrain.get_height_at(cxz.x + x, cxz.y + z) - core.global_position.y
 	engine_house = EngineHouse.new()
@@ -616,16 +603,6 @@ func _frame(view: String) -> void:
 		tgt.y = terrain.get_height_at(tgt.x, tgt.z) + 6.0
 		camera.look_at(tgt)
 		camera.fov = 66.0
-	elif view == "terraform" and terraform:
-		# Terraforming (LEARNINGS §63): a PREVIEW of the three steps south of the Core, her Animal kingdom living
-		terraform.preview()
-		var tc := core.global_position + Vector3(124.0, 0.0, 122.0)
-		var eye := core.global_position + Vector3(96.0, 0.0, 92.0)
-		eye.y = terrain.get_height_at(eye.x, eye.z) + 7.0
-		camera.position = eye
-		tc.y = terrain.get_height_at(tc.x, tc.z) + 0.5
-		camera.look_at(tc)
-		camera.fov = 60.0
 	elif view == "power" and roads and not roads.roads.is_empty():
 		# Power out along the roads (UtilityLines): beside the first road where it is ~150 m out, looking along it
 		var c2 := Vector2(core.global_position.x, core.global_position.z)

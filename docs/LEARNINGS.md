@@ -1252,8 +1252,8 @@ size rules for her files (68 KB sources, 256 KB "operator" PDFs), and the domain
 **Watch list** (described, [not live]; don't build ahead, check at each deployer-nonce move): the Pledge Minter /
 Fed Paper "(E)" tokens (top pledge holds minting rights; a new paper costs 1 Scissors; mint per tx steps down with
 supply), the Transactional Filing minter (YU cost basis, per-receiver name/symbol, a `V(t,a)` hook), the BIN system
-(Yul objects by `staticcall`, a signature registry on CHO), the vault minter (`RETIREDNONCES`, `COMPLEXITY`), the
-terraforming roadmap (terra → firma → life), a "new user voting system", and at WORLD's launch: five kingdoms
+(Yul objects by `staticcall`, a signature registry on CHO), the vault minter (`RETIREDNONCES`, `COMPLEXITY`), her terraforming concept (terra on the minters → firma via the QINGs' personal GWATs → life via real-world
+IoT through the YUE; her email of 28 Jan 2026, which calls terraforming the "hardest unsolved problem"; §63 has her words), a "new user voting system", and at WORLD's launch: five kingdoms
 (PLANTAE, ANIMALIA, FUNGI, INSECTA, MACHINA; mask 0x1F), a possible YUE opt-in on `Distribute`, and her VITUS 15,999 /
 H2O 2,016 flavour numbers.
 
@@ -2564,33 +2564,31 @@ shown on the HUD tracker and the book's first page ("◆ Today's expeditions").
   left; "Book ▸" opens the book on Today). It reads the day's block itself if nothing has yet.
 - Checks: `tests/test_expeditions.gd`. Shot: `screenshot.gd -- --book=today` (reads the day's block).
 
-## 63. Terraforming together: terra → firma → life as room lines (2026-12-06)
+## 63. Terraforming: Maria's concept, and why the game has no terraforming (2026-12-07)
 
-Asked for: "terraforming activities … more on chain things … more from Maria's files". Her notes name a terraforming
-roadmap, **terra → firma → life** (§25 watch list: described, not live in any contract). AFFECTION's "terraform" calls
-mint into its own reserve and change no land (§13), so the game never says they do. The steps here are **ours**, built
-on the one on-chain record every reader can check: the QING's room lines (CHOA.Chat).
+**What Maria wrote** (email of Wed 28 Jan 2026, 4:44 PM and 4:57 PM, quoted in the owner's "Entropy Ai" thread with her; checked
+word for word on 2026-12-07): "hardest unsolved problem is "terraforming" … how do we get to apparition layer 1, where specific
+physics actions per-qing involving one or more token at a time combine to form physical accumulations of "interest" on the minter
+token data storage systems", and: "the final concept of terraforming becomes first about forming terra on the minters, then
+establishing firma via the personal gwaats of the qings, and then enabling "life" through a combined real-world IOT system using
+the Yue and its future extension contracts to "safely" sandbox and then finalize complex activities with real-world and therefore
+kyc-obsolete contexts". So, in her words:
+- **terra**: per-QING token actions building up "interest" in the data stored on players' minter tokens;
+- **firma**: the QINGs' personal GWATs (a GWAT follows `WORLD.Code`, which is not deployed);
+- **life**: real-world IoT through the YUE and its future extension contracts.
+She calls it unsolved; none of it is live. **On chain today, "terraform" means AFFECTION's own calls** (Alpha, Beta, Pi, Rho,
+Generate, Upsilon: they update AFFECTION's own Faung through MATH and mint AFFECTION into its own reserve; no territory, bar,
+Charge or range changes, §1). Her concept and those calls are not the same thing, and we have no source that joins them.
 
-- **Lines** (`TerraformBook`, pure): `🌱 terra <x> <z>` (Core-relative whole metres), `🌱 firma <id>`, `🌱 life <id>`
-  (`id` = the terra line's tx hash, first 10 characters). Format from block `FROM_BLOCK` 28,240,000.
-- **Rules** (`compile`, chain order; the first line that fits wins): a site stands out on the land (≥ 130 m from the
-  Core, ≤ 330 m on both axes), ≥ 24 m from every counted site; 3 per signer (tx.from), 64 per territory. Each step
-  comes ≥ 360 blocks (~1 h) after the last and **anyone may take it** (shared work; the plaque names who did each).
-  Lines that don't fit are listed with the reason (`dropped`). What grows is her quarter's kingdom (`Qingdom.BANK_KINGDOM`:
-  north ❖ Plant, east ◈ Machine, south ▲ Animal, west ✦ Fungal); how much, by blocks since its life line (`growth`:
-  a sprout at 0.15, ~0.6 after a day, full after four).
-- **In the world** (`TerraformField`, child of the territory): reads this QING's room logs from `FROM_BLOCK` (then only
-  new blocks, every 60 s; each 🌱 line's signer via `TableBook.tx_from`), draws each site: terra = raked ground, four
-  stakes, a rope of light and a survey lamp; firma = two terraces of compacted regolith seated on the ground's middle
-  height and reaching past its lowest; life = her kingdom: jointed stems with nodal collars (Plant), a condenser mast
-  with panels and pipes (Machine), burrow mounds and a clutch of glowing eggs (Animal), caps and mycelium hairlines
-  (Fungal). The plaque says who did each step, at which block, and when the next comes. Parts within 120/260 m.
-- **Playing**: out on the land, on level ground clear of roads and places (the game's help; the rule doesn't look),
-  `terraform` (F8) stakes a site where you stand; by a site, Use takes its next step when its block has come. Each is
-  one room line through `TableBook.post` (simulate → sign → receipt → read back), blocked steps show AccessSteps (goal
-  `terraform`). The ticker says whether the posted line counts, and why not.
-- Checks: `tests/test_terraform.gd`. Shot: `screenshot.gd -- --view=terraform --day-fraction=0.4` (a PREVIEW: the
-  three steps and the four kingdoms between the south and east quarters, never read from the chain).
+**The game's land game is retired** (0.9.10). From 0.9.8 to 0.9.9 the game had a "terraforming" game (`TerraformField`,
+`TerraformBook`: stake a site on the land, firm it, bring it to life, as `🌱` room lines). It borrowed her three words only: its
+staking, terraces and kingdoms were ours, and it matched neither her concept nor the chain's terraform calls. The owner asked for
+direction "correct to the chain and Maria's files", so it is gone: the F8 action, the access step, the view, the code and its
+tests. `🌱` lines already posted stay on chain as ordinary room lines; the game no longer draws them. Do not bring back a
+"terraforming" mechanic unless it is one of: her concept made real (it needs minter-token storage, GWATs and WORLD, none live), or
+AFFECTION's real calls, described as what they do.
+
+**Also landed with 0.9.8 (unrelated to terraforming, kept here):**
 - **Power out along the roads** (same day, "better infrastructure"): `UtilityLines` (built with the road lamps by
   `TerritoryRoads`) stands a pole every 44 m, 8.5 m off each road's centre line, from past the Core's ring (72 m) out to
   the places and gates, broken wherever a place stands; a crossarm, three glass insulators (a dotted line of light at

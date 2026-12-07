@@ -404,10 +404,9 @@
 - Daily Expeditions (LEARNINGS §62): `Expeditions` (pure: three tasks a UTC day from SHA-256 of `DailySeed`'s block, the same for
   everyone; your log `user://expeditions.cfg`, streak, titles), fed by `BookWatch.expedition_event` and `RallySite.finished`; the
   HUD tracker's ◆ line, the book's "Today" page (shot `--book=today`), compass marks. Only findable things: `SpecimenBook.findable_guardians`.
-- Terraforming (LEARNINGS §63): her roadmap's terra → firma → life as this QING's room lines (`TerraformBook`: pure rules,
-  `🌱 terra x z` / `🌱 firma|life <id>`, ≥ 130 m out, 24 m apart, 3 a wallet, a step per 360 blocks, anyone may step);
-  `TerraformField` reads, draws (her quarter's kingdom grows) and posts (F8 `terraform` stakes; Use steps). AFFECTION
-  changes no land: never say it does. Shot `--view=terraform`.
+- Terraforming (LEARNINGS §63): the game has none (retired 0.9.10). Maria's concept (email 28 Jan 2026): terra on the minters →
+  firma via the QINGs' personal GWATs → life via real-world IoT through the YUE; unsolved, not live. On chain, "terraform" = AFFECTION's
+  own calls (they mint into its own reserve; no land, bars or territory change). Never present either as land-shaping.
 - Her games (LEARNINGS §64, `scripts/games/her/`, all on `HerGamePanel`: fixed 10 Hz step, how-to card, local bests `HerGames`;
   free, nothing posted): her engine house (`EngineSim`/`EnginePanel`/`EngineHouse`, east quarter: her seven engines + her
   interlock table), her trigrams' summits (`Summits`: cairns on each range's top, a Specimen Book page), her MONIAC by hand
