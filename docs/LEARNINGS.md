@@ -3023,3 +3023,42 @@ crossing, Fuel. What the chain keeps of each was measured from real receipts on 
   of 2026-12-07 a full read took ~15 s; 0x18f6…3111 shows all three (room line at enter teh QING, block 23,721,210; Fuel
   at Zürich QING, 25,578,687; a fair ticket at RatKing QING, 28,145,023); bunbun's Beat tx 0x50af…4b49 proves.
   Tests: `tests/test_move_log.gd`, `test_levels.gd::test_later_moves`. Shot: `--levels --session=0x…` (waits for the read).
+
+## 81. WORLD and WAR prep: the rules and the war table (2026-12-07, Phase 14.1–14.2)
+
+WORLD, WAR, VITUS, H2O and GWAT are **not deployed** (deployer nonce 712). The game is preparing a siege at each QING from
+her contract listing (entropy-ai-pulse `dysnomia-knowledge.js` worldContract / warContract / gwatContract, and
+`docs/dysnomia-game/WORLD_LAUNCH_REVIEW.md` §5). Everything is PREVIEW until World watch verifies a wired WORLD.
+- **War in her contracts** is not combat. There are no hit points, nothing is destroyed and no tokens are taken:
+  - **Taking a cell** = `WORLD.Code(lat, lon, QING)`: Su (+1 YUE, your bars grow), Beat (panics without the four
+    holdings: revert), the range square ±Yeo (OutOfRange: revert), Charge 0 → returns (gas spent), then **Charge ≥ the
+    cell's value** → the cell grows by **your** Hypobar here (Su's returned total), Dione VITUS to your YUE, Deimos credit
+    at that latitude. Below it: nothing coded, no revert (Su and Beat still happened).
+  - **The roll** is Charge = modExp(QI, MAI, Fomalhaute on your LAU): new every block, in [0, Fomalhaute); exactly 1 with
+    none of this QING's token on your LAU (so only an empty cell); 0 without Fomalhaute on the LAU.
+  - Cells hold a value (Bun), not an owner. Credits are per (latitude, coder, QING) (Buzz). "Who holds a cell" can only
+    be derived: the last Code there whose receipt mints VITUS. Never show an owner the chain doesn't record.
+  - **A raid** = `WAR.Faa(QING, Position)`: Position is a place on the QING's **creator ladder** (Tail walks the
+    latitudes coded for it, then every coder at each latitude, any QING's, with their credit for THIS QING), not a cell.
+    No creator there → returns 0. Otherwise Eta runs, the roll is modExp(Phoebe, Charge, Meridians(89)), and a roll above
+    the position's mark mints Iota H2O to your YUE and adds Chao to the global CO2.
+  - **A keep** = `GWAT.Gwat(QING, Lin)`: one per QING per YUE, not for a forbidden asset, spawned at the raid's Waat
+    unless it is a multiple of MAP.Offset (so no creator → fails) or taken; named "<Username>'s <AssetName> GWAT",
+    symbol "骨<SYMBOL>", drain-locked forever.
+- **Open points** the launch kit (6.3/14.4) must answer before the game relies on them: Code's argument order (the
+  Compliment words' order); whether `_creation`/`_cauda` push as `WorldRules.apply` reads them; whether Faa stores its
+  mark (her listing compares with `_taan` but shows no store: if nothing stores, every raid on a creator with a roll > 0
+  strikes); whether a 0 Dione mint leaves a log (the claim reader's success test).
+- `WorldRules` (pure): `code(inp)` step by step → revert / no-op / taken / held with its steps; `charge_kind`,
+  `roll_share(ceiling, value)` (the share of an EVEN roll that beats a cell: our assumption about modExp, always labelled
+  so), `in_range_offset`, `in_range` on full int256 coordinates, `reach_on_board`; a ledger simulation (`ledger`, `apply`,
+  `cell`, `ladder`, `tail`) for tests now and replaying indexed claims later. `WarRules` (pure): `faa`, `gwat`,
+  `gwat_name`, `gwat_symbol`. Tests: `tests/test_world_rules.gd`.
+- **The war table** (`WarTable` + `WarBoard`, `scripts/ui/war/`): Use at the World plinth → "Open the war table"
+  (`CoreActions.open_war`; Code stays disabled with its evidence). YOUR SHEET: reach (Yeo, META.Beat), roll (CHEON.Su's
+  Charge and its kind), roll ceiling (Fomalhaute on your LAU), stake (Hypobar here after a Su), loot (Dione), renown
+  (Deimos), wheels (`Wagon.short`), each with its source and block, "—" unread. The board: 9 × 9 cells round the centre,
+  your reach drawn (and "past this board" beyond ±4). THE ROLL at a picked cell against an empty cell (every cell at
+  launch, which is certain: WORLD has no state yet) or, cycled, a cell a player here took first with their Hypobar here
+  now (a what-if, named so). THE RAID and YOUR KEEP's name (the asset's name()/symbol() read). Shot:
+  `--scene=res://scenes/territory/territory_v2.tscn --qing=0x… --session=0x… --open=war --frames=240`.

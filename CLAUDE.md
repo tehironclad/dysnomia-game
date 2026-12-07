@@ -465,6 +465,11 @@
   LogEvent; Fuel and a fair ticket from their token's Transfer logs; a Beat leaves NO log: a receipt read here or a tx the player
   gives, `prove_beat`; a first journey from `JourneyBook`), `Session.moves`, twelve levels past the beginning. Check
   `tools/live_move_log.gd [-- --wallet=0x… --beat=0x…]`.
+- WORLD and WAR prep (Phase 14, LEARNINGS §81; NOT deployed, everything PREVIEW): `WorldRules` (pure: Code step by step,
+  the roll = Su's Charge below your LAU's Fomalhaute, cells hold a value not an owner, the ledger + `tail`) and `WarRules`
+  (Faa on the creator ladder, GWAT's checks and "<user>'s <asset> GWAT" 骨). The war table (`WarTable` + `WarBoard`, the
+  World plinth's "Open the war table"): your sheet, the 9 × 9 board with your reach, the roll at a cell vs empty / a what-if
+  rival. Never show damage, owners or claims the chain didn't record. Shot: `--open=war --session=0x… --frames=240`.
 - Phase 9 views (LEARNINGS §79): `--guide=acts|money|cascade|notes`, `--rings` (Field), `--cipher[=N]` (the Room), `--lever`,
   `--alias=<name>` (with `--view=swap_panel`). Judge every new panel at 1280×720: nothing off-screen, nothing under `FS_MIN`.
 - Local cards (Phase 13.9, LEARNINGS §72): `FetAtlas.local(record)` = her cards of the land's hexagram (Entropy mod 64); the ATLAS

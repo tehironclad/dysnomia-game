@@ -309,6 +309,13 @@ static func _signed_dec(h: String) -> String:
 	return ("-" if neg else "") + BigInt.to_decimal(BigInt.from_hex(h.trim_prefix("-")))
 
 
+## The war table (Phase 14.2): a siege here previewed with your real numbers; nothing is sent.
+func open_war() -> void:
+	if action != null and action.is_open():
+		action.close()
+	WarTable.open(get_tree().root, territory, state)
+
+
 func open_world() -> void:
 	_open_action("WORLD · range preview at %s" % _tname())
 	var lines: PackedStringArray = [World.headline()]
@@ -325,8 +332,8 @@ func open_world() -> void:
 	action.set_body("\n".join(lines) + "\n\nReading your Beat and Su here…")
 	var code_why := "WORLD is not deployed: nothing to call." if not World.is_live() \
 		else "WORLD is live, but Code waits for the launch kit (WP 6.3: argument order and guards checked first)."
-	action.set_primary("Code (disabled)", false, Callable())
-	action.set_status(code_why, Color("#ffd27a"))
+	action.set_primary("Open the war table", true, open_war)
+	action.set_status("Code (disabled): " + code_why, Color("#ffd27a"))
 	var ib := _identity_blocker(true)
 	if ib != "":
 		action.set_body("\n".join(lines) + "\n\n" + ib)
