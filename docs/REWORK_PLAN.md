@@ -553,7 +553,7 @@ P10 [x] 10.1 [x] 10.2 [x] 10.3 [x] 10.4 [x] 10.5 [x] 10.6   (2026-12-03; 10.4 re
 P11 [x] 11.K [x] 11.P1 [x] 11.P2 [x] 11.P3 [x] 11.P4 [x] 11.W1 [x] 11.W2 [x] 11.W3 [x] 11.W4 [x] 11.W5 [x] 11.L1 [x] 11.L2 [x] 11.L3 [x] 11.L4 [x] 11.L5 [x] 11.L6   (2026-12-03; no fractals left in the ground, sky, pictures or players)
     [x] 11.H1 [x] 11.H2 [x] 11.O   (2026-12-04; her pairs and SHA steps, from her notebook read in full; seen from outside)
 P12 [x] 12.0 [x] 12.1 [x] 12.2 [x] 12.3 [x] 12.4 [x] 12.5 [x] 12.6   (2026-12-05; the player's road: levels first)
-P13 [x] 13.1 [x] 13.2 [x] 13.3 [x] 13.4 [x] 13.5 [x] 13.6 [x] 13.7 [x] 13.8 [x] 13.9 [x] 13.10 [x] 13.11 [x] 13.12   (2026-12-07; the spine: your bars are your deck)
+P13 [x] 13.1 [x] 13.2 [x] 13.3 [x] 13.4 [x] 13.5 [x] 13.6 [x] 13.7 [x] 13.8 [x] 13.9 [x] 13.10 [x] 13.11 [x] 13.12 [x] 13.13   (2026-12-07; the spine: your bars are your deck)
 ```
 
 ---
@@ -590,8 +590,9 @@ look-only tour**; characters = **her chip creatures replace the human bodies**; 
   the front wall that open the site's page in the browser.
 - **12.6 More chain moves** [x] (LEARNINGS §39). Seven levels past the beginning, each a count of real moves Session
   already reads (bars per QING, boards led, the Hypobar ladder, YUE mints by day), each naming its move and what it
-  lights in the world (spark, halo, ring, crown, the streak flame). Still to add as levels when their facts are read
-  per wallet: a first room line, a Beat, a fair round, a border crossing, Fuel.
+  lights in the world (spark, halo, ring, crown, the streak flame). The five left for later (a first room line, a
+  Beat, a fair round, a border crossing, Fuel) landed in 13.13; the crossing became a first journey (nothing on chain
+  records a crossing).
 - **12.7 Her moieties and her 22** [x] (LEARNINGS §44; from docs/STUDY_2026-12-05_AUNCIENT_QFN_TSFI.md items 3 and 6).
   ■ Raven / ◆ Eagle from each player's own bars (`Moiety`): your side over every QING on the identity card, everyone's
   side here on the towers' tags and bands, the remote tags and the HUD's SIDES HERE; the music in her 22 equal steps
@@ -690,6 +691,11 @@ look-only tour**; characters = **her chip creatures replace the human bodies**; 
   block on landing), the trail events from those hashes, the house's hand of six cards; nothing signed, posted or counted.
 - **13.12 The first hour** [x] (LEARNINGS §78; spine §4): until your first Su (or an hour, or "Show everything") F3, F6,
   F9, F10, the radar's whole-moon mode and the Field's colour modes stay hidden and say when they come.
+- **13.13 The later moves as levels** [x] (LEARNINGS §80; 12.6's five): twelve levels past the beginning. A room line,
+  Fuel and a fair round are read per wallet from their logs (`MoveLog`: CHOA's 0-value Transfer to your YUE confirmed by
+  the receipt's room LogEvent; Fornax and coded AFFECTION tickets from your wallet or LAU to a known QING). A Beat leaves
+  no log, so it counts from a receipt read here or a tx the player gives (checked: from, to META, Beat, status 1); a
+  first journey (in place of the border crossing, which nothing on chain records) from the journey book. Unread is "—".
 
 ## 6. Verification
 

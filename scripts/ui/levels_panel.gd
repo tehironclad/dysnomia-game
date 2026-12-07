@@ -182,7 +182,7 @@ func refresh_view() -> void:
 			if L.has("sub"):
 				var sub := Label.new()
 				sub.theme_type_variation = "MutedLabel"
-				sub.text = "PAST THE BEGINNING · every one counted from the chain"
+				sub.text = "PAST THE BEGINNING · counted from the chain (a Beat and a journey: from receipts read here)"
 				_ladder.add_child(sub)
 			else:
 				_ladder.add_child(_row(L))
@@ -221,6 +221,48 @@ func _row(L: Dictionary) -> Control:
 	c.text = String(L["call"]) + ((" · " + String(L["have"])) if String(L.get("have", "")) != "" else "")
 	h.add_child(c)
 	return h
+
+
+## A Beat leaves no log, so a Beat made elsewhere (the site, another machine) is shown by its tx: checked on the chain
+## (from = this wallet, to = META, Beat, status 1) and kept (MoveLog.prove_beat).
+func _beat_proof() -> Control:
+	var box := VBoxContainer.new()
+	box.add_child(HSeparator.new())
+	var t := Label.new()
+	t.text = "YOUR BEAT"
+	t.theme_type_variation = "MutedLabel"
+	box.add_child(t)
+	var why := Label.new()
+	why.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	why.theme_type_variation = "MutedLabel"
+	why.text = "META.Beat writes no log, so no scan can find yours. A Beat made here counts from its receipt; one made elsewhere, give its transaction hash and it is checked on the chain."
+	box.add_child(why)
+	var row := HBoxContainer.new()
+	var tx := LineEdit.new()
+	tx.placeholder_text = "0x… the Beat's transaction hash"
+	tx.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(tx)
+	var go := Button.new()
+	go.text = "Check it"
+	row.add_child(go)
+	box.add_child(row)
+	var said := Label.new()
+	said.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	box.add_child(said)
+	go.pressed.connect(func():
+		said.text = "Reading the transaction…"
+		said.remove_theme_color_override("font_color")
+		var r: Dictionary = await MoveLog.prove_beat(Session.wallet, tx.text)
+		if r["ok"]:
+			said.text = "✓ A Beat by this wallet, mined in block %s. Kept." % ArcadeScores.grouped(int(r["block"]))
+			said.add_theme_color_override("font_color", Color("#64e3a8"))
+			if Session.moves != null:
+				Session.moves.beat = MoveLog.cached(Session.wallet).get("beat")
+			refresh_view()
+		else:
+			said.text = "✗ " + String(r["why"])
+			said.add_theme_color_override("font_color", Color("#ff8fa0")))
+	return box
 
 
 func _build_work(current: String) -> void:
@@ -287,6 +329,8 @@ func _build_work(current: String) -> void:
 			nx.text = ("Next, level %d · %s: %s" % [int(next["n"]), String(next["title"]), String(next["plain"])]) if not next.is_empty() \
 				else "Every level the chain can show is done (or still being read: —)."
 			_work.add_child(nx)
+			if Levels.moves_now()["facts"].get("beat") != true and Session.wallet != "":
+				_work.add_child(_beat_proof())
 		"checking":
 			var w := Label.new()
 			w.theme_type_variation = "MutedLabel"

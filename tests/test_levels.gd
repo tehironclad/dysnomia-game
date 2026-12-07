@@ -123,9 +123,33 @@ func test_moves_ladder_and_level() -> void:
 	var beginning := {"connect": true, "gas": true, "forge": true, "bind": true, "name": true, "wake": true, "play": true, "affection": false, "join": true}
 	var mv := Levels.moves_facts(2, 1, true, 0, -1, true)
 	var lad := Levels.moves_ladder(mv, Levels.moves_have(2, 1, 0, -1))
+	var by := {}
+	for L in lad:
+		by[L["id"]] = L
 	eq(lad[0]["state"], "done")
 	eq(lad[0]["n"], 10, "numbered on from the beginning's nine")
-	eq(lad[1]["state"], "current", "three days running is next")
-	eq(lad[2]["have"], "2 of 3")
+	eq(by["room"]["state"], "unknown", "a room line not read yet: —, never no")
+	eq(by["streak3"]["state"], "current", "three days running is the first that is read and not done")
+	eq(by["three"]["have"], "2 of 3")
 	eq(Levels.level_of(beginning, mv), 9, "eight required + one move")
 	eq(Levels.level_of({"connect": true, "forge": false}, mv), 1, "moves only count once the beginning is done")
+
+
+## WP 13.13: the five later moves come in through MoveLog.facts(); read and none is "no" only where a log could show it.
+func test_later_moves() -> void:
+	eq(Levels.MOVES.size(), 12, "seven counts + five moves")
+	var ids: Array = Levels.MOVES.map(func(L): return L["id"])
+	for id in ["room", "fair", "fuel", "journey", "beat"]:
+		check(ids.has(id), id + " is a level")
+	eq(ids[-1], "first", "the crown stays last")
+	var f := Levels.moves_facts(2, 1, true, 0, -1, true, {"room": true, "fair": false, "fuel": null, "beat": null, "journey": true})
+	eq([f["room"], f["fair"], f["fuel"], f["beat"], f["journey"]], [true, false, null, null, true])
+	var lad := Levels.moves_ladder(f)
+	var by := {}
+	for L in lad:
+		by[L["id"]] = L["state"]
+	eq([by["room"], by["fair"], by["fuel"], by["beat"]], ["done", "current", "unknown", "unknown"])
+	var beginning := {"connect": true, "gas": true, "forge": true, "bind": true, "name": true, "wake": true, "play": true, "join": true}
+	eq(Levels.level_of(beginning, f), 10, "second + room, then the fair is not done")
+	var h := Levels.moves_have(2, 1, 0, -1, {"room": "Sunny · block 9"})
+	eq(h["room"], "Sunny · block 9")

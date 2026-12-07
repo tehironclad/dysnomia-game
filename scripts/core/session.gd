@@ -36,6 +36,8 @@ var _legacy_forged := ""    ## a LAU remembered before 0.9.10 without its wallet
 var _looked_up := {}        ## wallets whose LAUs were looked up this run
 ## Streak, reactions and days from the wallet's YUE mint logs (PlayerRecord).
 var record: PlayerRecord = null
+## The later moves (WP 13.13): a room line, Fuel, a fair round from their logs; a Beat and a journey kept on this machine.
+var moves: MoveLog = null
 var _record_at := -1000000
 var _record_stale := true
 var _timer: Timer
@@ -62,6 +64,7 @@ func set_wallet(addr: String) -> void:
 	player = null
 	readiness = null
 	record = null
+	moves = MoveLog.of_cache(addr) if addr != "" else null
 	forged_lau = String(_forged.get(addr, _legacy_forged)) if addr != "" else ""
 	forged_username = ""
 	forged_named = null
@@ -90,6 +93,7 @@ func refresh() -> void:
 			changed.emit()
 			refreshing = true
 			record = await PlayerRecord.read(wallet, ps.yue)
+			moves = await MoveLog.read(wallet, ps.lau, ps.yue, known_qings())
 	if ps.has_lau() and forged_lau != "":
 		forged_lau = ""  # registered now
 		forged_named = null
@@ -99,6 +103,15 @@ func refresh() -> void:
 		await _check_forged()
 	refreshing = false
 	changed.emit()
+
+
+## Every known QING's address (the registry), for the move log's filters.
+func known_qings() -> Dictionary:
+	var out := {}
+	for t in Registry.all():
+		out[String(t.get("address", "")).to_lower()] = true
+	out.erase("")
+	return out
 
 
 func remember_forged(lau: String) -> void:

@@ -2990,3 +2990,36 @@ scratch file that is deleted after).
   `CardTable3D`'s dealer sign wraps to its board (smaller type for a long line), and the floating stat name shows only
   while you pick (the verdict headline names it after). The biorhythm cabinet's title named a third-party game: now
   "Biorhythms" (spine §6).
+
+## 80. The later moves as levels (2026-12-07, WP 13.13)
+12.6 left five moves "for when their facts are read per wallet": a first room line, a Beat, a fair round, a border
+crossing, Fuel. What the chain keeps of each was measured from real receipts on 2026-12-07:
+- **A room line** (`CHOA.Chat(QING, line)`): three logs: the QING mints its own token to itself, the QING's `LogEvent`
+  (0xb916…, nothing indexed: the speaker's Soul is in the data), and **CHOA's 0-value Transfer(CHOA → the poster's YUE)**.
+  No YUE mint, so a chat is not in the YUE record. 22,805 room lines from 935 emitters since block 21M is too many to scan
+  for a Soul each session; the CHOA Transfer is topic-indexed, so one scan finds a wallet's candidates: CHOA,
+  [Transfer, CHOA, YUE]. Bot contracts make CHOA Transfers too (to themselves, in AFFECTION/CHOA shuffles), so a
+  candidate counts only when its receipt also holds a room LogEvent from a known QING (`MoveLog.room_in`).
+- **A Beat** (`META.Beat(uint256)`, 0xd5215e06): **no logs at all** (two of bunbun's Beats, both status 1, zero logs; META
+  has emitted 7 logs ever, at its creation). Nothing a scan can find. A Beat counts from a receipt this machine verified
+  (CoreActions → `MoveLog.add_beat`) or from a tx hash the player gives in the levels panel ("YOUR BEAT"), checked on the
+  chain: from = the wallet, to = META, the Beat selector, status 1 (`MoveLog.beat_ok`/`prove_beat`). Otherwise "—", never
+  "no".
+- **Fuel**: a Fornax Transfer from the wallet (or its LAU) to a known QING, value > 0 (0-value Fornax transfers to QINGs
+  exist and do not count). **A fair round**: a coded AFFECTION ticket for a midway game (`TicketCode.is_fair` and
+  `Prices.covers`), from the wallet or LAU to a known QING, from `FairProgress.FROM_BLOCK`. Both are one topic-filtered
+  scan on the token (topic1 = [wallet, LAU]).
+- **The border crossing** is a walk: nothing on chain records it. Its place is **a first journey** (the spine's first
+  hour ends with one): a finished, real (not practice, not abandoned) journey in `JourneyBook`, whose stops are Su
+  receipts. Kept on this machine, so none here is "—".
+- `MoveLog` keeps each find with its tx and block in `user://move_log.cfg` (per wallet; past logs never change), and a
+  scan that found nothing keeps the block it read to, so later reads take only the tail. Room candidates are confirmed
+  oldest first, `ROOM_CHECKS` (4) receipts a read; past those the scan resumes there next time. A failed read is never
+  kept. `Session.moves` is read with the YUE record; `Levels.moves_facts(…, moves)` takes `MoveLog.facts()`.
+- The ladder past the beginning is twelve: second QING · a room line · a fair round · three days · three QINGs · Fuel ·
+  a first journey · lead a board · a Beat · seven days · ten QINGs · first on Dysnomia. A row's note says where and in
+  which block a found move was made.
+- Check: `tools/live_move_log.gd [-- --wallet=0x… --beat=0x…]` (read-only, a scratch cache deleted after). On the head
+  of 2026-12-07 a full read took ~15 s; 0x18f6…3111 shows all three (room line at enter teh QING, block 23,721,210; Fuel
+  at Zürich QING, 25,578,687; a fair ticket at RatKing QING, 28,145,023); bunbun's Beat tx 0x50af…4b49 proves.
+  Tests: `tests/test_move_log.gd`, `test_levels.gd::test_later_moves`. Shot: `--levels --session=0x…` (waits for the read).

@@ -50,15 +50,28 @@ const UNLOCK := ["bind", "wake", "join"]
 ## your YUE mints by DysnomiaTime day, PlayerRecord). Each names the move that earns it and what it lights in the world
 ## (Gear's spark, halo, ring and crown; the streak flame on your tower: BarColumns). Nothing is granted here: a level is
 ## done when the chain says so, and an unread fact is "—", never "no".
+## WP 13.13 (2026-12-07, LEARNINGS §80) added five: a room line, a fair round and Fuel (read per wallet from their logs:
+## MoveLog), a first journey and a Beat (a Beat leaves no log; both count from what this machine verified, or a Beat's tx
+## the player gives). Twelve in all.
 const MOVES := [
 	{"id": "second", "title": "A second QING", "call": "CHEON.Su at another QING", "need": {"bars": 2},
 		"plain": "Su at a second territory's pylon: a bar there, and your tower on a second skyline."},
+	{"id": "room", "title": "Say something in a room", "call": "CHOA.Chat(QING, line)", "need": {"move": "room"},
+		"plain": "A line in a QING's room (T): it is written on the chain for good, and it counts like a Su there."},
+	{"id": "fair", "title": "A round at the fair", "call": "a midway ticket (Ⓐ)", "need": {"move": "fair"},
+		"plain": "Buy a ticket at one of the fair's seven stalls and play it: the first lamp toward the rocket."},
 	{"id": "streak3", "title": "Three days running", "call": "a Su (or CHOA.Play) a day", "need": {"streak": 3},
 		"plain": "A move that mints your YUE on three DysnomiaTime days in a row: a flame on your tower while it lasts."},
 	{"id": "three", "title": "Three QINGs", "call": "CHEON.Su at three QINGs", "need": {"bars": 3},
 		"plain": "Bars in three territories: the spark that circles over you."},
+	{"id": "fuel", "title": "Fuel a QING", "call": "Fornax → a QING", "need": {"move": "fuel"},
+		"plain": "Pour Fornax into a territory at its well: every player's Su there earns more, yours included."},
+	{"id": "journey", "title": "A first journey", "call": "a Su at every stop (F8)", "need": {"move": "journey"},
+		"plain": "Plan a road of 3 to 6 QINGs and stamp every stop with a Su: your trail, kept on this machine."},
 	{"id": "lead", "title": "Lead a board", "call": "the most Hypobar at one QING", "need": {"lead": 1},
 		"plain": "More Hypobar at one QING than any player the game knows: the halo."},
+	{"id": "beat", "title": "Make the Heart beat", "call": "META.Beat(Waat)", "need": {"move": "beat"},
+		"plain": "Beat at the Heart once your four holdings are in place. A Beat leaves no log, so it counts from a receipt read here, or a tx you give."},
 	{"id": "week", "title": "Seven days running", "call": "a Su a day for a week", "need": {"streak": 7},
 		"plain": "Seven DysnomiaTime days in a row with a move that mints your YUE."},
 	{"id": "ten", "title": "Ten QINGs", "call": "CHEON.Su at ten QINGs", "need": {"bars": 10},
@@ -69,8 +82,9 @@ const MOVES := [
 
 
 ## Pure: the past-the-beginning facts. `bars_n` -1 = unread; `streak_best` -1 = unread, with `streak_complete` false a
-## floor (more may exist); `leads` -1 = unread; `rank` the ladder place (-1 = not on it) with `rank_ok` = it answered.
-static func moves_facts(bars_n: int, streak_best: int, streak_complete: bool, leads: int, rank: int, rank_ok: bool) -> Dictionary:
+## floor (more may exist); `leads` -1 = unread; `rank` the ladder place (-1 = not on it) with `rank_ok` = it answered;
+## `moves` the later moves (MoveLog.facts(): room/fuel/fair true/false/null, beat/journey true/null).
+static func moves_facts(bars_n: int, streak_best: int, streak_complete: bool, leads: int, rank: int, rank_ok: bool, moves: Dictionary = {}) -> Dictionary:
 	var f := {}
 	for L in MOVES:
 		var need: Dictionary = L["need"]
@@ -89,12 +103,15 @@ static func moves_facts(bars_n: int, streak_best: int, streak_complete: bool, le
 				v = rank <= int(need["rank"])
 			elif rank_ok:
 				v = false
+		elif need.has("move"):
+			v = moves.get(String(need["move"]))
 		f[L["id"]] = v
 	return f
 
 
 ## Pure: how far along each one is, for its row ("3 of 5 QINGs"); "" when unread.
-static func moves_have(bars_n: int, streak_best: int, leads: int, rank: int) -> Dictionary:
+## `notes`: a found move's line (MoveLog.note), or the way to it.
+static func moves_have(bars_n: int, streak_best: int, leads: int, rank: int, notes: Dictionary = {}) -> Dictionary:
 	var h := {}
 	for L in MOVES:
 		var need: Dictionary = L["need"]
@@ -107,6 +124,8 @@ static func moves_have(bars_n: int, streak_best: int, leads: int, rank: int) -> 
 			s = "%d led" % leads
 		elif need.has("rank") and rank >= 1:
 			s = "#%d" % rank
+		elif need.has("move"):
+			s = String(notes.get(String(need["move"]), ""))
 		h[L["id"]] = s
 	return h
 
@@ -137,10 +156,34 @@ static func moves_now() -> Dictionary:
 	var rec_ok := r != null and r.ok
 	var bars_n := Session.bars.size() if Session.bars_block > 0 else -1
 	var leads := Session.leading.size() if Session.bars_block > 0 else -1
+	var ml: MoveLog = Session.moves if Session.moves != null else (MoveLog.of_cache(Session.wallet) if Session.wallet != "" else MoveLog.new())
+	if Session.wallet != "":  # a journey finishes on this machine at any time: read its book each time (a small file)
+		ml.journey = MoveLog.journey_in([JourneyBook.current(Session.wallet)] + JourneyBook.past(Session.wallet))
 	return {
-		"facts": moves_facts(bars_n, r.best if rec_ok else -1, r.complete if rec_ok else false, leads, Session.ladder_rank, Session.ladder_ok),
-		"have": moves_have(bars_n, r.best if rec_ok else -1, leads, Session.ladder_rank),
+		"facts": moves_facts(bars_n, r.best if rec_ok else -1, r.complete if rec_ok else false, leads, Session.ladder_rank, Session.ladder_ok,
+			ml.facts()),
+		"have": moves_have(bars_n, r.best if rec_ok else -1, leads, Session.ladder_rank, move_notes(ml)),
 	}
+
+
+## The later moves' row notes: where and when a found one was made; for the two kept on this machine, how to get one.
+static func move_notes(ml: MoveLog) -> Dictionary:
+	var names := {}
+	for k in ["room", "fuel", "fair"]:
+		var v = ml.get(k)
+		if v is Dictionary and v.has("qing"):
+			names[String(v["qing"])] = String(Registry.get_territory(String(v["qing"])).get("name", ""))
+	for q in names.keys():
+		if String(names[q]) == "":
+			names.erase(q)
+	var out := {}
+	for k in ["room", "fuel", "fair"]:
+		out[k] = MoveLog.note(ml.get(k), names)
+	out["beat"] = ("tx %s… · block %s" % [String(ml.beat["tx"]).left(10), ArcadeScores.grouped(int(ml.beat["block"]))]) if ml.beat is Dictionary \
+		else "no log: Beat here, or give its tx"
+	out["journey"] = ("%d stops · ended block %s" % [int(ml.journey["stops"]), ArcadeScores.grouped(int(ml.journey["block"]))]) if ml.journey is Dictionary \
+		else "none on this machine yet"
+	return out
 
 
 ## Pure: the level you stand at, 0…14: the beginning's required levels done, then each move level done in order.

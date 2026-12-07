@@ -461,6 +461,10 @@
   shot `--journey=practice`). `FirstHour` (over at the first card, 60 min, or Settings "Show everything"; kept): F3/F6/F9/F10
   (`FirstHour.HIDDEN`), the radar's DYSNOMIA mode and the Field's colour modes wait; a new extra key goes in HIDDEN or not
   at all. Tool runs see everything; `--first-hour` previews it.
+- The later moves as levels (WP 13.13, LEARNINGS §80): `MoveLog` (room line = CHOA's Transfer to your YUE + the receipt's room
+  LogEvent; Fuel and a fair ticket from their token's Transfer logs; a Beat leaves NO log: a receipt read here or a tx the player
+  gives, `prove_beat`; a first journey from `JourneyBook`), `Session.moves`, twelve levels past the beginning. Check
+  `tools/live_move_log.gd [-- --wallet=0x… --beat=0x…]`.
 - Phase 9 views (LEARNINGS §79): `--guide=acts|money|cascade|notes`, `--rings` (Field), `--cipher[=N]` (the Room), `--lever`,
   `--alias=<name>` (with `--view=swap_panel`). Judge every new panel at 1280×720: nothing off-screen, nothing under `FS_MIN`.
 - Local cards (Phase 13.9, LEARNINGS §72): `FetAtlas.local(record)` = her cards of the land's hexagram (Entropy mod 64); the ATLAS

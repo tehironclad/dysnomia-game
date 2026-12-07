@@ -556,6 +556,11 @@ func _alerts_preview() -> void:
 	if _levels:
 		for i in 30:
 			await process_frame
+		var sess = root.get_node("Session")
+		if sess.wallet != "":  # the later moves' read (MoveLog, ~15 s) lands after the YUE record
+			var waited_from := Time.get_ticks_msec()
+			while (sess.moves == null or int(sess.moves.block) < 0) and Time.get_ticks_msec() - waited_from < 90000:
+				await process_frame
 		load("res://scripts/ui/levels_panel.gd").open(root, "Finish the beginning levels to travel to more territories. (PREVIEW: --levels)")
 		for i in 40:
 			await process_frame

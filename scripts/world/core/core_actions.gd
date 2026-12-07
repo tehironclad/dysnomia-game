@@ -280,6 +280,9 @@ func _do_beat(p: Dictionary) -> void:
 	Acts.set_flag(Session.wallet, "beat")
 	hud.ticker("YOUR BEAT · %s · block %d" % [_tname(), res["block"]], Color("#64e3a8"))
 	action.set_status("The Heart beat: mined in block %d, status 1." % res["block"], Color("#64e3a8"))
+	MoveLog.add_beat(Session.wallet, String(res.get("hash", "")), int(res["block"]))  # a Beat leaves no log: its receipt is the proof
+	if Session.moves != null:
+		Session.moves.beat = {"tx": String(res.get("hash", "")).to_lower(), "block": int(res["block"])}
 	beat_confirmed.emit(int(res["block"]))
 	if not JourneyBook.on_beat(Session.wallet, qing, int(res["block"])).is_empty():
 		hud.ticker("🛞 THE END OF THE TRAIL · a Beat at %s · block %d" % [_tname(), res["block"]], Color("#ffd27a"))
