@@ -310,7 +310,13 @@ func _ready() -> void:
 			hud.ticker("LEAD TAKEN · %s · block %d" % [String(Registry.get_territory(a).get("name", a)), block], Color("#ffd27a"), 60.0))
 	guide = GuidePanel.new()
 	guide.set_anchors_preset(Control.PRESET_TOP_RIGHT)
-	guide.position = Vector2(-560, 130)
+	guide.grow_horizontal = Control.GROW_DIRECTION_BEGIN  # the right edge stays on screen however wide a page is
+	guide.offset_right = -16
+	guide.offset_left = -16 - 520
+	guide.offset_top = 130
+	guide.anchor_bottom = 1.0
+	guide.offset_bottom = -110  # above the HERE line and the key hints
+	guide.fit_screen()
 	_panels.add_child(guide)
 	pause = PauseMenu.new()
 	_panels.add_child(pause)

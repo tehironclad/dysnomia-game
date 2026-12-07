@@ -548,7 +548,7 @@ P7  [x] 7.1 [x] 7.2 [x] 7.3 [x] 7.4 [x] 7.5 [x] 7.6           ── M4 v2.0  (2
 P8  optional, not started. The .fkc cartridges are 6502 programs (some animated), so showing them
     needs a 6502 emulator. Nym has no known address. DEFCON and the Federal Worker quest need their
     source content first.
-P9  [x] 9.1 [x] 9.2 [x] 9.3 [x] 9.4 [x] 9.5 [x] 9.6 [x] 9.7 [x] 9.8 [x] 9.9 [x] 9.10 [x] 9.11 [x] 9.12 [x] 9.13 [x] 9.14 [x] 9.15   (2026-12-01; screenshot review still owed, §6.6)
+P9  [x] 9.1 [x] 9.2 [x] 9.3 [x] 9.4 [x] 9.5 [x] 9.6 [x] 9.7 [x] 9.8 [x] 9.9 [x] 9.10 [x] 9.11 [x] 9.12 [x] 9.13 [x] 9.14 [x] 9.15   (2026-12-01; screenshot review done 2026-12-07, LEARNINGS §79)
 P10 [x] 10.1 [x] 10.2 [x] 10.3 [x] 10.4 [x] 10.5 [x] 10.6   (2026-12-03; 10.4 records 3 places outside their design quarter; eight checks, two pair states, LEARNINGS §37)
 P11 [x] 11.K [x] 11.P1 [x] 11.P2 [x] 11.P3 [x] 11.P4 [x] 11.W1 [x] 11.W2 [x] 11.W3 [x] 11.W4 [x] 11.W5 [x] 11.L1 [x] 11.L2 [x] 11.L3 [x] 11.L4 [x] 11.L5 [x] 11.L6   (2026-12-03; no fractals left in the ground, sky, pictures or players)
     [x] 11.H1 [x] 11.H2 [x] 11.O   (2026-12-04; her pairs and SHA steps, from her notebook read in full; seen from outside)

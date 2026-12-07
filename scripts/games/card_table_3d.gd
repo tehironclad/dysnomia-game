@@ -182,6 +182,8 @@ func _build_dealer(wood: StandardMaterial3D) -> void:
 	_dealer.rotation_degrees.x = -25.0  # an upright card behind the shoe, leaning back
 	_dealer.position = Vector3(0, TOP + 0.24, -0.7)
 	_dealer.text = "DEALT BY THE CHAIN"
+	_dealer.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART  # a long line wraps to the board, never past it
+	_dealer.width = 0.58 / _dealer.pixel_size
 	add_child(_dealer)
 	var board := MeshInstance3D.new()  # the sign's board and its post
 	var bb := BoxMesh.new()
@@ -336,6 +338,10 @@ func set_seats(seats: Array) -> void:
 
 ## The dealer plaque across the table (which block dealt).
 func set_dealer(text: String) -> void:
+	var longest := 0
+	for ln in text.split("\n"):
+		longest = maxi(longest, ln.length())
+	_dealer.font_size = 44 if longest <= 20 else 28  # a long line in smaller type, wrapped to the board
 	_dealer.text = text
 
 

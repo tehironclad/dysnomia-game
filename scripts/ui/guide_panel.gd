@@ -21,6 +21,7 @@ var _title: Label
 var _tabs: Dictionary = {}
 var _list: RichTextLabel
 var _cascade_view: CascadeView
+var _scroll: ScrollContainer
 var _cascade: Dictionary = {}
 var _cascade_key := ""
 var _cascade_at := -1000.0
@@ -44,6 +45,9 @@ func _init() -> void:
 	_title.theme_type_variation = "DisplayLabel"
 	_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	head.add_child(_title)
+	var tabs := HBoxContainer.new()  # the tabs on their own row: title + four tabs on one ran past a 1280 px screen
+	tabs.add_theme_constant_override("separation", 6)
+	col.add_child(tabs)
 	for p in PAGES:
 		var b := Button.new()
 		b.text = {"acts": "The acts", "money": "Money", "cascade": "Cascade", "notes": "Notes"}[p]
@@ -51,11 +55,21 @@ func _init() -> void:
 		b.focus_mode = Control.FOCUS_NONE
 		b.add_theme_font_size_override("font_size", DeepFieldTheme.FS_CAPTION)
 		b.pressed.connect(set_page.bind(p))
-		head.add_child(b)
+		tabs.add_child(b)
 		_tabs[p] = b
+	# The pages' body: grows to fit (the front door's column scrolls itself) until `fit_screen`
+	# gives the panel a height, then it scrolls inside it.
+	_scroll = ScrollContainer.new()
+	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_scroll.mouse_filter = Control.MOUSE_FILTER_PASS
+	col.add_child(_scroll)
+	var body := VBoxContainer.new()
+	body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_scroll.add_child(body)
 	_cascade_view = CascadeView.new()
 	_cascade_view.visible = false
-	col.add_child(_cascade_view)
+	body.add_child(_cascade_view)
 	_list = RichTextLabel.new()
 	_list.bbcode_enabled = true
 	_list.fit_content = true
@@ -67,7 +81,7 @@ func _init() -> void:
 	_list.add_theme_font_size_override("normal_font_size", DeepFieldTheme.FS_CAPTION)
 	_list.add_theme_font_size_override("bold_font_size", DeepFieldTheme.FS_CAPTION)
 	_list.add_theme_font_size_override("mono_font_size", DeepFieldTheme.FS_CAPTION)
-	col.add_child(_list)
+	body.add_child(_list)
 
 
 func _ready() -> void:
@@ -94,12 +108,21 @@ func cycle() -> void:
 	else:
 		visible = false
 		return
+	_scroll.scroll_vertical = 0
 	refresh()
 
 
 func set_page(p: String) -> void:
 	page = p if p in PAGES else "acts"
+	_scroll.scroll_vertical = 0
 	refresh()
+
+
+## Over the world: the panel keeps the height its host gives it and its pages scroll
+## (a long page, the cascade's eight steps, ran off the bottom of a 720 px screen).
+func fit_screen() -> void:
+	_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
+	_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 
 
 func refresh() -> void:

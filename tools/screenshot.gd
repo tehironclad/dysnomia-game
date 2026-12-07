@@ -96,6 +96,11 @@ var _alert_panel := false
 var _radar := ""  ## --radar=here|dysnomia: the radar shown in that mode (WP 12.2)
 var _levels := false  ## --levels: the beginning levels panel (WP 12.1), for this --session wallet or none
 var _report := false  ## --report: your report card (F9): Iris, Thistle, Report Card (real reads with --session=0x…)
+var _guide := ""  ## --guide=acts|money|cascade|notes: the territory's Guide on that page (cascade reads with --session)
+var _rings := false  ## --rings: the Field's Rings I–V overlay (WP 9.9)
+var _cipher := -2  ## --cipher[=N]: the hall computer's room cipher (WP 9.12), N = a guess to try
+var _lever := false  ## --lever: PREVIEW of "why your bars moved" (WP 9.2) from real reads at the head, no Su
+var _alias := ""  ## --alias=<name>: the Swap Hall's token alias (WP 9.15), kept in a scratch file, never the player's
 var _journey := ""  ## --journey=plan|trail|practice: your journey panel (F8); trail/practice = a PREVIEW journey along the first suggested route
 var _book := ""  ## --book[=page]: her Specimen Book open (F6), once the hunt index is read (with --book-write the arrival is recorded first)
 var _tg := ""  # dock | bar | history | tv: wait for the server's Telegram lines (--net-url + a bridging server), then show them
@@ -142,6 +147,18 @@ func _initialize() -> void:
 			_chat = a.substr(7)
 		elif a.begins_with("--chat-text="):
 			_chat_text = a.substr(12)
+		elif a.begins_with("--guide="):
+			_guide = a.substr(8)
+		elif a == "--rings":
+			_rings = true
+		elif a == "--cipher":
+			_cipher = -1
+		elif a.begins_with("--cipher="):
+			_cipher = int(a.substr(9))
+		elif a == "--lever":
+			_lever = true
+		elif a.begins_with("--alias="):
+			_alias = a.substr(8)
 		elif a.begins_with("--party="):
 			_party = a.substr(8)
 		elif a.begins_with("--chat-replay="):
@@ -358,6 +375,8 @@ func _run() -> void:
 			await process_frame
 		if current_scene and current_scene.has_method("preview_update"):
 			current_scene.preview_update(_update)
+	if _guide != "" or _rings or _cipher > -2 or _lever or _alias != "":
+		await _phase9_preview()
 	var cam: Camera3D = null
 	var from := Transform3D()
 	if _away or _alert_replay > 0 or _alert_panel or _levels or _radar != "" or _book != "" or _journey != "" or _report:
@@ -682,6 +701,68 @@ func _invite_preview() -> void:
 
 ## A PREVIEW journey for the panel's picture: the first route suggested from here, stamped by three real recent blocks
 ## (their hashes decide the roads); the txs are zeros and the cards are made up for the picture. Nothing is kept.
+## Phase 9's views for their screenshot review (REWORK_PLAN §6.6).
+func _phase9_preview() -> void:
+	for i in 40:
+		await process_frame
+	var sc = current_scene
+	if _guide != "" and sc and sc.get("guide") != null:
+		if not sc.guide.visible:
+			sc.guide.toggle()
+		sc.guide.set_page(_guide)
+		var t0 := Time.get_ticks_msec()
+		while _guide == "cascade" and String(sc.guide.get("_cascade").get("error", "")) == "reading…" and Time.get_ticks_msec() - t0 < 90000:
+			await process_frame
+		for i in 20:
+			await process_frame
+	if _rings and sc and sc.get("_rings") != null:
+		sc._rings.toggle()
+		for i in 30:
+			await process_frame
+	if _cipher > -2 and sc and sc.get("_cipher") != null:
+		sc._cipher.open_for(sc.territory)
+		if _cipher >= 0:
+			sc._cipher.guess(_cipher)
+		for i in 10:
+			await process_frame
+	if _lever and sc and sc.get("actions") != null:
+		var acts = sc.actions
+		var ses = root.get_node("Session")
+		var ps = ses.player
+		var q := String(root.get_node("GameManager").territory_address).to_lower()
+		var chain = root.get_node("Chain")
+		var head: Dictionary = await chain.rpc.block_number()
+		var hb: int = int(head.get("block", -1)) if head.get("ok", false) else -1
+		var bars = ses.bars.get(q, [])
+		var hy = bars[0] if bars is Array and bars.size() >= 2 else PackedInt64Array()
+		var ep = bars[1] if bars is Array and bars.size() >= 2 else PackedInt64Array()
+		var BL = load("res://scripts/state/bar_lever.gd")
+		var fx: Array = await BL.read_fornax(String(ses.wallet), String(ps.lau) if ps else "", q, hb) if hb > 0 else [PackedInt64Array(), PackedInt64Array()]
+		acts._open_action("PREVIEW · why your bars moved")
+		var lines: PackedStringArray = BL.card(String(sc.territory.get("name", "")), hb, [PackedInt64Array(), hy], [PackedInt64Array(), ep], fx[0], fx[1])
+		lines.append("PREVIEW (--lever): no Su was made; 'before' is unread (—), 'after' is your bars here now; both Fornax balances are real reads at that block.")
+		acts.action.set_body("\n".join(lines))
+		for i in 10:
+			await process_frame
+	if _alias != "":
+		var TA = load("res://scripts/state/token_alias.gd")
+		TA.path = "user://screenshot_token_aliases.cfg"  # a scratch file: the player's aliases are never touched
+		var t0 := Time.get_ticks_msec()
+		var sp = null
+		while sp == null and Time.get_ticks_msec() - t0 < 90000:
+			for n in root.find_children("*", "", true, false):
+				if n.has_method("_set_alias") and n.visible and not (n.get("board") as Dictionary).is_empty() and int(n.get("_sel")) >= 0:
+					sp = n
+					break
+			await process_frame
+		if sp:
+			sp._alias.text = _alias
+			sp._set_alias()
+			for i in 10:
+				await process_frame
+		DirAccess.remove_absolute(ProjectSettings.globalize_path(TA.path))
+
+
 ## A PREVIEW practice journey: the first suggested route, its first two stops "reached" at real blocks (their real hashes
 ## decide the road), the house's real hand. Nothing kept.
 func _journey_practice(jp) -> void:

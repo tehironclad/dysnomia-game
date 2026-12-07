@@ -509,7 +509,7 @@ func _build_ui() -> void:
 			filters.erase("organism")
 		_refresh_results())
 	orow.add_child(_org_pick)
-	_results_head = _label("", "MonoLabel", 12)
+	_results_head = _label("", "MonoLabel", DeepFieldTheme.FS_MIN)
 	left.add_child(_results_head)
 	_results = Tree.new()
 	_results.columns = 3
@@ -536,7 +536,7 @@ func _build_ui() -> void:
 			_select(int(it.get_metadata(0)), false))
 	_results.item_activated.connect(_warp)
 	left.add_child(_results)
-	_note = _label("", "MutedLabel", 12)
+	_note = _label("", "MutedLabel", DeepFieldTheme.FS_MIN)
 	left.add_child(_note)
 	var modes := HBoxContainer.new()
 	modes.add_theme_constant_override("separation", 6)
@@ -570,7 +570,7 @@ func _build_ui() -> void:
 		_grow_index = 0
 		_grow_t = 0.0)
 	left.add_child(grow)
-	_info = _label("", "MonoLabel", 12)
+	_info = _label("", "MonoLabel", DeepFieldTheme.FS_MIN)
 	left.add_child(_info)
 	# Right: the dossier and the Warp button
 	var right := VBoxContainer.new()
@@ -586,7 +586,7 @@ func _build_ui() -> void:
 	var devp := PanelContainer.new()
 	devp.visible = false
 	right.add_child(devp)
-	_dev = _label("", "MonoLabel", 13)
+	_dev = _label("", "MonoLabel", DeepFieldTheme.FS_MIN)
 	devp.add_child(_dev)
 	_warp_btn = Button.new()
 	_warp_btn.visible = false
@@ -602,7 +602,7 @@ func _build_ui() -> void:
 	right.add_child(_warp_btn)
 	var legend := PanelContainer.new()
 	right.add_child(legend)
-	legend.add_child(_label("◇  each mark: its organism's die (her drawing), in its laminate's colour\n●  the dot in it: %s\n◌  warm halo: a developed QING (bigger = higher tier)\n◯  ice ring: yours (founded, or your bars)\n◎  white ring: you are here" % "organism (the kingdom she pairs it with) / development / laminate / age / heat", "MutedLabel", 12))
+	legend.add_child(_label("◇  a mark: its organism's die, in its laminate\n●  its dot: the colour mode\n◌  warm halo: developed (bigger = higher)\n◯  ice ring: yours\n◎  white ring: you are here", "MutedLabel", DeepFieldTheme.FS_MIN))
 	var hint := _label("drag / arrows  turn   ·   wheel / %s %s  zoom   ·   click  select   ·   %s  search   ·   %s %s  next / previous   ·   Enter  fly · warp   ·   %s  warp   ·   %s  rings I–V   ·   Esc  back   ·   %s  how is this drawn" % [
 		key("field_zoom_in"), key("field_zoom_out"), key("field_search"),
 		key("field_prev"), key("field_next"), key("field_warp"), key("field_rings"), key("inspect")])
@@ -612,13 +612,15 @@ func _build_ui() -> void:
 	ui.add_child(hint)
 	_rings = RingsOverlay.new()
 	ui.add_child(_rings)
+	# The rings reach past the list: the finder steps aside while they are shown.
+	_rings.visibility_changed.connect(func(): panel.visible = not _rings.visible)
 	_tip = PanelContainer.new()
 	_tip.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_tip.visible = false
 	var tsb := DeepFieldTheme.panel_style(DeepFieldTheme.ICE.darkened(0.3))
 	tsb.bg_color.a = 0.9
 	_tip.add_theme_stylebox_override("panel", tsb)
-	_tip_label = _label("", "MonoLabel", 12)
+	_tip_label = _label("", "MonoLabel", DeepFieldTheme.FS_MIN)
 	_tip_label.autowrap_mode = TextServer.AUTOWRAP_OFF
 	_tip.add_child(_tip_label)
 	ui.add_child(_tip)

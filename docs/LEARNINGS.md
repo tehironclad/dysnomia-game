@@ -2968,3 +2968,25 @@ first hour is: the Nothing → a town → one Su → your first card → a first
   opt-in (`Config.season_on_clock`). Not hidden, ours: F4 (the beginning levels) and F8 (the journey): they ARE the
   first hour. Shots: `--scene=res://scenes/field/field.tscn --first-hour`, `--first-hour --toggle=help`.
 
+## 79. The Phase 9 screenshot review (2026-12-07, REWORK_PLAN §6.6)
+Every Phase 9 WP was rendered (lavapipe, 1280×720, MrStu QING, a read-only session) and judged against the house rules
+(type never under `FS_MIN`, nothing off-screen, no third-party names in the game's text, unread = "—", PREVIEW on made-up
+pictures). New screenshot flags for these views: `--guide=acts|money|cascade|notes` (the Guide's page, cascade read
+waited for), `--rings` (the Field's Rings I–V), `--cipher[=N]` (the Room's cipher, N exponent guesses), `--lever` (the
+"why your bars moved" card from a real Fornax read at the head; PREVIEW), `--alias=<name>` (the token alias, written to a
+scratch file that is deleted after).
+- Fine as built: 9.2 the lever (the LAU's Fornax shows "—" until the LAU is read), 9.5 the Pact Forge, 9.6/9.7 the acts
+  page, 9.11 the Long Trail cart, 9.12 the cipher, 9.15 the alias (the token card's mono text is `MonoLabel`, at the floor).
+- Fixed: the Guide (9.1/9.13) overflowed the right edge in a territory (it was placed at x = −560 from an anchor of 0):
+  now anchored top-right, 520 wide, its tabs on their own row under the title; over the world it ends above the key
+  hints and its pages scroll (`GuidePanel.fit_screen`; the front door's column scrolls itself, so there it still grows). The identity card's sigil (9.3) row
+  squeezed the verdict beside the name: the verdict line sits under the name, and the stat grid is two columns only when
+  the card is ≥ 600 wide. The Seal (9.4) drew its slot numbers, riddle and disclaimer at 9–13 px: now `FS_MIN`/
+  `FS_LEAD`/`FS_CAPTION` in `MUTED`. Rings I–V (9.9) drew ring names at 9–12 px: now `FS_MIN`/`FS_CAPTION`, the captions
+  in `MUTED`, each ring's label on its own line in the gap before its first name, and the Field's finder steps aside
+  while the rings are shown; the Field's own legend and mono lines (12–13 px) went to `FS_MIN` and the legend got shorter. The Folklore
+  Duel (9.10) looked from high behind one seat: the dealer's sign (a one-line text far wider than its board) sat under
+  the round's headline and the cards were specks; the camera now sits between both seats, close over the hands,
+  `CardTable3D`'s dealer sign wraps to its board (smaller type for a long line), and the floating stat name shows only
+  while you pick (the verdict headline names it after). The biorhythm cabinet's title named a third-party game: now
+  "Biorhythms" (spine §6).

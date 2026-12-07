@@ -461,6 +461,8 @@
   shot `--journey=practice`). `FirstHour` (over at the first card, 60 min, or Settings "Show everything"; kept): F3/F6/F9/F10
   (`FirstHour.HIDDEN`), the radar's DYSNOMIA mode and the Field's colour modes wait; a new extra key goes in HIDDEN or not
   at all. Tool runs see everything; `--first-hour` previews it.
+- Phase 9 views (LEARNINGS §79): `--guide=acts|money|cascade|notes`, `--rings` (Field), `--cipher[=N]` (the Room), `--lever`,
+  `--alias=<name>` (with `--view=swap_panel`). Judge every new panel at 1280×720: nothing off-screen, nothing under `FS_MIN`.
 - Local cards (Phase 13.9, LEARNINGS §72): `FetAtlas.local(record)` = her cards of the land's hexagram (Entropy mod 64); the ATLAS
   Duel deals your hand from them in a territory (the ATLAS plays all 5,790); unread = the whole ATLAS.
 - Her moieties (`Moiety`, LEARNINGS §44): ■ Raven (more Hypobar) / ◆ Eagle (more Epibar) from a player's own bars; yours on

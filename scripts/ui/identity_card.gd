@@ -77,6 +77,8 @@ func _init() -> void:
 	col.add_child(_reason)
 	var grid := GridContainer.new()  # the four bodies, two by two: each its contract's package, name, organism, verdict
 	grid.columns = 2
+	_grid = grid
+	resized.connect(_fit_grid)
 	grid.add_theme_constant_override("h_separation", 14)
 	grid.add_theme_constant_override("v_separation", 4)
 	col.add_child(grid)
@@ -108,7 +110,7 @@ func _init() -> void:
 		d.add_theme_font_size_override("font_size", DeepFieldTheme.FS_CAPTION)
 		d.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		d.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		line.add_child(d)
+		names.add_child(d)  # under the name: beside it, a half-width cell left the verdict a word a line
 		var org := Label.new()
 		org.theme_type_variation = "MutedLabel"
 		org.add_theme_font_size_override("font_size", DeepFieldTheme.FS_CAPTION)
@@ -117,6 +119,7 @@ func _init() -> void:
 		org.tooltip_text = SpecimenPlate.short_line(art)
 		org.mouse_filter = Control.MOUSE_FILTER_PASS
 		names.add_child(org)
+		names.move_child(org, 1)  # name, organism, then the verdict
 		_bodies[h[0]] = {"dot": l, "detail": d, "plate": plate}
 	_pkg_row = HBoxContainer.new()
 	_pkg_row.add_theme_constant_override("separation", 12)
@@ -448,3 +451,11 @@ func show_package(d: Dictionary, note: String = "") -> void:
 		"are the site's; the kingdom sigils on the banks are ours.") % [
 		String(d.shio), int(d.block)]
 
+
+var _grid: GridContainer
+
+
+## The four bodies two by two when there is room, else one under another (the front door's column is narrow).
+func _fit_grid() -> void:
+	if _grid:
+		_grid.columns = 2 if size.x >= 600.0 else 1

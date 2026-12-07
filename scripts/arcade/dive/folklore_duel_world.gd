@@ -36,9 +36,10 @@ func _build() -> void:
 	table.face_of = _face
 	var g = game
 	table.set_dealer(g.dealer_line() if g else "")
-	var eye := CardTable3D.seat_eye(0)
-	camera.transform = Transform3D(eye.basis, eye.origin + Vector3(0, 0.35, 0.35))
-	camera.look_at(Vector3(0, CardTable3D.TOP, -0.1), Vector3.UP)
+	# Between the two seats, close over both hands: the cards read, and the dealer's
+	# sign stays at the top of the frame, clear of the round's headline.
+	camera.position = Vector3(0, CardTable3D.TOP + 0.62, 1.12)
+	camera.look_at(Vector3(0, CardTable3D.TOP, 0.0), Vector3.UP)
 
 
 ## Card id → [its title, the stat in play, ink].
@@ -65,7 +66,7 @@ func _sync(_delta: float) -> void:
 		table.show_hands(hands, key[0] != _shown[0])
 		_shown = key
 	table.set_seats([{"name": "YOU", "total": int(g.my_stats()[g.pick]), "total_text": g.stat_text(g.mine, g.pick) if g.mine >= 0 else "",
-			"turn": g.phase == "pick", "note": g.stat_names()[g.pick]},
+			"turn": g.phase == "pick", "note": g.stat_names()[g.pick] if g.phase == "pick" else ""},  # the verdict names it once shown
 		{"name": g.foe_name(), "total": int(g.their_stats()[g.pick]) if show_theirs else -1,
 			"total_text": g.stat_text(g.theirs, g.pick) if show_theirs and g.theirs >= 0 else "", "turn": false, "note": ""}])
 

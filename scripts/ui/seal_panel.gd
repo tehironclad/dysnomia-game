@@ -119,7 +119,6 @@ func _draw() -> void:
 	var gold := Color("#ffd36b")
 	var ice := Color("#7fe9ff")
 	var mag := Color("#ff4fd8")
-	var dim := Color("#5d6578")
 	var font := ThemeDB.fallback_font
 	# The ouroboros: a ring that swallows its own tail (a head wedge at the top).
 	var ring_c := gold if state == "open" else (mag if state == "jam" else Color("#9d8cff"))
@@ -134,16 +133,16 @@ func _draw() -> void:
 		draw_circle(p, SLOT_R, Color(0.03, 0.03, 0.06))
 		draw_arc(p, SLOT_R, 0, TAU, 40, Color(col, 0.9 if on else 0.4), 2.0 if on else 1.0, true)
 		_glyph(p, int(seal["counts"][i]), col)
-		draw_string(font, p + Vector2(-4, SLOT_R + 13), str(i + 1), HORIZONTAL_ALIGNMENT_LEFT, -1, 11, dim)
-	var y := c.y + RING_R + 52
-	draw_string(font, Vector2(0, y), String(seal["riddle"]["text"]), HORIZONTAL_ALIGNMENT_CENTER, size.x, 18, Color(0.92, 0.9, 1.0))
+		draw_string(font, p + Vector2(-6, SLOT_R + 22), str(i + 1), HORIZONTAL_ALIGNMENT_LEFT, -1, DeepFieldTheme.FS_MIN, DeepFieldTheme.MUTED)
+	var y := c.y + RING_R + 64  # type from the house scale, never under FS_MIN (the Phase 9 review found 11–18 px)
+	draw_string(font, Vector2(0, y), String(seal["riddle"]["text"]), HORIZONTAL_ALIGNMENT_CENTER, size.x, DeepFieldTheme.FS_LEAD, Color(0.92, 0.9, 1.0))
 	var sub := "1–9 or click: press a symbol in · three in, and it opens or jams · Esc: step back"
 	if state == "jam":
 		sub = "It jams. The symbols slide back out."
 	elif state == "open":
 		sub = reveal
-	draw_string(font, Vector2(0, y + 26), sub, HORIZONTAL_ALIGNMENT_CENTER, size.x, 13, gold if state == "open" else (mag if state == "jam" else dim))
-	draw_string(font, Vector2(0, y + 46), "A puzzle of this place, not chain data.", HORIZONTAL_ALIGNMENT_CENTER, size.x, 11, dim)
+	draw_string(font, Vector2(0, y + 34), sub, HORIZONTAL_ALIGNMENT_CENTER, size.x, DeepFieldTheme.FS_CAPTION, gold if state == "open" else (mag if state == "jam" else DeepFieldTheme.MUTED))
+	draw_string(font, Vector2(0, y + 62), "A puzzle of this place, not chain data.", HORIZONTAL_ALIGNMENT_CENTER, size.x, DeepFieldTheme.FS_MIN, DeepFieldTheme.MUTED)
 
 
 ## An original glyph: k marks in a ring (a dot for 1), with a centre stroke turned by k.

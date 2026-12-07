@@ -35,7 +35,7 @@ func _draw() -> void:
 	draw_rect(Rect2(Vector2.ZERO, size), Color(0.0, 0.0, 0.02, 0.55))
 	# The Kronecker point.
 	draw_circle(c, 5.0 + sin(_t * 2.0), GOLD)
-	draw_string(font, c + Vector2(-60, -12), "VOID · K⁰ = [1]", HORIZONTAL_ALIGNMENT_CENTER, 120, 12, GOLD)
+	draw_string(font, c + Vector2(-110, -14), "VOID · K⁰ = [1]", HORIZONTAL_ALIGNMENT_CENTER, 220, DeepFieldTheme.FS_CAPTION, GOLD)
 	var rings: Array = DysnomiaRings.RINGS
 	for k in rings.size():
 		var ring: Dictionary = rings[k]
@@ -48,21 +48,27 @@ func _draw() -> void:
 					draw_arc(c, r, TAU * s / 48.0, TAU * (s + 1) / 48.0, 4, Color(DARK, 0.7), 1.0, true)
 		else:
 			draw_arc(c, r, 0, TAU, 96, Color(col, 0.45), 1.2, true)
-		draw_string(font, c + Vector2(-r - 4, 4) - Vector2(36, 0), "RING %s" % ring["n"], HORIZONTAL_ALIGNMENT_RIGHT, 36, 10, col)
 		var names: Array = ring["names"]
+		# The ring's own label sits on its line, in the gap before its first name (near the top,
+		# clear of the Field's list on the left); it turns with the names.
+		var spin := _t * 0.02 * (1 if k % 2 == 0 else -1)
+		var la := -PI * 0.5 + TAU * (0.5 * (k % 2) - 0.5) / maxi(names.size(), 1) + spin
+		var lp := c + Vector2(cos(la), sin(la)) * r
+		draw_rect(Rect2(lp - Vector2(40, 13), Vector2(80, 24)), Color(0.0, 0.0, 0.02, 0.85))
+		draw_string(font, lp + Vector2(-40, 6), "RING %s" % ring["n"], HORIZONTAL_ALIGNMENT_CENTER, 80, DeepFieldTheme.FS_MIN, col)
 		for i in names.size():
 			var nm: String = names[i]
 			if nm == "VOID":
 				continue  # drawn at the centre
-			var a := -PI * 0.5 + TAU * (i + 0.5 * (k % 2)) / names.size() + _t * 0.02 * (1 if k % 2 == 0 else -1)
+			var a := -PI * 0.5 + TAU * (i + 0.5 * (k % 2)) / names.size() + spin
 			var p := c + Vector2(cos(a), sin(a)) * r
 			var live := DysnomiaRings.state(nm) == "live"
 			draw_circle(p, 3.0, LIT if live else Color(0, 0, 0))
 			if not live:
 				draw_arc(p, 3.0, 0, TAU, 12, DARK, 1.0, true)
-			draw_string(font, p + Vector2(-50, -6), nm, HORIZONTAL_ALIGNMENT_CENTER, 100, 11, LIT if live else DARK)
+			draw_string(font, p + Vector2(-90, -8), nm, HORIZONTAL_ALIGNMENT_CENTER, 180, DeepFieldTheme.FS_MIN, LIT if live else DARK)
 			if not live:
-				draw_string(font, p + Vector2(-50, 14), "not deployed", HORIZONTAL_ALIGNMENT_CENTER, 100, 9, DARK)
-	draw_string(font, Vector2(24, size.y - 64), "RINGS I–V · " + DysnomiaRings.SOURCE, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, DARK)
+				draw_string(font, p + Vector2(-90, 22), "not deployed", HORIZONTAL_ALIGNMENT_CENTER, 180, DeepFieldTheme.FS_MIN, DARK)
+	draw_string(font, Vector2(24, size.y - 96), "RINGS I–V · " + DysnomiaRings.SOURCE, HORIZONTAL_ALIGNMENT_RIGHT, size.x - 48, DeepFieldTheme.FS_MIN, DeepFieldTheme.MUTED)
 	var key := ControlsHelp.key_of("field_rings")
-	draw_string(font, Vector2(24, size.y - 48), "lit = deployed · dark = not deployed (lights when its address is verified) · %s close" % key, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, DARK)
+	draw_string(font, Vector2(24, size.y - 70), "lit = deployed · dark = not deployed (lights when its address is verified) · %s close" % key, HORIZONTAL_ALIGNMENT_RIGHT, size.x - 48, DeepFieldTheme.FS_MIN, DeepFieldTheme.MUTED)

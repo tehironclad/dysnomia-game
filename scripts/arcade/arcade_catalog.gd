@@ -123,7 +123,7 @@ const STUDIO := [
 		"blurb": "A virtual VIC-II: Commodore 64 sprites, drawn the old way."},
 	{"id": "site_super8", "title": "Tiger Super8", "path": "/apps/tiger-super8.html", "cover": "tiger-super8.webp",
 		"blurb": "A planar mesh editor: warp brush, mirror symmetry, USDA export."},
-	{"id": "site_biorhythm", "title": "Vaesen Biorhythms", "path": "/apps/biorhythm.html", "cover": "biorhythm.webp",
+	{"id": "site_biorhythm", "title": "Biorhythms", "path": "/apps/biorhythm.html", "cover": "biorhythm.webp",  # spine §6: no third-party names in the game's text
 		"blurb": "Physical, emotional and intellectual cycles with her Auncient VM's integer sines."},
 ]
 const SITE_COVERS := "res://assets/arcade/site/"
