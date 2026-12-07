@@ -50,6 +50,8 @@ var score: TerritoryScore
 var border: BorderRing
 var roads: TerritoryRoads  # the Core's ring road and roads to every place (scripts/world/roads/)
 var rocks: RockField
+## Her organism's kin over the outer land (HabitatField, LEARNINGS §69).
+var habitat_field: HabitatField
 var chat_life: ChatLife  # room chat in the world: bubbles, echoes, glow, tower markers
 var steles: QuarterSteles  # her segments marked on the land, one stele per quarter (scripts/world/book/)
 var engine_house: EngineHouse  # her engine house in the east quarter (scripts/games/her/)
@@ -139,6 +141,7 @@ func _ready() -> void:
 	Config.register_terrain(terrain.material)
 	await _step("ground", "Raising the Core…")
 	sky.setup(terrain.params, String(territory["address"]), territory)
+	sky.set_latitude(terrain.habitat.get("climate", {}))  # the sun's path tilts with the latitude (Habitat)
 	Config.register_sky(sky.material)
 	LoadProfile.mark("sky")
 	Config.auto_changed.connect(func(t): hud.ticker(t, DeepFieldTheme.ICE, 14.0))
@@ -735,6 +738,8 @@ func _frame(view: String) -> void:
 		camera.position = Vector3(eye.x, terrain.get_height_at(eye.x, eye.y) + 2.6, eye.y)
 		camera.look_at(Vector3(c.x, y + (2.0 if side == "e" else 0.2), c.y))
 		camera.fov = 55.0
+	elif view == "habitat" and habitat_field and not habitat_field.spots.is_empty():  # her organism's kin (HabitatField)
+		habitat_field.frame(camera, terrain.get_height_at)
 	elif view == "relief":  # from the highest ground, back over the terraces
 		terrain.frame_relief(camera)
 	elif (view.begins_with("swap") or view.begins_with("yue")) and exchanges:
@@ -1103,6 +1108,14 @@ func _build_rocks() -> void:
 	add_child(rocks)
 	rocks.build(String(territory["address"]), func(x, z): return terrain.get_height_at(x, z), roads.field, places,
 		Shares.crowd(1000) / 1000.0, c)
+	# Her engine house stands off the east road (built after the stones): her kin keep clear of it too.
+	for side in [1.0, -1.0]:
+		places.append({"at": c + Vector2(EngineHouse.AT_M, EngineHouse.OFF_ROAD_M * side), "r": 18.0})
+	habitat_field = HabitatField.new()
+	add_child(habitat_field)
+	habitat_field.build(String(territory["address"]), terrain.habitat, func(x, z): return terrain.get_height_at(x, z),
+		roads.field, places, Shares.crowd(1000) / 1000.0, c)
+	Inspector.register(habitat_field, "Habitat", Habitat.explain(terrain.habitat))
 
 
 func _build_roads() -> void:

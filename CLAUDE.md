@@ -429,6 +429,12 @@
   `PlayerState.holdings_read`: sound/cracked/off/grey; grey = unread, never off; it rolls only on the probe's word) drawn by
   `WagonView` under the Heart's Beat panel (`CoreActions._show_wagon`; fixes via `ReactorMoves.open_swap/open_holdings`);
   `Wagon.short` is the HUD tracker's Beat line. Shot: `--view=hud --open=beat --session=0x…`.
+- Every QING its own place (Phase 13.6, LEARNINGS §69, docs/DESIGN_UNIQUE_QINGS_2026-12-07.md): `Habitat` (pure: her organism →
+  one of 13 habitats (her organisms are all sea creatures; her atlas volumes name their habitats), latitude → climate: band,
+  polar ice, the sun path's tilt; unread = "—", the old 28° sun) drives the ground shader (`DeepFieldTerrain.set_habitat`:
+  night body colours, `hab_pattern` cracks/ripples/rings/pores/strata/die grid, bioluminescent `hab_motes`, `ice_cover`),
+  `DeepFieldSky.set_latitude`, and `HabitatField` (her organism's kin as primitive forms in MultiMesh chunks over the outer
+  land, clear of `RockField.occupancy`; ORIGO grows none). Neighbours show their own. Shots: `--view=habitat|aerial|ground --qing=0x…` (`habitat`: into the thickest colony).
 - Her moieties (`Moiety`, LEARNINGS §44): ■ Raven (more Hypobar) / ◆ Eagle (more Epibar) from a player's own bars; yours on
   the identity card, everyone's here on tower tags/bands, remote tags and the HUD's SIDES HERE. The music is in her 22
   (`Edo22`: 22 equal steps, the territory's EDO-22 detent as tonic) for the drone, block notes and the rave.

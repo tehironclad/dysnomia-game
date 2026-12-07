@@ -2769,3 +2769,38 @@ journey uses it next); the four holdings and the 0x12 panic are the chain's.
   `DEOEK` (`0xb3d0…70d0`) is stuck with Fomalhaute and Fornax in the wallet (wrong place: "Put … on your LAU"); six
   have all four off. Shots: `--view=hud --open=beat --session=0xb3d08a184e4bff273f2ac451a2871a37cb3e70d0` (stuck),
   `…0x18f621662d6a1f23700ea32d146b32195dc33111` (rolls). Tests: `tests/test_wagon.gd`.
+
+## 69. Every QING its own place: her organism's habitat and the latitude's climate (2026-12-07)
+The owner: "why would we travel to all of them when they are relatively the same?" Measured: one template (the black plate,
+the same quarter tints, the same buildings), lopsided inputs (473 of 943 Velella; Equisetum on 499 north quarters; one
+founder made 559), and ~30 territories with bars. The full reading and plan: `docs/DESIGN_UNIQUE_QINGS_2026-12-07.md`.
+- **Hers:** every one of her 18 organisms (`Qingdom.ORGANISMS`) is a sea creature with a real habitat, and her QFNs Book
+  atlas (154 volumes of 36 FET cards, `entropy-ai-pulse/sources/maria/qfns-book/*.txt`, "ATLAS VOL nnn | FET a-b Vol n:
+  title") has ~30 environment volumes: 60/75/82 vents, 63 plankton and comb jellies, 64 echinoderms, 76/85 sub-ice brine,
+  77 karst, 78 glacio-volcanic, 79 salt flats ("Polygonal Halite Crust"), 83 bioluminescent abyss, 84 "Hadal Trench", 86
+  cold seeps, 87 mud volcanoes, 88 "Deep-Pelagic Cranchiid", 89 hadopelagic comb jellies, 107/108 foraminifera. Her
+  cards name some organisms there (glass squid → Vol 88 ×10, comb jelly → 89, radiolarian/siphonophore → 63).
+- **Chain:** latitude = `HECKE.Compliment(Waat)` projected by `Coords` (the Field's own place): 243 polar (|lat| > 66),
+  454 temperate, 246 tropical (|lat| ≤ 23).
+- **`Habitat`** (`scripts/world/habitat/habitat.gd`, pure; the habitats, their look and their forms are ours): `of(q)` →
+  {id, k, habitat, climate, ice}. 13 habitats cover k = 0..18 exactly once (test): frozen float-sea (1, 17), the glowing
+  deep (2, 18), plankton bloom (3, 8), sea ice (4), ooze dunes (5), glass-sponge reef (6), warm shallows (7, 14),
+  frozen pond (9), rocky reef (10, 11, 12), fossil bed (13), spore field (15), trench floor (16), the bare die (0, ORIGO:
+  nothing grows). No Entropy → no habitat ("—"), never a guess. `climate(lat)`: band, a polar ice sheet, and the sun
+  path's tilt = the latitude, signed, capped at 72° (a polar day keeps a low sun); unread keeps the old 28°.
+- **Ground** (`DeepFieldTerrain.set_habitat`, also on a neighbour's land: its own habitat): the night body takes the
+  habitat's two colours; `hab_pattern` 1 polygon cracks (jittered-cell edges, 14 m), 2 ripples, 3 growth rings, 4 pores,
+  5 strata (by height), 6 the die grid (8 m), in `hab_tint`, off the Core plain (60–110 m fade); `hab_motes` bioluminescent
+  specks (one candidate per 2 m cell, a fixed hash, slow twinkle); `ice_cover` = habitat ice + polar sheet (≤ 0.85), drawn
+  as the frost rime (`max(frost, ice_cover)`, so a window's frost still shows on top).
+- **Sky:** `DeepFieldSky.set_latitude(climate)`: `_place_sun` and `sun_fraction` use `sun_tilt`.
+- **`HabitatField`** (`scripts/world/habitat/habitat_field.gd`): the habitat's forms (12 kinds, each one mesh of
+  primitives in two surfaces, body + accent; the accent may glow) in colonies placed by a hash of the address, r ≥ 135 m
+  from the Core, clear of `RockField.occupancy` (roads, places, the engine house), MultiMeshes in 90 m chunks ending at
+  300 m (420 m for forms over 6.5 m), no colliders, no shadows. Counts scale with `Shares.crowd`. Sizes are
+  1.4–8 m: at 724 m a side anything under ~2 m vanishes into the regolith (the first float-sea had 1–3 m sails and read
+  as nothing). Seen from the plaza they hide behind the plain; `--view=habitat` frames the thickest colony.
+- The territory card's line under the class: "frozen float-sea · temperate, 46.9°N" (`Habitat.line`); the Inspector
+  (`Habitat.explain`) says what is hers, the chain's and ours. Tests: `tests/test_habitat.gd`.
+- Specks: an emissive speck must keep its energy as it shrinks below a pixel (a fixed 6 cm sigma, brightness ×
+  (0.06/σ)² once σ grows with the pixel footprint); a width that grows with distance carpets the far land.

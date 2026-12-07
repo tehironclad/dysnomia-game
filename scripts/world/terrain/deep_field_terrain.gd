@@ -49,6 +49,7 @@ func build(q: Dictionary) -> void:
 	_build_material()
 	set_plate(q)
 	set_edo(q)
+	set_habitat(Habitat.of(q))
 	mesh_step = _step_for_level()
 	_start_mesh()
 	_build_collider()
@@ -81,6 +82,7 @@ func build_distant(q: Dictionary, hf: JuliaHeightfield, centre: Vector3) -> void
 	_build_material()
 	set_plate(q)
 	set_edo(q)
+	set_habitat(Habitat.of(q))  # a neighbour's land shows its own habitat (its state, not ours)
 	material.set_shader_parameter("centre", Vector2(centre.x, centre.z))
 	material.set_shader_parameter("detail_strength", 0.5)
 	material.set_shader_parameter("grain_strength", 0.6)
@@ -160,6 +162,28 @@ func set_plate(q: Dictionary) -> void:
 		material.set_shader_parameter("ink_field", ImageTexture.create_from_image(img))
 		material.set_shader_parameter("ink_texel", JuliaHeightfield.SIZE_M / heightfield.ink_n)
 	material.set_shader_parameter("organism_k", float(heightfield.plan.get("k", 0)) if heightfield else 0.0)
+
+
+## Her organism's habitat and the latitude's climate (Habitat, LEARNINGS §69): the night body's colours, the surface
+## pattern, the specks and the ice sheet. An unread habitat keeps her book's night body.
+var habitat: Dictionary = {}
+
+
+func set_habitat(hb: Dictionary) -> void:
+	habitat = hb
+	if material == null:
+		return
+	var h: Dictionary = hb.get("habitat", {})
+	if h.is_empty():
+		return
+	material.set_shader_parameter("night_hi", h["ground"][0])
+	material.set_shader_parameter("night_lo", h["ground"][1])
+	material.set_shader_parameter("hab_pattern", int(h["pattern"]))
+	material.set_shader_parameter("hab_pattern_k", float(h["pattern_k"]))
+	material.set_shader_parameter("hab_tint", h["tint"])
+	material.set_shader_parameter("hab_motes", h["motes"])
+	material.set_shader_parameter("hab_mote_d", float(h["mote_d"]))
+	material.set_shader_parameter("ice_cover", float(hb.get("ice", 0.0)))
 
 
 ## WP 10.6: the plateau's contour lines take her EDO-22 colour (folio 193) at this territory's detent (Waat mod 22,

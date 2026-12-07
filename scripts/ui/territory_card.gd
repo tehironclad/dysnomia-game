@@ -12,6 +12,7 @@ var _quarters: Label  # Phase 11: the four kingdoms' forms, north to west (Qingd
 var _edo: EdoStrip  # WP 10.6: her EDO-22 table with this territory's detent (Waat mod 22) framed
 var _entropy: FactLabel
 var _coords: FactLabel
+var _habitat: Label  ## her organism's habitat and the latitude's climate (Habitat, LEARNINGS §69)
 var _address := ""
 var _detail_rows: Array = []  # the ENTROPY and MAP rows (hidden when compact)
 var compact := false
@@ -39,6 +40,10 @@ func _init() -> void:
 	_rarity = Label.new()
 	_rarity.theme_type_variation = "MonoLabel"
 	col.add_child(_rarity)
+	_habitat = Label.new()
+	_habitat.theme_type_variation = "MutedLabel"
+	_habitat.add_theme_font_size_override("font_size", DeepFieldTheme.FS_CAPTION)
+	col.add_child(_habitat)
 	_package = Label.new()
 	_package.theme_type_variation = "MonoLabel"
 	_package.add_theme_font_size_override("font_size", DeepFieldTheme.FS_CAPTION)
@@ -87,6 +92,7 @@ func show_territory(address: String) -> bool:
 	if q.is_empty() or String(q.get("entropy", "")) == "":
 		_name.text = "UNKNOWN TERRITORY"
 		_rarity.text = ""
+		_habitat.text = ""
 		_package.text = ""
 		_quarters.text = ""
 		_edo.set_detent(null)
@@ -104,6 +110,10 @@ func show_territory(address: String) -> bool:
 	var ok := OrganismClass.k_of(q.get("entropy"))  # her class for its organism: stock, red foil or bare die
 	_rarity.text = OrganismClass.label(ok).to_upper()
 	_rarity.add_theme_color_override("font_color", OrganismClass.color(ok))
+	var hb := Habitat.of(q)
+	_habitat.text = Habitat.line(hb)
+	_habitat.tooltip_text = Habitat.explain(hb)
+	_habitat.mouse_filter = Control.MOUSE_FILTER_PASS
 	_quarters.text = SpecimenPlate.quarters_line(kq)
 	var pkg: Dictionary = kq.d
 	_package.text = QfnPackage.card_line(pkg)
@@ -117,6 +127,6 @@ func show_territory(address: String) -> bool:
 	else:
 		_coords.set_fact(Fact.unavailable("HECKE.Compliment(Waat)", "not resolved yet"))
 	Inspector.register(self, "Territory card · %s" % q.get("name", _address),
-		"Plate: %s\nQuarters: %s\nClass: %s, her class for its organism (14 stock, 4 red foil, or ORIGO the bare die; OrganismClass, the site's lib/organism-class.js). No rank: territories rank by development.\nPackage: %s (organism: the first of her 18 tally-stick primes dividing Entropy; laminate from the pads' rotor/stator balance)\nEDO-22: %s (her folio 193 table; the detent is Waat mod 22)\nEntropy: %s (QING.Entropy(), fixed at founding; registry, founded block %d)\nMap: %s (HECKE.Compliment(Waat), projected; display only)" % [
-			why, _quarters.text, _rarity.text, _package.text, ("detent %d of 22" % int(pkg.edo)) if pkg.edo != null else "—", String(q["entropy"]), int(q["block"]), _coords.text])
+		"Plate: %s\nQuarters: %s\nClass: %s, her class for its organism (14 stock, 4 red foil, or ORIGO the bare die; OrganismClass, the site's lib/organism-class.js). No rank: territories rank by development.\nPackage: %s (organism: the first of her 18 tally-stick primes dividing Entropy; laminate from the pads' rotor/stator balance)\nEDO-22: %s (her folio 193 table; the detent is Waat mod 22)\nEntropy: %s (QING.Entropy(), fixed at founding; registry, founded block %d)\nMap: %s (HECKE.Compliment(Waat), projected; display only)\n%s" % [
+			why, _quarters.text, _rarity.text, _package.text, ("detent %d of 22" % int(pkg.edo)) if pkg.edo != null else "—", String(q["entropy"]), int(q["block"]), _coords.text, Habitat.explain(hb)])
 	return true

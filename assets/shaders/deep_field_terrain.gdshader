@@ -55,6 +55,14 @@ uniform float ink_texel = 1.0;       // metres per ink texel: lines never thinne
 uniform float ink_px = 0.9;          // the ink's least width in pixels (wider on a lifted neighbour, seen from afar)
 uniform float dust_settled = 0.0;    // 0..1: regolith a storm lofted, settled over everything (SkyWeather; fades by block)
 uniform float frost = 0.0;           // 0..1: methane frost on the regolith (SkyWeather; from a window's hash; sublimates by block)
+// Her organism's habitat and the climate (Habitat, LEARNINGS §69; ours after her organism and the chain's latitude):
+// the night body takes the habitat's colours (night_hi/lo), a surface pattern, bioluminescent specks, and an ice sheet.
+uniform int hab_pattern = 0;         // 0 none, 1 polygon cracks, 2 ripples, 3 growth rings, 4 pores, 5 strata, 6 die grid
+uniform float hab_pattern_k = 0.0;
+uniform vec3 hab_tint : source_color = vec3(0.8);
+uniform vec3 hab_motes : source_color = vec3(1.0);
+uniform float hab_mote_d = 0.0;      // share of 2 m cells holding a lit speck
+uniform float ice_cover = 0.0;       // 0..0.85: the habitat's ice plus a polar sheet; frost lies over it
 // Roads (TerritoryRoads): distance to the nearest road, 0..1 = 0..road_field_m metres,
 // over the territory square. Routed from the territory's own ground and places.
 uniform bool has_roads = false;
@@ -90,6 +98,53 @@ float vnoise(vec2 p) {
 
 // The quarter's kingdom tint at a point relative to the centre (north/south where |z| ≥ |x|, as the borders), with a
 // soft seam on the diagonals.
+// Distance to the nearest cell edge of a jittered grid (cell `sc` metres): pressure-polygon and crust cracks.
+float cell_edge(vec2 p, float sc) {
+	vec2 g = p / sc;
+	vec2 i = floor(g);
+	vec2 f = fract(g);
+	float d1 = 9.0, d2 = 9.0;
+	for (int y = -1; y <= 1; y++) {
+		for (int x = -1; x <= 1; x++) {
+			vec2 o = vec2(float(x), float(y));
+			vec2 c = o + vec2(hash12(i + o), hash12(i + o + 17.3)) * 0.8 + 0.1 - f;
+			float d = dot(c, c);
+			if (d < d1) { d2 = d1; d1 = d; } else if (d < d2) { d2 = d; }
+		}
+	}
+	return (sqrt(d2) - sqrt(d1)) * sc * 0.5;
+}
+
+// The habitat's surface pattern at world xz (0..1, 1 = on a line), `px` metres per pixel.
+float hab_lines(vec2 p, float y, float px) {
+	if (hab_pattern == 1) {
+		float e = cell_edge(p, 14.0);
+		return 1.0 - smoothstep(0.15, 0.35 + px, e);
+	} else if (hab_pattern == 2) {
+		float v = (p.x * 0.6 + p.y * 0.8) / 3.2 + 0.9 * sin(p.x * 0.05) + 0.6 * vnoise(p * 0.04);
+		float aa = max(fwidth(v), 0.02);
+		return (1.0 - smoothstep(0.18 - aa, 0.18 + aa, abs(fract(v) - 0.5))) * 0.8;
+	} else if (hab_pattern == 3) {
+		vec2 c = (floor(p / 70.0) + 0.5) * 70.0 + (vec2(hash12(floor(p / 70.0)), hash12(floor(p / 70.0) + 3.7)) - 0.5) * 30.0;
+		float v = length(p - c) / 2.6;
+		float aa = max(fwidth(v), 0.02);
+		return (1.0 - smoothstep(0.12 - aa, 0.12 + aa, abs(fract(v) - 0.5))) * (1.0 - smoothstep(20.0, 40.0, length(p - c)));
+	} else if (hab_pattern == 4) {
+		vec2 g = fract(p / 3.0) - 0.5;
+		float h = hash12(floor(p / 3.0));
+		return step(0.45, h) * (1.0 - smoothstep(0.12, 0.2 + px / 3.0, length(g - (vec2(h, fract(h * 7.1)) - 0.5) * 0.4)));
+	} else if (hab_pattern == 5) {
+		float v = y / 1.3 + 0.25 * sin(p.x * 0.07 + p.y * 0.05);
+		float aa = max(fwidth(v), 0.02);
+		return (1.0 - smoothstep(0.2 - aa, 0.2 + aa, abs(fract(v) - 0.5))) * 0.9;
+	} else if (hab_pattern == 6) {
+		vec2 g = abs(fract(p / 8.0) - 0.5) * 8.0;
+		float d = min(g.x, g.y);
+		return 1.0 - smoothstep(0.08, 0.16 + px, 4.0 - d);
+	}
+	return 0.0;
+}
+
 vec3 kingdom_tint(vec2 rel) {
 	vec3 ns = rel.y < 0.0 ? k_north : k_south;
 	vec3 ew = rel.x > 0.0 ? k_east : k_west;
@@ -130,6 +185,26 @@ void fragment() {
 	float qshare = 0.10 * smoothstep(8.0, 40.0, r);
 	vec3 albedo = mix(body, kt * 0.22, qshare) * grain;
 	vec3 light = kt * 0.006 * smoothstep(8.0, 40.0, r) * glow;
+	// The habitat's surface: its pattern in its tint (darker in the ground, a faint line of light), clear of the Core plain.
+	float hab_off = smoothstep(60.0, 110.0, r);
+	if (hab_pattern > 0 && hab_pattern_k > 0.0) {
+		float hl = hab_lines(world_pos.xz, world_pos.y, px) * hab_pattern_k * hab_off;
+		albedo = mix(albedo, hab_pattern == 6 || hab_pattern == 5 ? hab_tint * 0.22 : albedo * 0.45, hl * 0.7);
+		light += hab_tint * hl * 0.018 * glow;
+	}
+	// Her deep's light: bioluminescent specks, one candidate per 2 m cell (fixed hash), twinkling slowly.
+	if (hab_mote_d > 0.0) {
+		vec2 mc = floor(world_pos.xz / 2.0);
+		float mh = hash12(mc * 1.7 + 2.3);
+		vec2 mj = vec2(hash12(mc + 5.1), hash12(mc + 8.9)) - 0.5;
+		float md = length(fract(world_pos.xz / 2.0) - 0.5 - mj * 0.7) * 2.0;   // metres
+		float tw = 0.6 + 0.4 * sin(TIME * (0.5 + mh * 1.5) + mh * 40.0);
+		// A speck is ~6 cm; drawn at least a pixel wide, its light shared out over that pixel (so from afar the field
+		// is a faint glow, never a carpet).
+		float sg = max(0.06, px * 0.6);
+		float keep = (0.06 * 0.06) / (sg * sg);
+		light += hab_motes * step(mh, hab_mote_d) * exp(-md * md / (sg * sg)) * keep * tw * 1.4 * hab_off;
+	}
 
 	// Woodcut grain, as her plates are cut: her package's own grain lines at territory scale (eight wavy lines across
 	// the body, as lib/qfn.js draws them, 16.5 of its 132 units apart), and near the eye a fine engraved hatching,
@@ -264,7 +339,7 @@ void fragment() {
 	albedo = mix(albedo, vec3(0.60, 0.55, 0.48) * grain, dust_settled * 0.4 * (1.0 - steep));
 	// Methane frost (Eris's own ice, frozen out of the dark): a pale blue-white rime, thinner on slopes and roads, and near
 	// the eye a glitter of crystals that catch the light as you move (a per-cell hash shifted by the view).
-	float fr = frost * (1.0 - 0.75 * steep) * (1.0 - 0.8 * on_road) * (0.75 + 0.25 * grain);
+	float fr = max(frost, ice_cover) * (1.0 - 0.75 * steep) * (1.0 - 0.8 * on_road) * (0.75 + 0.25 * grain);
 	albedo = mix(albedo, vec3(0.62, 0.69, 0.78) * (0.85 + 0.15 * grain), fr * 0.7);
 	if (fr > 0.0) {
 		vec2 cell = floor(world_pos.xz * 11.0);

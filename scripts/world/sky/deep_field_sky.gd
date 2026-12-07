@@ -195,7 +195,7 @@ func sun_fraction() -> float:
 	if _sun == null or _last_fraction < 0.0:
 		return 0.0
 	var angle := (_last_fraction - 0.5) * TAU
-	var dir := Vector3(sin(angle), cos(angle), 0.0).rotated(Vector3.RIGHT, deg_to_rad(-28.0))
+	var dir := Vector3(sin(angle), cos(angle), 0.0).rotated(Vector3.RIGHT, deg_to_rad(-sun_tilt))
 	return clampf(dir.y * 3.0, 0.0, 1.0)
 
 
@@ -242,12 +242,23 @@ func _process(delta: float) -> void:
 		sync_time()
 
 
+## The sun path's tilt in degrees: the territory's latitude (Habitat.climate, from the chain's coordinates; 28 unread).
+## Polar suns skim the horizon all day; tropical ones climb near the zenith; south of the equator the sun crosses the north.
+var sun_tilt := Habitat.DEFAULT_TILT
+
+
+func set_latitude(climate: Dictionary) -> void:
+	sun_tilt = float(climate.get("tilt", Habitat.DEFAULT_TILT))
+	if _last_fraction >= 0.0:
+		_place_sun(_last_fraction)
+
+
 ## Sun path: one turn per Dysnomia day around a tilted axis; noon at 0.5.
 func _place_sun(frac: float) -> void:
 	if _sun == null:
 		return
 	var angle := (frac - 0.5) * TAU
-	var dir := Vector3(sin(angle), cos(angle), 0.0).rotated(Vector3.RIGHT, deg_to_rad(-28.0))
+	var dir := Vector3(sin(angle), cos(angle), 0.0).rotated(Vector3.RIGHT, deg_to_rad(-sun_tilt))
 	# DirectionalLight3D shines along its -Z; point -Z away from the sun.
 	_sun.look_at_from_position(Vector3.ZERO, -dir, Vector3.FORWARD if absf(dir.y) > 0.99 else Vector3.UP)
 	var elev := dir.y
