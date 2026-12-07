@@ -348,6 +348,9 @@
   with a LAU + YUE + a QING of your own (a bar: `Session.bars`); until then one demo territory (look-only tour); unknown never
   locks; `-s` tools are never gated. Level 9 is a first `CHEON.Su` (only 14 rooms have a cover; Join changes nothing elsewhere).
   F4 (`levels`), the front door's "Beginning levels" door, the HUD tour line. Shot: `--levels [--session=0x…]`.
+- LAU text and the first steps (LEARNINGS §66): New(name, symbol) takes any text (emoji, signs; never upper-case it);
+  Username is ≤ 12 UTF-8 BYTES (`LauText`); CHO.Enter reverts until the LAU has a username, so the order is forge → name →
+  bind (`Session.forged_named` reads the unbound LAU's Username). The wallet chip's menu: Switch account / Disconnect.
 - The Nothing (LEARNINGS §52): a NEW wallet (`Levels.is_new`) walks the beginning in black nothing as a mote, Use at the lit
   step or T to type it (`NothingPlan.parse`); the forge opens `ForgeCard` (name + suggested symbols); the stations are
   `NothingStations` (brazier fire, furnace + anvil + hammer, gyroscope ring, monolith, egg, heart; `--at=<station>`); `Levels.open_beginning` routes; shot `--scene=res://scenes/places/nothing_place.tscn

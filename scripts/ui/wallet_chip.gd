@@ -37,9 +37,16 @@ func _ready() -> void:
 	_chip.focus_mode = Control.FOCUS_NONE
 	_chip.add_theme_font_size_override("font_size", DeepFieldTheme.FS_CAPTION)
 	_chip.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	_chip.tooltip_text = "Wallet: click to connect, or to bring back the wallet window. F2 → Test my wallet checks every step."
-	_chip.pressed.connect(func(): Wallet.connect_wallet())
+	_chip.tooltip_text = "Wallet: click to connect; once connected, click to switch account, disconnect or bring back the wallet window. F2 → Test my wallet checks every step."
+	_chip.pressed.connect(_on_chip)
 	col.add_child(_chip)
+	_menu = PopupMenu.new()
+	_menu.theme = DeepFieldTheme.get_theme()
+	_menu.add_item("Switch account (your wallet shows its accounts)", 0)
+	_menu.add_item("Disconnect (connect again as anyone)", 1)
+	_menu.add_item("Bring the wallet window back", 2)
+	_menu.id_pressed.connect(_on_menu)
+	add_child(_menu)
 	_toast = PanelContainer.new()
 	_toast.visible = false
 	_toast.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -54,6 +61,31 @@ func _ready() -> void:
 	Wallet.status_changed.connect(refresh)
 	Wallet.tx_stage.connect(_on_stage)
 	refresh()
+
+
+var _menu: PopupMenu
+
+
+## Not connected: connect. Connected: the wallet menu (switch account, disconnect, bring the window back).
+func _on_chip() -> void:
+	if Wallet.address == "":
+		Wallet.connect_wallet()
+		return
+	var r := _chip.get_global_rect()
+	_menu.position = Vector2i(int(r.position.x), int(r.end.y) + 4)
+	_menu.popup()
+
+
+func _on_menu(id: int) -> void:
+	match id:
+		0:
+			Wallet.switch_account()
+			_show("Your wallet window asks which account: pick one there.", Color("#ffd27a"), 6.0)
+		1:
+			Wallet.disconnect_wallet()
+			_show("Disconnected. Click the chip to connect again: your wallet will ask which account.", Color("#8e97a9"), 6.0)
+		2:
+			Wallet.connect_wallet()
 
 
 func _process(delta: float) -> void:
@@ -86,7 +118,7 @@ static func chip_state(address: String, chain_id: int, linked: bool, relay_runni
 		if relay_running:
 			return {"text": "● WALLET · not connected · wallet window not linked (click to open)", "color": amber}
 		return {"text": "● WALLET · not connected (click to connect)", "color": grey}
-	var parts: PackedStringArray = ["● %s…%s" % [address.left(6), address.right(4)]]
+	var parts: PackedStringArray = ["● %s…%s ▾" % [address.left(6), address.right(4)]]
 	var color := green
 	if chain_id == Contracts.CHAIN_ID:
 		parts.append("PulseChain")

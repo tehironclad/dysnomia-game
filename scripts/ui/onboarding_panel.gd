@@ -3,18 +3,18 @@ extends PanelContainer
 ## "Enter the Void" (WP 4.4): the five identity steps, each complete only when
 ## the chain says so, each simulated before signing and verified after.
 ##   1 Forge  LAUFactory.New(name, symbol)       → a LAU contract you own
-##   2 Bind   CHO.Enter(LAU)                      → CHO maps your wallet to it
-##   3 Name   LAU.Username(name)  (optional)     → your 12-character name
+##   2 Name   LAU.Username(name)                  → ≤ 12 bytes; CHO.Enter reads it, so it comes first
+##   3 Bind   CHO.Enter(LAU)                      → CHO maps your wallet to it
 ##   4 Wake   SEI.Start(LAU, name, symbol)        → your YUE scoreboard
 ##   5 Play   CHOA.Play(LAU)                      → mints your first YUE (clears ZeroHoldings)
 
 const STEPS := [
 	{"key": "forge", "title": "1 · FORGE YOUR LAU", "code": "LAUFactory.New(string name, string symbol) returns (address LAU)",
 		"plain": "Deploys your identity contract. Its constructor enters the Void and gives you a Soul."},
-	{"key": "bind", "title": "2 · BIND IT", "code": "CHO.Enter(address LAU)",
-		"plain": "Tells CHO this LAU is yours, so every contract can find it from your wallet."},
-	{"key": "name", "title": "3 · NAME IT (optional)", "code": "LAU.Username(string)  // owner only, ≤ 12 characters",
-		"plain": "Your display name. Names are not unique; your LAU address is what identifies you."},
+	{"key": "name", "title": "2 · NAME IT", "code": "LAU.Username(string)  // owner only, ≤ 12 bytes (an emoji is 4)",
+		"plain": "Your display name. CHO reads it when you bind, so it comes first. Names are not unique; your LAU is what identifies you."},
+	{"key": "bind", "title": "3 · BIND IT", "code": "CHO.Enter(address LAU)",
+		"plain": "Tells CHO this LAU is yours, so every contract can find it from your wallet. It needs the name from step 2."},
 	{"key": "wake", "title": "4 · WAKE YOUR YUE", "code": "SEI.Start(address LAU, string name, string symbol)",
 		"plain": "Deploys your YUE: the scoreboard that holds your Hypobar and Epibar at every territory."},
 	{"key": "play", "title": "5 · PLAY", "code": "CHOA.Play(address LAU)",
@@ -48,12 +48,12 @@ func _init() -> void:
 	box.add_child(form)
 	_name = LineEdit.new()
 	_name.placeholder_text = "name (≤ 12)"
-	_name.max_length = 12
+	_name.max_length = LauText.NAME_MAX  # its username (step 3) is held to the chain's 12 bytes in tx_for
 	_name.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	form.add_child(_name)
 	_symbol = LineEdit.new()
 	_symbol.placeholder_text = "SYMBOL"
-	_symbol.max_length = 8
+	_symbol.max_length = LauText.SYMBOL_MAX
 	form.add_child(_symbol)
 	for s in STEPS:
 		var row := VBoxContainer.new()
@@ -114,7 +114,7 @@ func step_done(key: String) -> bool:
 		"bind":
 			return ps.has_lau()
 		"name":
-			return ps.username != ""
+			return ps.has_lau() or ps.username != "" or Session.forged_named == true
 		"wake":
 			return ps.has_yue()
 		"play":
@@ -159,11 +159,16 @@ func _lau() -> String:
 ## player's LAU ("" before the forge); `nm` / `sym` what they typed. Shared by this panel and The Nothing (GenesisPlace).
 static func tx_for(key: String, lau: String, nm: String, sym: String) -> Dictionary:
 	nm = nm.strip_edges()
-	sym = sym.strip_edges().to_upper()
+	sym = sym.strip_edges()  # as typed: the chain takes signs and emoji (LauText)
 	match key:
 		"forge":
 			if nm == "" or sym == "":
 				return {"error": "Enter a name and a symbol first."}
+			var fe := LauText.name_problem(nm)
+			if fe == "":
+				fe = LauText.symbol_problem(sym)
+			if fe != "":
+				return {"error": fe}
 			return {"to": Contracts.LAU_FACTORY, "data": Abi.encode_call("New(string,string)", [nm, sym]), "label": "Forge your LAU"}
 		"bind":
 			if lau == "":
@@ -172,6 +177,9 @@ static func tx_for(key: String, lau: String, nm: String, sym: String) -> Diction
 		"name":
 			if nm == "":
 				return {"error": "Enter a name first."}
+			var ue := LauText.username_problem(nm)  # the chain's 12 bytes, not characters
+			if ue != "":
+				return {"error": ue}
 			if lau == "":
 				return {"error": "No LAU yet: forge one first."}
 			return {"to": lau, "data": Abi.encode_call("Username(string)", [nm]), "label": "Name your LAU"}
@@ -188,7 +196,7 @@ static func tx_for(key: String, lau: String, nm: String, sym: String) -> Diction
 
 func _run_step(key: String) -> void:
 	var nm := _name.text.strip_edges()
-	var sym := _symbol.text.strip_edges().to_upper()
+	var sym := _symbol.text.strip_edges()
 	var tx := tx_for(key, _lau(), nm, sym)
 	if tx.has("error"):
 		_out.text = String(tx["error"])
@@ -203,7 +211,7 @@ func _run_step(key: String) -> void:
 		var lau := await find_forged_lau(res["receipt"], res["simulated"])
 		if lau != "":
 			Session.remember_forged(lau)
-			_out.text = "Forged: your LAU is %s (block %d). Next: bind it." % [lau, res["block"]]
+			_out.text = "Forged: your LAU is %s (block %d). Next: name it (CHO reads the name when you bind)." % [lau, res["block"]]
 		else:
 			_out.text = "Confirmed in block %d, but the new LAU could not be picked out of the logs; open the transaction %s." % [res["block"], res["hash"]]
 	elif res["ok"]:

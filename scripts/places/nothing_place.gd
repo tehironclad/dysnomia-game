@@ -524,10 +524,10 @@ func _do(cmd: Dictionary) -> void:
 			_sign("forge", fa[0], fa[1])
 		"name":
 			if args.is_empty():
-				_say("Carve what? NAME <name> (up to 12 letters).")
+				_say("Carve what? NAME <name> (up to 12 bytes: a letter is 1, an emoji 4).")
 				_open_line("NAME ")
 				return
-			_sign("name", " ".join(args).left(12), "")
+			_sign("name", " ".join(args), "")  # tx_for holds it to the chain's 12 bytes and says so
 		"bind", "wake", "play":
 			_sign(v, "", "")
 		"affection":
@@ -568,7 +568,7 @@ func _sign(key: String, nm: String, sym: String) -> void:
 		var made := await OnboardingPanel.find_forged_lau(res["receipt"], res["simulated"])
 		if made != "":
 			Session.remember_forged(made)
-			_say("Forged in block %d: your LAU is %s. Your body grows from its curve." % [res["block"], made])
+			_say("Forged in block %d: your LAU is %s. Your body grows from its curve. Next: carve your name at the stone (CHO reads it when you bind)." % [res["block"], made])
 		else:
 			_say("Confirmed in block %d, but the new LAU could not be picked out of the logs (tx %s)." % [res["block"], res["hash"]])
 	elif res["ok"]:

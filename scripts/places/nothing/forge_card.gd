@@ -8,8 +8,8 @@ extends CanvasLayer
 signal forge(nm: String, sym: String)
 signal closed
 
-const NAME_MAX := 12   ## OnboardingPanel's form: the same limits
-const SYMBOL_MAX := 8
+const NAME_MAX := LauText.NAME_MAX      ## the chain takes any text here (LauText): emoji and symbols included
+const SYMBOL_MAX := LauText.SYMBOL_MAX
 
 var _name: LineEdit
 var _symbol: LineEdit
@@ -53,16 +53,13 @@ static func suggest(nm: String) -> Array:
 	return out.slice(0, 5)
 
 
-## Pure: what is wrong with a name and symbol, or "" when they can be forged.
+## Pure: what is wrong with a name and symbol, or "" when they can be forged (LauText: the chain's own rules; letters,
+## symbols and emoji are all fine).
 static func check(nm: String, sym: String) -> String:
-	if nm.strip_edges() == "":
-		return "Give your person a name."
-	if sym.strip_edges() == "":
-		return "Pick a symbol: a short ticker, like MOTE."
-	for ch in sym:
-		if not ((ch >= "A" and ch <= "Z") or (ch >= "0" and ch <= "9")):
-			return "A symbol is letters and digits only."
-	return ""
+	var e := LauText.name_problem(nm)
+	if e != "":
+		return e
+	return LauText.symbol_problem(sym)
 
 
 func _ready() -> void:
@@ -106,7 +103,7 @@ func _ready() -> void:
 	row.add_child(nb)
 	nb.add_child(_cap("NAME"))
 	_name = LineEdit.new()
-	_name.placeholder_text = "your name (≤ %d)" % NAME_MAX
+	_name.placeholder_text = "your name: letters, ★ or 🐻"
 	_name.max_length = NAME_MAX
 	_name.add_theme_font_size_override("font_size", DeepFieldTheme.FS_BODY + 4)
 	_name.text_changed.connect(_on_name)
@@ -117,7 +114,7 @@ func _ready() -> void:
 	row.add_child(sbx)
 	sbx.add_child(_cap("SYMBOL"))
 	_symbol = LineEdit.new()
-	_symbol.placeholder_text = "MOTE"
+	_symbol.placeholder_text = "MOTE, ★ or 🐻"
 	_symbol.max_length = SYMBOL_MAX
 	_symbol.add_theme_font_size_override("font_size", DeepFieldTheme.FS_BODY + 4)
 	_symbol.text_changed.connect(_on_symbol)
@@ -127,6 +124,23 @@ func _ready() -> void:
 	_chips = HFlowContainer.new()
 	_chips.add_theme_constant_override("h_separation", 8)
 	v.add_child(_chips)
+	v.add_child(_cap("OR ADD A SIGN OR AN EMOJI · click to add it to the symbol (Win + . or Ctrl + Cmd + Space opens your own)"))
+	var picks := HFlowContainer.new()
+	picks.add_theme_constant_override("h_separation", 6)
+	v.add_child(picks)
+	for e in LauText.PICKS:
+		var pb := Button.new()
+		pb.text = " %s " % e
+		pb.add_theme_font_size_override("font_size", DeepFieldTheme.FS_BODY + 2)
+		pb.pressed.connect(func():
+			if not _sym_touched:
+				_symbol.text = ""
+			_sym_touched = true
+			if (_symbol.text + e).length() <= SYMBOL_MAX:
+				_symbol.text += e
+			_symbol.caret_column = _symbol.text.length()
+			_refresh())
+		picks.add_child(pb)
 	_preview = Label.new()
 	_preview.theme_type_variation = "DisplayLabel"
 	_preview.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -181,19 +195,14 @@ func _on_name(t: String) -> void:
 
 
 func _on_symbol(t: String) -> void:
-	var up := t.to_upper()
-	if up != t:
-		var cpos := _symbol.caret_column
-		_symbol.text = up
-		_symbol.caret_column = cpos
-	_sym_touched = up != ""
+	_sym_touched = t != ""  # as typed: case, signs and emoji kept
 	_refresh()
 
 
 func _refresh() -> void:
 	var nm := _name.text.strip_edges()
-	var sym := _symbol.text.strip_edges().to_upper()
-	_preview.text = ("%s  ·  $%s" % [nm.to_upper(), sym]) if nm != "" and sym != "" else "—"
+	var sym := _symbol.text.strip_edges()
+	_preview.text = ("%s  ·  $%s" % [nm, sym]) if nm != "" and sym != "" else "—"
 	var e := check(nm, sym)
 	_err.text = e if nm != "" or sym != "" else ""
 	_go.disabled = e != ""
@@ -201,7 +210,7 @@ func _refresh() -> void:
 
 func _submit() -> void:
 	var nm := _name.text.strip_edges()
-	var sym := _symbol.text.strip_edges().to_upper()
+	var sym := _symbol.text.strip_edges()
 	if check(nm, sym) != "":
 		_refresh()
 		return
@@ -221,6 +230,12 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 ## Tools' still: the card filled in (PREVIEW: nothing is forged).
+## Tools' stills: "name" or "name|symbol".
 func preview_fill(nm: String) -> void:
-	_name.text = nm
-	_on_name(nm)
+	var parts := nm.split("|")
+	_name.text = parts[0]
+	_on_name(parts[0])
+	if parts.size() > 1:
+		_sym_touched = true
+		_symbol.text = parts[1]
+		_refresh()

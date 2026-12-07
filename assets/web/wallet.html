@@ -174,13 +174,19 @@
     return await chainId();
   }
 
-  async function connectWallet() {
+  // pick: ask the wallet to show its account picker first (wallet_requestPermissions), so a player who disconnected
+  // in the game can come back as another account. Wallets that don't know the method fall through to the plain ask.
+  async function connectWallet(pick) {
     if (!eth()) {
       status('No browser wallet in this browser. Install MetaMask or Rabby here, or set the game\'s wallet browser (F2) to the browser that has it.');
       send(pageInfo());
       return;
     }
     try {
+      if (pick) {
+        try { await eth().request({ method: 'wallet_requestPermissions', params: [{ eth_accounts: {} }] }); }
+        catch (pe) { if (pe && pe.code === 4001) throw pe; log('account picker not offered by this wallet: ' + errText(pe)); }
+      }
       var accts = await eth().request({ method: 'eth_requestAccounts' });
       account = String(accts && accts[0] || '').toLowerCase();
       var cid = await ensureChain().catch(function (e) { log('switch refused: ' + errText(e), 'bad'); return chainId(); });
@@ -362,7 +368,8 @@
         $('connect').disabled = true;
         try { window.close(); } catch (e) {}
       }
-      else if (m.type === 'request_accounts') connectWallet();
+      else if (m.type === 'request_accounts') connectWallet(false);
+      else if (m.type === 'pick_account') connectWallet(true);
       else if (m.type === 'send_raw') sendRaw(m.id, m.tx || {}, !!m.raise, m.label || '', m.summary || '');
       else if (m.type === 'personal_sign') personalSign(m.id, m.message, m.address, !!m.raise);
       else if (m.type === 'status') statusQuery(m.id);

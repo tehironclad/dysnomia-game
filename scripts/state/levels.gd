@@ -7,8 +7,9 @@ extends RefCounted
 ##   1 Connect your wallet          (the wallet window, PulseChain)
 ##   2 Get PLS for gas              eth_getBalance(wallet) > 0    → every step after this is a transaction
 ##   3 Create your person           LAUFactory.New(name, symbol)  → your LAU, a contract you own
-##   4 Make it yours                CHO.Enter(LAU)                → every contract finds it from your wallet
-##   5 Name it (optional)           LAU.Username(name)
+##   4 Name your person             LAU.Username(name)            → ≤ 12 bytes; CHO.Enter reads it, so it comes first
+##   5 Make it yours                CHO.Enter(LAU)                → every contract finds it from your wallet
+## (4 before 5 since 2026-12-07: Enter reverts 0x94c60c4a "Username" on a LAU with no username, simulated live.)
 ##   6 Wake your YUE                SEI.Start(LAU, name, symbol)  → your scoreboard
 ##   7 Play                         CHOA.Play(LAU)                → your first YUE; ZeroHoldings stops blocking you
 ##   8 Get some AFFECTION (optional) PLS → Ⓐ at the Swap Hall      → what the arcade, fair, pub and golf take
@@ -28,10 +29,10 @@ const LEVELS := [
 		"plain": "Every step from here is a transaction, and PulseChain takes a little PLS for each (the gas). Buy PLS on an exchange, or bridge it to PulseChain, and send it to this wallet."},
 	{"id": "forge", "title": "Create your person", "call": "LAUFactory.New(name, symbol)",
 		"plain": "Your LAU: your identity contract, with its own Soul. Your character is drawn from it."},
+	{"id": "name", "title": "Name your person", "call": "LAU.Username(name)",
+		"plain": "Your display name, up to 12 bytes (a letter is 1, an emoji 4). CHO reads it when you bind, so it comes first. Names are not unique; your LAU is you."},
 	{"id": "bind", "title": "Make it yours", "call": "CHO.Enter(LAU)",
 		"plain": "Tells CHO this LAU is yours, so every contract can find it from your wallet."},
-	{"id": "name", "title": "Name your person (optional)", "call": "LAU.Username(name)",
-		"plain": "Your display name, up to 12 characters. Names are not unique; your LAU address is you.", "optional": true},
 	{"id": "wake", "title": "Wake your YUE", "call": "SEI.Start(LAU, name, symbol)",
 		"plain": "Your YUE is your scoreboard: it holds your Hypobar and Epibar at every territory."},
 	{"id": "play", "title": "Play", "call": "CHOA.Play(LAU)",
@@ -164,7 +165,7 @@ static var demo := ""
 
 ## Pure: the facts the ladder reads, from Session's state. Each fact is true / false / null (not read yet, or the read
 ## failed: never taken as "no").
-static func facts_from(wallet: String, ps, forged: String, readiness_state: String, bars, bars_block: int) -> Dictionary:
+static func facts_from(wallet: String, ps, forged: String, readiness_state: String, bars, bars_block: int, forged_named = null) -> Dictionary:
 	var f := {"connect": wallet != ""}
 	if wallet == "":
 		for id in ["gas", "forge", "bind", "name", "wake", "play", "affection", "join"]:
@@ -175,7 +176,14 @@ static func facts_from(wallet: String, ps, forged: String, readiness_state: Stri
 	f["affection"] = affection_fact(ps.holdings, ps.holdings_read) if read else null
 	f["forge"] = (true if ps.has_lau() or forged != "" else false) if read else (true if forged != "" else null)
 	f["bind"] = ps.has_lau() if read else null
-	f["name"] = (ps.username != "") if read else null
+	if not read:
+		f["name"] = null
+	elif ps.has_lau():
+		f["name"] = true  # bound: CHO.Enter only takes a LAU that has its username
+	elif forged != "":
+		f["name"] = forged_named  # the forged LAU's own Username(), read by Session (null: not read)
+	else:
+		f["name"] = false
 	f["wake"] = ps.has_yue() if read else null
 	if not read:
 		f["play"] = null
@@ -276,7 +284,7 @@ static func facts_now() -> Dictionary:
 	var rs := ""
 	if Session.readiness != null:
 		rs = String(Session.readiness.state)
-	return facts_from(Session.wallet, Session.player, Session.forged_lau, rs, Session.bars, Session.bars_block)
+	return facts_from(Session.wallet, Session.player, Session.forged_lau, rs, Session.bars, Session.bars_block, Session.forged_named)
 
 
 ## Pure: does this wallet check out as a new player? Connected, its identity read, and the beginning not done. Unknown

@@ -283,7 +283,21 @@ func request_switch_chain() -> bool:
 func request_accounts() -> bool:
 	if not is_linked():
 		return false
-	_send_json({"type": "request_accounts"})
+	_send_json({"type": "pick_account" if pick_next else "request_accounts"})
+	pick_next = false
+	return true
+
+
+## The next account request shows the wallet's account picker (after a disconnect, or Switch account).
+var pick_next := false
+
+
+## Asks the page to let the player choose an account now (wallet_requestPermissions, then eth_requestAccounts).
+func pick_account() -> bool:
+	if not is_linked():
+		pick_next = true
+		return false
+	_send_json({"type": "pick_account"})
 	return true
 
 
@@ -655,7 +669,8 @@ func _promote(ws: WebSocketPeer) -> void:
 	page_info = {}
 	print("[WalletBridge] Wallet page linked")
 	_send_json({"type": "welcome"})
-	_send_json({"type": "request_accounts"})
+	_send_json({"type": "pick_account" if pick_next else "request_accounts"})
+	pick_next = false
 	link_changed.emit(true)
 
 

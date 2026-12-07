@@ -24,8 +24,16 @@ var leading: Array = []
 var ladder_rank := -1
 ## The site's Hypobar ladder answered (ladder_rank -1 then means "not in its top 100", not "unread").
 var ladder_ok := false
-## A LAU forged by this client but not yet registered with CHO (between steps).
+## A LAU this wallet forged but has not yet bound with CHO.Enter (between steps): remembered per wallet on this machine,
+## kept only while the chain says this wallet owns it; if none is remembered, the wallet's own LAUs are looked up once
+## (LauFinder: one made on the site or another machine). Its username decides the name step, which must come BEFORE
+## bind: CHO.Enter reads the LAU's Username and reverts while it has none (0x94c60c4a "Username", simulated 2026-12-07).
 var forged_lau := ""
+var forged_username := ""   ## its LAU.Username(), "" when it has none
+var forged_named = null     ## true / false / null (not read): is the forged LAU named yet?
+var _forged := {}           ## wallet → forged LAU (identity.cfg [forged])
+var _legacy_forged := ""    ## a LAU remembered before 0.9.10 without its wallet: kept for a wallet that owns it
+var _looked_up := {}        ## wallets whose LAUs were looked up this run
 ## Streak, reactions and days from the wallet's YUE mint logs (PlayerRecord).
 var record: PlayerRecord = null
 var _record_at := -1000000
@@ -54,6 +62,9 @@ func set_wallet(addr: String) -> void:
 	player = null
 	readiness = null
 	record = null
+	forged_lau = String(_forged.get(addr, _legacy_forged)) if addr != "" else ""
+	forged_username = ""
+	forged_named = null
 	_record_stale = true
 	changed.emit()
 	if wallet != "":
@@ -81,26 +92,74 @@ func refresh() -> void:
 			record = await PlayerRecord.read(wallet, ps.yue)
 	if ps.has_lau() and forged_lau != "":
 		forged_lau = ""  # registered now
+		forged_named = null
+		_forged.erase(wallet)
 		_save_local()
+	elif ps.ok and not ps.has_lau():
+		await _check_forged()
 	refreshing = false
 	changed.emit()
 
 
 func remember_forged(lau: String) -> void:
 	forged_lau = lau.to_lower()
+	if wallet != "":
+		_forged[wallet] = forged_lau
 	_save_local()
+
+
+## The forged LAU, checked: still this wallet's (else forgotten; none remembered → this wallet's newest LAU, looked up
+## once), and whether it has its username yet (LAU.Username(): a revert is "none"; an RPC failure is null).
+func _check_forged() -> void:
+	if forged_lau == "" and not _looked_up.has(wallet):
+		_looked_up[wallet] = true
+		var f: Dictionary = await LauFinder.find(wallet)
+		var laus: Array = f.get("laus", []) if f.get("ok", false) else []
+		if not laus.is_empty():
+			forged_lau = String(laus[-1].get("address", "")).to_lower()  # the newest it owns
+	if forged_lau == "":
+		forged_named = false
+		return
+	var own: Dictionary = await Chain.rpc.call_decoded(forged_lau, "owner(address)", [wallet], ["bool"])
+	if own["ok"] and not bool(own["values"][0]):
+		print("[Session] the remembered LAU %s is not this wallet's: forgotten" % forged_lau)
+		forged_lau = ""
+		forged_named = false
+		_forged.erase(wallet)
+		_save_local()
+		return
+	if own["ok"] and not _forged.has(wallet):
+		_forged[wallet] = forged_lau
+		_save_local()
+	var u: Dictionary = await Chain.rpc.call_decoded(forged_lau, "Username()", [], ["string"])
+	if u["ok"]:
+		forged_username = String(u["values"][0])
+		forged_named = forged_username != ""
+	elif String(u.get("kind", "")) == "revert":
+		forged_username = ""
+		forged_named = false
+	else:
+		forged_named = null
 
 
 func _load_local() -> void:
 	var cfg := ConfigFile.new()
 	if cfg.load(LOCAL_PATH) == OK:
-		forged_lau = String(cfg.get_value("identity", "forged_lau", ""))
+		_legacy_forged = String(cfg.get_value("identity", "forged_lau", "")).to_lower()
+		for w in (cfg.get_section_keys("forged") if cfg.has_section("forged") else PackedStringArray()):
+			_forged[String(w)] = String(cfg.get_value("forged", w, ""))
 
 
 func _save_local() -> void:
 	var cfg := ConfigFile.new()
 	cfg.load(LOCAL_PATH)  # keep the other sections (head and body picks, leads)
-	cfg.set_value("identity", "forged_lau", forged_lau)
+	cfg.set_value("identity", "forged_lau", "")  # the old machine-wide key: per wallet now
+	_legacy_forged = ""
+	if cfg.has_section("forged"):
+		cfg.erase_section("forged")
+	for w in _forged:
+		if String(_forged[w]) != "":
+			cfg.set_value("forged", w, String(_forged[w]))
 	cfg.save(LOCAL_PATH)
 
 

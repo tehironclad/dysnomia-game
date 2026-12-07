@@ -22,6 +22,7 @@ var _folded := false
 var _unseen := 0
 var _follow: Control
 var _tick := 0.0
+var _place_t := 0.0
 
 
 func _init() -> void:
@@ -90,8 +91,29 @@ func follow(c: Control) -> void:
 func _place() -> void:
 	if _follow == null or not is_instance_valid(_follow):
 		return
+	# Always under the card, never over it (2026-12-07: a tall card had the feed lifted over its last rows); what
+	# does not fit above the room dock gives way: the oldest lines first, then the online notices, then all but the header.
 	var y := _follow.position.y + _follow.size.y + HudLayout.GAP
-	position = Vector2(HudLayout.MARGIN, minf(y, HudLayout.slots()["room"].position.y - HudLayout.ACTIVITY_MAX_H))
+	position = Vector2(HudLayout.MARGIN, y)
+	_fit(HudLayout.slots(get_viewport_rect().size if is_inside_tree() else Vector2(1920, 1080))["room"].position.y - HudLayout.GAP - y)
+
+
+## Shows what fits in `avail` pixels: the header always; the online notices and lines while they fit (newest first).
+func _fit(avail: float) -> void:
+	slot.visible = true
+	for row in _lines.get_children():
+		(row as Control).visible = true
+	_box.visible = not _folded and _lines.get_child_count() > 0
+	var rows := _lines.get_children()
+	var k := rows.size() - 1
+	while get_combined_minimum_size().y > avail and k >= 0:
+		(rows[k] as Control).visible = false
+		k -= 1
+	if k < 0:
+		_box.visible = false
+	if get_combined_minimum_size().y > avail:
+		slot.visible = false
+	reset_size()
 
 
 ## Shows the last `n` lines again, fresh (screenshots: lines from a minute apart on one frame).
@@ -169,10 +191,15 @@ func _show(it: Dictionary, ttl: float) -> void:
 	while _lines.get_child_count() > NetEvents.FEED_MAX:
 		_lines.get_child(_lines.get_child_count() - 1).free()
 	_box.visible = not _folded
+	_place.call_deferred()  # a new line may not fit under a tall card
 	face.pulse()
 
 
 func _process(delta: float) -> void:
+	_place_t += delta
+	if _place_t > 0.5:  # the card and the online notices change height: keep under the one and fit the other
+		_place_t = 0.0
+		_place()
 	for row in _lines.get_children():
 		var t: float = float(row.get_meta("t")) - delta
 		row.set_meta("t", t)

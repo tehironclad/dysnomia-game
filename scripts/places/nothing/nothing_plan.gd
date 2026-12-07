@@ -19,12 +19,12 @@ const STATIONS := [
 	{"id": "forge", "at": Vector2(2.5, -18.0), "name": "THE FORGE", "verb": "FORGE <name> <SYMBOL>",
 		"use": "forge your LAU: pick its name and symbol",
 		"line": "The forge makes your LAU: a contract of your own, with a Soul, a name and a symbol (its ticker). Your body grows from it."},
-	{"id": "bind", "at": Vector2(-2.5, -28.0), "name": "CHO'S RING", "verb": "BIND",
+	{"id": "name", "at": Vector2(-2.5, -28.0), "name": "THE NAME STONE", "verb": "NAME <name>",
+		"use": "carve your name",
+		"line": "Up to 12 bytes: a letter is 1, an emoji 4. CHO reads your name when you bind, so carve it first. Names are not unique: your LAU is what makes you you."},
+	{"id": "bind", "at": Vector2(-9.0, -31.0), "name": "CHO'S RING", "verb": "BIND",
 		"use": "bind your LAU to your wallet",
-		"line": "Tell CHO this LAU is yours, so every contract can find it from your wallet."},
-	{"id": "name", "at": Vector2(-9.0, -31.0), "name": "THE NAME STONE", "verb": "NAME <name>",
-		"use": "carve your name (optional)",
-		"line": "Up to 12 letters. Names are not unique: your LAU is what makes you you."},
+		"line": "Tell CHO this LAU is yours, so every contract can find it from your wallet. It reads your name, so the stone comes first."},
 	{"id": "wake", "at": Vector2(0.0, -38.0), "name": "SEI'S EGG", "verb": "WAKE",
 		"use": "wake your YUE",
 		"line": "Your YUE keeps your bars at every territory. Something hatches with it."},
@@ -161,8 +161,8 @@ static func forge_args(args: Array) -> Array:
 	if args.is_empty():
 		return ["", ""]
 	var nm := String(args[0])
-	var sym := String(args[1]) if args.size() > 1 else nm.left(4)
-	return [nm.left(32), sym.to_upper().left(8)]
+	var sym := String(args[1]) if args.size() > 1 else nm.left(4).to_upper()  # derived: a ticker; typed: kept as typed
+	return [nm.left(LauText.NAME_MAX), sym.left(LauText.SYMBOL_MAX)]
 
 
 ## Pure: where gate i of n stands (an arc ahead of THE GATES' marker).

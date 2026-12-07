@@ -2686,3 +2686,33 @@ its own reserve, §1); it is bought (PulseX), received (tips, wagers) and spent 
 - Checks: `tests/test_her_games.gd` (the ledger's replay and line, the ticket, the Court's fixes and double lanes, the
   furnace maths). Shots: `--view=engine|engine_desk [--session=0x…]`, the Void `--her=court_desk [--session=0x…]`, the Field
   `--field-color=furnace [--field-search=…]`.
+
+## 66. A LAU's text, the order of the first steps, switching wallets (2026-12-07)
+
+The owner, on 0.9.9: "its not letting me do symbols or emojis in my lau", then "i go to the next part to bind my lau to
+wallet and it says would fail", "needs to be a disconnect wallet option so we can reconnect another one", and the
+territory card still overlapping the activity feed. Measured with eth_call / trace_callMany from real wallets, nothing sent:
+- **LAUFactory.New(name, symbol) takes any text** [live]: "Teddy 🐻"/"🐻", "★ Kr0wZ ★"/"✨🐻", "Plush"/"Ⓐ$¥" all simulate.
+  The game's "letters and digits only" rule was ours and is gone; nothing is upper-cased any more (`LauText`, `ForgeCard`,
+  `OnboardingPanel.tx_for`, `NothingPlan.forge_args` keep what was typed; a one-word FORGE's derived symbol is still its
+  first four letters in capitals). Strings go as UTF-8 (`Abi`). Our limits: name 32 characters, symbol 16. The forge card
+  has a row of signs and emoji to tap in (`LauText.PICKS`) and says Win + . / Ctrl + Cmd + Space opens the OS picker.
+- **LAU.Username is at most 12 BYTES of UTF-8** [live]: "🐻🐻🐻" (12) passes; "🐻🐻🐻🐻" (16), "Teddy ✨🐻" (13) and
+  "éééééééééééé" (24) revert 0xf14029c2 (the text, its length, 12). `LauText.username_problem` stops it before the wallet
+  with the byte count ("a letter is 1, an accented letter 2, a symbol like ★ 3, an emoji 4").
+- **CHO.Enter needs the username first** [live]: on a new LAU with none, `Username()` reverts 0x94c60c4a("Username") and so
+  does `CHO.Enter(LAU)`; `trace_callMany [LAU.Username(x), CHO.Enter(LAU)]` from the owner succeeds. The beginning is now
+  forge → **name (required)** → bind → wake → play (`Levels.LEVELS`, `OnboardingPanel.STEPS`, the Nothing's NAME STONE on the
+  path before CHO'S RING). Before bind, the name step reads the forged LAU's own `Username()` (`Session.forged_named`: a
+  revert = none, an RPC failure = null); once bound, named is true (Enter only takes a named LAU). §1's loop already had
+  this order; the levels had bind first and naming optional.
+- **The forged LAU is remembered per wallet** (identity.cfg `[forged]`), kept only while `owner(wallet)` reads true; with
+  none remembered, `LauFinder.find` looks up the wallet's own LAUs once (one forged on the site or another machine). The old
+  machine-wide key is read once for a wallet that owns it, then cleared.
+- **Switching wallets**: the HUD wallet chip, once connected, opens a menu: Switch account (the page asks the wallet with
+  `wallet_requestPermissions({eth_accounts})`, its account picker; wallets without it fall back to `eth_requestAccounts`),
+  Disconnect (`Wallet.disconnect_wallet`; the next connect shows the picker: `WalletBridge.pick_next`), and bring the
+  wallet window back. Session follows the new address (forged LAU, bars, readiness re-read).
+- **The activity feed never covers the territory card**: it always starts under the card; what doesn't fit above the room
+  dock gives way (oldest lines, then the online notices, then all but its header), re-fitted twice a second
+  (`ActivityFeed._place/_fit`). Before, a tall card met a capped feed position and the feed rode over its last rows.

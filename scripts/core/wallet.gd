@@ -110,8 +110,20 @@ func connect_wallet() -> bool:
 
 
 func disconnect_wallet() -> void:
+	bridge.pick_next = true  # connecting again shows the wallet's account picker: another account can come in
 	bridge.stop_server()
 	_on_disconnected()
+
+
+## Another account of the same browser wallet: its account picker (or connect, choosing, if nothing is linked).
+func switch_account() -> bool:
+	if bridge.is_linked():
+		bridge.pick_account()
+		bridge.reopen_wallet_page()
+		status_changed.emit()
+		return true
+	bridge.pick_next = true
+	return connect_wallet()
 
 
 func _on_connected(addr: String, cid: int) -> void:

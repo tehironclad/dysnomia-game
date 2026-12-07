@@ -53,3 +53,34 @@ func test_what_to_do_folds() -> void:
 	check(not t._why.visible and t._acts.visible, "unfolding keeps the compact HUD's rules")
 	check(not ControlsHelp.key_of("act_tracker").is_empty(), "its key is bound")
 	t.queue_free()
+
+
+## The owner (2026-12-07, a screenshot): "still overlapping". However tall the territory card grows, the activity feed
+## starts under it and gives up lines rather than ride over it or into the room dock (ActivityFeed._place/_fit).
+func test_activity_feed_never_covers_the_card() -> void:
+	var root := (Engine.get_main_loop() as SceneTree).root
+	var card := Control.new()
+	card.position = Vector2(HudLayout.MARGIN, HudLayout.MARGIN)
+	card.size = Vector2(HudLayout.COL_W, 520)  # taller than the card's old slot (LEFT_MAX_H 330)
+	root.add_child(card)
+	var f := ActivityFeed.new()
+	root.add_child(f)
+	for i in 4:
+		var l := Label.new()
+		l.text = "an online notice %d" % i
+		f.slot.add_child(l)
+	for i in NetEvents.FEED_MAX:
+		f._show({"n": i, "head": "bear", "color": Color.WHITE, "text": "a player did something %d, at some length to wrap the line" % i, "wallet": ""}, 30.0)
+	f.follow(card)
+	f._place()
+	var room_top: float = HudLayout.slots(root.get_visible_rect().size)["room"].position.y
+	check(f.position.y >= card.position.y + card.size.y, "the feed starts under the card (%.0f ≥ %.0f)" % [f.position.y, card.position.y + card.size.y])
+	check(f.position.y + f.get_combined_minimum_size().y <= room_top + 0.5, "and ends above the room dock (%.0f ≤ %.0f)" % [f.position.y + f.get_combined_minimum_size().y, room_top])
+	card.size.y = 200  # a short card: room for the lines again
+	f._place()
+	var shown := 0
+	for r in f._lines.get_children():
+		shown += 1 if (r as Control).visible else 0
+	check(shown > 0, "with room, lines show again (%d)" % shown)
+	f.queue_free()
+	card.queue_free()

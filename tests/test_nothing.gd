@@ -32,7 +32,8 @@ func test_world_follows_the_facts() -> void:
 
 func test_typed_verbs() -> void:
 	eq(NothingPlan.parse("FORGE Mote mote")["verb"], "forge")
-	eq(NothingPlan.forge_args(["Mote", "mote"]), ["Mote", "MOTE"], "the symbol upper-cased, the name kept")
+	eq(NothingPlan.forge_args(["Mote", "mote"]), ["Mote", "mote"], "the name and symbol as typed")
+	eq(NothingPlan.forge_args(["Teddy", "🐻"]), ["Teddy", "🐻"], "an emoji symbol is kept")
 	eq(NothingPlan.forge_args(["Velella"]), ["Velella", "VELE"], "one word: the symbol is its first four letters")
 	eq(NothingPlan.parse("enter cho")["verb"], "bind")
 	eq(NothingPlan.parse("start")["verb"], "wake")
@@ -57,3 +58,27 @@ func test_something_to_stand_on() -> void:
 		var cs := ground.get_child(0) as CollisionShape3D
 		check(cs != null and cs.shape is WorldBoundaryShape3D, "a plane under the whole nothing")
 	scene.queue_free()
+
+
+## LAU text (LauText): the chain's own rules, simulated from a real wallet: any characters in a forge's name and symbol;
+## a username of at most 12 UTF-8 bytes (an emoji is 4).
+func test_lau_text() -> void:
+	eq(ForgeCard.check("Teddy 🐻", "🐻"), "", "an emoji symbol forges")
+	eq(ForgeCard.check("★ Kr0wZ ★", "✨🐻"), "", "signs and emoji in both")
+	eq(ForgeCard.check("Plush", "Ⓐ$¥"), "", "currency signs")
+	eq(ForgeCard.check("mote", "mote"), "", "lower case is kept, not refused")
+	check(ForgeCard.check("", "🐻") != "", "a name is needed")
+	check(ForgeCard.check("Teddy", " ") != "", "a symbol is needed")
+	check(ForgeCard.check("Teddy", "a\nb") != "", "no control characters")
+	eq(LauText.bytes_of("🐻🐻🐻"), 12)
+	eq(LauText.username_problem("🐻🐻🐻"), "", "three emoji: 12 bytes, as the chain took")
+	check(LauText.username_problem("🐻🐻🐻🐻") != "", "four emoji: 16 bytes, as the chain refused")
+	check(LauText.username_problem("Teddy ✨🐻") != "", "13 bytes: refused, as the chain did")
+	check(LauText.username_problem("éééééééééééé") != "", "12 accented letters are 24 bytes")
+	eq(LauText.username_problem("abcdefghijkl"), "", "12 plain letters")
+	eq(LauText.username_count("Teddy🐻"), "9 / 12 bytes")
+	var tx := OnboardingPanel.tx_for("forge", "", "Teddy 🐻", "🐻")
+	check(not tx.has("error"), "the forge's call carries the emoji")
+	check(String(tx["data"]).contains("f09f90bb"), "as UTF-8 (🐻 = F0 9F 90 BB)")
+	check(OnboardingPanel.tx_for("name", "0x" + "11".repeat(20), "🐻🐻🐻🐻", "").has("error"), "a username over 12 bytes is stopped before the wallet")
+	check(not OnboardingPanel.tx_for("name", "0x" + "11".repeat(20), "🐻🐻🐻", "").has("error"), "and 12 bytes goes through")
