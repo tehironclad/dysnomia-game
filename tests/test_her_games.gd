@@ -113,3 +113,104 @@ func test_summits() -> void:
 	eq(Summits.standing_on(tops, Vector2(202, -199), 40.0), "", "not under it")
 	eq(Summits.find(h, {}), [], "no trigrams, no summits")
 	eq(SpecimenBook.page_progress({}, "summits"), [0, 8], "her eight trigrams' summits in the book")
+
+
+## Her ledger (LEARNINGS §65): a paid run's controls, posted with its score as one room line, replay to the same score.
+func test_engine_ledger_replays() -> void:
+	for i in EngineSim.ENGINES.size():
+		var e := EngineSim.new(i, 424242 + i)
+		while not e.done():
+			EnginePanel.steady_hand(e)
+			e.step()
+		print("  ledger run: engine %d · %d mJ · %d stars · ledger left %d · trips %d" % [i, e.score_mj(), e.stars(), e.ledger_left(), e.trips.size()])
+		check(not e.breached and e.stars() == 3, "her %s: a steady hand through her ledger delivers her card's Work" % e.engine.name)
+		check(e.ledger_left() >= 0, "the ledger never overflows")
+		eq(EngineSim.replay(424242 + i, i, e.ledger), e.score_mj(), "her %s replays from its ledger" % e.engine.name)
+		var text := EngineSim.encode_log(i, e.ledger)
+		var d := EngineSim.decode_log(text)
+		check(d["ok"], "the ledger decodes")
+		eq(int(d["engine"]), i)
+		eq(EngineSim.replay(424242 + i, i, d["log"]), e.score_mj(), "decoded, it replays the same")
+		var line := FairBoard.engine_line_text(e.score_mj(), "0x" + "ab".repeat(32), i, e.ledger)
+		check(line.length() <= FairBoard.MAX_LEN, "the room line fits (%d characters)" % line.length())
+		var p := FairBoard.parse(line)
+		eq(String(p["game"]), "engine")
+		eq(int(p["engine"]), i)
+		eq(int(p["score"]), e.score_mj())
+	print("  steady hand, ledger-limited: ", EngineSim.replay(424242, 0, _steady_ledger(0, 424242)), " mJ")
+	# A forged score or a tampered ledger does not replay to the claim.
+	var f := EngineSim.new(0, 7)
+	while not f.done():
+		EnginePanel.steady_hand(f)
+		f.step()
+	var claim := FairBoard.parse(FairBoard.engine_line_text(f.score_mj() + 1, "0x" + "cd".repeat(32), 0, f.ledger))
+	check(not FairBoard.replay_check(claim)["ok"], "a score the ledger does not give is refused")
+	eq(EngineSim.replay(7, 0, [[5, "T"], [3, "T"]]), -1, "controls out of order never replay")
+	eq(EngineSim.replay(7, 0, [[5, "X"]]), -1, "an unknown control never replays")
+	var full: Array = []
+	for k in EngineSim.MAX_EVENTS + 1:
+		full.append([k, "B"])
+	eq(EngineSim.replay(7, 0, full), -1, "more controls than her ledger holds never replay")
+	eq(EngineSim.ledger_cost(0), 1)
+	eq(EngineSim.ledger_cost(61), 1)
+	eq(EngineSim.ledger_cost(62), 2, "a filler for a long silence")
+	eq(EngineSim.decode_log(EngineSim.encode_log(3, [[0, "T"], [200, "i"]]))["log"], [[0, "T"], [200, "i"]], "long gaps survive")
+
+
+static func _steady_ledger(i: int, seed: int) -> Array:
+	var e := EngineSim.new(i, seed)
+	while not e.done():
+		EnginePanel.steady_hand(e)
+		e.step()
+	return e.ledger
+
+
+## Her engine house's ticket: TicketCode.ENGINE, one play, its price; strips and other items are refused.
+func test_engine_ticket() -> void:
+	var qing := "0xd127839b83cbf537c29b7d268c135f745a0da2e8"
+	var signer := "0x" + "11".repeat(20)
+	var amount := BigInt.from_decimal(Prices.ticket_wei(TicketCode.ENGINE, 1))
+	var rc := {"status": "0x1", "blockNumber": "0x10", "logs": [{"address": Contracts.AFFECTION,
+		"topics": [Contracts.TOPIC_TRANSFER, "0x" + "0".repeat(24) + Abi.strip0x(signer), "0x" + "0".repeat(24) + Abi.strip0x(qing)],
+		"data": "0x" + BigInt.to_hex(amount)}]}
+	check(FairBoard.ticket_check(rc, signer, qing, "engine")["ok"], "a run's ticket counts")
+	check(not FairBoard.ticket_check(rc, signer, qing, "engine", 2)["ok"], "a single ticket has no play number")
+	check(not FairBoard.ticket_check(rc, signer, qing, "golf")["ok"], "it is not a golf ticket")
+	var rc2 := rc.duplicate(true)
+	rc2["logs"][0]["data"] = "0x" + BigInt.to_hex(BigInt.from_decimal(Prices.ticket_wei(TicketCode.GOLF, 1)))
+	check(not FairBoard.ticket_check(rc2, signer, qing, "engine")["ok"], "a golf ticket is not a run")
+	eq(TicketCode.item_text(TicketCode.ENGINE), "her engine house")
+	eq(EngineSim.CODE, TicketCode.ENGINE)
+
+
+## Her Court (LEARNINGS §65): what winds each singer, and the dance's double lanes.
+func test_court_winding() -> void:
+	eq(ReactorMoves.fix_for("fornax", "ok"), [], "a held holding needs nothing")
+	eq(ReactorMoves.fix_for("fornax", "wrong-place"), ["place"], "held in the wrong place: put it on the LAU")
+	eq(ReactorMoves.fix_for("fomalhaute", "missing"), ["buy", "place"], "none: buy it, then put it on the LAU")
+	eq(ReactorMoves.fix_for("tethys", "missing"), ["buy"], "Tethys counts anywhere")
+	eq(ReactorMoves.fix_for("qzu", "round"), ["buy"], "a round qZů total: a little more")
+	eq(ReactorMoves.SINGERS.size(), 4, "four singers, the Judge apart")
+	check(not ReactorMoves.SINGERS.has(0), "the Judge keeps the Beat")
+	var a := BearDance.new(4, 99)
+	var b := BearDance.new(4, 99)
+	b.lane_mult = [2, 2, 2, 2]
+	for n in a.notes.slice(0, 12):
+		a.strike(int(n.lane), float(n.t))
+	for n in b.notes.slice(0, 12):
+		b.strike(int(n.lane), float(n.t))
+	eq(b.points, a.points * 2, "wound singers' lanes score double")
+	eq(EngineHouse.heat_of(PackedInt64Array()), 0.15, "an unread furnace is cold")
+	check(EngineHouse.heat_of(BigInt.from_decimal("875634")) > EngineHouse.heat_of(BigInt.from_decimal("26")), "a hotter furnace smokes more")
+
+
+## Her furnaces (LEARNINGS §65): Ω = ⌊Fornax held ÷ Entropy⌋, cold at zero, hotter by its digits.
+func test_furnace_map() -> void:
+	eq(BigInt.to_decimal(FurnaceMap.omega_of(BigInt.from_decimal("1000"), BigInt.from_decimal("7"))), "142", "Ω is the floor")
+	eq(BigInt.to_decimal(FurnaceMap.omega_of(BigInt.from_decimal("1000"), BigInt.from_int(0))), "0", "no entropy: nothing")
+	eq(FurnaceMap.heat(BigInt.from_int(0)), 0.0, "a cold furnace")
+	eq(FurnaceMap.heat(null), 0.0, "an unread one shows no heat")
+	check(FurnaceMap.heat(BigInt.from_decimal("875634")) > FurnaceMap.heat(BigInt.from_decimal("26")), "RatKing's burns hotter than Illinois's")
+	eq(FurnaceMap.color_of(null), DeepFieldTheme.DIM, "unread is dim, never a guess")
+	check(FurnaceMap.color_of(BigInt.from_int(0)) != FurnaceMap.color_of(BigInt.from_int(5)), "cold and lit differ")
+	eq(EngineSim.CODE, 12)

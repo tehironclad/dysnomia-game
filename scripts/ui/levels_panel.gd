@@ -394,27 +394,13 @@ func _fill_picks() -> void:
 ## The territories paying the most Hypobar per Su right now, from one Multicall at one block.
 func _read_picks() -> void:
 	_picks_state = "reading"
-	var head: int = await Chain.refresh_head()
-	if head < 0:
+	var c: Dictionary = await FurnaceMap.read()  # her furnaces: Ω at every QING, one Multicall at one block
+	if not c.get("ok", false):
 		_picks_state = "failed"
 		_fill_picks()
 		return
-	var terr: Array = Registry.all()
-	var calls: Array = []
-	for q in terr:
-		calls.append(Multicall.make_call(Contracts.FORNAX, "balanceOf(address)", [q["address"]]))
-	var res: Array = await Chain.multicall.run(calls, "", head)
-	var live: Array = []
-	for i in terr.size():
-		var v = Multicall.value(res[i], ["uint256"]) if i < res.size() and res[i] is Dictionary else null
-		if v == null or String(terr[i].get("entropy", "")) == "":
-			continue
-		var om := BigInt.div(BigInt.from_hex(v[0]), BigInt.from_decimal(String(terr[i]["entropy"])))
-		if not BigInt.is_zero(om):
-			live.append({"address": String(terr[i]["address"]), "name": String(terr[i].get("name", "")), "omega": om})
-	live.sort_custom(func(a, b): return BigInt.cmp(a["omega"], b["omega"]) > 0)
-	_picks = live.slice(0, PICKS)
-	_picks_block = head
+	_picks = (c["rows"] as Array).filter(func(r): return not BigInt.is_zero(r["omega"])).slice(0, PICKS)
+	_picks_block = int(c["block"])
 	_picks_state = "ok" if not _picks.is_empty() else "failed"
 	_fill_picks()
 

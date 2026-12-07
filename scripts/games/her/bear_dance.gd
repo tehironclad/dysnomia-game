@@ -18,6 +18,9 @@ var combo := 0
 var best_combo := 0
 var points := 0
 var counts := {"perfect": 0, "good": 0, "miss": 0}
+## Points a lane's strikes multiply by: 2 for a singer your Beat holding has wound (LEARNINGS §65, ReactorMoves.SINGERS;
+## only a holding read as "ok"), else 1. Local scoring only.
+var lane_mult := [1, 1, 1, 1]
 
 
 func _init(edo, seed: int) -> void:
@@ -60,7 +63,7 @@ func strike(lane: int, now: float) -> String:
 	counts[j] += 1
 	combo += 1
 	best_combo = maxi(best_combo, combo)
-	points += (300 if j == "perfect" else 100) * (1 + mini(combo, 40) / 10)
+	points += (300 if j == "perfect" else 100) * (1 + mini(combo, 40) / 10) * int(lane_mult[clampi(lane, 0, 3)])
 	return j
 
 

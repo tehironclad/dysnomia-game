@@ -367,13 +367,36 @@ func _ready() -> void:
 	engine_house = EngineHouse.new()
 	add_child(engine_house)
 	engine_house.build(territory, core, rel_h, func(x, z): return RockField.road_distance(roads.field, cxz.x + x, cxz.y + z))
+	engine_house.set_omega(state.omega)
+	state.changed.connect(func(): if engine_house: engine_house.set_omega(state.omega))
+	# Her furnace fires on what was measured: a Su's re-read bars (near the house, or started at its desk), a Fuel's receipt.
+	actions.su_measured.connect(func(_a, _b, _c, _d):
+		if engine_house and (engine_house.armed or (player and Vector2(player.global_position.x, player.global_position.z).distance_to(engine_house.door) < 45.0)):
+			engine_house.armed = false
+			engine_house.fire(1.0))
+	venue.fuelled.connect(func(_b):
+		if engine_house and engine_house.armed:
+			engine_house.armed = false
+			engine_house.fire(0.7))
 	summits = Summits.new()
 	add_child(summits)
 	summits.build(core, rel_h, QingdomLand.trigrams(QfnPackage.of(territory).get("hexagram")))
 	her_spots = HerGameSpots.new()
 	add_child(her_spots)
 	her_spots.setup(hud if view == "" else null, player)
-	her_spots.add("engine", engine_house.door, 7.0, "run her %s (her engine house)" % String(EngineSim.ENGINES[engine_house.engine_i].name),
+	# Her furnace (LEARNINGS §65): the door's desk: stoke (Su), feed (Fuel), your flywheel (Fornax on your LAU), practice.
+	her_spots.add("engine", engine_house.door, 7.0, "her furnace: stoke it, feed it, run her %s" % String(EngineSim.ENGINES[engine_house.engine_i].name),
+		func():
+			var d := FurnaceDesk.new()
+			d.territory = territory
+			d.state = state
+			d.actions = actions
+			d.venue = venue
+			d.exchanges = exchanges
+			d.spots = her_spots
+			d.house = engine_house
+			return d)
+	her_spots.add("engine_practice", engine_house.door, 0.0, "",
 		func():
 			var p := EnginePanel.new()
 			p.title = "HER ENGINE HOUSE"
@@ -381,6 +404,7 @@ func _ready() -> void:
 			p.engine_i = engine_house.engine_i
 			p.seed = (String(territory["address"]) + str(Time.get_ticks_msec())).hash()
 			p.best_key = String(territory["address"]).to_lower()
+			p.qing = String(territory["address"]).to_lower()
 			return p)
 	# Regolith Rally (LEARNINGS §61): the start arch at the pad, checkpoints out to every quarter and place.
 	if garage and (view == "" or OS.get_cmdline_user_args().has("--rally")):
@@ -644,8 +668,8 @@ func _frame(view: String) -> void:
 		camera.position = eye
 		camera.look_at(engine_house.global_position + Vector3(0, 5.0, 0))
 		camera.fov = 62.0
-		if view == "engine_desk":
-			her_spots.open_spot.call_deferred("engine")
+		if view == "engine_desk":  # her furnace's desk; with --her-play, her engine's practice run (PREVIEW)
+			her_spots.open_spot.call_deferred("engine_practice" if OS.get_cmdline_user_args().has("--her-play") else "engine")
 	elif view == "bog_keeper" and her_spots:
 		her_spots.open_spot.call_deferred("bog")
 	elif view.begins_with("summit") and summits and not summits.tops.is_empty():

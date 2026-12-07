@@ -5,6 +5,7 @@ extends HerGamePanel
 
 var seed := 1
 var edo = null
+var fed: Array = [false, false, false, false]  ## per lane: its singer wound by your Beat holding (read "ok"): double points
 var sim: BearDance
 var song_t := -2.0
 var _gen: AudioStreamGeneratorPlayback
@@ -34,6 +35,8 @@ func howto_spec() -> Dictionary:
 func _setup() -> void:
 	game_id = "bears"
 	sim = BearDance.new(edo, seed)
+	for i in 4:
+		sim.lane_mult[i] = 2 if i < fed.size() and bool(fed[i]) else 1
 	song_t = -2.0
 	_last_beat = -1
 	if _player == null:
@@ -133,7 +136,7 @@ func _draw_view(c: Control) -> void:
 		c.draw_circle(Vector2(x, line_y + 10), 13.0, Color(1, 1, 1, 0.18))
 		c.draw_circle(Vector2(x - 12, line_y - 8), 4.5, Color(0.05, 0.05, 0.08))
 		c.draw_circle(Vector2(x + 12, line_y - 8), 4.5, Color(0.05, 0.05, 0.08))
-		text(c, Vector2(x - 80, line_y + 62), String(b.role), col, DeepFieldTheme.FS_MIN, HORIZONTAL_ALIGNMENT_CENTER, 160)
+		text(c, Vector2(x - 80, line_y + 62), String(b.role) + ("  ×2" if bool(fed[i]) else ""), col, DeepFieldTheme.FS_MIN, HORIZONTAL_ALIGNMENT_CENTER, 160)
 	c.draw_line(Vector2(90, line_y), Vector2(770, line_y), Color(accent, 0.8), 2.0)
 	for n in sim.notes:
 		if n.judged != "":

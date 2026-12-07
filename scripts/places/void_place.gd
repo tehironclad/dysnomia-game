@@ -77,9 +77,14 @@ func _ready() -> void:
 	machine = AntikytheraMachine.new()
 	add_child(machine)
 	machine.build(QfnPackage.of(Registry.get_territory(GameManager.territory_address)).get("edo"))
+	Session.changed.connect(_wind_court)
+	_wind_court()
 	for a in OS.get_cmdline_user_args():
-		if Levels.tool_run() and a.begins_with("--her="):  # tools' stills: her MONIAC or her bears open (PREVIEW)
-			open_her_game.call_deferred(a.substr(6))
+		if Levels.tool_run() and a.begins_with("--her="):  # tools' stills: her MONIAC, her bears' dance or her Court's desk
+			if a.substr(6) == "court_desk":
+				open_court_desk.call_deferred()
+			else:
+				open_her_game.call_deferred(a.substr(6))
 	if OS.get_cmdline_user_args().has("--crank"):
 		_auto_crank.call_deferred()
 	var rim: Array = []
@@ -326,11 +331,48 @@ func _process(delta: float) -> void:
 			"lift_up": t = "%s  lift up to the platform" % k
 			"lift_call": t = "%s  call the lift" % k
 			"moniac": t = "%s  work her MONIAC's valves: bring her chambers to their heads" % k
-			"court": t = "%s  dance with her clockwork bears" % k
+			"court": t = "%s  her Court: wind her bears, the Judge's Beat, dance" % k
 		PromptFade.set_text(prompt_label, t)
 
 
 var _her: HerGamePanel
+var _desk: CourtDesk
+
+
+## Her Court's desk (LEARNINGS §65): her singers wound by your Beat holdings, the Judge's real Beat, the free dance.
+func open_court_desk() -> CourtDesk:
+	if _desk != null and is_instance_valid(_desk):
+		return _desk
+	var q: Dictionary = Registry.get_territory(GameManager.territory_address)
+	_desk = CourtDesk.new()
+	_desk.court = court
+	_desk.waat = String(q.get("waat", "")) if String(q.get("waat", "")) != "" else BigInt.to_decimal(BigInt.from_hex(Contracts.PHOBOS_WAAT))
+	_desk.open_dance = func(): open_her_game("court")
+	_desk.hold = _hold_until
+	get_tree().root.add_child(_desk)
+	PromptFade.set_text(prompt_label, "")
+	_hold_until(_desk.closed)
+	return _desk
+
+
+## The player waits until `sig` fires (an overlay's closed, with or without a score).
+func _hold_until(sig: Signal) -> void:
+	if player == null:
+		return
+	player.process_mode = Node.PROCESS_MODE_DISABLED
+	sig.connect(func(_s = 0):
+		if player and not ((_desk != null and is_instance_valid(_desk) and not _desk.is_queued_for_deletion()) or (_her != null and is_instance_valid(_her))):
+			player.process_mode = Node.PROCESS_MODE_INHERIT, CONNECT_ONE_SHOT)
+
+
+## Her singers follow your Beat holdings as read (Session.readiness; unread stills none).
+func _wind_court() -> void:
+	if court == null:
+		return
+	var rd: Readiness = Session.readiness
+	for i in ReactorMoves.SINGERS:
+		var v: Dictionary = rd.holdings.get(String(ReactorMoves.SINGERS[i]), {}) if rd else {}
+		court.set_wound(i, String(v.get("verdict", "")), String(v.get("detail", "")))
 
 
 ## Her MONIAC (on the deck) or her clockwork bears (the Court): a HerGamePanel over the place (LEARNINGS §64).
@@ -352,6 +394,10 @@ func open_her_game(which: String) -> HerGamePanel:
 		b.accent = Color("#ef4444")
 		b.edo = QfnPackage.of(q).get("edo") if not q.is_empty() else null
 		b.seed = (addr + DailyChallenge.day_of(int(Time.get_unix_time_from_system()))).hash()  # one song a day here
+		var rd: Readiness = Session.readiness  # wound bears' lanes score double (LEARNINGS §65): holdings read "ok" only
+		for i in 4:
+			var key := String(ReactorMoves.SINGERS.get(BearDance.LANES[i], ""))
+			b.fed[i] = rd != null and String(rd.holdings.get(key, {}).get("verdict", "")) == "ok"
 		b.best_key = addr
 		_her = b
 	get_tree().root.add_child(_her)
@@ -472,7 +518,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			"lift_down": _start_ride(true, true)
 			"lift_up": _start_ride(false, true)
 			"lift_call": _start_ride(not machine.lift_down, false)
-			"moniac", "court": open_her_game(_spot)
+			"moniac": open_her_game(_spot)
+			"court": open_court_desk()
 		return
 	super._unhandled_input(event)
 

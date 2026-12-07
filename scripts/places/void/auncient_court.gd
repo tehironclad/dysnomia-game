@@ -25,7 +25,11 @@ const HUM_HZ := 33.0
 const TURN_S := 6.0
 const RATE := 22050.0
 
-var seats: Array = []  ## [{avatar, label, stool, design, state, key}] in BEARS order
+var seats: Array = []  ## [{avatar, label, stool, design, state, key, need}] in BEARS order
+## Wound by your Beat holdings (LEARNINGS §65, ReactorMoves.SINGERS): a singer whose holding fails sits still and silent;
+## the Judge is always wound. Personal: it shows the viewer's own holdings, as read (CourtDesk / void_place).
+var wound := [true, true, true, true, true]
+var _chorus := 0.0  ## a confirmed Beat: every wound bear sings at once, keys spinning (celebrate())
 var speaker := 0
 var _t := 0.0
 var _player: AudioStreamPlayer3D
@@ -131,7 +135,20 @@ func build(quiet: bool = false) -> void:
 		lab.position = Vector3(at.x, 2.05 + (0.62 if slot % 2 == 1 else 0.0), at.y)  # staggered: neighbours' plates never overlap
 		lab.text = plate_text(b, {}, "reading")
 		add_child(lab)
-		seats.append({"avatar": av, "label": lab, "stool": sm, "design": {}, "state": "reading", "key": key})
+		var need: Label3D = null
+		if ReactorMoves.SINGERS.has(i):  # what winds this singer: its Beat holding (set_wound)
+			need = Label3D.new()
+			need.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+			need.font = DeepFieldTheme.mono_font()
+			need.font_size = 24
+			need.pixel_size = 0.005
+			need.outline_size = 8
+			need.outline_modulate = Color(0, 0, 0, 0.85)
+			need.position = Vector3(at.x * 0.8, 0.75, at.y * 0.8)
+			need.text = "%s\n—" % String(ReactorMoves.NAMES[ReactorMoves.SINGERS[i]]).to_upper()
+			need.modulate = Color(0.7, 0.72, 0.8)
+			add_child(need)
+		seats.append({"avatar": av, "label": lab, "stool": sm, "design": {}, "state": "reading", "key": key, "need": need})
 	if not _quiet:
 		_start_hum()
 	_read_all()
@@ -168,17 +185,45 @@ func _read(i: int) -> void:
 		av.set_tardigrade(des)  # the bear grown from this LAU's own curve
 
 
+## A singer wound or not by its Beat holding: `verdict` is Readiness's ("ok", "missing", "wrong-place", …, or "" unread).
+func set_wound(i: int, verdict: String, detail: String) -> void:
+	if i < 0 or i >= seats.size() or not ReactorMoves.SINGERS.has(i):
+		return
+	wound[i] = verdict == "ok" or verdict == ""  # unread never stills a bear
+	var need: Label3D = seats[i].get("need")
+	if need == null:
+		return
+	var key := String(ReactorMoves.SINGERS[i])
+	var nm := String(ReactorMoves.NAMES[key]).to_upper()
+	if verdict == "":
+		need.text = "%s\n—" % nm
+		need.modulate = Color(0.7, 0.72, 0.8)
+	elif verdict == "ok":
+		need.text = "%s ✓\nwound" % nm
+		need.modulate = Color("#7dffb0")
+	else:
+		need.text = "%s ✗\n%s" % [nm, detail if detail.length() <= 34 else ReactorMoves.WHERE[key]]
+		need.modulate = Color("#ffb070")
+
+
+## A confirmed Beat: the whole Court sings for a few seconds.
+func celebrate() -> void:
+	_chorus = 5.0
+
+
 func _process(delta: float) -> void:
 	_t += delta
+	_chorus = maxf(0.0, _chorus - delta)
 	var sp := speaker_at(_t)
 	if sp != speaker:
 		speaker = sp
 	for i in seats.size():
 		var s: Dictionary = seats[i]
-		(s["stool"] as StandardMaterial3D).emission_energy_multiplier = 1.4 if i == speaker else 0.25
+		var on: bool = wound[i]
+		(s["stool"] as StandardMaterial3D).emission_energy_multiplier = (1.4 if i == speaker or _chorus > 0.0 else 0.25) if on else 0.06
 		var k: Node3D = s.get("key")
-		if k and is_instance_valid(k):
-			k.rotation.z += delta * (2.4 if i == speaker else 0.6)  # the clockwork winds; faster while it speaks
+		if k and is_instance_valid(k) and on:
+			k.rotation.z += delta * (9.0 if _chorus > 0.0 else (2.4 if i == speaker else 0.6))  # the clockwork winds; faster while it speaks
 	_fill_hum()
 
 
@@ -249,10 +294,10 @@ func _fill_hum() -> void:
 		l += hum
 		r += hum
 		for i in BEARS.size():
-			if seats.is_empty() or (seats[i]["design"] as Dictionary).is_empty():
-				continue  # an empty seat is silent
+			if seats.is_empty() or (seats[i]["design"] as Dictionary).is_empty() or not wound[i]:
+				continue  # an empty seat is silent, and so is a bear its holding has not wound
 			_phase[i + 1] = fmod(_phase[i + 1] + float(BEARS[i]["freq"]) / RATE, 1.0)
-			var v := sin(_phase[i + 1] * TAU) * (0.12 if i == speaker else 0.03)
+			var v := sin(_phase[i + 1] * TAU) * (0.12 if i == speaker or _chorus > 0.0 else 0.03)
 			var pan := float(BEARS[i]["pan"])
 			l += v * (1.0 - maxf(0.0, pan))
 			r += v * (1.0 + minf(0.0, pan))

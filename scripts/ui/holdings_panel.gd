@@ -84,6 +84,16 @@ func _init() -> void:
 	add_child(_status)
 
 
+## Selects a token (HoldingsMoves.MOVABLE key) and a direction (HoldingsMoves.DIRECTIONS index): her places open it
+## preset to the move at hand (ReactorMoves.open_holdings).
+func preset(key: String, dir_i: int) -> void:
+	for i in _token.item_count:
+		if String(_token.get_item_metadata(i)) == key:
+			_token.select(i)
+	_dir.select(clampi(dir_i, 0, _dir.item_count - 1))
+	_disarm()
+
+
 func _ready() -> void:
 	Session.changed.connect(refresh)
 	Wallet.tx_stage.connect(_on_stage)

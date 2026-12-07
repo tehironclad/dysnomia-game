@@ -18,7 +18,7 @@ const RESULTS_MAX := 80
 const FILTERS := ["mine", "joined", "fair", "yue", "near"]
 const FILTER_LABELS := {"mine": "Mine", "joined": "Joined", "fair": "Has a fair", "yue": "Trades on YUE", "near": "Near me"}
 
-enum ColorMode { HEAT, AGE, DEVELOPMENT, LAMINATE, ORGANISM }
+enum ColorMode { HEAT, AGE, DEVELOPMENT, LAMINATE, ORGANISM, FURNACE }
 
 @onready var camera: Camera3D = $Camera
 @onready var ui: Control = $UI/Root
@@ -74,6 +74,8 @@ var _armed := -1  ## Enter flew here; Enter again warps
 
 func _ready() -> void:
 	Input.set_mouse_mode(Input.MOUSE_MODE_VISIBLE)
+	if OS.get_cmdline_user_args().has("--field-color=furnace"):  # tools' stills: her furnaces (read live, labelled with the block)
+		set_color_mode.call_deferred(ColorMode.FURNACE)
 	globe = FieldGlobe.new()
 	globe.name = "Globe"
 	add_child(globe)
@@ -148,6 +150,8 @@ func _color(i: int) -> Color:
 			return FieldGlobe.LAMINATE_TINT.get(String(rows[i].get("material", "")), DeepFieldTheme.DIM)
 		ColorMode.ORGANISM:
 			return organism_color(int(rows[i].get("organism", -1)))
+		ColorMode.FURNACE:  # her furnace there: Ω a stoke (FurnaceMap, one read at one block; unread is dim)
+			return FurnaceMap.color_of(FurnaceMap.omega_at(String(q["address"]))) if not FurnaceMap.cached().is_empty() else DeepFieldTheme.DIM
 		ColorMode.DEVELOPMENT:
 			var td := int(rows[i]["tier"])
 			if td < 0:
@@ -379,6 +383,8 @@ func _select(i: int, quiet: bool) -> void:
 		("  (snapshot block %d)" % int(r["dev_block"])) if int(r["dev_block"]) > 0 else "  (not measured: —)",
 		"—" if FieldIndex.has_fair(r) == null else ("rides built" if FieldIndex.has_fair(r) else "surveyed lot"),
 		"yes" if r["cover"] else "none", "\nYOU ARE HERE" if r["address"] == here else ("\nYOURS" if mine.has(r["address"]) else "")]
+	if not FurnaceMap.cached().is_empty():
+		_dev.text += "\n" + FurnaceMap.card_line(String(q["address"]))
 	_warp_btn.visible = true
 	_warp_btn.disabled = false
 	_warp_btn.text = "WARP TO %s  ·  %s" % [String(q.get("name", "")).to_upper().left(26), key("field_warp")]
@@ -536,12 +542,12 @@ func _build_ui() -> void:
 	modes.add_theme_constant_override("separation", 6)
 	left.add_child(modes)
 	modes.add_child(_inline("Colour"))
-	for m in [["Organism", ColorMode.ORGANISM], ["Tier", ColorMode.DEVELOPMENT], ["Laminate", ColorMode.LAMINATE], ["Age", ColorMode.AGE], ["Heat", ColorMode.HEAT]]:
+	for m in [["Organism", ColorMode.ORGANISM], ["Tier", ColorMode.DEVELOPMENT], ["Furnace", ColorMode.FURNACE], ["Laminate", ColorMode.LAMINATE], ["Age", ColorMode.AGE], ["Heat", ColorMode.HEAT]]:
 		var b := Button.new()
 		b.text = m[0]
-		b.pressed.connect(func():
-			color_mode = m[1]
-			_apply_colors())
+		if m[1] == ColorMode.FURNACE:
+			b.tooltip_text = "Her furnaces: what a Su adds to your Hypobar at each QING (Ω = Fornax held there ÷ its Entropy), read at one block."
+		b.pressed.connect(func(): set_color_mode(m[1]))
 		modes.add_child(b)
 	var frow := HBoxContainer.new()
 	frow.add_theme_constant_override("separation", 6)
@@ -804,8 +810,7 @@ func _refresh_results() -> void:
 		it.set_metadata(0, int(r["i"]))
 	_results_head.text = "%d match%s%s · best match, then most developed · players = reactors (known, snapshot)" % [all_hits.size(), "" if all_hits.size() == 1 else "es",
 		(" (first %d shown)" % RESULTS_MAX) if all_hits.size() > RESULTS_MAX else ""]
-	_note.text = _filter_note()
-	_note.visible = _note.text != ""
+	_refresh_note()
 	# The globe shows what the list shows (search + filters), dimming the rest.
 	var shown := {}
 	for r in all_hits:
@@ -816,6 +821,42 @@ func _refresh_results() -> void:
 		visible_mask[i] = 1 if ok else 0
 	_apply_colors()
 	_sync_tree_selection()
+
+
+## Colours the globe by a mode; the Furnace mode reads her furnaces first (FurnaceMap: one Multicall at one block).
+func set_color_mode(m: int) -> void:
+	color_mode = m
+	_apply_colors()
+	_refresh_note()
+	if m == ColorMode.FURNACE:
+		await FurnaceMap.read()
+		if is_inside_tree():
+			_apply_colors()
+			_refresh_note()
+			if selected >= 0:
+				_select(selected, true)
+
+
+func _refresh_note() -> void:
+	_note.text = _filter_note()
+	if color_mode == ColorMode.FURNACE:
+		_note.text = furnace_note() + ("\n" + _note.text if _note.text != "" else "")
+	_note.visible = _note.text != ""
+
+
+## The Furnace colour's legend: where Ω comes from, its block, how many burn, the hottest.
+static func furnace_note() -> String:
+	var c := FurnaceMap.cached()
+	if c.is_empty():
+		return "Furnace: reading every QING's Fornax at one block…"
+	if not c.get("ok", false):
+		return "Furnace: — (the chain did not answer)."
+	var rows: Array = c.get("rows", [])
+	var hot := ""
+	if not rows.is_empty() and not BigInt.is_zero(rows[0]["omega"]):
+		hot = " · hottest: %s, Ω %s" % [String(rows[0]["name"]), TokenFormat.group(BigInt.to_decimal(rows[0]["omega"]))]
+	return "Furnace: Ω a Su at each QING (Fornax held there ÷ its Entropy; the same for everyone), block %d · %d of %d lit%s. Fuel lights a cold one." % [
+		int(c.get("block", -1)), FurnaceMap.lit_count(), rows.size(), hot]
 
 
 func _filter_note() -> String:

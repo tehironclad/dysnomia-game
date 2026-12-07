@@ -9,7 +9,8 @@ extends RefCounted
 ##
 ## Items: 0 general (a plain N Ⓐ: arcade credit, ride, rental, jump), 1..7 the fair's games
 ## (MidwaySim.code: striker 1 … saat 7), 8 any fair game (strips), 9 the Upsilon Rocket flight,
-## 10 arcade cabinets (strips), 11 a round of Galactic Golf (GolfSim.CODE), 20 a round for the house,
+## 10 arcade cabinets (strips), 11 a round of Galactic Golf (GolfSim.CODE), 12 a run of her engine house (EngineSim.CODE),
+## 20 a round for the house,
 ## 21.. Sunny's drinks (Prices.DRINK_ITEMS).
 ##   1 Ⓐ + 3 wei       one Regolith Ring Toss ticket (the coded ticket since 2026-11-24)
 ##   10 Ⓐ + 1003 wei   a strip of 10 Regolith Ring Toss plays
@@ -26,6 +27,7 @@ const FAIR_ANY := 8
 const ROCKET := 9
 const ARCADE := 10
 const GOLF := 11
+const ENGINE := 12   ## a paid run of her engine house (EngineSim.CODE, LEARNINGS §65)
 const ROUND := 20
 const MAX_CODE := 10000
 const MAX_PLAYS := 99
@@ -102,6 +104,7 @@ static func item_text(item: int) -> String:
 		ROCKET: return "the Upsilon Rocket"
 		ARCADE: return "the arcade cabinets"
 		GOLF: return "Galactic Golf"
+		ENGINE: return "her engine house"
 		ROUND: return "a round for the house"
 	if item >= 1 and item <= 7:
 		return MidwayGame.title(FAIR_GAMES[item - 1]).capitalize()

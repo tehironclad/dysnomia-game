@@ -2639,3 +2639,50 @@ leaves, Use plays again. In a territory `HerGameSpots` gives the nearest spot's 
 - Tools' stills: `--her-play` plays a short steady run and freezes it (PREVIEW; `HerGamePanel.preview` keeps no best).
   The Void: `--scene=res://scenes/places/void_place.tscn --her=moniac|court --her-play`; the territory: `--view=engine_desk|bog_keeper --her-play`.
   Panel text never goes under `FS_MIN` (`HerGamePanel.text` clamps it). Checks: `tests/test_her_games.gd`.
+
+## 65. Her furnaces and her Court: reasons to get power tokens and AFFECTION and to grow the bars (2026-12-06)
+
+The owner: "We need to reinforce getting power tokens. And affection, and increasing hypobar and epibar. Just make fun ways
+to do that that kind of coincide with Maria's files and games." Every move below is a real one that already had its flow
+(simulate from the wallet → sign → receipt → re-read); what is new is where it is done, why, and what it looks like. Nothing
+here mints, discounts or rewards anything the chain does not: the bars move only by Su / a room line / Beat, the tokens
+only by PulseX swaps and transfers. AFFECTION cannot be earned from the contracts by a player (its terraform ops mint into
+its own reserve, §1); it is bought (PulseX), received (tips, wagers) and spent (tickets, drinks, tips).
+
+- **Her furnace** (the engine house's door, `FurnaceDesk` on `HerDesk`): facts read with their block: Ω here (TerritoryState,
+  Fornax held by the QING ÷ its Entropy: what a stoke adds to your Hypobar, the same for everyone), your bars here
+  (Session.bars), your flywheel (Fornax on your LAU, `ReactorMoves.flywheel_lines`: each Su adds it ÷ your entropy to your
+  Epibar; CHO rewrites your entropy on every call, so each stoke draws its own amount; wallet Fornax does not count), your
+  AFFECTION, and her engine house's room board (top three). Moves: **Stoke** = `CoreActions.open_su` (the house fires on
+  the bars that Su re-read: `actions.su_measured`, armed at the desk or within 45 m); **Feed** = `VenueActions.open_fuel`
+  (+1/+5 Ω for everyone; owner-withdrawable, said); **Buy Fornax** / **Buy AFFECTION** = the Swap Hall's SwapPanel preset to
+  the token (`SwapPanel.prefer`); **Put Fornax on your LAU** = HoldingsPanel preset wallet → LAU (`HoldingsLayer`,
+  `HoldingsPanel.preset`); **a paid run** (below); **practice** (free). The house wears its furnace: a gauge over the door
+  "HER FURNACE · Ω N a stoke · block B", smoke and the side mouth by Ω's digits (`EngineHouse.heat_of`; territory state),
+  and a firing (`fire`: flywheel spin-up, sparks from the stack, the lamp) on a measured Su or a Fuel's receipt.
+- **Paid runs of her engine** (`EnginePanel.paid`, `TicketCode.ENGINE` 12 = `EngineSim.CODE`, 1 Ⓐ to the QING through
+  `ArcadePay.buy`): the ticket's hash seeds the run (`MidwayGame.seed_from_tx`); every control is a line in **her ledger**
+  (`EngineSim.apply` / `ledger`: ops T t I i B, a filler n for 61 silent ticks; `MAX_EVENTS` 90 lines so the room line fits
+  280 characters; full = the engine runs on as set). Posted with F (`fair_post`) through `TableBook.post`:
+  `🎪 engine <mJ> <ticket> v1:<engine digit><(gap base 62, op)…>`; a room line is a CHOA.Chat, so posting it also grows your
+  bars here. `FairBoard` reads, checks the ticket (ENGINE, no strip, paid in full), that the ledger's engine is the one that
+  stands here (YI mod 7), and replays (`EngineSim.replay` → score_mj; out of order, unknown op, over the ledger, after the
+  end = −1). The board shows on the desk. Practice runs keep only a local best.
+  Interlock change (same day, before any line): the Siphon Overfill clamp now holds while the fault lasts plus 1 s
+  (`OVERFILL_HOLD` 10), not a fixed 3 s; the fixed hold drained boilers dry and made steady play lose. `EnginePanel.steady_hand`
+  (one control a half second, only when a gauge wanders) wins all seven engines inside the ledger (tested).
+- **Her Court wound by Beat's holdings** (the Void's Court, `CourtDesk`; `AuncientCourt.set_wound`): the Judge keeps the Beat;
+  her four singers stand for the four holdings META.Beat needs (`ReactorMoves.SINGERS`, ours): Witness A Fomalhaute (on your
+  LAU), Witness B Fornax (on your LAU, more than dust), Juror 1 Tethys, Juror 2 qZů (anywhere). Each bear's verdict is
+  Session.readiness's (one probe, one block); a failing singer sits still and silent, its label says what it needs
+  (unread never stills one). Winding = buy at the Swap Hall's panel / put it on your LAU (`ReactorMoves.fix_for`). With all
+  four wound the Judge's Beat is offered: `Moves.beat_preview` (Dione, Charge, Deimos, Yeo shown, its block), then
+  `Wallet.send`, receipt status 1, Session re-read; the Court sings (`celebrate`). Beat reacts at Phobos: bars there grow.
+  The free dance: a wound singer's lane scores double (`BearDance.lane_mult`, holdings read "ok" only).
+- **Her furnaces across Dysnomia** (`FurnaceMap`: Fornax.balanceOf every QING, one Multicall3 at one block, kept 2 min):
+  the Field's **Furnace** colour (ash = cold Ω 0, ember → white-gold by log10 Ω; unread dim) with a legend (block, how many
+  burn, the hottest), a line on each QING's card ("HER FURNACE Ω … a stoke · #k of n lit · block"), and the levels panel's
+  picks (the same read). Where a Su pays most Hypobar, and which furnace a Fuel would light.
+- Checks: `tests/test_her_games.gd` (the ledger's replay and line, the ticket, the Court's fixes and double lanes, the
+  furnace maths). Shots: `--view=engine|engine_desk [--session=0x…]`, the Void `--her=court_desk [--session=0x…]`, the Field
+  `--field-color=furnace [--field-search=…]`.

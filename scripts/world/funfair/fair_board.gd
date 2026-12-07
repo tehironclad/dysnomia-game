@@ -18,7 +18,9 @@ extends RefCounted
 ## any-game strip's play can't be posted at two stalls). Lines failing a check are dropped and
 ## counted as "unverified". Rows carry the line's block and the ticket's block.
 ## Galactic Golf (the sky deck) posts "🎪 golf …" lines the same way: its ticket is TicketCode.GOLF
-## (no strips) and its sim is GolfSim (its own version and log).
+## (no strips) and its sim is GolfSim (its own version and log). Her engine house (LEARNINGS §65) posts
+## "🎪 engine <mJ> <ticket> v1:<her ledger>": TicketCode.ENGINE (no strips), EngineSim.replay, and the ledger's engine
+## must be the one that stands in this territory (EngineSim.engine_for its YI).
 
 const MARK := "🎪"
 const MAX_LEN := 280
@@ -37,30 +39,46 @@ static func line_text(game: String, score: int, ticket: String, log: Array, inde
 		version_of(game), GolfSim.encode_log(log) if game == "golf" else MidwaySim.encode_log(game, log)]
 
 
+## Her engine house's line: the score in mJ, the ticket, her ledger (the engine's digit + the controls).
+static func engine_line_text(score_mj: int, ticket: String, engine_i: int, events: Array) -> String:
+	return "%s engine %d %s v%d:%s" % [MARK, score_mj, ticket.to_lower(), EngineSim.VERSION, EngineSim.encode_log(engine_i, events)]
+
+
 static func version_of(game: String) -> int:
+	if game == "engine":
+		return EngineSim.VERSION
 	return GolfSim.VERSION if game == "golf" else MidwaySim.VERSION
 
 
 static func code_of_game(game: String) -> int:
+	if game == "engine":
+		return EngineSim.CODE
 	return GolfSim.CODE if game == "golf" else MidwaySim.code(game)
 
 
 static func title_of(game: String) -> String:
+	if game == "engine":
+		return "HER ENGINE HOUSE"
 	return "GALACTIC GOLF" if game == "golf" else MidwayGame.title(game)
 
 
 ## {} if the text isn't a score line; else {game, score, ticket, index, version, log_text, log, log_ok}.
 static func parse(text: String) -> Dictionary:
 	if _re == null:
-		_re = RegEx.create_from_string("^🎪 (striker|entropy|regolith|crystal|motzkin|waat|saat|golf) ([0-9]{1,6}) (0x[0-9a-fA-F]{64})(?:#([0-9]{1,2}))? v([0-9]+):([0-9a-zA-Z.]*)\\s*$")  # golf logs are base 62; the fair's base 36 (upper case fails their decode)
+		_re = RegEx.create_from_string("^🎪 (striker|entropy|regolith|crystal|motzkin|waat|saat|golf|engine) ([0-9]{1,6}) (0x[0-9a-fA-F]{64})(?:#([0-9]{1,2}))? v([0-9]+):([0-9a-zA-Z.]*)\\s*$")  # golf logs are base 62; the fair's base 36 (upper case fails their decode)
 	var m := _re.search(text.strip_edges())
 	if m == null:
 		return {}
 	var game := m.get_string(1)
-	var d := GolfSim.decode_log(m.get_string(6)) if game == "golf" else MidwaySim.decode_log(game, m.get_string(6))
+	var d: Dictionary
+	if game == "engine":
+		d = EngineSim.decode_log(m.get_string(6))
+	else:
+		d = GolfSim.decode_log(m.get_string(6)) if game == "golf" else MidwaySim.decode_log(game, m.get_string(6))
 	return {"game": game, "score": int(m.get_string(2)), "ticket": m.get_string(3).to_lower(),
 		"index": int(m.get_string(4)) if m.get_string(4) != "" else -1,
-		"version": int(m.get_string(5)), "log_text": m.get_string(6), "log": d["log"], "log_ok": d["ok"]}
+		"version": int(m.get_string(5)), "log_text": m.get_string(6), "log": d["log"], "log_ok": d["ok"],
+		"engine": int(d.get("engine", -1))}
 
 
 ## (a): the ticket's receipt pays this QING from the signer for this game (and, for a strip, the
@@ -84,6 +102,14 @@ static func ticket_check(receipt: Dictionary, signer: String, qing: String, game
 			return {"ok": false, "why": "the ticket was paid by another wallet"}
 		var d := TicketCode.decode(BigInt.from_hex(String(lg.get("data", "0x0"))))
 		var item := int(d["item"])
+		if game == "engine":  # her engine house: its own ticket, no strips
+			if not d["ok"] or item != TicketCode.ENGINE or d["strip"]:
+				return {"ok": false, "why": "not a ticket for her engine house"}
+			if not Prices.covers(d):
+				return {"ok": false, "why": "the ticket paid less than its price"}
+			if index != -1:
+				return {"ok": false, "why": "a single ticket has no play number"}
+			return {"ok": true, "why": "", "block": String(receipt.get("blockNumber", "0x0")).hex_to_int(), "plays": 1, "item": item}
 		if not d["ok"] or not TicketCode.is_fair(item) or (item == TicketCode.FAIR_ANY and not d["strip"]):
 			return {"ok": false, "why": "not a coded fair ticket"}
 		if game == "golf" and (item != TicketCode.GOLF or d["strip"]):
@@ -110,7 +136,11 @@ static func replay_check(p: Dictionary) -> Dictionary:
 		return {"ok": false, "why": "sim version v%d is not this game's v%d" % [int(p.get("version", 0)), version_of(game)]}
 	if not p.get("log_ok", false):
 		return {"ok": false, "why": "malformed input log"}
-	var s := GolfSim.replay(seed_of(p), p["log"]) if game == "golf" else MidwaySim.replay(game, seed_of(p), p["log"])
+	var s: int
+	if game == "engine":
+		s = EngineSim.replay(seed_of(p), int(p.get("engine", -1)), p["log"])
+	else:
+		s = GolfSim.replay(seed_of(p), p["log"]) if game == "golf" else MidwaySim.replay(game, seed_of(p), p["log"])
 	if s < 0:
 		return {"ok": false, "why": "the log does not replay"}
 	if s != int(p["score"]):
@@ -136,6 +166,11 @@ static func verify(line: Dictionary, receipt: Dictionary, qing: String) -> Dicti
 		return row
 	row["ticket_block"] = int(a["block"])
 	row["plays"] = int(a["plays"])
+	if p["game"] == "engine":  # the engine that stands here (her engine house: the territory's YI mod 7)
+		var here := EngineSim.engine_for(QfnPackage.of(Registry.get_territory(qing)).get("hexagram"))
+		if int(p.get("engine", -1)) != here:
+			row["why"] = "her ledger names another engine than the one that stands here"
+			return row
 	var b := replay_check(p)
 	if not b["ok"]:
 		row["why"] = b["why"]

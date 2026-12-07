@@ -7,7 +7,7 @@ var spots: Array = []     ## [{id, at: Vector2 (world), reach, prompt, open: Cal
 var _hud
 var _player: Node3D
 var _near := -1
-var _panel: HerGamePanel
+var _panel: CanvasLayer  ## the open game or desk (HerGamePanel, HerDesk, HoldingsLayer: each has closed(score))
 
 
 func setup(hud, player: Node3D) -> void:
@@ -50,17 +50,30 @@ func _unhandled_input(event: InputEvent) -> void:
 	open_spot(String(spots[_near].id))
 
 
-## Opens a spot's game (tools call it by id for their stills).
-func open_spot(id: String) -> HerGamePanel:
+## Opens a spot's game or desk (tools call it by id for their stills). Spots whose `reach` is 0 are opened only this
+## way (a desk's "practice" opens its game).
+func open_spot(id: String) -> CanvasLayer:
 	for s in spots:
 		if String(s.id) == id:
-			_panel = (s.open as Callable).call()
-			get_tree().root.add_child(_panel)
-			if _hud:
-				_hud.hide_prompt()
-			_near = -1
-			if _player:
-				_player.process_mode = Node.PROCESS_MODE_DISABLED
-				_panel.closed.connect(func(_s): _player.process_mode = Node.PROCESS_MODE_INHERIT)
-			return _panel
+			var p: CanvasLayer = (s.open as Callable).call()
+			get_tree().root.add_child(p)
+			hold_player(p)
+			return p
 	return null
+
+
+## Shows an overlay made elsewhere (a paid run made at a desk) and holds the player until it closes.
+func show_panel(p: CanvasLayer) -> void:
+	get_tree().root.add_child(p)
+	hold_player(p)
+
+
+## The player waits while an overlay (already in the tree) is open: until its closed(score).
+func hold_player(p: CanvasLayer) -> void:
+	_panel = p
+	if _hud:
+		_hud.hide_prompt()
+	_near = -1
+	if _player:
+		_player.process_mode = Node.PROCESS_MODE_DISABLED
+		p.closed.connect(func(_s): if _player and not (is_open() and _panel != p): _player.process_mode = Node.PROCESS_MODE_INHERIT)

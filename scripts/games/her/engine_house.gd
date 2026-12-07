@@ -9,7 +9,14 @@ const OFF_ROAD_M := 26.0
 
 var engine_i := 0
 var door := Vector2.ZERO   ## world x, z of the door
+var armed := false         ## a stoke or a feed was started from its desk: fire on the next measured change
 var _wheel: Node3D
+var _smoke: GPUParticles3D
+var _sparks: GPUParticles3D
+var _lamp: OmniLight3D
+var _gauge: Label3D        ## her furnace's Ω here, read with its block (FurnaceDesk.omega_line's numbers)
+var _mouth: MeshInstance3D
+var _boost := 0.0          ## a firing, decaying (fire())
 
 
 ## `rel_h(x, z)`: Core-relative height; `road(x, z)`: Core-relative metres to a road.
@@ -48,6 +55,16 @@ func build(q: Dictionary, core: Node3D, rel_h: Callable, road: Callable) -> void
 		Vector3(0.6, 0.5, 0), 3.0, [Color(0.45, 0.42, 0.4, 0.35), Color(0.3, 0.3, 0.32, 0.18), Color(0.2, 0.2, 0.22, 0.0)])
 	(smoke.draw_pass_1.surface_get_material(0) as StandardMaterial3D).blend_mode = BaseMaterial3D.BLEND_MODE_MIX
 	smoke.emitting = true
+	smoke.amount_ratio = 0.25  # until Ω is read (set_omega)
+	_smoke = smoke
+	# A firing throws sparks from the stack (fire()).
+	_sparks = NothingStations.particles(self, "Sparks", 90, 2.2, Vector3(5.5, 24.5, -3), 0.6, Vector2(6.0, 14.0), 30.0,
+		Vector3(0, -6.0, 0), 0.35, [Color(1.0, 0.85, 0.4, 1.0), Color(1.0, 0.45, 0.15, 0.9), Color(0.6, 0.1, 0.05, 0.0)])
+	_sparks.one_shot = true
+	_sparks.explosiveness = 0.85
+	_sparks.emitting = false
+	# Her furnace's mouth on the side by the stack: glows by Ω, roars on a firing.
+	_mouth = NothingStations._box(self, Vector3(0.2, 2.2, 2.8), Vector3(8.05, 1.3, -3.0), NothingStations.glow(Color(1.0, 0.45, 0.12), 0.5))
 	# The door (facing +z in its frame), glowing from the firebox, and her engine's name over it.
 	NothingStations._box(self, Vector3(3.2, 4.2, 0.2), Vector3(0, 2.1, 5.55), NothingStations.glow(Color(1.0, 0.55, 0.2), 0.7))
 	var sign := Label3D.new()
@@ -76,6 +93,16 @@ func build(q: Dictionary, core: Node3D, rel_h: Callable, road: Callable) -> void
 	lamp.omni_range = 12.0
 	lamp.position = Vector3(0, 2.5, 7.5)
 	add_child(lamp)
+	_lamp = lamp
+	_gauge = Label3D.new()  # her furnace's heat: Ω here, as read (territory state: the same for everyone)
+	_gauge.text = "HER FURNACE\nΩ —\na stoke"
+	_gauge.font = DeepFieldTheme.mono_font()
+	_gauge.font_size = 34
+	_gauge.pixel_size = 0.006
+	_gauge.position = Vector3(3.75, 2.6, 5.72)  # a plaque beside the door, between two ribs
+	_gauge.modulate = Color("#ffb070")
+	_gauge.outline_size = 6
+	add_child(_gauge)
 	# The flywheel beside it, turning.
 	_wheel = Node3D.new()
 	_wheel.position = Vector3(-9.6, 4.0, 2.0)
@@ -94,6 +121,44 @@ func build(q: Dictionary, core: Node3D, rel_h: Callable, road: Callable) -> void
 		else Vector2(position.x, position.z) + Vector2(sin(rotation.y), cos(rotation.y)) * 8.0
 
 
+## Her furnace's heat from the territory's own read (TerritoryState.omega: Fornax held by the QING ÷ its Entropy): the
+## gauge over the door and how hard the stack smokes (log scale). Unread → "—" and a low idle smoke.
+func set_omega(f: Fact) -> void:
+	if _gauge == null:
+		return
+	if f == null or not f.has_value():
+		_gauge.text = "HER FURNACE\nΩ —\na stoke"
+		return
+	var om := BigInt.coerce(f.value)
+	_gauge.text = "HER FURNACE\nΩ %s\na stoke\nblock %s" % [TokenFormat.group(BigInt.to_decimal(om)), TokenFormat.group(str(f.block))]
+	_smoke.amount_ratio = heat_of(om)
+	var m := _mouth.material_override as StandardMaterial3D if _mouth else null
+	if m:  # unshaded: its colour is its brightness
+		m.albedo_color = Color(1.0, 0.45, 0.12) * (0.35 + 0.9 * heat_of(om))
+
+
+## Pure: how hot her furnace looks for an Ω (0.15 cold … 1.0 at Ω ≥ 10^7), by its number of digits.
+static func heat_of(om: PackedInt64Array) -> float:
+	if om.is_empty() or BigInt.is_zero(om):
+		return 0.15
+	var digits := BigInt.to_decimal(om).length()
+	return clampf(0.15 + 0.85 * float(digits) / 8.0, 0.15, 1.0)
+
+
+## A firing: the flywheel spins up, the stack throws sparks, the mouth and the door roar. `strength` 0–1.
+func fire(strength := 1.0) -> void:
+	_boost = maxf(_boost, clampf(strength, 0.2, 1.0))
+	if _sparks:
+		_sparks.restart()
+		_sparks.emitting = true
+	Cues.play(self, "cascade")
+
+
 func _process(delta: float) -> void:
+	_boost = maxf(0.0, _boost - delta * 0.25)
 	if _wheel:
-		_wheel.rotation.x += delta * 1.4
+		_wheel.rotation.x += delta * (1.4 + 9.0 * _boost)
+	if _lamp:
+		_lamp.light_energy = 2.0 + 6.0 * _boost
+	if _smoke:
+		_smoke.speed_scale = 1.0 + 2.5 * _boost

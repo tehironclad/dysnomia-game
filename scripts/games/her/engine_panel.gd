@@ -7,6 +7,13 @@ extends HerGamePanel
 var engine_i := 0
 var seed := 1
 var sim: EngineSim
+## A paid run (LEARNINGS §65): seeded by its 1 Ⓐ ticket, its controls written in her ledger, posted as a room line that
+## every reader replays (FairBoard "engine"). A practice run is none of these.
+var paid := false
+var ticket := {}     ## {hash, block}
+var qing := ""
+var posted := {}
+var _posting := false
 
 
 func howto_spec() -> Dictionary:
@@ -15,7 +22,8 @@ func howto_spec() -> Dictionary:
 		"rules": ["Run her %s for 60 seconds and deliver her card's Work: 6,500,000 μJ." % e.name,
 			"The throttle turns pressure into work, and boils the siphon down; the inflow valve feeds it.",
 			"Throttling builds condensate: open the bypass to blow it down before her 2 g (it bleeds a little pressure and water).",
-			"Her interlocks trip at 12 MPa (the relief clamps your throttle) and at 1.1 m of head or 2 g of condensate (the inflow clamps). Let the boiler run dry and it arcs: her Tare Breach ends the run."],
+			"Her interlocks trip at 12 MPa (the relief clamps your throttle) and at 1.1 m of head or 2 g of condensate (the inflow clamps). Let the boiler run dry and it arcs: her Tare Breach ends the run.",
+			"A paid run writes every control in her ledger (%d lines): it is posted with your score as one room line, and the room replays it. When the ledger is full the engine runs on as set." % EngineSim.MAX_EVENTS],
 		"controls": [[ControlsHelp.key_of("move_forward") + " " + ControlsHelp.key_of("move_back"), "throttle up / down"],
 			[ControlsHelp.key_of("move_left") + " " + ControlsHelp.key_of("move_right"), "inflow valve shut / open"],
 			[ControlsHelp.key_of("jump"), "bypass open / shut"], [ControlsHelp.key_of("ui_cancel"), "leave"]],
@@ -30,38 +38,125 @@ func _setup() -> void:
 
 func preview_run() -> void:
 	for i in 240:  # the steady hand the tests play
-		sim.throttle = 7 if sim.pressure > 6000 else (5 if sim.pressure > 3000 else 3)
-		sim.inflow = clampi(5 + (700 - sim.head) / 60, 0, 10)
-		sim.bypass = sim.condensate > 1500
+		EnginePanel.steady_hand(sim)
 		_tick()
 
 
+## The steady hand the tests and the previews play, through her ledger's controls: one control a half second at most,
+## and only when a gauge has wandered (the bypass on her condensate; the inflow at an empty or brimming siphon, or two steps
+## off the level that holds the head; the throttle two steps off its pressure band), so a whole run fits her ledger.
+static func steady_hand(e: EngineSim) -> void:
+	if e.t % 5 != 0:
+		return
+	var want_thr := 10 if e.pressure > 10500 else (7 if e.pressure > 6000 else (5 if e.pressure > 3000 else 3))
+	var want_in := clampi(5 + (700 - e.head) / 60, 0, 10)
+	var want_byp := e.bypass
+	if e.condensate > 1500:
+		want_byp = true
+	elif e.condensate < 200:
+		want_byp = false
+	if e.bypass != want_byp:
+		e.apply("B")
+	elif e.head < 400 and e.inflow < 10:
+		e.apply("I")
+	elif e.head > 1000 and e.inflow > 0:
+		e.apply("i")
+	elif absi(e.throttle - want_thr) >= 2 or (want_thr == 10 and e.throttle < 10):
+		e.apply("T" if e.throttle < want_thr else "t")
+	elif absi(e.inflow - want_in) >= 2:
+		e.apply("I" if e.inflow < want_in else "i")
+
+
 func _input_game(event: InputEvent) -> void:
+	var op := ""
 	if event.is_action_pressed("move_forward"):
-		sim.throttle = mini(10, sim.throttle + 1)
+		op = "T"
 	elif event.is_action_pressed("move_back"):
-		sim.throttle = maxi(0, sim.throttle - 1)
+		op = "t"
 	elif event.is_action_pressed("move_right"):
-		sim.inflow = mini(10, sim.inflow + 1)
+		op = "I"
 	elif event.is_action_pressed("move_left"):
-		sim.inflow = maxi(0, sim.inflow - 1)
+		op = "i"
 	elif event.is_action_pressed("jump"):
-		sim.bypass = not sim.bypass
+		op = "B"
 	else:
 		return
 	get_viewport().set_input_as_handled()
+	if not sim.apply(op) and sim.ledger_left() <= 1:
+		status.text = "Her ledger is full: the engine runs on as set."
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if finished and paid and event.is_action_pressed("fair_post"):
+		get_viewport().set_input_as_handled()
+		post()
+		return
+	super._unhandled_input(event)
+
+
+## Play again: after a paid run, a practice run (a new ticket is bought at her furnace's desk).
+func restart() -> void:
+	if paid:
+		paid = false
+		ticket = {}
+		posted = {}
+		seed = (qing + str(Time.get_ticks_msec())).hash()
+	super.restart()
+
+
+## Posts the paid run to the room: 🎪 engine <mJ> <ticket> v1:<her ledger>, through TableBook.post (simulated, signed, the
+## receipt read, the line read back from its block); then the room's board is read and the run's place said.
+func post() -> void:
+	if not paid or ticket.is_empty() or not posted.is_empty() or _posting:
+		return
+	var blocker := ChatController._signer_blocker()
+	if blocker == "":
+		blocker = ChatController._identity_blocker()
+	if blocker != "":
+		status.text = blocker
+		AccessSteps.popup(self, "fair_post", {"qing": qing, "room_name": String(Registry.get_territory(qing).get("name", ""))})
+		return
+	var text := FairBoard.engine_line_text(sim.score_mj(), String(ticket["hash"]), sim.engine_i, sim.ledger)
+	if text.length() > FairBoard.MAX_LEN:
+		status.text = "This run's line is %d characters; a room line takes %d. Not posted." % [text.length(), FairBoard.MAX_LEN]
+		return
+	_posting = true
+	status.text = "Approve the room line in your wallet window… (simulate → sign → receipt → read back)"
+	var res: Dictionary = await TableBook.post(qing, text, "Her engine house · post %s mJ" % TokenFormat.group(str(sim.score_mj())))
+	_posting = false
+	if not is_inside_tree():
+		return
+	if not res.get("ok", false):
+		status.text = "Not posted (%s): %s" % [res.get("stage", "?"), res.get("message", "cancelled")]
+		if AccessSteps.goal_for_failure(res, "fair_post") != "":
+			AccessSteps.popup(self, "fair_post", {"qing": qing, "room_name": String(Registry.get_territory(qing).get("name", ""))})
+		return
+	posted = res
+	status.text = "Posted in block %s and read back; the line also fed your bars here (a room line is a reaction). Checking the board…" % TokenFormat.group(str(int(res["block"])))
+	Session.refresh()
+	await FairBoard.read(qing)
+	if not is_inside_tree():
+		return
+	var b := FairBoard.compile(FairBoard.state_of(qing).get("rows", []), "engine")
+	var mine: Array = b["top"].filter(func(r): return r["line_tx"] == String(res["hash"]))
+	status.text = ("Posted in block %s: verified, #%d on her engine house's board here." % [TokenFormat.group(str(int(res["block"]))), b["top"].find(mine[0]) + 1]) if not mine.is_empty() \
+		else "Posted in block %s. Not in the room's top %d (or still being checked)." % [TokenFormat.group(str(int(res["block"]))), FairBoard.TOP]
 
 
 func _tick() -> void:
 	sim.step()
 	var last := String(sim.trips[-1].what) if not sim.trips.is_empty() else "running"
-	status.text = "%s · %d s left · %s" % [sim.engine.name, (EngineSim.TICKS - sim.t) / 10, last]
+	status.text = "%s · %d s left · %s%s" % [sim.engine.name, (EngineSim.TICKS - sim.t) / 10, last,
+		(" · PAID · ledger %d / %d" % [sim.ledger_left(), EngineSim.MAX_EVENTS]) if paid else " · practice"]
 	if sim.done():
 		var words := "Her %s delivered %s μJ of her card's 6,500,000 · %s" % [sim.engine.name, TokenFormat.group(str(sim.score())),
 			"★".repeat(sim.stars()) + "☆".repeat(3 - sim.stars())]
 		if sim.breached:
 			words += " · her Tare Breach halved it"
 		finish(sim.score(), words)
+		if paid and not preview:
+			status.text += "\n%s: post this run to the room's board (%s mJ; one approval; a room line also feeds your bars here)" % [
+				ControlsHelp.key_of("fair_post"), TokenFormat.group(str(sim.score_mj()))]
 
 
 func _draw_view(c: Control) -> void:

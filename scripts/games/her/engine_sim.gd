@@ -15,8 +15,16 @@ const SURGE_KPA := 12000           ## her 12 MPa
 const OVERFILL_MM := 1100          ## her 1.1 m
 const CONDENSATE_MG := 2000        ## her 2 g
 const DRY_MM := 120                ## a boiler this low arcs: her Tare Breach (ours: the cause)
-const CLAMP_TICKS := 30            ## an interlock holds for 3 s
+const CLAMP_TICKS := 30            ## the relief's clamp on the throttle holds for 3 s
+const OVERFILL_HOLD := 10          ## the overfill clamp holds while the fault lasts and 1 s after (ours)
 const WORK_GOAL := 6500000         ## her cards' Work, μJ
+## Paid runs (LEARNINGS §65): a ticket of 1 Ⓐ (TicketCode.ENGINE) seeds the run; every control is a line in her ledger,
+## the run's log, posted with the score as one room line and replayed by every reader (FairBoard, game "engine").
+const VERSION := 1
+const CODE := 12                   ## the ticket item (TicketCode.ENGINE)
+const MAX_EVENTS := 90             ## her ledger's lines: a paid run's controls (fillers included) fit a 280-character line
+const OPS := "TtIiBn"              ## throttle up/down, inflow up/down, bypass toggle, a filler (no change)
+const B62 := "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ"
 
 ## Her seven engines (vol. I), with what each is like to run (ours): heat (kPa a tick at full fire), flywheel (how
 ## much work a kPa of throttle makes, %), and boil (mm of water a tick at full throttle).
@@ -43,6 +51,8 @@ var clamp_inflow := 0    ## ticks left
 var clamp_throttle := 0
 var trips: Array = []    ## [{t, what}]
 var breached := false
+var ledger: Array = []   ## [[tick, op]] in order: every control applied (op one of OPS): the run's log
+var engine_i := 0
 var _load: Array = []    ## the load each 10 s (a demand on the shaft, from the seed): 60–100 %
 
 
@@ -51,14 +61,111 @@ static func engine_for(yi) -> int:
 	return int(yi) % ENGINES.size() if yi != null else 0
 
 
-func _init(engine_i: int, seed: int) -> void:
-	engine = ENGINES[clampi(engine_i, 0, ENGINES.size() - 1)]
+func _init(p_engine_i: int, seed: int) -> void:
+	engine_i = clampi(p_engine_i, 0, ENGINES.size() - 1)
+	engine = ENGINES[engine_i]
 	var s := seed % 2147483647
 	if s <= 0:
 		s += 2147483646
 	for i in TICKS / 100:
 		s = (s * 48271) % 2147483647
 		_load.append(60 + s % 41)
+
+
+## A control (one of OPS), applied before this tick's step and written in the log. False when her ledger is full or the
+## op is unknown: the engine runs on as set.
+func apply(op: String) -> bool:
+	if done() or OPS.find(op) < 0 or op == "n" or ledger_left() <= 0:
+		return false
+	var last := int(ledger[-1][0]) if not ledger.is_empty() else 0
+	if ledger_cost(t - last) > ledger_left():
+		return false
+	_apply(op)
+	ledger.append([t, op])
+	return true
+
+
+func _apply(op: String) -> void:
+	match op:
+		"T": throttle = mini(10, throttle + 1)
+		"t": throttle = maxi(0, throttle - 1)
+		"I": inflow = mini(10, inflow + 1)
+		"i": inflow = maxi(0, inflow - 1)
+		"B": bypass = not bypass
+
+
+## Pure: ledger lines a control `gap` ticks after the last one takes (1, plus a filler for every 61 ticks over 61).
+static func ledger_cost(gap: int) -> int:
+	return 1 + maxi(0, gap - 1) / 61
+
+
+## Her ledger's lines left (fillers counted).
+func ledger_left() -> int:
+	var used := 0
+	var last := 0
+	for e in ledger:
+		used += ledger_cost(int(e[0]) - last)
+		last = int(e[0])
+	return MAX_EVENTS - used
+
+
+## The score a board keeps: the run's work in mJ (μJ ÷ 1000, a Tare Breach halving it first).
+func score_mj() -> int:
+	return score() / 1000
+
+
+## Pure: the log as her ledger: the engine's digit, then each control as (ticks since the last, base 62) + op, with a
+## filler "Zn" for each 61 ticks of silence over 61.
+static func encode_log(p_engine_i: int, events: Array) -> String:
+	var s := str(clampi(p_engine_i, 0, 9))
+	var last := 0
+	for e in events:
+		var gap := int(e[0]) - last
+		while gap > 61:
+			s += B62[61] + "n"
+			gap -= 61
+		s += B62[gap] + String(e[1])
+		last = int(e[0])
+	return s
+
+
+## Pure: {ok, engine, log} from a ledger string.
+static func decode_log(text: String) -> Dictionary:
+	if text.length() < 1 or text.length() % 2 != 1 or not text[0].is_valid_int():
+		return {"ok": false, "engine": 0, "log": []}
+	var events: Array = []
+	var t_ := 0
+	var i := 1
+	while i < text.length():
+		var g := B62.find(text[i])
+		var op := text[i + 1]
+		if g < 0 or OPS.find(op) < 0:
+			return {"ok": false, "engine": 0, "log": []}
+		t_ += g
+		if op != "n":
+			events.append([t_, op])
+		i += 2
+	return {"ok": true, "engine": int(text[0]), "log": events}
+
+
+## Pure: replays a run from its seed, engine and log; the score in mJ, or -1 when the log could not have been played
+## (out of order, past the end, over her ledger, an unknown op).
+static func replay(seed: int, p_engine_i: int, events: Array) -> int:
+	if p_engine_i < 0 or p_engine_i >= ENGINES.size():
+		return -1
+	var e := EngineSim.new(p_engine_i, seed)
+	var k := 0
+	while not e.done():
+		while k < events.size() and int(events[k][0]) == e.t:
+			if not e.apply(String(events[k][1])):
+				return -1
+			k += 1
+		if k < events.size() and int(events[k][0]) < e.t:
+			return -1
+		e.step()
+	if k < events.size():
+		return -1  # controls after the run ended
+	return e.score_mj()
 
 
 func load_now() -> int:
@@ -88,7 +195,7 @@ func step() -> void:
 	if head > OVERFILL_MM or condensate > CONDENSATE_MG:
 		if clamp_inflow == 0:
 			trips.append({"t": t, "what": "Siphon Overfill: inflow clamped, bypass open"})
-		clamp_inflow = CLAMP_TICKS
+		clamp_inflow = OVERFILL_HOLD  # held while the fault lasts, and a second after it clears
 	if pressure > SURGE_KPA:
 		trips.append({"t": t, "what": "Pressure Surge: the relief trips, throttle clamped"})
 		pressure = pressure * 55 / 100

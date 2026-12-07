@@ -17,6 +17,7 @@ const MODES := ["buy", "sell", "cross"]
 
 var qing := ""
 var place := ""
+var prefer := ""            ## a token address to select once the board is read (her furnace, her Court)
 var tokens: Array = []      ## [[address, label], …]
 var board: Dictionary = {}
 var _sel := -1
@@ -129,6 +130,11 @@ func refresh(block = "latest") -> void:
 	board = b
 	_fill_list()
 	say("Pools read at %s%s." % [blk(b["block"]), "" if b["routers_ok"] else " · ⚠ a router's factory()/WPLS() did not match: swaps are off"], OK if b["routers_ok"] else BAD)
+	if prefer != "":
+		for i in board["tokens"].size():
+			if String(board["tokens"][i]["address"]).to_lower() == prefer.to_lower():
+				_sel = i
+		prefer = ""
 	if _sel < 0:
 		for i in board["tokens"].size():
 			if board["tokens"][i]["best"] != "":

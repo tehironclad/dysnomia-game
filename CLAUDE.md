@@ -411,6 +411,12 @@
   (`MoniacPuzzle`, the Void's deck), her Cedar Bog kept (`BogKeeper`, the bog's Sun station), her clockwork bears
   (`BearDance`, the Court). Spots: `HerGameSpots` (territory), `void_place.open_her_game`. Shots `--view=engine|engine_desk|
   bog_keeper|summit[:i] --her-play`; Void `--her=moniac|court --her-play` (PREVIEW, frozen, nothing kept).
+- Her furnaces and her Court (LEARNINGS §65: real moves made fun, never a reward the chain didn't give): the engine house's
+  door is her furnace (`FurnaceDesk` on `HerDesk`: stoke = Su, feed = Fuel, buy Fornax/AFFECTION = `SwapPanel.prefer`, put
+  Fornax on your LAU = `HoldingsPanel.preset`, a paid run); paid runs write her ledger (`EngineSim.apply`, 90 lines) and
+  post `🎪 engine <mJ> <ticket> v1:<ledger>` (`TicketCode.ENGINE` 12, `FairBoard` replays); the Void's Court singers are
+  Beat's four holdings (`CourtDesk`, `ReactorMoves.SINGERS`, the Judge's real Beat); `FurnaceMap` (Ω at every QING) colours
+  the Field's Furnace mode. Shots `--view=engine_desk --session=0x…`, `--her=court_desk`, `--field-color=furnace`.
 - Her moieties (`Moiety`, LEARNINGS §44): ■ Raven (more Hypobar) / ◆ Eagle (more Epibar) from a player's own bars; yours on
   the identity card, everyone's here on tower tags/bands, remote tags and the HUD's SIDES HERE. The music is in her 22
   (`Edo22`: 22 equal steps, the territory's EDO-22 detent as tonic) for the drone, block notes and the rave.
