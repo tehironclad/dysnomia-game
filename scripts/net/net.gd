@@ -36,6 +36,7 @@ signal telegram_changed
 signal telegram_status(ok: bool, text: String)
 ## A song request from a player in this QING's room (NetJukebox), cleaned; the name is the chain's.
 signal song_requested(wallet: String, name: String, text: String)
+signal dj_changed(state: Dictionary)  ## a DJ booth here changed (WP 15.11): {room, booth, w, n (the chain's name), link, title, start, offset_ms}
 ## Your party changed (NetParty, her 3-Kid Coop): `party` = {id, qing, members: [{w, n}]} with the chain's names, {} = none.
 signal party_changed(party: Dictionary)
 
@@ -110,6 +111,7 @@ func _ready() -> void:
 	client.tg_history.connect(_on_tg_history)
 	client.tg_status.connect(_on_tg_status)
 	client.song_requested.connect(_on_song_requested)
+	client.dj_state.connect(_on_dj_state)
 	client.party_changed.connect(_on_party)
 	client.signer = _wallet_signer
 	names = LauNames.new()
@@ -632,6 +634,43 @@ func _on_song_requested(w: String, nm: String, text: String) -> void:
 		heard[w] = nm
 	activity.add_local({"k": "song", "w": w, "n": nm, "text": text})
 	song_requested.emit(w, nm, text)
+
+
+# ── Listen with the DJ (NetJukebox, WP 15.11) ──────────────────────────────
+
+var dj := {}  ## booth → its last state in this room (cleaned; n = the chain's name; offset_ms = server clock − ours)
+
+
+## "/dj …" in a place with a booth (the arcade's rave, the pub). "" = sent; else why not.
+func dj_command(booth: String, text: String) -> String:
+	if client == null or not is_online():
+		return "Not online: no game server answers."
+	if not client.has_dj():
+		return "This game server keeps no DJ booth."
+	if _room == "":
+		return "Enter a QING first."
+	var c := NetJukebox.dj_command(text)
+	if c.has("why"):
+		return String(c["why"])
+	if client.wallet == "":
+		return "Sign in first (Settings · Online & voice): the booth is for signed-in players."
+	return "" if client.send_dj(String(c["op"]), _room, booth, String(c.get("link", "")), String(c.get("title", ""))) else "Not sent (the connection dropped)."
+
+
+## What plays at a booth here (asked on arriving in the place).
+func dj_ask(booth: String) -> void:
+	if client != null and client.has_dj() and _room != "":
+		client.send_dj("ask", _room, booth)
+
+
+func _on_dj_state(st: Dictionary) -> void:
+	if String(st["room"]) != _room:
+		return
+	if String(st["w"]) != "":
+		st["n"] = names.display(String(st["w"]))  # the chain's name for the verified wallet
+	st["offset_ms"] = int(st["now"]) - int(Time.get_unix_time_from_system() * 1000.0)
+	dj[String(st["booth"])] = st
+	dj_changed.emit(st)
 
 
 # ── Telegram (the server's bridge; NetTg) ───────────────────────────────────

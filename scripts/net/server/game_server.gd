@@ -83,6 +83,7 @@ var stats := {"connections": 0, "auths": 0, "auth_failures": 0, "chats": 0, "voi
 	"bytes_in": 0, "bytes_out": 0, "kicked": 0, "throttled": 0, "refused": 0, "invites": 0, "matches": 0, "moves": 0}
 var invites := InviteBook.new()
 var party := NetParty.new()    # her 3-Kid Coop (NetParty): who arrived together
+var dj := DjBook.new()         # the DJ booths in the rave and the pub (NetJukebox, WP 15.11)
 var watch := NetWatch.new()    # spectators at the tables and their "next" lines (NetWatch, WP 15.5)
 var matches := {}             # match id → record (see _open_match)
 ## The Telegram bridge (NetTg, TelegramBridge): only when TELEGRAM_BOT_TOKEN is set in the
@@ -162,6 +163,7 @@ class Peer:
 	var b_event := TokenBucket.new(NetEvents.SENDER_RATE, NetEvents.SENDER_BURST)  # C_PLACE / C_CLAIM (NetEvents)
 	var b_daily := TokenBucket.new(NetDaily.SENDER_RATE, NetDaily.SENDER_BURST)  # C_DAILY_* (NetDaily)
 	var b_song := TokenBucket.new(NetJukebox.SENDER_RATE, NetJukebox.SENDER_BURST)  # C_SONG (NetJukebox)
+	var b_dj := TokenBucket.new(NetJukebox.DJ_RATE, NetJukebox.DJ_BURST)  # C_DJ (WP 15.11)
 
 
 func _now() -> float:
@@ -585,6 +587,8 @@ func _handle(p: Peer, msg: PackedByteArray, now: float) -> void:
 				_party_tell(party.turn(p.wallet, NetProto.str_of(NetProto.json_body(msg).get("tx", "")), _now()))
 		NetJukebox.C_SONG:
 			_song(p, msg, now)
+		NetJukebox.C_DJ:
+			_dj(p, msg, now)
 		NetWatch.C_WATCH:
 			if not p.b_ctrl.take(now):
 				_throttled(p, now)
@@ -714,6 +718,8 @@ func _join(p: Peer, b: Dictionary) -> void:
 func _leave_room(p: Peer) -> void:
 	if p.room == "":
 		return
+	for rb in dj.drop_peer(p.id, p.room):  # a DJ who leaves the room leaves the booth
+		_dj_tell(String(rb[0]), String(rb[1]))
 	var members: Dictionary = _rooms.get(p.room, {})
 	members.erase(p.id)
 	if members.is_empty():
@@ -1593,6 +1599,57 @@ func _song(p: Peer, msg: PackedByteArray, now: float) -> void:
 	if p.wallet == "" or not _song_server.take(now):
 		return
 	_room_send(String(d["room"]), NetJukebox.song_event_msg(p.wallet, p.name, String(d["text"]), String(d["room"])), -1)
+
+
+## C_DJ (WP 15.11): the booths of the rave and the pub. Claim/release/play/stop by a signed-in player in that room; ask by
+## anyone there. Every change goes to the whole room with the server's clock (ms), which the listeners sync to.
+func _dj(p: Peer, msg: PackedByteArray, now: float) -> void:
+	if not p.b_dj.take(now):
+		stats["throttled"] += 1
+		return
+	var d := NetJukebox.parse_dj(msg)
+	if d.is_empty():
+		_strike(p, "bad dj")
+		return
+	var room := String(d["room"])
+	var booth := String(d["booth"])
+	if p.room != room:
+		return  # only from inside that QING's room
+	if d["op"] == "ask":
+		_send(p, _dj_state_msg(room, booth))
+		return
+	if p.wallet == "":
+		_send(p, NetProto.json_msg(NetProto.S_NOTICE, {"code": "dj", "text": "Sign in to take the booth."}))
+		return
+	var why := ""
+	match String(d["op"]):
+		"claim":
+			why = String(dj.claim(room, booth, p.wallet, p.name, p.id)["why"])
+		"release":
+			dj.release(room, booth, p.wallet)
+		"play":
+			why = String(dj.play(room, booth, p.wallet, String(d["link"]), String(d["title"]), _now_ms(), NetJukebox.DJ_LEAD_MS)["why"])
+		"stop":
+			dj.stop(room, booth, p.wallet)
+	if why != "":
+		_send(p, NetProto.json_msg(NetProto.S_NOTICE, {"code": "dj", "text": why}))
+		_send(p, _dj_state_msg(room, booth))
+		return
+	_dj_tell(room, booth)
+
+
+func _dj_tell(room: String, booth: String) -> void:
+	_room_send(room, _dj_state_msg(room, booth), -1)
+
+
+func _dj_state_msg(room: String, booth: String) -> PackedByteArray:
+	var st := dj.state(room, booth)
+	st["now"] = _now_ms()
+	return NetProto.json_msg(NetJukebox.S_DJ, st)
+
+
+func _now_ms() -> int:
+	return int(Time.get_unix_time_from_system() * 1000.0)
 
 
 ## C_CLAIM: relayed as a claim, once an hour per wallet, claim and QING.

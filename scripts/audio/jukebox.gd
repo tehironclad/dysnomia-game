@@ -6,6 +6,9 @@ extends AudioStreamPlayer
 ## plays, the territory's score (TerritoryScore) ducks under it. Song requests from
 ## the game server (NetJukebox) are shown ("♪ <name> requests: <text>") and kept here;
 ## a direct .ogg/.mp3 link is downloaded and queued only when `play_requests` is on.
+## Listen with the DJ (WP 15.11): at a booth (the rave, the pub) a signed-in player who holds it ("/dj") plays a
+## direct link; with `play_requests` on, everyone at that booth downloads it and plays it in step (the server's
+## start stamp + clock offset; a drift past NetJukebox.DJ_DRIFT_S seeks back). Off = a line says who plays what.
 ## Headless runs (tests, -s tools) scan the library and never play.
 
 signal track_changed(title: String)
@@ -33,6 +36,12 @@ var _paused := false
 var _http: HTTPRequest
 var _downloading := ""
 var _download_queue: Array = []  ## [{link, who, text}]
+var dj_booth := ""           ## the booth of the place you are in ("" = none)
+var dj_song := {}            ## the state playing (or fetching) here: Net.dj_changed's
+var _dj_http: HTTPRequest
+var _dj_playing := false     ## the stream is the DJ's, not your music
+var _dj_check := 0.0
+var _dj_fetching := ""       ## the cache path being downloaded for the booth
 var _wanted := false         ## the player pressed play (or a track was playing) — restart after a pause
 
 
@@ -46,6 +55,8 @@ func _ready() -> void:
 	var net := get_node_or_null("/root/Net")
 	if net and net.has_signal("song_requested"):
 		net.song_requested.connect(_on_song_requested)
+	if net and net.has_signal("dj_changed"):
+		net.dj_changed.connect(_on_dj_changed)
 	if _headless():
 		return
 	if enabled and not _tracks.is_empty():
@@ -207,6 +218,7 @@ func _play_path(path: String, title: String) -> void:
 	stream = s
 	_paused = false
 	stream_paused = false
+	_dj_playing = false  # your own pick wins over the booth until its next song
 	play()
 	_current_title = title
 	_duck_scores(true)
@@ -216,6 +228,10 @@ func _play_path(path: String, title: String) -> void:
 
 func _on_finished() -> void:
 	if _headless():
+		return
+	if _dj_playing:  # the DJ's song ended: your music comes back if it was on
+		_dj_playing = false
+		_resume_own()
 		return
 	if _wanted and (not _queued.is_empty() or not _order.is_empty()):
 		_advance(1)
@@ -281,6 +297,9 @@ func set_folder(path: String) -> void:
 func set_play_requests(on: bool) -> void:
 	play_requests = on
 	save_cfg()
+	var net := get_node_or_null("/root/Net")
+	if net and dj_booth != "":
+		_dj_follow(net.dj.get(dj_booth, {}))  # the booth's song starts (or stops) here at once
 
 
 ## The music folder as an absolute path (to open it in the file manager).
@@ -372,3 +391,155 @@ func _queue_file(path: String, who: String) -> void:
 	if not is_playing_music() and enabled:
 		_wanted = true
 		_advance(1)
+
+
+# ── the DJ's booth (NetJukebox C_DJ/S_DJ, WP 15.11) ──────────────────────────
+
+## The place you are in has this booth ("" = none): leaving a booth stops its song here.
+func dj_here(booth: String) -> void:
+	if booth == dj_booth:
+		return
+	dj_booth = booth
+	var net := get_node_or_null("/root/Net")
+	var st: Dictionary = net.dj.get(booth, {}) if net and booth != "" else {}
+	_dj_follow(st)
+
+
+func _on_dj_changed(st: Dictionary) -> void:
+	if String(st.get("booth", "")) != dj_booth or dj_booth == "":
+		return
+	var was := String(dj_song.get("link", ""))
+	var who := String(st.get("n", ""))
+	if String(st.get("w", "")) == "":
+		_ticker("♪ The booth is free: /dj takes it.")
+	elif String(st.get("link", "")) != "" and String(st["link"]) != was:
+		var t := String(st.get("title", ""))
+		_ticker("♪ DJ %s plays %s" % [who, t if t != "" else "a song"] + ("" if play_requests else "  (Settings › Music: play direct links to hear it)"))
+	elif String(st.get("link", "")) == "" and was == "":
+		_ticker("♪ %s has the booth" % who)
+	_dj_follow(st)
+
+
+## Pure: what to do for a booth state against what plays here: "stop", "start", or "" (keep).
+static func dj_action(st: Dictionary, current: Dictionary, listening: bool) -> String:
+	var link := String(st.get("link", ""))
+	var now := String(current.get("link", ""))
+	if link == "" or not listening:
+		return "stop" if now != "" else ""
+	if link != now or int(st.get("start", 0)) != int(current.get("start", 0)):
+		return "start"
+	return ""
+
+
+func _dj_follow(st: Dictionary) -> void:
+	match dj_action(st, dj_song, play_requests and not _headless()):
+		"stop":
+			dj_song = {}
+			if _dj_playing:
+				_dj_playing = false
+				stop()
+				_resume_own()
+		"start":
+			dj_song = st.duplicate()
+			_dj_fetch(st)
+
+
+func _dj_fetch(st: Dictionary) -> void:
+	var link := String(st["link"])
+	var path := cache_path(link)
+	_dj_cancel()
+	if FileAccess.file_exists(path):
+		_dj_start(st, path)
+		return
+	DirAccess.make_dir_recursive_absolute(CACHE_DIR)
+	if _dj_http == null:
+		_dj_http = HTTPRequest.new()
+		_dj_http.name = "DjDownload"
+		_dj_http.body_size_limit = NetJukebox.DOWNLOAD_MAX_BYTES
+		_dj_http.max_redirects = 2
+		_dj_http.timeout = 120.0
+		add_child(_dj_http)
+		_dj_http.request_completed.connect(_on_dj_download)
+	_dj_http.download_file = path
+	if _dj_http.request(link) != OK:
+		print("[Jukebox] DJ request failed")
+		return
+	_dj_fetching = path
+
+
+## A download in flight for an older song: dropped, with its partial file (never kept as if whole).
+func _dj_cancel() -> void:
+	if _dj_fetching == "" or _dj_http == null:
+		return
+	_dj_http.cancel_request()
+	DirAccess.remove_absolute(_dj_fetching)
+	_dj_fetching = ""
+
+
+func _on_dj_download(result: int, code: int, _h: PackedStringArray, _b: PackedByteArray) -> void:
+	var path := _dj_fetching
+	_dj_fetching = ""
+	if path == "":
+		return
+	if result == HTTPRequest.RESULT_SUCCESS and code == 200 and FileAccess.file_exists(path):
+		if not dj_song.is_empty() and cache_path(String(dj_song.get("link", ""))) == path:
+			_dj_start(dj_song, path)
+	else:
+		print("[Jukebox] DJ download failed: result %d, status %d" % [result, code])
+		DirAccess.remove_absolute(path)
+
+
+## Where the booth's song is now, by the server's clock (its stamp's offset from ours).
+static func dj_expected_s(st: Dictionary, local_ms: int) -> float:
+	return NetJukebox.position_s(int(st.get("start", 0)), local_ms + int(st.get("offset_ms", 0)))
+
+
+func _dj_start(st: Dictionary, path: String) -> void:
+	var s := load_stream(path)
+	if s == null:  # not audio after all: never kept
+		DirAccess.remove_absolute(path)
+		return
+	stream = s
+	_paused = false
+	stream_paused = false
+	_dj_playing = true
+	var at := dj_expected_s(st, _local_ms())
+	var length := s.get_length()
+	if length > 0.0 and at >= length:
+		_dj_playing = false  # over before it arrived
+		return
+	if at < 0.0:  # the server's lead time: everyone starts together
+		var start := int(st.get("start", 0))
+		get_tree().create_timer(-at).timeout.connect(func():
+			if _dj_playing and stream == s and int(dj_song.get("start", -1)) == start:
+				play(0.0))
+	else:
+		play(at)
+	_current_title = "DJ %s · %s" % [String(st.get("n", "")), String(st.get("title", "a song"))]
+	_duck_scores(true)
+	track_changed.emit(_current_title)
+
+
+func _process(delta: float) -> void:
+	if not _dj_playing or not playing:
+		return
+	_dj_check += delta
+	if _dj_check < 3.0:
+		return
+	_dj_check = 0.0
+	var seek_to := NetJukebox.drift_seek(get_playback_position(), dj_expected_s(dj_song, _local_ms()),
+		stream.get_length() if stream else -1.0)
+	if seek_to >= 0.0:
+		seek(seek_to)
+
+
+func _resume_own() -> void:
+	_current_title = ""
+	if _wanted and enabled and (not _queued.is_empty() or not _order.is_empty()):
+		_advance(1)
+	else:
+		_duck_scores(false)
+
+
+static func _local_ms() -> int:
+	return int(Time.get_unix_time_from_system() * 1000.0)

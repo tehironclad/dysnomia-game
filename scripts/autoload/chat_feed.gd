@@ -107,6 +107,7 @@ func _watch_scene() -> void:
 	_bind_net()
 	if not verb_handler.is_valid():
 		verb_place = ""  # the scene that set it is gone
+		_dj_here()
 	if s == null:
 		return
 	if s.scene_file_path in FEED_SCENES and GameManager.territory_address != "":
@@ -325,6 +326,12 @@ func run_verb(text: String) -> String:
 	if said == "/meet" or said.begins_with("/meet "):  # WP 15.2: anywhere with a room
 		return call_meeting(text)
 	var place := verb_place if verb_handler.is_valid() else ""
+	if said == "/dj" or said.begins_with("/dj "):  # WP 15.11: the booth of the place you are in
+		var booth := String(NetJukebox.BOOTH_OF_PLACE.get(place, ""))
+		if booth == "":
+			return "No DJ booth here: the rave (in the arcade) and Sunny's Pub have one."
+		var nj := net()
+		return String(nj.call("dj_command", booth, text)) if nj != null and nj.has_method("dj_command") else "Not online: no game server answers."
 	if place == "":
 		return "No verbs here: type a line without the slash to post it."
 	var p := RoomVerbs.parse(place, text)
@@ -368,6 +375,18 @@ func call_meeting(text: String) -> String:
 func set_verbs(place: String, handler: Callable) -> void:
 	verb_place = place
 	verb_handler = handler
+	_dj_here()
+
+
+## WP 15.11: the Jukebox listens to this place's booth (none = stops a DJ's song); asks the server what plays there.
+func _dj_here() -> void:
+	var booth := String(NetJukebox.BOOTH_OF_PLACE.get(verb_place, ""))
+	var jb := get_node_or_null("/root/Jukebox")
+	if jb and jb.has_method("dj_here"):
+		jb.dj_here(booth)
+	var n := net()
+	if booth != "" and n != null and n.has_method("dj_ask"):
+		n.dj_ask(booth)
 
 
 func _pump() -> void:

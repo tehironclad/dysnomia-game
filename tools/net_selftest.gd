@@ -164,6 +164,7 @@ func _run() -> void:
 			"A and B arrived in the QING together: one party (NetParty, %s)" % server.party.of.get(a.wallet, ""))
 	await _events(url, a, b, g)
 	await _songs(a, b, g)
+	await _dj(a, b, g)
 	var b_in0: int = b.counters["state_bytes_in"]
 	var a_out0: int = a.counters["state_bytes_out"]
 	var t0 := Time.get_ticks_msec()
@@ -810,6 +811,46 @@ func _songs(a: Node, b: Node, g: Node) -> void:
 	b._send(bad)
 	await wait_s(0.3)
 	ok(not server or server._peers[b.my_id].strikes == strikes0 + 1, "a malformed request is a strike")
+
+
+## Listen with the DJ (WP 15.11): one signed-in DJ a booth, the room hears the state (link + the server's start stamp),
+## a guest cannot take it, a second claimant is refused, and stepping down frees it.
+func _dj(a: Node, b: Node, g: Node) -> void:
+	ok(a.features.has("dj"), "the welcome lists the dj feature")
+	var st := {"A": [], "B": [], "G": []}
+	a.dj_state.connect(func(d): st["A"].append(d))
+	b.dj_state.connect(func(d): st["B"].append(d))
+	g.dj_state.connect(func(d): st["G"].append(d))
+	var notes: Array = []
+	b.notice.connect(func(code, text): if code == "dj": notes.append(text))
+	ok(a.send_dj("ask", ROOM, "rave"), "A asks what plays at the rave")
+	ok(await wait_until(func(): return not st["A"].is_empty(), 3.0) and String(st["A"][-1]["w"]) == "", "the booth is free")
+	ok(st["B"].is_empty(), "an ask is answered to the asker only")
+	a.send_dj("claim", ROOM, "rave")
+	ok(await wait_until(func(): return not st["B"].is_empty() and String(st["B"][-1]["w"]) == a.wallet, 3.0), "A takes the booth: the room is told")
+	await wait_s(0.3)
+	b.send_dj("claim", ROOM, "rave")
+	ok(await wait_until(func(): return not notes.is_empty(), 3.0), "B's claim is refused: %s" % (notes[0] if not notes.is_empty() else "—"))
+	ok(notes.is_empty() or not String(notes[0]).contains("Alice"), "the refusal names the wallet, not a claimed name")
+	var t0 := int(Time.get_unix_time_from_system() * 1000.0)
+	a.send_dj("play", ROOM, "rave", "https://example.org/set.ogg", "Opening set")
+	ok(await wait_until(func(): return not st["G"].is_empty() and String(st["G"][-1]["link"]) == "https://example.org/set.ogg", 3.0), "A plays: everyone in the room (the guest too) gets the link")
+	var last: Dictionary = st["G"][-1] if not st["G"].is_empty() else {}
+	var lead := int(last.get("start", 0)) - int(last.get("now", 0))
+	ok(lead > NetJukebox.DJ_LEAD_MS - 1500 and lead <= NetJukebox.DJ_LEAD_MS, "it starts after the lead time (%d ms)" % lead)
+	ok(absi(int(last.get("now", 0)) - t0) < 5000, "the state carries the server's clock")
+	g._send(NetJukebox.dj_msg("claim", ROOM, "pub"))  # past the client's own check
+	await wait_s(0.4)
+	ok(st["A"].filter(func(d): return d["booth"] == "pub").is_empty(), "a guest cannot take a booth")
+	var bad := PackedByteArray([NetJukebox.C_DJ])
+	bad.append_array(JSON.stringify({"op": "play", "room": ROOM, "booth": "rave", "link": "https://example.org/x.exe"}).to_utf8_buffer())
+	var strikes0: int = server._peers[a.my_id].strikes if server else 0
+	a._send(bad)
+	await wait_s(0.3)
+	ok(not server or server._peers[a.my_id].strikes == strikes0 + 1, "a play that is not a song link is a strike")
+	await wait_s(2.2)  # A's C_DJ bucket (NetJukebox.DJ_BURST: ask, claim, play and the bad play spent it)
+	a.send_dj("release", ROOM, "rave")
+	ok(await wait_until(func(): return String(st["B"][-1]["w"]) == "", 3.0), "A steps down: the booth is free again")
 
 
 func _events(url: String, a: Node, b: Node, g: Node) -> void:

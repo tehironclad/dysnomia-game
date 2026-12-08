@@ -33,6 +33,7 @@ signal refused(what: String, error: String)       # S_REFUSED: an invite, answer
 signal bump_received(from_id: int, target_id: int, yaw: float, level: int)  # NetBump
 signal event(ev: Dictionary)                      # NetEvents.S_EVENT, cleaned (the activity feed)
 signal song_requested(wallet: String, name: String, text: String)  # NetJukebox.S_SONG, cleaned
+signal dj_state(state: Dictionary)  # NetJukebox.S_DJ, cleaned (WP 15.11)
 signal party_changed(party: Dictionary)  # NetParty.S_PARTY, cleaned; {} = no party (or not one we are in)
 signal watch_update(body: Dictionary)  # NetWatch.S_WATCH, cleaned: tables, watching, queue, offer, error
 signal tg_line(line: Dictionary)                  # NetTg.S_TG: one Telegram line (an edit replaces its id), cleaned
@@ -495,6 +496,10 @@ func _handle(m: PackedByteArray) -> void:
 			party_changed.emit(pt)
 		NetWatch.S_WATCH:
 			watch_update.emit(NetWatch.clean(NetProto.json_body(m)))
+		NetJukebox.S_DJ:
+			var dj := NetJukebox.clean_dj(NetProto.json_body(m))
+			if not dj.is_empty():
+				dj_state.emit(dj)
 		NetJukebox.S_SONG:
 			var sr := NetJukebox.clean_song(NetProto.json_body(m))
 			if not sr.is_empty():
@@ -693,6 +698,17 @@ func send_watch(op: String, args: Dictionary = {}) -> bool:
 ## True when this server relays song requests (S_WELCOME "jukebox").
 func has_jukebox() -> bool:
 	return is_online() and features.has("jukebox")
+
+
+## True when this server keeps DJ booths (S_WELCOME "dj", WP 15.11).
+func has_dj() -> bool:
+	return is_online() and features.has("dj")
+
+
+func send_dj(op: String, p_room: String, booth: String, link: String = "", title: String = "") -> bool:
+	if not has_dj():
+		return false
+	return _send(NetJukebox.dj_msg(op, NetProto.clean_room(p_room), booth, link, title))
 
 
 ## A song request to the players in QING `p_room` (signed-in only: the server checks).

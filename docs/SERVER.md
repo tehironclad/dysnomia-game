@@ -631,3 +631,27 @@ signed-in player can wait in the table's line. `scripts/net/net_watch.gd` (`NetW
   the client's button sends an ordinary `C_INVITE`. A player of the game who waits keeps their place.
 - Lines are left at offline past the grace (like a party). Names in `S_WATCH` are the players' claims: clients show the
   chain's name for each wallet (`Invites.name_of`), never `n`/`names`. Nothing here is a chain fact or a payment.
+
+## 8h. Listen with the DJ (for developers)
+
+WP 15.11 (LEARNINGS §92): the rave arcade and Sunny's Pub each have a DJ booth per QING. One signed-in player holds a
+booth and plays a direct song link; everyone at that booth who opted in hears it in step. The welcome lists `"dj"`.
+- `C_DJ` (61) `{op, room, booth, link?, title?}` (≤ 400 bytes; the peer's bucket 0.5 a second, burst 4; over it is
+  throttling, not a strike). `booth` is `rave` or `pub`; `room` must be the QING the sender is in (sub-rooms refused).
+  - `ask` (guests too): answered to the asker only with the booth's state;
+  - `claim`: the booth is the sender's if free (a second claimant gets `S_NOTICE {code: "dj"}` naming the holder by
+    SHORT WALLET, never a claimed name, and the state);
+  - `play {link, title}`: the holder only. `link` must be exactly one `https://` link to an `.ogg`/`.mp3`
+    (`NetJukebox.link_of(link) == link`; anything else is a strike). The server stamps `start = now + 5 s`
+    (`DJ_LEAD_MS`, time to fetch the file);
+  - `stop` / `release`: the holder only. Leaving the room or the server frees the holder's booths.
+- `S_DJ` (121) `{room, booth, w, n, link, title, start, now}` to everyone in the room on every change; `w` "" = free,
+  `link` "" = nothing playing, `start`/`now` are the server's unix ms. The server only relays a link: it never fetches
+  or streams a byte of audio.
+- Clients (`NetClient.dj_state` → `Net.dj`, `Net.dj_changed`): the name is the chain's for `w` (`LauNames`), never `n`;
+  the clock offset is `now − local ms`. The Jukebox follows the booth of the place you are in (`ChatFeed.set_verbs` →
+  `Jukebox.dj_here`, which also asks). **Nothing downloads unless "Play song links others request" is on**; then the
+  file (≤ 25 MB, cached by its SHA-256, checked to load as audio) plays from `(server now − start)`, waits out the lead,
+  and every 3 s seeks back if it is more than 0.3 s out of step (`NetJukebox.drift_seek`). Off: a ticker line says who
+  plays what. Leaving the place stops it; your own music comes back if it was on.
+- The chat bar: `/dj` (take the booth), `/dj <link> [title]`, `/dj stop`, `/dj off`, only in a place with a booth.

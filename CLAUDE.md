@@ -325,6 +325,9 @@
 - Music (`scripts/audio/jukebox.gd`, autoload `Jukebox`, SERVER.md §8e): the player's own .ogg/.mp3/.wav from
   `user://music` + a chosen folder, keys `,` `;` `.`, the score ducks; song requests `NetJukebox` (C 60 / S 120,
   feature "jukebox"), shown as lines; direct audio links play only with the opt-in on. Settings › Music.
+  Listen with the DJ (WP 15.11, LEARNINGS §92, SERVER.md §8h): a booth at the rave and the pub per QING (`DjBook`, C_DJ 61 /
+  S_DJ 121, feature "dj"); `/dj`, `/dj <link> [title]`, `/dj stop|off`; only a link + the server's start stamp go over the
+  server; with the same opt-in the Jukebox plays it in step (`dj_here`, drift seek).
 - On-chain moves beyond Su/Beat/chat (`VenueActions`, LEARNINGS §34): Fuel (Fornax → the QING, exact +1/+5 Ω amounts),
   Tip (1 Ⓐ to a tower's wallet from the board, never a name from chat/server), Venue (bouncers: one typed line parsed by
   `venue_command`: cover, guest-list/remove a LAU, staff/unstaff, divisor; `QING.bouncer` read with from = wallet). Shots:

@@ -3348,3 +3348,23 @@ her contract listing (entropy-ai-pulse `dysnomia-knowledge.js` worldContract / w
   motion is taken before the camera sees it.
 - **Shot:** `--radial[=<slot>]` (the ring open, a slot pointed at; nothing fires).
 
+
+## 92. Listen with the DJ (2026-12-08, WP 15.11)
+
+- **A booth a place, per QING:** the rave arcade (`rave`) and Sunny's Pub (`pub`); `NetJukebox.BOOTH_OF_PLACE` maps the
+  place's verb table (`ChatFeed.verb_place`) to its booth. The server's `DjBook` keeps who holds each booth and what
+  plays (SERVER.md §8h); the holder leaves with their connection or room.
+- **Only a link and a stamp go over the server.** `play` carries exactly one direct `https://…ogg|mp3` link (else a
+  strike) and the server stamps its start 5 s ahead. The game server never fetches or streams audio.
+- **Opt-in, the same switch as song requests** (Settings › Music, "Play song links others request", off by default).
+  Off: only a ticker line ("♪ DJ <name> plays <title>"). On: the Jukebox downloads (≤ 25 MB, SHA-256 cache, must load
+  as audio), starts at the server's position, and checks every 3 s, seeking back past 0.3 s of drift. The position is
+  `(local ms + offset) − start`, offset = the state's `now` − local ms when it arrived (half a round trip of error, well
+  under the 0.3 s window on any usable link).
+- **Names:** the chain's for the holder's wallet (`Net.names.display`); a refused claim names the holder by short
+  wallet (the server has no chain names), never the name the client claimed.
+- A song from your own library (next/previous) takes over until the booth's next song; leaving the place stops the
+  DJ's song and your music comes back if it was on. A cancelled download's partial file is deleted, never cached.
+- `/dj` is handled by `ChatFeed.run_verb` before the place's verbs (like `/meet`), so it works wherever there is a
+  booth, and says where the booths are anywhere else.
+- Tests: `tests/test_dj.gd`; `tools/net_selftest.gd` `_dj`.

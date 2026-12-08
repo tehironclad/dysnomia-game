@@ -310,7 +310,7 @@ func _build_music(col: VBoxContainer) -> void:
 	now.add_child(_jb_now)
 	_row(grid, "Now playing (%s %s %s)" % [ControlsHelp.key_of("music_prev"), ControlsHelp.key_of("music_toggle"), ControlsHelp.key_of("music_next")], now)
 	_jb_requests_on = _check(grid, "Play song links others request")
-	_jb_requests_on.tooltip_text = "Direct https links to .ogg / .mp3 files only, from players in this QING's room; off: the request is only shown."
+	_jb_requests_on.tooltip_text = "Direct https links to .ogg / .mp3 files only, from players in this QING's room and the DJ at the booth you are at (/dj); off: they are only shown."
 	_jb_requests_on.toggled.connect(func(on: bool): jb.set_play_requests(on))
 	var rq := HBoxContainer.new()
 	_jb_request = LineEdit.new()
