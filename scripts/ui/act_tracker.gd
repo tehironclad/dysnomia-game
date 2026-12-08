@@ -16,6 +16,7 @@ var _foot: Label
 var _daily: Label
 var _daily_t := 0.0
 var _exped: Label  ## Daily Expeditions (Expeditions; LEARNINGS §62)
+var _meet: Label  ## WP 15.2: the soonest meeting called in your rooms (Alerts.meetings_now)
 var _why: Label
 var _compact := false
 var _head: Label
@@ -43,6 +44,8 @@ func set_compact(on: bool) -> void:
 		_daily.visible = not on
 	if _exped:
 		_exped.visible = not on
+	if _meet:
+		_meet.visible = _meet.text != ""  # a meeting shows even on the compact HUD
 
 
 ## Fits it into `h` pixels (2026-12-06, the owner: "these overlap": it ran into the radar). The acts always stay;
@@ -60,7 +63,7 @@ func _fit() -> void:
 		return
 	_restore_rows()
 	trimmed = 0
-	for r in [_why, _foot, _goals, _daily, _exped]:
+	for r in [_why, _foot, _goals, _daily, _exped]:  # a meeting (rare, timed) is never trimmed
 		if get_combined_minimum_size().y <= max_h:
 			break
 		if r != null and (r as Control).visible:
@@ -88,6 +91,8 @@ func _restore_rows() -> void:
 		_daily.visible = not _compact
 	if _exped:
 		_exped.visible = not _compact
+	if _meet:
+		_meet.visible = _meet.text != ""
 
 
 func _title() -> void:
@@ -118,6 +123,16 @@ func _ready() -> void:
 			set_folded(not folded, true)
 			accept_event())
 	v.add_child(head)
+	_meet = Label.new()
+	_meet.name = "Meeting"
+	_meet.theme_type_variation = "MonoLabel"
+	_meet.add_theme_font_size_override("font_size", DeepFieldTheme.FS_CAPTION)
+	_meet.add_theme_color_override("font_color", Color("#b8f28a"))
+	_meet.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_meet.mouse_filter = Control.MOUSE_FILTER_PASS
+	_meet.tooltip_text = "A meeting called in one of your rooms: a room line naming a block (📅 meet <block> …). The time is an estimate (≈, 10 s a block); the block is the fact. Call one: /meet in 30 … in the chat bar."
+	_meet.visible = false
+	v.add_child(_meet)
 	var why := Label.new()  # the three rewards in plain words, before any number (IDEAS §1)
 	_why = why
 	why.theme_type_variation = "MutedLabel"
@@ -206,6 +221,7 @@ func _show_daily() -> void:
 	var tries := "%d/%d tries" % [int(st["left"]), DailyChallenge.ATTEMPTS] if seed["state"] != "failed" else "seed —, practice"
 	_daily.text = "★ TODAY · %s · %s · %s · the arcade's ★ cabinet" % [st["title"], tries, st["left_text"]]
 	_show_expeditions()
+	_show_meeting()
 
 
 ## "◆ EXPEDITIONS 1/3 · next: Find her Chironex · streak 4 · F6"
@@ -231,6 +247,21 @@ func _show_expeditions() -> void:
 	_exped.text = "◆ EXPEDITIONS %d/%d · %s%s · %s" % [n, ex.tasks.size(), ("next: " + next) if next != "" else "all done today",
 		(" · streak %d" % int(ex.streak)) if int(ex.streak) > 0 else "", k]
 	_fit.call_deferred()  # its length may have changed what fits
+
+
+## "📅 tea at the Heart · Ganymede · block 25,123,456 · in ≈ 25 min" (WP 15.2), or nothing.
+func _show_meeting() -> void:
+	if _meet == null:
+		return
+	var al = get_node_or_null("/root/Alerts")
+	var ch = get_node_or_null("/root/Chain")
+	var ms: Array = al.call("meetings_now", 1) if al != null else []
+	var t := "" if ms.is_empty() else Meeting.row_text(ms[0], String(ms[0]["place"]), int(ch.get("head_block")) if ch != null else -1)
+	if t == _meet.text:
+		return
+	_meet.text = t
+	_meet.visible = t != "" and not folded
+	_fit.call_deferred()
 
 
 static func _clear(box: Container) -> void:

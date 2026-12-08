@@ -96,6 +96,7 @@ var _daily := ""  # card | board | play: today's challenge (DailyCard, DailyBoar
 var _away := false  # --away-since (read by Alerts itself): wait for the card
 var _alert_replay := 0
 var _alert_panel := false
+var _meeting := ""  # WP 15.2: now|soon|upcoming, a PREVIEW meeting in this room (the beacon, the tracker line)
 var _note_actions := ""  # WP 15.1: panel|toast, PREVIEW notes of each kind with their one button
 var _radar := ""  ## --radar=here|dysnomia: the radar shown in that mode (WP 12.2)
 var _levels := false  ## --levels: the beginning levels panel (WP 12.1), for this --session wallet or none
@@ -197,6 +198,8 @@ func _initialize() -> void:
 			_alert_replay = int(a.substr(15))
 		elif a == "--alert-panel":
 			_alert_panel = true
+		elif a.begins_with("--meeting="):
+			_meeting = a.substr(10)
 		elif a.begins_with("--note-actions"):
 			_note_actions = a.substr(15) if a.length() > 15 else "panel"
 		elif a == "--levels":
@@ -430,6 +433,8 @@ func _run() -> void:
 	var from := Transform3D()
 	if _note_actions != "":
 		await _note_actions_preview()
+	if _meeting != "":
+		await _meeting_preview()
 	if _away or _alert_replay > 0 or _alert_panel or _levels or _radar != "" or _book != "" or _journey != "" or _report:
 		await _alerts_preview()
 	for i in _frames:
@@ -621,6 +626,38 @@ func _alerts_preview() -> void:
 		var p = current_scene.find_child("NotificationPanel", true, false) if current_scene else null
 		if p:
 			p.open()
+
+
+## WP 15.2: a PREVIEW meeting in this territory's room (labelled PREVIEW, nothing posted) at the real head block: the
+## beacon on the plaza while "now", the tracker's line and the front door's card otherwise.
+func _meeting_preview() -> void:
+	for i in 30:
+		await process_frame
+	var ch = root.get_node("Chain")
+	var head: int = await ch.refresh_head()
+	if head <= 0:
+		print("[shot] meeting: the head block is not read (—); no preview")
+		return
+	var gm = root.get_node("GameManager")
+	var q := String(gm.territory_address).to_lower()
+	if q == "":
+		var reg = root.get_node("Registry")
+		q = String(reg.all()[0]["address"]).to_lower() if reg.count() > 0 else "0x0"
+	var off := {"now": 4, "soon": 45, "upcoming": 300}.get(_meeting, 4) as int
+	var al = root.get_node("Alerts")
+	var m := {"key": "%s@%d" % [q, head + off], "qing": q, "block": head + off, "words": "PREVIEW · tea at the Heart", "by": "friend",
+		"posted": head - 12, "tx": "", "place": String(root.get_node("Registry").get_territory(q).get("name", q.left(10)))}
+	al.meetings[m["key"]] = m
+	al.meetings_changed.emit()
+	var b = current_scene.find_child("MeetingBeacon", true, false) if current_scene else null
+	if b and b.has_method("refresh"):
+		b.refresh()
+	var hud = current_scene.get("hud") if current_scene else null
+	var tr = hud.get("tracker") if hud else null
+	if tr and tr.has_method("_show_meeting"):
+		tr._show_meeting()
+	for i in 20:
+		await process_frame
 
 
 ## WP 15.1: PREVIEW notes of each alert kind (labelled so; nothing read or raised), under the bell with their one

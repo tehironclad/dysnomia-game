@@ -555,7 +555,7 @@ P11 [x] 11.K [x] 11.P1 [x] 11.P2 [x] 11.P3 [x] 11.P4 [x] 11.W1 [x] 11.W2 [x] 11.
 P12 [x] 12.0 [x] 12.1 [x] 12.2 [x] 12.3 [x] 12.4 [x] 12.5 [x] 12.6   (2026-12-05; the player's road: levels first)
 P13 [x] 13.1 [x] 13.2 [x] 13.3 [x] 13.4 [x] 13.5 [x] 13.6 [x] 13.7 [x] 13.8 [x] 13.9 [x] 13.10 [x] 13.11 [x] 13.12 [x] 13.13   (2026-12-07; the spine: your bars are your deck)
 P14 [x] 14.1 [x] 14.2 [x] 14.3 [x] 14.4 [x] 14.5 [x] 14.6   (2026-12-08; WORLD and WAR prep, previews until launch)
-P15 [x] 15.1 [ ] 15.2 [ ] 15.3 [ ] 15.4 [ ] 15.5 [ ] 15.6 [ ] 15.7 [ ] 15.8 [ ] 15.9 [ ] 15.10 [ ] 15.11 [ ] 15.12   (2026-12-08; the town between visits, from the ideas list)
+P15 [x] 15.1 [x] 15.2 [ ] 15.3 [ ] 15.4 [ ] 15.5 [ ] 15.6 [ ] 15.7 [ ] 15.8 [ ] 15.9 [ ] 15.10 [ ] 15.11 [ ] 15.12   (2026-12-08; the town between visits, from the ideas list)
 ```
 
 ---
@@ -744,12 +744,12 @@ weather): a window's weather comes from its first block's hash, which does not e
   an arrival in your QING → warp there (already there: say hello), a lost crown → "Win it back" (What's worth doing:
   the Su to pass), the WORLD launch → the war table (here, else your top QING). Pure `NoteAction.of(note, ctx)` →
   {label, go, tip, disabled} (tested); the panel and `AlertOverlay` toasts both use it.
-- **15.2 Call a meeting** [ ] (ideas §4 #21, the half that is honest). A member posts a room line
-  `📅 meet <block> <words>`: a time named as a future block, the only clock everyone shares. `Meeting` (pure: parse,
-  the block's estimated time from the head and the 10 s average, labelled "≈", states upcoming / now (±30 blocks) /
-  past) reads them from the rooms you belong to; shown on the front door's column, the HUD tracker, an alert at
-  ~10 min (Alerts kind "meeting"), and a beacon at the Core while it is "now". Posting it is an ordinary room line
-  (simulate → sign → receipt → re-read); nothing else is signed.
+- **15.2 Call a meeting** [x] (ideas §4 #21, the half that is honest; LEARNINGS §83). A member posts a room line
+  `📅 meet <block> <words>`: a time named as a future block, the only clock everyone shares (`/meet in 30 …` in the chat
+  bar writes it). `Meeting` (pure: parse, the verb, "≈" estimates at 10 s a block, upcoming / soon (60 blocks) / now
+  (±30) / past) over the lines Alerts reads (a week's look back over your rooms, then the tail and the room you are in);
+  shown on the front door (`MeetingCard`), the tracker's top line, an alert at ~10 min (Alerts kind "meeting"), and a
+  beacon on the plaza while it is "now" (`MeetingBeacon`). Posting is an ordinary room line; nothing else is signed.
 - **15.3 Leave a mark** [ ] (ideas §4 #18). On arrival at a QING where you have no room line, the HUD offers "Your line
   here" (the chat bar, prefilled with nothing, posting to this room); far from the door, the compass strip's Room label
   offers "post from here". Your own lines on the Core's etched wall get your moiety's mark. From `RoomFeed` only.

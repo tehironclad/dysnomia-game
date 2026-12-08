@@ -322,6 +322,8 @@ func run_verb(text: String) -> String:
 	if said == "/alone":  # out of your party (NetParty): anywhere, not one room's verb
 		var n := net()
 		return String(n.call("leave_party")) if n != null and n.has_method("leave_party") else "Not online: no party."
+	if said == "/meet" or said.begins_with("/meet "):  # WP 15.2: anywhere with a room
+		return call_meeting(text)
 	var place := verb_place if verb_handler.is_valid() else ""
 	if place == "":
 		return "No verbs here: type a line without the slash to post it."
@@ -342,6 +344,24 @@ func run_verb(text: String) -> String:
 				hud.feed.toggle_history()
 				return ""
 	return String(verb_handler.call(String(p["verb"]), String(p["noun"])))
+
+
+## WP 15.2: "/meet in 30 tea at the Heart" → the room line "📅 meet <block> tea at the Heart", posted to the room you
+## are in like any line (the outbox: simulate → sign → receipt → re-read), whatever the bar's mode. "" or why not.
+func call_meeting(text: String) -> String:
+	if current == null:
+		return "No room here: a meeting is called in a QING's room (—)."
+	var r := Meeting.from_verb(text, Chain.head_block)
+	if r.has("why"):
+		return String(r["why"])
+	var line := Meeting.line_for(int(r["block"]), String(r["words"]))
+	var why := ChatDraft.reject_reason(line)
+	if why != "":
+		return why.capitalize() + "."
+	draft.remember(text.strip_edges())
+	outbox.add(line, current.qing)
+	_pump()
+	return ""
 
 
 ## The scene in play offers its room's verbs (territory_v2, the places).

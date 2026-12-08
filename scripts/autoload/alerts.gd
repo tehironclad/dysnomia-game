@@ -27,6 +27,7 @@ extends Node
 
 signal away_changed
 signal raised(toast: Dictionary)
+signal meetings_changed
 
 const WATCH_S := 30.0
 const TOTALS_S := 600.0
@@ -34,8 +35,9 @@ const SAVE_S := 60.0
 const ARRIVAL_CARD_S := 30.0
 const SEEN_AFTER_S := 4.0  # a card on screen this long counts as seen (the arrival card then stays away)
 const FRONT_DOOR := "res://scenes/ui/front_door.tscn"
+const MEET_EVERY_S := 5.0
 const PLACE_SCENES := [Travel.TERRITORY_SCENE, Travel.HALL_SCENE, Travel.ARCADE_SCENE, Travel.PUB_SCENE, Travel.VOID_SCENE]
-const CUES := {"mention": "mention", "invite": "alert", "arrive": "alert", "crown": "crown", "world": "crown"}
+const CUES := {"mention": "mention", "invite": "alert", "arrive": "alert", "crown": "crown", "world": "crown", "meeting": "alert"}
 
 var prefs := AlertPrefs.new()
 var gate := AlertGate.new()
@@ -63,6 +65,11 @@ var _totals_t := 0.0
 var _watch_after := -1
 var _watching := false
 var _seen_keys := {}
+## WP 15.2: meetings called in rooms you read (Meeting.from_line), key → meeting + {place}; past ones dropped.
+var meetings := {}
+var _meet_alerted := {}
+var _meet_t := 0.0
+var _meet_scanned := ""  # the wallet whose rooms had their first look back
 var _feed: RoomFeed
 var _primed := {}
 var _scene: Node
@@ -140,6 +147,10 @@ func _process(delta: float) -> void:
 	_maybe_arrival_card()
 	_maybe_open_line()
 	_maybe_open_war()
+	_meet_t += dt
+	if _meet_t >= MEET_EVERY_S:
+		_meet_t = 0.0
+		_meet_tick()
 	_watch_t += dt
 	_totals_t += dt
 	_save_t += dt
@@ -241,6 +252,7 @@ func _run_away(w: String) -> void:
 	_dirty = true
 	save()
 	away_card = card
+	_scan_meetings.call_deferred(w)
 	away_state = "hidden" if bool(card.get("first", false)) else "ready"
 	for line in AwayDiff.lines(card):
 		print("[Away] ", line)
@@ -351,6 +363,10 @@ func _bind_feed(f: RoomFeed) -> void:
 	_feed = f
 	if f != null and not f.arrived.is_connected(_on_feed_arrived):
 		f.arrived.connect(_on_feed_arrived)
+	if f != null:
+		for l in f.lines:  # the room you are in: its read lines may call a meeting
+			if String(l.get("source", "chain")) != "say":
+				_meet_line(l, f.qing)
 
 
 func _on_feed_arrived(fresh: Array) -> void:
@@ -365,6 +381,7 @@ func _on_feed_arrived(fresh: Array) -> void:
 func _on_line(l: Dictionary, qing: String, replay: bool = false) -> bool:
 	if String(l.get("source", "chain")) == "say" or int(l.get("block", -1)) <= 0:
 		return false  # only room lines (chain truth) name you
+	_meet_line(l, qing)
 	var k := ChatLines.key(l)
 	if _seen_keys.has(k) and not replay:
 		return false
@@ -439,6 +456,67 @@ func _on_world_launched(addrs: Dictionary) -> void:
 	prefs.world_seen = String(a["ref"])
 	prefs.save_prefs()
 	raise("world", "world", a)
+
+
+# --- Meetings (WP 15.2) -------------------------------------------------------------------------
+
+## A chain room line that calls a meeting (Meeting.from_line) joins the list; the same meeting twice keeps the first line.
+func _meet_line(l: Dictionary, qing: String) -> void:
+	var m := Meeting.from_line(l, qing)
+	if m.is_empty() or meetings.has(m["key"]):
+		return
+	if Meeting.state(m, Chain.head_block) == "past":
+		return
+	m["place"] = String(Registry.get_territory(qing).get("name", NetProto.short_wallet(qing)))
+	meetings[m["key"]] = m
+	meetings_changed.emit()
+
+
+## Once per wallet, after the away read: one eth_getLogs over your rooms for the last Meeting.LOOKBACK blocks (meetings
+## called before this launch). Later lines come through the tail (_watch) and the room feed.
+func _scan_meetings(w: String) -> void:
+	if _meet_scanned == w or rooms.is_empty():
+		return
+	_meet_scanned = w
+	var head := await Chain.refresh_head()
+	if head <= 0 or w != _base_wallet:
+		return
+	var to := _watch_after if _watch_after > 0 else head
+	var r: Dictionary = await Chain.logs.scan(rooms, [Contracts.TOPIC_ROOM_CHAT], maxi(1, head - Meeting.LOOKBACK), to)
+	var by := AwayRead.split_lines(r.get("logs", []), rooms, {})
+	for q in by:
+		for l in by[q]:
+			_meet_line(l, q)
+	if not r["ok"]:
+		print("[Meet] the look back stopped at block %d: meetings before it may be missing" % int(r.get("scanned_to", -1)))
+
+
+## Every few seconds: the alert at ~10 min (once per meeting), "now" news, and past ones dropped.
+func _meet_tick() -> void:
+	var head := Chain.head_block
+	if head <= 0 or meetings.is_empty():
+		return
+	var changed := false
+	for k in meetings.keys():
+		var m: Dictionary = meetings[k]
+		var st := Meeting.state(m, head)
+		if st == "past":
+			meetings.erase(k)
+			changed = true
+			continue
+		if st in ["soon", "now"] and not _meet_alerted.has(k):
+			_meet_alerted[k] = true
+			var words := String(m["words"]) if String(m["words"]) != "" else "a meeting"
+			raise("meeting", "meeting|" + String(k), {"place": m["place"], "who": m["by"],
+				"text": "%s at %s, called by %s · block %s · %s" % [words, m["place"], m["by"], TokenFormat.group(str(int(m["block"]))), Meeting.when_text(m, head)],
+				"ref": k, "go": {"to": "qing", "qing": m["qing"]}, "note": "block %s" % TokenFormat.group(str(int(m["block"])))})
+	if changed:
+		meetings_changed.emit()
+
+
+## The meetings worth showing now (Meeting.upcoming over the list).
+func meetings_now(n: int = Meeting.MAX_LIST) -> Array:
+	return Meeting.upcoming(meetings.values(), Chain.head_block, n)
 
 
 # --- Raising one ----------------------------------------------------------------------------

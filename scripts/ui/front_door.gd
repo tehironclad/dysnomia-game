@@ -487,6 +487,7 @@ func _build_right() -> void:
 	var exc := ExpeditionCard.new()  # today's expeditions (LEARNINGS §62): three tasks a day, the same for everyone
 	exc.custom_minimum_size = Vector2(0, 0)
 	_summary.add_child(exc)
+	_summary.add_child(MeetingCard.new())  # WP 15.2: meetings called in your rooms (hidden when none)
 	_path.show_goal("identity", {"title": "Play as yourself", "subtitle": "Reading and exploring need no wallet. To react, talk and play, these come first; each one is checked on chain."},
 		{"void": func(): open_panel("void"), "yue": func(): open_panel("void"), "front_door": func(): open_panel("identity")})
 	_panels["summary"] = _summary

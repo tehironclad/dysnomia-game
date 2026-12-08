@@ -12,7 +12,7 @@ const FAR_LABEL_M := 110.0   # border markers: their title from further away
 
 const KIND_COLORS := {
 	"su": Color("#7fd3ff"), "beat": Color("#ffd59a"), "room": Color("#64e3a8"), "crown": Color("#ffd27a"),
-	"border": Color("#b07bff"), "well": Color("#8e97a9"),
+	"border": Color("#b07bff"), "well": Color("#8e97a9"), "meeting": Color("#b8f28a"),
 }
 
 var key := ""

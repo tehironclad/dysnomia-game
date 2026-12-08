@@ -3160,3 +3160,36 @@ her contract listing (entropy-ai-pulse `dysnomia-knowledge.js` worldContract / w
     is disabled and says why; a toast offers no disabled action.
 - Alert notes carry `place` (the QING's name) beside `go`, so the label can name it; an unread name shows the short address.
 - Shots: `--note-actions[=panel|toast]` (PREVIEW notes of each kind, labelled PREVIEW; nothing read, raised or sent).
+
+## 83. Meetings: a time everyone shares is a block (2026-12-08, WP 15.2)
+
+- **What a meeting is:** an ordinary room line, `📅 meet <block> <words>`, posted like any line (CHOA.Chat through the
+  outbox: simulate → sign → receipt → re-read).
+  - The block is the fact. A time in minutes is an estimate at 10 s a block (`BlockClock.BLOCK_S`) and always says "≈".
+  - A line counts only when its block comes after the line's own block, and at most a week later (`Meeting.AHEAD_MAX`,
+    60,480 blocks). A meeting named in the past is just a line.
+- **States** (`Meeting.state`, from the head block):
+  - upcoming
+  - soon: within 60 blocks, about 10 min
+  - now: within ±30 blocks
+  - past
+  - "—" while the head is not read
+- **Calling one:** `/meet in 30 <words>` in the chat bar. It also takes `/meet 2h …`, `/meet 90m …`, `/meet #<block> …`,
+  or a bare block over a million (`Meeting.from_verb`). It works in any room, whatever the bar's mode
+  (`ChatFeed.call_meeting`); the line always goes to the room you're in.
+- **Where meetings come from** (`Alerts.meetings`):
+  - one look back over your rooms for a week of blocks, after the away read (`_scan_meetings`, once per wallet);
+  - then the tail Alerts already runs (`_watch`), the room you're in (its read lines and new ones), all through `_meet_line`.
+- **What a meeting shows:**
+  - Alerts kind "meeting" at "soon", once per meeting. It can be switched off (`AlertPrefs`). Its button: go to that
+    QING (none when you are there).
+  - The act tracker's top line: the soonest meeting. It is never trimmed: rare and timed.
+  - The front door's MEETINGS card (`MeetingCard`, with Go).
+  - While it is "now", a beacon on the plaza opposite the Steward (`MeetingBeacon`, child of the Core, an `ActBeacon`
+    of kind "meeting").
+- **Limits:**
+  - A visitor who is not a member sees a meeting only if its line is in the room's read history or arrives while
+    they are there. The week's look back covers only your own rooms.
+  - Room lines carry the LAU's name, not a wallet, so "called by" is that name.
+- **Shots:** `--meeting=now|soon|upcoming` (a PREVIEW meeting in this territory's room at the real head block; nothing
+  posted). With `--view=steward` for the beacon, `--view=hud` for the tracker, or `--scene=res://scenes/ui/front_door.tscn`.

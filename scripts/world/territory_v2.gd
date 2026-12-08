@@ -429,6 +429,10 @@ func _ready() -> void:
 		presence.watch_chain(state)  # the activity feed's chain facts here (Hypobar rises, fair scores)
 	# --- end Online
 	# --- Acts (scripts/world/play/): markers at the buildings, the Steward, the tracker.
+	var meet := MeetingBeacon.new()  # WP 15.2: a meeting called in this room, while it is on
+	meet.name = "MeetingBeacon"
+	core.add_child(meet)
+	meet.setup(String(territory["address"]))
 	act_loop = ActLoop.new()
 	act_loop.name = "ActLoop"
 	core.add_child(act_loop)

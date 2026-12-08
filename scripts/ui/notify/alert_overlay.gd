@@ -214,6 +214,7 @@ static func _color(kind: String) -> Color:
 		"arrive": return Color("#9fe8ff")
 		"crown": return Color("#ff8fa0")
 		"world": return Color("#ffb070")
+		"meeting": return Color("#b8f28a")
 	return DeepFieldTheme.ICE
 
 
