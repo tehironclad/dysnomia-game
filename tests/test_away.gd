@@ -29,7 +29,8 @@ func _now_quiet() -> Dictionary:
 		"bars_ok": true, "bars": {Q1: ["4000", "10"]}, "bars_block": 2000,
 		"rooms_list": [Q1, Q2], "rooms_ok": true, "room_lines": {}, "rooms_to": 2000,
 		"qings_ok": true, "qings": {Q1: {"hypo": "5000", "tier": 3, "lead": true, "block": 2000}, Q2: {"hypo": "26", "tier": 1, "lead": false, "block": 2000}},
-		"qings_failed": [], "registry_ok": true, "registry": {"count": 940, "cursor": 2000}, "new_qings": []}
+		"qings_failed": [], "registry_ok": true, "registry": {"count": 940, "cursor": 2000}, "new_qings": [],
+		"gifts_ok": true, "gifts": [], "gifts_to": 2000, "givers": {}}
 
 
 func test_first_visit_has_no_card() -> void:
@@ -273,6 +274,9 @@ func test_toast_words_per_kind() -> void:
 	eq(AlertGate.text_of({"kind": "arrive", "count": 4, "who": "Lucy", "place": "Zürich QING"}), "4 arrivals in Zürich QING · latest Lucy")
 	check(AlertGate.text_of({"kind": "invite", "count": 2, "text": "Lucy asks you to join them."}).begins_with("2 invites"))
 	eq(AlertGate.title_of("crown"), "CROWN")
+	eq(AlertGate.text_of({"kind": "gift", "count": 1, "text": "Lucy sent your LAU 25 Ⓐ · block 9"}), "Lucy sent your LAU 25 Ⓐ · block 9")
+	check(AlertGate.text_of({"kind": "gift", "count": 3, "text": "x"}).begins_with("3 gifts to your LAU"))
+	eq(AlertGate.title_of("gift"), "GIFT")
 
 
 func test_prefs_round_trip() -> void:
@@ -293,6 +297,45 @@ func test_prefs_round_trip() -> void:
 	check(q.on("mention"))
 	check(not q.sound)
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
+
+
+## WP 16.2: gifts to your LAU since the last visit, newest first, each named by the chain, with block and tx.
+func test_gifts_to_your_lau_are_listed() -> void:
+	var now := _now_quiet()
+	var giver := "0x2222222222222222222222222222222222222222"
+	now["gifts"] = [{"token": "affection", "from": giver, "wei": "25000000000000000000", "block": 1500, "tx": "0x" + "ab".repeat(32)},
+		{"token": "fornax", "from": "0x5555555555555555555555555555555555555555", "wei": "500000000000000000", "block": 1800, "tx": "0x" + "cd".repeat(32)}]
+	now["givers"] = {giver: "Lucy · 0x2222…2222"}
+	var c := AwayDiff.compute(_prev(), now, ME, NAMES)
+	check(not c["quiet"])
+	eq(c["entries"].size(), 2)
+	var e: Dictionary = c["entries"][0]
+	eq(e["kind"], "gift")
+	eq(e["title"], "0x5555…5555 sent your LAU 0.5 Fornax", "newest first; an unnamed giver is its address")
+	check(String(e["sub"]).contains("block 1,800"), e["sub"])
+	eq(e["go"], {"to": "holdings", "token": "fornax"})
+	eq(c["entries"][1]["title"], "Lucy · 0x2222…2222 sent your LAU 25 Ⓐ")
+	var b := AwayDiff.next_baseline(_prev(), now, 1)
+	eq(int(b["gifts_seen"]), 2000, "read to the head")
+	eq(AwayDiff.gifts_seen(_prev()), 1000, "an older baseline: from its visit's block")
+	var bw := AwayDiff.with_gifts_seen(b.duplicate(true), 2500)
+	eq(int(bw["gifts_seen"]), 2500)
+	eq(int(AwayDiff.with_gifts_seen(bw, 2100)["gifts_seen"]), 2500, "never backwards")
+
+
+func test_a_failed_gift_read_is_a_dash_and_a_floor() -> void:
+	var now := _now_quiet()
+	now["gifts_ok"] = false
+	now["gifts_to"] = 1400
+	now["gifts_error"] = "eth_getLogs stopped at block 1400"
+	var c := AwayDiff.compute(_prev(), now, ME, NAMES)
+	eq(c["fails"].size(), 1)
+	check(String(c["fails"][0]).contains("—") and String(c["fails"][0]).contains("1,400"), c["fails"][0])
+	eq(int(AwayDiff.next_baseline(_prev(), now, 1)["gifts_seen"]), 1400, "what was read stays read; the rest next time")
+	now["lau"] = ""
+	now["gifts_to"] = -1
+	eq(AwayDiff.compute(_prev(), now, ME, NAMES)["fails"].size(), 0, "no LAU: no gifts to read (not a failure)")
+	eq(int(AwayDiff.next_baseline(_prev(), now, 1).get("gifts_seen", -1)), -1, "nothing read: the cursor stays where it was")
 
 
 func test_the_alert_slot_is_clear_of_the_corners() -> void:

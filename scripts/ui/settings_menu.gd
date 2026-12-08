@@ -230,9 +230,12 @@ func _show_page(n: String) -> void:
 		(_tab_buttons[k] as Button).set_pressed_no_signal(k == n)
 
 
-## Tools: `--settings-tab=<name>` opens that page.
+## Tools: `--settings-tab=<name>` opens that page (`net`: the Online page with "Online & voice…" open).
 func show_tab(n: String) -> void:
-	if _pages.has(n):
+	if n == "net" and _pages.has("Online"):
+		_show_page("Online")
+		_open_net()
+	elif _pages.has(n):
 		_show_page(n)
 
 

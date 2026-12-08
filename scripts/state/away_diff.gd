@@ -9,7 +9,8 @@ extends RefCounted
 ##    rooms:    {qing: {seen: block read up to, last: newest line block known (-1 unknown)}},
 ##    qings:    {qing: {hypo: Σ YUE.Bar(QING).Hypobar, tier, lead, block}},
 ##    bars:     {qing: [hypobar, epibar]} (this wallet's YUE.Bar), bars_block,
-##    registry: {count, cursor (NewQing logs read to this block)}}
+##    registry: {count, cursor (NewQing logs read to this block)},
+##    gifts_seen: Transfer logs to your LAU read to this block (WP 16.2; absent = the visit's block)}
 ## A read of now (AwayRead.read) has the same sections, each with an ok flag, plus
 ## the new room lines (room_lines: {qing: [ChatLog line]}) and the new QINGs.
 ##
@@ -23,6 +24,7 @@ const VERSION := 1
 const MENTIONS_MAX := 6
 const ROOMS_MAX := 8
 const NEW_QINGS_SHOWN := 3
+const GIFTS_MAX := 6
 
 
 # --- Who "you" are, for lines -------------------------------------------------------
@@ -70,6 +72,7 @@ static func compute(prev: Dictionary, now: Dictionary, me: Dictionary, names: Di
 	if int(now.get("block", -1)) < 0:
 		fails.append("The chain could not be read: — (nothing compared)")
 		return card
+	_gifts(prev, now, entries, fails)
 	_rooms(prev, now, me, names, entries, fails)
 	_qings(prev, now, names, entries, fails)
 	_bars(prev, now, names, entries, fails)
@@ -160,6 +163,38 @@ static func room_seen(prev: Dictionary, q: String) -> int:
 	if r is Dictionary and int(r.get("seen", -1)) > 0:
 		return int(r["seen"])
 	return int(prev.get("block", -1))
+
+
+## WP 16.2: gifts to your LAU (AwayRead.gifts: a gift token's Transfer log to it, not from you, not a mint), the newest
+## first, each with its giver as the chain names them, its block and tx; a failed read is "—" (shown ones stay: a floor).
+static func _gifts(prev: Dictionary, now: Dictionary, entries: Array, fails: Array) -> void:
+	var gs: Array = now.get("gifts", [])
+	if not bool(now.get("gifts_ok", false)):
+		if String(now.get("lau", "")) != "" or not gs.is_empty():
+			fails.append("Gifts to your LAU (Transfer logs) after block %s: — (%s)" % [g(str(int(now.get("gifts_to", gifts_seen(prev))))),
+				String(now.get("gifts_error", "the log read failed"))])
+	if gs.is_empty():
+		return
+	var newest: Array = gs.duplicate()
+	newest.sort_custom(func(a, b): return int(a["block"]) > int(b["block"]))
+	var givers: Dictionary = now.get("givers", {})
+	for x in newest.slice(0, GIFTS_MAX):
+		var from := String(x["from"])
+		var who := String(givers.get(from, NetProto.short_wallet(from)))
+		entries.append({"kind": "gift", "qing": "",
+			"title": "%s sent your LAU %s" % [who, Gift.amount_text(String(x["token"]), dec(String(x["wei"])))],
+			"sub": "%s Transfer log · block %s · tx %s" % [String(Gift.TOKENS.get(String(x["token"]), {}).get("name", "")), g(str(int(x["block"]))), _short_tx(String(x["tx"]))],
+			"block": int(x["block"]), "tx": String(x["tx"]), "go": {"to": "holdings", "token": String(x["token"])}})
+	if newest.size() > GIFTS_MAX:
+		var more := newest.size() - GIFTS_MAX
+		entries.append({"kind": "more", "title": "+%d more gift%s to your LAU" % [more, "" if more == 1 else "s"],
+			"sub": "", "block": -1, "tx": "", "go": {"to": "holdings", "token": ""}})
+
+
+## The block your LAU's Transfer logs were read up to at the last visit.
+static func gifts_seen(prev: Dictionary) -> int:
+	var b := int(prev.get("gifts_seen", -1))
+	return b if b > 0 else int(prev.get("block", -1))
 
 
 static func _qings(prev: Dictionary, now: Dictionary, names: Dictionary, entries: Array, fails: Array) -> void:
@@ -282,7 +317,7 @@ static func since_text(card: Dictionary) -> String:
 
 ## The calm line when nothing changed.
 static func quiet_text(card: Dictionary) -> String:
-	return "Quiet since block %s: nothing new in your rooms, QINGs, bars or the registry." % g(str(int(card.get("since", -1))))
+	return "Quiet since block %s: nothing new in your rooms, QINGs, bars, gifts or the registry." % g(str(int(card.get("since", -1))))
 
 
 ## Roughly how long ago, from the blocks (≈ 8,400 a day).
@@ -344,6 +379,8 @@ static func next_baseline(prev: Dictionary, now: Dictionary, at_unix: int = 0) -
 		b["bars_block"] = int(now.get("bars_block", head))
 	if bool(now.get("registry_ok", false)):
 		b["registry"] = (now.get("registry", {}) as Dictionary).duplicate()
+	if int(now.get("gifts_to", -1)) > 0:  # a stopped read keeps what it read (the rest is read next time)
+		b["gifts_seen"] = maxi(gifts_seen(prev) if not prev.is_empty() else -1, int(now["gifts_to"]))
 	return b
 
 
@@ -363,6 +400,14 @@ static func with_rooms_seen(base: Dictionary, qings: Array, to_block: int, lines
 			rooms[q]["last"] = maxi(int(rooms[q].get("last", -1)), int(l.get("block", -1)))
 	base["rooms"] = rooms
 	base["block"] = maxi(int(base.get("block", -1)), to_block)
+	return base
+
+
+## During a visit (WP 16.2): your LAU's Transfer logs were read up to `to_block` (Alerts' watch).
+static func with_gifts_seen(base: Dictionary, to_block: int) -> Dictionary:
+	if base.is_empty() or to_block <= gifts_seen(base):
+		return base
+	base["gifts_seen"] = to_block
 	return base
 
 

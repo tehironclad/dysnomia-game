@@ -147,3 +147,90 @@ static func recipient_text(lau: String, username: String, mine: bool) -> String:
 ## "25 Ⓐ" / "2.5 Fornax".
 static func amount_text(token: String, wei: PackedInt64Array) -> String:
 	return "%s %s" % [TokenFormat.wei_to_tokens(wei), String(TOKENS.get(token, {}).get("unit", ""))]
+
+
+# --- WP 16.2: a gift to you -------------------------------------------------------------------------
+
+## The gift tokens' addresses (one eth_getLogs covers both).
+static func token_addresses() -> Array:
+	var out: Array = []
+	for k in TOKENS:
+		out.append(String(TOKENS[k]["address"]).to_lower())
+	return out
+
+
+## eth_getLogs topics for every Transfer TO `lau` (`incoming` keeps the gifts).
+static func topics_to(lau: String) -> Array:
+	return [Contracts.TOPIC_TRANSFER, null, "0x" + Abi.strip0x(lau).to_lower().lpad(64, "0")]
+
+
+## Raw Transfer logs → the gifts to `lau`: a gift token's Transfer to the LAU, amount > 0, from anyone but you (your
+## wallet: your own wallet → LAU moves; the LAU itself) and the zero address (a mint is nobody's gift). Chain order,
+## each log once: [{token, from, wei (decimal), block, tx, key}]. Then `from_people` drops contracts (AwayRead.people_only),
+## and the chain names each giver (CHO, Username).
+static func incoming(logs: Array, lau: String, wallet: String) -> Array:
+	var me := NetProto.clean_wallet(wallet)
+	var to := NetProto.clean_wallet(lau)
+	var out: Array = []
+	if to == "":
+		return out
+	var seen := {}
+	for lg in logs:
+		var addr := String(lg.get("address", "")).to_lower()
+		var token := ""
+		for k in TOKENS:
+			if String(TOKENS[k]["address"]).to_lower() == addr:
+				token = k
+		var topics: Array = lg.get("topics", [])
+		if token == "" or topics.size() < 3 or String(topics[0]).to_lower() != Contracts.TOPIC_TRANSFER:
+			continue
+		if "0x" + String(topics[2]).to_lower().right(40) != to:
+			continue
+		var from := "0x" + String(topics[1]).to_lower().right(40)
+		if from == me or from == to or zero_address(from):
+			continue
+		var wei := BigInt.from_hex(String(lg.get("data", "0x0")))
+		if BigInt.is_zero(wei):
+			continue
+		var key := LogScanner.log_key(lg)
+		if seen.has(key):
+			continue
+		seen[key] = true
+		var bh := String(lg.get("blockNumber", "0x0"))
+		out.append({"token": token, "from": from, "wei": BigInt.to_decimal(wei), "block": bh.hex_to_int() if bh.begins_with("0x") else int(bh),
+			"tx": String(lg.get("transactionHash", "")).to_lower(), "key": key})
+	return out
+
+
+## A sender's eth_getCode → whether it is a person's wallet: no code (an EOA), or an EIP-7702 delegation ("0xef0100" +
+## address: still a person's key). Anything else is a contract (a pool, a router, a distributor paying many LAUs in one
+## transaction): its transfer is a fact of the chain but nobody's gift. null (an unread code) is neither.
+static func is_person_code(code) -> Variant:
+	if code == null:
+		return null
+	var c := Abi.strip0x(String(code)).to_lower()
+	return c == "" or c.begins_with("ef0100")
+
+
+## Keeps the gifts whose sender is a person (`people`: from → true person | false contract | absent unread). Returns
+## {gifts, held_from}: `held_from` = the first block with an unread sender (-1: none), so the cursor stays before it and
+## that block is read again next time; gifts at or after it wait for then.
+static func from_people(gifts: Array, people: Dictionary) -> Dictionary:
+	var held := -1
+	for x in gifts:
+		if not people.has(String(x["from"])):
+			held = int(x["block"]) if held < 0 else mini(held, int(x["block"]))
+	var out: Array = []
+	for x in gifts:
+		if held >= 0 and int(x["block"]) >= held:
+			continue
+		if people.get(String(x["from"]), false) == true:
+			out.append(x)
+	return {"gifts": out, "held_from": held}
+
+
+## How a giver is named: "name · 0xabcd…1234" from their chain record (NetNames), "0xabcd…1234 (no LAU)" when the read
+## says they have none, the short address alone when it is unread.
+static func giver_text(from: String, rec: Dictionary) -> String:
+	var t := NetNames.tag(from, false, rec)
+	return t + " (no LAU)" if String(rec.get("state", "")) == "none" else t

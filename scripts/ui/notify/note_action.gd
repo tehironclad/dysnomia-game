@@ -19,8 +19,9 @@ extends RefCounted
 ##            where no panel opens, go to that QING
 ##   world    the war table (at war_qing); with no QING of yours: disabled, with why
 ##   meeting  (15.2) go to that QING
+##   gift     (16.2) "Where to keep it" (HoldingsPanel), preset to the gift's token, wallet ← LAU or on to your YUE
 
-const KINDS := ["mention", "arrive", "crown", "world", "meeting"]
+const KINDS := ["mention", "arrive", "crown", "world", "meeting", "gift"]
 
 
 static func of(note: Dictionary, ctx: Dictionary = {}) -> Dictionary:
@@ -67,6 +68,9 @@ static func of(note: Dictionary, ctx: Dictionary = {}) -> Dictionary:
 			if q == here:
 				return {}
 			return _btn("Go to %s" % place, {"to": "qing", "qing": q}, "Travel to %s for the meeting" % place)
+		"gift":
+			return _btn("Where to keep it", {"to": "holdings", "token": String(go.get("token", ""))},
+				"Your tokens on your wallet, your LAU and your YUE; a move is yours to make (each one checked and signed)")
 	return {}
 
 

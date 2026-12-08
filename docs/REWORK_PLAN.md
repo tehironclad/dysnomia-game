@@ -556,7 +556,7 @@ P12 [x] 12.0 [x] 12.1 [x] 12.2 [x] 12.3 [x] 12.4 [x] 12.5 [x] 12.6   (2026-12-05
 P13 [x] 13.1 [x] 13.2 [x] 13.3 [x] 13.4 [x] 13.5 [x] 13.6 [x] 13.7 [x] 13.8 [x] 13.9 [x] 13.10 [x] 13.11 [x] 13.12 [x] 13.13   (2026-12-07; the spine: your bars are your deck)
 P14 [x] 14.1 [x] 14.2 [x] 14.3 [x] 14.4 [x] 14.5 [x] 14.6   (2026-12-08; WORLD and WAR prep, previews until launch)
 P15 [x] 15.1 [x] 15.2 [x] 15.3 [x] 15.4 [x] 15.5 [x] 15.6 [x] 15.7 [x] 15.8 [x] 15.9 [x] 15.10 [x] 15.11 [x] 15.12   (2026-12-08; the town between visits, from the ideas list)
-P16 [x] 16.1 [ ] 16.2 [ ] 16.3 [ ] 16.4   (2026-12-08; finish the loops)
+P16 [x] 16.1 [x] 16.2 [ ] 16.3 [ ] 16.4   (2026-12-08; finish the loops)
 ```
 
 ---
@@ -816,9 +816,10 @@ simulate → sign → receipt → re-read, never a payee from text, unread is "�
   for Fomalhaute and Fornax (`HoldingsMoves` wallet → LAU, Transfer log checked). Tethys and qZů stay in the wallet
   (qZů on the LAU shrinks Yeo). Each step is its own transaction; no approvals (buying with PLS needs none). After each,
   `Session.refresh()` and the wheels re-read; the wagon rolls only on the readiness probe's word.
-- **16.2 A gift to you** [ ] (after 15.12). A proven gift to your LAU raises an alert (kind "gift": toast, note under the
+- **16.2 A gift to you** [x] (after 15.12; done 2026-12-08, LEARNINGS §95). A proven gift to your LAU raises an alert (kind "gift": toast, note under the
   bell, its button opens "Where to keep it"), and "While you were away" lists gifts to your LAU from AFFECTION and
-  Fornax Transfer logs since your baseline (from, amount, block; the giver named by the chain).
+  Fornax Transfer logs since your baseline (from, amount, block; the giver named by the chain). Only a person's wallet
+  gives: a contract's transfer (a distributor paying many LAUs in one transaction, found live) is a fact, not a gift.
 - **16.3 The week's weather, so far** [ ] (ideas §8 #34, in the form the chain allows). Not "this week's big storm" (the
   future windows' hashes do not exist yet): the game server logs each 180-block window's first block hash as it is
   mined and keeps 7 days; `C_INFO` adds the week so far (the strongest storm, shower, flare, frost and eclipse, each

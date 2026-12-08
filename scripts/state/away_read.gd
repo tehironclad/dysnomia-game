@@ -13,6 +13,7 @@ extends RefCounted
 
 const ROOMS_MAX := 24
 const QINGS_MAX := 12
+const SENDERS_MAX := 12  ## WP 16.2: senders checked (eth_getCode) per read
 
 
 ## Pure: your rooms, in order (your biggest bars first, then founded, then last visit's).
@@ -45,7 +46,8 @@ static func read(wallet: String, prev: Dictionary, opts: Dictionary = {}) -> Dic
 	wallet = wallet.to_lower()
 	var now := {"block": -1, "wallet": wallet, "lau": "", "name": "", "aura": "", "soul": "",
 		"bars_ok": false, "bars": {}, "bars_block": -1, "rooms_list": [], "rooms_ok": false, "room_lines": {}, "rooms_to": -1,
-		"qings_ok": false, "qings": {}, "qings_failed": [], "registry_ok": false, "registry": {}, "new_qings": []}
+		"qings_ok": false, "qings": {}, "qings_failed": [], "registry_ok": false, "registry": {}, "new_qings": [],
+		"gifts_ok": false, "gifts": [], "gifts_to": -1, "givers": {}}
 	var head := int(opts.get("block", -1))
 	if head <= 0:
 		head = await Chain.refresh_head()
@@ -88,6 +90,8 @@ static func read(wallet: String, prev: Dictionary, opts: Dictionary = {}) -> Dic
 		now["rooms_to"] = head
 	else:
 		await room_lines(now, prev, rooms, head)
+	if ps != null and ps.ok:
+		await gifts(now, prev, String(ps.lau), wallet, head)
 	await registry(now, prev)
 	return now
 
@@ -222,6 +226,91 @@ static func split_lines(logs: Array, rooms: Array, prev: Dictionary) -> Dictiona
 	return out
 
 
+## WP 16.2: gifts to your LAU since the last visit: ONE eth_getLogs over the two gift tokens (Transfer to the LAU),
+## kept by Gift.incoming (not your own moves, not mints), and each giver named by the chain (`givers`: from → text).
+## No LAU: no gifts (a fact). First visit: nothing to compare, the cursor starts at the head.
+static func gifts(now: Dictionary, prev: Dictionary, lau: String, wallet: String, head: int) -> void:
+	now["gifts_to"] = head
+	if lau == "" or Gift.zero_address(lau) or prev.is_empty():
+		now["gifts_ok"] = true
+		return
+	var from := maxi(AwayDiff.gifts_seen(prev), Contracts.MAP_FIRST_BLOCK)
+	if from >= head:
+		now["gifts_ok"] = true
+		return
+	var r: Dictionary = await Chain.logs.scan(Gift.token_addresses(), Gift.topics_to(lau), from + 1, head)
+	now["gifts_ok"] = r["ok"]
+	if not r["ok"]:
+		now["gifts_to"] = int(r.get("scanned_to", -1))
+		now["gifts_error"] = "eth_getLogs stopped at block %d" % int(r.get("scanned_to", -1))
+	var kept := await people_only(Gift.incoming(r["logs"], lau, wallet), head)
+	now["gifts"] = kept["gifts"]
+	if int(kept["held_from"]) > 0 and int(kept["held_from"]) - 1 < int(now["gifts_to"]):
+		now["gifts_ok"] = false
+		now["gifts_to"] = int(kept["held_from"]) - 1
+		now["gifts_error"] = "a sender at block %d could not be checked (eth_getCode)" % int(kept["held_from"])
+	var froms: Array = []
+	for g in now["gifts"]:
+		if not froms.has(g["from"]):
+			froms.append(g["from"])
+	now["givers"] = await givers(froms, head)
+
+
+## Gift.from_people over `gifts` with each sender's eth_getCode at `block` (one request per sender, at most
+## SENDERS_MAX, in chain order: the rest wait for the next read). A contract's transfer is dropped: nobody's gift.
+static func people_only(gifts: Array, block: int) -> Dictionary:
+	var people := {}
+	var n := 0
+	for x in gifts:
+		var f := String(x["from"])
+		if people.has(f) or n >= SENDERS_MAX:
+			continue
+		n += 1
+		var r: Dictionary = await Chain.rpc.get_code(f, block)
+		var p = Gift.is_person_code(r["result"]) if r.get("ok", false) else null
+		if p != null:
+			people[f] = p
+	return Gift.from_people(gifts, people)
+
+
+## Each sender's name from the chain at `block` (CHO.GetUserTokenAddress → LAU.Username, name; two Multicall3 rounds):
+## {from: Gift.giver_text}. An unread one is its short address.
+static func givers(froms: Array, block: int) -> Dictionary:
+	var out := {}
+	if froms.is_empty():
+		return out
+	var calls: Array = []
+	for w in froms:
+		calls.append(Multicall.make_call(Contracts.CHO, "GetUserTokenAddress(address)", [String(w)]))
+	var r1: Array = await Chain.multicall.run(calls, "", block)
+	var recs := {}
+	var laus := {}
+	for i in froms.size():
+		var w := String(froms[i])
+		var v = Multicall.value(r1[i], ["address"]) if r1[i] is Dictionary else null
+		if v == null:
+			recs[w] = {"state": "failed"}
+		elif Gift.zero_address(String(v[0])):
+			recs[w] = {"state": "none"}
+		else:
+			laus[w] = String(v[0]).to_lower()
+	if not laus.is_empty():
+		var order: Array = laus.keys()
+		var calls2: Array = []
+		for w in order:
+			calls2.append(Multicall.make_call(laus[w], "Username()"))
+			calls2.append(Multicall.make_call(laus[w], "name()"))
+		var r2: Array = await Chain.multicall.run(calls2, "", block)
+		for i in order.size():
+			var un = Multicall.value(r2[i * 2], ["string"]) if r2[i * 2] is Dictionary else null
+			var nm = Multicall.value(r2[i * 2 + 1], ["string"]) if r2[i * 2 + 1] is Dictionary else null
+			recs[order[i]] = {"state": "ok" if un != null or nm != null else "failed", "username": String(un[0]) if un != null else "",
+				"lau_name": String(nm[0]) if nm != null else "", "lau": laus[order[i]]}
+	for w in froms:
+		out[w] = Gift.giver_text(String(w), recs.get(w, {}))
+	return out
+
+
 ## The registry caught up (NewQing logs on MAP), and the QINGs founded since the last visit.
 static func registry(now: Dictionary, prev: Dictionary) -> void:
 	var reg := _registry_node()
@@ -283,4 +372,5 @@ static func at_block(wallet: String, block: int, opts: Dictionary = {}) -> Dicti
 		if int(q.get("block", 0)) <= block:
 			n += 1
 	base["registry"] = {"count": n, "cursor": block}
+	base["gifts_seen"] = block
 	return base

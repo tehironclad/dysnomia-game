@@ -172,6 +172,11 @@ func _on_chat_line(w: String, _nm: String, text: String, _pos: Vector3) -> void:
 	_gifts_shown[tx] = true
 	add_local({"k": "gift", "w": String(pr["from"]), "lau": lau, "to": to, "amount": Gift.amount_text(String(pr["token"]), pr["wei"]),
 		"block": int(pr["block"])})
+	if mine:  # WP 16.2: a gift to YOUR LAU, proven by its receipt: the alert now (Alerts: each tx once)
+		var al := get_node_or_null("/root/Alerts")
+		if al != null and al.has_method("gift_proven"):
+			var givers: Dictionary = await AwayRead.givers([String(pr["from"])], int(pr["block"]))
+			al.gift_proven(pr, tx, String(givers.get(String(pr["from"]), NetProto.short_wallet(String(pr["from"])))))
 
 ## A fresh room line (ChatFeed.bubble): a 🎪 fair score is shown once its ticket's receipt
 ## and its replay check out (FairBoard.verify), like the stall's board counts it.

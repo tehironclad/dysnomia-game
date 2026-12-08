@@ -13,10 +13,10 @@ signal go(target: Dictionary)
 signal dismissed
 
 const KIND_TAGS := {"mention": "MENTION", "room": "ROOM", "lead_lost": "LEAD LOST", "lead_gained": "LEAD", "tier": "TIER",
-	"hypo": "HYPOBAR", "bars": "YOUR BARS", "new_qings": "NEW QINGS", "more": "MORE"}
+	"hypo": "HYPOBAR", "bars": "YOUR BARS", "new_qings": "NEW QINGS", "gift": "GIFT", "more": "MORE"}
 const KIND_COLORS := {"mention": Color("#ffd27a"), "room": Color("#64e3a8"), "lead_lost": Color("#ff8fa0"),
 	"lead_gained": Color("#ffd27a"), "tier": Color("#ff9be6"), "hypo": Color("#b9a3ff"), "bars": Color("#7fd3ff"),
-	"new_qings": Color("#a8e6ff"), "more": DeepFieldTheme.MUTED}
+	"new_qings": Color("#a8e6ff"), "gift": Color("#64e3a8"), "more": DeepFieldTheme.MUTED}
 
 var compact := false
 var max_entries := 0          ## 0 = all

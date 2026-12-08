@@ -20,7 +20,10 @@ extends Node
 ##   - someone arrives in one of your QINGs (the server's "arrive" events, Net.activity);
 ##   - you lose a crown (Session.lead_changed: the board of known players);
 ##   - WORLD is deployed: World watch verified it on-chain (World.launched; once per WORLD
-##     address on this computer, WarReady.launch_alert words it).
+##     address on this computer, WarReady.launch_alert words it);
+##   - (WP 16.2) someone sends your LAU AFFECTION or Fornax: the same WATCH_S look reads the gift tokens'
+##     Transfer logs to your LAU (Gift.incoming), and a "🎁 gift" line over the server that its receipt
+##     proves (NetActivity → gift_proven) alerts at once; each tx once.
 ## Your own lines never alert (same Aura). An unfocused window also asks the OS for
 ## attention (taskbar flash: DisplayServer.window_request_attention); Godot has no
 ## native OS notification, so none is faked.
@@ -37,7 +40,7 @@ const SEEN_AFTER_S := 4.0  # a card on screen this long counts as seen (the arri
 const FRONT_DOOR := "res://scenes/ui/front_door.tscn"
 const MEET_EVERY_S := 5.0
 const PLACE_SCENES := [Travel.TERRITORY_SCENE, Travel.HALL_SCENE, Travel.ARCADE_SCENE, Travel.PUB_SCENE, Travel.VOID_SCENE]
-const CUES := {"mention": "mention", "invite": "alert", "arrive": "alert", "crown": "crown", "world": "crown", "meeting": "alert"}
+const CUES := {"mention": "mention", "invite": "alert", "arrive": "alert", "crown": "crown", "world": "crown", "meeting": "alert", "gift": "gift"}
 
 var prefs := AlertPrefs.new()
 var gate := AlertGate.new()
@@ -64,6 +67,9 @@ var _watch_t := 0.0
 var _totals_t := 0.0
 var _watch_after := -1
 var _watching := false
+var _gift_after := -1    # WP 16.2: your LAU's Transfer logs read to this block
+var _gift_lau := ""
+var _gift_seen := {}     # tx → true: each gift alerts once
 var _seen_keys := {}
 ## WP 15.2: meetings called in rooms you read (Meeting.from_line), key → meeting + {place}; past ones dropped.
 var meetings := {}
@@ -212,6 +218,8 @@ func _reset() -> void:
 	rooms = []
 	my_qings = {}
 	_watch_after = -1
+	_gift_after = -1
+	_gift_lau = ""
 	away_state = "hidden"
 	away_card = {}
 	away_dismissed = false
@@ -249,6 +257,10 @@ func _run_away(w: String) -> void:
 	for q in rooms:
 		my_qings[q] = true
 	_watch_after = int(now["rooms_to"]) if bool(now.get("rooms_ok", false)) else int(now.get("block", -1))
+	_gift_lau = String(now.get("lau", "")).to_lower()
+	_gift_after = int(now.get("gifts_to", -1))
+	for x in now.get("gifts", []):
+		_gift_seen[String(x["tx"])] = true  # on the card already
 	_dirty = true
 	save()
 	away_card = card
@@ -336,13 +348,14 @@ func _refresh_totals() -> void:
 
 # --- Mentions in your rooms ------------------------------------------------------------------
 
-## One eth_getLogs over every room you belong to, for the blocks since the last look.
+## One eth_getLogs over every room you belong to, for the blocks since the last look (and one over the gift tokens).
 func _watch() -> void:
-	if _watching or _base_wallet == "" or rooms.is_empty() or _watch_after <= 0:
+	if _watching or _base_wallet == "":
 		return
 	_watching = true
 	var head := await Chain.refresh_head()
-	if head > _watch_after:
+	await _watch_gifts(head)
+	if not rooms.is_empty() and _watch_after > 0 and head > _watch_after:
 		var r: Dictionary = await Chain.logs.scan(rooms, [Contracts.TOPIC_ROOM_CHAT], _watch_after + 1, head)
 		if r["ok"]:
 			var by := AwayRead.split_lines(r["logs"], rooms, {"block": _watch_after})
@@ -408,6 +421,59 @@ func replay_lines(n: int) -> int:
 		if _on_line(l, _feed.qing, true):
 			hits += 1
 	return hits
+
+
+# --- Gifts to your LAU (WP 16.2) -------------------------------------------------------------------
+
+## The gift tokens' Transfer logs to your LAU since the last look: each new one alerts (named by the chain).
+func _watch_gifts(head: int) -> void:
+	var w := _base_wallet
+	var ps: PlayerState = Session.player
+	if ps == null or ps.wallet != w or not ps.has_lau() or _gift_after <= 0 or head <= _gift_after:
+		return
+	var lau := String(ps.lau).to_lower()
+	if lau != _gift_lau:  # a LAU switch: from now on, the new one
+		_gift_lau = lau
+		_gift_after = head
+		return
+	var r: Dictionary = await Chain.logs.scan(Gift.token_addresses(), Gift.topics_to(lau), _gift_after + 1, head)
+	if w != _base_wallet:
+		return
+	var kept: Dictionary = await AwayRead.people_only(Gift.incoming(r["logs"], lau, w), head)
+	if w != _base_wallet:
+		return
+	var fresh: Array = kept["gifts"].filter(func(x): return not _gift_seen.has(String(x["tx"])))
+	var to := head if r["ok"] else int(r.get("scanned_to", -1))
+	if int(kept["held_from"]) > 0:
+		to = mini(to, int(kept["held_from"]) - 1)  # an unchecked sender: read again next time
+	_gift_after = maxi(_gift_after, to)
+	_base = AwayDiff.with_gifts_seen(_base, _gift_after)
+	_dirty = true
+	if fresh.is_empty():
+		return
+	var froms: Array = []
+	for x in fresh:
+		if not froms.has(x["from"]):
+			froms.append(x["from"])
+	var names: Dictionary = await AwayRead.givers(froms, head)
+	for x in fresh:
+		_raise_gift(String(x["tx"]), String(x["from"]), String(names.get(x["from"], NetProto.short_wallet(String(x["from"])))),
+			String(x["token"]), AwayDiff.dec(String(x["wei"])), int(x["block"]))
+
+
+## A "🎁 gift <tx>" line over the server whose receipt proved a gift to YOUR LAU (NetActivity, Gift.proof): the alert
+## at once, without waiting for the next look (which then skips it). `giver` = the chain's name for the sender.
+func gift_proven(pr: Dictionary, tx: String, giver: String) -> void:
+	_raise_gift(tx.to_lower(), String(pr["from"]), giver, String(pr["token"]), pr["wei"], int(pr["block"]))
+
+
+func _raise_gift(tx: String, from: String, giver: String, token: String, wei: PackedInt64Array, block: int) -> void:
+	if tx == "" or _gift_seen.has(tx):
+		return
+	_gift_seen[tx] = true
+	var blk := TokenFormat.group(str(block))
+	raise("gift", "gift", {"who": giver, "text": "%s sent your LAU %s · block %s" % [giver, Gift.amount_text(token, wei), blk],
+		"ref": tx, "go": {"to": "holdings", "token": token}, "note": "%s Transfer log · block %s" % [String(Gift.TOKENS.get(token, {}).get("name", "")), blk]})
 
 
 # --- Invites, arrivals, crowns ---------------------------------------------------------------
@@ -591,6 +657,12 @@ func go(target: Dictionary) -> void:
 		"chat":
 			if ChatFeed.hud and ChatFeed.bar_allowed():
 				ChatFeed.hud.bar.open()
+		"holdings":  # WP 16.2: "Where to keep it", here (the front door's card unfolds it; elsewhere its own overlay)
+			if s and s.scene_file_path == FRONT_DOOR and s.has_method("open_panel"):
+				s.open_panel("holdings")
+			else:
+				var tk := String(target.get("token", ""))
+				ReactorMoves.open_holdings(self, tk if tk != "" else "affection")
 		"opps":
 			if s and s.has_method("open_opportunities"):
 				s.open_opportunities()  # a territory

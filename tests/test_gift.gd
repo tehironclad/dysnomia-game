@@ -83,3 +83,55 @@ func test_a_recipient_is_named_with_its_address() -> void:
 	var ev := {"k": "gift", "w": FRIEND, "to": "your LAU", "amount": "25 Ⓐ", "block": 1000}
 	check(NetEvents.LOCAL_KINDS.has("gift"), "a chain fact this machine read")
 	eq(NetEvents.format(ev, {"me": ME}), "🎁 %s gave your LAU 25 Ⓐ ✓ (Transfer log, block 1,000)" % NetProto.short_wallet(FRIEND))
+
+
+func _tlog(token: String, from: String, to: String, data: String, block: int = 1000, tx: String = TX, li: String = "0x0") -> Dictionary:
+	return {"address": token, "topics": [Contracts.TOPIC_TRANSFER, "0x" + Abi.strip0x(from).lpad(64, "0"), "0x" + Abi.strip0x(to).lpad(64, "0")],
+		"data": data, "blockNumber": "0x%x" % block, "transactionHash": tx, "logIndex": li}
+
+
+## WP 16.2: what counts as a gift to your LAU in its Transfer logs.
+func test_gifts_to_you_are_others_transfers_to_your_lau() -> void:
+	var tx2 := "0x" + "cd".repeat(32)
+	var logs := [
+		_tlog(Contracts.AFFECTION, FRIEND, MY_LAU, "0x15af1d78b58c40000"),                  # 25 Ⓐ from a friend: a gift
+		_tlog(Contracts.AFFECTION, FRIEND, MY_LAU, "0x15af1d78b58c40000"),                  # the same log twice: once
+		_tlog(Contracts.FORNAX, ME, MY_LAU, "0x1", 1001, tx2),                              # your own wallet → LAU move
+		_tlog(Contracts.FORNAX, "0x" + "0".repeat(40), MY_LAU, "0x1", 1002, tx2, "0x1"),     # a mint
+		_tlog(Contracts.AFFECTION, FRIEND, FRIEND_LAU, "0x1", 1003, tx2, "0x2"),            # to someone else's LAU
+		_tlog("0x" + "ee".repeat(20), FRIEND, MY_LAU, "0x1", 1004, tx2, "0x3"),             # another token
+		_tlog(Contracts.FORNAX, FRIEND, MY_LAU, "0x0", 1005, tx2, "0x4"),                   # nothing moved
+		_tlog(Contracts.FORNAX, FRIEND, MY_LAU, "0x6f05b59d3b20000", 1006, tx2, "0x5"),     # 0.5 Fornax: a gift
+	]
+	var g := Gift.incoming(logs, MY_LAU.to_upper().replace("0X", "0x"), ME)
+	eq(g.size(), 2, str(g))
+	eq(g[0]["from"], FRIEND)
+	eq(g[0]["token"], "affection")
+	eq(g[0]["wei"], "25000000000000000000")
+	eq(g[0]["block"], 1000)
+	eq(g[1]["token"], "fornax")
+	eq(Gift.amount_text(g[1]["token"], BigInt.from_decimal(g[1]["wei"])), "0.5 Fornax")
+	eq(Gift.incoming(logs, "", ME), [], "no LAU: none")
+	eq(Gift.topics_to(MY_LAU)[2], "0x" + "0".repeat(24) + Abi.strip0x(MY_LAU))
+	check(Gift.topics_to(MY_LAU)[1] == null, "from anyone")
+
+
+func test_a_giver_is_named_by_the_chain() -> void:
+	eq(Gift.giver_text(FRIEND, {"state": "ok", "username": "Lucy"}), "Lucy · 0x2222…2222")
+	eq(Gift.giver_text(FRIEND, {"state": "none"}), "0x2222…2222 (no LAU)")
+	eq(Gift.giver_text(FRIEND, {}), "0x2222…2222", "unread: the address alone")
+
+
+func test_only_a_persons_wallet_gives() -> void:
+	eq(Gift.is_person_code("0x"), true, "no code: a person's wallet")
+	eq(Gift.is_person_code("0xef0100" + "ab".repeat(20)), true, "an EIP-7702 delegation is still a person's key")
+	eq(Gift.is_person_code("0x6080604052"), false, "a contract (a distributor paying many LAUs) gives nobody a gift")
+	eq(Gift.is_person_code(null), null, "unread")
+	var gs := [{"from": FRIEND, "block": 10, "tx": "a"}, {"from": ME, "block": 12, "tx": "b"}, {"from": MY_LAU, "block": 14, "tx": "c"},
+		{"from": FRIEND, "block": 16, "tx": "d"}]
+	var k := Gift.from_people(gs, {FRIEND: true, ME: false})
+	eq(k["held_from"], 14, "an unread sender holds the cursor before its block")
+	eq(k["gifts"].map(func(x): return x["tx"]), ["a"], "the contract's dropped; at and after the unread block, wait")
+	k = Gift.from_people(gs, {FRIEND: true, ME: false, MY_LAU: true})
+	eq(k["held_from"], -1)
+	eq(k["gifts"].map(func(x): return x["tx"]), ["a", "c", "d"])

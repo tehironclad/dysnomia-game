@@ -61,6 +61,13 @@ func test_war_qing_is_here_else_your_top() -> void:
 	eq(NoteAction.war_qing("", {}), "")
 
 
+func test_a_gift_opens_where_to_keep_it() -> void:
+	var a := NoteAction.of({"kind": "gift", "go": {"to": "holdings", "token": "fornax"}}, {})
+	eq(a["label"], "Where to keep it")
+	eq(a["go"], {"to": "holdings", "token": "fornax"})
+	check(not a["disabled"])
+
+
 func test_games_keep_their_own_row() -> void:
 	for k in ["invite", "accepted", "result", "joined", ""]:
 		eq(NoteAction.of({"kind": k, "go": {"to": "qing", "qing": Q}}, {"opps": true}), {}, k)

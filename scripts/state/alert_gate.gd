@@ -10,7 +10,7 @@ extends RefCounted
 ##   group what merges: "mention|<qing>", "arrive|<qing>", "invite", "crown", "game"
 ## A toast: {id, kind, group, count, place, who, text, go, first, last, items: [alert]}
 
-const KINDS := ["mention", "invite", "arrive", "crown", "world", "meeting"]  ## the kinds a player can switch off
+const KINDS := ["mention", "invite", "arrive", "crown", "world", "meeting", "gift"]  ## the kinds a player can switch off
 const MERGE_S := 20.0         ## the same group again within this merges into one toast
 const LIFE_S := 9.0           ## a toast shows this long after its last merge
 const RATE := 0.25            ## new toasts a second (one every 4 s)…
@@ -118,6 +118,8 @@ static func text_of(t: Dictionary) -> String:
 			if n == 1:
 				return text
 			return "Leads lost at %d QINGs · latest: %s" % [n, text]
+		"gift":
+			return text if n == 1 else "%d gifts to your LAU · latest: %s" % [n, text]
 	return text if n == 1 else "%s (+%d more)" % [text, n - 1]
 
 
@@ -130,4 +132,5 @@ static func title_of(kind: String) -> String:
 		"crown": return "CROWN"
 		"world": return "WORLD"
 		"meeting": return "MEETING"
+		"gift": return "GIFT"
 	return "GAME"

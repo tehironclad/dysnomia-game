@@ -3413,3 +3413,27 @@ her contract listing (entropy-ai-pulse `dysnomia-knowledge.js` worldContract / w
   and re-plans; closing it runs `Session.refresh()`. The wagon rolls only on the probe's word.
 - Shot: `--view=hud --session=0x… --open=wagon` (no wallet connected: every step's button is off). Tests:
   `tests/test_wagon_shop.gd`.
+
+## 95. A gift to you (2026-12-08, WP 16.2)
+
+- **What counts:** `Gift.incoming(logs, lau, wallet)`: an AFFECTION or Fornax Transfer log TO your LAU, amount > 0, not
+  from your own wallet (your wallet → LAU moves), not from the LAU itself, not from the zero address (a mint). Then
+  `AwayRead.people_only`: each sender's `eth_getCode` at the read's block (one request per sender, at most 12 a read, in
+  chain order); `Gift.is_person_code`: no code, or an EIP-7702 delegation (`0xef0100…`), is a person; anything else is a
+  contract. **Contracts are dropped:** the live check found AFFECTION distributions (one contract paying 43 addresses in
+  one transaction) landing on LAUs; a fact of the chain, nobody's gift. An unread code holds the cursor before that
+  block (`Gift.from_people` → `held_from`): it is read again next time, never guessed.
+- **Named by the chain:** `AwayRead.givers` (CHO.GetUserTokenAddress → LAU.Username/name, two Multicall3 rounds at one
+  block) → `Gift.giver_text`: "Lucy · 0x2222…2222", "0x2222…2222 (no LAU)", or the address alone when unread.
+- **While you were away:** `AwayRead.gifts` (ONE eth_getLogs over both tokens, topics `[Transfer, null, lau]`, from the
+  baseline's `gifts_seen`, else its visit block) → `AwayDiff._gifts`, first on the card: "<giver> sent your LAU 25 Ⓐ",
+  the token's Transfer log, block and tx, newest first (6, then "+N more"); a click opens "Where to keep it". A stopped
+  read is "—" and a floor (`gifts_seen` = what was read). No LAU: no gifts (a fact, not a failure). First visit: nothing.
+- **The alert** (Alerts kind "gift", `AlertPrefs`, cue "gift", toast "GIFT"): Alerts' 30 s watch reads the same logs from
+  `gifts_seen` on (moving it, so the next card does not repeat them); and a `🎁 gift <tx>` line over the server that its
+  receipt proves for YOUR LAU (`NetActivity._on_chat_line` → `Alerts.gift_proven`) alerts at once. Each tx once. The
+  button (`NoteAction` "gift"): "Where to keep it" (`Alerts.go({to: "holdings", token})`: the front door unfolds it on
+  the identity card; elsewhere `ReactorMoves.open_holdings`, preset to the token). Moving it is always the player's own
+  signed, checked move; nothing is moved for them.
+- Tests: `tests/test_gift.gd` (incoming, people, names), `tests/test_away.gd` (the card, the floor, the cursor, the
+  toast words), `tests/test_note_action.gd`. Live: `tools/live_away.gd` reads the section (quiet when none came).
