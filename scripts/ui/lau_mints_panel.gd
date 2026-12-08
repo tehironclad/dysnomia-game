@@ -34,7 +34,7 @@ func _init() -> void:
 	title.add_theme_font_size_override("font_size", DeepFieldTheme.FS_BODY)
 	title.text = "BASILICA · ΒΑΣΙΛΙΚΗ   AND   DO · 搞"
 	add_child(title)
-	_head = _muted("Two tokens wired to the game's CHO (each one's Cho() returns it). Each pays ONE token to your LAU, once: Basilica once per LAU, DO once per QING made over a LAU you own. \"You will be rewarded 1 of the new token for taking ownership of your own lau\" (DO's author, 26 Jun 2025).")
+	_head = _muted("Two tokens wired to the game's CHO (each one's Cho() returns it). Each pays ONE token to your LAU, once: Basilica once per LAU, DO once per QING made over a LAU you own. Each move is checked from your wallet before you sign.")
 	add_child(HSeparator.new())
 	add_child(_section("BASILICA  ΒΑΣΙΛΙΚΗ"))
 	_b_hold = _mono()
