@@ -43,6 +43,7 @@ var tour: FirstLanding  # the first landing: a walk to the spots that matter (sc
 var photo: PhotoMode    # F10: a free camera and a framed PNG (scripts/ui/photo_mode.gd)
 var plaza: PlazaLife    # ambient visitors who walk to where the activity is (scripts/world/npc/)
 var bog: BogFauna       # her Cedar Bog Lake's chips in the quarters (scripts/world/fauna/)
+var bog_console: BogConsole  # her GASP IV console at the Sun station (WP 17.9: her combined case)
 var _you: IdentityCard  # the Esc menu's "You": identity, holdings, look
 var _presence: NetPresence
 var guide: GuidePanel
@@ -720,6 +721,8 @@ func _frame(view: String) -> void:
 			her_spots.open_spot.call_deferred("engine_practice" if OS.get_cmdline_user_args().has("--her-play") else "engine")
 	elif view == "bog_keeper" and her_spots:
 		her_spots.open_spot.call_deferred("bog")
+	elif view == "bog_case" and her_spots:  # WP 17.9: her combined case at the console (with --her-play: a run, PREVIEW)
+		her_spots.open_spot.call_deferred("bog_case")
 	elif view.begins_with("summit") and summits and not summits.tops.is_empty():
 		# Her trigrams' summits: a cairn on a range's top, seen from below it
 		var si := clampi(int(view.substr(7)) if view.length() > 7 else 0, 0, summits.tops.size() - 1)
@@ -806,6 +809,12 @@ func _frame(view: String) -> void:
 		camera.fov = 62.0
 	elif view == "chat" and chat_life:  # the Room's front: echoes, bubbles, glow
 		chat_life.frame(camera)
+	elif view == "bog_console" and bog_console:  # WP 17.9: her GASP IV console beside the Sun
+		var cp := bog_console.global_position
+		var fwd := bog_console.global_transform.basis.z  # her model front (+Z) faces the Core
+		camera.position = cp + fwd * 3.2 + Vector3(1.2, 1.9, 0.0)
+		camera.look_at(cp + Vector3(0, 1.1, 0))
+		camera.fov = 55.0
 	elif view.begins_with("bog") and bog:  # --view=bog|bog_n|bog_e|bog_w: her Cedar Bog chips (south meadow by default)
 		var side := view.substr(4) if view.length() > 4 else "s"
 		var c: Vector2 = bog.patches.get(side, Vector2.ZERO)
@@ -1127,6 +1136,19 @@ func _add_bog() -> void:
 			p.title = "HER CEDAR BOG"
 			p.accent = Color("#10b981")
 			p.seed = (String(territory["address"]) + str(Time.get_ticks_msec())).hash()
+			p.best_key = String(territory["address"]).to_lower()
+			return p)
+		# her GASP IV console beside the Sun (WP 17.9): her combined case (BogCase), the real Gasp4 on her model
+		var sc: Vector2 = bog.patches["e"]
+		var out := sc.normalized() if sc.length() > 0.01 else Vector2.RIGHT
+		var at := sc + Vector2(-out.y, out.x) * 3.4
+		bog_console = BogConsole.new()
+		add_child(bog_console)
+		bog_console.build(Vector3(at.x, terrain.get_height_at(at.x, at.y), at.y), Vector3(0.0, 0.0, 0.0) + Vector3(core.global_position.x, 0.0, core.global_position.z))
+		her_spots.add("bog_case", at, 3.0, "run her combined case (her GASP IV loop)", func():
+			var p := BogCasePanel.new()
+			p.title = "HER COMBINED CASE · GASP IV"
+			p.accent = Color("#67e8f9")
 			p.best_key = String(territory["address"]).to_lower()
 			return p)
 

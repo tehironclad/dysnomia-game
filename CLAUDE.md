@@ -476,6 +476,9 @@
   6 stalks × 392, kept as κ/τ + the first frame, `redraw` round trip ≈ 1e-13; `pack`/`unpack` her data.bin; "" = {}),
   drawn by `NameTurtleTile` on the identity card. Shot `--open=identity --session=0x… --name-walk=0.6 --scroll=1100`;
   font sheet `tools/preview_name.gd -- --out=<abs png> --text="a|b"`.
+- Her combined case (WP 17.9, LEARNINGS §101, `scripts/games/her/`): `BogCase` (her GASP IV loop on her Cedar Bog: your STOCK
+  DT and SPRAY threshold on the real `Gasp4`, one year; her COLCT/TIMST measures, GPLOT at 25 points; the aim is ours),
+  `BogConsole` (the Sun station's lectern) → `BogCasePanel`. Shots `--view=bog_console`, `--view=bog_case [--her-play]`.
 - Your bars are your deck (Phase 13, LEARNINGS §67): `BarDeck` (pure: a card per QING in `Session.bars`, RAVEN/EAGLE = Hypobar/Epibar
   tower floors, settled by the exact bars; Dysnomia's house deck from `DevelopmentSnapshot`) played by `BarsDuel` (cabinet "Bars Duel",
   first in Card Duels). A game that can't start says why in `ArcadeGame.start_blocker()`: Play stays off and no credit is spent.

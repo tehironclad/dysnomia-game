@@ -128,7 +128,7 @@ and the bear's voice. That backs 17.1 and 17.2 directly. What these seven ask of
 
 | Her form, in the videos | Where | In the game |
 |---|---|---|
-| The GASP IV loop, its time and state events, the GPLOT trace with event counts | Auncient Ecosystem :385–389; Repro Proof :155–176 | partly: `Gasp4` is ported, but `BogKeeper` runs its own RK4 and draws no trace → **17.9** |
+| The GASP IV loop, its time and state events, the GPLOT trace with event counts | Auncient Ecosystem :385–389; Repro Proof :155–176 | built: `BogCase` + `BogCasePanel` at the Sun station run the real `Gasp4` with her events and draw her GPLOT (**17.9**) |
 | The Cedar Bog state: Sun, Plant, Herbivore, Carnivore, Organic, Ooze | Repro Proof :195–210 | built: `CedarBog`, `BogFauna`, `BogKeeper` |
 | The Post Office queue with JOE (NNQ=7); M/G/1 → M/G/3 | Repro Proof :223–229; HASP GASP proof :35, :170–180 | the queue is built (`LedgerPlace`); the three windows are **17.10** |
 | "Same engine runs both" (the lake and the queue) | HASP GASP proof :170 | after 17.9 and 17.10: one board showing both |

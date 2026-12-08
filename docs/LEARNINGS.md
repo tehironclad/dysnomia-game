@@ -3619,3 +3619,26 @@ her contract listing (entropy-ai-pulse `dysnomia-knowledge.js` worldContract / w
 - Shots: `--open=identity --session=0x… --name-walk=<0..1> [--scroll=1100]`; any text (a font check, not a game view):
   `tools/preview_name.gd -- --out=<abs png> [--text="a|b"]`. Tests: `tests/test_name_turtle.gd`.
 
+## 101. Her combined case at the Bog (2026-12-08, WP 17.9)
+
+- Her design: her GASP IV loop ("An approach to simulation modeling": PERFORMANCE MEASURES → SYSTEM DESCRIPTION → DESIGN
+  ALTERNATIVES → ASSESSMENT OF ALT., her Auncient Ecosystem slide 18) and her combined case on the Cedar Bog Lake (her
+  HASP / GASP IV reproduction proof: a time event STOCK, a state event SPRAY located by KROSS + bisection to 0.60 ± TOL,
+  the GPLOT trace with live event counts, panel 9: STOCK 10 · REPLEN 3 · SPRAY 2 · KROSS 3 · GPLOT 25 · RKF45 54).
+- Pure: `BogCase` (`scripts/games/her/`): an alternative = {period (STOCK every DT yr, 0 = none), threshold (SPRAY when
+  the herbivores rise through it, 0 = none)}; her STOCK (+0.30 plants), SPRAY (plants × 0.90, herbivores × 0.85) and
+  tolerance (0.01) as `Gasp4.her_events` has them. `run(alt)` = the real `Gasp4.run` over one year (her TNOW axis; her
+  case gives STOCK = 10) → {samples, events, stats, gplot (25 points at DTPLT, values after an event's instant),
+  measures, score}. Measures (her COLCT/TIMST): each level's time-weighted mean, least, most; the counts STOCK, SPRAY,
+  KROSS (crossings located; each fires), BISECT, RKF45 steps, GPLOT points.
+- Ours, labelled ours: the assessment's aim: the herbivores within ±0.10 of her balance 0.64 for as much of the year as
+  you can, −10 a SPRAY (‰). Her case scores 312; STOCK 0.10 / SPRAY 0.70 scores 676 (a test says revising can beat
+  hers). Our engine's counts differ from her slide's (SPRAY 7 vs her 2: which level crosses is the site's reading), so
+  her slide's counts are shown beside a run, labelled hers, never as the run's.
+- World: `BogConsole` (a lectern beside the Sun post at the Bog's east station, its screen her case's GPLOT drawn once on
+  the CPU) → Use opens `BogCasePanel` (on `HerGamePanel`): her loop's four cards (the moment's lit), the trace (fixed
+  scales so runs compare; her case's herbivores as a ghost; the band and your threshold; STOCK ticks, SPRAY ▲ and the
+  KROSS point; GPLOT dots), the two events (W/S, A/D), Space runs (drawn over 2.5 s), E puts her case back, the measures,
+  the assessment, the last four tried. Best kept by `HerGames` ("bog_case", per territory). Free; no chain.
+- Shots: `--view=bog_console`, `--view=bog_case [--her-play]` (PREVIEW: 0.10 / 0.70). Tests: `tests/test_bog_case.gd`.
+
