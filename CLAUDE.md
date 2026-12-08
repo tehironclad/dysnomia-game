@@ -290,6 +290,9 @@
   Spectators (WP 15.5, LEARNINGS §86, `NetWatch`, SERVER.md §8g): Use at a table with someone else's live game over the server
   watches it from the seat; Space there joins the table's line; the first in line is offered the seat (a note → an invite).
   Bots: `net_bot.gd -- --watch --queue=pool --take-offer`. Shot `--watch-table=pool[:seated]` (arcade place + `--net-url=`).
+  Towers you can read (WP 15.6, LEARNINGS §87, `TowerEtch`): each tower's glass etches its floors and the block of its wallet's
+  latest Su HERE (a Su's logs never name the QING: its calldata does; unknown = nothing). Check `tools/live_tower_etch.gd`; shot
+  `--view=tower_etch[:rank]`.
   Shots: `--session=0x… --away-since=<block>` (front door, or a territory's arrival card), `--alert-replay=N` (a
   territory: real lines through the mention path), `--alert-panel`.
 - Telegram bridge (`scripts/net/telegram/`, `docs/SERVER.md` §5c owner steps + §8d, LEARNINGS §18): only the game SERVER

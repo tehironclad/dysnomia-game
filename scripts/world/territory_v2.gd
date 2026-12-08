@@ -371,6 +371,7 @@ func _ready() -> void:
 	engine_house.set_omega(state.omega)
 	state.changed.connect(func(): if engine_house: engine_house.set_omega(state.omega))
 	# Her furnace fires on what was measured: a Su's re-read bars (near the house, or started at its desk), a Fuel's receipt.
+	actions.su_measured.connect(func(_a, _b, _c, _d): _read_etch.call_deferred(true))  # your tower's "SU <block>" (TowerEtch)
 	actions.su_measured.connect(func(_a, _b, _c, _d):
 		if engine_house and (engine_house.armed or (player and Vector2(player.global_position.x, player.global_position.z).distance_to(engine_house.door) < 45.0)):
 			engine_house.armed = false
@@ -833,6 +834,15 @@ func _frame(view: String) -> void:
 		camera.global_position = at + Vector3(10.0, th * 0.35 + 2.0, 13.0)
 		camera.look_at(at + Vector3(0, th * 0.5, 0))
 		camera.fov = 60.0
+	elif view.begins_with("tower_etch") and columns:  # a tower's face toward the Core: its etched floors and Su (WP 15.6)
+		var rank := clampi(int(view.get_slice(":", 1)) - 1, 0, BarColumns.MAX_COLUMNS - 1) if view.contains(":") else 0  # tower_etch:9
+		var t := columns.tower_of(String(state.board[rank]["wallet"])) if state and state.board.size() > rank else {}
+		if not t.is_empty():
+			var root: Node3D = t["root"]
+			var hw: float = float(t["width"]) * 0.5
+			camera.global_position = root.to_global(Vector3(1.2, 3.6, -hw - 6.5))
+			camera.look_at(root.to_global(Vector3(0, 4.3, -hw)))
+			camera.fov = 52.0
 	elif view == "arcade_front" and arcade:  # the arcade's storefront at eye level
 		camera.global_position = arcade.to_global(Vector3(4.5, 2.0, 10.5))
 		camera.look_at(arcade.to_global(Vector3(0.0, 2.6, -0.5)))
@@ -881,6 +891,9 @@ func _on_state_changed() -> void:
 	terrain.set_activity(0.85 + 0.15 * minf(1.0, reactors / 8.0), state.lit_bands())
 	if state.total_hypobar.has_value():
 		columns.update_board(state.board, state.block, Session.wallet)
+		_read_etch()
+		if view_mode.begins_with("tower_etch") or view_mode == "tower_close":
+			_frame(view_mode)  # the towers stand only once the board is read: frame the leader's now
 	if Session.wallet != "":  # your streak (PlayerRecord, YUE mint logs): a flame on your tower from 3 days
 		columns.set_streak(Session.wallet, Session.record.current if Session.record != null and Session.record.ok else 0)
 		# Development: tier from the Hypobar total, energy from the Epibar total.
@@ -1745,3 +1758,28 @@ func _on_night(n: float) -> void:
 		columns.set_night(n)
 	if fair and fair.has_method("set_night"):
 		fair.set_night(n)
+
+
+# --- Towers you can read (WP 15.6, TowerEtch) ------------------------------------------------------------------------
+
+const ETCH_EVERY_S := 600.0  ## the towers' "latest Su here" is read on arrival, then at most this often (and after your Su)
+var _etch_at := -1e9
+var _etch_busy := false
+
+
+func _read_etch(force: bool = false) -> void:
+	if _etch_busy or state == null or state.board.is_empty() or columns == null:
+		return
+	var now := Time.get_ticks_msec() / 1000.0
+	if not force and now - _etch_at < ETCH_EVERY_S:
+		return
+	_etch_busy = true
+	_etch_at = now
+	var r: Dictionary = await TowerEtch.read(String(territory.get("address", "")), state.board.slice(0, BarColumns.MAX_COLUMNS))
+	_etch_busy = false
+	if not is_inside_tree() or columns == null:
+		return
+	if r.get("ok", false):
+		columns.set_su_here(r["by"], int(r["head"]))
+	else:
+		print("[TowerEtch] — (%s): the towers etch their floors only" % r.get("error", "unread"))

@@ -555,7 +555,7 @@ P11 [x] 11.K [x] 11.P1 [x] 11.P2 [x] 11.P3 [x] 11.P4 [x] 11.W1 [x] 11.W2 [x] 11.
 P12 [x] 12.0 [x] 12.1 [x] 12.2 [x] 12.3 [x] 12.4 [x] 12.5 [x] 12.6   (2026-12-05; the player's road: levels first)
 P13 [x] 13.1 [x] 13.2 [x] 13.3 [x] 13.4 [x] 13.5 [x] 13.6 [x] 13.7 [x] 13.8 [x] 13.9 [x] 13.10 [x] 13.11 [x] 13.12 [x] 13.13   (2026-12-07; the spine: your bars are your deck)
 P14 [x] 14.1 [x] 14.2 [x] 14.3 [x] 14.4 [x] 14.5 [x] 14.6   (2026-12-08; WORLD and WAR prep, previews until launch)
-P15 [x] 15.1 [x] 15.2 [x] 15.3 [x] 15.4 [x] 15.5 [ ] 15.6 [ ] 15.7 [ ] 15.8 [ ] 15.9 [ ] 15.10 [ ] 15.11 [ ] 15.12   (2026-12-08; the town between visits, from the ideas list)
+P15 [x] 15.1 [x] 15.2 [x] 15.3 [x] 15.4 [x] 15.5 [x] 15.6 [ ] 15.7 [ ] 15.8 [ ] 15.9 [ ] 15.10 [ ] 15.11 [ ] 15.12   (2026-12-08; the town between visits, from the ideas list)
 ```
 
 ---
@@ -768,10 +768,14 @@ weather): a window's weather comes from its first block's hash, which does not e
   the seat: a note whose one button sends an ordinary invite to the winner (either player after a push). Done as
   written, except the watch seats: the watcher sits in the table's own seat (first person, behind the struck ball),
   not on new stools round it. Nothing on chain; wagers unchanged. Shot `--watch-table=pool[:seated]` with a server.
-- **15.6 Towers you can read** [ ] (ideas §3 #16). Etch into each tower's glass, at its foot: the floor count (= its
-  bars, the same integer `BarColumns` builds from) and the block of that wallet's latest Su here (from the YUE mint
-  logs the streak already reads; "—" unread, nothing etched). `tower.gdshader` gets a numeral strip from a baked digit
-  atlas; no per-tower textures. Shot `--view=tower_etch`.
+- **15.6 Towers you can read** [x] (ideas §3 #16). Etched in each tower's glass, one floor above the podium on the face
+  toward the Core: the floor count (`BarColumns.floors_for`) and the block of that wallet's latest Su here (`TowerEtch`);
+  the lobby directory adds "LAST SU HERE #N" or "NO SU HERE SINCE #N". Done as written, with two changes. The numerals are
+  seven-segment strokes drawn by `tower.gdshader` from a 20-code uniform array (no atlas, no texture at all). And the Su
+  block can't come from the streak's logs: those are only yours, and a Su's three Transfer logs never name the QING
+  (checked on chain). So it is one `eth_getLogs` over every tower's YUE plus ≤ 3 cached transaction reads a tower, whose
+  calldata `CHEON.Su(address)` names the QING (~1.3 s for 11 towers). Unknown → nothing about Su. Check
+  `tools/live_tower_etch.gd`; shot `--view=tower_etch[:rank]`.
 - **15.7 Tracks in the dust** [ ] (ideas §2 #7, the unfinished half). After a dust storm, while `dust_settled` lies on
   the ground, footprints and vehicle tracks print into it (a ring buffer of stamps per player, local and remote from
   the server's positions; a decal pass on the terrain) and fade with the window. Scenery, not a record: gone at the

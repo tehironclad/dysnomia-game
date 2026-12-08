@@ -6,6 +6,8 @@
 // angle; dark panes reflect the sky, each a little differently. How many rooms are lit follows
 // the territory's energy (its Epibar total); which ones is a fixed hash of the window, the same for everyone; fewer by
 // day (DeepFieldSky's night). A band of light climbs the tower on each new block; it flashes when the tower grows.
+// Etched in the glass one floor above the podium, on the face toward the Core (WP 15.6, TowerEtch): the floor count and
+// the block of the wallet's latest Su here, as lit seven-segment numerals from `etch` (codes, TowerEtch.GLYPHS).
 shader_type spatial;
 render_mode diffuse_burley, specular_schlick_ggx;
 
@@ -21,6 +23,8 @@ uniform float night = 1.0;        // 0 by day, 1 by night
 uniform float base_y = 0.0;       // the tower's foot (world y)
 uniform bool glass_corners = false; // a wide chamfer (an octagon) is curtain wall too, not a dark corner
 uniform float chamfer_k = 0.07;     // TowerMesh.prism's chamfer (of the unit width)
+uniform int etch[20];               // TowerEtch.codes_of: one seven-segment code a character (0 = a space)
+uniform int etch_n = 0;             // characters in use (0: nothing etched)
 
 const float CW = 1.5;   // a window's width (m)
 const float FH = 3.0;   // a floor (m)
@@ -35,6 +39,46 @@ float h21(vec2 p) {
 	vec3 p3 = fract(vec3(p.xyx) * 0.1031);
 	p3 += dot(p3, p3.yzx + 33.33);
 	return fract((p3.x + p3.y) * p3.z);
+}
+
+// Distance (m) from p to the segment a–b, minus half its stroke.
+float seg_d(vec2 p, vec2 a, vec2 b, float w) {
+	vec2 pa = p - a;
+	vec2 ba = b - a;
+	float h = clamp(dot(pa, ba) / dot(ba, ba), 0.0, 1.0);
+	return length(pa - ba * h) - w;
+}
+
+// One seven-segment character: p in metres from its box's lower-left, box `sz`; 1 on a stroke, 0 off it.
+float glyph7(vec2 p, vec2 sz, int m) {
+	float w = sz.x * 0.09;
+	if (m == 6) p.x += sz.x * 0.36;  // a "1" stands in the middle of its box, not at its right edge
+	vec2 tl = vec2(0.14, 0.93) * sz, tr = vec2(0.86, 0.93) * sz;
+	vec2 ml = vec2(0.14, 0.5) * sz, mr = vec2(0.86, 0.5) * sz;
+	vec2 bl = vec2(0.14, 0.07) * sz, br = vec2(0.86, 0.07) * sz;
+	float d = 1e3;
+	if ((m & 1) != 0) d = min(d, seg_d(p, tl, tr, w));
+	if ((m & 2) != 0) d = min(d, seg_d(p, tr, mr, w));
+	if ((m & 4) != 0) d = min(d, seg_d(p, mr, br, w));
+	if ((m & 8) != 0) d = min(d, seg_d(p, bl, br, w));
+	if ((m & 16) != 0) d = min(d, seg_d(p, ml, bl, w));
+	if ((m & 32) != 0) d = min(d, seg_d(p, tl, ml, w));
+	if ((m & 64) != 0) d = min(d, seg_d(p, ml, mr, w));
+	if ((m & 128) != 0) d = min(d, length(p - vec2(0.5, 0.07) * sz) - w * 1.3);
+	return 1.0 - smoothstep(0.0, max(fwidth(d), 0.004), d);
+}
+
+// The etched line across a face `face_w` wide, the character at `x` (m from the face's left as you look at it).
+float etched(float x, float y, float face_w) {
+	if (etch_n <= 0) return 0.0;
+	float pitch = min(0.5, face_w * 0.9 / float(etch_n));
+	vec2 sz = vec2(pitch * 0.78, pitch * 1.45);
+	float x0 = (face_w - pitch * float(etch_n)) * 0.5;
+	float k = floor((x - x0) / pitch);
+	if (k < 0.0 || k >= float(etch_n) || y < 0.0 || y > sz.y) return 0.0;
+	int code = etch[int(k)];
+	if (code == 0) return 0.0;
+	return glyph7(vec2(x - x0 - k * pitch - pitch * 0.11, y), sz, code);
 }
 
 void vertex() {
@@ -175,6 +219,15 @@ void fragment() {
 				}
 			}
 		}
+	}
+	// The etch (TowerEtch): the face toward the Core (−Z), one floor above the podium, across glass and frame alike.
+	if (etch_n > 0 && !roof && !under && !chamfer && normalize(onrm).z < -0.9) {
+		float face_w = (1.0 - 2.0 * chamfer_k) * wscale;
+		float x = face_w * 0.5 - opos.x * wscale;  // from the left as you face it (its +X runs to your left)
+		float e = etched(x, v - (FH + 0.95), face_w);
+		vec3 ink = mix(tint, vec3(1.0), 0.55);
+		em = mix(em, ink * (0.55 + 0.9 * night), e);
+		alb = mix(alb, vec3(0.2), e * 0.5);
 	}
 	em += tint * flash * 1.5;
 	if (pulse >= 0.0 && !roof) {

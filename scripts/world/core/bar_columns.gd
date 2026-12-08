@@ -116,7 +116,8 @@ func update_board(board: Array, block: int, me: String = "") -> void:
 			c["flash"] = 1.0
 		var lab: Label3D = c["label"]
 		lab.text = tower_label(i, w, hb, me != "" and w == me, side)
-		(c["directory"] as Label3D).text = directory_text(i, w, hb, side)
+		c["dir_args"] = [i, side]
+		_etch(c, w, hb)
 		lab.position.y = h + 2.4
 		# rank = priority (the tallest names win the space); yours is always next after #1
 		_declutter.track(lab, i if not (me != "" and w == me) else mini(i, 1))
@@ -145,10 +146,37 @@ static func tower_label(i: int, w: String, hb: PackedInt64Array, mine: bool, sid
 
 
 ## Pure: the lobby's directory: "#2 · 0xabcd…1234 · ■ · 42 FLOORS · 3,401,220 HYPOBAR" (everything from the bars read).
-static func directory_text(i: int, w: String, hb: PackedInt64Array, side: String = "") -> String:
+static func directory_text(i: int, w: String, hb: PackedInt64Array, side: String = "", su_line: String = "") -> String:
 	var f := floors_for(hb)
-	return "#%d · %s%s · %d FLOOR%s · %s HYPOBAR" % [i + 1, short(w), (" · " + Moiety.glyph(side)) if side != "" else "", f,
-		"" if f == 1 else "S", TokenFormat.group(BigInt.to_decimal(hb))]
+	return "#%d · %s%s · %d FLOOR%s · %s HYPOBAR%s" % [i + 1, short(w), (" · " + Moiety.glyph(side)) if side != "" else "", f,
+		"" if f == 1 else "S", TokenFormat.group(BigInt.to_decimal(hb)), (" · " + su_line) if su_line != "" else ""]
+
+
+# --- Towers you can read (WP 15.6, TowerEtch) ----------------------------------------------------------------------------
+
+var _su_here := {}  ## wallet → TowerEtch.decide(): {block} | {since} | {} (unread or unknown: nothing etched about Su)
+var _etch_block := -1  ## the head block the Su read was made at (-1 none)
+
+
+## The latest Su here of every tower (TowerEtch.read). Re-etches the towers standing.
+func set_su_here(by: Dictionary, head: int) -> void:
+	_su_here = by
+	_etch_block = head
+	for w in _cols:
+		var c: Dictionary = _cols[w]
+		var hb: PackedInt64Array = c["last"]
+		if not hb.is_empty():
+			_etch(c, w, hb)
+
+
+func _etch(c: Dictionary, w: String, hb: PackedInt64Array) -> void:
+	var r: Dictionary = _su_here.get(w.to_lower(), {})
+	var text := TowerEtch.text_of(floors_for(hb) if c.get("h", 0.0) >= 3.0 + FLOOR_M else 0, int(r.get("block", -1)))
+	var mat: ShaderMaterial = c["mat"]
+	mat.set_shader_parameter("etch", TowerEtch.codes_of(text))
+	mat.set_shader_parameter("etch_n", text.length())
+	var a: Array = c.get("dir_args", [0, ""])
+	(c["directory"] as Label3D).text = directory_text(int(a[0]), w, hb, String(a[1]), TowerEtch.directory_line(r))
 
 
 ## The podium band in its moiety's colour (her platinum for ■ Raven, her ruby for ◆ Eagle; even: the territory's tint).

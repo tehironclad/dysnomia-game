@@ -3244,3 +3244,28 @@ her contract listing (entropy-ai-pulse `dysnomia-knowledge.js` worldContract / w
 - **Not a chain fact:** watching sends nothing on chain; the line is a courtesy; wagers are the players' as before.
 - **Shots:** `--scene=res://scenes/places/arcade_place.tscn --net-url=ws://… --net-key=<test key> --watch-table=pool[:seated]`
   with a server and two `net_bot.gd -- --play` bots in a game.
+
+## 87. Towers you can read (2026-12-08, WP 15.6)
+
+- **What a Su logs (checked on chain, tx 0xf544d557…, block 28,251,850):** three Transfer logs. CHEON emits CHEON → the
+  player's YUE for 0; the YUE mints 0x0 → YUE; the YUE sends YUE → wallet. **None names the QING.** Only the calldata does:
+  `to` = CHEON, input `0x753a0c09` + the QING address (`Su(address)`). A CHOA.Play makes the same YUE → wallet reaction
+  with no Su.
+- **The read (`TowerEtch.read`):**
+  - one `eth_getLogs` over every tower's YUE: an address list, topics [Transfer, [YUEs], [wallets]], the last 60,480 blocks;
+  - kept only where emitter = topic1 = the wallet's own YUE;
+  - per tower, newest first, up to 3 transactions read (`eth_getTransactionByHash`, cached per tx for the session) until
+    one is `CHEON.Su(this QING)`.
+- **The answer per tower** (`decide`):
+  - `{block}`: found;
+  - `{since}`: every newer reaction read, none here;
+  - `{}`: a read failed, or the call went through a contract we can't decode. Nothing etched about Su; never a guess.
+- **Measured:** 11 towers at Illinois Coin in ~1.3 s. Re-read on arrival, then at most every 10 min, and after your own
+  Su's re-read.
+- **The etch:** `tower.gdshader` draws lit seven-segment numerals on the −Z face (toward the Core), one floor above the
+  podium, from `etch` (20 int codes, `TowerEtch.GLYPHS`; "S" is the 5's shape; a "1" is centred). No textures. Only
+  towers of ≥ 2 floors: a 1-floor tower stands inside its podium.
+- **The lobby directory** adds "LAST SU HERE #N" or "NO SU HERE SINCE #N".
+- **Same for every viewer:** chain state of this territory.
+- **Check and shot:** `tools/live_tower_etch.gd [-- --qing=…]`; shot `--view=tower_etch[:rank]`. The view re-frames when
+  the board lands; `tower_close` does too now.
