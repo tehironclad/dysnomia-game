@@ -9,6 +9,7 @@ signal picked(di: int, dj: int)
 
 const GOLD := Color("#ffd27a")
 const ICE := Color("#9be7ff")
+const MUSTER := Color("#ff9ad5")  ## the party's mark: a pennant, never a claim (NetParty, WP 14.5)
 
 var reach := -1  ## cells covered each way (-1 = unread)
 var beyond := false
@@ -17,6 +18,8 @@ var live := false
 var values := {}  ## "di,dj" → Bun (WorldCells, once WORLD is live); empty before launch
 var taken := {}  ## "di,dj" → a capture confirmed by its receipt
 var note := ""  ## shown under the board when the reach is unread (e.g. Beat fails here)
+var muster := Vector2i.ZERO  ## the party's marked cell (an offset), shown only when `mustered`
+var mustered := false
 
 
 func _init() -> void:
@@ -87,6 +90,13 @@ func _draw() -> void:
 		draw_rect(Rect2(a, b - a).grow(1), ICE, false, 2.0)
 		if beyond:
 			draw_string(font, _origin() + Vector2(0, _cell_px() * (h * 2 + 1) + 2 * fs + 8), "your reach goes past this board", HORIZONTAL_ALIGNMENT_LEFT, -1, fs, ICE)
+	# The party's mark: a pennant in the cell's top-right corner (coordination, not a claim).
+	if mustered:
+		var mr := _rect(muster.x, muster.y).grow(-4)
+		var pole := Vector2(mr.end.x - mr.size.x * 0.22, mr.position.y + 2)
+		var hgt := mr.size.y * 0.62
+		draw_line(pole, pole + Vector2(0, hgt), MUSTER, 2.0)
+		draw_colored_polygon(PackedVector2Array([pole, pole + Vector2(-mr.size.x * 0.4, hgt * 0.22), pole + Vector2(0, hgt * 0.44)]), MUSTER)
 	# The picked cell.
 	draw_rect(_rect(sel.x, sel.y).grow(-1), Color.WHITE, false, 3.0)
 	# Axis words.

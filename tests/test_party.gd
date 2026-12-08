@@ -99,3 +99,42 @@ func test_words() -> void:
 func test_leave_message_fits() -> void:
 	check(NetParty.size_ok(NetParty.leave_msg()))
 	check(NetProto.size_ok(NetParty.leave_msg()), "the server's gate lets it through")
+
+
+## The muster (WP 14.5): one mark per party, on the board, from a member; coordination only.
+func test_the_party_mark() -> void:
+	var bk := NetParty.new()
+	bk.join(A, "maria", Q, 0.0)
+	eq(bk.mark(A, {"di": 1, "dj": -2}, 1.0), [], "alone: no party, no mark")
+	bk.join(B, "bea", Q, 10.0)
+	var pid: String = bk.of[A]
+	eq(bk.mark(A, NetParty.mark_of({"di": 1.0, "dj": -2.0}), 11.0), [pid], "a member marks a cell")
+	eq(bk.mark(B, NetParty.mark_of({"di": 1, "dj": -2}), 12.0), [], "the same cell again changes nothing")
+	var body: Dictionary = bk.notice(pid)[1]
+	eq(body["party"]["mark"], {"di": 1, "dj": -2, "by": A}, "every member is told the mark")
+	var pt := NetParty.clean(body)
+	eq(pt["mark"], {"di": 1, "dj": -2, "by": A}, "the client keeps it")
+	eq(NetParty.mark_of({"di": 5, "dj": 0}), {}, "off the board")
+	eq(NetParty.mark_of({"di": 0.5, "dj": 0}), {}, "not a cell")
+	eq(NetParty.mark_of({"di": "1", "dj": 0}), {}, "not a number")
+	eq(bk.mark(C, {"di": 0, "dj": 0}, 13.0), [], "a stranger marks nothing")
+	eq(bk.mark(B, NetParty.mark_of({"clear": true}), 14.0), [pid], "any member clears it")
+	check(not bk.notice(pid)[1]["party"].has("mark"), "cleared")
+	# A mark from someone outside the party is dropped by the client.
+	var forged := {"party": {"id": "p1", "qing": Q, "members": [{"w": A, "n": "a"}, {"w": B, "n": "b"}], "mark": {"di": 0, "dj": 0, "by": D}}}
+	check(not NetParty.clean(forged).has("mark"), "only a member's mark")
+	check(NetParty.size_ok(NetParty.mark_msg(-4, 4)), "the mark message fits")
+	check(NetParty.size_ok(NetParty.mark_msg(0, 0, true)), "the clear message fits")
+
+
+func test_mark_words() -> void:
+	var before := {"id": "p1", "qing": Q, "members": [{"w": A, "n": "maria"}, {"w": B, "n": "bea"}]}
+	var after := before.duplicate(true)
+	after["mark"] = {"di": 1, "dj": -2, "by": B}
+	var t := NetParty.mark_text(before, after, A)
+	check(t.begins_with("bea marked cell (+1, −2)"), t)
+	check(t.contains("not a claim"), "always says what a mark is")
+	eq(NetParty.mark_text(after, after, A), "", "no change, no line")
+	eq(NetParty.mark_text(after, before, A), "the party's mark is cleared")
+	eq(NetParty.cell_words(0, 0), "the centre")
+	eq(NetParty.mark_text(before, {}, A), "", "the party ended: change_text says so")

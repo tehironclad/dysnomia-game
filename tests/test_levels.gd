@@ -137,7 +137,7 @@ func test_moves_ladder_and_level() -> void:
 
 ## WP 13.13: the five later moves come in through MoveLog.facts(); read and none is "no" only where a log could show it.
 func test_later_moves() -> void:
-	eq(Levels.MOVES.size(), 12, "seven counts + five moves")
+	eq(Levels.MOVES.size(), 13, "seven counts + five moves + ready for WORLD")
 	var ids: Array = Levels.MOVES.map(func(L): return L["id"])
 	for id in ["room", "fair", "fuel", "journey", "beat"]:
 		check(ids.has(id), id + " is a level")

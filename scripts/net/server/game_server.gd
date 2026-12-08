@@ -566,6 +566,12 @@ func _handle(p: Peer, msg: PackedByteArray, now: float) -> void:
 				return
 			if p.wallet != "":
 				_party_tell(party.leave(p.wallet, _now()), p.wallet)
+		NetParty.C_PARTY_MARK:
+			if not p.b_ctrl.take(now):
+				_throttled(p, now)
+				return
+			if p.wallet != "":  # a party's mark: coordination between members, never a claim (NetParty)
+				_party_tell(party.mark(p.wallet, NetParty.mark_of(NetProto.json_body(msg)), _now()))
 		NetJukebox.C_SONG:
 			_song(p, msg, now)
 		NetDaily.C_DAILY_START, NetDaily.C_DAILY_SUBMIT, NetDaily.C_DAILY_BOARD:

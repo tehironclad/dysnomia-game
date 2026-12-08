@@ -10,9 +10,11 @@ const LABELS := {
 	"invite": "Someone invites you or asks you to join them",
 	"arrive": "Someone arrives in one of your QINGs (game server)",
 	"crown": "Someone passes you on a crown (lost lead)",
+	"world": "WORLD is deployed (World watch verified it on-chain)",
 }
 
-var kinds := {"mention": true, "invite": true, "arrive": true, "crown": true}
+var kinds := {"mention": true, "invite": true, "arrive": true, "crown": true, "world": true}
+var world_seen := ""  ## the WORLD address already announced on this computer (once, not every launch)
 var sound := true
 var flash := true
 var path := PATH
@@ -39,6 +41,7 @@ func load_prefs() -> void:
 		kinds[k] = bool(c.get_value("kinds", k, kinds[k]))
 	sound = bool(c.get_value("alerts", "sound", sound))
 	flash = bool(c.get_value("alerts", "flash", flash))
+	world_seen = String(c.get_value("seen", "world", world_seen))
 
 
 func save_prefs() -> void:
@@ -47,4 +50,5 @@ func save_prefs() -> void:
 		c.set_value("kinds", k, kinds[k])
 	c.set_value("alerts", "sound", sound)
 	c.set_value("alerts", "flash", flash)
+	c.set_value("seen", "world", world_seen)
 	c.save(path)

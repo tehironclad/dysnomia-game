@@ -473,6 +473,9 @@
   At launch: `godot --headless --path . -s res://tools/world_launch_smoke.gd [-- --wallet= --qing= --out=]` (read-only;
   `--check-override` works today) → set `WorldRules.LAUNCH` by hand; `WorldCells` then reads the board (Bun/Buzz/Tail;
   takes only with a receipt's VITUS mint) and the war table turns LIVE. The node's stateDiff refuses zero: use `state: {}`.
+  14.5: the level "Ready for WORLD" (`WarReady.probe`: Su + Beat from the wallet at your top QINGs; `Session.war_ready`),
+  the launch alert (Alerts kind "world", once per WORLD address), the muster (`NetParty.C_PARTY_MARK` 63, feature
+  "muster": a party's target cell on the war table, coordination only, never a claim; shot `--open=war --muster=1,-2`).
 - Phase 9 views (LEARNINGS §79): `--guide=acts|money|cascade|notes`, `--rings` (Field), `--cipher[=N]` (the Room), `--lever`,
   `--alias=<name>` (with `--view=swap_panel`). Judge every new panel at 1280×720: nothing off-screen, nothing under `FS_MIN`.
 - Local cards (Phase 13.9, LEARNINGS §72): `FetAtlas.local(record)` = her cards of the land's hexagram (Entropy mod 64); the ATLAS

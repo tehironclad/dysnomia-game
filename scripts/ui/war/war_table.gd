@@ -36,6 +36,9 @@ var rivals: Array = []  ## [{label, hypobar}] from the board here, you excluded
 var against := 0  ## 0 = an empty cell; i = rivals[i - 1]
 var cells: WorldCells = null  ## the board read from WORLD (Phase 14.3), only once World watch verifies a wired WORLD
 var _cell := Vector2i(0, 0)  ## the centre: the one cell every reach covers
+var _muster: Label
+var _mark_btn: Button
+var _clear_btn: Button
 
 
 static func open(host: Node, p_territory: Dictionary, p_state: TerritoryState = null) -> WarTable:
@@ -114,8 +117,27 @@ func _init() -> void:
 	board.sel = _cell
 	board.picked.connect(func(di, dj):
 		_cell = Vector2i(di, dj)
-		_fill_roll())
+		_fill_roll()
+		_fill_muster())
 	mid.add_child(board)
+	# The muster (WP 14.5): your party's target, shared over the game server. Coordination only, never a claim.
+	_muster = Label.new()
+	_muster.add_theme_font_size_override("font_size", DeepFieldTheme.FS_MIN)
+	_muster.add_theme_color_override("font_color", WarBoard.MUSTER)
+	_muster.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_muster.custom_minimum_size = Vector2(400, 0)
+	mid.add_child(_muster)
+	var mrow := HBoxContainer.new()
+	mrow.add_theme_constant_override("separation", 8)
+	mid.add_child(mrow)
+	_mark_btn = Button.new()
+	_mark_btn.text = "Mark this cell for my party"
+	_mark_btn.pressed.connect(func(): _send_mark(false))
+	mrow.add_child(_mark_btn)
+	_clear_btn = Button.new()
+	_clear_btn.text = "Clear the mark"
+	_clear_btn.pressed.connect(func(): _send_mark(true))
+	mrow.add_child(_clear_btn)
 	_roll = _col(row, 350)
 	var bottom := HBoxContainer.new()
 	bottom.add_theme_constant_override("separation", 12)
@@ -151,6 +173,10 @@ func _ready() -> void:
 	_rivals()
 	_fill_sheet()
 	_fill_roll()
+	_fill_muster()
+	var net := get_node_or_null("/root/Net")
+	if net != null and net.has_signal("party_changed"):
+		net.party_changed.connect(func(_pt): _fill_muster())
 	load_numbers()
 
 
@@ -165,6 +191,33 @@ func _input(event: InputEvent) -> void:
 	if visible and event.is_action_pressed("ui_cancel"):
 		get_viewport().set_input_as_handled()
 		close()
+
+
+## Your party's mark here (Net.party, NetParty): the pennant on the board and the line under it.
+func _fill_muster() -> void:
+	var net := get_node_or_null("/root/Net")
+	var pt: Dictionary = net.get("party") if net != null and net.get("party") is Dictionary else {}
+	var here := String(territory.get("address", "")).to_lower()
+	var st := WarReady.muster_state(pt, here, String(Session.wallet), net != null and net.client != null and net.client.has_muster(), _cell)
+	_muster.text = String(st["line"])
+	board.mustered = st["mark"] is Vector2i
+	if board.mustered:
+		board.muster = st["mark"]
+	board.queue_redraw()
+	_mark_btn.visible = bool(st["in_party"])
+	_clear_btn.visible = bool(st["in_party"]) and board.mustered
+	_mark_btn.disabled = not bool(st["can_mark"])
+	_mark_btn.tooltip_text = String(st["why"])
+	_clear_btn.disabled = not bool(st["can_send"])
+
+
+func _send_mark(clear: bool) -> void:
+	var net := get_node_or_null("/root/Net")
+	if net == null:
+		return
+	var why: String = net.mark_for_party(_cell.x, _cell.y, clear)
+	if why != "":
+		_muster.text = why
 
 
 func _rivals() -> void:

@@ -18,7 +18,9 @@ extends Node
 ##     eth_getLogs every WATCH_S over every room you belong to (address list);
 ##   - someone invites you or asks you to join them (Invites' notes, the game server);
 ##   - someone arrives in one of your QINGs (the server's "arrive" events, Net.activity);
-##   - you lose a crown (Session.lead_changed: the board of known players).
+##   - you lose a crown (Session.lead_changed: the board of known players);
+##   - WORLD is deployed: World watch verified it on-chain (World.launched; once per WORLD
+##     address on this computer, WarReady.launch_alert words it).
 ## Your own lines never alert (same Aura). An unfocused window also asks the OS for
 ## attention (taskbar flash: DisplayServer.window_request_attention); Godot has no
 ## native OS notification, so none is faked.
@@ -33,7 +35,7 @@ const ARRIVAL_CARD_S := 30.0
 const SEEN_AFTER_S := 4.0  # a card on screen this long counts as seen (the arrival card then stays away)
 const FRONT_DOOR := "res://scenes/ui/front_door.tscn"
 const PLACE_SCENES := [Travel.TERRITORY_SCENE, Travel.HALL_SCENE, Travel.ARCADE_SCENE, Travel.PUB_SCENE, Travel.VOID_SCENE]
-const CUES := {"mention": "mention", "invite": "alert", "arrive": "alert", "crown": "crown"}
+const CUES := {"mention": "mention", "invite": "alert", "arrive": "alert", "crown": "crown", "world": "crown"}
 
 var prefs := AlertPrefs.new()
 var gate := AlertGate.new()
@@ -99,6 +101,9 @@ func _bind() -> void:
 	var net := get_node_or_null("/root/Net")
 	if net != null and net.get("activity") != null:
 		net.activity.added.connect(_on_activity)
+	World.launched.connect(_on_world_launched)
+	if World.is_live():
+		_on_world_launched({"WORLD": World.address_of("WORLD")})
 
 
 func _exit_tree() -> void:
@@ -421,6 +426,17 @@ func _on_leads(lost: Array, _gained: Array, block: int) -> void:
 		var place := String(Registry.get_territory(a).get("name", NetProto.short_wallet(a)))
 		raise("crown", "crown", {"place": place, "text": "Lead lost at %s · someone passed you (YUE.Bar of known players, block %s)" % [place, TokenFormat.group(str(block))],
 			"ref": String(a), "go": {"to": "qing", "qing": String(a)}, "note": "block %s" % TokenFormat.group(str(block))})
+
+
+func _on_world_launched(addrs: Dictionary) -> void:
+	if _read_only:
+		return  # tool runs and --session= views announce nothing and remember nothing
+	var a := WarReady.launch_alert(String(addrs.get("WORLD", "")), World.block, prefs.world_seen)
+	if a.is_empty():
+		return
+	prefs.world_seen = String(a["ref"])
+	prefs.save_prefs()
+	raise("world", "world", a)
 
 
 # --- Raising one ----------------------------------------------------------------------------

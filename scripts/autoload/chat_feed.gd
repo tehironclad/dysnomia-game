@@ -190,9 +190,11 @@ var party := {}
 func _on_party(pt: Dictionary) -> void:
 	var me := String(Session.wallet)
 	var t := NetParty.change_text(party, pt, me)
+	var mt := NetParty.mark_text(party, pt, me)
 	party = pt
-	if t != "" and current:
-		current.add_say(ChatLines.say_line("", "🐻 party", t, Time.get_ticks_msec()))
+	for line in [t, mt]:
+		if line != "" and current:
+			current.add_say(ChatLines.say_line("", "🐻 party", line, Time.get_ticks_msec()))
 	party_changed.emit(pt)
 
 

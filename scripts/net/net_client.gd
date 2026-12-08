@@ -652,6 +652,18 @@ func send_party_leave() -> bool:
 	return _send(NetParty.leave_msg())
 
 
+## True when this server keeps a party's mark (S_WELCOME "muster").
+func has_muster() -> bool:
+	return has_party() and features.has("muster")
+
+
+## The party's mark: a cell (an offset from the QING's centre), or clear it (signed-in only).
+func send_party_mark(di: int, dj: int, clear: bool = false) -> bool:
+	if not has_muster() or wallet == "":
+		return false
+	return _send(NetParty.mark_msg(di, dj, clear))
+
+
 ## True when this server relays song requests (S_WELCOME "jukebox").
 func has_jukebox() -> bool:
 	return is_online() and features.has("jukebox")

@@ -76,6 +76,7 @@ var _golf := ""  ## --golf=aim|swing|fly|green|hole|result|howto|wide (with a de
 var _fair_codes: Array = []
 var _chat := ""  # bar | history: the chat bar open (with --chat-text) or the history panel
 var _chat_text := ""
+var _muster := ""  # --muster=<di>,<dj>: a PREVIEW party here whose mark is that cell (the war table; nothing sent)
 var _party := ""  # --party=<name>,<name>: a PREVIEW party in the dock + its room line (no server, nothing sent)
 var _chat_replay := 0  # replay the room's last N real lines as new (bubbles, echoes rising, feed rows)
 var _field_search := ""
@@ -161,6 +162,8 @@ func _initialize() -> void:
 			_alias = a.substr(8)
 		elif a.begins_with("--party="):
 			_party = a.substr(8)
+		elif a.begins_with("--muster="):
+			_muster = a.substr(9)
 		elif a.begins_with("--chat-replay="):
 			_chat_replay = int(a.substr(14))
 		elif a.begins_with("--field-search="):
@@ -248,6 +251,13 @@ func _run() -> void:
 		for i in 5:
 			await process_frame
 		load("res://scripts/core/warp.gd").to(self, _warp)
+	if _muster != "":
+		var me := String(root.get_node("Session").wallet)
+		var mq := String(root.get_node("GameManager").territory_address).to_lower()
+		var xy := _muster.split(",")
+		var other := "0x" + "01".repeat(20)  # a PREVIEW member: not a wallet anyone owns
+		root.get_node("Net").party = {"id": "preview", "qing": mq, "members": [{"w": me if me != "" else "0x" + "0".repeat(40), "n": "you"},
+			{"w": other, "n": "maria"}], "mark": {"di": int(xy[0]), "dj": int(xy[1] if xy.size() > 1 else "0"), "by": other}}
 	if _open != "":
 		for i in 30:
 			await process_frame

@@ -593,4 +593,9 @@ lists `"party"`.
   `members: []` = no party. Clients keep only a party they are in (`NetParty.clean`: valid wallets, ≤ 3, ≥ 2) and show
   the chain's name for each wallet, never `n`.
 - Guests are never in a party. A party is company: no score, share or chain fact rides on it.
+- The muster (WP 14.5, feature `"muster"`): `C_PARTY_MARK` (63) `{di, dj}` (integers, |di|, |dj| ≤ 4: the war table's
+  9 × 9 board round the party's QING) or `{clear: true}`; signed-in members only, throttled like `C_PARTY_LEAVE`. The
+  server keeps one mark per party (a new one replaces it, the same one again changes nothing, it ends with the party)
+  and re-sends `S_PARTY` with `mark: {di, dj, by}` to every member. Clients keep a mark only from a member. A mark is a
+  word between friends: never a claim or a chain fact (a cell's only holder is a Code's receipt).
 

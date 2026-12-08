@@ -3100,3 +3100,25 @@ her contract listing (entropy-ai-pulse `dysnomia-knowledge.js` worldContract / w
   screen, because showing it now would need invented cells.
 - Selectors added from the site's keccak: `Bun(int256,int256,address)` 0xdc192860, `Buzz(int256,address,address)`
   0xc4d0b30c, `Tail(address,uint256)` 0xe11e8dd8, `CO2()` 0x8293989e.
+
+### 14.5 war-ready and the muster (2026-12-08)
+- **Ready for WORLD** (`WarReady`, level 13 of the moves, after "Make the Heart beat"): WORLD.Code makes Su then Beat
+  before anything else, so the game asks those two now, from the wallet (tx.origin), at your top 3 QINGs by Hypobar
+  (`Session.bars`), in ONE Multicall3 call at one block (`WarReady.probe`, read by `Session` with the move log, every
+  5 min at most). Ready at a QING = Beat does not panic and Su's Charge ≥ 1: `WorldRules.code` at the centre of an
+  empty board says "taken" (every cell is 0 at launch; Charge 0 returns first). The row says where, the reach (±Yeo)
+  and whether the roll is 1 (empty cells only) or a real roll, with the block. A QING whose calls did not run is "—";
+  none read = unknown, never "no". It is a state, not a move: it can go back to "not yet" (a holding sold, Fomalhaute
+  moved off the LAU). Live sample (block 28,251,378): 0x18f6…3111 is ready at Zürich QING (reach
+  ±985,324,138,456,370,279, roll 1: empty cells only) and at MrStu QING (roll 1).
+- **The launch alert**: `World.launched` (World watch verified a wired WORLD) → `Alerts.raise("world")`: a toast, a note
+  under the bell, the crown cue, the taskbar flash; ONCE per WORLD address on this computer (`AlertPrefs.world_seen` in
+  `user://alerts.cfg`), switchable in F2 · Online & voice. Tool runs and `--session=` views neither announce nor
+  remember. The words (`WarReady.launch_alert`) say Code still waits for the launch checks (`WorldRules.LAUNCH`).
+- **The muster** (`NetParty`, SERVER.md §8f): a party member marks one cell of the war table's 9 × 9 board
+  (`C_PARTY_MARK` 63 `{di, dj}` | `{clear: true}`, |di|, |dj| ≤ 4; feature "muster"); the server keeps one mark per
+  party (a new one replaces it; it ends with the party) and sends it in `S_PARTY` as `mark: {di, dj, by}`. Clients keep
+  a mark only from a member and on the board. The war table draws a pennant on the cell and a line under the board
+  ("⚑ MUSTER · maria marked (+1, −2) · party of 2 · a target, not a claim: only a Code's receipt holds a cell") with
+  "Mark this cell for my party" / "Clear the mark"; the room gets a free 🐻 line. Coordination only: no claim, owner,
+  score or chain fact rides on a mark. Shot: `--open=war --muster=<di>,<dj> --session=0x… --frames=240` (PREVIEW party).

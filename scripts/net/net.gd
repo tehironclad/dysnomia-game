@@ -576,6 +576,18 @@ func leave_party() -> String:
 	return ""
 
 
+## The muster (WP 14.5): mark a cell of the war table for your party, or clear the mark. "" = asked; else why not.
+## Coordination only: a mark is never a claim (NetParty).
+func mark_for_party(di: int, dj: int, clear: bool = false) -> String:
+	if party.is_empty():
+		return "You are not in a party: arrive with friends (or Join me) to share a mark."
+	if client == null or not client.has_muster():
+		return "This game server keeps no marks (no \"muster\")."
+	if not client.send_party_mark(di, dj, clear):
+		return "Not sent (the connection dropped)."
+	return ""
+
+
 # ── Song requests (NetJukebox) ──────────────────────────────────────────────
 
 ## This server relays song requests and this player may send one (signed in, in a room).

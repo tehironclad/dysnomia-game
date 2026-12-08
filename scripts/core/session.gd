@@ -38,6 +38,8 @@ var _looked_up := {}        ## wallets whose LAUs were looked up this run
 var record: PlayerRecord = null
 ## The later moves (WP 13.13): a room line, Fuel, a fair round from their logs; a Beat and a journey kept on this machine.
 var moves: MoveLog = null
+## Ready for WORLD (WP 14.5): WarReady.probe at your top QINGs ({} = not asked yet; ready true/false/null).
+var war_ready := {}
 var _record_at := -1000000
 var _record_stale := true
 var _timer: Timer
@@ -65,6 +67,7 @@ func set_wallet(addr: String) -> void:
 	readiness = null
 	record = null
 	moves = MoveLog.of_cache(addr) if addr != "" else null
+	war_ready = {}
 	forged_lau = String(_forged.get(addr, _legacy_forged)) if addr != "" else ""
 	forged_username = ""
 	forged_named = null
@@ -94,6 +97,7 @@ func refresh() -> void:
 			refreshing = true
 			record = await PlayerRecord.read(wallet, ps.yue)
 			moves = await MoveLog.read(wallet, ps.lau, ps.yue, known_qings())
+			war_ready = await WarReady.probe(wallet, bars)
 	if ps.has_lau() and forged_lau != "":
 		forged_lau = ""  # registered now
 		forged_named = null

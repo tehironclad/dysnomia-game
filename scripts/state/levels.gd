@@ -52,7 +52,8 @@ const UNLOCK := ["bind", "wake", "join"]
 ## done when the chain says so, and an unread fact is "—", never "no".
 ## WP 13.13 (2026-12-07, LEARNINGS §80) added five: a room line, a fair round and Fuel (read per wallet from their logs:
 ## MoveLog), a first journey and a Beat (a Beat leaves no log; both count from what this machine verified, or a Beat's tx
-## the player gives). Twelve in all.
+## the player gives). WP 14.5 (2026-12-08, LEARNINGS §81) added "Ready for WORLD": a state read now (WarReady.probe,
+## Su + Beat from your wallet at your top QINGs), not a move made; it can go back to "not yet". Thirteen in all.
 const MOVES := [
 	{"id": "second", "title": "A second QING", "call": "CHEON.Su at another QING", "need": {"bars": 2},
 		"plain": "Su at a second territory's pylon: a bar there, and your tower on a second skyline."},
@@ -72,6 +73,8 @@ const MOVES := [
 		"plain": "More Hypobar at one QING than any player the game knows: the halo."},
 	{"id": "beat", "title": "Make the Heart beat", "call": "META.Beat(Waat)", "need": {"move": "beat"},
 		"plain": "Beat at the Heart once your four holdings are in place. A Beat leaves no log, so it counts from a receipt read here, or a tx you give."},
+	{"id": "war", "title": "Ready for WORLD", "call": "CHEON.Su + META.Beat, as WORLD.Code calls them", "need": {"move": "war"},
+		"plain": "At one of your QINGs, Beat passes and your roll is 1 or more: on the day WORLD opens, a Code there takes an empty cell. Checked now, from your wallet; nothing is sent."},
 	{"id": "week", "title": "Seven days running", "call": "a Su a day for a week", "need": {"streak": 7},
 		"plain": "Seven DysnomiaTime days in a row with a move that mints your YUE."},
 	{"id": "ten", "title": "Ten QINGs", "call": "CHEON.Su at ten QINGs", "need": {"bars": 10},
@@ -159,10 +162,13 @@ static func moves_now() -> Dictionary:
 	var ml: MoveLog = Session.moves if Session.moves != null else (MoveLog.of_cache(Session.wallet) if Session.wallet != "" else MoveLog.new())
 	if Session.wallet != "":  # a journey finishes on this machine at any time: read its book each time (a small file)
 		ml.journey = MoveLog.journey_in([JourneyBook.current(Session.wallet)] + JourneyBook.past(Session.wallet))
+	var mf := ml.facts()
+	mf["war"] = Session.war_ready.get("ready") if not Session.war_ready.is_empty() else null
+	var notes := move_notes(ml)
+	notes["war"] = String(Session.war_ready.get("note", "")) if not Session.war_ready.is_empty() else "checked once your bars are read"
 	return {
-		"facts": moves_facts(bars_n, r.best if rec_ok else -1, r.complete if rec_ok else false, leads, Session.ladder_rank, Session.ladder_ok,
-			ml.facts()),
-		"have": moves_have(bars_n, r.best if rec_ok else -1, leads, Session.ladder_rank, move_notes(ml)),
+		"facts": moves_facts(bars_n, r.best if rec_ok else -1, r.complete if rec_ok else false, leads, Session.ladder_rank, Session.ladder_ok, mf),
+		"have": moves_have(bars_n, r.best if rec_ok else -1, leads, Session.ladder_rank, notes),
 	}
 
 
@@ -186,7 +192,7 @@ static func move_notes(ml: MoveLog) -> Dictionary:
 	return out
 
 
-## Pure: the level you stand at, 0…14: the beginning's required levels done, then each move level done in order.
+## Pure: the level you stand at, 0…21 (eight required + thirteen moves): the beginning's required levels done, then each move level done in order.
 static func level_of(facts: Dictionary, moves: Dictionary) -> int:
 	var n := 0
 	for L in LEVELS:

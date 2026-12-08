@@ -10,17 +10,25 @@ extends RefCounted
 ## Guests have no party (a party is between wallets the server has proved). Names are what the players' games claimed;
 ## clients show the chain's name for each wallet (LauNames), as everywhere.
 ## Nothing here is a chain fact: a party is company, never a score or a share of anything.
+## The muster (WP 14.5, LEARNINGS §81): a member marks one cell of the war table's 9 × 9 board round the party's QING
+## (an offset from its centre, |di|, |dj| ≤ MARK_HALF) as the party's target; the server keeps one mark per party and
+## tells every member. Coordination only: a mark is a word between friends, never a claim, an owner or a chain fact
+## (a cell's only holder is the last Code's receipt). A new mark replaces the old; "clear" drops it; it ends with the party.
 ##
 ##   C_PARTY_LEAVE (client → server) [62] json {}                          "I go alone"
-##   S_PARTY       (server → member) [122] json {party: {id, qing, members: [{w, n}]}}   (members [] = no party)
+##   C_PARTY_MARK  (client → server) [63] json {di, dj} | {clear: true}    "this cell, friends" (feature "muster")
+##   S_PARTY       (server → member) [122] json {party: {id, qing, members: [{w, n}], mark?: {di, dj, by}}}
+##                                                                         (members [] = no party)
 ##
 ## Pure: the server keeps one book (an instance); the client and the tests share the codes and `clean`.
 
 const C_PARTY_LEAVE := 62
+const C_PARTY_MARK := 63
 const S_PARTY := 122
-## Listed in S_WELCOME "features" by a server that forms parties; a client sends C_PARTY_LEAVE only to such a server.
-const FEATURES := ["party"]
-const SIZES := {C_PARTY_LEAVE: 32}
+## Listed in S_WELCOME "features": "party" = forms parties (C_PARTY_LEAVE), "muster" = keeps a party's mark (C_PARTY_MARK).
+const FEATURES := ["party", "muster"]
+const SIZES := {C_PARTY_LEAVE: 32, C_PARTY_MARK: 64}
+const MARK_HALF := 4       ## the war table's board: 9 × 9 cells round the QING's centre (WorldRules.BOARD_HALF)
 
 const MAX := 3             ## her 3-Kid Coop
 const WINDOW_S := 90.0     ## arrivals this close to a party's first count as together
@@ -38,6 +46,26 @@ static func size_ok(msg: PackedByteArray) -> bool:
 
 static func leave_msg() -> PackedByteArray:
 	return NetProto.json_msg(C_PARTY_LEAVE, {})
+
+
+## "This cell, friends": an offset from the party QING's centre; clear = drop the mark.
+static func mark_msg(di: int, dj: int, clear: bool = false) -> PackedByteArray:
+	return NetProto.json_msg(C_PARTY_MARK, {"clear": true} if clear else {"di": di, "dj": dj})
+
+
+## Pure: a C_PARTY_MARK body → {clear: true} | {di, dj} | {} (malformed or off the board).
+static func mark_of(b: Dictionary) -> Dictionary:
+	if b.get("clear", false) == true:
+		return {"clear": true}
+	var di = b.get("di")
+	var dj = b.get("dj")
+	if not (di is int or di is float) or not (dj is int or dj is float):
+		return {}
+	if float(di) != floor(float(di)) or float(dj) != floor(float(dj)):
+		return {}
+	if absi(int(di)) > MARK_HALF or absi(int(dj)) > MARK_HALF:
+		return {}
+	return {"di": int(di), "dj": int(dj)}
 
 
 ## The QING a room belongs to ("0xq/arcade" → "0xq").
@@ -65,7 +93,14 @@ static func clean(b: Dictionary) -> Dictionary:
 	var q := NetProto.clean_wallet(NetProto.str_of(p.get("qing", "")))
 	if out.size() < 2 or q == "":
 		return {}
-	return {"id": NetProto.str_of(p.get("id", "")).left(16), "qing": q, "members": out}
+	var res := {"id": NetProto.str_of(p.get("id", "")).left(16), "qing": q, "members": out}
+	var mk = p.get("mark", null)
+	if mk is Dictionary:
+		var m := mark_of(mk)
+		var by := NetProto.clean_wallet(NetProto.str_of(mk.get("by", "")))
+		if m.has("di") and out.any(func(x): return x["w"] == by):
+			res["mark"] = {"di": m["di"], "dj": m["dj"], "by": by}  # only a member's mark, on the board
+	return res
 
 
 # --- The book (server) -------------------------------------------------------------------------------------------------
@@ -153,6 +188,8 @@ func notice(pid: String, gone: String = "") -> Array:
 	if gone != "":
 		to2.append(gone)  # the one who left hears they are out
 	var body := {"party": {"id": pid, "qing": p["qing"], "members": ms if ms.size() >= 2 else []}}
+	if p.has("mark") and ms.size() >= 2:
+		body["party"]["mark"] = {"di": p["mark"]["di"], "dj": p["mark"]["dj"], "by": p["mark"]["by"]}
 	return [to2, body]
 
 
@@ -161,6 +198,28 @@ func tick(now: float) -> void:
 	for w in expect.keys():
 		if now > float(expect[w]["until"]):
 			expect.erase(w)
+
+
+## `wallet` marks a cell for its party, or clears the mark. Returns [the party's id] when it changed, else [] (not in a
+## party, off the board, or the same mark again).
+func mark(wallet: String, m: Dictionary, now: float) -> Array:
+	var w := wallet.to_lower()
+	var pid: String = of.get(w, "")
+	if pid == "" or not parties.has(pid) or m.is_empty():
+		return []
+	var p: Dictionary = parties[pid]
+	if (p["members"] as Array).size() < 2:
+		return []  # a party of one (still open for arrivals) is no party: nobody to tell
+	if m.get("clear", false) == true:
+		if not p.has("mark"):
+			return []
+		p.erase("mark")
+		return [pid]
+	var old: Dictionary = p.get("mark", {})
+	if not old.is_empty() and int(old["di"]) == int(m["di"]) and int(old["dj"]) == int(m["dj"]):
+		return []
+	p["mark"] = {"di": int(m["di"]), "dj": int(m["dj"]), "by": w, "at": now}
+	return [pid]
 
 
 # --- Words (client) -----------------------------------------------------------------------------------------------------
@@ -192,6 +251,36 @@ static func change_text(before: Dictionary, after: Dictionary, me: String) -> St
 	if parts.is_empty():
 		return ""
 	return "%s · a party of %d" % [", ".join(parts), (after["members"] as Array).size()]
+
+
+## The room line for a change of the party's mark ("" when it did not change): who marked which cell, or cleared it.
+## Always says what a mark is: a target between friends, not a claim.
+static func mark_text(before: Dictionary, after: Dictionary, me: String) -> String:
+	var b: Dictionary = before.get("mark", {}) if String(before.get("id", "")) == String(after.get("id", "")) else {}
+	var a: Dictionary = after.get("mark", {})
+	if after.is_empty() or (a.is_empty() and b.is_empty()):
+		return ""
+	if not a.is_empty() and not b.is_empty() and a["di"] == b["di"] and a["dj"] == b["dj"] and a["by"] == b["by"]:
+		return ""
+	if a.is_empty():
+		return "the party's mark is cleared"
+	var who := "you" if String(a["by"]) == me.to_lower() else _name_of(after, String(a["by"]))
+	return "%s marked cell %s for the party · a target, not a claim (the war table)" % [who, cell_words(int(a["di"]), int(a["dj"]))]
+
+
+## "(+1, −2)" from the centre; "the centre" for (0, 0).
+static func cell_words(di: int, dj: int) -> String:
+	if di == 0 and dj == 0:
+		return "the centre"
+	var f := func(v: int) -> String: return ("+%d" % v) if v > 0 else ("−%d" % -v if v < 0 else "0")
+	return "(%s, %s)" % [f.call(di), f.call(dj)]
+
+
+static func _name_of(pt: Dictionary, w: String) -> String:
+	for m in pt.get("members", []):
+		if String(m["w"]) == w:
+			return String(m["n"]) if String(m["n"]) != "" else NetProto.short_wallet(w)
+	return NetProto.short_wallet(w)
 
 
 static func _others(pt: Dictionary, me: String) -> Array:
