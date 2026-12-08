@@ -556,7 +556,7 @@ P12 [x] 12.0 [x] 12.1 [x] 12.2 [x] 12.3 [x] 12.4 [x] 12.5 [x] 12.6   (2026-12-05
 P13 [x] 13.1 [x] 13.2 [x] 13.3 [x] 13.4 [x] 13.5 [x] 13.6 [x] 13.7 [x] 13.8 [x] 13.9 [x] 13.10 [x] 13.11 [x] 13.12 [x] 13.13   (2026-12-07; the spine: your bars are your deck)
 P14 [x] 14.1 [x] 14.2 [x] 14.3 [x] 14.4 [x] 14.5 [x] 14.6   (2026-12-08; WORLD and WAR prep, previews until launch)
 P15 [x] 15.1 [x] 15.2 [x] 15.3 [x] 15.4 [x] 15.5 [x] 15.6 [x] 15.7 [x] 15.8 [x] 15.9 [x] 15.10 [x] 15.11 [x] 15.12   (2026-12-08; the town between visits, from the ideas list)
-P16 [x] 16.1 [x] 16.2 [ ] 16.3 [ ] 16.4   (2026-12-08; finish the loops)
+P16 [x] 16.1 [x] 16.2 [x] 16.3 [ ] 16.4   (2026-12-08; finish the loops)
 ```
 
 ---
@@ -820,7 +820,9 @@ simulate → sign → receipt → re-read, never a payee from text, unread is "�
   bell, its button opens "Where to keep it"), and "While you were away" lists gifts to your LAU from AFFECTION and
   Fornax Transfer logs since your baseline (from, amount, block; the giver named by the chain). Only a person's wallet
   gives: a contract's transfer (a distributor paying many LAUs in one transaction, found live) is a fact, not a gift.
-- **16.3 The week's weather, so far** [ ] (ideas §8 #34, in the form the chain allows). Not "this week's big storm" (the
+- **16.3 The week's weather, so far** [x] (ideas §8 #34, in the form the chain allows; done 2026-12-08, LEARNINGS §96,
+  SERVER.md §8i: `WeatherLog` on the server, `WeatherWeek` pure, the front door's "THE WEEK SO FAR", the site's download
+  page; the record among equals is the latest, with a count of ties). Not "this week's big storm" (the
   future windows' hashes do not exist yet): the game server logs each 180-block window's first block hash as it is
   mined and keeps 7 days; `C_INFO` adds the week so far (the strongest storm, shower, flare, frost and eclipse, each
   with its QING and deciding block); the site's pulse node serves it on `/api/game-live` (entropy-ai-pulse `pulse-node/`).

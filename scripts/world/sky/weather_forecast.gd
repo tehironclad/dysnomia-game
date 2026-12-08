@@ -78,11 +78,36 @@ static func draw(hash_hex: String, address: String, salt: int) -> int:
 ## exclusive; a clear window has start = end = -1. The same inputs always give the same
 ## forecast, on every machine.
 static func decide(hash_hex: String, address: String, start: int) -> Dictionary:
-	var out := {"kind": "clear", "start": -1, "end": -1, "strength": 0.0, "azimuth_deg": 0.0,
-		"elevation_deg": 0.0, "window": window_of(start), "hash": hash_hex.to_lower()}
 	if not _is_hash(hash_hex):
+		return _clear(hash_hex, start)
+	return decide_mixed(hash_mix(hash_hex), address_mix(address), hash_hex, start)
+
+
+## The draws `decide` takes from a window hash (salts 1…6) and from an address (salts 101…106), so a whole
+## registry can be decided for one window (WeatherWeek, WeatherBoard) without mixing the same hash 942 times.
+static func hash_mix(hash_hex: String) -> PackedInt64Array:
+	var h := BigInt.from_hex(hash_hex)
+	var out := PackedInt64Array()
+	for salt in range(1, 7):
+		out.append(DeepField.mix(h, salt))
+	return out
+
+
+static func address_mix(address: String) -> PackedInt64Array:
+	var a := BigInt.from_hex(address)
+	var out := PackedInt64Array()
+	for salt in range(1, 7):
+		out.append(DeepField.mix(a, salt + 100))
+	return out
+
+
+## `decide` from the mixes (hash_mix, address_mix): the same forecast, the same numbers, on every machine.
+static func decide_mixed(hm: PackedInt64Array, am: PackedInt64Array, hash_hex: String, start: int) -> Dictionary:
+	var out := _clear(hash_hex, start)
+	if hm.size() < 6 or am.size() < 6:
 		return out
-	var roll := draw(hash_hex, address, 1) % 100
+	var d := func(salt: int) -> int: return (hm[salt - 1] ^ am[salt - 1]) & 0xFFFFFFFF
+	var roll: int = d.call(1) % 100
 	var edge := 0
 	for k in [["storm", STORM_PCT], ["meteors", METEORS_PCT], ["flare", FLARE_PCT], ["frost", FROST_PCT], ["eclipse", ECLIPSE_PCT]]:
 		edge += int(k[1])
@@ -93,15 +118,20 @@ static func decide(hash_hex: String, address: String, start: int) -> Dictionary:
 		return out
 	var min_len: int = SPANS[out["kind"]][0]
 	var span: int = SPANS[out["kind"]][1]
-	var length := min_len + draw(hash_hex, address, 3) % (span + 1)
+	var length: int = min_len + d.call(3) % (span + 1)
 	var latest := WINDOW_BLOCKS - TAIL_KEEP_BLOCKS - length
-	var offset := LEAD_MIN_BLOCKS + draw(hash_hex, address, 2) % maxi(1, latest - LEAD_MIN_BLOCKS)
+	var offset: int = LEAD_MIN_BLOCKS + d.call(2) % maxi(1, latest - LEAD_MIN_BLOCKS)
 	out["start"] = window_start(start) + offset
 	out["end"] = out["start"] + length
-	out["strength"] = 0.5 + float(draw(hash_hex, address, 4) % 101) / 200.0  # 0.5 … 1.0
-	out["azimuth_deg"] = float(draw(hash_hex, address, 5) % 360)
-	out["elevation_deg"] = 25.0 + float(draw(hash_hex, address, 6) % 41)      # a shower's radiant
+	out["strength"] = 0.5 + float(d.call(4) % 101) / 200.0  # 0.5 … 1.0
+	out["azimuth_deg"] = float(d.call(5) % 360)
+	out["elevation_deg"] = 25.0 + float(d.call(6) % 41)      # a shower's radiant
 	return out
+
+
+static func _clear(hash_hex: String, start: int) -> Dictionary:
+	return {"kind": "clear", "start": -1, "end": -1, "strength": 0.0, "azimuth_deg": 0.0,
+		"elevation_deg": 0.0, "window": window_of(start), "hash": hash_hex.to_lower()}
 
 
 ## Where `head` stands against a forecast: {kind, phase: before|during|after|clear,

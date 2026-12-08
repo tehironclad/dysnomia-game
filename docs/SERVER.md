@@ -215,6 +215,10 @@ then cuts them by season (`SeasonBoard`: a round counts for the season it was po
 in it too). Rows have the shape of the other boards; `check` says "verified: room line replayed from its ticket (season
 N, to block B)". A failed read answers `ok: false` with the reason, never an empty board in its place.
 
+**The week's weather (WP 16.3, §8i).** `S_INFO` also carries the past week's weather (the strongest storm, shower, solar
+storm, frost and eclipse across every QING, each with its QING and deciding block), which the node serves on
+`/api/game-live` as `weatherWeek` and the site's download page shows. Start the server with `--no-weather` to leave it out.
+
 ## 5c. Telegram: bridge Sunny's Pub to the game
 
 The game server can bridge **one Telegram group** (Sunny's Pub) both ways: the group's lines show in the game
@@ -356,8 +360,8 @@ One WebSocket **binary** message is `[type u8][body]`, little-endian. The code i
   - `C_CHAT {text}`, relayed as `S_CHAT {id, wallet, name, text, pos}`
   - `C_LB_TOP` / `C_LB_SUBMIT`, answered by `S_LB`
   - `C_INFO {req}`, answered by `S_INFO {req, server, v, uptime_s, connections, players, signed_in, guests,
-    rooms: [{room, players}], boards: [{board, rows}]}`. Guests may ask. It returns counts only. The welcome lists
-    `"features": ["info"]`.
+    rooms: [{room, players}], boards: [{board, rows}], weather_week?}`. Guests may ask. It returns counts only (and
+    the past week's weather, from block hashes: §8i). The welcome lists `"features": ["info"]`.
   - `S_NOTICE {code, text}`
   - The activity feed (§8c, its own message numbers like bumps; the welcome lists `"events"`): `C_PLACE` (41)
     `{place, room}`, `C_CLAIM` (42) `{claim, room}`, and `S_EVENT` (105) `{ev: {k, w, n, …}}`.
@@ -655,3 +659,34 @@ booth and plays a direct song link; everyone at that booth who opted in hears it
   and every 3 s seeks back if it is more than 0.3 s out of step (`NetJukebox.drift_seek`). Off: a ticker line says who
   plays what. Leaving the place stops it; your own music comes back if it was on.
 - The chat bar: `/dj` (take the booth), `/dj <link> [title]`, `/dj stop`, `/dj off`, only in a place with a booth.
+
+## 8i. The week's weather, so far (for developers)
+
+WP 16.3 (LEARNINGS §96): each 180-block window's weather is decided by its first block hash (`WeatherForecast`). The
+server keeps the past week of them; nobody can keep next week's, because those blocks are not mined yet.
+- `WeatherLog` (`scripts/net/server/weather_log.gd`, on by default in `server_main`; `--no-weather` turns it off; test
+  servers never read the chain). Once a window's last block is mined it reads the window's first block
+  (`eth_getBlockByNumber`, number and hash checked), and summarizes it across every QING founded by then
+  (`WeatherWeek.summarize`: per kind, the count and the strongest). It only summarizes a window once the registry's
+  NewQing cursor has passed it (`Registry.cursor_block`), so no QING of that window is left out.
+- It keeps 336 windows (7 days at ~10 s blocks) in `<data>/weather_week.json`, written atomically every minute and on
+  stop. After a restart or an outage, the missing windows are read back from the chain, newest first, three requests at a
+  time (separate requests, never a JSON-RPC batch); the whole week takes about a minute. An unread window counts as
+  unread, never as clear: the body says "290 of 336".
+- `S_INFO.weather_week` = `WeatherWeek.to_wire`: `{v: 1, head, from, to, windows, expected, qings, counts: {kind: n},
+  best: {kind: {qing, name, strength (500–1000 thousandths), blocks, at, deciding, hash, azimuth, ties}}, source,
+  note?}`. `name` is the registry's (≤ 48 chars, cut with "…"); `note` says why windows are missing. The week has only
+  windows whose every block is mined. **The record:** the higher strength, then the longer event; strength has 101
+  steps, so full strength at full length comes round dozens of times a week. Among equals the LATEST wins (then the
+  lower address), and `ties` counts how many were as strong. The record moves forward, and never jumps back when the
+  oldest window leaves the week.
+- Every reader checks the body (`WeatherWeek.from_wire`; the node's `cleanWeatherWeek`): typed fields, a known kind,
+  a well-formed address and hash, a deciding block that starts a window inside the week, the event inside its window,
+  and ties no more than the count. A bad record is dropped; the rest stays.
+- Clients: `Net.weather_week()` → the front door's "THE WEEK SO FAR" under "Weather now" (one row per kind; the
+  tooltip has the deciding block and hash; Go warps there). Offline, or a server without the week: nothing is shown.
+- The node (entropy-ai-pulse `pulse-node/game-bridge.js`): `snapshot().weatherWeek` on `/api/game-live`. It is kept 2 h
+  after the last `S_INFO`: it is about mined blocks, so it doesn't go stale like the counts. The download page's
+  Weather section shows it ("This week on Dysnomia, so far").
+- Checks: `tests/test_weather_week.gd`, `tools/net_selftest.gd` (the welcome feature, S_INFO end to end, the size),
+  `api/tests/pulse-node.test.js`.

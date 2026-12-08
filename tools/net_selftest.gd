@@ -79,6 +79,42 @@ func got_ev(label: String, k: String, w: String = "") -> Array:
 	return (evs.get(label, []) as Array).filter(func(e): return e["k"] == k and (w == "" or e.get("w", "") == w))
 
 
+## WP 16.3: the week's weather over S_INFO. The test server never reads the chain (weather_on false): the window
+## summaries are fed by hand, exactly as WeatherLog stores them, and the client checks what arrives with from_wire.
+func _weather_week(a) -> void:
+	ok(a.features.has("weather_week"), "the welcome lists the weather_week feature")
+	ok(not server.info(1, server._now()).has("weather_week"), "no week read: S_INFO carries no weather (nothing invented)")
+	var rows: Array = []
+	for i in 40:
+		rows.append({"address": "0x%040x" % (0x5000 + i * 104729), "block": 0})
+	var head := 2000 * WeatherForecast.WINDOW_BLOCKS + 7
+	for w in range(1999, 1979, -1):
+		var h := "0x" + ("%064x" % (w * 2654435761 + 99)).right(64)
+		server.weather.summaries[w] = WeatherWeek.summarize(h, w * WeatherForecast.WINDOW_BLOCKS, rows)
+	server.weather.head = head
+	var wk := WeatherWeek.week(server.weather.summaries, head)
+	var got := []
+	a.info_received.connect(func(inf): got.append(inf), CONNECT_ONE_SHOT)
+	a.ask_info()
+	var t0 := Time.get_ticks_msec()
+	while got.is_empty() and Time.get_ticks_msec() - t0 < 3000:
+		await process_frame
+	ok(not got.is_empty(), "S_INFO arrives")
+	if got.is_empty():
+		return
+	var back := WeatherWeek.from_wire(got[0].get("weather_week"))
+	ok(not back.is_empty() and int(back["windows"]) == 20 and int(back["expected"]) == WeatherWeek.WEEK_WINDOWS and int(back["head"]) == head,
+		"S_INFO carries the week so far: 20 of 336 windows, to the last complete one (%s)" % JSON.stringify(got[0].get("weather_week", {})).left(140))
+	var same: bool = not back.is_empty() and back["best"].size() == wk["best"].size()
+	for k in wk["best"]:
+		same = same and back["best"].has(k) and back["best"][k]["qing"] == wk["best"][k]["q"] and int(back["best"][k]["deciding"]) == int(wk["best"][k]["deciding"]) \
+			and int(back["best"][k]["strength"]) == int(wk["best"][k]["st"])
+	ok(same, "each kind's strongest arrives with its QING, strength and deciding block")
+	ok(NetProto.json_msg(NetProto.S_INFO, got[0]).size() < NetProto.MAX_MESSAGE / 2, "S_INFO with the week stays well under the message limit")
+	server.weather.summaries.clear()
+	server.weather.head = -1
+
+
 func _run() -> void:
 	Engine.max_fps = 120
 	var url := ""
@@ -96,6 +132,7 @@ func _run() -> void:
 		server.quiet = true
 		DirAccess.remove_absolute(ProjectSettings.globalize_path("user://server_selftest/leaderboards.json"))
 		DirAccess.remove_absolute(ProjectSettings.globalize_path("user://server_selftest/daily.json"))
+		DirAccess.remove_absolute(ProjectSettings.globalize_path("user://server_selftest/weather_week.json"))
 		root.add_child(server)
 		var up: bool = server.start()
 		ok(up, "server listens on 127.0.0.1:%d" % port)
@@ -278,6 +315,7 @@ func _run() -> void:
 		ok((inf["boards"] as Array).any(func(r): return r["board"] == board and int(r["rows"]) == 1), "info lists the board with its row count")
 		ok(not JSON.stringify(inf).contains(a.wallet.trim_prefix("0x")), "info names no wallet")
 		ok(NetProto.size_ok(NetProto.json_msg(NetProto.C_INFO, {"req": 123456})), "a C_INFO request fits its size limit")
+		await _weather_week(a)
 
 	# ── bumps (NetBump): running into another player ──
 	ok(a.features.has("bump"), "the welcome lists the bump feature")

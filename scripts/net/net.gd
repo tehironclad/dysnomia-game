@@ -335,6 +335,14 @@ func room_counts() -> Array:
 	return client.last_info["rooms"]
 
 
+## WP 16.3: the week's weather so far as the game server last told it (S_INFO "weather_week", checked by
+## WeatherWeek.from_wire); {} offline, unasked, or from a server that doesn't keep it.
+func weather_week() -> Dictionary:
+	if client == null or not is_online():
+		return {}
+	return WeatherWeek.from_wire(client.last_info.get("weather_week"))
+
+
 func ask_info() -> void:
 	if client and is_online():
 		client.ask_info()

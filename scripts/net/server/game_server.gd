@@ -79,6 +79,8 @@ var proxy_ip_param := ""
 
 var lb: Leaderboards
 var daily: DailyServer         # the daily challenge (NetDaily): attempts, replays, its boards
+var weather: WeatherLog        # the week's weather, so far (WP 16.3): window hashes read from the chain, 7 days kept
+var weather_on := false        # server_main turns it on (a test server never reads the chain)
 var stats := {"connections": 0, "auths": 0, "auth_failures": 0, "chats": 0, "voice_frames": 0, "states": 0,
 	"bytes_in": 0, "bytes_out": 0, "kicked": 0, "throttled": 0, "refused": 0, "invites": 0, "matches": 0, "moves": 0}
 var invites := InviteBook.new()
@@ -180,6 +182,7 @@ func start() -> bool:
 	lb.add_verifier("*fair:*", FairVerifier.verify)
 	lb.add_verifier("daily:*", DailyServer.refuse_plain)
 	daily = DailyServer.new(self, data_dir.path_join("daily.json"))
+	weather = WeatherLog.new(self, data_dir.path_join("weather_week.json"), weather_on)
 	_load_tokens()
 	_start_telegram()
 	boot_id =Crypto.new().generate_random_bytes(6).hex_encode()
@@ -206,6 +209,8 @@ func stop() -> void:
 	_tcp.stop()
 	if daily:
 		daily.stop()
+	if weather:
+		weather.save()
 	if telegram:
 		telegram.save_now()
 	if lb:
@@ -291,6 +296,8 @@ func _process(delta: float) -> void:
 		_broadcast_states()
 	if daily:
 		daily.process(now)
+	if weather:
+		weather.process(now)
 	if now - _save_at > 10.0:
 		_save_at = now
 		lb.save()
@@ -416,7 +423,7 @@ func _poll_peer(p: Peer, now: float) -> void:
 		# current clients build the text themselves from nonce + issued and their own host.
 		_send(p, NetProto.json_msg(NetProto.S_WELCOME, {"id": p.id, "nonce": p.nonce, "issued": p.issued, "server": NetProto.login_name(server_name),
 			"v": NetProto.VERSION, "login": NetProto.login_message(server_name, p.host, p.nonce, p.issued), "voice_radius": voice_radius, "boot": boot_id,
-			"features": NetProto.FEATURES + NetBump.FEATURES + NetEvents.FEATURES + NetDaily.FEATURES + NetJukebox.FEATURES + NetParty.FEATURES + NetWatch.FEATURES + _tg_features()}))
+			"features": NetProto.FEATURES + NetBump.FEATURES + NetEvents.FEATURES + NetDaily.FEATURES + NetJukebox.FEATURES + NetParty.FEATURES + NetWatch.FEATURES + WeatherLog.FEATURES + _tg_features()}))
 		if telegram and telegram.enabled():
 			_send(p, NetTg.history_msg(telegram.history))
 	var n := 0
@@ -657,9 +664,13 @@ func info(req: int, now: float) -> Dictionary:
 	for id in lb.boards:
 		boards.append({"board": id, "rows": (lb.boards[id] as Array).size()})
 	boards.sort_custom(func(a, b): return int(a["rows"]) > int(b["rows"]))
-	return {"req": req, "server": server_name, "v": NetProto.VERSION, "uptime_s": int(now - _started_s),
+	var out := {"req": req, "server": server_name, "v": NetProto.VERSION, "uptime_s": int(now - _started_s),
 		"connections": _peers.size(), "players": players, "signed_in": signed_in, "guests": players - signed_in,
 		"rooms": rooms.slice(0, 200), "boards": boards.slice(0, 200)}
+	var ww := weather.wire() if weather else {}
+	if not ww.is_empty():
+		out["weather_week"] = ww  # WP 16.3: the week so far, from the window hashes this server read
+	return out
 
 
 func _set_profile(p: Peer, b: Dictionary) -> void:

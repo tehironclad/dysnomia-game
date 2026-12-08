@@ -3437,3 +3437,27 @@ her contract listing (entropy-ai-pulse `dysnomia-knowledge.js` worldContract / w
   signed, checked move; nothing is moved for them.
 - Tests: `tests/test_gift.gd` (incoming, people, names), `tests/test_away.gd` (the card, the floor, the cursor, the
   toast words), `tests/test_note_action.gd`. Live: `tools/live_away.gd` reads the section (quiet when none came).
+
+## 96. The week's weather, so far (2026-12-08, WP 16.3; SERVER.md §8i)
+
+- **Only the past is knowable.** A window's weather is decided by its first block hash, mixed with each QING's address
+  (`WeatherForecast`). Next week's hashes don't exist yet, so this feature only reports what has already happened.
+  The week is the last 336 windows whose every block is mined (`WeatherWeek.last_complete`: block 179 ends window 0).
+  The window under way is never in it, even when its event is already over.
+- **One window across 943 QINGs in ~8 ms.** `decide` splits into `hash_mix` (salts 1–6, once per window) and
+  `address_mix` (salts 101–106, once per QING, cached by `WeatherLog`), then `decide_mixed`. It gives exactly the same
+  forecast: `tests/test_weather_week.gd` checks it against `draw`, and the split was checked against the old `decide` on
+  7,200 forecasts.
+- **The record, and why ties.** The strongest is the higher strength, then the longer event. Strength has 101 steps
+  (0.5…1.0), so in a live week every kind reached 100% at its longest length between 16 and 82 times. A rule of "first
+  of the equals" kept the record in the oldest window, and the record then moved every half hour as that window left
+  the week. Now the LATEST of the equals holds it (then the lower address), and `ties` says "the latest of 41 this
+  strong". The rule is the same on every machine.
+- **Founded by then.** A window counts only the QINGs whose NewQing block is at or before its first block, and it waits
+  until the registry's cursor has passed it. Otherwise a QING read late would be missing from a window for good.
+- **Live (2026-12-08, head 28,253,159):** the server read all 336 windows from the public node in ~67 s (3 in parallel),
+  943 QINGs, 56,621 dust storms · 88,794 showers · 25,386 solar storms · 22,287 frosts · 15,787 eclipses. The records:
+  Shell City's storm (from the W, 41 as strong), irc.debian.org#pulsechain QING's shower (82), CAIRO QING's eclipse
+  (18). After a restart it read 112 windows back from its file. The week adds ~1.5 KB to S_INFO (1.7 KB in all, against a 16 KB message limit).
+- Never shown offline or invented: the front door's "THE WEEK SO FAR" appears only with a server's checked body; the
+  site's block stays hidden without one.

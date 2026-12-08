@@ -80,6 +80,7 @@ var _weather_t := 0.0
 var _weather_hash := ""
 var _weather_start := -1
 var _weather_reading := false
+var _week_box: VBoxContainer  ## WP 16.3: the week so far, from the game server's S_INFO (WeatherWeek); hidden without it
 const WEATHER_EVERY_S := 30.0
 const WEATHER_ROWS := 2
 
@@ -116,7 +117,7 @@ func _ready() -> void:
 	_check_update()
 	_start_net_soon()
 	if Net.client and Net.client.has_signal("info_received"):
-		Net.client.info_received.connect(func(_i): _refresh_identity())  # Explore: where people are now
+		Net.client.info_received.connect(func(_i): _refresh_identity(); _show_week())  # Explore: where people are now; the week's weather
 	# Arrival: fade the doors in; a step elsewhere may have asked for a panel
 	_left.modulate.a = 0.0
 	create_tween().tween_property(_left, "modulate:a", 1.0, 0.7).set_delay(0.15)
@@ -926,6 +927,10 @@ func _build_bottom() -> void:
 	_weather_box.add_theme_constant_override("separation", 2)
 	col.add_child(_weather_box)
 	_refresh_weather()
+	_week_box = VBoxContainer.new()
+	_week_box.add_theme_constant_override("separation", 2)
+	_week_box.visible = false
+	col.add_child(_week_box)
 	# News, bottom left
 	_news = _label("", "MonoLabel", DeepFieldTheme.FS_CAPTION)
 	# As wide as the doors (it ran under the globe's labels) and growing upward from the strip.
@@ -1080,6 +1085,50 @@ func _show_weather(evs: Array, head: int) -> void:
 		var addr := String(ev["address"])
 		b.pressed.connect(func(): Warp.to(get_tree(), addr))
 		row.add_child(b)
+
+
+## WP 16.3: the week so far, the strongest of each kind across every QING, as the game server read it from each window's first
+## block hash (Net.weather_week). Offline, or a server that doesn't keep it: nothing is shown (never a made-up week).
+func _show_week() -> void:
+	if _week_box == null:
+		return
+	for c in _week_box.get_children():
+		c.queue_free()
+	var wk: Dictionary = Net.weather_week() if Net.has_method("weather_week") else {}
+	_week_box.visible = not wk.is_empty() and not (wk["best"] as Dictionary).is_empty()
+	if not _week_box.visible:
+		return
+	var n := int(wk["windows"])
+	var e := int(wk["expected"])
+	var k := _label("THE WEEK SO FAR · %s" % ("strongest of each" if n == e else "%d of %d half hours read" % [n, e]), "MutedLabel", DeepFieldTheme.FS_CAPTION, false)
+	k.add_theme_color_override("font_color", DeepFieldTheme.ICE)
+	k.tooltip_text = "%s.\nThe strongest of each kind across every QING, decided by each half hour's first block hash; the game server read them once each window was over. Next week's weather doesn't exist yet: its blocks aren't mined." % WeatherWeek.header(wk)
+	k.mouse_filter = Control.MOUSE_FILTER_PASS
+	_week_box.add_child(k)
+	for kind in WeatherWeek.KINDS:
+		var b: Dictionary = wk["best"].get(kind, {})
+		if b.is_empty():
+			continue
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 8)
+		_week_box.add_child(row)
+		var nm := String(b["name"]) if String(b["name"]) != "" else NetProto.short_wallet(String(b["qing"]))
+		var l := _label("%s · %s · %d%% ~%s" % [WeatherForecast.name_of(kind, true), nm, int(b["strength"]) / 10, WeatherForecast.minutes(int(b["blocks"]))],
+			"MonoLabel", DeepFieldTheme.FS_CAPTION, false)
+		l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		l.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		l.tooltip_text = "The strongest %s this week: %s\nDecided by block %s's hash (%s…) · %s this week" % [WeatherForecast.name_of(kind),
+			WeatherWeek.line(kind, b), TokenFormat.group(str(int(b["deciding"]))), String(b["hash"]).left(14), TokenFormat.group(str(int(wk["counts"].get(kind, 0))))]
+		l.mouse_filter = Control.MOUSE_FILTER_PASS
+		l.add_theme_color_override("font_color", WeatherForecast.COLORS.get(kind, Color("#ffe9b0")))
+		row.add_child(l)
+		var go := Button.new()
+		go.text = "Go"
+		go.tooltip_text = "Warp to %s" % nm
+		go.add_theme_font_size_override("font_size", DeepFieldTheme.FS_CAPTION)
+		var addr := String(b["qing"])
+		go.pressed.connect(func(): Warp.to(get_tree(), addr))
+		row.add_child(go)
 
 
 func _sync_featured() -> void:

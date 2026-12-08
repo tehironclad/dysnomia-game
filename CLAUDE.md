@@ -355,7 +355,11 @@
   the fair's lights, the aurora; LEARNINGS §32). Anything lit "at night" takes its night from the sky, never a clock.
 - Front door "Weather now" (`WeatherBoard`, LEARNINGS §31: this window's storms/showers across every QING from one
   window hash; only the current window is knowable, never promise the next), `Config.compact_hud` (`--compact`),
-  the long-trip pad hint in `territory_v2._walk_to`.
+  the long-trip pad hint in `territory_v2._walk_to`. The week so far (WP 16.3, LEARNINGS §96, SERVER.md §8i): the game
+  server's `WeatherLog` reads each finished window's first block hash, keeps 7 days (`WeatherWeek`, pure), and sends
+  the strongest of each kind in `S_INFO.weather_week` (`Net.weather_week()`, the front door's "THE WEEK SO FAR"; the
+  site's `/api/game-live` `weatherWeek`). Only mined windows; unread windows are "N of 336", never clear. Shot
+  `screenshot.gd -- --scene=res://scenes/ui/front_door.tscn --net-url=ws://… --weather-board`.
 - Keys are remappable (`KeyMap`, `user://keys.cfg`, Settings › Controls… `ControlsPanel`, LEARNINGS §30): never read
   a key literal, always `ControlsHelp.key_of`. `ScoreLife` adds a note per block, a swell on bars moved and a kick on
   a Beat over the drone; `Footsteps` (player child) crunches regolith / taps metal per stride (`surface_fn`).

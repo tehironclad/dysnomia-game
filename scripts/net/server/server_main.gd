@@ -7,6 +7,7 @@ extends Node
 ##          --public-host=game.example.com[,other.example] (only if the tunnel rewrites Host)
 ##          --proxy-ip-param=xip (only behind a proxy that SETS that query parameter to the
 ##            player's address, e.g. the pBank box's Caddy from CF-Connecting-IP)
+##          --no-weather (don't read the week's weather from the chain: WeatherLog, WP 16.3)
 
 var server: GameServer
 
@@ -15,6 +16,7 @@ func _ready() -> void:
 	Engine.max_fps = 60  # headless would otherwise spin a whole core
 	server = GameServer.new()
 	server.name = "GameServer"
+	server.weather_on = true
 	for a in OS.get_cmdline_user_args():
 		var kv := a.trim_prefix("--").split("=", true, 1)
 		var v := kv[1] if kv.size() > 1 else ""
@@ -27,6 +29,7 @@ func _ready() -> void:
 			"voice-radius": server.voice_radius = clampf(float(v), 5.0, 500.0)
 			"data": server.data_dir = v
 			"quiet": server.quiet = true
+			"no-weather": server.weather_on = false
 			"proxy-ip-param":
 				# Only a plain name: it is matched against the URL's query keys.
 				server.proxy_ip_param = v if v.is_valid_identifier() else ""
