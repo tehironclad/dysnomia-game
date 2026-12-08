@@ -598,4 +598,8 @@ lists `"party"`.
   server keeps one mark per party (a new one replaces it, the same one again changes nothing, it ends with the party)
   and re-sends `S_PARTY` with `mark: {di, dj, by}` to every member. Clients keep a mark only from a member. A mark is a
   word between friends: never a claim or a chain fact (a cell's only holder is a Code's receipt).
+- The siege (WP 14.6, feature `"siege"`): `C_PARTY_TURN` (64) `{tx}` (0x + 64 hex) from a member of a party with a mark;
+  the server keeps up to 12 distinct hashes with the mark (a new mark or a clear drops them) and re-sends `S_PARTY` with
+  `turns: [{w, tx}]`. It checks the shape only: whether a hash is a turn is decided by each client from the chain
+  (`Siege.prove`: the transaction and its receipt).
 

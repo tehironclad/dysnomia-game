@@ -39,6 +39,7 @@ var _cell := Vector2i(0, 0)  ## the centre: the one cell every reach covers
 var _muster: Label
 var _mark_btn: Button
 var _clear_btn: Button
+var _siege_btn: Button
 
 
 static func open(host: Node, p_territory: Dictionary, p_state: TerritoryState = null) -> WarTable:
@@ -131,13 +132,18 @@ func _init() -> void:
 	mrow.add_theme_constant_override("separation", 8)
 	mid.add_child(mrow)
 	_mark_btn = Button.new()
-	_mark_btn.text = "Mark this cell for my party"
+	_mark_btn.text = "Mark for my party"
 	_mark_btn.pressed.connect(func(): _send_mark(false))
 	mrow.add_child(_mark_btn)
 	_clear_btn = Button.new()
-	_clear_btn.text = "Clear the mark"
+	_clear_btn.text = "Clear mark"
 	_clear_btn.pressed.connect(func(): _send_mark(true))
 	mrow.add_child(_clear_btn)
+	_siege_btn = Button.new()
+	_siege_btn.text = "Siege…"
+	_siege_btn.tooltip_text = "Your party's turn order at the mark: take, then raid; each turn proven by its receipt."
+	_siege_btn.pressed.connect(func(): SiegePanel.open(get_tree().root, territory))
+	mrow.add_child(_siege_btn)
 	_roll = _col(row, 350)
 	var bottom := HBoxContainer.new()
 	bottom.add_theme_constant_override("separation", 12)
@@ -206,6 +212,7 @@ func _fill_muster() -> void:
 	board.queue_redraw()
 	_mark_btn.visible = bool(st["in_party"])
 	_clear_btn.visible = bool(st["in_party"]) and board.mustered
+	_siege_btn.visible = bool(st["in_party"]) and board.mustered
 	_mark_btn.disabled = not bool(st["can_mark"])
 	_mark_btn.tooltip_text = String(st["why"])
 	_clear_btn.disabled = not bool(st["can_send"])

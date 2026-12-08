@@ -476,6 +476,9 @@
   14.5: the level "Ready for WORLD" (`WarReady.probe`: Su + Beat from the wallet at your top QINGs; `Session.war_ready`),
   the launch alert (Alerts kind "world", once per WORLD address), the muster (`NetParty.C_PARTY_MARK` 63, feature
   "muster": a party's target cell on the war table, coordination only, never a claim; shot `--open=war --muster=1,-2`).
+  14.6: `WorldLattice` stands pillars for cells WORLD holds (read with no YUE: territory state) and GWAT bone keeps; the
+  siege (`Siege`, `SiegePanel`; `NetParty.C_PARTY_TURN` 64, feature "siege": tx hashes only, each turn proven by this
+  machine's read of the tx + receipt). Shots `--view=lattice --world-board`, `--open=war --siege=2`.
 - Phase 9 views (LEARNINGS §79): `--guide=acts|money|cascade|notes`, `--rings` (Field), `--cipher[=N]` (the Room), `--lever`,
   `--alias=<name>` (with `--view=swap_panel`). Judge every new panel at 1280×720: nothing off-screen, nothing under `FS_MIN`.
 - Local cards (Phase 13.9, LEARNINGS §72): `FetAtlas.local(record)` = her cards of the land's hexagram (Entropy mod 64); the ATLAS

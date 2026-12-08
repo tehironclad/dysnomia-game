@@ -554,7 +554,7 @@ P11 [x] 11.K [x] 11.P1 [x] 11.P2 [x] 11.P3 [x] 11.P4 [x] 11.W1 [x] 11.W2 [x] 11.
     [x] 11.H1 [x] 11.H2 [x] 11.O   (2026-12-04; her pairs and SHA steps, from her notebook read in full; seen from outside)
 P12 [x] 12.0 [x] 12.1 [x] 12.2 [x] 12.3 [x] 12.4 [x] 12.5 [x] 12.6   (2026-12-05; the player's road: levels first)
 P13 [x] 13.1 [x] 13.2 [x] 13.3 [x] 13.4 [x] 13.5 [x] 13.6 [x] 13.7 [x] 13.8 [x] 13.9 [x] 13.10 [x] 13.11 [x] 13.12 [x] 13.13   (2026-12-07; the spine: your bars are your deck)
-P14 [x] 14.1 [x] 14.2 [x] 14.3 [x] 14.4 [x] 14.5 [ ] 14.6   (2026-12-08; WORLD and WAR prep, previews until launch)
+P14 [x] 14.1 [x] 14.2 [x] 14.3 [x] 14.4 [x] 14.5 [x] 14.6   (2026-12-08; WORLD and WAR prep, previews until launch)
 ```
 
 ---
@@ -721,8 +721,12 @@ taking tokens: cells only grow (LEARNINGS §81).
   `WorldRules.code` takes an empty centre cell; a state, so it can go back to "not yet"), the launch alert (Alerts kind
   "world", once per WORLD address on this computer), the muster (`NetParty.C_PARTY_MARK` 63, feature "muster": one mark
   per party on the 9 × 9 board, a pennant + line on the war table, a free room line; coordination only, never a claim).
-- **14.6 The board in the world** [ ]: cell pillars (banked Hypobar) and GWAT bone keeps on the lattice, lit only by read
-  cells; the siege as a party's turn order (roll, take, raid), each turn a real receipt.
+- **14.6 The board in the world** [x] (LEARNINGS §81): `WorldLattice` stands a lit rod per cell WORLD holds a value for
+  (WorldCells read with no YUE: territory state only; height log-scaled from Bun; a gold ring at a receipt-confirmed take)
+  and GWAT bone keeps round the lattice (registry QINGs with GWAT() true and this QING's keep name, OPEN); nothing before
+  launch. The siege (`Siege` + `SiegePanel`, "Siege…" on the war table): the party in arrival order takes at its mark,
+  then raids; turns' tx hashes pass over the game server (`NetParty.C_PARTY_TURN` 64, feature "siege") and count only
+  when this machine reads the tx and receipt (from the member, to WORLD at the mark / WAR at this QING, status 1).
 
 ## 6. Verification
 

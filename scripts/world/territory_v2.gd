@@ -270,6 +270,7 @@ func _ready() -> void:
 	await _step("development", "Panels and the score…")
 	lattice = WorldLattice.new()
 	lattice.name = "WorldLattice"
+	lattice.territory = territory
 	core.add_child(lattice)
 	lattice.build(DeepField.to_color(terrain.params["color"]))
 	actions.lattice = lattice
@@ -716,6 +717,11 @@ func _frame(view: String) -> void:
 	elif view == "core":
 		camera.position = Vector3(6.0, core_h + 4.0, 34.0)
 		camera.look_at(Vector3(0.0, core_h + 8.0, 0.0))
+		camera.fov = 60.0
+	elif view == "lattice":
+		# The WORLD lattice round the Heart from above: its cells' pillars and the keeps (WorldLattice, WP 14.6)
+		camera.position = Vector3(24.0, core_h + 16.0, 28.0)
+		camera.look_at(Vector3(0.0, core_h + 2.0, -3.0))
 		camera.fov = 60.0
 	elif view == "package":
 		# The QFN-16 package (QfnBody): the south bank's gate, its lamps and pads, the rim beyond

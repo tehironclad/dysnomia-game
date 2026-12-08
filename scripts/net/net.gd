@@ -588,6 +588,20 @@ func mark_for_party(di: int, dj: int, clear: bool = false) -> String:
 	return ""
 
 
+## A siege turn (WP 14.6): your Code's or Faa's tx hash, passed to your party. "" = sent; else why not. Your party's
+## games each read its receipt before they count it (Siege.prove).
+func report_turn(tx: String) -> String:
+	if party.is_empty() or not party.has("mark"):
+		return "No siege: your party needs a mark first."
+	if NetParty.tx_of(tx) == "":
+		return "That is not a transaction hash (0x + 64 hex)."
+	if client == null or not client.has_siege():
+		return "This game server passes no siege turns (no \"siege\")."
+	if not client.send_party_turn(NetParty.tx_of(tx)):
+		return "Not sent (the connection dropped)."
+	return ""
+
+
 # ── Song requests (NetJukebox) ──────────────────────────────────────────────
 
 ## This server relays song requests and this player may send one (signed in, in a room).

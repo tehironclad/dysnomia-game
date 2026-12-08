@@ -572,6 +572,12 @@ func _handle(p: Peer, msg: PackedByteArray, now: float) -> void:
 				return
 			if p.wallet != "":  # a party's mark: coordination between members, never a claim (NetParty)
 				_party_tell(party.mark(p.wallet, NetParty.mark_of(NetProto.json_body(msg)), _now()))
+		NetParty.C_PARTY_TURN:
+			if not p.b_ctrl.take(now):
+				_throttled(p, now)
+				return
+			if p.wallet != "":  # a siege turn's tx: passed on, never judged here (each client reads the receipt)
+				_party_tell(party.turn(p.wallet, NetProto.str_of(NetProto.json_body(msg).get("tx", "")), _now()))
 		NetJukebox.C_SONG:
 			_song(p, msg, now)
 		NetDaily.C_DAILY_START, NetDaily.C_DAILY_SUBMIT, NetDaily.C_DAILY_BOARD:

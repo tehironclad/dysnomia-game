@@ -14,20 +14,26 @@ extends RefCounted
 ## (an offset from its centre, |di|, |dj| ≤ MARK_HALF) as the party's target; the server keeps one mark per party and
 ## tells every member. Coordination only: a mark is a word between friends, never a claim, an owner or a chain fact
 ## (a cell's only holder is the last Code's receipt). A new mark replaces the old; "clear" drops it; it ends with the party.
+## The siege (WP 14.6, `Siege`): members report their turns' tx hashes; the server keeps them with the mark (a new mark or
+## a clear starts over) and passes them on. It checks nothing but the shape: every client reads each receipt itself.
 ##
 ##   C_PARTY_LEAVE (client → server) [62] json {}                          "I go alone"
 ##   C_PARTY_MARK  (client → server) [63] json {di, dj} | {clear: true}    "this cell, friends" (feature "muster")
-##   S_PARTY       (server → member) [122] json {party: {id, qing, members: [{w, n}], mark?: {di, dj, by}}}
+##   C_PARTY_TURN  (client → server) [64] json {tx}                        "my siege turn's tx" (feature "siege")
+##   S_PARTY       (server → member) [122] json {party: {id, qing, members: [{w, n}], mark?: {di, dj, by},
+##                                                       turns?: [{w, tx}]}}
 ##                                                                         (members [] = no party)
 ##
 ## Pure: the server keeps one book (an instance); the client and the tests share the codes and `clean`.
 
 const C_PARTY_LEAVE := 62
 const C_PARTY_MARK := 63
+const C_PARTY_TURN := 64
 const S_PARTY := 122
 ## Listed in S_WELCOME "features": "party" = forms parties (C_PARTY_LEAVE), "muster" = keeps a party's mark (C_PARTY_MARK).
-const FEATURES := ["party", "muster"]
-const SIZES := {C_PARTY_LEAVE: 32, C_PARTY_MARK: 64}
+const FEATURES := ["party", "muster", "siege"]
+const SIZES := {C_PARTY_LEAVE: 32, C_PARTY_MARK: 64, C_PARTY_TURN: 128}
+const TURNS_MAX := 12      ## reported turns kept per siege (2 × MAX turns, with room for a few out of turn)
 const MARK_HALF := 4       ## the war table's board: 9 × 9 cells round the QING's centre (WorldRules.BOARD_HALF)
 
 const MAX := 3             ## her 3-Kid Coop
@@ -51,6 +57,21 @@ static func leave_msg() -> PackedByteArray:
 ## "This cell, friends": an offset from the party QING's centre; clear = drop the mark.
 static func mark_msg(di: int, dj: int, clear: bool = false) -> PackedByteArray:
 	return NetProto.json_msg(C_PARTY_MARK, {"clear": true} if clear else {"di": di, "dj": dj})
+
+
+## "My siege turn": a tx hash.
+static func turn_msg(tx: String) -> PackedByteArray:
+	return NetProto.json_msg(C_PARTY_TURN, {"tx": tx})
+
+
+## Pure: a tx hash as 0x + 64 hex, lower case; "" when it is not one.
+static func tx_of(v) -> String:
+	if not (v is String):
+		return ""
+	var t := String(v).to_lower()
+	if t.length() != 66 or not t.begins_with("0x") or not t.substr(2).is_valid_hex_number():
+		return ""
+	return t
 
 
 ## Pure: a C_PARTY_MARK body → {clear: true} | {di, dj} | {} (malformed or off the board).
@@ -100,6 +121,19 @@ static func clean(b: Dictionary) -> Dictionary:
 		var by := NetProto.clean_wallet(NetProto.str_of(mk.get("by", "")))
 		if m.has("di") and out.any(func(x): return x["w"] == by):
 			res["mark"] = {"di": m["di"], "dj": m["dj"], "by": by}  # only a member's mark, on the board
+	var ts = p.get("turns", [])
+	if res.has("mark") and ts is Array:
+		var keep: Array = []
+		for t in ts:
+			if not (t is Dictionary):
+				continue
+			var tw := NetProto.clean_wallet(NetProto.str_of(t.get("w", "")))
+			var tx := tx_of(t.get("tx"))
+			if tx != "" and out.any(func(x): return x["w"] == tw) and not keep.any(func(k): return k["tx"] == tx):
+				keep.append({"w": tw, "tx": tx})
+			if keep.size() >= TURNS_MAX:
+				break
+		res["turns"] = keep  # hashes only: each is proven (or not) by its receipt on the client (Siege.prove)
 	return res
 
 
@@ -190,6 +224,8 @@ func notice(pid: String, gone: String = "") -> Array:
 	var body := {"party": {"id": pid, "qing": p["qing"], "members": ms if ms.size() >= 2 else []}}
 	if p.has("mark") and ms.size() >= 2:
 		body["party"]["mark"] = {"di": p["mark"]["di"], "dj": p["mark"]["dj"], "by": p["mark"]["by"]}
+		if p.has("turns"):
+			body["party"]["turns"] = (p["turns"] as Array).duplicate(true)
 	return [to2, body]
 
 
@@ -214,11 +250,31 @@ func mark(wallet: String, m: Dictionary, now: float) -> Array:
 		if not p.has("mark"):
 			return []
 		p.erase("mark")
+		p.erase("turns")
 		return [pid]
 	var old: Dictionary = p.get("mark", {})
 	if not old.is_empty() and int(old["di"]) == int(m["di"]) and int(old["dj"]) == int(m["dj"]):
 		return []
 	p["mark"] = {"di": int(m["di"]), "dj": int(m["dj"]), "by": w, "at": now}
+	p.erase("turns")  # a new target: a new siege
+	return [pid]
+
+
+## `wallet` reports a siege turn's tx (only with a mark: the siege is at the mark). [pid] when kept, else [].
+func turn(wallet: String, tx: String, _now: float) -> Array:
+	var w := wallet.to_lower()
+	var pid: String = of.get(w, "")
+	var t := tx_of(tx)
+	if pid == "" or not parties.has(pid) or t == "":
+		return []
+	var p: Dictionary = parties[pid]
+	if (p["members"] as Array).size() < 2 or not p.has("mark"):
+		return []
+	var ts: Array = p.get("turns", [])
+	if ts.any(func(x): return x["tx"] == t) or ts.size() >= TURNS_MAX:
+		return []
+	ts.append({"w": w, "tx": t})
+	p["turns"] = ts
 	return [pid]
 
 

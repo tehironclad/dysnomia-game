@@ -664,6 +664,17 @@ func send_party_mark(di: int, dj: int, clear: bool = false) -> bool:
 	return _send(NetParty.mark_msg(di, dj, clear))
 
 
+## True when this server passes siege turns on (S_WELCOME "siege").
+func has_siege() -> bool:
+	return has_muster() and features.has("siege")
+
+
+func send_party_turn(tx: String) -> bool:
+	if not has_siege() or wallet == "":
+		return false
+	return _send(NetParty.turn_msg(tx))
+
+
 ## True when this server relays song requests (S_WELCOME "jukebox").
 func has_jukebox() -> bool:
 	return is_online() and features.has("jukebox")

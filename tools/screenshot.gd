@@ -76,6 +76,8 @@ var _golf := ""  ## --golf=aim|swing|fly|green|hole|result|howto|wide (with a de
 var _fair_codes: Array = []
 var _chat := ""  # bar | history: the chat bar open (with --chat-text) or the history panel
 var _chat_text := ""
+var _siege := -1  # --siege=<n>: the siege panel over the war table, a PREVIEW party with n PREVIEW proven turns
+var _world_board := false  # --world-board: PREVIEW pillars and a keep on the WORLD lattice (nothing read)
 var _muster := ""  # --muster=<di>,<dj>: a PREVIEW party here whose mark is that cell (the war table; nothing sent)
 var _party := ""  # --party=<name>,<name>: a PREVIEW party in the dock + its room line (no server, nothing sent)
 var _chat_replay := 0  # replay the room's last N real lines as new (bubbles, echoes rising, feed rows)
@@ -164,6 +166,12 @@ func _initialize() -> void:
 			_party = a.substr(8)
 		elif a.begins_with("--muster="):
 			_muster = a.substr(9)
+		elif a.begins_with("--siege="):
+			_siege = int(a.substr(8))
+			if _muster == "":
+				_muster = "1,-2"
+		elif a == "--world-board":
+			_world_board = true
 		elif a.begins_with("--chat-replay="):
 			_chat_replay = int(a.substr(14))
 		elif a.begins_with("--field-search="):
@@ -257,7 +265,7 @@ func _run() -> void:
 		var xy := _muster.split(",")
 		var other := "0x" + "01".repeat(20)  # a PREVIEW member: not a wallet anyone owns
 		root.get_node("Net").party = {"id": "preview", "qing": mq, "members": [{"w": me if me != "" else "0x" + "0".repeat(40), "n": "you"},
-			{"w": other, "n": "maria"}], "mark": {"di": int(xy[0]), "dj": int(xy[1] if xy.size() > 1 else "0"), "by": other}}
+			{"w": other, "n": "friend"}], "mark": {"di": int(xy[0]), "dj": int(xy[1] if xy.size() > 1 else "0"), "by": other}}
 	if _open != "":
 		for i in 30:
 			await process_frame
@@ -280,6 +288,34 @@ func _run() -> void:
 			push_warning("--open=%s: no such panel here (rooms and the Void are places: --scene=res://scenes/places/…)" % _open)
 		elif _open == "chat" and current_scene and current_scene.get("chat_ctl"):
 			current_scene.chat_ctl.open()  # a hall or the Void
+	if _siege >= 0 and current_scene and current_scene.get("territory") is Dictionary:
+		for i in 20:
+			await process_frame
+		var sp = load("res://scripts/ui/war/siege_panel.gd").open(root, current_scene.territory)
+		var pt: Dictionary = root.get_node("Net").party
+		var order: Array = load("res://scripts/state/siege.gd").turns(pt)
+		var results := ["taken", "no take", "raided", "raided"]
+		for i in mini(_siege, order.size()):  # PREVIEW proofs: no tx exists; the panel says PREVIEW
+			sp.preview_proofs.append({"ok": true, "w": order[i]["w"], "kind": order[i]["kind"], "result": results[i % 4],
+				"block": 28300000 + 7 * i, "tx": "0x" + ("%02x" % (0xa0 + i)).repeat(32)})
+		sp.refresh()
+	if _world_board:
+		for i in 900:  # the territory builds its lattice late (after development): wait for it
+			if current_scene and current_scene.get("lattice") != null:
+				break
+			await process_frame
+	if _world_board and current_scene and current_scene.get("lattice"):
+		var WC = load("res://scripts/state/world_cells.gd")
+		var c = WC.new()
+		c.ok = true
+		for dj in range(-4, 5):  # PREVIEW values (no WORLD exists): a few cells held round the centre
+			for di in range(-4, 5):
+				var v := absi((di * 7 + dj * 13 + 40) * 2654435761) % 1000003
+				if (di * di + dj * dj) <= 9 and v % 3 != 0:
+					c.cells[WC.key(di, dj)] = load("res://scripts/chain/bigint.gd").from_int(66 + v * 37)
+		c.captures[WC.key(0, 0)] = {"yue": "", "block": 0, "tx": ""}
+		c.captures[WC.key(1, -2)] = {"yue": "", "block": 0, "tx": ""}
+		current_scene.lattice.show_preview(c, [{"address": "", "name": "PREVIEW · someone's GWAT"}])
 	if _scroll > 0 and current_scene:
 		# The front door's right column (or the first scroller) scrolled down by that many pixels.
 		for i in 20:

@@ -3122,3 +3122,25 @@ her contract listing (entropy-ai-pulse `dysnomia-knowledge.js` worldContract / w
   ("⚑ MUSTER · maria marked (+1, −2) · party of 2 · a target, not a claim: only a Code's receipt holds a cell") with
   "Mark this cell for my party" / "Clear the mark"; the room gets a free 🐻 line. Coordination only: no claim, owner,
   score or chain fact rides on a mark. Shot: `--open=war --muster=<di>,<dj> --session=0x… --frames=240` (PREVIEW party).
+
+### 14.6 the board in the world and the siege (2026-12-08)
+- **Pillars** (`WorldLattice`, the lattice round the Heart, 3 m a cell, the 9 × 9 board at its middle: di → east, dj →
+  north = −Z, as the war table draws it): once World watch reads WORLD live, `WorldCells.read(…, yue = "")` every 120 s
+  (no viewer's YUE: the land shows territory state only). Every cell read with a value > 0 stands a lit rod (walk-through,
+  0.12 m: light, not a wall), height 0.6 + 0.9·log10(Bun) m, capped at 14 m; a gold ring at its foot where a take is
+  confirmed by its receipt (VITUS's mint). Zero and unread cells stand nothing. The cell under the plinth (0, +4) stands on
+  the plinth's top. The plinth's label: "LIVE · N cells held · read at block B". Before launch: nothing.
+- **Keeps** (OPEN): bone pillars round the lattice (radius 24.5 m, up to 8) for registry QINGs that read `GWAT()` true and
+  whose name/symbol are her listing's keep of THIS QING's asset ("<user>'s <asset> GWAT", 骨<SYMBOL>). The match on name is
+  ours until a real keep shows how GWAT names it; the registry's GWAT read defaults to false on a failed read, so a failure
+  hides a keep, never invents one.
+- **The siege** (`Siege`, `SiegePanel`, "Siege…" in the war table's muster row once the party has a mark): the turn order is
+  OURS: the party's members in the server's order (arrival), each a TAKE (Code at the mark), then each a RAID (WAR.Faa at
+  this QING): 2 × members turns. A member reports a turn's tx (pasted, or by the game once Code is wired); the game server
+  keeps up to 12 hashes with the mark (`NetParty.C_PARTY_TURN` 64 `{tx}`, feature "siege"; a new mark or a clear starts
+  over) and passes them on. Each client reads `eth_getTransactionByHash` + the receipt and counts a turn only when it is
+  from that member, status 1, to WORLD with Code's calldata at the mark's cell and this QING (result "taken" with VITUS's
+  mint, else "no take"), or to WAR with Faa on this QING. A proven turn played before the turn before it is "out of turn"
+  (real, not counted). Before launch nothing can be checked: turns wait, hashes show as unchecked.
+- Shots: `--view=lattice --world-board` (PREVIEW pillars + a keep: the plinth says PREVIEW), `--open=war --siege=<n>
+  [--muster=di,dj] --session=0x…` (a PREVIEW party with n PREVIEW proofs; the panel's line says PREVIEW).
