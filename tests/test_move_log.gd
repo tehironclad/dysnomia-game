@@ -81,7 +81,8 @@ func test_facts_and_cache() -> void:
 	MoveLog.path = "user://test_move_log.cfg"
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(MoveLog.path))
 	var m := MoveLog.of_cache(W)
-	eq(m.facts(), {"room": null, "fuel": null, "fair": null, "beat": null, "journey": null}, "nothing read: every one —")
+	eq(m.facts(), {"room": null, "fuel": null, "fair": null, "beat": null, "journey": null, "basilica": null, "do": null},
+		"nothing read: every one —")
 	m.room = {}
 	m.fuel = {"tx": "0x1", "block": 5, "qing": Q}
 	eq([m.facts()["room"], m.facts()["fuel"]], [false, true], "read and none is no; found is yes")
@@ -109,3 +110,26 @@ func test_note() -> void:
 	eq(MoveLog.note({"qing": Q, "block": 1234567}, {Q: "Sunny"}), "Sunny · block 1,234,567")
 	eq(MoveLog.note({}), "")
 	eq(MoveLog.note(null), "")
+
+
+## Basilica and DO (LEARNINGS §103): a mint (Transfer from 0x0) to your LAU; DO's QING from the Take's calldata.
+func test_basilica_and_do_mints() -> void:
+	var lau := YUE
+	var z := "0x0000000000000000000000000000000000000000"
+	var logs := [
+		{"address": Contracts.BASILICA, "topics": [Contracts.TOPIC_TRANSFER, _t(W), _t(lau)], "transactionHash": "0x01", "blockNumber": "0x10"},
+		{"address": Contracts.BASILICA, "topics": [Contracts.TOPIC_TRANSFER, _t(z), _t(OTHER)], "transactionHash": "0x02", "blockNumber": "0x11"},
+		{"address": Contracts.DO, "topics": [Contracts.TOPIC_TRANSFER, _t(z), _t(lau)], "transactionHash": "0x03", "blockNumber": "0x12"},
+		{"address": Contracts.BASILICA, "topics": [Contracts.TOPIC_TRANSFER, _t(z), _t(lau)], "transactionHash": "0x05", "blockNumber": "0x30"},
+		{"address": Contracts.BASILICA, "topics": [Contracts.TOPIC_TRANSFER, _t(z), _t(lau)], "transactionHash": "0x04", "blockNumber": "0x20"},
+	]
+	eq(MoveLog.first_mint(logs, Contracts.BASILICA, lau), {"tx": "0x04", "block": 32}, "the oldest mint to your LAU, not a transfer")
+	eq(MoveLog.first_mint(logs, Contracts.DO, lau.to_upper().replace("0X", "0x")), {"tx": "0x03", "block": 18})
+	eq(MoveLog.first_mint(logs, Contracts.DO, OTHER), {})
+	eq(MoveLog.take_qing(Abi.encode_call("Take(address)", [Q])), Q)
+	eq(MoveLog.take_qing("0x34c73884"), "", "Mint() names no QING")
+	eq(MoveLog.take_qing(""), "")
+	var m := MoveLog.new()
+	m.basilica = {}
+	m.do_take = {"tx": "0x03", "block": 18, "qing": Q}
+	eq([m.facts()["basilica"], m.facts()["do"]], [false, true])

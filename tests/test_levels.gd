@@ -137,7 +137,7 @@ func test_moves_ladder_and_level() -> void:
 
 ## WP 13.13: the five later moves come in through MoveLog.facts(); read and none is "no" only where a log could show it.
 func test_later_moves() -> void:
-	eq(Levels.MOVES.size(), 13, "seven counts + five moves + ready for WORLD")
+	eq(Levels.MOVES.size(), 15, "seven counts + five moves + ready for WORLD + Basilica + DO")
 	var ids: Array = Levels.MOVES.map(func(L): return L["id"])
 	for id in ["room", "fair", "fuel", "journey", "beat"]:
 		check(ids.has(id), id + " is a level")
@@ -151,5 +151,21 @@ func test_later_moves() -> void:
 	eq([by["room"], by["fair"], by["fuel"], by["beat"]], ["done", "current", "unknown", "unknown"])
 	var beginning := {"connect": true, "gas": true, "forge": true, "bind": true, "name": true, "wake": true, "play": true, "join": true}
 	eq(Levels.level_of(beginning, f), 10, "second + room, then the fair is not done")
+	var f2 := Levels.moves_facts(2, 1, true, 0, -1, true, {"room": true, "basilica": true, "fair": true, "fuel": true})
+	eq(Levels.level_of(beginning, f2), 12, "second, room, Basilica, fair: three days running is next")
+
+
+## Basilica and DO (LEARNINGS §103): two later moves; Minters decides Basilica, the log only adds where.
+func test_basilica_and_do_levels() -> void:
+	var ids: Array = Levels.MOVES.map(func(L): return L["id"])
+	check(ids.find("basilica") == ids.find("room") + 1, "Basilica follows the room line (it needs only a LAU)")
+	check(ids.find("do") > ids.find("beat") and ids.find("do") < ids.find("war"), "DO after the Beat (it needs a QING of yours)")
+	eq(Levels.basilica_fact(1, null), true)
+	eq(Levels.basilica_fact(0, null), false)
+	eq(Levels.basilica_fact(-1, null), null, "unread: —, never no")
+	eq(Levels.basilica_fact(-1, true), true, "a mint seen in the log")
+	eq(Levels.basilica_fact(0, false), false)
+	var f := Levels.moves_facts(1, 1, true, 0, -1, true, {"basilica": false, "do": null})
+	eq([f["basilica"], f["do"]], [false, null])
 	var h := Levels.moves_have(2, 1, 0, -1, {"room": "Sunny · block 9"})
 	eq(h["room"], "Sunny · block 9")

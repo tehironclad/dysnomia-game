@@ -3707,5 +3707,12 @@ Brought in at the user's word ("pivotal to the Dysnomia eco"). Every fact below 
   or Take. Each write: Wallet.send simulates from your wallet (a FuckOff or panic stops it there) → sign → the receipt's
   own Transfer from 0x0 to your LAU of 1 token (`LauMints.verify`) → `Minters` re-read at the receipt's block → Session
   refresh. Neither token is moved by "Where to keep it": only shown (their LAU → wallet path is not verified).
+- Levels (the user's word, 2026-12-08): two later moves on the ladder, fifteen in all. "Your LAU's Basilica" (after the
+  room line: it needs only a LAU) is decided by `Basilica.Minters(LAU)` (`Levels.basilica_fact`: 1 yes, 0 no, unread —);
+  "DO for a QING of yours" (after the Beat: it needs a QING over your LAU) by a 搞 mint to your current LAU in DO's logs.
+  `MoveLog` scans both (Transfer from 0x0 to your LAU, from each deploy block, progress kept per LAU), keeps the mint's
+  tx and block, and names DO's QING from the Take's calldata (`first_mint`, `take_qing`). A 搞 paid to a LAU you used
+  before is not seen until you switch back to it: none there is "no" only for the current LAU. When either is the next
+  level, the levels panel offers "Basilica & DO…".
 - Selectors `Mint()`, `Minters(address)`, `Take(address)`, `PersonalMinter()` in `Contracts.SELECTORS` and the golden.
   Shot: `--scene=res://scenes/territory/territory_v2.tscn --view=hud --session=0x… --open=mints`. Tests: `tests/test_lau_mints.gd`.

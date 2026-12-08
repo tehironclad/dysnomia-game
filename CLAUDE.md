@@ -486,7 +486,8 @@
 - Basilica (ΒΑΣΙΛΙΚΗ), its minter, DO (搞) (LEARNINGS §103): `Contracts.BASILICA/BASILICA_MINTER/DO`; each pays 1 token to your
   LAU once: `Basilica.Mint()` once per LAU, `DO.Take(QING)` once per QING made over a LAU you own (from anyone else it reverts
   FuckOff). `LauMints` (pure) + `LauMintsRead` (LauFinder + registry `asset` + Minters in one Multicall) → `LauMintsPanel` in
-  `LauMintsLayer` (identity card "Basilica & DO…", the pack's Mint…/Take…). Shot `--view=hud --session=0x… --open=mints`.
+  `LauMintsLayer` (identity card "Basilica & DO…", the pack's Mint…/Take…, the levels panel). Two levels (`Levels.MOVES` "basilica",
+  "do"; `MoveLog.basilica/do_take`). Shot `--view=hud --session=0x… --open=mints`.
 - Your bars are your deck (Phase 13, LEARNINGS §67): `BarDeck` (pure: a card per QING in `Session.bars`, RAVEN/EAGLE = Hypobar/Epibar
   tower floors, settled by the exact bars; Dysnomia's house deck from `DevelopmentSnapshot`) played by `BarsDuel` (cabinet "Bars Duel",
   first in Card Duels). A game that can't start says why in `ArcadeGame.start_blocker()`: Play stays off and no credit is spent.
@@ -532,7 +533,7 @@
   at all. Tool runs see everything; `--first-hour` previews it.
 - The later moves as levels (WP 13.13, LEARNINGS §80): `MoveLog` (room line = CHOA's Transfer to your YUE + the receipt's room
   LogEvent; Fuel and a fair ticket from their token's Transfer logs; a Beat leaves NO log: a receipt read here or a tx the player
-  gives, `prove_beat`; a first journey from `JourneyBook`), `Session.moves`, twelve levels past the beginning. Check
+  gives, `prove_beat`; a first journey from `JourneyBook`), `Session.moves`, fifteen levels past the beginning (Basilica and DO, §103). Check
   `tools/live_move_log.gd [-- --wallet=0x… --beat=0x…]`.
 - WORLD and WAR prep (Phase 14, LEARNINGS §81; NOT deployed, everything PREVIEW): `WorldRules` (pure: Code step by step,
   the roll = Su's Charge below your LAU's Fomalhaute, cells hold a value not an owner, the ledger + `tail`) and `WarRules`

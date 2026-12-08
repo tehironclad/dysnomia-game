@@ -78,9 +78,18 @@ static func is_open() -> bool:
 	return _ref != null and _ref.get_ref() != null and is_instance_valid(_ref.get_ref())
 
 
+## Wide enough for the notes (they trim, never overlap): 1100 px, less on a narrow window.
+func _fit_width() -> void:
+	var vp := get_viewport_rect().size.x if is_inside_tree() else 1280.0
+	var w := clampf(vp - 80.0, 640.0, 1100.0)
+	if absf(custom_minimum_size.x - w) > 1.0:
+		custom_minimum_size = Vector2(w, 0)
+
+
 func _init() -> void:
 	theme = DeepFieldTheme.get_theme()
 	custom_minimum_size = Vector2(640, 0)
+	resized.connect(_fit_width)
 	var sb := DeepFieldTheme.accent_style(Color("#f472b6"), 0.96)
 	sb.content_margin_left = 20
 	sb.content_margin_right = 20
@@ -131,6 +140,7 @@ func _init() -> void:
 
 
 func _ready() -> void:
+	_fit_width()
 	Session.changed.connect(refresh_view)
 	refresh_view()
 
@@ -219,6 +229,15 @@ func _row(L: Dictionary) -> Control:
 	c.add_theme_font_size_override("font_size", DeepFieldTheme.FS_CAPTION)
 	c.add_theme_color_override("font_color", DeepFieldTheme.MUTED)
 	c.text = String(L["call"]) + ((" · " + String(L["have"])) if String(L.get("have", "")) != "" else "")
+	# A long note gives way to the title (ellipsis; the whole note on hover), never over it.
+	t.custom_minimum_size = Vector2(250, 0)
+	c.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	c.size_flags_stretch_ratio = 2.4
+	c.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	c.clip_text = true
+	c.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	c.tooltip_text = c.text
+	c.mouse_filter = Control.MOUSE_FILTER_PASS
 	h.add_child(c)
 	return h
 
@@ -329,6 +348,13 @@ func _build_work(current: String) -> void:
 			nx.text = ("Next, level %d · %s: %s" % [int(next["n"]), String(next["title"]), String(next["plain"])]) if not next.is_empty() \
 				else "Every level the chain can show is done (or still being read: —)."
 			_work.add_child(nx)
+			if String(next.get("id", "")) in ["basilica", "do"] and Session.wallet != "":
+				var mb := Button.new()
+				mb.text = "Basilica & DO…"
+				mb.tooltip_text = "Your LAU's ΒΑΣΙΛΙΚΗ and the QINGs over your LAUs at DO: checked before you sign (LEARNINGS §103)."
+				mb.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+				mb.pressed.connect(func(): LauMintsLayer.open(self))
+				_work.add_child(mb)
 			if Levels.moves_now()["facts"].get("beat") != true and Session.wallet != "":
 				_work.add_child(_beat_proof())
 		"checking":

@@ -53,12 +53,16 @@ const UNLOCK := ["bind", "wake", "join"]
 ## WP 13.13 (2026-12-07, LEARNINGS §80) added five: a room line, a fair round and Fuel (read per wallet from their logs:
 ## MoveLog), a first journey and a Beat (a Beat leaves no log; both count from what this machine verified, or a Beat's tx
 ## the player gives). WP 14.5 (2026-12-08, LEARNINGS §81) added "Ready for WORLD": a state read now (WarReady.probe,
-## Su + Beat from your wallet at your top QINGs), not a move made; it can go back to "not yet". Thirteen in all.
+## Su + Beat from your wallet at your top QINGs), not a move made; it can go back to "not yet". 2026-12-08 (LEARNINGS §103)
+## added two at the user's word: your LAU's Basilica (Basilica.Minters(LAU), with its mint log) and DO for a QING of yours
+## (a 搞 mint to your current LAU in DO's logs). Fifteen in all.
 const MOVES := [
 	{"id": "second", "title": "A second QING", "call": "CHEON.Su at another QING", "need": {"bars": 2},
 		"plain": "Su at a second territory's pylon: a bar there, and your tower on a second skyline."},
 	{"id": "room", "title": "Say something in a room", "call": "CHOA.Chat(QING, line)", "need": {"move": "room"},
 		"plain": "A line in a QING's room (T): it is written on the chain for good, and it counts like a Su there."},
+	{"id": "basilica", "title": "Your LAU's Basilica", "call": "Basilica.Mint()", "need": {"move": "basilica"},
+		"plain": "Every LAU may mint one ΒΑΣΙΛΙΚΗ, once: it lands in your LAU (your card's \"Basilica & DO…\")."},
 	{"id": "fair", "title": "A round at the fair", "call": "a midway ticket (Ⓐ)", "need": {"move": "fair"},
 		"plain": "Buy a ticket at one of the fair's seven stalls and play it: the first lamp toward the rocket."},
 	{"id": "streak3", "title": "Three days running", "call": "a Su (or CHOA.Play) a day", "need": {"streak": 3},
@@ -73,6 +77,8 @@ const MOVES := [
 		"plain": "More Hypobar at one QING than any player the game knows: the halo."},
 	{"id": "beat", "title": "Make the Heart beat", "call": "META.Beat(Waat)", "need": {"move": "beat"},
 		"plain": "Beat at the Heart once your four holdings are in place. A Beat leaves no log, so it counts from a receipt read here, or a tx you give."},
+	{"id": "do", "title": "DO for a QING of yours", "call": "DO.Take(QING)", "need": {"move": "do"},
+		"plain": "A QING made over a LAU you own earns one 搞 at DO, once per QING: Take it from your card's \"Basilica & DO…\"."},
 	{"id": "war", "title": "Ready for WORLD", "call": "CHEON.Su + META.Beat, as WORLD.Code calls them", "need": {"move": "war"},
 		"plain": "At one of your QINGs, Beat passes and your roll is 1 or more: on the day WORLD opens, a Code there takes an empty cell. Checked now, from your wallet; nothing is sent."},
 	{"id": "week", "title": "Seven days running", "call": "a Su a day for a week", "need": {"streak": 7},
@@ -164,6 +170,8 @@ static func moves_now() -> Dictionary:
 		ml.journey = MoveLog.journey_in([JourneyBook.current(Session.wallet)] + JourneyBook.past(Session.wallet))
 	var mf := ml.facts()
 	mf["war"] = Session.war_ready.get("ready") if not Session.war_ready.is_empty() else null
+	var ps: PlayerState = Session.player
+	mf["basilica"] = basilica_fact(ps.basilica_minted if ps != null and ps.ok else -1, mf.get("basilica"))
 	var notes := move_notes(ml)
 	notes["war"] = String(Session.war_ready.get("note", "")) if not Session.war_ready.is_empty() else "checked once your bars are read"
 	return {
@@ -172,10 +180,20 @@ static func moves_now() -> Dictionary:
 	}
 
 
+## Pure: your LAU's Basilica as a level. Basilica.Minters(LAU) (1 / 0 / -1 unread, PlayerState) decides; the mint log
+## (MoveLog) only adds where and when. A mint seen in the log with Minters unread still counts.
+static func basilica_fact(minters: int, logged):
+	if minters == 1 or logged == true:
+		return true
+	if minters == 0:
+		return false
+	return null
+
+
 ## The later moves' row notes: where and when a found one was made; for the two kept on this machine, how to get one.
 static func move_notes(ml: MoveLog) -> Dictionary:
 	var names := {}
-	for k in ["room", "fuel", "fair"]:
+	for k in ["room", "fuel", "fair", "do_take"]:
 		var v = ml.get(k)
 		if v is Dictionary and v.has("qing"):
 			names[String(v["qing"])] = String(Registry.get_territory(String(v["qing"])).get("name", ""))
@@ -185,6 +203,10 @@ static func move_notes(ml: MoveLog) -> Dictionary:
 	var out := {}
 	for k in ["room", "fuel", "fair"]:
 		out[k] = MoveLog.note(ml.get(k), names)
+	out["basilica"] = ("block %s" % ArcadeScores.grouped(int(ml.basilica["block"]))) if ml.basilica is Dictionary and not (ml.basilica as Dictionary).is_empty() \
+		else "your card's Basilica & DO…"
+	out["do"] = MoveLog.note(ml.do_take, names) if ml.do_take is Dictionary and not (ml.do_take as Dictionary).is_empty() \
+		else "a QING over a LAU you own, then Take"
 	out["beat"] = ("tx %s… · block %s" % [String(ml.beat["tx"]).left(10), ArcadeScores.grouped(int(ml.beat["block"]))]) if ml.beat is Dictionary \
 		else "no log: Beat here, or give its tx"
 	out["journey"] = ("%d stops · ended block %s" % [int(ml.journey["stops"]), ArcadeScores.grouped(int(ml.journey["block"]))]) if ml.journey is Dictionary \
@@ -192,7 +214,7 @@ static func move_notes(ml: MoveLog) -> Dictionary:
 	return out
 
 
-## Pure: the level you stand at, 0…21 (eight required + thirteen moves): the beginning's required levels done, then each move level done in order.
+## Pure: the level you stand at, 0…23 (eight required + fifteen moves): the beginning's required levels done, then each move level done in order.
 static func level_of(facts: Dictionary, moves: Dictionary) -> int:
 	var n := 0
 	for L in LEVELS:

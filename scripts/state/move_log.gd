@@ -1,6 +1,6 @@
 class_name MoveLog
 extends RefCounted
-## Five later moves as levels (WP 13.13, LEARNINGS §80), each read per wallet from what the chain keeps of it.
+## The later moves as levels (WP 13.13, LEARNINGS §80; Basilica and DO, §103), each read per wallet from what the chain keeps of it.
 ##
 ## Measured on the chain 2026-12-07 (receipts of real transactions):
 ## - A room line: `CHOA.Chat(QING, line)` leaves CHOA's 0-value Transfer(CHOA → the poster's YUE) and the QING's
@@ -16,12 +16,19 @@ extends RefCounted
 ## - A first journey: kept on this machine by JourneyBook (its stops are Su receipts); journeys made elsewhere are not
 ##   seen, so none here is "—", never "no". (The plan's "border crossing" is a walk: nothing on chain records it.)
 ##
+## - Your LAU's Basilica and DO (2026-12-08, LEARNINGS §103): a Transfer of ΒΑΣΙΛΙΚΗ / 搞 from 0x0 to your current LAU
+##   (one topic-filtered scan each). Basilica.Mint() and DO.Take(QING) pay the caller's current LAU, so a mint to it is
+##   yours; DO's note names the QING from the Take's calldata. The scans run per LAU (switching LAU reads the new one).
+##
 ## A found move is kept with its tx and block (past logs never change); a scan that found nothing keeps the block it read
 ## to and reads only the newer tail next time. A failed read is never kept.
 
 const FROM_BLOCK := 21000000  ## Contracts.VOID_CHAT_FROM_BLOCK: players' moves start after it
 const FILE := "user://move_log.cfg"
 const BEAT_SELECTOR := "0xd5215e06"  ## META.Beat(uint256)
+const BASILICA_FROM := 23815141  ## Basilica's deploy block
+const DO_FROM := 23833935        ## DO's deploy block
+const ZERO := "0x0000000000000000000000000000000000000000"
 const ROOM_CHECKS := 4  ## receipts checked per read, oldest first, before the rest wait for the next read
 
 static var path := FILE
@@ -32,6 +39,8 @@ var fuel = null
 var fair = null
 var beat = null   ## a proof {tx, block} or null: a Beat leaves no log, so never "none"
 var journey = null  ## {block, stops} of a finished journey on this machine, or null
+var basilica = null  ## the ΒΑΣΙΛΙΚΗ mint to your LAU {tx, block}, {} none, null unread
+var do_take = null   ## a 搞 mint to your LAU {tx, block, qing}, {} none, null unread
 var block := -1
 
 
@@ -193,7 +202,7 @@ static func prove_beat(wallet: String, tx_hash: String) -> Dictionary:
 static func of_cache(wallet: String) -> MoveLog:
 	var m := MoveLog.new()
 	var d := cached(wallet)
-	for k in ["room", "fuel", "fair"]:
+	for k in ["room", "fuel", "fair", "basilica", "do_take"]:
 		var v = d.get(k)
 		if v is Dictionary and not (v as Dictionary).is_empty():
 			m.set(k, v)
@@ -229,6 +238,27 @@ static func read(wallet: String, lau: String, yue: String, qings: Dictionary) ->
 		if not f.is_empty():
 			d[key] = f
 		changed = true
+	# Basilica and DO: a mint (Transfer from 0x0) to your current LAU; the scan's progress is kept per LAU.
+	if lau != "":
+		for spec in [["basilica", Contracts.BASILICA, BASILICA_FROM], ["do_take", Contracts.DO, DO_FROM]]:
+			var key: String = spec[0]
+			if m.get(key) != null:
+				continue
+			var tk := "%s:%s" % [key, lau.to_lower()]
+			var start := maxi(int(spec[2]), int(to.get(tk, -1)) + 1)
+			var s: Dictionary = await Chain.logs.scan(spec[1], [Contracts.TOPIC_TRANSFER, pad(ZERO), pad(lau)], start, head)
+			if not s["ok"]:
+				continue
+			var f := first_mint(s["logs"], spec[1], lau)
+			if not f.is_empty() and key == "do_take":
+				var t := await Chain.rpc.request("eth_getTransactionByHash", [String(f["tx"])])
+				if t["ok"] and t["result"] is Dictionary:
+					f["qing"] = take_qing(String(t["result"].get("input", "")))
+			m.set(key, f)
+			to[tk] = head
+			if not f.is_empty():
+				d[key] = f
+			changed = true
 	# Room lines: CHOA's Transfer to your YUE, each candidate confirmed by its receipt.
 	if m.room == null and yue != "":
 		var start := maxi(FROM_BLOCK, int(to.get("room", -1)) + 1)
@@ -269,7 +299,31 @@ static func read(wallet: String, lau: String, yue: String, qings: Dictionary) ->
 	return m
 
 
+## Pure: the oldest mint (Transfer from 0x0) of `token` to `lau` in `logs`, {tx, block}; {} when none.
+static func first_mint(logs: Array, token: String, lau: String) -> Dictionary:
+	var best := {}
+	for lg in logs:
+		if String(lg.get("address", "")).to_lower() != token.to_lower():
+			continue
+		var t: Array = lg.get("topics", [])
+		if t.size() < 3 or String(t[0]).to_lower() != Contracts.TOPIC_TRANSFER or _addr(t[1]) != ZERO or _addr(t[2]) != lau.to_lower():
+			continue
+		var f := _found(lg, "")
+		f.erase("qing")
+		if best.is_empty() or int(f["block"]) < int(best["block"]):
+			best = f
+	return best
+
+
+## Pure: the QING a DO.Take(address) calldata names, or "".
+static func take_qing(input: String) -> String:
+	var d := input.to_lower()
+	if not d.begins_with(Contracts.selector("Take(address)")) or d.length() < 74:
+		return ""
+	return "0x" + d.substr(34, 40)
+
+
 ## The ladder's facts and notes from this record.
 func facts() -> Dictionary:
 	return {"room": fact(room), "fuel": fact(fuel), "fair": fact(fair), "beat": true if beat is Dictionary else null,
-		"journey": true if journey is Dictionary else null}
+		"journey": true if journey is Dictionary else null, "basilica": fact(basilica), "do": fact(do_take)}
