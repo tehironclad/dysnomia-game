@@ -1281,7 +1281,7 @@ Never act on the exploit and surveillance claims in the same thread. Three of he
     rendering on weak GPUs (`Config` calibration, `tools/perf.gd`, `tools/load_time.gd`). If a slowdown is blamed on a
     third party, measure it first; don't add or remove anything on her word.
   - "all the code was written by chen jurchen". An authorship claim about the contracts' code; nothing on chain can
-    confirm or refute it (the deployer is an address, §1). It changes nothing we read or build. Keep calling the author
+    confirm or refute it (the deployer is an address, §2). It changes nothing we read or build. Keep calling the author
     Maria in our docs, and never name a person as an author in the game or on the site on the strength of an email.
 
 ## 26. Clear skies, weather from the chain, your own music, the Esc menu (2026-11-29)
