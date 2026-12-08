@@ -11,7 +11,9 @@ signal changed(rec: Dictionary)
 const FILE := "user://ledger.cfg"
 const KEEP := 40
 
-var records: Array = []  ## newest last: {id, label, at, stages, hash, block, ok, reread, reread_block, threat, fail_stage, message, done, closed}
+var records: Array = []  ## newest last: {id, label, at, stages, hash, block, ok, reread, reread_block, threat, fail_stage, message, done, closed,
+## signed_ms (this computer's clock when the wallet handed back the hash), seen_ms (this computer's, the receipt in hand),
+## block_time (the chain's: the receipt block's timestamp, −1 unread); room + lines when ChatFeed tags a room-line write}
 var current := {}  ## the write in hand (Wallet sends one at a time)
 var lamps: ScheuchzerLamps
 var _wallet := ""
@@ -61,10 +63,12 @@ func on_stage(label: String, stage: String, info: Dictionary) -> Dictionary:
 	match stage:
 		"pending":
 			current["hash"] = String(info.get("hash", ""))
+			current["signed_ms"] = int(info.get("at_ms", _now_ms()))  # this computer's clock, and labelled so wherever shown
 		"confirmed":
 			current["ok"] = true
 			current["hash"] = String(info.get("hash", current["hash"]))
 			current["block"] = int(info.get("block", -1))
+			current["seen_ms"] = int(info.get("at_ms", _now_ms()))
 			current["closed"] = true  # the next stage is a new write, even under the same label (the re-read runs on)
 		"failed":
 			current["fail_stage"] = String(info.get("stage", ""))
@@ -96,6 +100,8 @@ func _reread(rec: Dictionary) -> void:
 	var tx: Dictionary = await wallet.read_transaction(String(rec["hash"]))
 	var head: int = await chain.refresh_head()
 	var cr: Dictionary = await rpc_client.get_transaction_count(String(wallet.address), "latest")
+	var b: Dictionary = await BlockClock.read(int(rec.get("block", -1))) if int(rec.get("block", -1)) > 0 else {}
+	rec["block_time"] = int(b.get("timestamp", -1)) if not b.is_empty() else -1  # the chain's; unread = −1, never a guess
 	if not tx.is_empty() and bool(cr.get("ok", false)) and head >= 0:
 		var nonce := String(tx.get("nonce", "0x0")).hex_to_int()
 		var count := String(cr.get("result", "0x0")).hex_to_int()
@@ -104,6 +110,26 @@ func _reread(rec: Dictionary) -> void:
 			rec["reread_block"] = head
 	rec["done"] = true
 	_publish(rec)
+
+
+## Adds facts the writer knows to the record of tx `hash` (ChatFeed: {room, lines} for a room-line write). False = no
+## such record on this machine.
+func tag(hash: String, meta: Dictionary) -> bool:
+	var h := hash.to_lower()
+	for i in range(records.size() - 1, -1, -1):
+		var r: Dictionary = records[i]
+		if String(r.get("hash", "")).to_lower() == h and h != "":
+			for k in meta:
+				r[k] = meta[k]
+			if bool(r.get("done", false)):
+				_save()
+			changed.emit(r)
+			return true
+	return false
+
+
+static func _now_ms() -> int:
+	return int(Time.get_unix_time_from_system() * 1000.0)
 
 
 func _publish(rec: Dictionary) -> void:

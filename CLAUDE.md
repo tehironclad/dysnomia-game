@@ -479,6 +479,10 @@
 - Her combined case (WP 17.9, LEARNINGS §101, `scripts/games/her/`): `BogCase` (her GASP IV loop on her Cedar Bog: your STOCK
   DT and SPRAY threshold on the real `Gasp4`, one year; her COLCT/TIMST measures, GPLOT at 25 points; the aim is ours),
   `BogConsole` (the Sun station's lectern) → `BogCasePanel`. Shots `--view=bog_console`, `--view=bog_case [--her-play]`.
+- The Post Office's windows (WP 17.10, LEARNINGS §102, `PostWindows`): her M/G/1 → M/G/3; a tx carrying several room lines
+  opens the side windows; each letter's wait = its block's time (the chain's) − signing (`Ledger.signed_ms`, this computer's),
+  anyone else's "—"; the board over the counter sets your means beside hers. Shot `--scene=res://scenes/places/ledger_place.tscn
+  --view=windows [--post-windows=3]`.
 - Your bars are your deck (Phase 13, LEARNINGS §67): `BarDeck` (pure: a card per QING in `Session.bars`, RAVEN/EAGLE = Hypobar/Epibar
   tower floors, settled by the exact bars; Dysnomia's house deck from `DevelopmentSnapshot`) played by `BarsDuel` (cabinet "Bars Duel",
   first in Card Duels). A game that can't start says why in `ArcadeGame.start_blocker()`: Play stays off and no credit is spent.

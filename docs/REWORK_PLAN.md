@@ -557,7 +557,7 @@ P13 [x] 13.1 [x] 13.2 [x] 13.3 [x] 13.4 [x] 13.5 [x] 13.6 [x] 13.7 [x] 13.8 [x] 
 P14 [x] 14.1 [x] 14.2 [x] 14.3 [x] 14.4 [x] 14.5 [x] 14.6   (2026-12-08; WORLD and WAR prep, previews until launch)
 P15 [x] 15.1 [x] 15.2 [x] 15.3 [x] 15.4 [x] 15.5 [x] 15.6 [x] 15.7 [x] 15.8 [x] 15.9 [x] 15.10 [x] 15.11 [x] 15.12   (2026-12-08; the town between visits, from the ideas list)
 P16 [x] 16.1 [x] 16.2 [x] 16.3 [x] 16.4   (2026-12-08; finish the loops)
-P17 [x] 17.1 [x] 17.2 [ ] 17.3 [ ] 17.4 [ ] 17.5 [ ] 17.6 [ ] 17.7 [x] 17.8 [x] 17.9 [ ] 17.10   (2026-12-08; her forms, played: docs/DESIGN_HER_FORMS_2026-12-08.md)
+P17 [x] 17.1 [x] 17.2 [ ] 17.3 [ ] 17.4 [ ] 17.5 [ ] 17.6 [ ] 17.7 [x] 17.8 [x] 17.9 [x] 17.10   (2026-12-08; her forms, played: docs/DESIGN_HER_FORMS_2026-12-08.md)
 ```
 
 ---
@@ -894,9 +894,12 @@ mechanisms and never their names.
   read the performance measures and her GPLOT trace with event counts, and revise. Hers, labelled hers; no chain.
   Landed (LEARNINGS §101): `BogCase` (the real `Gasp4`, her events, her measures), `BogConsole` + `BogCasePanel` at
   the Sun station. The assessment's aim is ours.
-- **17.10 The Post Office's windows** [ ]. Her M/G/1 → M/G/3. JOE's window queues your room lines; a `ChatOutbox` batch
+- **17.10 The Post Office's windows** [x]. Her M/G/1 → M/G/3. JOE's window queues your room lines; a `ChatOutbox` batch
   (several lines, one Multicall3 transaction) opens two more windows. Each letter shows its measured wait, from signing
   to receipt; the hall shows the mean. The receipts are the chain's; the moment you signed is this computer's.
+  Landed (LEARNINGS §102): `PostWindows` (pure: open windows from the chain's lines, each letter's wait, the means, the
+  board) + the Ledger's `signed_ms`/`block_time`/`tag`; LedgerPlace's side windows (shutters, lamps, clerks), the board
+  over the counter, waits on the plaques and the spool. Measured here, the board says when three windows were not faster.
 - 17.6 also takes her videos' proof artifact: the finishes come only from chain state, and it ends in her colophon
   (block, checks passed of 8, a seal: ours, the SHA-256 of the exact read values and their block, recomputable by
   anyone). It prints as one page. 17.5 shows the library as cartridges in slots (her Biomimetic video).

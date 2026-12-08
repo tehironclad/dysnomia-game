@@ -577,6 +577,9 @@ func _send(batch: Array) -> void:
 			block, batch.size() - mine.size(), batch.size(), "" if batch.size() == 1 else "s"])
 	else:
 		outbox.confirm(batch, block, res["hash"], "on chain · block %d%s" % [block, delta])
+	var ledger := get_node_or_null("/root/Ledger")
+	if ledger:
+		ledger.tag(String(res["hash"]), {"room": qing, "lines": batch.size()})  # the Post Office's windows (PostWindows)
 	posted.emit(mine, res)
 	Acts.set_flag(Session.wallet, "door")
 

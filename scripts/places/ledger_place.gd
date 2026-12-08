@@ -9,6 +9,9 @@ extends PlaceBase
 ## specimen, stamped with its block; a new line is served at the window and the queue steps up); your own letters not yet
 ## mined wait back there, past the end of the spool; Scheuchzer's lamps show your last write (Ledger); the tally wall is
 ## every AFFECTION payment into this QING (TallyBook, from Transfer logs); the book is your own (Ledger.records).
+## Her windows (WP 17.10, PostWindows, LEARNINGS §102): her M/G/1 → M/G/3. A transaction carrying several lines (ChatOutbox's
+## batch) opens the two side windows and their clerks; each letter's plaque shows its wait (yours: signing, this computer's
+## clock → its block's time, the chain's; anyone else's "—"); the board over the counter sets the means beside hers.
 
 const LAVENDER := Color("#c9b8ea")
 const BOOTH := Color("#7f8fe8")
@@ -26,6 +29,10 @@ const SLOT_M := 1.1
 const FRONT_SLOT := Vector3(0.0, 0.0, -6.3)
 const WINDOW := Vector3(0.0, 0.0, -6.75)
 const SERVED_OUT := Vector3(6.4, 0.0, -5.6)  ## served: out through the side door
+const SIDE_X := 2.95  ## the side windows' bays (between the counter's posts at ±1.5 and ±4.4)
+const SHUTTER_TOP := 3.67   ## the roller shutter hangs from its drum under the sign box
+const SHUTTER_H := 2.5      ## down: from the drum to the counter
+const SHUTTER_ROLLED := 0.16  ## up: what is left showing under the drum
 const STATUE_AT := Vector3(-6.1, 0.0, 1.6)
 const TALLY_X := HALF_W - 0.06
 const PENDING_MAX := 3
@@ -51,6 +58,17 @@ var _first := true
 var _t0 := 0
 const SETTLE_MS := 8000  ## the first seconds: the site's copy of the lines gives way to the chain's; nobody is "served"
 var _preview := ""
+var _windows := 1          ## open now (PostWindows.open_now), 1 or 3
+var _windows_force := 0    ## --post-windows=1|3: PREVIEW, the shutters only
+var _shutters: Array = []  ## [left, right] MeshInstance3D roller shutters
+var _open_f := 0.0         ## 0 shut … 1 rolled up
+var _window_lamps: Array = []
+var _clerks: Array = []
+var _windows_board: Label3D  ## ours (measured here)
+var _windows_hers: Label3D   ## hers
+var _letters_by_tx := {}   ## your letters here (PostWindows.letters by tx)
+var _lines_now: Array = []
+var _pending_t := 0.0
 
 
 func _ready() -> void:
@@ -61,6 +79,7 @@ func _ready() -> void:
 	_hall()
 	_counter()
 	_build_joe()
+	_side_windows()
 	_queue_rails()
 	statue = ScheuchzerStatue.new()
 	statue.name = "Scheuchzer"
@@ -85,6 +104,8 @@ func _ready() -> void:
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--ledger-preview="):
 			_preview = a.substr(17)
+		elif a.begins_with("--post-windows="):
+			_windows_force = 3 if a.substr(15) == "3" else 1
 	_refresh_ledger()
 	_refresh_pending()
 	_read_tally()
@@ -205,6 +226,82 @@ func _build_joe() -> void:
 	tag.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 
 
+## One column of the windows' board: text wrapped to `w` metres, starting at `at` (its top-left: a left-aligned Label3D starts at its position).
+func _board_column(parent: Node3D, at: Vector3, w: float, col: Color) -> Label3D:
+	var l := Label3D.new()
+	l.font = DeepFieldTheme.mono_font()
+	l.font_size = 40
+	l.pixel_size = 0.0034
+	l.modulate = col
+	l.outline_size = 8
+	l.outline_modulate = Color(0, 0, 0, 0.9)
+	l.width = w / l.pixel_size
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	l.vertical_alignment = VERTICAL_ALIGNMENT_TOP
+	l.position = at
+	parent.add_child(l)
+	return l
+
+
+## Her M/G/3: two more windows in the counter's side bays, each a roller shutter, a lamp and a clerk; they open while a
+## transaction carrying several lines is being served (PostWindows.open_now).
+func _side_windows() -> void:
+	var slat := GamesPlace.mat(Color(0.36, 0.33, 0.44), 0.45, 0.55)
+	for side in [-1.0, 1.0]:
+		var x: float = side * SIDE_X
+		var sh := MeshInstance3D.new()
+		var bm := BoxMesh.new()
+		bm.size = Vector3(2.78, 2.5, 0.05)
+		sh.mesh = bm
+		sh.material_override = slat
+		sh.position = Vector3(x, SHUTTER_TOP - SHUTTER_H * 0.5, COUNTER_Z - 0.12)
+		add_child(sh)
+		for k in 9:  # the slats' seams
+			GamesPlace.box(sh, Vector3(2.78, 0.018, 0.012), Vector3(0.0, -1.1 + k * 0.275, 0.032), GamesPlace.mat(Color(0.2, 0.18, 0.26), 0.6, 0.4))
+		_shutters.append(sh)
+		GamesPlace.box(self, Vector3(2.84, 0.16, 0.16), Vector3(x, SHUTTER_TOP + 0.06, COUNTER_Z - 0.12), GamesPlace.mat(BOOTH.darkened(0.35), 0.5, 0.4))  # the drum
+		var lamp := MeshInstance3D.new()
+		var lm := BoxMesh.new()
+		lm.size = Vector3(0.5, 0.09, 0.04)
+		lamp.mesh = lm
+		lamp.position = Vector3(x, 3.6, COUNTER_Z - 0.08)
+		add_child(lamp)
+		_window_lamps.append(lamp)
+		var n := _label("WINDOW %d" % (2 if side < 0.0 else 3), 34, Vector3(x, 3.42, COUNTER_Z - 0.05), GOLD.lightened(0.2), true)
+		n.pixel_size = 0.0032
+		var clerk := HumanAvatar.new()
+		clerk.name = "Clerk%d" % (2 if side < 0.0 else 3)
+		clerk.civilian = true
+		add_child(clerk)
+		clerk.set_specimen(PlayerSpecimen.for_npc(0x10e + (2 if side < 0.0 else 3)))
+		clerk.position = Vector3(x, 0.0, COUNTER_Z - 1.3)
+		clerk.visible = false
+		_clerks.append(clerk)
+	_set_windows(1, true)
+
+
+## Opens/closes the side windows (the shutters roll in _process).
+func _set_windows(n: int, at_once := false) -> void:
+	_windows = 3 if n >= 3 else 1
+	for i in _window_lamps.size():
+		(_window_lamps[i] as MeshInstance3D).material_override = GamesPlace.glow(Color("#7dffb0"), 2.2) if _windows == 3 \
+			else GamesPlace.mat(Color(0.25, 0.1, 0.12), 0.6)
+	if at_once:
+		_open_f = 1.0 if _windows == 3 else 0.0
+		_roll_shutters(0.0)
+
+
+func _roll_shutters(delta: float) -> void:
+	_open_f = move_toward(_open_f, 1.0 if _windows == 3 else 0.0, delta * 0.7)
+	var h := lerpf(SHUTTER_H, SHUTTER_ROLLED, _open_f)
+	for i in _shutters.size():
+		var sh: Node3D = _shutters[i]
+		sh.scale.y = h / SHUTTER_H
+		sh.position.y = SHUTTER_TOP - h * 0.5
+		(_clerks[i] as Node3D).visible = _open_f > 0.45  # a clerk stands there once the shutter is up past their head
+
+
 func _queue_rails() -> void:
 	var post := GamesPlace.mat(GOLD, 0.3, 0.8)
 	var rope := GamesPlace.glow(LAVENDER, 1.4)
@@ -227,6 +324,19 @@ func _boards() -> void:
 	_spool_board = _wall_board(Vector3(-HALF_W + 0.04, 2.6, -3.8), PI * 0.5)
 	# The book (left wall, by Scheuchzer): your own writes.
 	_book_board = _wall_board(Vector3(-HALF_W + 0.04, 2.6, 4.1), PI * 0.5)
+	# Her windows' board, hung over the counter's front: hers beside ours.
+	var hang := Node3D.new()
+	hang.name = "WindowsBoard"
+	hang.position = Vector3(0.0, 4.7, COUNTER_Z + 1.9)
+	add_child(hang)
+	GamesPlace.box(hang, Vector3(7.4, 1.32, 0.06), Vector3.ZERO, GamesPlace.mat(Color(0.07, 0.05, 0.1), 0.55, 0.2))
+	GamesPlace.box(hang, Vector3(7.5, 0.035, 0.08), Vector3(0, 0.68, 0.0), GamesPlace.glow(GOLD, 1.6))
+	GamesPlace.box(hang, Vector3(7.5, 0.035, 0.08), Vector3(0, -0.68, 0.0), GamesPlace.glow(GOLD, 1.6))
+	for x in [-3.2, 3.2]:
+		GamesPlace.box(hang, Vector3(0.025, HEIGHT - 4.7, 0.025), Vector3(x, (HEIGHT - 4.7) * 0.5 + 0.66, 0.0), GamesPlace.mat(GOLD, 0.3, 0.8))
+	_windows_hers = _board_column(hang, Vector3(-3.55, 0.56, 0.04), 2.7, GOLD.lightened(0.3))
+	_windows_board = _board_column(hang, Vector3(-0.55, 0.56, 0.04), 4.15, Color(1, 0.95, 0.85, 0.96))
+	GamesPlace.box(hang, Vector3(0.02, 1.1, 0.02), Vector3(-0.72, 0.0, 0.04), GamesPlace.glow(GOLD, 1.2))
 	# The tally wall (right): foils.
 	_tally_root = Node3D.new()
 	_tally_root.name = "Tally"
@@ -294,6 +404,10 @@ func on_lines(lines: Array, _fresh: Array) -> void:
 	# Served: the customers whose letter left the spool walk to the window, then out.
 	var served := false
 	var settling := Time.get_ticks_msec() - _t0 < SETTLE_MS
+	_lines_now = chain_lines
+	var open := PostWindows.open_now(chain_lines)
+	_set_windows(_windows_force if _windows_force > 0 else int(open["windows"]), _first)
+	var leaving_now: Array = []
 	if settling:
 		_first = true  # placed, not walked in
 		for c in _queue.duplicate():
@@ -305,10 +419,14 @@ func on_lines(lines: Array, _fresh: Array) -> void:
 			c["leaving"] = true
 			c["phase"] = 0
 			c["target"] = WINDOW
+			leaving_now.append(c)
 			served = true
 			if not _first:
 				_stamp.text = "STAMPED · block %s" % TokenFormat.group(str(int(c["line"].get("block", -1))))
 				_stamp_t = 3.0
+	var at := PostWindows.assign(leaving_now.size(), _windows)
+	for i in leaving_now.size():
+		leaving_now[i]["target"] = window_at(int(at[i]))
 	var kept: Array = _queue.filter(func(c): return not c["leaving"])
 	var leaving: Array = _queue.filter(func(c): return c["leaving"])
 	var by_key := {}
@@ -332,8 +450,17 @@ func on_lines(lines: Array, _fresh: Array) -> void:
 		(_plaques[i] as Label3D).text = "№%d" % (i + 1)
 	_first = false
 	_draw_spool(want)
+	_draw_windows()
 	if served:
 		joe.hold_clip = "Interact"
+
+
+## Where a served letter stands: 0 = JOE's window, 1 = window 2 (left), 2 = window 3 (right).
+static func window_at(w: int) -> Vector3:
+	match w:
+		1: return Vector3(-SIDE_X, 0.0, WINDOW.z)
+		2: return Vector3(SIDE_X, 0.0, WINDOW.z)
+	return WINDOW
 
 
 func _slot(i: int) -> Vector3:
@@ -383,7 +510,8 @@ func _dress(c: Dictionary) -> void:
 func _tag(c: Dictionary, i: int) -> void:
 	var l: Dictionary = c["line"]
 	if i < _plaques.size():
-		(_plaques[i] as Label3D).text = "№%d %s\nblock %s" % [i + 1, ChatLines.speaker(l).left(10), TokenFormat.group(str(int(l.get("block", -1))))]
+		(_plaques[i] as Label3D).text = "№%d %s\nblock %s\n%s" % [i + 1, ChatLines.speaker(l).left(10), TokenFormat.group(str(int(l.get("block", -1)))),
+			PostWindows.tag_of(l, _letters_by_tx, true)]
 
 
 func _draw_spool(want: Array) -> void:
@@ -398,8 +526,11 @@ func _draw_spool(want: Array) -> void:
 			t += "No letters yet. Post the first (%s, or Use at the counter)." % ControlsHelp.key_of("chat")
 	for i in want.size():
 		var l: Dictionary = want[i]
-		t += "№%d  %s: %s\n     block %s · %s\n" % [i + 1, ChatLines.speaker(l).left(16), ChatLines.clean_text(String(l.get("text", "")), 46),
-			TokenFormat.group(str(int(l.get("block", -1)))), _short(String(l.get("tx", "")))]
+		t += "№%d  %s: %s\n     block %s · %s · %s\n" % [i + 1, ChatLines.speaker(l).left(16), ChatLines.clean_text(String(l.get("text", "")), 46),
+			TokenFormat.group(str(int(l.get("block", -1)))), _short(String(l.get("tx", ""))),
+			PostWindows.tag_of(l, _letters_by_tx, not _letters_by_tx.has(String(l.get("tx", "")).to_lower()))]
+	if not want.is_empty():
+		t += "\nwait —: signed on another computer (only your own letters' signing moments are kept on this one)"
 	_spool_board.text = t
 
 
@@ -436,12 +567,60 @@ func _refresh_pending() -> void:
 		tag.position = Vector3(0, 2.05, 0)
 		tag.text = "yours · %s\nnot yet mined" % String(e.get("state", "queued"))
 		a.add_child(tag)
+		c["tag"] = tag
+		c["state"] = String(e.get("state", "queued"))
 		_pending.append(c)
+	_tick_pending()
+
+
+## Your letters in hand: once the wallet has handed back the hash, the tag counts the wait so far (this computer's clock).
+func _tick_pending() -> void:
+	var ledger := get_node_or_null("/root/Ledger")
+	var cf := get_node_or_null("/root/ChatFeed")
+	var cur: Dictionary = ledger.current if ledger else {}
+	var in_hand := cf != null and String(cf.get("_label")) != "" and String(cur.get("label", "")) == String(cf.get("_label")) \
+		and not bool(cur.get("closed", false)) and int(cur.get("signed_ms", -1)) > 0
+	for c in _pending:
+		var tag: Label3D = c.get("tag")
+		if tag == null:
+			continue
+		if in_hand and String(c.get("state", "")) == "signing":
+			var ms := int(Time.get_unix_time_from_system() * 1000.0) - int(cur["signed_ms"])
+			tag.text = "yours · signed %s ago\n(this computer's clock) · its block next" % PostWindows.seconds(maxi(ms, 0))
+		else:
+			tag.text = "yours · %s\nnot yet mined" % String(c.get("state", "queued"))
+
+
+## The board over the counter (PostWindows.board_text) and the open windows' line; the plaques re-read your waits.
+func _draw_windows(records = null) -> void:
+	if _windows_board == null:
+		return
+	if records == null:
+		var ledger := get_node_or_null("/root/Ledger")
+		records = ledger.records if ledger else []
+	_windows_hers.text = PostWindows.board_hers()
+	var t := PostWindows.board_ours(PostWindows.means(records, qing), String(Session.wallet))
+	var open := PostWindows.open_now(_lines_now)
+	if _windows_force > 0:
+		t += "\nPREVIEW: %s (--post-windows); nothing measured" % ("three windows forced open" if _windows_force == 3 else "JOE alone")
+	elif int(open["lines"]) > 1:
+		t += "\nOPEN NOW: three windows · its newest tx carries %d lines (block %s · %s)" % [int(open["lines"]),
+			TokenFormat.group(str(int(open["block"]))), _short(String(open["tx"]))]
+	_windows_board.text = t
+	for i in mini(_queue.size(), _plaques.size()):
+		var c: Dictionary = _queue[i]
+		if not c["leaving"]:
+			_tag(c, i)
 
 
 func _process(delta: float) -> void:
 	super._process(delta)
 	_walk_queue(delta)
+	_roll_shutters(delta)
+	_pending_t -= delta
+	if _pending_t <= 0.0 and not _pending.is_empty():
+		_pending_t = 0.5
+		_tick_pending()
 	if _stamp_t > 0.0:
 		_stamp_t -= delta
 		_stamp.modulate.a = clampf(_stamp_t, 0.0, 1.0)
@@ -495,6 +674,8 @@ func _refresh_ledger() -> void:
 			ledger.lamps.show_record(rec)  # the overlay too, titled PREVIEW
 	statue.show_record(rec)
 	_book_board.text = book_text(records, String(Session.wallet))
+	_letters_by_tx = PostWindows.by_tx(PostWindows.letters(records, qing))
+	_draw_windows(records)
 
 
 ## A PREVIEW record for screenshots (--ledger-preview=0..4|<threat>): nothing sent, and it says so.
@@ -675,6 +856,7 @@ const VIEWS := {
 	"tally": [Vector3(1.0, 2.6, -1.2), Vector3(7.9, 2.6, -1.2)],
 	"book": [Vector3(-3.0, 2.5, 3.6), Vector3(-7.9, 2.5, 4.0)],
 	"spool": [Vector3(-3.2, 2.5, -3.8), Vector3(-7.9, 2.5, -3.8)],
+	"windows": [Vector3(0.0, 2.3, 1.8), Vector3(0.0, 2.9, -7.2)],
 }
 
 

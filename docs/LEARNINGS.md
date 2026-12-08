@@ -3642,3 +3642,27 @@ her contract listing (entropy-ai-pulse `dysnomia-knowledge.js` worldContract / w
   the assessment, the last four tried. Best kept by `HerGames` ("bog_case", per territory). Free; no chain.
 - Shots: `--view=bog_console`, `--view=bog_case [--her-play]` (PREVIEW: 0.10 / 0.70). Tests: `tests/test_bog_case.gd`.
 
+## 102. The Post Office's windows (2026-12-08, WP 17.10)
+
+- Hers: her GASP IV proof's post office ("A Post Office Queueing Situation", NNQ = 7, N = 32, JOE at POST OFFICE / CTC)
+  and her comparison "M/G/1 vs M/G/3" (one server, then three, priority queueing under heavy load): mean wait ~3.4 s →
+  0.095 s (the brief says "~3.4 s", the video notes "> 3.4 s"; the board shows "~3.4 s").
+- Ours, and measured: the queue is still this room's last NNQ lines (LedgerPlace). A transaction carrying several room
+  lines (ChatOutbox's batch: Multicall3.aggregate3, one approval) opens the counter's two side windows: their roller
+  shutters go up, their lamps turn green and a clerk stands at each. It is a chain fact, the same for everyone: the newest
+  chain line's tx and how many of the room's lines share that hash (`PostWindows.open_now`). The letters served at that
+  moment share the three windows (`assign`); otherwise everyone goes to JOE's, one after another.
+- A letter's wait (`PostWindows.wait_of`) = its receipt block's timestamp (the chain's, read by the Ledger's re-read with
+  `BlockClock.read`, whole seconds) − the moment the wallet handed back the hash (this computer's clock: Ledger
+  `signed_ms`, at the "pending" stage). The two clocks are named wherever a wait is shown. A block's slot starts before
+  it is built, so a wait down to −1.5 s reads "under 1 s"; below that, "—: this computer's clock is N s ahead". Anyone
+  else's letter was signed on another computer: "wait —", never a guess. The Ledger also keeps `seen_ms` (the receipt in
+  hand here) and `block_time` (−1 unread); `Ledger.tag(hash, meta)` lets ChatFeed mark a room-line write {room, lines}.
+- The board hung over the counter: hers (left) and yours here (right): letters, approvals and the mean wait per letter
+  for JOE alone and for three windows (each line in a batch waited its tx's wait). It compares only when both sides are
+  measured and says plainly when three windows did NOT serve sooner: our waits are a public chain's ~10 s blocks, not her
+  simulated clerks. The plaques show "waited 9 s" / "wait —"; the spool board the long form; your letters still in hand
+  count "signed N s ago (this computer's clock)" past the end of the spool.
+- Shots: `--scene=res://scenes/places/ledger_place.tscn --view=windows [--post-windows=1|3]` (`--post-windows` forces the
+  shutters only: PREVIEW, nothing measured). Tests: `tests/test_post_windows.gd`.
+
