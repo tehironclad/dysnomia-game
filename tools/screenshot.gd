@@ -14,6 +14,8 @@ extends SceneTree
 ##       DailyPlay screen with a practice run held mid-play; the seed block and the board are read live)
 ##       [--dive=<arcade catalog id> --dive-phase=push|warp|inside|menu --classic] (an arcade place:
 ##       dive into that cabinet; the attract demo plays, nothing is paid)
+##       [--watch-table=pool|cards[:seated]] (an arcade place + --net-url= with a live game at that table: the watch
+##                     prompt, or seated watching it; WP 15.5)
 ##       [--seat=pool|cards --seat-phase=aim|roll|overhead|seated|enter] (an arcade place or the pub:
 ##       sit at that table in first person, practice mode; nothing is posted or signed)
 ##       [--near=<arcade catalog id> --near-back=<m>] (stand in front of that cabinet: its floating title shows)
@@ -96,6 +98,7 @@ var _daily := ""  # card | board | play: today's challenge (DailyCard, DailyBoar
 var _away := false  # --away-since (read by Alerts itself): wait for the card
 var _alert_replay := 0
 var _alert_panel := false
+var _watch_table := ""  # WP 15.5: "pool" | "pool:seated" (a game server with a live game at that table)
 var _hall_react := -1  # WP 15.4: frames after the newest real line is passed through the hall's reaction again
 var _meeting := ""  # WP 15.2: now|soon|upcoming, a PREVIEW meeting in this room (the beacon, the tracker line)
 var _note_actions := ""  # WP 15.1: panel|toast, PREVIEW notes of each kind with their one button
@@ -199,6 +202,8 @@ func _initialize() -> void:
 			_alert_replay = int(a.substr(15))
 		elif a == "--alert-panel":
 			_alert_panel = true
+		elif a.begins_with("--watch-table="):
+			_watch_table = a.substr(14)
 		elif a.begins_with("--hall-react"):
 			_hall_react = int(a.substr(13)) if a.length() > 13 else 12
 		elif a.begins_with("--meeting="):
@@ -440,6 +445,14 @@ func _run() -> void:
 		await _meeting_preview()
 	if _hall_react >= 0:
 		await _hall_react_preview()
+	if _watch_table != "":
+		for i in 20:
+			await process_frame
+	if _watch_table != "" and current_scene and current_scene.has_method("preview_watch"):
+		var ok: bool = await current_scene.preview_watch(_watch_table.get_slice(":", 0), _watch_table.get_slice(":", 1))
+		print("[shot] watch-table: %s" % ("a live game here" if ok else "no live game at that table came from the server"))
+		for i in 30:
+			await process_frame
 	if _away or _alert_replay > 0 or _alert_panel or _levels or _radar != "" or _book != "" or _journey != "" or _report:
 		await _alerts_preview()
 	for i in _frames:

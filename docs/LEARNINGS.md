@@ -3224,3 +3224,23 @@ her contract listing (entropy-ai-pulse `dysnomia-knowledge.js` worldContract / w
   territory, so the hall has nothing it could read; the plate answers lines only. Never pulse on a guessed Beat.
 - **No new reads:** everything comes from the room feed already open.
 - **Shot:** `--scene=res://scenes/places/qing_hall.tscn --hall-react[=frames]` replays the newest read line (prints its block).
+
+## 86. Spectators at the tables (2026-12-08, WP 15.5)
+
+- **What:** a head-to-head game over the game server (pool, Twenty-One) can be watched by anyone in its QING, and a
+  signed-in player can wait in the table's "next" line. Server book `NetWatch`; protocol in SERVER.md §8g.
+- **Watching is replaying:** the watcher gets the record and then every move and status change, as the players do, and
+  `Invites` replays it with the same `NetMatch` (its notes stay quiet: `_note_move` speaks only to players; the result
+  note says who won; no wager checks for a game you only watched). Checked with bots: the watcher's digest equalled both
+  players'.
+- **In the place:** `GamesPlace` asks `tables` every 12 s. The table prompt turns into "watch #id · A vs B · N watching"
+  (names from the chain, `Invites.name_of`; the server's names are the players' claims). Use watches and sits you down once
+  the record arrives (≤ 4 s, else the table as before). `_latest` serves your own game, then the watched one. Standing
+  up unwatches.
+- **The line:** in watch mode the shot/hit key (Space) joins or leaves it; the badge says "N watching · you are 2nd in line".
+  When the game ends the first in line who did not play it gets an offer: a "seat" note under the bell whose one button
+  (`Invites.take_seat_offer`) sends an ordinary invite to the winner (either player after a push, a dispute or an
+  abandonment), only from that QING. Players of the ended game keep their place in the line.
+- **Not a chain fact:** watching sends nothing on chain; the line is a courtesy; wagers are the players' as before.
+- **Shots:** `--scene=res://scenes/places/arcade_place.tscn --net-url=ws://… --net-key=<test key> --watch-table=pool[:seated]`
+  with a server and two `net_bot.gd -- --play` bots in a game.

@@ -34,6 +34,7 @@ signal bump_received(from_id: int, target_id: int, yaw: float, level: int)  # Ne
 signal event(ev: Dictionary)                      # NetEvents.S_EVENT, cleaned (the activity feed)
 signal song_requested(wallet: String, name: String, text: String)  # NetJukebox.S_SONG, cleaned
 signal party_changed(party: Dictionary)  # NetParty.S_PARTY, cleaned; {} = no party (or not one we are in)
+signal watch_update(body: Dictionary)  # NetWatch.S_WATCH, cleaned: tables, watching, queue, offer, error
 signal tg_line(line: Dictionary)                  # NetTg.S_TG: one Telegram line (an edit replaces its id), cleaned
 signal tg_history(lines: Array)                   # NetTg.S_TG_HISTORY: the last lines, after the welcome
 signal tg_status(d: Dictionary)                   # NetTg.S_TG_STATUS: {what: send|prefs, ok, error, retry_s, moments}
@@ -492,6 +493,8 @@ func _handle(m: PackedByteArray) -> void:
 			if not pt.is_empty() and not (pt["members"] as Array).any(func(x): return x["w"] == wallet):
 				pt = {}  # a party we are not in is none of ours
 			party_changed.emit(pt)
+		NetWatch.S_WATCH:
+			watch_update.emit(NetWatch.clean(NetProto.json_body(m)))
 		NetJukebox.S_SONG:
 			var sr := NetJukebox.clean_song(NetProto.json_body(m))
 			if not sr.is_empty():
@@ -673,6 +676,18 @@ func send_party_turn(tx: String) -> bool:
 	if not has_siege() or wallet == "":
 		return false
 	return _send(NetParty.turn_msg(tx))
+
+
+## True when this server keeps spectators and table lines (S_WELCOME "watch", NetWatch).
+func has_watch() -> bool:
+	return is_online() and features.has("watch")
+
+
+## A NetWatch request: tables {room} | watch {match} | unwatch | queue / unqueue {room, game}.
+func send_watch(op: String, args: Dictionary = {}) -> bool:
+	if not has_watch() or (op in ["queue", "unqueue"] and wallet == ""):
+		return false
+	return _send(NetWatch.msg(op, args))
 
 
 ## True when this server relays song requests (S_WELCOME "jukebox").

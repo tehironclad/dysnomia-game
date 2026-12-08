@@ -101,10 +101,12 @@ func howto_spec() -> Dictionary:
 		"practice": rules.append("Practice against the house, dealt from the latest block; nothing is posted. A live game starts from the games list (%s)." % ControlsHelp.key_of("table_lobby"))
 		"play": rules.append(("Game %s over the game server: a hit or a stand goes to the server (free, not a transaction); each card is the hash of the first block %d s after the server stamped the move." % [match_id, NetMatch.CARD_MARGIN_S]) if _match().get("net", false)
 			else "Live game %s: each hit or stand is a room line signed in your wallet; the card is that line's block hash." % match_id)
+		"watch" when _match().get("net", false):
+			rules.append("You are watching game %s over the game server: both players' moves replay here. %s puts you in line for the table: when this game ends, the first in line is offered the seat." % [match_id, ControlsHelp.key_of("table_hit")])
 		_: rules.append(("Game %s over the game server: both machines replay the server's log of moves." % match_id) if _match().get("net", false)
 			else "Live game %s: every move replays here from its room line." % match_id)
 	return {"title": "Twenty-One", "tag": String(place.territory.get("name", "")), "rules": rules,
-		"controls": controls(), "accent": TableSeat.GOLD, "verb": "play", "esc": "stand up"}
+		"controls": controls(), "accent": TableSeat.GOLD, "verb": "watch" if mode == "watch" else "play", "esc": "stand up"}
 
 
 ## [[key, words]] for the card and the strip.
@@ -119,6 +121,8 @@ func controls() -> Array:
 		rows.append(["Click", "the plates on the table"])
 	else:
 		rows.append(["", "watching"])
+		if _match().get("net", false):
+			rows.append(place.line_control("cards"))  # NetWatch: wait for the table
 	rows.append([ControlsHelp.key_of("table_view"), "back to your seat" if overhead else "table view"])
 	rows.append([ControlsHelp.key_of("table_lobby"), "games & challenges"])
 	rows.append([ControlsHelp.key_of("notifications"), "invite a player online"])
@@ -441,7 +445,8 @@ func _refresh_texts() -> void:
 			seat.status.text = ""
 		seat.set_badge("GAME #%s OVER THE GAME SERVER · %s vs %s · a hit or a stand goes to the server (no transaction); each card is the hash of the first block after the server stamped the move%s" % [
 			m["id"], book.display(m["players"][0]), book.display(m["players"][1]),
-			(" · CONFIRM THE STAKE: %s" % ControlsHelp.key_of("notifications")) if m["status"] == "confirm" else ""], true)
+			((" · CONFIRM THE STAKE: %s" % ControlsHelp.key_of("notifications")) if m["status"] == "confirm" else "")
+			+ (place.line_text("cards", String(m["id"])) if mode == "watch" else "")], true)
 		seat.source.text = "Cards: SHA-256(\"<block hash>:<draw n>\") mod the cards left (Duel21); the deal is the first block at least %d s after the game started (block %s), each hit the first block %d s after the server stamped it. %d moves in the server's log; both machines must agree on the result." % [
 			NetMatch.CARD_MARGIN_S, str(m["deal_block"]) if int(m["deal_block"]) >= 0 else "not mined yet", NetMatch.CARD_MARGIN_S, int(m.get("moves", 0))]
 	elif not m.is_empty() and not BigInt.is_zero(m["stake"]):

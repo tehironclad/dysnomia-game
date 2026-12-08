@@ -83,6 +83,7 @@ var stats := {"connections": 0, "auths": 0, "auth_failures": 0, "chats": 0, "voi
 	"bytes_in": 0, "bytes_out": 0, "kicked": 0, "throttled": 0, "refused": 0, "invites": 0, "matches": 0, "moves": 0}
 var invites := InviteBook.new()
 var party := NetParty.new()    # her 3-Kid Coop (NetParty): who arrived together
+var watch := NetWatch.new()    # spectators at the tables and their "next" lines (NetWatch, WP 15.5)
 var matches := {}             # match id → record (see _open_match)
 ## The Telegram bridge (NetTg, TelegramBridge): only when TELEGRAM_BOT_TOKEN is set in the
 ## environment; null otherwise (and the welcome does not list "telegram").
@@ -413,7 +414,7 @@ func _poll_peer(p: Peer, now: float) -> void:
 		# current clients build the text themselves from nonce + issued and their own host.
 		_send(p, NetProto.json_msg(NetProto.S_WELCOME, {"id": p.id, "nonce": p.nonce, "issued": p.issued, "server": NetProto.login_name(server_name),
 			"v": NetProto.VERSION, "login": NetProto.login_message(server_name, p.host, p.nonce, p.issued), "voice_radius": voice_radius, "boot": boot_id,
-			"features": NetProto.FEATURES + NetBump.FEATURES + NetEvents.FEATURES + NetDaily.FEATURES + NetJukebox.FEATURES + NetParty.FEATURES + _tg_features()}))
+			"features": NetProto.FEATURES + NetBump.FEATURES + NetEvents.FEATURES + NetDaily.FEATURES + NetJukebox.FEATURES + NetParty.FEATURES + NetWatch.FEATURES + _tg_features()}))
 		if telegram and telegram.enabled():
 			_send(p, NetTg.history_msg(telegram.history))
 	var n := 0
@@ -471,6 +472,7 @@ func _drop(p: Peer, why: String) -> void:
 		return
 	_leave_room(p)
 	_peers.erase(p.id)
+	watch.unwatch(p.id)
 	if p.opened:
 		log_line("peer %d left (%s) %s" % [p.id, p.wallet if p.wallet != "" else "guest", why])
 	if p.wallet != "" and _peers_of(p.wallet).is_empty():
@@ -580,6 +582,11 @@ func _handle(p: Peer, msg: PackedByteArray, now: float) -> void:
 				_party_tell(party.turn(p.wallet, NetProto.str_of(NetProto.json_body(msg).get("tx", "")), _now()))
 		NetJukebox.C_SONG:
 			_song(p, msg, now)
+		NetWatch.C_WATCH:
+			if not p.b_ctrl.take(now):
+				_throttled(p, now)
+				return
+			_watch(p, NetProto.json_body(msg))
 		NetDaily.C_DAILY_START, NetDaily.C_DAILY_SUBMIT, NetDaily.C_DAILY_BOARD:
 			daily.handle(p, msg, now)
 		NetTg.C_TG:
@@ -1129,6 +1136,70 @@ func _to_wallets(wallets: Array, msg: PackedByteArray) -> void:
 			_send(p, msg)
 
 
+# ── spectators and the next line (NetWatch, WP 15.5) ─────────────────────────
+
+func _watch(p: Peer, raw: Dictionary) -> void:
+	var b := NetWatch.clean_request(raw)
+	if b.is_empty():
+		_strike(p, "bad watch request")
+		return
+	match String(b["op"]):
+		"tables":
+			_send(p, NetProto.json_msg(NetWatch.S_WATCH, watch.tables(matches, b["room"])))
+		"watch":
+			var mr: Dictionary = matches.get(b["match"], {})
+			if mr.is_empty():
+				_send(p, NetProto.json_msg(NetWatch.S_WATCH, {"watching": "", "error": "That game is over or gone."}))
+				return
+			if not watch.watch(p.id, b["match"]):
+				_send(p, NetProto.json_msg(NetWatch.S_WATCH, {"watching": "", "error": "%d are watching that game already." % NetWatch.MAX_WATCHERS}))
+				return
+			_send(p, NetProto.json_msg(NetWatch.S_WATCH, {"watching": b["match"]}))
+			_send(p, NetProto.json_msg(NetProto.S_MATCH, {"match": mr}))  # the whole log: the watcher replays from the break
+		"unwatch":
+			watch.unwatch(p.id)
+			_send(p, NetProto.json_msg(NetWatch.S_WATCH, {"watching": ""}))
+		"queue":
+			if p.wallet == "":
+				_send(p, NetProto.json_msg(NetWatch.S_WATCH, {"error": "Sign in to wait for the table."}))
+				return
+			var r := watch.join(b["room"], b["game"], p.wallet, p.name, _now())
+			if not r["ok"]:
+				_send(p, NetProto.json_msg(NetWatch.S_WATCH, {"error": r["error"]}))
+				return
+			_queue_tell(b["room"], b["game"])
+		"unqueue":
+			if p.wallet != "" and watch.leave(b["room"], b["game"], p.wallet):
+				_queue_tell(b["room"], b["game"])
+				_to_wallets([p.wallet], NetProto.json_msg(NetWatch.S_WATCH, watch.queue_notice(b["room"], b["game"], p.wallet)))
+
+
+## Everyone waiting at a table hears the line as it is now (and their place in it).
+func _queue_tell(room: String, game: String) -> void:
+	for e in watch.queue_of(room, game):
+		_to_wallets([e["w"]], NetProto.json_msg(NetWatch.S_WATCH, watch.queue_notice(room, game, e["w"])))
+
+
+func _to_watchers(mr: Dictionary, msg: PackedByteArray) -> void:
+	for id in watch.watchers_of(String(mr["id"])):
+		var p: Peer = _peers.get(id)
+		if p and not (mr["players"] as Array).has(p.wallet):  # a player already has it
+			_send(p, msg)
+
+
+## A game ended: the table is free; the first in its line (not one of the two) is offered the seat.
+func _table_free(mr: Dictionary, winner: int) -> void:
+	var o := watch.offer(mr, winner)
+	if o.is_empty():
+		return
+	var to := String(o["to"])
+	o.erase("to")
+	_to_wallets([to], NetProto.json_msg(NetWatch.S_WATCH, {"offer": o}))
+	_to_wallets([to], NetProto.json_msg(NetWatch.S_WATCH, watch.queue_notice(o["room"], o["game"], to)))
+	_queue_tell(o["room"], o["game"])
+	log_line("table %s/%s: the seat offered to %s" % [o["room"], o["game"], to])
+
+
 func _live_matches_of(wallet: String) -> int:
 	var n := 0
 	for mr in matches.values():
@@ -1281,7 +1352,9 @@ func _move(p: Peer, b: Dictionary) -> void:
 	moves.append(e)
 	mr["last"] = t
 	stats["moves"] += 1
-	_to_wallets(mr["players"], NetProto.json_msg(NetProto.S_MOVE, {"match": mr["id"], "move": e}))
+	var mv := NetProto.json_msg(NetProto.S_MOVE, {"match": mr["id"], "move": e})
+	_to_wallets(mr["players"], mv)
+	_to_watchers(mr, mv)
 
 
 ## Each machine reports what its replay says; when both agree the game is over
@@ -1308,7 +1381,10 @@ func _result(p: Peer, b: Dictionary) -> void:
 	mr["result"] = {"winner": a["winner"] if agreed else -1, "agreed": agreed}
 	mr["last"] = _unix_ms()
 	log_line("match %s %s: %s" % [mr["id"], mr["status"], JSON.stringify(mr["results"])])
-	_to_wallets(mr["players"], NetProto.json_msg(NetProto.S_MATCH, {"match": mr}))
+	var rec := NetProto.json_msg(NetProto.S_MATCH, {"match": mr})
+	_to_wallets(mr["players"], rec)
+	_to_watchers(mr, rec)
+	_table_free(mr, int(a["winner"]) if agreed else -1)
 	if agreed:  # a result both machines' replays agree on (never a disputed one)
 		var wi := int(a["winner"])
 		var pl: Array = mr["players"]
@@ -1340,9 +1416,13 @@ func _housekeeping() -> void:
 		if mr["status"] == "live" and now_ms - int(mr["last"]) > MATCH_IDLE_S * 1000:
 			mr["status"] = "abandoned"
 			mr["last"] = now_ms
-			_to_wallets(mr["players"], NetProto.json_msg(NetProto.S_MATCH, {"match": mr}))
+			var rec := NetProto.json_msg(NetProto.S_MATCH, {"match": mr})
+			_to_wallets(mr["players"], rec)
+			_to_watchers(mr, rec)
+			_table_free(mr, -1)
 		elif mr["status"] != "live" and now_ms - int(mr["last"]) > MATCH_KEEP_S * 1000:
 			matches.erase(id)
+			watch.forget_match(id)
 
 # ── bumps (NetBump) ─────────────────────────────────────────────────────────
 
@@ -1525,6 +1605,8 @@ func _events_housekeeping(now: float) -> void:
 			if _peers_of(w).is_empty():
 				_event({"k": "offline", "w": w, "n": String(g["n"])}, "signed")
 				_party_tell(party.leave(w, now), "")  # offline past the grace: out of the party
+				for k in watch.leave_all(w):  # and out of every table's line
+					_queue_tell(String(k).get_slice("|", 0), String(k).get_slice("|", 1))
 	party.tick(now)
 	if _ev_wallet.size() > 2000:
 		_ev_wallet.clear()

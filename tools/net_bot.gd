@@ -29,6 +29,10 @@ extends SceneTree
 ##       [--record=/abs/out.wav]  write every voice frame it receives, decoded, to a 16 kHz WAV, and a
 ##                          .csv beside it (arrival unix ms, sender id, seq) for latency / loss / jitter
 ##       [--stats]          print its byte counters every 10 s and at the end
+## Spectators (NetWatch, docs/SERVER.md §8g):
+##       [--watch]          ask for this QING's live tables every 3 s and watch the first game it sees (prints its moves)
+##       [--queue=pool|cards]  wait in that table's line (prints its place and any offer of the seat)
+##       [--take-offer]     on an offer, invite the first player it names (an ordinary invite)
 ## The daily challenge (NetDaily, docs/SERVER.md §8d):
 ##       [--daily=N]        play N scored tries of today's game on the day's real seed (the first block
 ##                          ≥ 00:00 UTC, read from the chain), each with a scripted input pattern (varied by
@@ -91,6 +95,9 @@ func _run() -> void:
 	var daily := 0
 	var tg_say := ""
 	var tg_delay := 1.0
+	var watch := false
+	var queue := ""
+	var take_offer := false
 	for a in OS.get_cmdline_user_args():
 		var kv := a.trim_prefix("--").split("=", true, 1)
 		var v := kv[1] if kv.size() > 1 else ""
@@ -130,6 +137,9 @@ func _run() -> void:
 			"daily": daily = clampi(int(v), 1, 3)
 			"tg-say": tg_say = v
 			"tg-delay": tg_delay = float(v)
+			"watch": watch = true
+			"queue": queue = v
+			"take-offer": take_offer = true
 	c = load("res://scripts/net/net_client.gd").new()
 	root.add_child(c)
 	c.signer_wallet = EthSign.address_of_private(key)
@@ -189,6 +199,24 @@ func _run() -> void:
 			n.rec["log"].append(mv)
 			_replay(mid))
 	c.refused.connect(func(what, err): print("[bot] refused %s: %s" % [what, err]))
+	var watching := [""]
+	c.watch_update.connect(func(d):
+		print("[bot] watch: ", JSON.stringify(d))
+		if watch and watching[0] == "" and d.has("tables"):
+			for r in d["tables"]["rows"]:
+				if not (r["players"] as Array).has(c.wallet):
+					watching[0] = String(r["id"])
+					c.send_watch("watch", {"match": r["id"]})
+					print("[bot] watching %s: %s vs %s" % [r["id"], r["names"][0], r["names"][1]])
+					break
+		if take_offer and d.has("offer"):
+			var o: Dictionary = d["offer"]
+			print("[bot] the table is free: inviting %s to %s" % [o["against"][0]["w"], o["game"]])
+			c.invite(String(o["against"][0]["w"]), String(o["game"]), "", String(o["room"])))
+	if queue != "":
+		await create_timer(1.0).timeout
+		print("[bot] queue %s: %s" % [queue, "sent" if c.send_watch("queue", {"room": qing, "game": queue}) else "not sent (guest, or a server without \"watch\")"])
+	var tables_at := -100000
 	var invited := invite_to == ""
 	if join_me != "":
 		await create_timer(1.0).timeout
@@ -240,6 +268,9 @@ func _run() -> void:
 				c.send_voice(talk_sent & 0xFFFF, NetProto.CODEC_ADPCM, VoiceCodec.encode_adpcm(frame, adpcm))
 				_talk_log.append([int(Time.get_unix_time_from_system() * 1000.0), talk_sent])
 				talk_sent += 1
+		if watch and watching[0] == "" and Time.get_ticks_msec() - tables_at > 3000:
+			tables_at = Time.get_ticks_msec()
+			c.send_watch("tables", {"room": qing})
 		if not invited and Time.get_ticks_msec() - t0 > invite_delay * 1000.0:
 			if online[0]:
 				invited = true
@@ -422,7 +453,7 @@ func _on_match(rec: Dictionary) -> void:
 		n = NetMatch.new(rec.duplicate(true))
 		nms[id] = n
 		print("[bot] match %s: %s %s vs %s, stake '%s'" % [id, rec["game"], rec["players"][0], rec["players"][1], rec["stake"]])
-		if play:
+		if play and n.index_of(c.wallet) >= 0:  # a game it only watches: no moves
 			c.send_move(id, "sit")
 	else:
 		var mine: Array = n.rec["log"]

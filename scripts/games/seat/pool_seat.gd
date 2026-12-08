@@ -104,8 +104,13 @@ func sit() -> void:
 
 ## The how-to card: eight-ball's rules, what this seat is (practice / live / watching), the controls.
 func howto_spec() -> Dictionary:
-	var rules := PackedStringArray(["Eight-ball: the first ball you pot picks your group (solids or stripes). Clear it, then sink the 8 to win.",
-		"Aim with the mouse: the ghost line is the real sim run ahead. Hold %s for power, let go to strike." % ControlsHelp.key_of("table_shoot")])
+	var rules := PackedStringArray(["Eight-ball: the first ball you pot picks your group (solids or stripes). Clear it, then sink the 8 to win."])
+	if mode == "watch":
+		rules.append("You are watching: every shot replays here from behind the cue ball that was struck. %s" % (
+			("%s puts you in line for the table: when this game ends, the first in line is offered the seat." % ControlsHelp.key_of("table_shoot"))
+			if _match().get("net", false) else "Nothing you do here is sent."))
+	else:
+		rules.append("Aim with the mouse: the ghost line is the real sim run ahead. Hold %s for power, let go to strike." % ControlsHelp.key_of("table_shoot"))
 	match mode:
 		"practice": rules.append("Practice: a table on this computer only; nothing is posted. A live game starts from the games list (%s)." % ControlsHelp.key_of("table_lobby"))
 		"play": rules.append(("Game %s over the game server: your shot goes to the server (free, not a transaction) and both machines replay it." % match_id) if _match().get("net", false)
@@ -113,7 +118,7 @@ func howto_spec() -> Dictionary:
 		_: rules.append(("Game %s over the game server: every shot replays here from the server's log." % match_id) if _match().get("net", false)
 			else "Live game %s: every shot replays here from its room line." % match_id)
 	return {"title": "Pool · Eight-ball", "tag": String(place.territory.get("name", "")), "rules": rules,
-		"controls": controls(), "accent": TableSeat.ICE, "verb": "play", "esc": "stand up"}
+		"controls": controls(), "accent": TableSeat.ICE, "verb": "watch" if mode == "watch" else "play", "esc": "stand up"}
 
 
 ## [[key, words]] for the card and the strip.
@@ -123,6 +128,8 @@ func controls() -> Array:
 		rows.append(["Mouse", "aim"])
 		rows.append(["%s %s" % [ControlsHelp.key_of("move_left"), ControlsHelp.key_of("move_right")], "fine aim (%s: slower)" % ControlsHelp.key_of("sprint")])
 		rows.append(["hold %s" % ControlsHelp.key_of("table_shoot"), "power · release to strike"])
+	if mode == "watch" and _match().get("net", false):
+		rows.append(place.line_control("pool"))  # NetWatch: wait for the table
 	rows.append([ControlsHelp.key_of("table_view"), "first person" if overhead else "overhead view"])
 	rows.append([ControlsHelp.key_of("table_lobby"), "games & challenges"])
 	rows.append([ControlsHelp.key_of("notifications"), "invite a player online"])
@@ -715,7 +722,7 @@ func _net_texts(m: Dictionary) -> void:
 					seat.headline.text = "%s TO SHOOT" % String(m["names"][t]).to_upper()
 				seat.set_badge("GAME #%s OVER THE GAME SERVER · %s · their shot replays here from the server's log, from behind the cue ball" % [m["id"], vs], true)
 			_:
-				seat.set_badge("GAME #%s OVER THE GAME SERVER · %s" % [m["id"], vs], true)
+				seat.set_badge("GAME #%s OVER THE GAME SERVER · %s%s" % [m["id"], vs, place.line_text("pool", String(m["id"])) if mode == "watch" else ""], true)
 	seat.source.text = "Table: replayed from the game server's move log (%d moves, ordered and stamped by the server; PoolSim's integers on both machines, which must agree on the result). Wager: %s." % [int(m.get("moves", 0)), Wager.text(m, Invites.wallet_for(m), book.display)]
 
 

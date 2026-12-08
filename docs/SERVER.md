@@ -603,3 +603,24 @@ lists `"party"`.
   `turns: [{w, tx}]`. It checks the shape only: whether a hash is a turn is decided by each client from the chain
   (`Siege.prove`: the transaction and its receipt).
 
+
+## 8g. Spectators and the table's line (for developers)
+
+WP 15.5 (LEARNINGS §86): anyone in a QING can watch a live head-to-head game at its tables (pool, Twenty-One), and a
+signed-in player can wait in the table's line. `scripts/net/net_watch.gd` (`NetWatch`); the welcome lists `"watch"`.
+- `C_WATCH` (65), throttled like `C_PARTY_LEAVE`, `{op, …}`:
+  - `tables {room}`: answered `S_WATCH {tables: {room, rows: [{id, game, names, players, moves, watchers, next, waiting}]}}`,
+    the live games whose room is that QING (guests may ask);
+  - `watch {match}`: one game at a time per connection (≤ 24 watchers a game); answered `S_WATCH {watching: id}` and the
+    game's whole record (`S_MATCH`, log included). From then on the watcher gets every `S_MOVE` and every `S_MATCH` status
+    change, exactly as the players do, and replays them with the same `NetMatch` (the bots' digest matched both players').
+    `{watching: "", error}` for a game that is gone or full. A watcher's `C_RESULT` is ignored (only players report);
+  - `unwatch`; dropping the connection unwatches;
+  - `queue {room, game}` / `unqueue {room, game}`: signed-in only, ≤ 8 a table. Everyone in that line is sent
+    `S_WATCH {queue: {room, game, names, you}}` (`you` = 1-based place, 0 = out) on every change.
+- When a game at the table ends (agreed or disputed result, or abandoned after 30 idle minutes), the first in its line
+  who was not one of the two players gets `S_WATCH {offer: {room, game, door, against: [{w, n}], match}}` and leaves the
+  line: `against` is the winner, or both players after a push, a dispute or an abandoned game. The offer is only that:
+  the client's button sends an ordinary `C_INVITE`. A player of the game who waits keeps their place.
+- Lines are left at offline past the grace (like a party). Names in `S_WATCH` are the players' claims: clients show the
+  chain's name for each wallet (`Invites.name_of`), never `n`/`names`. Nothing here is a chain fact or a payment.

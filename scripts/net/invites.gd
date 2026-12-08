@@ -20,6 +20,7 @@ signal notes_changed
 signal note_added(note: Dictionary)
 signal match_changed(id: String)
 signal online_changed
+signal tables_changed(room: String)  ## NetWatch: a QING's live tables, or your place in a line, changed
 
 const AUTO_TAKE_S := 120     # a game opened this recently takes both players to the table
 const CHECK_FIRST_S := 30.0  # wager checks: every 30 s for 10 minutes, then every 2 minutes
@@ -33,6 +34,11 @@ var online: Array = []       # rows from S_ONLINE
 var online_state := ""       # "" | "loading" | "ok" | an error
 var pending_seat := {}       # {match, kind, room}: sit down at this table on arrival
 var pending_join := {}       # {room, door, from}: a "Join me" accepted: through that door on arrival
+## Spectators (NetWatch, WP 15.5): the live games at a QING's tables, the game you watch, your place in each line.
+var tables := {}             # room → [{id, game, names, players, moves, watchers, next, waiting}]
+var watching := ""           # the game you watch ("" none); its NetMatch is in `matches` like your own
+var lines := {}              # "room|game" → {names, you}
+var watch_error := ""        # the server's last word on a watch or a line ("" none)
 const ONLINE_POLL_S := 30.0  # who is online, asked again this often while signed in (the feed's header)
 var _online_at := -1000000
 
@@ -75,6 +81,7 @@ func _bind() -> void:
 	c.invite_update.connect(_on_invite)
 	c.match_update.connect(_on_match)
 	c.match_move.connect(_on_move)
+	c.watch_update.connect(_on_watch)
 	c.online_list.connect(_on_online)
 	c.refused.connect(_on_refused)
 	c.status_changed.connect(_on_status)
@@ -250,6 +257,11 @@ func _who(wallet: String, _name: String) -> String:
 	if net and net.names and NetProto.clean_wallet(wallet) != "":
 		return NetNames.tag(wallet, false, net.names.record(wallet))
 	return NetMatch.short(wallet)
+
+
+## `wallet` as the game names it anywhere: the chain's name and the short wallet, else the short wallet.
+func name_of(wallet: String) -> String:
+	return _who(wallet, "")
 
 
 ## For the tables: `wallet`'s name as the server knows it in any of our games.
@@ -644,7 +656,7 @@ func _on_over(id: String) -> void:
 		verdict = ("you won" if nm.m["winner"] == me() else "you lost") if mine >= 0 else "%s won" % display(nm.m["winner"])
 	var vs := "%s vs %s" % [nm.name_of(0), nm.name_of(1)]
 	_note("result", "%s · %s · %s. %s" % [head, vs, verdict, Wager.text(nm.m, me(), display)], id, nm.m["kind"], false)
-	if not Wager.debt(nm.m).is_empty():
+	if not Wager.debt(nm.m).is_empty() and mine >= 0:  # a game you only watched: its wager is the players' business
 		_check_at[id] = 0
 
 
@@ -753,6 +765,112 @@ func pay(id: String) -> Dictionary:
 		_check_at.erase(id)
 		await check_wager(id)
 	return r
+
+
+# --- Watching and the next line (NetWatch, WP 15.5) -------------------------------------
+
+func _watch_client() -> NetClient:
+	var c := _client()
+	return c if c and c.has_watch() else null
+
+
+## Asks the server for `room`'s live tables (answered by tables_changed). False when it keeps none.
+func ask_tables(room: String) -> bool:
+	var c := _watch_client()
+	return c != null and c.send_watch("tables", {"room": room.to_lower()})
+
+
+## The live game at `room`'s `game` table you could watch (one you don't play), or {}.
+func watch_row(room: String, game: String) -> Dictionary:
+	var me_w := me()
+	for r in tables.get(room.to_lower(), []):
+		if r["game"] == game and not (r["players"] as Array).has(me_w):
+			return r
+	return {}
+
+
+## Watch game `id` (the server sends its record, then every move). "" or why not.
+func watch(id: String) -> String:
+	var c := _watch_client()
+	if c == null:
+		return "The game server here keeps no spectators."
+	watch_error = ""
+	watching = id
+	c.send_watch("watch", {"match": id})
+	return ""
+
+
+func unwatch() -> void:
+	if watching == "":
+		return
+	watching = ""
+	var c := _watch_client()
+	if c:
+		c.send_watch("unwatch")
+
+
+## The live game you watch at `qing`'s `kind` table, or {}.
+func watched_match(qing: String, kind: String) -> Dictionary:
+	var nm: NetMatch = matches.get(watching)
+	if nm == null:
+		return {}
+	var m: Dictionary = nm.m
+	if m["kind"] == kind and String(m["room"]) == qing.to_lower() and m["status"] in ["confirm", "playing"] and not m.get("abandoned", false):
+		return m
+	return {}
+
+
+## Your place in `room`'s `game` line (1-based, 0 = not waiting).
+func line_place(room: String, game: String) -> int:
+	return int(lines.get(NetWatch.key(room, game), {}).get("you", 0))
+
+
+## Into the line for the table, or out of it. "" or why not.
+func toggle_line(room: String, game: String) -> String:
+	var c := _watch_client()
+	if c == null:
+		return "The game server here keeps no table lines."
+	if c.wallet == "":
+		return "Sign in to wait for the table (F2 · Online)."
+	watch_error = ""
+	c.send_watch("unqueue" if line_place(room, game) > 0 else "queue", {"room": room.to_lower(), "game": game})
+	return ""
+
+
+func _on_watch(d: Dictionary) -> void:
+	if d.has("tables"):
+		var t: Dictionary = d["tables"]
+		tables[String(t["room"])] = t["rows"]
+		tables_changed.emit(String(t["room"]))
+	if d.has("watching") and String(d["watching"]) == "" and watching != "" and d.has("error"):
+		watching = ""
+	if d.has("queue"):
+		var q: Dictionary = d["queue"]
+		var k := NetWatch.key(q["room"], q["game"])
+		if int(q["you"]) > 0:
+			lines[k] = {"names": q["names"], "you": q["you"]}
+		else:
+			lines.erase(k)
+		tables_changed.emit(String(q["room"]))
+	if d.has("error"):
+		watch_error = String(d["error"])
+		tables_changed.emit("")
+	if d.has("offer"):
+		var o: Dictionary = d["offer"]
+		var who: Array = []
+		for a in o["against"]:
+			who.append(_who(a["w"], a["n"]))
+		var x := _note("seat", "The %s table at %s is free and you are next in line: invite %s to play." % [game_title(o["game"]), place_name(o["room"]),
+			" or ".join(who)], String(o["match"]), String(o["game"]), false)
+		x["seat"] = o
+
+
+## The offer's button: an ordinary invite to `wallet`, at the table the offer was for. "" or why not.
+func take_seat_offer(o: Dictionary, wallet: String) -> String:
+	var here := String(get_node("/root/GameManager").territory_address).to_lower()
+	if here != String(o.get("room", "")):
+		return "Go back to %s first: the free table is there." % place_name(String(o.get("room", "")))
+	return invite(wallet, String(o["game"]), "")
 
 
 # --- Going to the table -----------------------------------------------------------------

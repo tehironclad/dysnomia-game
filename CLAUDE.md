@@ -287,6 +287,9 @@
   past 60 m, and the Core wall's ■/◆ per speaker by this QING's board (Aura = wallet mod Motzkin). Shot `--view=wall`.
   Rooms that react (WP 15.4, LEARNINGS §85, `RoomReact`): a fresh room line ripples the hall's board from the speaker's echo,
   turns the other echoes to them and pulses the floor plate (no Beat: it leaves no log). Shot `--hall-react[=frames]` in the hall.
+  Spectators (WP 15.5, LEARNINGS §86, `NetWatch`, SERVER.md §8g): Use at a table with someone else's live game over the server
+  watches it from the seat; Space there joins the table's line; the first in line is offered the seat (a note → an invite).
+  Bots: `net_bot.gd -- --watch --queue=pool --take-offer`. Shot `--watch-table=pool[:seated]` (arcade place + `--net-url=`).
   Shots: `--session=0x… --away-since=<block>` (front door, or a territory's arrival card), `--alert-replay=N` (a
   territory: real lines through the mention path), `--alert-panel`.
 - Telegram bridge (`scripts/net/telegram/`, `docs/SERVER.md` §5c owner steps + §8d, LEARNINGS §18): only the game SERVER

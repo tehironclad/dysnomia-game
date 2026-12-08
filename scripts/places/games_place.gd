@@ -82,6 +82,7 @@ func setup_games(echo_spots: Array) -> void:
 	Wallet.tx_stage.connect(_on_stage)
 	# Games played over the game server (Invites, NetMatch) are drawn by the same tables.
 	Invites.match_changed.connect(_on_net_match)
+	Invites.tables_changed.connect(_on_tables)
 	seat_for_invite.call_deferred()
 
 
@@ -108,9 +109,9 @@ func add_pool_table(xf: Transform3D, cloth: Color = Color(0.05, 0.36, 0.2)) -> v
 	pool_table.transform = xf
 	pool_table.build(cloth)
 	for sx in [-1.0, 1.0]:
-		_spots.append({"at": xf * Vector3(sx * 1.9, 0, 0), "r": 1.3, "prompt": _pool_prompt, "act": func(): _sit("pool")})
+		_spots.append({"at": xf * Vector3(sx * 1.9, 0, 0), "r": 1.3, "prompt": _pool_prompt, "act": func(): _table_act("pool")})
 	for sz in [-1.0, 1.0]:
-		_spots.append({"at": xf * Vector3(0, 0, sz * 1.4), "r": 1.2, "prompt": _pool_prompt, "act": func(): _sit("pool")})
+		_spots.append({"at": xf * Vector3(0, 0, sz * 1.4), "r": 1.2, "prompt": _pool_prompt, "act": func(): _table_act("pool")})
 
 
 func add_card_table(xf: Transform3D) -> void:
@@ -118,7 +119,8 @@ func add_card_table(xf: Transform3D) -> void:
 	add_child(card_table)
 	card_table.transform = xf
 	card_table.build()
-	_spots.append({"at": xf.origin, "r": 2.1, "prompt": func(): return "sit at the card table: Twenty-One, first person · cards dealt by the chain", "act": func(): _sit("cards")})
+	_spots.append({"at": xf.origin, "r": 2.1, "prompt": func(): return _table_words("cards", "sit at the card table: Twenty-One, first person · cards dealt by the chain"),
+		"act": func(): _table_act("cards")})
 
 
 ## Any other interactable (the bartender…).
@@ -202,6 +204,9 @@ func _latest(kind: String) -> Dictionary:
 	var net: Dictionary = Invites.table_match(qing, kind, Session.wallet if Session.wallet != "" else Invites.me())
 	if not net.is_empty():
 		return net  # your live game over the game server comes first
+	var watched := Invites.watched_match(qing, kind)
+	if not watched.is_empty():
+		return watched  # then the one you sat down to watch (NetWatch)
 	var list := book.of_kind(kind)
 	for m in list:
 		if m["status"] == "playing":
@@ -221,6 +226,10 @@ func _caption(m: Dictionary) -> String:
 
 ## A game over the game server changed: the tables redraw (names as the server knows them).
 func _on_net_match(id: String) -> void:
+	if not _pending_watch.is_empty() and id == String(_pending_watch["id"]):
+		var k := String(_pending_watch["kind"])
+		_pending_watch = {}
+		_sit.call_deferred(k)  # the watched game's record is here: sit down to watch it
 	var m := Invites.match_dict(id)
 	if m.is_empty() or String(m.get("room", "")) != qing:
 		return
@@ -309,6 +318,7 @@ func spot_cabinet(i: int) -> ArcadeCabinet:
 
 func _process(delta: float) -> void:
 	super._process(delta)
+	_watch_tick()
 	if not _walk_up.is_empty():
 		_walk_up_step(delta)
 		return
@@ -392,6 +402,10 @@ func _unhandled_input(event: InputEvent) -> void:
 			_stand()
 		elif event.is_action_pressed("table_lobby"):
 			_open_panel(_pool_panel if pool_seat.is_active() else _cards_panel)
+		elif (event.is_action_pressed("table_shoot") or event.is_action_pressed("table_hit")) and (watching_net("pool") or watching_net("cards")):
+			var err := Invites.toggle_line(qing, "pool" if watching_net("pool") else "cards")
+			if err != "":
+				seat.show_toast(err)
 		elif pool_seat and pool_seat.is_active():
 			pool_seat.handle_input(event)
 		elif card_seat and card_seat.is_active():
@@ -457,7 +471,89 @@ func _resume() -> void:
 # through TableBook; the full list (challenge, accept, concede, pay) opens over the seat.
 
 func _pool_prompt() -> String:
-	return "sit at the pool table: eight-ball in first person · shots are this room's lines"
+	return _table_words("pool", "sit at the pool table: eight-ball in first person · shots are this room's lines")
+
+
+# --- Spectators and the next line (NetWatch, WP 15.5) ---------------------------------------------------------------
+
+const TABLES_POLL_S := 12.0  ## the live tables here, asked again this often (one small message)
+const WATCH_WAIT_S := 4.0    ## a watch the server doesn't answer in this long sits you down anyway (practice)
+var _tables_at := -1000.0
+var _pending_watch := {}     ## {kind, id, until}: sit down once the watched game's record arrives
+
+
+## The table's prompt: a live game over the game server that you don't play can be watched.
+func _table_words(kind: String, idle: String) -> String:
+	var row := _watchable(kind)
+	if row.is_empty():
+		return idle
+	return NetWatch.watch_words(row, [Invites.name_of(row["players"][0]), Invites.name_of(row["players"][1])])
+
+
+func _watchable(kind: String) -> Dictionary:
+	if not Invites.table_match(qing, kind, Invites.me()).is_empty():
+		return {}  # your own game comes first
+	return Invites.watch_row(qing, kind)
+
+
+## Use at a table: watch its live game (the server sends the record, then you sit down) or sit as before.
+func _table_act(kind: String) -> void:
+	var row := _watchable(kind)
+	if row.is_empty() or String(Invites.watched_match(qing, kind).get("id", "")) == String(row["id"]) or Invites.watch(String(row["id"])) != "":
+		_sit(kind)
+		return
+	_pending_watch = {"kind": kind, "id": String(row["id"]), "until": Time.get_ticks_msec() / 1000.0 + WATCH_WAIT_S}
+	PromptFade.set_text(prompt_label, "taking a seat to watch #%s…" % row["id"])
+
+
+func _watch_tick() -> void:
+	var now := Time.get_ticks_msec() / 1000.0
+	if now - _tables_at >= TABLES_POLL_S:
+		_tables_at = now
+		Invites.ask_tables(qing)
+	if not _pending_watch.is_empty() and now >= float(_pending_watch["until"]):
+		var k := String(_pending_watch["kind"])
+		_pending_watch = {}
+		_sit(k)
+
+
+func _on_tables(room: String) -> void:
+	if room != "" and room != qing:
+		return
+	if seat and seat.is_inside():
+		if Invites.watch_error != "" and room == "":
+			seat.show_toast(Invites.watch_error)
+		if pool_seat and pool_seat.is_active():
+			pool_seat._refresh_texts()
+		elif card_seat and card_seat.is_active():
+			card_seat._refresh_texts()
+
+
+## A seat watching a game over the game server (its controls and badge add the line).
+func watching_net(kind: String) -> bool:
+	var s = pool_seat if kind == "pool" else card_seat
+	return s != null and s.is_active() and s.mode == "watch" and s._match().get("net", false)
+
+
+## [[key, words]]: the watcher's line key (the shot / hit key, which a watcher has no use for).
+func line_control(kind: String) -> Array:
+	var key := ControlsHelp.key_of("table_shoot" if kind == "pool" else "table_hit")
+	var pos := Invites.line_place(qing, kind)
+	if pos > 0:
+		return [key, "leave the line (you are %s)" % NetWatch.place_text(pos)]
+	return [key, "wait for the table: play next"]
+
+
+## " · 3 watching · you are 2nd in line" for a watched game's badge.
+func line_text(kind: String, match_id: String) -> String:
+	var out := ""
+	for r in Invites.tables.get(qing, []):
+		if String(r["id"]) == match_id and int(r["watchers"]) > 0:
+			out += " · %d watching" % int(r["watchers"])
+	var pos := Invites.line_place(qing, kind)
+	if pos > 0:
+		out += " · you are %s in line for the table" % NetWatch.place_text(pos)
+	return out
 
 
 func _build_seats() -> void:
@@ -503,6 +599,7 @@ func _stand() -> void:
 		await pool_seat.stand()
 	elif card_seat and card_seat.is_active():
 		await card_seat.stand()
+	Invites.unwatch()  # standing up from a watched game: the server stops sending its moves
 	_on_book()
 	_resume()
 
@@ -540,6 +637,27 @@ func preview_seat(kind: String, phase: String) -> void:
 		pool_seat.preview(phase)
 	else:
 		card_seat.preview(phase)
+
+
+## Tools (WP 15.5): wait (≤ 20 s) for a live game over the game server at the `kind` table, stand at the table
+## ("prompt": the watch prompt shows), or Use it ("seated": you sit down to watch). False when none came.
+func preview_watch(kind: String, phase: String) -> bool:
+	var t: Node3D = pool_table if kind == "pool" else card_table
+	if t == null:
+		return false
+	var t0 := Time.get_ticks_msec()
+	while _watchable(kind).is_empty() and Time.get_ticks_msec() - t0 < 20000:
+		if Time.get_ticks_msec() - t0 > 3000 and Time.get_ticks_msec() / 1000.0 - _tables_at > 3.0:
+			_tables_at = -1000.0  # ask again sooner than the poll: the server answers in a moment
+		await get_tree().process_frame
+	if _watchable(kind).is_empty():
+		return false
+	player.global_position = t.global_transform * (Vector3(1.9, 0.1, 0) if kind == "pool" else Vector3(0, 0.1, 1.2))
+	await get_tree().process_frame
+	if phase == "seated":
+		_table_act(kind)
+		await seat.entered
+	return true
 
 
 # --- The arcade -------------------------------------------------------------------

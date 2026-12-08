@@ -465,6 +465,16 @@ func _actions(box: VBoxContainer, x: Dictionary, now: int) -> void:
 	var me := Invites.me()
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 6)
+	if String(x.get("kind", "")) == "seat" and x.get("seat") is Dictionary:  # a free table, you next in line (NetWatch)
+		var o: Dictionary = x["seat"]
+		for a in o["against"]:
+			var w := String(a["w"])
+			var b := _button(row, "Invite %s" % Invites.display(w), func():
+				var err := Invites.take_seat_offer(o, w)
+				_msg.text = err if err != "" else "Invited: they answer from their bell.")
+			b.name = "SeatOffer"
+		box.add_child(row)
+		return
 	if key.begins_with("i:"):
 		var inv: Dictionary = Invites.invites[key.substr(2)]
 		if inv["state"] == "pending":
