@@ -3368,3 +3368,26 @@ her contract listing (entropy-ai-pulse `dysnomia-knowledge.js` worldContract / w
 - `/dj` is handled by `ChatFeed.run_verb` before the place's verbs (like `/meet`), so it works wherever there is a
   booth, and says where the booths are anywhere else.
 - Tests: `tests/test_dj.gd`; `tools/net_selftest.gd` `_dj`.
+
+## 93. A gift for a friend (2026-12-08, WP 15.12; the review: docs/SECURITY_AUDIT.md "Gifts")
+
+- **Where:** at the foot of another player's tower, the tip panel's "Give a gift…" (`VenueActions.open_gift`). The
+  payee is the board's wallet (YUE.Bar over known players, each YUE confirmed by `CHAN.Yan`); its LAU is read with
+  `CHO.GetUserTokenAddress` at a block and shown in full with the wallet and the LAU's Username. No LAU (zero address) =
+  no gift; unread = no gift. There is no gift button on a party member: a server-verified wallet is still the server's
+  word (§22: never a payee from the server), so the plan's second source was dropped in review.
+- **What:** one ERC-20 `transfer(LAU, wei)` of AFFECTION or Fornax (two constants) from the wallet. The amount is typed
+  (`Gift.parse`: "25", "25 Ⓐ", "2.5 fornax"; digits and one point into wei, never a float; > 0 and ≤ `Prices.GIFT_MAX`
+  = 1,000 whole tokens; "all", signs, exponents and hex refused). Not to yourself or your own LAU (that is a move).
+- **How:** Check simulates the exact call from the wallet and shows amount, LAU and wallet; only then is Give offered,
+  and any edit brings Check back. Give: `Wallet.send` (the mined tx read back) → the token's Transfer(wallet → LAU) log
+  (`HoldingsMoves.verify_transfer`) → the LAU's balance re-read at the receipt's block → the ticker, a local "gift"
+  activity line, `Session.refresh()`. The wallet is not topped up from the LAU automatically (a gift is deliberate:
+  "Where to keep it" moves tokens first).
+- **The announcement** is a free server line `🎁 gift <tx>` (hash only). Others' games show it only after reading the
+  receipt themselves (`Gift.proof`: status 1, `from` = the speaker's server-verified wallet, a gift token's Transfer from
+  that wallet, mined within `Gift.FRESH_BLOCKS` = 360 of the head read now); amount, token and recipient come from the
+  receipt; once a session per tx. Recipients are named with their address (`Gift.recipient_text`), or "your LAU" when it
+  is yours: a contract can answer `Username()` with anyone's name.
+- Shot: `--view=hud --session=0x… --open=gift` (the first tower on the board that isn't yours; nothing is signed).
+  Tests: `tests/test_gift.gd`. A real gift is on `docs/WALLET_TESTS.md` (security checks 7–8).

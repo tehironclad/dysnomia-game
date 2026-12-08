@@ -555,7 +555,7 @@ P11 [x] 11.K [x] 11.P1 [x] 11.P2 [x] 11.P3 [x] 11.P4 [x] 11.W1 [x] 11.W2 [x] 11.
 P12 [x] 12.0 [x] 12.1 [x] 12.2 [x] 12.3 [x] 12.4 [x] 12.5 [x] 12.6   (2026-12-05; the player's road: levels first)
 P13 [x] 13.1 [x] 13.2 [x] 13.3 [x] 13.4 [x] 13.5 [x] 13.6 [x] 13.7 [x] 13.8 [x] 13.9 [x] 13.10 [x] 13.11 [x] 13.12 [x] 13.13   (2026-12-07; the spine: your bars are your deck)
 P14 [x] 14.1 [x] 14.2 [x] 14.3 [x] 14.4 [x] 14.5 [x] 14.6   (2026-12-08; WORLD and WAR prep, previews until launch)
-P15 [x] 15.1 [x] 15.2 [x] 15.3 [x] 15.4 [x] 15.5 [x] 15.6 [x] 15.7 [x] 15.8 [x] 15.9 [x] 15.10 [x] 15.11 [ ] 15.12   (2026-12-08; the town between visits, from the ideas list)
+P15 [x] 15.1 [x] 15.2 [x] 15.3 [x] 15.4 [x] 15.5 [x] 15.6 [x] 15.7 [x] 15.8 [x] 15.9 [x] 15.10 [x] 15.11 [x] 15.12   (2026-12-08; the town between visits, from the ideas list)
 ```
 
 ---
@@ -799,7 +799,7 @@ weather): a window's weather comes from its first block's hash, which does not e
   shares a direct audio link and a start stamp (`NetJukebox`, a new code); everyone who opted in hears it in sync
   (drift corrected against the server clock). Still only direct links, still opt-in (Settings › Music), never streamed
   through the server.
-- **15.12 A gift for a friend** [ ] (ideas §7b next). "Pay someone's cover" cannot be done (Join is keyed to the caller's
+- **15.12 A gift for a friend** [x] (ideas §7b next; done 2026-12-08, LEARNINGS §93, SECURITY_AUDIT.md "Gifts": `Gift`, `VenueActions.open_gift`; the party-member payee was dropped in the review: it is the server's word). "Pay someone's cover" cannot be done (Join is keyed to the caller's
   LAU), so this is a gift: an exact AFFECTION or Fornax amount to another player's LAU, the payee taken from the chain's
   board (a tower, a party member's server-verified wallet), never from chat text; simulate → sign → receipt → re-read,
   then a free room line "🎁". Security review against `docs/SECURITY_AUDIT.md` before it ships. **L** with the review.

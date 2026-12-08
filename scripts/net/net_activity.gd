@@ -19,6 +19,7 @@ var items: Array = []    # oldest first: {n, ev, text, at (unix s), ms, color, w
 var here := ""           # the QING this player is in ("" between places)
 var gate := NetEvents.Gate.new()
 var _n := 0
+var _gifts_shown := {}   # gift tx → true: each announced gift is shown once a session
 var _checking := {}      # claim key → true
 
 
@@ -32,6 +33,8 @@ func _ready() -> void:
 		return
 	n.client.event.connect(on_server_event)
 	n.names.resolved.connect(_on_resolved)
+	if n.has_signal("chat_received"):
+		n.chat_received.connect(_on_chat_line)
 
 
 func me() -> String:
@@ -142,6 +145,33 @@ func _check_claim(ev: Dictionary) -> void:
 
 
 # --- Chain facts this machine reads itself ------------------------------------------
+
+## WP 15.12: a "🎁 gift <tx>" line over the server. Shown only once this machine read the receipt and it proves a
+## gift token's transfer FROM the speaker's verified wallet (Gift.proof); amount and recipient come from the receipt.
+func _on_chat_line(w: String, _nm: String, text: String, _pos: Vector3) -> void:
+	var tx := Gift.parse_line(text)
+	if tx == "" or w == "" or _checking.has("gift|" + tx) or _gifts_shown.has(tx):
+		return
+	_checking["gift|" + tx] = true
+	var rc: Dictionary = await FairBoard.receipt(tx)
+	var head: int = await Chain.refresh_head()
+	var pr := Gift.proof(rc, tx, w, head) if head > 0 else {"ok": false}  # unread head: freshness unknown, not shown
+	if not pr["ok"]:
+		_checking.erase("gift|" + tx)
+		print("[Net] %s's gift line %s is not proven by its receipt: not shown" % [NetProto.short_wallet(w), tx.left(12)])
+		return
+	var lau := String(pr["to"])
+	var ps = get_node_or_null("/root/Session").get("player") if get_node_or_null("/root/Session") else null
+	var mine: bool = ps != null and ps.has_lau() and String(ps.lau).to_lower() == lau
+	var un := ""
+	if not mine:
+		var r: Dictionary = await Chain.rpc.call_decoded(lau, "Username()", [], ["string"], "", int(pr["block"]))
+		un = String(r["values"][0]) if r.get("ok", false) else ""
+	var to := Gift.recipient_text(lau, un, mine)
+	_checking.erase("gift|" + tx)
+	_gifts_shown[tx] = true
+	add_local({"k": "gift", "w": String(pr["from"]), "lau": lau, "to": to, "amount": Gift.amount_text(String(pr["token"]), pr["wei"]),
+		"block": int(pr["block"])})
 
 ## A fresh room line (ChatFeed.bubble): a 🎪 fair score is shown once its ticket's receipt
 ## and its replay check out (FairBoard.verify), like the stall's board counts it.

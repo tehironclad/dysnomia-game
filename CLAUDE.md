@@ -331,7 +331,9 @@
 - On-chain moves beyond Su/Beat/chat (`VenueActions`, LEARNINGS §34): Fuel (Fornax → the QING, exact +1/+5 Ω amounts),
   Tip (1 Ⓐ to a tower's wallet from the board, never a name from chat/server), Venue (bouncers: one typed line parsed by
   `venue_command`: cover, guest-list/remove a LAU, staff/unstaff, divisor; `QING.bouncer` read with from = wallet). Shots:
-  `--open=fuel|venue`. "Where to keep it" (`HoldingsMoves` pure + `HoldingsPanel` under the identity card, LEARNINGS §35):
+  `--open=fuel|venue|gift`. A gift (WP 15.12, `Gift`, LEARNINGS §93, SECURITY_AUDIT.md "Gifts"): at a tower's tip panel, an exact Ⓐ/Fornax
+  amount (≤ `Prices.GIFT_MAX`) to the LAU of the board's wallet (CHO read at a block; never a server/chat payee), Check
+  (simulate) → Give; announced as the free line `🎁 gift <tx>`, shown by others only from the receipt (`Gift.proof`). "Where to keep it" (`HoldingsMoves` pure + `HoldingsPanel` under the identity card, LEARNINGS §35):
   tokens on wallet/LAU/YUE with Yuan weights ×1/×10/×40 and moves wallet→LAU, LAU→wallet (`LAU.Withdraw`), wallet→YUE
   (ONE WAY: a YUE gives nothing back to a player). Shot: `--open=holdings`. A new signature needs its selector in
   `Contracts.SELECTORS` AND `tests/golden/selectors.json` (gen.js, the site's keccak); `Abi.encode_call` looks it up.

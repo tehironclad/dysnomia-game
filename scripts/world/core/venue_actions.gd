@@ -224,6 +224,7 @@ func open_tip(wallet: String, name: String) -> void:
 	var sb := _signer_blocker()
 	action.set_status(sb)
 	action.set_primary("Tip %s Ⓐ" % Prices.TIP, sb == "", _do_tip.bind(w, name))
+	action.set_secondary("Give a gift…", Session.wallet != "", open_gift.bind(w, name))
 	if sb != "":
 		access.update_for(sb, "identity", {"title": "Tip %s" % name})
 
@@ -244,6 +245,128 @@ func _do_tip(w: String, name: String) -> void:
 	var net := get_node_or_null("/root/Net")
 	if net and net.get("activity") != null:
 		net.activity.add_local({"k": "paid", "w": Session.wallet, "n": "", "w2": w, "n2": name, "stake": Prices.TIP, "t": int(Time.get_unix_time_from_system())})
+
+
+# --- GIFT (WP 15.12, Gift, LEARNINGS §93) ------------------------------------------------
+
+## A gift to the LAU of the wallet that built this tower (the board's wallet, from the chain). The LAU is read here,
+## at a block, and shown in full with the wallet; the amount is typed, checked (simulated), then given.
+func open_gift(wallet: String, name: String) -> void:
+	var w := NetProto.clean_wallet(wallet)
+	if w == "":
+		return
+	_open("GIFT · to %s" % name)
+	if Session.wallet == "":
+		action.set_body("A gift of AFFECTION or Fornax to the LAU of the wallet that built this tower.\n\nConnect a wallet first (the steps below).")
+		access.update_for("Connect a wallet first.", "identity", {"title": "A gift for %s" % name})
+		return
+	var head := await Chain.refresh_head()
+	var calls := [Multicall.make_call(Contracts.CHO, "GetUserTokenAddress(address)", [w]),
+		Multicall.make_call(Contracts.AFFECTION, "balanceOf(address)", [Session.wallet]),
+		Multicall.make_call(Contracts.FORNAX, "balanceOf(address)", [Session.wallet])]
+	var r: Array = await Chain.multicall.run(calls, Session.wallet, head)
+	if not action.is_open():
+		return
+	var la = Multicall.value(r[0], ["address"]) if r.size() == 3 else null
+	if la == null:
+		action.set_body("This player's LAU could not be read (RPC, block %d): no gift without it. Try again in a moment." % head)
+		return
+	var lau := String(la[0]).to_lower()
+	if Gift.zero_address(lau):
+		action.set_body("%s has no LAU (CHO.GetUserTokenAddress read at block %d): a gift goes to a LAU, so there is nothing to give to yet.\n\nA tip (1 Ⓐ to the wallet) still works." % [w, head])
+		return
+	var bal := {}
+	for i in [1, 2]:
+		var v = Multicall.value(r[i], ["uint256"])
+		bal["affection" if i == 1 else "fornax"] = BigInt.from_hex(v[0]) if v != null else PackedInt64Array()
+	var un := ""
+	var r2: Array = await Chain.multicall.run([Multicall.make_call(lau, "Username()")], Session.wallet, head)
+	if not action.is_open():
+		return
+	var u = Multicall.value(r2[0], ["string"]) if r2.size() == 1 else null
+	if u != null:
+		un = NetProto.clean_text(String(u[0]), NetProto.NAME_MAX_CHARS)
+	var have := func(k: String) -> String:
+		return TokenFormat.wei_to_tokens(bal[k]) if not bal[k].is_empty() else "—"
+	action.set_body("To the LAU of the wallet that built this tower (the board's, read from the chain):\nwallet %s\nLAU    %s%s · block %d\nThe only payee: check both in your wallet's popup.\n\nYou hold %s Ⓐ · %s Fornax. Type the exact amount (at most %d): Check simulates it, nothing moves until you give and sign. A gift cannot be taken back." % [
+		w, lau, ("  \"%s\"" % un) if un != "" else "", head, have.call("affection"), have.call("fornax"), Prices.GIFT_MAX])
+	var input := action.set_input("25  ·  25 Ⓐ  ·  2.5 fornax", "")
+	var sb := _signer_blocker()
+	action.set_status(sb)
+	var check := func(): _check_gift(input.text, w, name, lau, bal)
+	action.set_primary("Check", sb == "", check)
+	input.text_changed.connect(func(_t): if not _busy: action.set_primary("Check", _signer_blocker() == "", check))
+	if sb != "":
+		access.update_for(sb, "identity", {"title": "A gift for %s" % name})
+
+
+func _check_gift(text: String, w: String, name: String, lau: String, bal: Dictionary) -> void:
+	if _busy:
+		return
+	var p := Gift.parse(text)
+	if p.has("why"):
+		action.set_status(String(p["why"]), Color("#ffd27a"))
+		return
+	var token := String(p["token"])
+	var wei: PackedInt64Array = p["wei"]
+	var my_lau := String(Session.player.lau) if Session.player != null and Session.player.has_lau() else ""
+	var plan := Gift.plan(token, wei, Session.wallet, w, lau, my_lau)
+	if not plan["ok"]:
+		action.set_status(String(plan["why"]), Color("#ffd27a"))
+		return
+	var held: PackedInt64Array = bal.get(token, PackedInt64Array())
+	if not held.is_empty() and BigInt.cmp(held, wei) < 0:
+		action.set_status("Your wallet holds %s: not enough for %s. (\"Where to keep it\" moves tokens from your LAU to the wallet.)" % [
+			Gift.amount_text(token, held), Gift.amount_text(token, wei)], Color("#ffd27a"))
+		return
+	_busy = true
+	action.set_primary("Checking…", false, Callable())
+	var data := Abi.encode_call(String(plan["sig"]), plan["args"])
+	var sim: Dictionary = await Wallet.simulate(String(plan["to"]), data, Session.wallet)
+	_busy = false
+	if not action.is_open():
+		return
+	if not sim.get("ok", false):
+		var rev := Abi.decode_revert(String(sim.get("data", "")))
+		action.set_status("The transfer would revert: %s" % String(rev.get("message", "unknown")), Color("#ff8fa0"))
+		action.set_primary("Check", true, _check_gift.bind(text, w, name, lau, bal))
+		return
+	action.set_status("Checked (simulated from your wallet): %s from your wallet to LAU %s (of %s). Give it, then sign in your wallet." % [
+		Gift.amount_text(token, wei), lau, w], Color("#9fe8ff"))
+	action.set_primary("Give %s" % Gift.amount_text(token, wei), true, _do_gift.bind(plan, data, token, wei, name))
+
+
+func _do_gift(plan: Dictionary, data: String, token: String, wei: PackedInt64Array, name: String) -> void:
+	if _busy:
+		return
+	_busy = true
+	action.set_primary("Giving…", false, Callable())
+	var label := String(plan["label"])
+	var lau := String(plan["lau"])
+	action.track(label)
+	var res: Dictionary = await Wallet.send(label, String(plan["to"]), data)
+	if not res["ok"]:
+		_busy = false
+		return
+	var v := HoldingsMoves.verify_transfer(res["receipt"], String(plan["to"]), Session.wallet, lau, wei)
+	if not v["ok"]:
+		_busy = false
+		Wallet.report_failure(label, "verify", "Mined in block %d, but: %s" % [res["block"], v["message"]])
+		action.set_status("Mined in block %d, but the receipt does not show the gift: %s" % [res["block"], v["message"]], Color("#ff8fa0"))
+		return
+	var rb: Dictionary = await Chain.rpc.call_decoded(String(plan["to"]), "balanceOf(address)", [lau], ["uint256"], "", res["block"])
+	_busy = false
+	var now := Gift.amount_text(token, BigInt.from_hex(rb["values"][0])) if rb.get("ok", false) else "—"
+	action.set_status("Given in block %d: %s to %s's LAU (the Transfer log checked in the receipt). Their LAU holds %s now." % [
+		res["block"], Gift.amount_text(token, wei), name, now], Color("#64e3a8"))
+	hud.ticker("🎁 GIFT · %s to %s · block %d" % [Gift.amount_text(token, wei), name, res["block"]], Color("#64e3a8"))
+	var net := get_node_or_null("/root/Net")
+	if net and net.get("activity") != null:
+		net.activity.add_local({"k": "gift", "w": Session.wallet, "lau": lau, "to": name + "'s LAU",
+			"amount": Gift.amount_text(token, wei), "block": int(res["block"])})
+	if net and net.has_method("send_chat") and net.has_method("is_online") and net.is_online():
+		net.send_chat(Gift.line(String(res["hash"])))  # free; every game that hears it reads the receipt itself
+	Session.refresh()
 
 
 # --- VENUE (bouncers) -------------------------------------------------------------------

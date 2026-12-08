@@ -140,3 +140,32 @@ Every commit passed `tools/check.sh`, `tools/boot_territory.gd` (no script error
 - **Bets at the tables are honour-bound.** The game only offers to pay a stake you confirmed on this computer, to the
   other player of that game. Pay only what you agreed to.
 - **Download the game only from the official link**, and compare the file's SHA-256 with `SHA256SUMS` next to it.
+
+---
+
+## Gifts (WP 15.12, 2026-12-08)
+
+**The question:** the gift is the first new kind of payment since this audit. It is an exact amount of AFFECTION or
+Fornax from the player's wallet to another player's LAU (`Gift` pure rules, `VenueActions.open_gift` for the write,
+`NetActivity._on_chat_line` for announcements). Can it be turned into paying an attacker, paying more than meant, or
+believing a payment that didn't happen?
+
+| # | Threat | How it is closed |
+|---|---|---|
+| G1 | **The payee comes from text** (chat "gift me", a server roster, the site). | The gift is offered only at the foot of a tower: the payee wallet is the board's (YUE.Bar over known players, each YUE confirmed with `CHAN.Yan`, F4). The LAU is then read from the chain (`CHO.GetUserTokenAddress(wallet)` at a block) and both are shown in full. Nothing typed, said or served becomes the payee. **Narrowed from the plan:** it also offered "a party member's server-verified wallet". That is the server's word, and a dishonest server could put its own wallet there, so party members get no gift button. A party member who has a tower here can be gifted at the tower. |
+| G2 | **The amount is wrong** (float rounding, "all", a typo with three extra zeros). | The amount is parsed as digits and one point into wei with BigInt (`HoldingsMoves.amount_wei`), never as a float. "all", signs, exponents and hex are refused. It must be > 0 and ≤ `Prices.GIFT_MAX` (1,000 whole tokens; more is for the wallet itself). Check simulates the exact call and shows the exact amount, LAU and wallet; Give appears only after a successful check. Editing the amount brings back Check. |
+| G3 | **Another token or contract** (a look-alike token, a call that is not a transfer). | The token is one of two `Contracts` constants. The call is `transfer(address,uint256)`. There is no approval (nothing to leave behind) and no signature. `Wallet.send` refuses large approvals anyway (F8). |
+| G4 | **The wallet or an extension swaps the recipient or amount.** | The same pipeline as every write (F3): the mined transaction is read back, and its `to`, calldata and value must equal the request. Then the token's own `Transfer(wallet → LAU, ≥ amount)` log must be in the receipt (`HoldingsMoves.verify_transfer`), and the LAU's balance is re-read at the receipt's block. `tools/e2e_wallet.sh`'s tampered-transfer case exercises the same selector on the same path. |
+| G5 | **A gift to yourself, a missing LAU, the zero address.** | Refused in `Gift.plan`: you, your own LAU (that is a move: "Where to keep it"), no LAU (zero address) or an unread LAU ("—", no gift). |
+| G6 | **A fake announcement** ("X gave you 1,000 Ⓐ", someone else's transaction, an old one replayed). | The announcement is a free server line `🎁 gift <tx>` that carries only a hash. Every game that hears it reads the receipt itself (`Gift.proof`): a successful transaction whose `from` is the speaker's **server-verified** wallet, with a gift token's `Transfer` from that wallet, mined within `FRESH_BLOCKS` (360) of the head as read now. Amount, token and recipient come from the receipt. Words after the hash void the line. Each transaction is shown once a session. An unread head or receipt shows nothing. |
+| G7 | **A look-alike recipient** (a contract whose `Username()` says "Sunny"). | A recipient is always shown with its address (`Gift.recipient_text`: "Sunny's LAU (0xabcd…1234)", or "your LAU" only when it equals your own LAU as read). |
+| G8 | **Social pressure** ("send me a gift and I'll send back double"). | The game never promises anything back. The panel says a gift cannot be taken back. Requests to be gifted have no button: you walk to a tower. |
+
+**Not closed (by design):**
+- G-R1 (Info): the recipient's LAU belongs to its owner, who can `Withdraw` it to their wallet at once. That is what a gift is.
+- G-R2 (Info): what the server operator sees is unchanged (R7). The announcement only reveals a transaction hash that is public on the chain anyway.
+- G-R3 (Low): a gift to a player who later loses or changes LAU (`CHO.Enter` re-binds) goes to the LAU read at the time of the gift, shown in full before signing.
+
+**Checks:** `tests/test_gift.gd` (amount parsing, the plan's refusals, the line, the proof, recipient naming),
+`tools/check.sh`. Not run here: a gift on chain. The write path is the one `tools/e2e_wallet.sh` covers; a real gift
+needs a funded wallet and is on `docs/WALLET_TESTS.md`.

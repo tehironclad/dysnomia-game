@@ -292,6 +292,18 @@ func _run() -> void:
 			current_scene.open_panel(_open)  # the front door: void | identity | guide | opps
 		elif _open == "steward" and current_scene and current_scene.get("act_loop"):
 			current_scene.act_loop.open_steward()  # the Steward's words (ActLoop)
+		elif _open == "gift" and current_scene and current_scene.get("venue"):
+			# WP 15.12: the gift panel for the first tower on the board that isn't the session's (read-only: nothing is signed)
+			var st = current_scene.get("state")
+			for _i in 400:
+				if st != null and not st.board.is_empty():
+					break
+				await process_frame
+			for row in (st.board if st != null else []):
+				var bw := String(row.get("wallet", "")).to_lower()
+				if bw != "" and bw != String(root.get_node("Session").wallet):
+					current_scene.venue.open_gift(bw, NetProto.short_wallet(bw))
+					break
 		elif _open in ["fuel", "venue"] and current_scene and current_scene.get("venue"):
 			current_scene.venue.call("open_" + _open)  # VenueActions: fuel the land / the bouncers' panel (read-only previews)
 		elif _open == "holdings" and current_scene and current_scene.has_method("_open_you"):
