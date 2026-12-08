@@ -285,6 +285,8 @@
   `MeetingBeacon` on the plaza while it is on. Shot `--meeting=now|soon|upcoming`.
   Leave a mark (WP 15.3, LEARNINGS §84, `LeaveMark`): the arrival's "your line here" ticker, the compass's "T post" on CORE
   past 60 m, and the Core wall's ■/◆ per speaker by this QING's board (Aura = wallet mod Motzkin). Shot `--view=wall`.
+  Rooms that react (WP 15.4, LEARNINGS §85, `RoomReact`): a fresh room line ripples the hall's board from the speaker's echo,
+  turns the other echoes to them and pulses the floor plate (no Beat: it leaves no log). Shot `--hall-react[=frames]` in the hall.
   Shots: `--session=0x… --away-since=<block>` (front door, or a territory's arrival card), `--alert-replay=N` (a
   territory: real lines through the mention path), `--alert-panel`.
 - Telegram bridge (`scripts/net/telegram/`, `docs/SERVER.md` §5c owner steps + §8d, LEARNINGS §18): only the game SERVER

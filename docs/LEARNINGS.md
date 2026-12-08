@@ -3210,3 +3210,17 @@ her contract listing (entropy-ai-pulse `dysnomia-knowledge.js` worldContract / w
 - **The wall's lines moved:** they now stand 1.1 m off the back wall (were 0.45 m). Before, the round wall hid the start
   of the long lines, where the mark goes.
 - **Shot:** `--view=wall` (the Room's back wall from inside).
+
+## 85. Rooms that react (2026-12-08, WP 15.4)
+
+- **What moves:** in the hall, a new on-chain line (not a "say", block > 0) does three things at once (`QingHall.react`):
+  - the wall board ripples from the speaker's echo seat (`hall_board.gdshader`: `ripple_at` = the echo's x across the
+    13.6 m board, `ripple_t` < 0 = still; one ring of distortion and glow over 2.4 s);
+  - the other `SpeakerEchoes` turn to the speaker, hold, and slerp home (`turn_to`, 4 s; a new line kills the old tween);
+  - her plate in the floor pulses once (`RoomReact.pulse_energy`, 1.6 s).
+- **Only fresh lines:** `ChatController.lines_changed(lines, fresh)`; `RoomReact.triggers(fresh)` drops says and
+  unmined lines, so history loading or a scene return never sets it off.
+- **No Beat pulse:** the plan asked for a Beat to pulse the plate. A Beat leaves no log (§80) and is confirmed in the
+  territory, so the hall has nothing it could read; the plate answers lines only. Never pulse on a guessed Beat.
+- **No new reads:** everything comes from the room feed already open.
+- **Shot:** `--scene=res://scenes/places/qing_hall.tscn --hall-react[=frames]` replays the newest read line (prints its block).

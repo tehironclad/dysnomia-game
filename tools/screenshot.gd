@@ -96,6 +96,7 @@ var _daily := ""  # card | board | play: today's challenge (DailyCard, DailyBoar
 var _away := false  # --away-since (read by Alerts itself): wait for the card
 var _alert_replay := 0
 var _alert_panel := false
+var _hall_react := -1  # WP 15.4: frames after the newest real line is passed through the hall's reaction again
 var _meeting := ""  # WP 15.2: now|soon|upcoming, a PREVIEW meeting in this room (the beacon, the tracker line)
 var _note_actions := ""  # WP 15.1: panel|toast, PREVIEW notes of each kind with their one button
 var _radar := ""  ## --radar=here|dysnomia: the radar shown in that mode (WP 12.2)
@@ -198,6 +199,8 @@ func _initialize() -> void:
 			_alert_replay = int(a.substr(15))
 		elif a == "--alert-panel":
 			_alert_panel = true
+		elif a.begins_with("--hall-react"):
+			_hall_react = int(a.substr(13)) if a.length() > 13 else 12
 		elif a.begins_with("--meeting="):
 			_meeting = a.substr(10)
 		elif a.begins_with("--note-actions"):
@@ -435,6 +438,8 @@ func _run() -> void:
 		await _note_actions_preview()
 	if _meeting != "":
 		await _meeting_preview()
+	if _hall_react >= 0:
+		await _hall_react_preview()
 	if _away or _alert_replay > 0 or _alert_panel or _levels or _radar != "" or _book != "" or _journey != "" or _report:
 		await _alerts_preview()
 	for i in _frames:
@@ -626,6 +631,23 @@ func _alerts_preview() -> void:
 		var p = current_scene.find_child("NotificationPanel", true, false) if current_scene else null
 		if p:
 			p.open()
+
+
+## WP 15.4: the hall's reaction to its newest real line (replayed: the board ripples, the echoes turn, the plate pulses),
+## shot `_hall_react` frames in.
+func _hall_react_preview() -> void:
+	var t0 := Time.get_ticks_msec()
+	while (current_scene == null or current_scene.get("chat_ctl") == null or (current_scene.chat_ctl.lines as Array).is_empty()) and Time.get_ticks_msec() - t0 < 60000:
+		await process_frame
+	if current_scene == null or not current_scene.has_method("react") or (current_scene.chat_ctl.lines as Array).is_empty():
+		print("[shot] hall-react: no lines read (—)")
+		return
+	for i in 10:
+		await process_frame
+	current_scene.react(current_scene.chat_ctl.lines[-1])
+	print("[shot] hall-react: replayed the newest line, block %d" % int(current_scene.chat_ctl.lines[-1]["block"]))
+	for i in _hall_react:
+		await process_frame
 
 
 ## WP 15.2: a PREVIEW meeting in this territory's room (labelled PREVIEW, nothing posted) at the real head block: the

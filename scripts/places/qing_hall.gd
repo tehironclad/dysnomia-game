@@ -13,6 +13,10 @@ const HALF := 10.0  # walls at ±10 m
 var territory: Dictionary = {}
 var _board_text: RichTextLabel
 var _board_vp: SubViewport
+var _board_mat: ShaderMaterial  # WP 15.4: hall_board.gdshader (the ripple)
+var _plate_mat: StandardMaterial3D
+var _ripple_t := -1.0
+var _pulse_t := -1.0
 const CIPHER_AT := Vector3(-3.2, 0, HALF - 2.4)  ## in front of the left computer by the door
 const CIPHER_REACH := 1.4
 var _cipher: CipherPanel
@@ -186,12 +190,13 @@ func _build_board() -> void:
 	var q := QuadMesh.new()
 	q.size = Vector2(13.6, 4.76)
 	screen.mesh = q
-	var m := StandardMaterial3D.new()
-	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	m.albedo_texture = _board_vp.get_texture()
-	m.emission_enabled = true
-	m.emission_texture = _board_vp.get_texture()
-	m.emission_energy_multiplier = 1.25
+	var m := ShaderMaterial.new()
+	m.shader = preload("res://assets/shaders/hall_board.gdshader")
+	m.set_shader_parameter("board", _board_vp.get_texture())
+	m.set_shader_parameter("ripple_s", RoomReact.RIPPLE_S)
+	var tint := ChatFeedPanel.room_tint(territory)
+	m.set_shader_parameter("tint", Vector3(tint.r, tint.g, tint.b))
+	_board_mat = m
 	screen.material_override = m
 	screen.position = Vector3(0, 2.6, -HALF + 0.75)
 	add_child(screen)
@@ -213,7 +218,10 @@ func _build_board() -> void:
 	add_child(sub)
 
 
-func on_lines(lines: Array, _fresh: Array) -> void:
+func on_lines(lines: Array, fresh: Array) -> void:
+	var moved := RoomReact.triggers(fresh)
+	if not moved.is_empty():
+		react(moved[-1])
 	var f: RoomFeed = chat_ctl.feed if chat_ctl else null
 	var head := maxi(f.head_seen if f else -1, Chain.head_block)
 	_board_text.text = board_bbcode(lines, f != null and f.is_loaded(), f == null or f.history_ok, head,
@@ -247,6 +255,31 @@ static func board_bbcode(lines: Array, loaded: bool, history_ok: bool, head: int
 	return t
 
 
+## WP 15.4: a new line arrived: the board ripples from above its speaker's echo, the other echoes turn to them, the
+## floor plate pulses once (RoomReact). Call after the echoes have the line (PlaceBase updates them first).
+func react(l: Dictionary) -> void:
+	var who := echoes.figure_for(l) if echoes else null
+	if _board_mat:
+		_board_mat.set_shader_parameter("ripple_at", RoomReact.board_uv(who.position.x if who else null))
+		_ripple_t = 0.0
+	if echoes:
+		echoes.turn_to(l, RoomReact.TURN_S)
+	_pulse_t = 0.0
+
+
+func _react_step(delta: float) -> void:
+	if _ripple_t >= 0.0:
+		_ripple_t += delta
+		_board_mat.set_shader_parameter("ripple_t", _ripple_t if _ripple_t < RoomReact.RIPPLE_S else -1.0)
+		if _ripple_t >= RoomReact.RIPPLE_S:
+			_ripple_t = -1.0
+	if _pulse_t >= 0.0 and _plate_mat:
+		_pulse_t += delta
+		_plate_mat.emission_energy_multiplier = RoomReact.pulse_energy(_pulse_t)
+		if _pulse_t >= RoomReact.PULSE_S:
+			_pulse_t = -1.0
+
+
 ## The territory's own specimen plate (Phase 11), inlaid at the centre of the floor: her plate on her night
 ## ground, north (her pins 1–4) toward the board (−Z), drawn once into a cached texture (PlateTextures).
 func _build_emblem() -> void:
@@ -268,6 +301,7 @@ func _build_emblem() -> void:
 	m.roughness = 0.15
 	m.metallic = 0.4
 	disc.material_override = m
+	_plate_mat = m
 	disc.position = Vector3(0, 0.03, 0)
 	add_child(disc)
 
@@ -289,6 +323,7 @@ func _collisions() -> void:
 
 func _process(delta: float) -> void:
 	super._process(delta)
+	_react_step(delta)
 	if player == null or (_cipher and _cipher.is_open()) or (chat_ctl and chat_ctl.is_open()) or _near_exit:
 		return
 	var near := Vector2(player.global_position.x - CIPHER_AT.x, player.global_position.z - CIPHER_AT.z).length() < CIPHER_REACH

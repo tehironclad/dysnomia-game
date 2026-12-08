@@ -58,9 +58,37 @@ func update_from(lines: Array) -> void:
 			_figures[k] = _make(l)
 		var f: Dictionary = _figures[k]
 		(f["node"] as Node3D).transform = spots[i]
+		(f["node"] as Node3D).set_meta("home", spots[i].basis)  # where it faces when nobody is speaking (turn_to)
 		var nm: String = l["name"] if l["name"] != "" else "?"
 		var badge := " ✓" if l.get("badge", "") == "og" else (" ⚠" if l.get("badge", "") == "imposter" else "")
 		(f["label"] as Label3D).text = "%s%s · block %d\n%s" % [nm, badge, l["block"], ChatLines.clean_text(String(l["text"]), LABEL_CHARS)]
+
+
+## WP 15.4: the other echoes turn to look at this line's speaker for `secs`, then back to the board. Nothing when the
+## speaker has no echo here.
+func turn_to(l: Dictionary, secs: float) -> void:
+	var who := figure_for(l)
+	if who == null:
+		return
+	for k in _figures:
+		var n: Node3D = _figures[k]["node"]
+		if n == who:
+			continue
+		var home: Basis = n.get_meta("home", n.basis)
+		var old = n.get_meta("turn", null)
+		if old is Tween and (old as Tween).is_valid():
+			(old as Tween).kill()  # a second line mid-turn: start again from here, home stays the spot's
+		var from := n.basis
+		var d := who.position - n.position
+		d.y = 0.0
+		if d.length() < 0.01:
+			continue
+		var look := Basis.looking_at(d, Vector3.UP, true)  # +Z toward the speaker, as the spots face the room
+		var tw := n.create_tween()
+		n.set_meta("turn", tw)
+		tw.tween_method(func(t): n.basis = from.slerp(look, t), 0.0, 1.0, 0.45).set_trans(Tween.TRANS_SINE)
+		tw.tween_interval(maxf(0.0, secs - 0.9))
+		tw.tween_method(func(t): n.basis = look.slerp(home, t), 0.0, 1.0, 0.45).set_trans(Tween.TRANS_SINE)
 
 
 ## The echo standing for this line's speaker (after update_from), or null.
