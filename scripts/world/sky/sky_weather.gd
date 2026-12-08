@@ -373,6 +373,12 @@ func _preview_sparks() -> void:
 		sparks._spark()  # a few arcs held in the picture
 
 
+## The settled dust on the ground now, 0..1 (WeatherForecast.dust_at: after a storm, fading by block; 0 when none, unread
+## or the weather is off). DustTracks prints into it while it lies.
+func dust_now() -> float:
+	return maxf(_dust, 0.0)
+
+
 ## A tool's preview: the weather held at full strength, never from the chain.
 func _set_preview(spec: String) -> void:
 	var parts := spec.split(":")
@@ -393,6 +399,7 @@ func _set_preview(spec: String) -> void:
 			# a few craters, two close to the ground view's camera, as after a shower
 			_craters.append(Crater.make(self, Vector3(p.x, float(_height_at.call(p.x, p.y)) if _height_at.is_valid() else 0.0, p.y), CRATER_R, p.x > 0.0))
 	elif kind == "dust":  # the ground after a storm
+		_dust = strength
 		if _terrain_mat:
 			_terrain_mat.set_shader_parameter("dust_settled", strength)
 	elif kind == "flare":

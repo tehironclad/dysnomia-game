@@ -31,6 +31,7 @@ var embryo: CoreEmbryo     # her embryo at the Core: kingdom from the pins, stag
 var guardians: RimGuardians # her eight Srung-ma on the package's rim, each between its two pads (LEARNINGS §57)
 var phenomena: Phenomena
 var weather: SkyWeather  # dust storms and meteor showers the chain's block hashes roll (scripts/world/sky/)
+var dust_tracks: DustTracks  # prints in the settled dust after a storm (WP 15.7)
 var actions: CoreActions
 var venue: VenueActions   # fuel the land, tip a builder, run the venue (scripts/world/core/venue_actions.gd)
 var _tip_wallet := ""
@@ -190,6 +191,19 @@ func _ready() -> void:
 	add_child(weather)
 	weather.setup(sky, $WorldEnvironment.environment, hud, terrain.get_height_at, String(territory["address"]), terrain.material)
 	weather.season_changed.connect(func(t): hud.season = t)
+	# Tracks in the dust (WP 15.7): while a storm's dust lies, you, the players the server shows here and driven vehicles print.
+	dust_tracks = DustTracks.new()
+	dust_tracks.name = "DustTracks"
+	add_child(dust_tracks)
+	dust_tracks.setup(terrain.get_height_at, Vector2(core.global_position.x, core.global_position.z), CoreDressing.PLAZA_R,
+		func() -> Array:
+			var out: Array = get_tree().get_nodes_in_group("remote_player")
+			if player:
+				out.append(player)
+			if garage:
+				out.append_array(garage.vehicles.values())
+			return out,
+		weather.dust_now)
 	_add_core_fog(DeepField.to_color(terrain.params["color"]), terrain.heightfield.core_height)
 	actions = CoreActions.new()
 	actions.name = "Actions"
@@ -834,6 +848,14 @@ func _frame(view: String) -> void:
 		camera.global_position = at + Vector3(10.0, th * 0.35 + 2.0, 13.0)
 		camera.look_at(at + Vector3(0, th * 0.5, 0))
 		camera.fov = 60.0
+	elif view == "tracks" and dust_tracks:  # prints in the settled dust (WP 15.7; with --weather=dust:0.9, a PREVIEW walk + drive)
+		var c := Vector3(core.global_position.x, 0.0, core.global_position.z)
+		var at := Vector2(c.x + 4.0, c.z + CoreDressing.PLAZA_R + 14.0)
+		var gy := terrain.get_height_at(at.x, at.y)
+		camera.global_position = Vector3(at.x - 2.5, gy + 2.6, at.y + 4.5)
+		camera.look_at(Vector3(at.x + 0.5, gy, at.y - 1.5))
+		camera.fov = 58.0
+		_tracks_preview.call_deferred(at)
 	elif view.begins_with("tower_etch") and columns:  # a tower's face toward the Core: its etched floors and Su (WP 15.6)
 		var rank := clampi(int(view.get_slice(":", 1)) - 1, 0, BarColumns.MAX_COLUMNS - 1) if view.contains(":") else 0  # tower_etch:9
 		var t := columns.tower_of(String(state.board[rank]["wallet"])) if state and state.board.size() > rank else {}
@@ -1783,3 +1805,15 @@ func _read_etch(force: bool = false) -> void:
 		columns.set_su_here(r["by"], int(r["head"]))
 	else:
 		print("[TowerEtch] — (%s): the towers etch their floors only" % r.get("error", "unread"))
+
+
+## Tools (WP 15.7): once a previewed storm's dust lies (--weather=dust:…), print a PREVIEW walk and drive near `at`.
+func _tracks_preview(at: Vector2) -> void:
+	var t0 := Time.get_ticks_msec()
+	while is_inside_tree() and weather and weather.dust_now() < DustTracks.MIN_DUST and Time.get_ticks_msec() - t0 < 15000:
+		await get_tree().process_frame
+	if dust_tracks and weather and weather.dust_now() >= DustTracks.MIN_DUST:
+		dust_tracks.preview(at)
+		print("[DustTracks] PREVIEW: %d prints near (%.0f, %.0f), dust %.2f" % [dust_tracks.count, at.x, at.y, weather.dust_now()])
+	else:
+		print("[DustTracks] no dust lies here now: nothing prints (preview with --weather=dust:0.9)")

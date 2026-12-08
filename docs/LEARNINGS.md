@@ -3269,3 +3269,22 @@ her contract listing (entropy-ai-pulse `dysnomia-knowledge.js` worldContract / w
 - **Same for every viewer:** chain state of this territory.
 - **Check and shot:** `tools/live_tower_etch.gd [-- --qing=…]`; shot `--view=tower_etch[:rank]`. The view re-frames when
   the board lands; `tower_close` does too now.
+
+## 88. Tracks in the dust (2026-12-08, WP 15.7)
+
+- **When:** only while a storm's dust lies settled (`SkyWeather.dust_now()`, from `WeatherForecast.dust_at`: the same for
+  everyone, by block) and ≥ `DustTracks.MIN_DUST` (0.06). When it falls below, every print goes at once. Never saved, never
+  sent: scenery, not a record.
+- **Who prints:** you, the remote players the server shows here (their interpolated positions), and a vehicle that is
+  driven with wheels or tracks (a hover craft leaves none). A walker more than 0.45 m above the ground (flying, a jump)
+  prints nothing; the path restarts where it lands. A jump of more than 6 m (a warp, a door) never prints the gap.
+- **Pure rule (`DustTracks.advance`, tested):** footprints a stride apart (0.72 m), alternating, 0.11 m either side of the
+  line walked; the right foot is on the walker's right (Y up: facing +Z, that is −X). Treads: a pair every 0.55 m, the
+  track's width apart.
+- **Drawing:** one `MultiMeshInstance3D` (a ring buffer of 768 flat quads, custom data = kind + a random) shaded by
+  `dust_track.gdshader` (a boot's sole and heel, mirrored per foot, or a ridged tread; a dark dent with a lighter lip;
+  alpha follows the dust). One draw call on any renderer, no shadows, no decals.
+- **Height:** stamps sit 0.16 m over `get_height_at`, as `Crater` does. At +0.03 m they were hidden under the ground near
+  the Core (the drawn surface stands above the height query there). No prints inside the plaza's radius (metal).
+- **Shot:** `--weather=dust:0.9 --view=tracks` (a PREVIEW walk and drive by the ring road, printed at once).
+

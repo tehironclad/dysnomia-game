@@ -293,6 +293,9 @@
   Towers you can read (WP 15.6, LEARNINGS §87, `TowerEtch`): each tower's glass etches its floors and the block of its wallet's
   latest Su HERE (a Su's logs never name the QING: its calldata does; unknown = nothing). Check `tools/live_tower_etch.gd`; shot
   `--view=tower_etch[:rank]`.
+  Tracks in the dust (WP 15.7, LEARNINGS §88, `DustTracks`): while a storm's dust lies settled, you, remote players and driven
+  wheeled/tracked vehicles print into it (pure `advance`; one MultiMesh, `dust_track.gdshader`); gone with the dust, never saved.
+  Shot `--weather=dust:0.9 --view=tracks`.
   Shots: `--session=0x… --away-since=<block>` (front door, or a territory's arrival card), `--alert-replay=N` (a
   territory: real lines through the mention path), `--alert-panel`.
 - Telegram bridge (`scripts/net/telegram/`, `docs/SERVER.md` §5c owner steps + §8d, LEARNINGS §18): only the game SERVER
