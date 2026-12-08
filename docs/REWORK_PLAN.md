@@ -555,6 +555,7 @@ P11 [x] 11.K [x] 11.P1 [x] 11.P2 [x] 11.P3 [x] 11.P4 [x] 11.W1 [x] 11.W2 [x] 11.
 P12 [x] 12.0 [x] 12.1 [x] 12.2 [x] 12.3 [x] 12.4 [x] 12.5 [x] 12.6   (2026-12-05; the player's road: levels first)
 P13 [x] 13.1 [x] 13.2 [x] 13.3 [x] 13.4 [x] 13.5 [x] 13.6 [x] 13.7 [x] 13.8 [x] 13.9 [x] 13.10 [x] 13.11 [x] 13.12 [x] 13.13   (2026-12-07; the spine: your bars are your deck)
 P14 [x] 14.1 [x] 14.2 [x] 14.3 [x] 14.4 [x] 14.5 [x] 14.6   (2026-12-08; WORLD and WAR prep, previews until launch)
+P15 [ ] 15.1 [ ] 15.2 [ ] 15.3 [ ] 15.4 [ ] 15.5 [ ] 15.6 [ ] 15.7 [ ] 15.8 [ ] 15.9 [ ] 15.10 [ ] 15.11 [ ] 15.12   (2026-12-08; the town between visits, from the ideas list)
 ```
 
 ---
@@ -727,6 +728,64 @@ taking tokens: cells only grow (LEARNINGS §81).
   launch. The siege (`Siege` + `SiegePanel`, "Siege…" on the war table): the party in arrival order takes at its mark,
   then raids; turns' tx hashes pass over the game server (`NetParty.C_PARTY_TURN` 64, feature "siege") and count only
   when this machine reads the tx and receipt (from the member, to WORLD at the mark / WAR at this QING, status 1).
+
+### Phase 15 — the town comes alive between visits (2026-12-08; from docs/IDEAS_2026-11-29.md) **[M]**
+WORLD is still not deployed (nonce 712), so this phase does not wait on it. It takes the ideas list's open items (§§2–8,
+7b, 7c) that fit the spine (a town of rooms, journeys, your bars as your deck) and keeps the truth contract: what moves
+is a real number or plainly scenery, nothing is promised that the chain has not decided. In order of what brings
+players back; each WP is one session unless marked L.
+
+**Left out on purpose:** ideas §8 #34 ("this week's big storm") and the forward half of §4 #21 (the next three windows'
+weather): a window's weather comes from its first block's hash, which does not exist until that block is mined
+(LEARNINGS §31). Already built, ticked in the ideas list here: §2 #10 (the neighbours' weather, `BorderRing.weather_from`).
+
+- **15.1 Alerts you can act on** [ ] (ideas §6 #29). Invites already carry Accept/Decline/Cancel; give every other note
+  under the bell its one button: a mention → open the room's history at that line (`ChatFeedPanel.open_history_at`),
+  an arrival in your QING → warp there, a lost crown → that QING's board, the WORLD launch → the war table. Pure
+  `NoteAction.of(note)` → {label, action} (tested); the panel and `AlertOverlay` toasts both use it.
+- **15.2 Call a meeting** [ ] (ideas §4 #21, the half that is honest). A member posts a room line
+  `📅 meet <block> <words>`: a time named as a future block, the only clock everyone shares. `Meeting` (pure: parse,
+  the block's estimated time from the head and the 10 s average, labelled "≈", states upcoming / now (±30 blocks) /
+  past) reads them from the rooms you belong to; shown on the front door's column, the HUD tracker, an alert at
+  ~10 min (Alerts kind "meeting"), and a beacon at the Core while it is "now". Posting it is an ordinary room line
+  (simulate → sign → receipt → re-read); nothing else is signed.
+- **15.3 Leave a mark** [ ] (ideas §4 #18). On arrival at a QING where you have no room line, the HUD offers "Your line
+  here" (the chat bar, prefilled with nothing, posting to this room); far from the door, the compass strip's Room label
+  offers "post from here". Your own lines on the Core's etched wall get your moiety's mark. From `RoomFeed` only.
+- **15.4 Rooms that react** [ ] (ideas §2 #11). In the hall: a new on-chain line ripples the wall board from the speaker's
+  seat and the `SpeakerEchoes` turn to them; a confirmed Beat at this QING (`CoreActions.beat_confirmed`, or a receipt
+  the feed has read) pulses her plate in the floor once. Events already read; no new reads. Shot `--view=hall_react`.
+- **15.5 Spectators at the tables** [ ] (ideas §4 #20). Pool and Twenty-One get watch seats round the table and a "next"
+  queue held by the game server (`InviteBook`'s table, a new feature "watch"): watchers see the replayed `NetMatch`
+  moves live and are offered the seat in queue order when a match ends. Nothing on chain; wagers unchanged.
+- **15.6 Towers you can read** [ ] (ideas §3 #16). Etch into each tower's glass, at its foot: the floor count (= its
+  bars, the same integer `BarColumns` builds from) and the block of that wallet's latest Su here (from the YUE mint
+  logs the streak already reads; "—" unread, nothing etched). `tower.gdshader` gets a numeral strip from a baked digit
+  atlas; no per-tower textures. Shot `--view=tower_etch`.
+- **15.7 Tracks in the dust** [ ] (ideas §2 #7, the unfinished half). After a dust storm, while `dust_settled` lies on
+  the ground, footprints and vehicle tracks print into it (a ring buffer of stamps per player, local and remote from
+  the server's positions; a decal pass on the terrain) and fade with the window. Scenery, not a record: gone at the
+  next window and never saved. Shot `--weather=dust:0.9 --view=tracks`.
+- **15.8 A season's best round** [ ] (ideas §7c next). Galactic Golf and the midway keep a per-season board (Season's
+  100,000-block windows): the best replay-checked `🎪` line per wallet in the window (`FairBoard` already verifies the
+  receipt and the replay), shown at the tee and on the identity card; past seasons' winners get a pennant on their
+  tower. Served to the site through the pulse node's `C_LB_TOP` (SERVER.md §5b). A crowd on the roof when the server's
+  place events say players are up there.
+- **15.9 Light you can feel** [ ] (ideas §3 #13, #14). High and Ultra only, inside the perf budgets (`tools/perf.gd
+  --quality=3`): a detail normal map on the regolith (the Poly Haven moon set) blended by slope and faded by distance,
+  and the sun as a hard disc with one screen-space streak on Forward+ (none on Compatibility). Judged at 1280×720 and
+  in the habitats' night colours.
+- **15.10 One-handed play** [ ] (ideas §5 #25). Right-click (or a held pad button) opens a radial: Use, the Field, the
+  Guide, the levels, the menu, and this place's `RoomVerbs`. Every slot is an existing action (`ControlsHelp.ACTIONS`),
+  so remapping and hints follow. Shot `--radial`.
+- **15.11 Listen with the DJ** [ ] (ideas §4 #19). In the rave arcade and the pub, the player the server marks as DJ
+  shares a direct audio link and a start stamp (`NetJukebox`, a new code); everyone who opted in hears it in sync
+  (drift corrected against the server clock). Still only direct links, still opt-in (Settings › Music), never streamed
+  through the server.
+- **15.12 A gift for a friend** [ ] (ideas §7b next). "Pay someone's cover" cannot be done (Join is keyed to the caller's
+  LAU), so this is a gift: an exact AFFECTION or Fornax amount to another player's LAU, the payee taken from the chain's
+  board (a tower, a party member's server-verified wallet), never from chat text; simulate → sign → receipt → re-read,
+  then a free room line "🎁". Security review against `docs/SECURITY_AUDIT.md` before it ships. **L** with the review.
 
 ## 6. Verification
 
