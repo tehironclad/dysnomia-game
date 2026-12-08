@@ -45,6 +45,7 @@ const SIGNATURES = {
     'totalSupply()', 'decimals()', 'name()', 'symbol()', 'allowance(address,address)',
     'maxSupply()', 'owner(address)', 'aggregate3((address,bool,bytes)[])', 'View()', 'Dynamo()', 'Type()',
     'Vitus()', 'Water()', 'Gwat(address,uint256)', 'War()', 'World()', 'Cheon()', 'Meta()', 'Map()',
+    'Bun(int256,int256,address)', 'Buzz(int256,address,address)', 'Tail(address,uint256)', 'CO2()',
     // PulseX router / factory / pair, Multicall3.getEthBalance
     'factory()', 'WPLS()', 'getPair(address,address)', 'getReserves()', 'token0()',
     'getAmountsOut(uint256,address[])', 'getAmountOut(uint256,uint256,uint256)',

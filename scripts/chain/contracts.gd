@@ -162,6 +162,8 @@ const SELECTORS := {
 	"Vitus()": "0xce29ab3c", "Water()": "0x6e69adcf", "Gwat(address,uint256)": "0x6912b95f",
 	"War()": "0x94573097", "World()": "0x2d67bb91", "Cheon()": "0x51d95507", "Meta()": "0xd2717183",
 	"Map()": "0xec557f40",
+	"Bun(int256,int256,address)": "0xdc192860", "Buzz(int256,address,address)": "0xc4d0b30c",  # WORLD reads (latent)
+	"Tail(address,uint256)": "0xe11e8dd8", "CO2()": "0x8293989e",  # WORLD ladder, WAR's carbon (latent)
 	# PulseX (Uniswap-V2 style; the router names the wrapped coin WPLS())
 	"factory()": "0xc45a0155",
 	"WPLS()": "0xef8ef56f",

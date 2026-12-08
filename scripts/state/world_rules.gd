@@ -20,6 +20,9 @@ extends RefCounted
 ## exactly 1 when you hold none of this QING's token on your LAU; 0 without Fomalhaute on the LAU (LEARNINGS §4).
 
 const BOARD_HALF := 4  ## the war table shows the 9 × 9 cells round the centre
+## The launch-day answers (tools/world_launch_smoke.gd, LaunchSmoke), set by hand once a person has read a run, with its
+## block. "" = not settled: order "" means Code(lon_word, lat_word), the order CoreActions.code_call has always used.
+const LAUNCH := {"block": -1, "order": "", "push": "", "mark": "", "noop": ""}
 
 
 static func _b(v) -> PackedInt64Array:
