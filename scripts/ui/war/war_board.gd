@@ -14,6 +14,8 @@ var reach := -1  ## cells covered each way (-1 = unread)
 var beyond := false
 var sel := Vector2i(0, 0)
 var live := false
+var values := {}  ## "di,dj" → Bun (WorldCells, once WORLD is live); empty before launch
+var taken := {}  ## "di,dj" → a capture confirmed by its receipt
 var note := ""  ## shown under the board when the reach is unread (e.g. Beat fails here)
 
 
@@ -66,8 +68,15 @@ func _draw() -> void:
 			var fill := Color(0.05, 0.06, 0.09, 0.95)
 			if inside:
 				fill = Color(ICE.r, ICE.g, ICE.b, 0.12)
+			var k := WorldCells.key(di, dj)
+			if live and values.has(k) and not BigInt.is_zero(values[k]):
+				fill = fill.lerp(GOLD, 0.25)  # a cell with banked bars
 			draw_rect(r, fill)
 			draw_rect(r, Color(1, 1, 1, 0.08 if not live else 0.18), false, 1.0)
+			if live and not values.has(k):
+				draw_string(font, r.position + Vector2(3, r.size.y - 4), "—", HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color("#9aa3b5"))
+			if taken.has(k):
+				draw_circle(r.get_center(), r.size.x * 0.14, GOLD)
 	# The centre cell: the QING's own (its Compliment words).
 	draw_rect(_rect(0, 0).grow(-3), GOLD, false, 2.0)
 	draw_string(font, _rect(0, 0).position + Vector2(4, fs + 2), "◆", HORIZONTAL_ALIGNMENT_LEFT, -1, fs, GOLD)

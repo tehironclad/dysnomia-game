@@ -3065,5 +3065,38 @@ her contract listing (entropy-ai-pulse `dysnomia-knowledge.js` worldContract / w
 - Live sample (block 28,250,819, MrStu QING): 0x18f6…3111, all four wheels on, reads reach ±0 (the centre cell only),
   roll exactly 1 (none of MrStu's token on its LAU, so it could take only an empty cell), roll ceiling 8,999,046,532,045,885,637
   wei of Fomalhaute, stake 66 Hypobar, loot 66 VITUS, renown 0. DEOEK (0xb3d0…70d0) there: Beat panics (no Fomalhaute or
-  Fornax on its LAU), so any Code would revert. Bars are thousands while a real roll runs up to ~10^16: once a player holds
-  this QING's token on the LAU, a cell banked with bars falls to almost any roll; a roll of 1 only takes empty cells.
+  Fornax on its LAU), so any Code would revert. A player's Hypobar at a QING runs from tens to millions (the same wallet's
+  at Zürich QING: 3,888,664 at block 28,251,259) while a real roll runs up to ~10^16: once a player holds this QING's
+  token on the LAU, a cell banked with bars falls to almost any roll; a roll of 1 only takes empty cells.
+
+### 14.3 the cell reader and 14.4 the launch-day smoke (2026-12-08)
+- **`LaunchSmoke`** (pure) + **`tools/world_launch_smoke.gd`** (read-only, eth_call only, from a ready wallet; default
+  0x18f6…3111 at Zürich QING). It settles the open points: **order** from a far Code's `OutOfRange(QingLatitude,
+  QingLongitude, Range)` revert (the contract names its own centre: "registry" = Code(lat_word, lon_word), "swapped" =
+  Code(lon_word, lat_word), the order `CoreActions.code_call` has always sent); **push** from ONE Multicall3 call
+  (VITUS balance, Code at the centre, Bun, Buzz(lat, YUE, QING), Tail(QING, 0), VITUS balance); **mark** from one call
+  (Code, then Faa ×3 with H2O.balanceOf(YUE) between: a strike on a roll not above an earlier one = no mark stored);
+  **noop** from Code with Fomalhaute's storage emptied by a state override. The answers go into `WorldRules.LAUNCH`
+  (block, order, push, mark, noop) by hand after a person reads the run. Without a wired WORLD it prints World watch's
+  headline and exits 0; a `--world=` that is not wired to CHEON/META/MAP stops it (exit 1).
+- **Checked today** (`-- --check-override`, block 28,251,259): the public node takes eth_call state overrides
+  (`{FOMALHAUTE: {state: {}}}` turns 0x18f6…'s Beat at Phobos into Panic 0x12), and one aggregate3 call keeps state
+  between its calls (Bar, Su, Bar: Hypobar 0x3b5618 → 0x3ba1a9). **Node quirk**: `stateDiff` will not take a 32-byte
+  value with leading zero digits ("hex number with leading zero digits"), nor a short one ("odd length … common.Hash"),
+  so a single slot cannot be set to 0 or any small number; only `state: {}` (all of the contract's storage empty for
+  that call) zeroes a balance. `LaunchSmoke.balance_slot` (keccak(abi.encode(holder, 1)), checked against ethers) is
+  for large nonzero overrides only.
+- **`WorldCells`** (Phase 14.3): once World watch verifies a wired WORLD, one Multicall3 call at one block reads the
+  board: Bun ×81, Buzz(lat, YUE, QING) ×9, Tail(QING, 0…31). A failed call leaves its cell "—". Who took a cell last is
+  not on chain: the site's `/api/world-claims?qing=` lists the latest Code per cell (an accelerator), and a take is shown
+  only when that tx's receipt holds VITUS's mint (Transfer from 0x0, from `World.found.WORLD.points.vitus`) to a YUE
+  (`capture_in`). A Code that took nothing (a roll below the cell, roll 0) mints nothing and shows no take. OPEN: a
+  0-Dione take may mint nothing visible; then the receipt test misses it (the smoke's push step shows the VITUS delta).
+  Board axes: di along Code's first argument from `LaunchSmoke.centre_args(WorldRules.LAUNCH.order, …)`.
+- The war table reads `WorldCells` when World watch is live: the badge says LIVE with the block, the roll's default
+  opponent is the cell as WORLD holds it (its Bun; "—" unread = no outcome), the board tints cells with banked bars and
+  dots confirmed takes, the raid line counts the ladder's creators and your credit at that latitude. Until launch none
+  of it runs. The live view is tested by its pure parts only (`tests/test_world_cells.gd`); it has not been seen on
+  screen, because showing it now would need invented cells.
+- Selectors added from the site's keccak: `Bun(int256,int256,address)` 0xdc192860, `Buzz(int256,address,address)`
+  0xc4d0b30c, `Tail(address,uint256)` 0xe11e8dd8, `CO2()` 0x8293989e.

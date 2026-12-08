@@ -34,6 +34,7 @@ var _code_btn: Button
 var d := {}
 var rivals: Array = []  ## [{label, hypobar}] from the board here, you excluded
 var against := 0  ## 0 = an empty cell; i = rivals[i - 1]
+var cells: WorldCells = null  ## the board read from WORLD (Phase 14.3), only once World watch verifies a wired WORLD
 var _cell := Vector2i(0, 0)  ## the centre: the one cell every reach covers
 
 
@@ -186,6 +187,9 @@ func load_numbers() -> void:
 	await _read_asset()
 	if not is_instance_valid(self):
 		return
+	await _read_cells(ps.yue if ps != null and ps.ok else "")
+	if not is_instance_valid(self):
+		return
 	if w == "" or ps == null or not ps.ok:
 		d["none"] = "Connect a wallet: the sheet is yours."
 		_fill_sheet()
@@ -223,6 +227,29 @@ func _read_asset() -> void:
 		d["asset_name"] = String(nm[0])
 	if sy != null:
 		d["asset_symbol"] = String(sy[0])
+
+
+## The board from WORLD itself (only when World watch reads it live and wired).
+func _read_cells(yue: String) -> void:
+	if not World.is_live():
+		return
+	var vitus := String(World.found.get("WORLD", {}).get("points", {}).get("vitus", ""))
+	var lat_w := BigInt.word_to_signed_hex(String(territory.get("lat_word", "")))
+	var lon_w := BigInt.word_to_signed_hex(String(territory.get("lon_word", "")))
+	cells = await WorldCells.read(World.address_of("WORLD"), vitus, String(territory.get("address", "")).to_lower(), lat_w, lon_w, yue)
+	if not is_instance_valid(self):
+		return
+	board.live = cells.ok
+	board.values = cells.cells
+	board.taken = cells.captures
+	board.queue_redraw()
+	_badge.text = ("LIVE · %s · read at block %d" % [String(territory.get("name", "—")), cells.block]) if cells.ok \
+		else ("WORLD live · the board did not read: %s" % cells.why)
+	_fill_roll()
+
+
+func _live() -> bool:
+	return cells != null and cells.ok
 
 
 func _beat_ok() -> bool:
@@ -284,20 +311,33 @@ func _fill_roll() -> void:
 	_title(_roll, "THE ROLL", "cell (%+d, %+d) from the centre" % [_cell.x, _cell.y])
 	var choose := Button.new()
 	var cell_v := PackedInt64Array()
+	var unread_cell := false
 	if against == 0 or against > rivals.size():
 		against = 0
-		choose.text = "Against: an empty cell (every cell at launch)"
+		if _live():
+			var k := WorldCells.key(_cell.x, _cell.y)
+			unread_cell = not cells.cells.has(k)
+			cell_v = cells.cells.get(k, PackedInt64Array())
+			choose.text = "Against: this cell now (%s, block %d)" % ["—" if unread_cell else _n(cell_v), cells.block]
+		else:
+			choose.text = "Against: an empty cell (every cell at launch)"
 	else:
 		var rv: Dictionary = rivals[against - 1]
 		cell_v = rv["hypobar"]
 		choose.text = "Against: %s's cell, if they took it first (%s)" % [rv["label"], _n(cell_v)]
-	choose.tooltip_text = "Cycle: an empty cell, then a cell a player here took first with their Hypobar here now (a what-if)."
+	choose.tooltip_text = ("Cycle: this cell as WORLD holds it" if _live() else "Cycle: an empty cell") + ", then a cell a player here took first with their Hypobar here now (a what-if)."
 	choose.disabled = rivals.is_empty()
 	choose.pressed.connect(func():
 		against = (against + 1) % (rivals.size() + 1)
 		_fill_roll())
 	_roll.add_child(choose)
-	if not (_beat_ok() or (d.has("beat"))):
+	if _live():
+		var cap: Dictionary = cells.captures.get(WorldCells.key(_cell.x, _cell.y), {})
+		_text(_roll, ("last taken by YUE %s at block %d (tx %s…)" % [NetProto.short_wallet(String(cap["yue"])), int(cap["block"]), String(cap["tx"]).left(10)])
+			if not cap.is_empty() else "no take here confirmed by a receipt", MUTED)
+	if unread_cell:
+		_text(_roll, "This cell's value is unread (—): no outcome without it.", MUTED)
+	elif not (_beat_ok() or (d.has("beat"))):
 		_text(_roll, "Reading your Beat and Su here…" if not d.has("none") else String(d["none"]), MUTED)
 	else:
 		var inp := {"qing_ok": true, "beat_ok": _beat_ok(), "di": _cell.x, "dj": _cell.y, "cell": cell_v,
@@ -317,9 +357,17 @@ func _fill_roll() -> void:
 				var share := WorldRules.roll_share(d["fomal"], cell_v)
 				if share >= 0.0:
 					_text(_roll, "This roll is this block's. If rolls spread evenly below your ceiling (our assumption, not the chain's), about %s of blocks would take it." % _pct(share), MUTED)
-	_title(_roll, "THE RAID", "WAR.Faa · not deployed")
-	_text(_roll, "A raid aims at a place on this QING's creator ladder (someone's credit from a take). At launch the ladder is empty: Faa returns 0, nothing minted. Struck: H2O to your YUE, CO2 up for everyone.", TEXT)
-	_title(_roll, "YOUR KEEP", "GWAT.Gwat · not deployed")
+	var war_live := World.is_live() and World.address_of("WAR") != ""
+	_title(_roll, "THE RAID", "WAR.Faa" if war_live else "WAR.Faa · not deployed")
+	if _live():
+		var mine := ""
+		if cells.credit.has(_cell.x):
+			mine = " Your credit at this latitude: %s." % _n(cells.credit[_cell.x])
+		_text(_roll, "This QING's ladder: %d of its first %d places hold a creator (block %d).%s A raid on one: H2O to your YUE when your roll beats its mark; CO2 up for everyone." % [
+			cells.creators(), cells.ladder.size(), cells.block, mine], TEXT)
+	else:
+		_text(_roll, "A raid aims at a place on this QING's creator ladder (someone's credit from a take). At launch the ladder is empty: Faa returns 0, nothing minted. Struck: H2O to your YUE, CO2 up for everyone.", TEXT)
+	_title(_roll, "YOUR KEEP", "GWAT.Gwat" if World.is_live() and World.address_of("GWAT") != "" else "GWAT.Gwat · not deployed")
 	var un := Session.player.username if Session.player != null and Session.player.username != "" else "<your name>"
 	var an := String(d.get("asset_name", "—"))
 	var sy := String(d.get("asset_symbol", "—"))

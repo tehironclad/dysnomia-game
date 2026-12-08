@@ -470,6 +470,9 @@
   (Faa on the creator ladder, GWAT's checks and "<user>'s <asset> GWAT" 骨). The war table (`WarTable` + `WarBoard`, the
   World plinth's "Open the war table"): your sheet, the 9 × 9 board with your reach, the roll at a cell vs empty / a what-if
   rival. Never show damage, owners or claims the chain didn't record. Shot: `--open=war --session=0x… --frames=240`.
+  At launch: `godot --headless --path . -s res://tools/world_launch_smoke.gd [-- --wallet= --qing= --out=]` (read-only;
+  `--check-override` works today) → set `WorldRules.LAUNCH` by hand; `WorldCells` then reads the board (Bun/Buzz/Tail;
+  takes only with a receipt's VITUS mint) and the war table turns LIVE. The node's stateDiff refuses zero: use `state: {}`.
 - Phase 9 views (LEARNINGS §79): `--guide=acts|money|cascade|notes`, `--rings` (Field), `--cipher[=N]` (the Room), `--lever`,
   `--alias=<name>` (with `--view=swap_panel`). Judge every new panel at 1280×720: nothing off-screen, nothing under `FS_MIN`.
 - Local cards (Phase 13.9, LEARNINGS §72): `FetAtlas.local(record)` = her cards of the land's hexagram (Entropy mod 64); the ATLAS

@@ -554,7 +554,7 @@ P11 [x] 11.K [x] 11.P1 [x] 11.P2 [x] 11.P3 [x] 11.P4 [x] 11.W1 [x] 11.W2 [x] 11.
     [x] 11.H1 [x] 11.H2 [x] 11.O   (2026-12-04; her pairs and SHA steps, from her notebook read in full; seen from outside)
 P12 [x] 12.0 [x] 12.1 [x] 12.2 [x] 12.3 [x] 12.4 [x] 12.5 [x] 12.6   (2026-12-05; the player's road: levels first)
 P13 [x] 13.1 [x] 13.2 [x] 13.3 [x] 13.4 [x] 13.5 [x] 13.6 [x] 13.7 [x] 13.8 [x] 13.9 [x] 13.10 [x] 13.11 [x] 13.12 [x] 13.13   (2026-12-07; the spine: your bars are your deck)
-P14 [x] 14.1 [x] 14.2 [ ] 14.3 [ ] 14.4 [ ] 14.5 [ ] 14.6   (2026-12-07; WORLD and WAR prep, previews until launch)
+P14 [x] 14.1 [x] 14.2 [x] 14.3 [x] 14.4 [ ] 14.5 [ ] 14.6   (2026-12-08; WORLD and WAR prep, previews until launch)
 ```
 
 ---
@@ -710,11 +710,12 @@ taking tokens: cells only grow (LEARNINGS §81).
 - **14.2 The war table** [x] (LEARNINGS §81): the World plinth's "Open the war table": your sheet (reach, roll, ceiling,
   stake, loot, renown, wheels) simulated from your wallet, the 9 × 9 board with your reach, the roll at a picked cell
   against an empty cell or a cell a player here took first (a what-if), the raid and your keep's name. PREVIEW, nothing sent.
-- **14.3 The cell reader** [ ]: WORLD.Bun/Buzz/Tail and WAR's mark through Multicall3 once World watch verifies an
-  address; captures from Code calldata (the site's /api/world-claims as an accelerator) confirmed by their receipts' VITUS
-  mint; replayed through `WorldRules.apply` and checked against Tail. Built and tested now with an empty address.
-- **14.4 The launch-day smoke** [ ]: a read-only tool: simulate Code in both argument orders, the silent no-op (roll 0),
-  OutOfRange, Faa with no creator; record the answers to 14.1's open points in LEARNINGS.
+- **14.3 The cell reader** [x] (LEARNINGS §81): `WorldCells`: Bun ×81, Buzz ×9, Tail ×32 in one Multicall3 call once World
+  watch verifies a wired WORLD; takes from the site's /api/world-claims confirmed by their receipts' VITUS mint; the war
+  table goes LIVE with it. Tested by its pure parts; nothing runs before launch.
+- **14.4 The launch-day smoke** [x] (LEARNINGS §81): `LaunchSmoke` + `tools/world_launch_smoke.gd` (read-only): the
+  argument order from an OutOfRange revert, the ledger after one Code, Faa's mark, Code at roll 0 (a state override);
+  answers into `WorldRules.LAUNCH` by hand. `--check-override` confirmed the override and the one-call sequence today.
 - **14.5 War-ready and the muster** [ ]: a level "ready for WORLD" (the readiness probe at your QINGs, reach > 0), a launch
   alert when World watch turns live; a party marks a target cell over the game server (coordination only, never a claim).
 - **14.6 The board in the world** [ ]: cell pillars (banked Hypobar) and GWAT bone keeps on the lattice, lit only by read
