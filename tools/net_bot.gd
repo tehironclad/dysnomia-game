@@ -6,7 +6,7 @@ extends SceneTree
 ##   godot --headless --path . -s res://tools/net_bot.gd -- --url=ws://127.0.0.1:8787
 ##       [--qing=0x…] [--name=Bob] [--head=fox] [--say="…"] [--seconds=60] [--key=0x…]
 ## Games (invites, docs/SERVER.md §8b):
-##       [--invite=0x<wallet> --game=pool|cards --stake=2 --invite-delay=S]  invite that wallet once it is online
+##       [--invite=0x<wallet> --game=pool|cards|bars --stake=2 --invite-delay=S]  invite that wallet once it is online
 ##       [--accept]   accept the first invite it gets
 ##       [--play]     play its turns: confirm the stake, sit, pool shots at the nearest ball, Twenty-One
 ##                    hits below --hit-below=15 then stands (cards read their blocks from the chain)
@@ -480,6 +480,14 @@ func _replay(id: String) -> void:
 			n.deal(b)
 			print("[bot] %s dealt from block %d" % [id, b["number"]])
 			continue
+		if n.needs_decks() >= 0:  # bars: both players' bars at the deal block (a test key has none: no contest)
+			var dr: Dictionary = await load("res://scripts/games/cards/bars_read.gd").decks_at(n.m["players"], n.needs_decks())
+			if not dr.get("ok", false):
+				print("[bot] %s: the decks can't be read: %s" % [id, dr.get("error", "—")])
+				break
+			n.give_decks(dr["decks"][0], dr["decks"][1])
+			print("[bot] %s decks at block %d: %d and %d cards" % [id, n.m["deal_block"], dr["decks"][0].size(), dr["decks"][1].size()])
+			continue
 		var lg: Array = n.rec["log"]
 		if n.applied >= lg.size():
 			break
@@ -489,7 +497,7 @@ func _replay(id: String) -> void:
 		if anchor >= 0:
 			blk = await bc.first_at(anchor)
 		var r := n.apply(e, blk)
-		if r["ok"] and e["op"] in ["shot", "hit", "stand", "concede"]:
+		if r["ok"] and e["op"] in ["shot", "hit", "stand", "pick", "concede"]:
 			print("[bot] %s · %s" % [id, String(n.m["events"][-1]) if not n.m["events"].is_empty() else e["op"]])
 	replaying[id] = false
 	if n.over() and not reported.has(id):
@@ -519,7 +527,7 @@ func _act(id: String) -> void:
 		return
 	if not m["seated"][1 - me]:
 		return  # waits for the other player to sit down at the table (their "sit" move)
-	if NetMatch.turn_of(m) != me or n.needs_block() >= 0:
+	if NetMatch.turn_of(m) != me or n.needs_block() >= 0 or n.needs_decks() >= 0:
 		return
 	if concede_after > 0 and my_moves >= concede_after:
 		c.send_move(id, "concede")
@@ -551,6 +559,12 @@ func _act(id: String) -> void:
 		var power := 1000 if (m["game"] as EightBall).shots == 0 else 650
 		c.send_move(id, "shot", [dx, dy, power])
 		print("[bot] %s: shot at the %d ball (%d, %d, %d)" % [id, best, dx, dy, power])
+	elif m["kind"] == "bars":
+		var g: BarsMatch = m["game"]
+		var cd := g.card_of(me)
+		var k := 0 if cd.is_empty() or int(cd["floors"][0]) >= int(cd["floors"][1]) else 1
+		c.send_move(id, "pick", [k])
+		print("[bot] %s: picks %s with %s" % [id, BarDeck.STATS[k], String(cd.get("name", "—"))])
 	else:
 		var d: Duel21 = m["game"]
 		var op := "hit" if Duel21.total(d.hands[me]) < hit_below else "stand"

@@ -557,7 +557,7 @@ P13 [x] 13.1 [x] 13.2 [x] 13.3 [x] 13.4 [x] 13.5 [x] 13.6 [x] 13.7 [x] 13.8 [x] 
 P14 [x] 14.1 [x] 14.2 [x] 14.3 [x] 14.4 [x] 14.5 [x] 14.6   (2026-12-08; WORLD and WAR prep, previews until launch)
 P15 [x] 15.1 [x] 15.2 [x] 15.3 [x] 15.4 [x] 15.5 [x] 15.6 [x] 15.7 [x] 15.8 [x] 15.9 [x] 15.10 [x] 15.11 [x] 15.12   (2026-12-08; the town between visits, from the ideas list)
 P16 [x] 16.1 [x] 16.2 [x] 16.3 [x] 16.4   (2026-12-08; finish the loops)
-P17 [x] 17.1 [x] 17.2 [x] 17.3 [ ] 17.4 [ ] 17.5 [ ] 17.6 [ ] 17.7 [x] 17.8 [x] 17.9 [x] 17.10   (2026-12-08; her forms, played: docs/DESIGN_HER_FORMS_2026-12-08.md)
+P17 [x] 17.1 [x] 17.2 [x] 17.3 [x] 17.4 [ ] 17.5 [ ] 17.6 [ ] 17.7 [x] 17.8 [x] 17.9 [x] 17.10   (2026-12-08; her forms, played: docs/DESIGN_HER_FORMS_2026-12-08.md)
 ```
 
 ---
@@ -877,9 +877,12 @@ mechanisms and never their names.
     hash, the replay), `ArenaFront` at (−32, 0) and `arena_place.gd` (the ring, the bracket wall, the arena log, the posted
     brackets replayed), `TournamentPanel` at the stage desk; the `🧸 bears v1` room line. Not yet: the arena as a town
     object, and brackets across QINGs.
-- **17.4 Cards across the table** [ ]. A Bars Duel between two players over the game server (`NetMatch`, honour-bound
+- **17.4 Cards across the table** [x]. A Bars Duel between two players over the game server (`NetMatch`, honour-bound
   like pool). A deck can also be posted as one room line, her "any {json}" card, and anyone can check it against
   `YUE.Bar` at its block.
+  - Landed 2026-12-08 (LEARNINGS §105): `BarsMatch` (the rules), `BarsRead` (both decks at the deal block), NetMatch kind
+    "bars" (pick = a hash-anchored move), `BarsTable` + `BarCardFace` (the table), `DeckLine` (the `🃏 deck {json}` line and
+    its check). Not yet: spectators, a 3D table.
 - **17.5 The console** [ ]. Her platform as one library: every game in the town in one menu, with where it lives and
   what it costs. Starting a game walks you there. The front door gets a "Games" door.
 - **17.6 Your printed plate** [ ]. Her 2 Dec idea, kept to a keepsake: your LAU's specimen card as a high-resolution PNG

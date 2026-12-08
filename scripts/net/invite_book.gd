@@ -27,6 +27,7 @@ const STATES := ["pending", "accepted", "declined", "cancelled", "expired"]
 const GAMES := {
 	"pool": {"title": "Pool · eight-ball", "ops": ["shot"], "door": "arcade"},
 	"cards": {"title": "Twenty-One", "ops": ["hit", "stand"], "door": "arcade"},
+	"bars": {"title": "Bars Duel", "ops": ["pick"], "door": "arcade"},  # WP 17.4: your bars as your deck, BarsMatch
 }
 ## Moves every game takes: sit (I'm at the table), the stake confirmations,
 ## concede, and claim (the waiting player claims a game idle for NetMatch.IDLE_CLAIM_MS).

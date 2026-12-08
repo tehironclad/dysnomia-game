@@ -596,6 +596,21 @@ func _replay(id: String) -> void:
 			nm.m["waiting"] = ""
 			match_changed.emit(id)
 			continue
+		if nm.needs_decks() >= 0:  # bars: both decks are the players' bars AT the deal block
+			var at := nm.needs_decks()
+			nm.m["waiting"] = "the decks: reading both players' bars at block %d" % at
+			match_changed.emit(id)
+			var dr: Dictionary = await BarsRead.decks_at(nm.m["players"], at)
+			if nm.needs_decks() != at:
+				continue
+			if not dr.get("ok", false):
+				nm.m["waiting"] = "the decks can't be read yet: %s (trying again)" % String(dr.get("error", "—"))
+				_retry_at[id] = Time.get_ticks_msec() + 10000
+				break
+			nm.give_decks(dr["decks"][0], dr["decks"][1])
+			nm.m["waiting"] = ""
+			match_changed.emit(id)
+			continue
 		var lg: Array = nm.rec["log"]
 		if nm.applied >= lg.size():
 			break
@@ -603,7 +618,8 @@ func _replay(id: String) -> void:
 		var anchor := nm.hash_anchor(e)
 		var blk := {}
 		if anchor >= 0:
-			nm.m["waiting"] = "%s hit: the card is the first block at or after %s" % [nm.name_of(NetProto.int_of(e.get("by", 0))), Time.get_datetime_string_from_unix_time(anchor, true)]
+			nm.m["waiting"] = "%s %s: the card is the first block at or after %s" % [nm.name_of(NetProto.int_of(e.get("by", 0))),
+				"picked" if nm.m["kind"] == "bars" else "hit", Time.get_datetime_string_from_unix_time(anchor, true)]
 			match_changed.emit(id)
 			blk = await BlockClock.first_at(anchor)
 			if not blk.get("ok", false):

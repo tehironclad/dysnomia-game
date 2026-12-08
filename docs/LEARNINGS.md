@@ -3766,3 +3766,36 @@ not used. Ours, and real: everything a bracket is made of is read from the chain
   enter teh QING, block 28,258,795, a 53-char line, the same champion in 0.9 s).
 - Not yet: a town object for the arena (`TownObjects`, 17.2), the players' bears as their own LAU curve before the read lands
   (a plain plush until `TardigradeBook` has it), and a bracket over several QINGs.
+
+## 105. Cards across the table: the Bars Duel between two players, and a deck as a room line (2026-12-08, WP 17.4)
+
+Maria's first ask was "the most basic and general 'cards' game possible", with "the 'cards' themselves are just any {json}".
+The Bars Duel (§67) answered it against the house; this is the same deck between two players, and the deck as a line.
+- **The match** (`BarsMatch`, pure): each deck = one card per QING where the player's `YUE.Bar(QING)` is non-zero, RAVEN =
+  Hypobar floors, EAGLE = Epibar floors (`BarDeck`; equal floors go to the exact bars). A round: the picker sees their own
+  card and picks a stat; the other card is drawn by the first block ≥ 2 s after the pick's server stamp, so nobody (the
+  picker, the other player, the server) knows it at the pick. The higher stat takes the round, bars exactly equal take
+  nothing; a loss by 4 floors or more is a wound, three end it; after 12 rounds the most rounds taken wins, then fewer
+  wounds, else a push. The pick alternates; the same block draws the next picker's card. Draws: SHA-256("<hash>|<round>:p|o")
+  into the player's own pile, reshuffled when it runs out. Rounds, wounds and alternation are ours.
+- **Over the game server** (`NetMatch` kind `"bars"`, `InviteBook` "Bars Duel", op `pick [stat]`, SERVER.md §8b): the deal
+  block (as Twenty-One's) gives the hash and the block both decks are read at (`BarsRead.decks_at`: `CHAN.Yan` → `YUE.Bar`
+  over every QING founded by then, one Multicall; the Registry catches up to that block first). `needs_decks`/`give_decks`
+  sit between the deal and the first pick; `Invites._replay` and `net_bot.gd` read them. A player with no bars there: no
+  contest (a push; a stake is dropped). Two machines that read different decks have different digests → `disputed`.
+  Stakes are honour-bound as at pool (`Wager`).
+- **The table** (`BarsTable` + `BarCardFace`): an overlay wherever the arcade is (no seat): your card face up on your pick,
+  theirs face down with what draws it, the two towers per card (16 floors), the exact bars, the deck block; hearts and
+  rounds taken; each round's two cards revealed for 2.6 s; the log is NetMatch's events. Invite from the bell (N → "Bars");
+  an invite brings you to the arcade (`GamesPlace.seat_for_invite` → `open_bars`); `/deck` in the arcade opens it.
+- **The deck line** (`DeckLine`): `🃏 deck {"b":<block>,"n":<cards>,"c":{"<qing 8 hex>":[raven,eagle],…}}`, up to 12 cards,
+  strongest first, ≤ 280 chars; posted from the table's "Your deck" through `TableBook.post` (simulate → sign → receipt →
+  read back). Its signer is tx.from, never a name in the text. Every 🃏 line in the room is checked: the signer's deck read
+  at the line's block, card by card (✓ / ✗ "the chain says …" / — a code shared by two QINGs), the count too; a deck block
+  after the line's own block is refused.
+- Live (read-only): `tools/live_bars.gd [-- --a=0x… --b=0x… --block=N]` (2026-12-08: 9 vs 24 cards at block 28,258,928 in
+  2.8 s, 12 rounds drawn by real later blocks, a 190-char line checked ✓ against a fresh read, and ✗ as someone else's).
+  Shots: `--scene=res://scenes/places/arcade_place.tscn --session=0x… --bars=play|reveal|over|deck` (PREVIEW: real decks and
+  blocks, nothing sent). Tests: `tests/test_bars_match.gd`.
+- Not yet: spectators of a bars game (NetWatch seats are pool and Twenty-One), a 3D card table for it.
+

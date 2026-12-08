@@ -49,6 +49,7 @@ func _ready() -> void:
 		if not player.is_ancestor_of(gi):
 			(gi as GeometryInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_apply_view()
+	preview_bars.call_deferred()
 
 
 # --- Fixed views for tools/screenshot.gd (--view=rave|dj|dancers|cabinets|cabinets_far|boxes|tables|site|studio|basins|top) ---
@@ -159,3 +160,11 @@ func _fixtures() -> void:
 ## This room's verbs (RoomVerbs, WP 13.5).
 func room_verbs() -> String:
 	return "arcade"
+
+
+## Typed verbs here: /deck opens the Bars Duel across the table (your live game, else your deck: WP 17.4).
+func _do_verb(verb: String, noun: String) -> String:
+	if verb == "deck":
+		open_bars()
+		return ""
+	return super._do_verb(verb, noun)

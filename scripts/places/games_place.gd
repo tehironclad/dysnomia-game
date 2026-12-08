@@ -252,6 +252,9 @@ func seat_for_invite() -> void:
 		await get_tree().process_frame
 	if not is_inside_tree():
 		return
+	if kind == "bars":  # the Bars Duel across the table is played at its overlay, standing where you are
+		open_bars()
+		return
 	if (_pool_panel and _pool_panel.is_open()):
 		_pool_panel.close_panel()
 	if (_cards_panel and _cards_panel.is_open()):
@@ -269,6 +272,88 @@ func seat_for_invite() -> void:
 			return
 		await _stand()
 	_sit(kind)
+
+
+# --- The Bars Duel across the table (WP 17.4) ----------------------------------------
+
+var bars_table: BarsTable = null
+
+
+## Opens the Bars Duel overlay: your live game here (or the one you watch), else your deck.
+func open_bars() -> void:
+	if bars_table != null and is_instance_valid(bars_table):
+		return
+	var m: Dictionary = Invites.table_match(qing, "bars", Session.wallet if Session.wallet != "" else Invites.me())
+	if m.is_empty():
+		m = Invites.watched_match(qing, "bars")
+	bars_table = BarsTable.new()
+	add_child(bars_table)
+	bars_table.closed.connect(func():
+		bars_table = null
+		_resume())
+	player.process_mode = Node.PROCESS_MODE_DISABLED
+	var nm := String(Registry.get_territory(qing).get("name", "")) if Registry.has_territory(qing) else ""
+	if m.is_empty():
+		bars_table.show_deck(qing, nm)
+	else:
+		Invites.sat_down(String(m["id"]))
+		bars_table.bind(String(m["id"]), qing, nm)
+
+
+## Tools (screenshot.gd): --bars=deck|play|reveal|over. PREVIEW: a match between the --session wallet (or the first known
+## player) and the next known player, their real decks read at a real block, picks drawn by real later blocks; nothing is
+## sent to a server. `deck` opens your deck (a real read).
+func preview_bars() -> void:
+	var phase := ""
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--bars="):
+			phase = a.substr(7)
+	if phase == "":
+		return
+	if phase == "deck":
+		open_bars()
+		return
+	var players: Array = Players.all().map(func(p): return String(p["wallet"]))
+	var a0 := Session.wallet if Session.wallet != "" else (String(players[0]) if not players.is_empty() else "")
+	var b0 := ""
+	for w in players:
+		if String(w) != a0:
+			b0 = String(w)
+			break
+	var head: int = await Chain.refresh_head()
+	if a0 == "" or b0 == "" or head < 0:
+		push_warning("--bars: no players or no head: —")
+		return
+	var block := head - 40
+	var r: Dictionary = await BarsRead.decks_at([a0, b0], block)
+	if not bool(r["ok"]):
+		push_warning("--bars: %s" % r["error"])
+		return
+	var nm := NetMatch.new({"id": "b0preview", "game": "bars", "players": [a0, b0], "names": [Invites.name_of(a0), Invites.name_of(b0)],
+		"stake": "", "room": qing, "door": "arcade", "created": 0, "log": []})
+	nm.deal(await BlockClock.read(block))
+	nm.give_decks(r["decks"][0], r["decks"][1])
+	nm.m["seated"] = [true, true]
+	var g: BarsMatch = nm.m["game"]
+	var picks := 3 if phase == "play" or phase == "reveal" else 40
+	var n := block
+	var seq := 0
+	while not g.over() and seq < picks:
+		n += 2
+		seq += 1
+		var c := g.card_of(g.turn)
+		var k := 0 if int(c["floors"][0]) >= int(c["floors"][1]) else 1
+		nm.apply({"seq": seq, "by": g.turn, "op": "pick", "a": [k], "t": seq * 5000}, await BlockClock.read(n))
+	bars_table = BarsTable.new()
+	add_child(bars_table)
+	bars_table.preview = nm
+	bars_table.preview_me = g.turn if phase != "over" else 0
+	bars_table.freeze_reveal = phase == "reveal"
+	bars_table.bind("b0preview", qing, String(territory.get("name", "")))
+	if phase == "play":
+		bars_table._shown_rounds = g.history.size()  # the next round, not the last one's reveal
+		bars_table._reveal_until = 0
+		bars_table.refresh()
 
 
 # --- Who may sign -----------------------------------------------------------------
@@ -581,6 +666,9 @@ func _hide_cabinet_titles() -> void:
 
 
 func _sit(kind: String) -> void:
+	if kind == "bars":
+		open_bars()
+		return
 	if seat == null or seat.is_active() or (dive and dive.is_active()):
 		return
 	player.process_mode = Node.PROCESS_MODE_DISABLED

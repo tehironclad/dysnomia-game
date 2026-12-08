@@ -10,6 +10,9 @@ extends RefCounted
 ##          that asks for it (the deal: the move that started the game; a hit:
 ##          the hit). Nobody, the server included, can know that hash when the move
 ##          is made; both machines read the same block from the chain (BlockClock).
+##   bars   the Bars Duel across the table (BarsMatch, WP 17.4): the deal block's hash
+##          and both players' decks read AT that block (BarsRead: needs_decks →
+##          give_decks); a pick is [stat] and draws the other card from its block.
 ## Pure (no autoloads: the bot and the server's tests use it too): block hashes are passed in. `m` has the shape of a TableBook match, so
 ## the tables (PoolSeat, CardSeat, GamesPlace) draw it like any other game, plus
 ## {net: true, names, seated, stake_state, stake_ok, end_t, moves}.
@@ -25,6 +28,8 @@ var rec := {}        # the server's record: {id, game, players, names, stake, ro
 var m := {}          # the TableBook-shaped match
 var applied := 0     # log entries replayed so far
 var deal_anchor := -1  # cards: the unix second whose first block deals; -1 = no deal pending
+var deck_wait := -1    # bars: the deal block whose decks are not read yet; -1 = none pending
+var _deal_hash := ""
 var _last_move_t := 0
 
 
@@ -47,7 +52,7 @@ func _init(record: Dictionary = {}) -> void:
 		"seated": [false, false], "stake_ok": [false, false], "stake_state": "proposed" if stake != "" else "none",
 		"end_t": -1, "moves": 0, "room": NetProto.str_of(record.get("room", "")), "door": NetProto.str_of(record.get("door", "arcade"))}
 	_last_move_t = NetProto.int_of(record.get("created", 0))
-	m["game"] = EightBall.new() if m["kind"] == "pool" else Duel21.new()
+	m["game"] = EightBall.new() if m["kind"] == "pool" else (BarsMatch.new() if m["kind"] == "bars" else Duel21.new())
 	if m["status"] == "playing":
 		_begin(_last_move_t)
 
@@ -131,7 +136,7 @@ static func anchor_of(t_ms: int) -> int:
 func _begin(t_ms: int) -> void:
 	m["status"] = "playing"
 	_last_move_t = t_ms
-	if m["kind"] == "cards":
+	if m["kind"] == "cards" or m["kind"] == "bars":
 		deal_anchor = anchor_of(t_ms)
 		m["events"].append("the deal: the first block at or after %s" % _clock(deal_anchor))
 	else:
@@ -154,17 +159,54 @@ func deal(block: Dictionary) -> bool:
 	var h := NetProto.str_of(block.get("hash", ""))
 	if not (h.begins_with("0x") and h.length() == 66):
 		return false
-	(m["game"] as Duel21).deal(h)
 	deal_anchor = -1
 	m["deal_block"] = NetProto.int_of(block.get("number", -1))
 	m["created_block"] = m["deal_block"]
 	m["last_block"] = m["deal_block"]
+	if m["kind"] == "bars":
+		if int(m["deal_block"]) <= 0:
+			return false
+		_deal_hash = h
+		deck_wait = int(m["deal_block"])
+		m["events"].append("the decks: both players' bars at block %d" % m["deal_block"])
+		return true
+	(m["game"] as Duel21).deal(h)
 	m["events"].append("dealt from block %d" % m["deal_block"])
+	return true
+
+
+## Bars: the block both decks are read at, while they are not given yet; -1 = nothing pending.
+func needs_decks() -> int:
+	return deck_wait
+
+
+## Bars: both decks (BarDeck cards) as read at needs_decks()'s block. A player without bars there: no contest.
+func give_decks(deck0: Array, deck1: Array) -> bool:
+	if deck_wait < 0:
+		return false
+	var g: BarsMatch = m["game"]
+	g.deal(_deal_hash, deck_wait, deck0, deck1)
+	deck_wait = -1
+	m["events"].append("%s: %d card%s · %s: %d card%s" % [name_of(0), deck0.size(), "" if deck0.size() == 1 else "s",
+		name_of(1), deck1.size(), "" if deck1.size() == 1 else "s"])
+	if g.over():  # no contest: nobody owes a stake on a game that could not be played
+		m["status"] = "over"
+		m["push"] = true
+		m["end_t"] = _last_move_t
+		m["stake_state"] = "dropped" if m["stake_state"] != "none" else "none"
+		m["stake"] = BigInt.zero()
+		m["events"].append(g.why.replace("player 1", name_of(0)).replace("player 2", name_of(1)))
 	return true
 
 
 ## The unix second whose first block draws a card for log entry `e`, or -1 if it draws none.
 func hash_anchor(e: Dictionary) -> int:
+	if m["kind"] == "bars":
+		var b: BarsMatch = m["game"]
+		var by := NetProto.int_of(e.get("by", -1))
+		if m["status"] != "playing" or NetProto.str_of(e.get("op", "")) != "pick" or not b.dealt or b.over() or by != b.turn:
+			return -1
+		return anchor_of(NetProto.int_of(e.get("t", 0)))
 	if m["kind"] != "cards" or m["status"] != "playing" or NetProto.str_of(e.get("op", "")) != "hit":
 		return -1
 	var d: Duel21 = m["game"]
@@ -187,6 +229,8 @@ func apply(e: Dictionary, block: Dictionary = {}) -> Dictionary:
 		return {"ok": false, "why": "not a player"}
 	if deal_anchor >= 0:
 		return {"ok": false, "why": "the deal is not read yet"}  # the caller deals first
+	if deck_wait >= 0:
+		return {"ok": false, "why": "the decks are not read yet"}  # the caller gives them first
 	match op:
 		"sit":
 			m["seated"][who] = true
@@ -236,6 +280,27 @@ func apply(e: Dictionary, block: Dictionary = {}) -> Dictionary:
 		m["events"].append(describe_shot(r))  # as TableBook words it: the tables call it out
 		if g.over():
 			_finish(g.winner, t, NetProto.str_of(r.get("result", "")))
+		return {"ok": true}
+	if m["kind"] == "bars" and op == "pick" and a.size() == 1:
+		var g: BarsMatch = m["game"]
+		var h := NetProto.str_of(block.get("hash", ""))
+		if hash_anchor(e) < 0 or not (h.begins_with("0x") and h.length() == 66):
+			return {"ok": false, "why": "no card block"}
+		var bn := NetProto.int_of(block.get("number", -1))
+		var r := g.pick(who, int(a[0]), h, bn)
+		if not r["ok"]:
+			return {"ok": false, "why": r.get("why", "")}
+		_last_move_t = t
+		m["last_block"] = bn
+		m["events"].append(BarsMatch.round_text(g.history[-1], [name_of(0), name_of(1)]) + " (block %d)" % bn)
+		if g.over():
+			if g.winner == 2:
+				m["status"] = "over"
+				m["push"] = true
+				m["end_t"] = t
+				m["events"].append("push: " + g.why)
+			else:
+				_finish(g.winner, t, g.why)
 		return {"ok": true}
 	if m["kind"] == "cards" and (op == "hit" or op == "stand"):
 		var d: Duel21 = m["game"]
@@ -290,20 +355,28 @@ func digest() -> String:
 	var state := ""
 	if m["kind"] == "pool":
 		state = str(Array((m["game"] as EightBall).sim.snapshot()))
+	elif m["kind"] == "bars":
+		state = str((m["game"] as BarsMatch).state())
 	else:
 		state = str((m["game"] as Duel21).hands)
 	return ("%s|%s|%d|%s" % [m["id"], m["status"], winner_index(), state]).sha256_text().left(32)
 
 
-## Pure replay of a whole log with a hash source: `hash_for.call(unix_s)` → {hash, number}.
-## For tests and tools; the game replays as moves arrive (Invites).
-static func replay(record: Dictionary, hash_for: Callable) -> NetMatch:
+## Pure replay of a whole log with a hash source: `hash_for.call(unix_s)` → {hash, number}, and for bars a deck
+## source: `decks_for.call(block)` → [deck0, deck1]. For tests and tools; the game replays as moves arrive (Invites).
+static func replay(record: Dictionary, hash_for: Callable, decks_for: Callable = Callable()) -> NetMatch:
 	var nm := NetMatch.new(record)
 	for e in record.get("log", []):
 		if nm.needs_block() >= 0:
 			nm.deal(hash_for.call(nm.needs_block()))
+		if nm.needs_decks() >= 0 and decks_for.is_valid():
+			var d: Array = decks_for.call(nm.needs_decks())
+			nm.give_decks(d[0], d[1])
 		var a := nm.hash_anchor(e)
 		nm.apply(e, hash_for.call(a) if a >= 0 else {})
 	if nm.needs_block() >= 0:
 		nm.deal(hash_for.call(nm.needs_block()))
+	if nm.needs_decks() >= 0 and decks_for.is_valid():
+		var d2: Array = decks_for.call(nm.needs_decks())
+		nm.give_decks(d2[0], d2[1])
 	return nm

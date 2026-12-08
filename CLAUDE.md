@@ -494,6 +494,11 @@
   codes to known wallets, never a guess). The arena: `ArenaFront` (−32, 0), door "arena", `arena_place.gd`, the stage desk
   `TournamentPanel`. Shots `--scene=res://scenes/places/arena_place.tscn --qing=0x… --session=0x… --arena=play|panel
   [--arena-freeze=N] --view=bout|ring|bracket|log|posted|desk`; the front `--view=arena_front`. Check `tools/live_tournament.gd`.
+- Cards across the table (WP 17.4, LEARNINGS §105, `scripts/games/cards/`): `BarsMatch` (pure: two players' bars as decks,
+  the other card drawn by the block after the pick, 12 rounds / 3 wounds), `BarsRead` (both decks at the deal block), NetMatch
+  kind "bars" (invite "Bars", op `pick`), `BarsTable` + `BarCardFace` (the overlay; `/deck` in the arcade), `DeckLine` (the
+  `🃏 deck {json}` room line, checked at its block). Check `tools/live_bars.gd`; shot `--scene=res://scenes/places/arcade_place.tscn
+  --session=0x… --bars=play|reveal|over|deck`.
 - Your bars are your deck (Phase 13, LEARNINGS §67): `BarDeck` (pure: a card per QING in `Session.bars`, RAVEN/EAGLE = Hypobar/Epibar
   tower floors, settled by the exact bars; Dysnomia's house deck from `DevelopmentSnapshot`) played by `BarsDuel` (cabinet "Bars Duel",
   first in Card Duels). A game that can't start says why in `ArcadeGame.start_blocker()`: Play stays off and no credit is spent.

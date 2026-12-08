@@ -12,7 +12,7 @@ extends CanvasLayer
 ## this computer; click a line to go there). Toasts are Alerts' (AlertOverlay), one stack.
 
 const W := 500.0
-const GAMES := ["pool", "cards"]
+const GAMES := ["pool", "cards", "bars"]
 
 var _bell: Bell
 var _away: AwayCard
@@ -364,6 +364,7 @@ func _build_online(b: String) -> void:
 		var w := String(r["wallet"])
 		_button(row, "Pool", func(): _invite(w, "pool"))
 		_button(row, "21", func(): _invite(w, "cards"))
+		_button(row, "Bars", func(): _invite(w, "bars")).tooltip_text = "A Bars Duel: your bars against theirs, both read at the deal block"
 		_button(row, "Join me", func(): _invite(w, InviteBook.JOIN)).tooltip_text = "Ask them to come to where you are (they travel here if they accept)"
 
 

@@ -35,6 +35,7 @@ const TABLES := {
 	],
 	"arcade": [
 		{"id": "play", "words": "play a cabinet (dive in)", "key": "interact", "nouns": []},
+		{"id": "deck", "words": "your bars as a deck: a Bars Duel across the table, post it, check others'", "key": "", "nouns": []},
 		{"id": "chat", "words": "a line in this room (on chain)", "key": "chat", "nouns": []},
 		{"id": "go", "words": "go out", "key": "", "nouns": ["out"]},
 		{"id": "card", "words": "your report card", "key": "report_card", "nouns": []},
@@ -63,7 +64,8 @@ const TABLES := {
 ## Typed words that mean a verb (lower case, after the slash).
 const ALIASES := {"go": ["go", "walk", "enter", "leave", "exit", "out"], "su": ["su", "camp"], "beat": ["beat"], "chat": ["chat", "say", "post"],
 	"journey": ["journey", "trail", "wagon"], "card": ["card", "report", "iris", "thistle"], "join": ["join"], "history": ["history"],
-	"type": ["type", "terminal"], "crank": ["crank"], "play": ["play"], "order": ["order", "drink"], "read": ["read", "book"], "draw": ["draw", "bracket", "tournament", "fight"]}
+	"type": ["type", "terminal"], "crank": ["crank"], "play": ["play"], "order": ["order", "drink"], "read": ["read", "book"], "draw": ["draw", "bracket", "tournament", "fight"],
+	"deck": ["deck", "decks", "bars"]}
 
 
 static func table(place: String) -> Array:

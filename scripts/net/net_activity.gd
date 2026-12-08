@@ -104,7 +104,7 @@ func place_name(room: String) -> String:
 
 
 static func game_title(g: String) -> String:
-	if g in ["pool", "cards"]:
+	if g in ["pool", "cards", "bars"]:
 		return InviteBook.title_of(g)
 	if MidwayGame.GAMES.has(g):
 		return MidwayGame.title(g).capitalize()

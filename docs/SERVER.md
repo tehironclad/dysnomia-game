@@ -400,6 +400,12 @@ sends the wallet its invites and games again, so the panel and the table resume.
   started the game, and a hit is the hit itself. Nobody can know that hash when the move is made, not even the server.
   Both machines read that block from the chain (`BlockClock.first_at`, read-only). This is fair as long as the
   server's clock is right. A clock running more than 2 s slow would let a hitter see the block first;
+- the Bars Duel (WP 17.4, `"bars"`, `BarsMatch`): the deal block (as Twenty-One's) gives its hash **and** the block both
+  decks are read at: each machine reads `CHAN.Yan` → `YUE.Bar` for both players over every QING founded by then
+  (`BarsRead`, one Multicall, after the territory list catches up to that block). `pick [stat]` (0 RAVEN, 1 EAGLE) is
+  hash-anchored like a hit: the first block ≥ 2 s after its stamp draws the other player's card, so the picker never
+  sees it first. A player with no bars there: no contest (a push, the stake dropped). Two machines that read different
+  decks have different digests, so the game is `disputed`;
 - common moves: `sit` (the other player gets "X sat down at your table"), `stake_ok` / `stake_no` (the stake is
   "confirm" until both confirm; `stake_no` from either plays it without the stake), `concede`, `claim` (the waiting
   player, after `NetMatch.IDLE_CLAIM_MS` = 10 min without a move).
