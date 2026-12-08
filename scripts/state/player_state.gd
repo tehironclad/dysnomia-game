@@ -25,11 +25,15 @@ var pls_ok := false  ## the balance was read (an empty pls is also a zero balanc
 ## token key → {wallet, lau, yue}: PackedInt64Array balances (wei)
 var holdings := {}
 var holdings_read := {}  ## token → holder → true when that balance was read
+## Basilica.Minters(your LAU) at `block` (LEARNINGS §103): 1 = its one ΒΑΣΙΛΙΚΗ was minted, 0 = not yet,
+## -1 = unread (no LAU, or the read failed): never a guessed "not yet".
+var basilica_minted := -1
 
 const TOKENS := {
 	"fomalhaute": Contracts.FOMALHAUTE, "fornax": Contracts.FORNAX, "tethys": Contracts.TETHYS,
 	"qzu": Contracts.PHOBOS_QING, "crows": Contracts.CROWS, "without": Contracts.WITHOUT,
 	"affection": Contracts.AFFECTION,  # for the holdings panel (HoldingsMoves); not a readiness holding
+	"basilica": Contracts.BASILICA, "do": Contracts.DO,  # LEARNINGS §103: shown, never a readiness holding
 }
 
 
@@ -106,6 +110,7 @@ static func read(p_wallet: String) -> PlayerState:
 			calls.append(Multicall.make_call(st.lau, "Saat(uint256)", [i]))
 		calls.append(Multicall.make_call(st.lau, "name()"))
 		calls.append(Multicall.make_call(st.lau, "symbol()"))
+		calls.append(Multicall.make_call(Contracts.BASILICA, "Minters(address)", [st.lau]))
 	var holders := {"wallet": st.wallet}
 	if st.has_lau():
 		holders["lau"] = st.lau
@@ -132,7 +137,9 @@ static func read(p_wallet: String) -> PlayerState:
 		var sy = Multicall.value(r2[5], ["string"])
 		st.lau_name = String(nm[0]) if nm != null else ""
 		st.lau_symbol = String(sy[0]) if sy != null else ""
-		k = 6
+		var mi = Multicall.value(r2[6], ["uint256"])
+		st.basilica_minted = (0 if BigInt.is_zero(BigInt.from_hex(mi[0])) else 1) if mi != null else -1
+		k = 7
 	for o in order:
 		var v = Multicall.value(r2[k], ["uint256"])
 		if not st.holdings.has(o[0]):

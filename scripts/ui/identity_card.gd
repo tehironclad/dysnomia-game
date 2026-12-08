@@ -43,6 +43,7 @@ var _outfit_pick: OptionButton
 var _connect: Button
 var _keep: Button
 var _holdings: HoldingsPanel  ## "Where to keep it": unfolds below (LEARNINGS §35)
+var _mints: Button  ## Basilica & DO (LEARNINGS §103): its own overlay
 const BODY_KINDS := ["male", "female"]
 
 
@@ -233,7 +234,17 @@ func _init() -> void:
 	_keep.custom_minimum_size = Vector2(180, 32)
 	_keep.visible = false
 	_keep.pressed.connect(toggle_holdings)
-	col.add_child(_keep)
+	var keep_row := HBoxContainer.new()
+	keep_row.add_theme_constant_override("separation", 8)
+	col.add_child(keep_row)
+	keep_row.add_child(_keep)
+	_mints = Button.new()
+	_mints.text = "Basilica & DO…"
+	_mints.tooltip_text = "ΒΑΣΙΛΙΚΗ and 搞: each pays one token to your LAU, once (LEARNINGS §103). Checked before you sign."
+	_mints.custom_minimum_size = Vector2(170, 32)
+	_mints.visible = false
+	_mints.pressed.connect(func(): LauMintsLayer.open(self))
+	keep_row.add_child(_mints)
 	_holdings = HoldingsPanel.new()
 	_holdings.visible = false
 	col.add_child(_holdings)
@@ -333,11 +344,13 @@ func refresh() -> void:
 		_outfit_pick.get_parent().visible = false
 		_connect.visible = true
 		_keep.visible = false
+		_mints.visible = false
 		_holdings.visible = false
 		return
 	emblem.visible = true
 	_connect.visible = false
 	_keep.visible = true
+	_mints.visible = true
 	var ps: PlayerState = Session.player
 	_show_emblem(w, ps)
 	if ps == null:
@@ -365,6 +378,7 @@ func refresh() -> void:
 	_lines.tooltip_text = "wallet %s\nLAU %s\nYUE %s" % [w, ps.lau if ps.has_lau() else "—", ps.yue if ps.has_yue() else "—"]
 	var trail_line := Journey.card_line(JourneyBook.current(w), JourneyBook.past(w), ControlsHelp.key_of("journey"))
 	trail_line += "\n" + _season_line(w, ps.block)
+	trail_line += "\n" + LauMints.card_line(ps)
 	_lines.text = "wallet %s\nLAU    %s\nYUE    %s\nSoul %s · Aura %s\n%s\n%s\n%s\n%s\nblock %d" % [
 		AccessGates.short(w), AccessGates.short(ps.lau) if ps.has_lau() else "— (none registered)", AccessGates.short(ps.yue) if ps.has_yue() else "— (not started)",
 		ps.soul if ps.soul != "" else "—", ps.aura if ps.aura != "" else DeepField.aura(w), side_line, trait_line, larva_line, trail_line, ps.block]

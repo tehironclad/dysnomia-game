@@ -56,7 +56,7 @@ func test_parse_refusals() -> void:
 
 func test_chain_rows_unread_and_held() -> void:
 	var rows := Pack.chain(_player())
-	eq(rows.size(), HoldingsMoves.MOVABLE.size() + 2, "the five movable + CROWS + WITHOUT")
+	eq(rows.size(), HoldingsMoves.MOVABLE.size() + Pack.SHOWN_ONLY.size(), "the five movable + CROWS, WITHOUT, Basilica, DO")
 	var by := {}
 	for r in rows:
 		by[r["key"]] = r

@@ -59,6 +59,8 @@ const SIGNATURES = {
     // YUE exchange desk, QING market rates
     'Hong(address,address,uint256)', 'Hung(address,address,uint256)', 'GetAssetRate(address,address)',
     'IsValidAsset(address,address)', 'GetMarketRate(address)', 'AddMarketRate(address,uint256)',
+    // Basilica / DO (LEARNINGS §103)
+    'Mint()', 'Minters(address)', 'Take(address)', 'PersonalMinter()',
   ],
   events: [
     'LogEvent(string,uint64,uint64,string)', 'LogEvent(uint64,uint64,string)',

@@ -9,10 +9,12 @@ extends RefCounted
 
 const THIS_COMPUTER := "this computer"
 ## Every chain item: key → its name. MOVABLE (HoldingsMoves) are moved by the panel; CROWS and WITHOUT are shown only.
-const SHOWN_ONLY := {"crows": "CROWS", "without": "WITHOUT"}
+## Basilica and DO (LEARNINGS §103) are shown here; their one move each is a mint to your LAU (LauMints), not a transfer.
+const SHOWN_ONLY := {"crows": "CROWS", "without": "WITHOUT", "basilica": "Basilica", "do": "DO"}
 ## Extra words a player may type for an item (its key and lower-case name are always taken).
 const ALIASES := {"qzu": ["qzu", "qzů", "phobos"], "affection": ["aff", "affection", "Ⓐ"], "fomalhaute": ["foma"],
-	"fornax": ["fx"], "tethys": ["teth"], "crows": ["crow"], "without": []}
+	"fornax": ["fx"], "tethys": ["teth"], "crows": ["crow"], "without": [],
+	"basilica": ["βασιλικη", "βασιλική", "basil"], "do": ["搞", "gao", "gǎo"]}
 
 
 static func chain_keys() -> Array:

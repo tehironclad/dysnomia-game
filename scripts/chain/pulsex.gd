@@ -27,6 +27,7 @@ const TOKENS := [
 	["0xb680f0cc810317933f234f67eb6a9e923407f05d", "MATH"],
 	["0x174a0ad99c60c20d9b3d94c3095bc1fb9ddefd62", "NoNukes"],
 	["0x203e366a1821570b2f84ff5ae8b3bdeb48dc4fa1", "CROWS"],
+	["0xae488a2b6fe8fe922019c1442c60f9dec0282894", "Basilica"],  # ΒΑΣΙΛΙΚΗ, LEARNINGS §103 (a WPLS pair on PulseX)
 	["0x965b0d74591bf30327075a247c47dbf487dcff08", "VOID"],
 	["0x3d23084ca3f40465553797b5138cfc456e61fb5d", "CHEON"],
 	["0x43136735603d4060f226c279613a4dd97146937c", "SIU"],

@@ -123,7 +123,7 @@ func _input(event: InputEvent) -> void:
 		return
 	if event.is_action_pressed("ui_cancel") or event.is_action_pressed("pack"):
 		# A "Where to keep it" opened from here takes Esc first (it is above, and closes itself).
-		if event.is_action_pressed("ui_cancel") and get_tree().root.get_children().any(func(n): return n is HoldingsLayer):
+		if event.is_action_pressed("ui_cancel") and get_tree().root.get_children().any(func(n): return n is HoldingsLayer or n is LauMintsLayer):
 			return
 		get_viewport().set_input_as_handled()
 		close()
@@ -161,6 +161,14 @@ func refresh() -> void:
 				var layer: HoldingsLayer = ReactorMoves.open_holdings(get_tree().root, key)
 				layer.panel.preset(key, dir))
 			_chain.add_child(b)
+		elif String(r["key"]) in ["basilica", "do"] and w != "":
+			# Not moved here: each pays one token to your LAU, once (LauMints, LEARNINGS §103).
+			var mb := Button.new()
+			mb.text = "Mint…" if String(r["key"]) == "basilica" else "Take…"
+			mb.tooltip_text = "Basilica & DO: one token each to your LAU, once, checked before you sign."
+			mb.focus_mode = Control.FOCUS_NONE
+			mb.pressed.connect(func(): LauMintsLayer.open(self))
+			_chain.add_child(mb)
 		else:
 			_cell("" if r["movable"] else "shown", Color("#6f7787"), false)
 	var finds := Pack.local(Pack.read_finds(w))

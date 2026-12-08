@@ -56,6 +56,17 @@ const MATH := "0xb680f0cc810317933f234f67eb6a9e923407f05d"
 const MULTICALL3 := "0xca11bde05977b3631167028862be2a173976ca11"
 const WPLS := "0xa1077a294dde1b09bb078844df40758a5d0f9a27"
 const DYSNOMIA_DEPLOYER := "0x0474606332105a1da6fc8ef7de2470551d389cb9"
+## Basilica and DO (LEARNINGS §103), read 2026-12-08 at block 28,258,141: each has code, each one's Cho() returns CHO.
+## Basilica (ΒΑΣΙΛΙΚΗ, 18 decimals, deployed at 23,815,141 by 0xbf18…2501, not the Dysnomia deployer): Mint() sends
+## 1 ΒΑΣΙΛΙΚΗ to the caller's LAU, once per LAU (Minters(LAU) = 1 after; a second Mint panics 0x01). PersonalMinter()
+## = the treasury PersonalMinter 0x394c…1cc7. Other contracts also mint it, two at a time, as a side effect.
+const BASILICA := "0xae488a2b6fe8fe922019c1442c60f9dec0282894"
+## The Basilica minter (deployed at 23,932,888): mint(address[]) and one unnamed call (0x50eb833b). The game reads it
+## only by name: no function of it is called here.
+const BASILICA_MINTER := "0x456c4e7890c0400c642bff528a8f75a0608dc953"
+## DO (搞, 18 decimals, deployed at 23,833,935; "the code will be the same as basilica", its author, 26 Jun 2025):
+## Take(QING) sends 1 搞 to the caller's LAU, once per QING (Minters(QING) = 1 after). No initial mint, no liquidity.
+const DO := "0x98dbd5e4f78e53884c77573407727c3779ca3bad"
 
 ## PulseX (PulseChain's main DEX), verified 2026-11-24 at block 28,136,888: each
 ## has code (eth_getCode), each router's factory() returns its factory and its
@@ -186,6 +197,11 @@ const SELECTORS := {
 	"IsValidAsset(address,address)": "0xc7a68962",  # YUE (QingAsset, Asset)
 	"GetMarketRate(address)": "0x2b83b1fc",  # QING (Asset), set by AddMarketRate
 	"AddMarketRate(address,uint256)": "0x989ae288",  # QING owners only (listed, never called)
+	# Basilica / DO (LEARNINGS §103)
+	"Mint()": "0x34c73884",
+	"Minters(address)": "0x991f0459",
+	"Take(address)": "0x8f26e8d5",
+	"PersonalMinter()": "0x80280063",
 }
 
 # --- Event topics ----------------------------------------------------------------

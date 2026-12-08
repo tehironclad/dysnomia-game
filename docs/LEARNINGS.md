@@ -3666,3 +3666,46 @@ her contract listing (entropy-ai-pulse `dysnomia-knowledge.js` worldContract / w
 - Shots: `--scene=res://scenes/places/ledger_place.tscn --view=windows [--post-windows=1|3]` (`--post-windows` forces the
   shutters only: PREVIEW, nothing measured). Tests: `tests/test_post_windows.gd`.
 
+
+## 103. Basilica (ΒΑΣΙΛΙΚΗ), its minter, and DO (搞) (2026-12-08)
+
+Brought in at the user's word ("pivotal to the Dysnomia eco"). Every fact below was read from the chain on 2026-12-08
+(head 28,258,141) unless it says otherwise; what is not known is marked unknown.
+
+- **Basilica** `0xae488a2b6fe8fe922019c1442c60f9dec0282894` (`Contracts.BASILICA`): an ERC-20, name "Basilica", symbol
+  ΒΑΣΙΛΙΚΗ, 18 decimals, total supply 21,035 at the head. Deployed at block 23,815,141 by `0xbf18…2501` (not the
+  Dysnomia deployer), which received the first 100. Getters: `Cho()` = the game's CHO; `PersonalMinter()` = the
+  treasury PersonalMinter `0x394c…1cc7` (the site's contract guide); `Minters(address)`.
+  - `Mint()` sends **1 ΒΑΣΙΛΙΚΗ to the caller's LAU** (CHO's current LAU for the wallet), **once per LAU**:
+    `Minters(LAU)` reads 1 after; a second Mint panics 0x01 (simulated from a wallet whose LAU had minted). From a
+    wallet with no LAU it panics 0x01 too. Its 68,876 logs (deploy → head) hold 20,936 mints, each to a distinct
+    address, 1 each; for every sampled recipient `Minters(recipient)` = 1.
+  - Most mints come as a side effect of other contracts, two at a time (`0x9298…22b6`, `0x8083…e60a`, `0xc8b4…8490`,
+    `0x0009…423f`, `0xbe6e…0ae2`: what they are is unknown here; none is in the game's list), the rest by direct Mint().
+  - PulseX: two pairs, `0x98d6a5e480…` with WPLS and `0x28149cecc6…` with `0x16951ce6…d90c` (not identified here). It is
+    in the Swap Hall's list (`PulseX.TOKENS`), so it can be bought there like the game's own tokens.
+- **Basilica's minter** `0x456c4e7890c0400c642bff528a8f75a0608dc953` (`Contracts.BASILICA_MINTER`, as the user named it):
+  code, no name/symbol/owner getters; two functions: `mint(address[])` and an unnamed `0x50eb833b`. Deployed at
+  23,932,888; it minted one ΒΑΣΙΛΙΚΗ through 0x50eb833b in the sample. `Basilica.Minters(it)` = 0. What it is for
+  beyond that is unknown: the game names it and calls nothing on it.
+- **DO** `0x98dbd5e4f78e53884c77573407727c3779ca3bad` (`Contracts.DO`): name "DO", symbol 搞, 18 decimals, supply 56;
+  deployed at 23,833,935 ("2025-06-27, Cho=TethysCHO" in the site's teardown list). Its author, 26 Jun 2025 (email):
+  "the code will be the same as basilica … the idea is you will be rewarded 1 of the new token for taking ownership of
+  your own lau … there will be no initial mint or lp"; the name/symbol DO / 搞 was the author's suggestion in that thread.
+  - `Take(address qing)` (`0x8f26e8d5`; named by keccak) sends **1 搞 to the caller's current LAU**, once per QING
+    (`DO.Minters(QING)` = 1 after). Measured: it goes through only from the wallet that owns the QING's `Asset()` LAU,
+    proven by that LAU's Saat(2) = wallet % Motzkin. That need not be the wallet's current LAU: `0x18f6…3111` took
+    "winner QING" (asset LAU `0xf903…1ed4`, its own, not current) and was paid at its current LAU `0xcce8…aac7`. From
+    anyone else it reverts `FuckOff(address caller)` (`0x2832ef10`); some QINGs revert with no data (why is unknown).
+    On a QING already taken the simulation returns without error; whether a second Take pays is unknown (no log seen).
+  - So "taking ownership of your own lau" in play: a QING made over a LAU you own (its asset is your LAU) earns 1 搞.
+- In the game (`LauMints`, pure; `LauMintsRead`; `LauMintsPanel` in `LauMintsLayer`): both in `PlayerState.TOKENS`
+  (wallet/LAU/YUE in the one Multicall) and `Basilica.Minters(your LAU)` in the same call (`basilica_minted`, −1 unread);
+  the pack shows both (Mint… / Take… open the panel); the identity card's line and its "Basilica & DO…" button. The panel:
+  your holdings of each (block), your LAU's Basilica (minted / not yet / —) with Mint, and every QING over a LAU you own
+  (`LauFinder.find` + the registry's `asset`, `LauMints.do_candidates`) with `DO.Minters` read in one Multicall, taken ✓
+  or Take. Each write: Wallet.send simulates from your wallet (a FuckOff or panic stops it there) → sign → the receipt's
+  own Transfer from 0x0 to your LAU of 1 token (`LauMints.verify`) → `Minters` re-read at the receipt's block → Session
+  refresh. Neither token is moved by "Where to keep it": only shown (their LAU → wallet path is not verified).
+- Selectors `Mint()`, `Minters(address)`, `Take(address)`, `PersonalMinter()` in `Contracts.SELECTORS` and the golden.
+  Shot: `--scene=res://scenes/territory/territory_v2.tscn --view=hud --session=0x… --open=mints`. Tests: `tests/test_lau_mints.gd`.
