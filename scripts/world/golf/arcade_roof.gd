@@ -7,6 +7,12 @@ extends Node3D
 ## the same rules, the same tickets, the same "golf" room board. A QING with a tower has both. The
 ## hologram fairway runs out over the back edge at the roof's height (the plaza is the Core's plain;
 ## further out a hill may poke through a hole: it is a projection, the moon does not care).
+## Two lanes (WP 16.4, LEARNINGS §97): the first plays straight out over the back edge (game "golf"); the second,
+## THE DARK SIDE, stands in the back-right corner, turned LANE2_YAW toward the open land, with its own holes (GolfSim
+## lane DARK), its own ticket (TicketCode.GOLF_DARK) and its own boards (game "dark"). This node decides which
+## prompt shows (the lift's two ends and both tees: the nearest in reach wins), and the parapet opens where each
+## lane's ball leaves (an unseen guard keeps walkers on the roof). Onlookers (RoofCrowd) stand along the front only
+## while the game server says other players went up here: riding up announces "roof" (NetEvents).
 ## Local frame = the ArcadeFront's: +Z faces the Core (the door front at z = 0), the block spans
 ## x ±5.5, z −7…0, y 0…6; the roof lip tops out at ROOF_Y.
 
@@ -21,8 +27,14 @@ const LIFT_W := 1.6
 const PAD_REACH := 1.9
 const STEP_IN := 1.3                                 ## at the top you step this far in, onto the roof
 const PARAPET_H := 1.05
+const LANE2_AT := Vector3(4.2, ROOF_Y + 0.02, -6.1)  ## THE DARK SIDE's tee, the back-right corner
+const LANE2_YAW := -40.0                              ## degrees: its hologram heads out past the corner, away from lane 1's
+const CORNER_X := 3.6                                 ## the back parapet stops here (lane 2's ball leaves over the corner) …
+const CORNER_Z := -5.9                                ## … and the +x side here
 
 var golf: GolfSite
+var golf2: GolfSite          ## THE DARK SIDE (lane 2)
+var onlookers: RoofCrowd
 var _qing := ""
 var _hud: Node
 var _player: CharacterBody3D
@@ -42,8 +54,26 @@ func setup(qing: String, hud: Node, player: CharacterBody3D, accent: Color) -> v
 	golf.name = "GalacticGolf"
 	golf.position = LANE_AT
 	golf.place = "the arcade's roof"
+	golf.managed = true
 	add_child(golf)
 	golf.setup(_qing, _hud, _player)
+	golf2 = GolfSite.new()
+	golf2.name = "TheDarkSide"
+	golf2.position = LANE2_AT
+	golf2.rotation.y = deg_to_rad(LANE2_YAW)
+	golf2.place = "the arcade's roof"
+	golf2.lane = GolfSim.DARK
+	golf2.compact = true
+	golf2.managed = true
+	add_child(golf2)
+	golf2.setup(_qing, _hud, _player)
+	onlookers = RoofCrowd.new()
+	onlookers.name = "RoofCrowd"
+	onlookers.position = Vector3(0.0, ROOF_Y, 0.0)
+	add_child(onlookers)
+	onlookers.setup(_qing, roof_step() - Vector3(0.0, ROOF_Y, 0.0), Vector3(2.0, 1.4, -10.0))
+	golf.crowd = onlookers.crowd
+	golf2.crowd = onlookers.crowd
 	set_process(true)
 
 
@@ -67,6 +97,35 @@ static func lane_fits() -> bool:
 	return LANE_AT.z - 0.8 >= -(BLOCK_DEPTH + LIP) and LANE_AT.z + 1.3 < 0.0 and 1.9 + 0.3 < BLOCK_HALF_W
 
 
+## Where a point local to lane 2's tee stands on the roof (pure).
+static func lane2_point(local: Vector2) -> Vector2:
+	var a := deg_to_rad(LANE2_YAW)
+	return Vector2(LANE2_AT.x + local.x * cos(a) + local.y * sin(a), LANE2_AT.z - local.x * sin(a) + local.y * cos(a))
+
+
+## Does THE DARK SIDE fit (pure)? Its tee box (1.6 m square, turned) and its pylon on the roof, clear of lane 1's
+## kiosk and sign posts and of the lift's landing; the tees' reaches don't overlap; and its line out (the tee's −Z)
+## crosses the roof's edge inside the corner's opening.
+static func lane2_fits() -> bool:
+	var pts: Array = [Vector2(-0.8, -0.8), Vector2(0.8, -0.8), Vector2(-0.8, 0.8), Vector2(0.8, 0.8), Vector2(-1.35, 0.55)]
+	for q in pts:
+		var w := lane2_point(q)
+		if absf(w.x) > BLOCK_HALF_W or w.y > 0.0 or w.y < -(BLOCK_DEPTH + LIP):
+			return false
+	var pylon := lane2_point(Vector2(-1.35, 0.55))
+	for other in [Vector2(1.4, LANE_AT.z + 0.2), Vector2(1.9, LANE_AT.z + 1.2), Vector2(roof_step().x, roof_step().z)]:
+		if pylon.distance_to(other) < 1.2:
+			return false
+	var tee2 := Vector2(LANE2_AT.x, LANE2_AT.z)
+	if tee2.distance_to(Vector2(LANE_AT.x, LANE_AT.z)) < GolfSite.REACH * 1.6:
+		return false
+	var out := lane2_point(Vector2(0.0, -40.0)) - tee2
+	var back := -(BLOCK_DEPTH + LIP)
+	var x_at_back := tee2.x + out.x * (back - tee2.y) / out.y           # where it crosses the back edge's line
+	var z_at_side := tee2.y + out.y * ((BLOCK_HALF_W + LIP) - tee2.x) / out.x  # and the +x side's
+	return x_at_back > CORNER_X or z_at_side < CORNER_Z
+
+
 func _build(accent: Color) -> void:
 	# A floor you can stand on at the lip's top (the storefront's collider stops at y 6)
 	Solid.box(self, Vector3(BLOCK_HALF_W * 2.0 + LIP * 2.0, 0.4, BLOCK_DEPTH + LIP * 2.0), Vector3(0.0, ROOF_Y - 0.2, -BLOCK_DEPTH * 0.5))
@@ -80,13 +139,25 @@ func _build(accent: Color) -> void:
 	_panel(glass, Vector3(0.0, 0.0, z0), Vector3(x1 * 2.0, PARAPET_H, 0.08))                       # front (toward the Core)
 	_panel(glass, Vector3(-x1, 0.0, (z0 + z1) * 0.5), Vector3(0.08, PARAPET_H, z0 - z1))          # the −x side
 	_panel(glass, Vector3(-(x1 + drop_half) * 0.5, 0.0, z1), Vector3(x1 - drop_half, PARAPET_H, 0.08))  # the back, left of the drop
-	_panel(glass, Vector3((x1 + drop_half) * 0.5, 0.0, z1), Vector3(x1 - drop_half, PARAPET_H, 0.08))   # the back, right of the drop
+	_panel(glass, Vector3((CORNER_X + drop_half) * 0.5, 0.0, z1), Vector3(CORNER_X - drop_half, PARAPET_H, 0.08))  # the back, right of the drop, to the corner's opening
 	var gap0 := LIFT_Z + LIFT_W * 0.5 + 0.3
 	var gap1 := LIFT_Z - LIFT_W * 0.5 - 0.3
 	_panel(glass, Vector3(x1, 0.0, (z0 + gap0) * 0.5), Vector3(0.08, PARAPET_H, z0 - gap0))        # the +x side, before the lift
-	_panel(glass, Vector3(x1, 0.0, (gap1 + z1) * 0.5), Vector3(0.08, PARAPET_H, gap1 - z1))        # and after it
-	for p in [Vector3(x1, 0, z0), Vector3(-x1, 0, z0), Vector3(x1, 0, z1), Vector3(-x1, 0, z1), Vector3(drop_half, 0, z1), Vector3(-drop_half, 0, z1)]:
+	_panel(glass, Vector3(x1, 0.0, (gap1 + CORNER_Z) * 0.5), Vector3(0.08, PARAPET_H, gap1 - CORNER_Z))  # and after it, to the corner's opening
+	for p in [Vector3(x1, 0, z0), Vector3(-x1, 0, z0), Vector3(-x1, 0, z1), Vector3(drop_half, 0, z1), Vector3(-drop_half, 0, z1),
+			Vector3(CORNER_X, 0, z1), Vector3(x1, 0, CORNER_Z)]:
 		FairKit.cyl(self, 0.05, 0.05, PARAPET_H + 0.1, Vector3(p.x, ROOF_Y + (PARAPET_H + 0.1) * 0.5, p.z), post, 8)
+	# The openings: a lit hairline at the lip (the ball's way out) and an unseen guard, so a walker stays on the roof
+	var edge := FairKit.glow(accent.lerp(Color(0.6, 1.0, 0.85), 0.6), 1.6, 0.8)
+	FairKit.box(self, Vector3(drop_half * 2.0, 0.02, 0.05), Vector3(0.0, ROOF_Y + 0.02, z1), edge)
+	Solid.box(self, Vector3(drop_half * 2.0, PARAPET_H + 0.3, 0.3), Vector3(0.0, ROOF_Y + (PARAPET_H + 0.3) * 0.5, z1))
+	var c0 := Vector3(CORNER_X, 0.0, z1)
+	var c1 := Vector3(x1, 0.0, CORNER_Z)
+	var mid := (c0 + c1) * 0.5
+	var span := c0.distance_to(c1)
+	var yaw := atan2(-(c1.z - c0.z), c1.x - c0.x)
+	FairKit.box(self, Vector3(span, 0.02, 0.05), Vector3(mid.x, ROOF_Y + 0.02, mid.z), edge, Vector3(0.0, yaw, 0.0))
+	Solid.box(self, Vector3(span, PARAPET_H + 0.3, 0.3), Vector3(mid.x, ROOF_Y + (PARAPET_H + 0.3) * 0.5, mid.z), yaw)
 	# The lift: two rails up the side, the platform (with its own floor), a pad glow at each end
 	var rail := FairKit.glow(accent.lerp(Color(0.5, 0.95, 1.0), 0.5), 2.0, 1.0)
 	for sz in [-1.0, 1.0]:
@@ -102,7 +173,7 @@ func _build(accent: Color) -> void:
 	Solid.box(_platform, Vector3(LIFT_W, 0.12, LIFT_W + 0.2), Vector3(0, 0.06, 0))
 	for p in [pad_bottom(), pad_top()]:
 		FairKit.mesh(self, FairKit.torus_mesh(LIFT_W * 0.5 + 0.25, LIFT_W * 0.5 + 0.32, 32, 4), p + Vector3(0, 0.03, 0), FairKit.glow(Color(0.5, 1.0, 0.6), 2.0, 1.0), Vector3.ZERO, false).scale = Vector3(1, 0.2, 1)
-	var sign := FairKit.label(self, "ROOF LIFT · GALACTIC GOLF ↑", Vector3(LIFT_X + 0.2, 2.4, LIFT_Z), 28, Color(0.6, 1.0, 0.8) * 1.4, PI * 0.5, Color(0.0, 0.05, 0.03), 0.004)
+	var sign := FairKit.label(self, "ROOF LIFT · GALACTIC GOLF · 2 LANES ↑", Vector3(LIFT_X + 0.2, 2.4, LIFT_Z), 28, Color(0.6, 1.0, 0.8) * 1.4, PI * 0.5, Color(0.0, 0.05, 0.03), 0.004)
 	sign.outline_size = 8
 	FairKit.omni(self, Vector3(LIFT_X, 2.6, LIFT_Z), Color(0.6, 1.0, 0.8), 1.2, 5.0, 0.5)
 	FairKit.omni(self, Vector3(0.0, ROOF_Y + 3.2, -3.5), Color(0.75, 0.85, 1.0), 1.4, 9.0, 0.4)
@@ -117,31 +188,65 @@ func tee_global() -> Vector3:
 	return golf.tee_global()
 
 
+## The tee of `lane` (0 or GolfSim.DARK).
+func site(lane: int) -> GolfSite:
+	return golf2 if lane == GolfSim.DARK else golf
+
+
+## Pure: which prompt the roof shows: the nearest in reach of the lift's foot ("up"), its top ("down") and the two
+## tees ("tee0", "tee1"); distances are INF out of reach. "" for none.
+static func pick_focus(d_up: float, d_down: float, d_tee0: float, d_tee1: float) -> String:
+	var best := ""
+	var bd := INF
+	for pair in [["up", d_up], ["down", d_down], ["tee0", d_tee0], ["tee1", d_tee1]]:
+		if float(pair[1]) < bd:
+			bd = float(pair[1])
+			best = String(pair[0])
+	return best
+
+
 func _process(delta: float) -> void:
 	if _riding:
 		_ride_tick(delta)
 		return
-	if _player == null or _hud == null or golf == null or golf.is_playing() or not _player.is_physics_processing():
+	if golf2:
+		golf.hide_dressing = golf2.is_playing()
+		golf2.hide_dressing = golf.is_playing()
+	if _player == null or _hud == null or golf == null or golf.is_playing() or golf2.is_playing() or not _player.is_physics_processing():
 		_set_focus("")
 		return
 	var pl := to_local(_player.global_position)
-	var z := ""
-	if Vector2(pl.x - LIFT_X, pl.z - LIFT_Z).length() < PAD_REACH and absf(pl.y) < 2.0:
-		z = "up"
-	elif Vector2(pl.x - roof_step().x, pl.z - LIFT_Z).length() < PAD_REACH and absf(pl.y - ROOF_Y) < 2.0:
-		z = "down"
-	_set_focus(z)
+	var d_up := INF
+	var d_down := INF
+	var at_foot := Vector2(pl.x - LIFT_X, pl.z - LIFT_Z).length()
+	if at_foot < PAD_REACH and absf(pl.y) < 2.0:
+		d_up = at_foot
+	var at_top := Vector2(pl.x - roof_step().x, pl.z - LIFT_Z).length()
+	if at_top < PAD_REACH and absf(pl.y - ROOF_Y) < 2.0:
+		d_down = at_top
+	_set_focus(pick_focus(d_up, d_down, golf.near_distance(_player.global_position), golf2.near_distance(_player.global_position)))
 
 
 func _set_focus(z: String) -> void:
 	if z == _focus:
 		return
+	var was := _focus
 	_focus = z
 	if _hud == null:
 		return
+	# A tee's prompt is the tee's own (its text knows the wallet and the lane): hand it over, or take it back
+	if was == "tee0" and not golf.is_playing():
+		golf.set_near(false)
+	elif was == "tee1" and not golf2.is_playing():
+		golf2.set_near(false)
 	match z:
 		"":
-			_hud.hide_prompt()
+			if not was.begins_with("tee"):
+				_hud.hide_prompt()
+		"tee0":
+			golf.set_near(true)
+		"tee1":
+			golf2.set_near(true)
 		"up":
 			_hud.show_prompt("%s  Roof lift · free · Galactic Golf on the arcade's roof" % ControlsHelp.key_of("interact"))
 		"down":
@@ -149,7 +254,7 @@ func _set_focus(z: String) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if _focus == "" or _riding or not event.is_action_pressed("interact"):
+	if _focus == "" or _focus.begins_with("tee") or _riding or not event.is_action_pressed("interact"):
 		return
 	get_viewport().set_input_as_handled()
 	_start_ride(_focus == "up")
@@ -191,4 +296,7 @@ func _ride_tick(delta: float) -> void:
 		_player.set_physics_process(true)
 		_focus = "?"
 		if _ride_up:
-			_hud.ticker("THE ARCADE'S ROOF · Galactic Golf: the tee is ahead · %s at the pad to go down" % ControlsHelp.key_of("interact"), DeepFieldTheme.ICE, 8.0)
+			var net := get_node_or_null("/root/Net")
+			if net and net.has_method("announce_place"):
+				net.announce_place("roof", _qing)  # others in this QING see onlookers gather (RoofCrowd); sent only to a server that lists "place_roof"
+			_hud.ticker("THE ARCADE'S ROOF · Galactic Golf: lane 1 ahead, THE DARK SIDE in the far corner · %s at the pad to go down" % ControlsHelp.key_of("interact"), DeepFieldTheme.ICE, 8.0)

@@ -119,6 +119,11 @@ func _ready() -> void:
 			view = "golf"
 		elif a.begins_with("--golf-at="):
 			golf_at = a.substr(10)  # arcade | tower (default: the tower where one stands, else the arcade)
+		elif a.begins_with("--golf-lane="):
+			golf_lane = clampi(int(a.substr(12)) - 1, 0, GolfSim.DARK)  # 1 | 2: the arcade roof's lane (2 = THE DARK SIDE)
+			golf_at = "arcade" if golf_lane == GolfSim.DARK else golf_at
+		elif a.begins_with("--roof-crowd="):
+			roof_crowd_preview = maxi(0, int(a.substr(13)))  # PREVIEW: onlookers on the arcade's roof though nobody went up
 		elif a.begins_with("--view="):
 			view = a.substr(7)
 	if addr == "" and GameManager.is_chain_sourced:
@@ -249,6 +254,8 @@ func _ready() -> void:
 	arcade_roof.name = "ArcadeRoof"
 	arcade.add_child(arcade_roof)
 	arcade_roof.setup(String(territory["address"]), hud, player, DeepField.to_color(terrain.params["color"]))
+	if roof_crowd_preview >= 0:
+		arcade_roof.onlookers.show_preview(roof_crowd_preview)
 	await _step("arcade", "The Affection Fair…")
 	# The Affection Fair: rides paid in Ⓐ to this QING, sized by Development
 	fair = FairSite.new()
@@ -887,10 +894,14 @@ func _frame(view: String) -> void:
 	elif view == "post" and ledger:  # the Post Office's front (the Ledger Quarter): her CTC-28 block, the booth, the sticks
 		camera.global_position = ledger.to_global(Vector3(-9.0, 4.2, 13.0))
 		camera.look_at(ledger.to_global(Vector3(0.0, 2.8, -2.0)))
-	elif view == "roof" and arcade:  # the arcade from its lift side: the roof lift, the parapet, the lane
+	elif view == "roof" and arcade:  # the arcade from its lift side: the roof lift, the parapet, the lanes
 		camera.global_position = arcade.to_global(Vector3(15.0, 5.5, 7.0))
 		camera.look_at(arcade.to_global(Vector3(0.0, 6.2, -3.5)))
 		camera.fov = 58.0
+	elif view == "roof_top" and arcade:  # the roof from above its front: both tees, the parapet's openings, the onlookers
+		camera.global_position = arcade.to_global(Vector3(-2.0, 14.0, 7.5))
+		camera.look_at(arcade.to_global(Vector3(1.2, 6.4, -4.2)))
+		camera.fov = 60.0
 	elif view in ["tower", "deck", "jump", "golf"] and landmark:
 		_frame_landmark(view)
 	elif view == "sky":
@@ -1257,11 +1268,13 @@ func _add_landmark(core_y: float) -> void:
 
 var golf_preview := ""  ## tools: --golf=<phase>, run on the deck once the tower is built (or the arcade's roof)
 var golf_at := ""       ## tools: --golf-at=arcade|tower
+var golf_lane := 0      ## tools: --golf-lane=1|2 (the arcade roof's lane; 2 = THE DARK SIDE, WP 16.4)
+var roof_crowd_preview := -1  ## tools: --roof-crowd=N (PREVIEW onlookers on the arcade's roof)
 var arcade_roof: ArcadeRoof
 
 ## --view=golf on the arcade's roof (no tower here, or --golf-at=arcade): the lane from the side, then the preview.
 func _frame_arcade_golf() -> void:
-	var g := arcade_roof.golf
+	var g := arcade_roof.site(golf_lane)
 	camera.global_transform = g.course.global_transform * g.course.cheer_eye()
 	camera.fov = 62.0
 	if golf_preview != "":

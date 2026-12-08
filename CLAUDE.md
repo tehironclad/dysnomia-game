@@ -347,7 +347,10 @@
   pools, asteroid fields, a wormhole, the hologram's edge; `tokens` = the 5-char-a-stroke room log, `replay`).
   `GolfSite` (Use at the tee: 1 Ⓐ `TicketCode.GOLF` 11 or practice; `TableSeat` + `SwingBar`; result + `🎪 golf …`
   room line via `FairBoard`, never a rocket lamp). Shots: `--golf=wide|aim|swing|fly|green|hole|result|howto
-  [--golf-at=arcade|tower]`, `--view=roof`.
+  [--golf-at=arcade|tower]`, `--view=roof`. Two lanes on the arcade's roof (WP 16.4, LEARNINGS §97): THE DARK SIDE (`GolfSim`
+  lane `DARK`: its own holes, ticket `TicketCode.GOLF_DARK` 13 and board "dark"; `GolfSite.lane/compact/managed`, the roof picks
+  the prompt: `ArcadeRoof.pick_focus`), onlookers `RoofCrowd` only on the server's "roof" place events (feature "place_roof").
+  Shots `--golf=… --golf-lane=2`, `--view=roof_top --roof-crowd=N` (PREVIEW).
 - `Season` (100,000-block seasons named from their first block hash; on the HUD clock only with Settings › "Season name on the clock", LEARNINGS §33), the streak flame
   on your own tower (`BarColumns.set_streak`), the Core's `FogVolume` (Ultra only).
 - Settings has pages (`PAGES`; `--settings-tab=`), the Steward speaks (`VoiceLines.STEWARD`, `ActLoop.say_line`;

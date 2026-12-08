@@ -14,6 +14,8 @@ var spots: Array = SPOTS     ## where they stand (a stage may set its own)
 var _folk: Array = []       ## [npc, spot, cheer_t, delay, hop_phase]
 var _seed := 1
 var focus := Vector3(0, 1.4, 0)
+var entry := Vector3.INF     ## where they arrive from and leave by (a stage may set one: the roof's lift); else from out past their spot
+var _leaving: Array = []    ## [npc] walking back to `entry`, freed there
 
 
 func gather(n: int, seed_v: int) -> void:
@@ -38,6 +40,8 @@ func _add() -> void:
 	npc.name = "Onlooker%d" % i
 	# They come from further out along the line from the stall through their spot
 	var from := spot + Vector3(spot.x * 1.6, 0, 5.5 + i * 0.7)
+	if entry != Vector3.INF:
+		from = entry + Vector3(0.0, 0.0, float(i % 3) * 0.4 - 0.4)
 	npc.position = from
 	add_child(npc)
 	npc.setup(_seed * 31 + i * 977, [], -Vector3(spot.x, 0, spot.z).normalized())
@@ -63,6 +67,24 @@ func hop() -> void:
 	set_process(true)
 
 
+## Down to `n`: the last to come are the first to go, walking back out by `entry` (gone at once without one).
+func thin_to(n: int) -> void:
+	while _folk.size() > maxi(n, 0):
+		var f: Array = _folk.pop_back()
+		var npc: AmbientNPC = f[0]
+		if not is_instance_valid(npc):
+			continue
+		var model: Node3D = npc.get("_model")
+		if model:
+			model.set_seated("")
+			model.position.y = 0.0
+		if entry == Vector3.INF:
+			npc.queue_free()
+		else:
+			_leaving.append(npc)
+	set_process(true)
+
+
 ## Everyone at their spot now (previews).
 func settle() -> void:
 	for f in _folk:
@@ -74,11 +96,32 @@ func disperse() -> void:
 		if is_instance_valid(f[0]):
 			f[0].queue_free()
 	_folk.clear()
+	for npc in _leaving:
+		if is_instance_valid(npc):
+			npc.queue_free()
+	_leaving.clear()
 	set_process(false)
 
 
 func _process(delta: float) -> void:
 	var busy := false
+	for npc in _leaving.duplicate():
+		if not is_instance_valid(npc):
+			_leaving.erase(npc)
+			continue
+		var away: Vector3 = entry - npc.position
+		away.y = 0.0
+		if away.length() < 0.15:
+			_leaving.erase(npc)
+			npc.queue_free()
+			continue
+		busy = true
+		var d := away.normalized()
+		npc.position += d * minf(SPEED * delta, away.length())
+		npc.rotation.y = lerp_angle(npc.rotation.y, atan2(-d.x, -d.z), clampf(delta * 8.0, 0.0, 1.0))
+		var m: Node3D = npc.get("_model")
+		if m:
+			m.update_movement(d * SPEED, true, false)
 	for f in _folk:
 		var npc: AmbientNPC = f[0]
 		if not is_instance_valid(npc):

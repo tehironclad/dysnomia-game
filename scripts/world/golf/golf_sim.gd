@@ -25,6 +25,15 @@ extends RefCounted
 ## · PAR 100 · BOGEY 40 · DOUBLE 10; par or better keeps a streak (×2, ×3); hole 6 is THE FINAL
 ## FRONTIER (×2); at par + 3 the ball is PICKED UP (0). CADDIE-9000's tips (from the ticket) are jokes;
 ## its club suggestion (suggest) is honest maths. Units: u = 0.01 mm (M per metre); +z down the fairway.
+##
+## TWO LANES (WP 16.4, LEARNINGS §97): the arcade's roof has a second tee, THE DARK SIDE, that plays off the roof's other
+## side. The same rules, the same swing, the same scoring; its own six holes from the same kind of ticket: its own ticket
+## item (LANE_CODES: TicketCode.GOLF_DARK 13), which also salts the hole generator, so one ticket hash lays out different
+## holes on each lane and a lane-1 ticket can never be posted as a lane-2 round. Its holes (LENGTHS_DARK) are longer and
+## heavier: a MOON on the line from hole 2 (a planet mid-fairway that pulls every drive: carry it, skirt it or sling round
+## it), one more planet about each green, dust pools from the first hole, asteroid fields from the second, the wormhole
+## from the second, and the cup drifts on hole 3 as well as on 6. Its room board is its own (game "dark").
+## Lane 1 (lane 0 here) is exactly the course it always was: every old round replays as it did.
 
 const VERSION := 2
 const HZ := 60
@@ -36,6 +45,10 @@ const MAX_TICKS := 60000
 const SHOW_T := 60
 const CAP := 3
 const CODE := 11              ## the ticket item (TicketCode.GOLF)
+const DARK := 1               ## the second lane (THE DARK SIDE)
+const LANE_CODES := [11, 13]  ## the ticket item of each lane (TicketCode.GOLF, TicketCode.GOLF_DARK)
+const LANE_GAMES := ["golf", "dark"]   ## four letters each, so a long round fits a room line on either lane; each lane's room board (FairBoard game id; the line's word)
+const LANE_NAMES := ["", "THE DARK SIDE"]
 const PAR := 2000             ## the grand prize's score
 
 const M := 100000             ## u per metre
@@ -67,6 +80,7 @@ const G_PLANET := 1100000000000  ## u³/tick² per unit of mass: a mass-1 planet
 const HALO := 2 * M
 const PTS := {"ace": 500, "albatross": 400, "eagle": 300, "birdie": 200, "par": 100, "bogey": 40, "double": 10, "assist": 50}
 const LENGTHS := [[70, 110], [130, 190], [90, 120], [200, 250], [150, 190], [220, 260]]  ## m, by hole
+const LENGTHS_DARK := [[90, 112], [175, 198], [70, 95], [235, 260], [140, 190], [205, 250]]  ## the dark side's: par 3 4 3 5 4 5
 
 const TIPS := [
 	"Aim at the planet. Physics will sort it out.",
@@ -88,6 +102,7 @@ const TIPS := [
 ]
 
 var seed_v := 0
+var lane := 0                 ## 0 the first lane, DARK the second (its own holes, ticket and board)
 var tick := 0
 var score := 0
 var hole := 0                 ## holes finished
@@ -135,9 +150,10 @@ var _queued: Array = []
 var _auto_plan := {}
 
 
-func _init(p_seed: int = 1) -> void:
+func _init(p_seed: int = 1, p_lane: int = 0) -> void:
 	seed_v = p_seed & 0x7fffffff
-	_rng = (seed_v ^ 0x9e3779b9 ^ (CODE * 0x45d9f3b)) & 0xffffffff
+	lane = clampi(p_lane, 0, DARK)
+	_rng = (seed_v ^ 0x9e3779b9 ^ (code_of(lane) * 0x45d9f3b)) & 0xffffffff
 	if _rng == 0:
 		_rng = 0x1234567
 	for i in 4:
@@ -146,6 +162,24 @@ func _init(p_seed: int = 1) -> void:
 
 
 # --- Static facts --------------------------------------------------------------------------------------
+
+## A lane's ticket item (TicketCode.GOLF / GOLF_DARK), board (FairBoard game id) and title.
+static func code_of(p_lane: int) -> int:
+	return int(LANE_CODES[clampi(p_lane, 0, DARK)])
+
+
+static func game_of(p_lane: int) -> String:
+	return String(LANE_GAMES[clampi(p_lane, 0, DARK)])
+
+
+## The lane a board's game id names (-1: not golf).
+static func lane_of(game: String) -> int:
+	return LANE_GAMES.find(game)
+
+
+static func title_of(p_lane: int) -> String:
+	return "GALACTIC GOLF" if p_lane != DARK else "GALACTIC GOLF · %s" % LANE_NAMES[DARK]
+
 
 static func max_score() -> int:
 	var total := 0
@@ -266,6 +300,10 @@ func _clear_of(x: int, z: int, r: int, lay: Dictionary, gap: int, cup_gap: int) 
 
 
 func _new_hole() -> void:
+	_begin_hole(_dark_layout() if lane == DARK else _first_layout())
+
+
+func _first_layout() -> Dictionary:
 	var lr: Array = LENGTHS[hole]
 	var length := _range(int(lr[0]), int(lr[1])) * M
 	var gx := _range(-6, 6) * M
@@ -316,6 +354,77 @@ func _new_hole() -> void:
 					break
 			if not ok:
 				lay["worm"] = []
+	return lay
+
+
+## THE DARK SIDE's hole (the second lane): its lengths, a moon on the line from hole 2, one more planet about the green,
+## pools from the first hole, asteroid fields from the second (two from hole 5), the wormhole from the second, and a
+## drifting cup on holes 3 and 6. Drawn from the same generator, salted by its own ticket item.
+func _dark_layout() -> Dictionary:
+	var lr: Array = LENGTHS_DARK[hole]
+	var length := _range(int(lr[0]), int(lr[1])) * M
+	var gx := _range(-6, 6) * M
+	var green := Vector2i(gx, length)
+	var amp := 25 * M / 10 if hole == HOLES - 1 else (15 * M / 10 if hole == 2 else 0)
+	var lay := {"length": length, "green": green, "cup": green + Vector2i(_range(-35, 35) * M / 10, _range(-35, 35) * M / 10),
+		"cup_amp": amp, "cup_ph": _range(0, 3599), "bearing": _range(-150, 100),  # turned away from lane 1 (its tee already faces 40° off it)
+		"planets": [], "pools": [], "rough": [], "worm": []}
+	if hole >= 1:  # the moon on the line: heavy, mid-fairway, never on the green
+		for attempt in 24:
+			var r := _range(12, 22) * M / 10
+			var px := gx * _range(35, 65) / 100 + _range(-3, 3) * M
+			var pz := length * _range(40, 62) / 100
+			if dist2(px, pz, green.x, green.y) > r + GREEN_R + 4 * M and pz - r > 12 * M and _clear_of(px, pz, r, lay, 3 * M, 4 * M):
+				lay["planets"].append([px, pz, r, _range(2, 3)])
+				break
+	for i in 2 + hole / 2:
+		for attempt in 24:
+			var r := _range(6, 16) * M / 10
+			var a := _range(0, 3599)
+			var d := _range(2 * M, GREEN_R + 2 * M)
+			var px := green.x + icos(a) * d / 1000
+			var pz := green.y + MidwaySim.isin(a) * d / 1000
+			if _clear_of(px, pz, r, lay, 15 * M / 10, 15 * M / 10):
+				lay["planets"].append([px, pz, r, _range(1, 3)])
+				break
+	for i in 1 + (hole + 1) % 2:
+		for attempt in 24:
+			var r := _range(4, 7) * M
+			var px := _range(-9, 9) * M
+			var pz := length * _range(25, 85) / 100
+			if dist2(px, pz, green.x, green.y) > r + GREEN_R + 3 * M and _clear_of(px, pz, r, lay, 2 * M, 0):
+				lay["pools"].append([px, pz, r])
+				break
+	if hole >= 1:
+		for i in 1 + (1 if hole >= 4 else 0):
+			for attempt in 24:
+				var r := _range(6, 9) * M
+				var px := _range(-8, 8) * M
+				var pz := length * _range(30, 85) / 100
+				if dist2(px, pz, green.x, green.y) > r + GREEN_R and _clear_of(px, pz, r, lay, 2 * M, 0):
+					lay["rough"].append([px, pz, r])
+					break
+	if hole >= 1:
+		for attempt in 24:
+			var a := Vector2i(_range(-8, 8) * M, length * _range(15, 35) / 100)
+			if _clear_of(a.x, a.y, WORM_R, lay, 3 * M, 0):
+				lay["worm"].append(a)
+				break
+		if not lay["worm"].is_empty():
+			var ok := false
+			for attempt in 24:
+				var b := Vector2i(_range(-8, 8) * M, length * _range(65, 88) / 100)
+				if _clear_of(b.x, b.y, WORM_R, lay, 3 * M, 0):
+					lay["worm"].append(b)
+					ok = true
+					break
+			if not ok:
+				lay["worm"] = []
+	return lay
+
+
+func _begin_hole(lay: Dictionary) -> void:
+	var length := int(lay["length"])
 	layout = lay
 	par = par_of(length)
 	ball = Vector3i()
@@ -861,11 +970,17 @@ static func decode_log(text: String) -> Dictionary:
 
 ## Replays a token log from the seed: the score, or -1 when the log isn't one the game could have taken
 ## (a press at a tick the phase never reached, tokens left over, never finished).
-static func replay(p_seed: int, log: Array) -> int:
-	var s := GolfSim.new(p_seed)
+static func replay(p_seed: int, log: Array, p_lane: int = 0) -> int:
+	var s := GolfSim.new(p_seed, p_lane)
 	var i := 0
 	var started := false   # this token's first press was applied
+	var mark := Vector2i(-1, -1)  # (hole, strokes) when it was: the stroke is taken once the sim launches it
 	while not s.done and s.tick < MAX_TICKS:
+		# A launch moves the stroke count. (Watching for the flight instead missed a putt so soft that it launched,
+		# stopped and was ready again within one tick: those rounds failed to replay. Fixed with WP 16.4.)
+		if started and Vector2i(s.hole, s.strokes) != mark:
+			started = false
+			i += 1
 		if i < log.size():
 			var t: Array = log[i]
 			if int(t[0]) == SLOW:
@@ -881,6 +996,7 @@ static func replay(p_seed: int, log: Array) -> int:
 						if not s.press(int(t[0]), int(t[1])):
 							return -1
 						started = true
+						mark = Vector2i(s.hole, s.strokes)
 					"back":
 						if not started:
 							return -1
@@ -895,10 +1011,6 @@ static func replay(p_seed: int, log: Array) -> int:
 								s.press(0, 0)
 							elif s.phase_t > int(t[3]):
 								return -1
-					_:
-						if started:
-							started = false
-							i += 1
 		s.step()
 	if i < log.size() or not s.done or s.tokens != log:
 		return -1  # the round the log describes is not the round the sim played (a press that never came, a hole lost to the clock)

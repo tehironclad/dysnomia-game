@@ -9,6 +9,8 @@ extends Node3D
 ## backswing · the power · the strike at the mark), the chase camera follows the ball. The result screen
 ## shows the room's verified board (FairBoard, game "golf": room lines replayed from their tickets) and
 ## this computer's (ArcadeScores); `fair_post` posts the round as one room line.
+## `lane` (set before setup; WP 16.4): 0 the first lane, GolfSim.DARK the arcade roof's second, THE DARK SIDE: its own
+## holes (GolfSim on that lane), its own ticket (TicketCode.GOLF_DARK), its own boards (game "dark").
 
 signal closed(score: int)
 
@@ -34,6 +36,13 @@ var board_sign: Label3D
 var caddie_sign: Label3D
 var kiosk_sign: Label3D
 var place := "the sky deck"   ## where this course stands (the arcade's roof sets its own)
+var lane := 0                 ## which lane this tee plays (set before setup): its holes, ticket item and boards
+var game := "golf"            ## this lane's room board (FairBoard / ArcadeScores game id)
+var compact := false          ## one pylon beside the tee instead of the sign, caddie and kiosk (set before setup: a crowded roof)
+var dressing: Node3D          ## the sign, caddie, kiosk and board (or the pylon): hidden while a round here, or one the place names, is played
+var hide_dressing := false    ## the place's word: another tee's round is on (its seated camera would look through this one's sign)
+var managed := false          ## the place decides when this tee's prompt shows (set_near), not this tee (ArcadeRoof: two tees and a lift)
+var crowd: FairCrowd          ## onlookers, if the place gives this tee some (ArcadeRoof's RoofCrowd): they cheer a hole-out
 
 var _qing := ""
 var _hud: Node
@@ -70,56 +79,97 @@ func setup(qing: String, hud: Node, player: CharacterBody3D) -> void:
 	_qing = qing.to_lower()
 	_hud = hud
 	_player = player
+	lane = clampi(lane, 0, GolfSim.DARK)
+	game = GolfSim.game_of(lane)
 	course = GolfCourse.new()
 	course.name = "Course"
 	add_child(course)
 	course.build()
+	if compact:
+		course.cheer_from = Vector3(0.6, 4.2, 3.4)   # higher and behind: the roof lift's head stands off this lane's right
+		course.cheer_look = Vector3(0.0, 0.2, -16.0)
 	_build_dressing()
 	set_process(true)
 	_read_board()
 
 
 func _build_dressing() -> void:
+	dressing = Node3D.new()
+	dressing.name = "Dressing"
+	add_child(dressing)
+	if compact:
+		_build_pylon()
+		return
 	# The neon sign on two posts behind the tee (the hologram runs out the other way)
 	var post := FairKit.paint(Color(0.2, 0.21, 0.24), 0.5, 0.8)
 	for sx in [-1.0, 1.0]:
-		FairKit.cyl(self, 0.04, 0.04, 2.3, Vector3(sx * 1.9, 1.15, 1.2), post, 8)
-	FairKit.box(self, Vector3(4.6, 0.5, 0.05), Vector3(0, 2.25, 1.2), FairKit.paint(Color(0.04, 0.04, 0.07), 0.7, 0.2))
-	var title := FairKit.label(self, "GALACTIC GOLF", Vector3(0, 2.25, 1.16), 64, Color(0.6, 1.0, 0.8) * 1.6, PI, Color(0.0, 0.05, 0.03), 0.004)
+		FairKit.cyl(dressing, 0.04, 0.04, 2.3, Vector3(sx * 1.9, 1.15, 1.2), post, 8)
+	FairKit.box(dressing, Vector3(4.6, 0.5, 0.05), Vector3(0, 2.25, 1.2), FairKit.paint(Color(0.04, 0.04, 0.07), 0.7, 0.2))
+	var dark := lane == GolfSim.DARK
+	var title := FairKit.label(dressing, "THE DARK SIDE" if dark else "GALACTIC GOLF", Vector3(0, 2.25, 1.16), 64,
+		(Color(0.78, 0.62, 1.0) if dark else Color(0.6, 1.0, 0.8)) * 1.6, PI, Color(0.03, 0.0, 0.06) if dark else Color(0.0, 0.05, 0.03), 0.004)
 	title.outline_size = 10
-	FairKit.label(self, "six holes · one tee · the course is projected, the gravity is real", Vector3(0, 2.0, 1.16), 22, Color(0.8, 0.95, 1.0), PI, Color(0.01, 0.01, 0.02), 0.0032)
-	FairKit.mesh(self, FairKit.torus_mesh(0.1, 0.14, 24, 4), Vector3(-1.9, 2.52, 1.2), FairKit.glow(Color(0.75, 0.45, 1.0), 3.0, 1.5), Vector3(PI * 0.5, 0, 0), false)
-	FairKit.mesh(self, FairKit.sphere_mesh(0.06, 10), Vector3(1.9, 2.52, 1.2), FairKit.glow(Color(1.0, 1.0, 0.9), 3.0, 1.5), Vector3.ZERO, false)
+	FairKit.label(dressing, "galactic golf · lane 2 · a moon on the line, heavier worlds" if dark else "six holes · one tee · the course is projected, the gravity is real",
+		Vector3(0, 2.0, 1.16), 22, Color(0.8, 0.95, 1.0), PI, Color(0.01, 0.01, 0.02), 0.0032)
+	FairKit.mesh(dressing, FairKit.torus_mesh(0.1, 0.14, 24, 4), Vector3(-1.9, 2.52, 1.2), FairKit.glow(Color(0.75, 0.45, 1.0), 3.0, 1.5), Vector3(PI * 0.5, 0, 0), false)
+	FairKit.mesh(dressing, FairKit.sphere_mesh(0.06, 10), Vector3(1.9, 2.52, 1.2), FairKit.glow(Color(1.0, 1.0, 0.9), 3.0, 1.5), Vector3.ZERO, false)
 	# CADDIE-9000: a robot on a post beside the tee, a visor, an antenna, and its tip
 	var body := FairKit.paint(Color(0.78, 0.8, 0.86), 0.35, 0.85)
 	var cx := -1.4
-	FairKit.cyl(self, 0.05, 0.07, 1.0, Vector3(cx, 0.5, 0.2), post, 8)
-	FairKit.box(self, Vector3(0.34, 0.3, 0.26), Vector3(cx, 1.15, 0.2), body)
-	FairKit.box(self, Vector3(0.26, 0.07, 0.02), Vector3(cx + 0.14, 1.2, 0.2), FairKit.glow(Color(0.5, 1.0, 0.7), 4.0, 2.0), Vector3(0, PI * 0.5, 0))
-	FairKit.cyl(self, 0.008, 0.008, 0.3, Vector3(cx, 1.45, 0.2), post, 6)
-	FairKit.mesh(self, FairKit.sphere_mesh(0.03, 8), Vector3(cx, 1.62, 0.2), FairKit.glow(Color(1.0, 0.4, 0.4), 4.0, 2.0), Vector3.ZERO, false)
-	FairKit.label(self, "CADDIE-9000", Vector3(cx, 0.98, 0.34), 16, Color(0.9, 0.95, 1.0), 0.0, Color(0.02, 0.02, 0.04), 0.0032)
-	caddie_sign = FairKit.label(self, "", Vector3(cx, 1.78, 0.2), 18, Color(0.8, 1.0, 0.85), 0.0, Color(0.0, 0.03, 0.02), 0.003)
+	FairKit.cyl(dressing, 0.05, 0.07, 1.0, Vector3(cx, 0.5, 0.2), post, 8)
+	FairKit.box(dressing, Vector3(0.34, 0.3, 0.26), Vector3(cx, 1.15, 0.2), body)
+	FairKit.box(dressing, Vector3(0.26, 0.07, 0.02), Vector3(cx + 0.14, 1.2, 0.2), FairKit.glow(Color(0.5, 1.0, 0.7), 4.0, 2.0), Vector3(0, PI * 0.5, 0))
+	FairKit.cyl(dressing, 0.008, 0.008, 0.3, Vector3(cx, 1.45, 0.2), post, 6)
+	FairKit.mesh(dressing, FairKit.sphere_mesh(0.03, 8), Vector3(cx, 1.62, 0.2), FairKit.glow(Color(1.0, 0.4, 0.4), 4.0, 2.0), Vector3.ZERO, false)
+	FairKit.label(dressing, "CADDIE-9000", Vector3(cx, 0.98, 0.34), 16, Color(0.9, 0.95, 1.0), 0.0, Color(0.02, 0.02, 0.04), 0.0032)
+	caddie_sign = FairKit.label(dressing, "", Vector3(cx, 1.78, 0.2), 18, Color(0.8, 1.0, 0.85), 0.0, Color(0.0, 0.03, 0.02), 0.003)
 	caddie_sign.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	caddie_sign.text = "\"%s\"\n(do not trust)" % GolfSim.tip(int(_qing.right(6).hex_to_int()), 0)
+	caddie_sign.text = "\"%s\"\n(do not trust)" % GolfSim.tip(int(_qing.right(6).hex_to_int()) + lane * 7, 0)
 	# The kiosk: the price and the plays, on the other side of the tee
 	var kx := 1.4
-	FairKit.box(self, Vector3(0.5, 1.05, 0.4), Vector3(kx, 0.52, 0.2), FairKit.paint(Color(0.12, 0.13, 0.17), 0.6, 0.4))
-	FairKit.box(self, Vector3(0.56, 0.04, 0.46), Vector3(kx, 1.07, 0.2), FairKit.paint(Color(0.5, 0.42, 0.36), 0.8, 0.1))
-	kiosk_sign = FairKit.label(self, "", Vector3(kx, 1.3, 0.2), 14, Color(0.9, 0.95, 1.0), 0.0, Color(0.02, 0.02, 0.04), 0.0028)
+	FairKit.box(dressing, Vector3(0.5, 1.05, 0.4), Vector3(kx, 0.52, 0.2), FairKit.paint(Color(0.12, 0.13, 0.17), 0.6, 0.4))
+	FairKit.box(dressing, Vector3(0.56, 0.04, 0.46), Vector3(kx, 1.07, 0.2), FairKit.paint(Color(0.5, 0.42, 0.36), 0.8, 0.1))
+	kiosk_sign = FairKit.label(dressing, "", Vector3(kx, 1.3, 0.2), 14, Color(0.9, 0.95, 1.0), 0.0, Color(0.02, 0.02, 0.04), 0.0028)
 	kiosk_sign.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	kiosk_sign.text = "A ROUND · %s to this QING\npractice: free, no board\nsix holes · par 3, 4 and 5" % Prices.play_text()
+	kiosk_sign.text = "%s · %s to this QING\npractice: free, no board\nsix holes · par 3, 4 and 5" % ["LANE 2 · A ROUND" if dark else "A ROUND", Prices.play_text()]
 	# The room board: a panel on the sign's left post, facing the tee
-	FairKit.box(self, Vector3(1.3, 0.9, 0.04), Vector3(-1.9, 1.3, 1.18), FairKit.paint(Color(0.03, 0.03, 0.05), 0.7, 0.2))
-	board_sign = FairKit.label(self, "", Vector3(-1.9, 1.3, 1.15), 14, Color(0.85, 0.95, 1.0), PI, Color(0.01, 0.01, 0.02), 0.0024)
-	board_sign.text = FairBoard.sign_text("golf", {})
+	FairKit.box(dressing, Vector3(1.3, 0.9, 0.04), Vector3(-1.9, 1.3, 1.18), FairKit.paint(Color(0.03, 0.03, 0.05), 0.7, 0.2))
+	board_sign = FairKit.label(dressing, "", Vector3(-1.9, 1.3, 1.15), 14, Color(0.85, 0.95, 1.0), PI, Color(0.01, 0.01, 0.02), 0.0024)
+	board_sign.text = FairBoard.sign_text(game, {})
+
+
+## The compact dressing (the arcade roof's second lane): one pylon at the tee's left, its face toward where you
+## walk up from (+z): the title, the room board, the price, and CADDIE-9000's tip on top (the caddie is remote here).
+func _build_pylon() -> void:
+	var dark := lane == GolfSim.DARK
+	var tint := Color(0.78, 0.62, 1.0) if dark else Color(0.6, 1.0, 0.8)
+	var post := FairKit.paint(Color(0.2, 0.21, 0.24), 0.5, 0.8)
+	var face := FairKit.paint(Color(0.03, 0.03, 0.05), 0.7, 0.2)
+	var at := Vector3(-1.35, 0.0, 0.55)
+	var pylon := dressing
+	FairKit.cyl(pylon, 0.06, 0.08, 2.75, at + Vector3(0, 1.375, -0.06), post, 10)
+	FairKit.box(pylon, Vector3(1.7, 2.05, 0.06), at + Vector3(0, 1.62, -0.02), face)
+	FairKit.box(pylon, Vector3(1.74, 0.025, 0.08), at + Vector3(0, 2.66, -0.02), FairKit.glow(tint, 2.2, 1.0))   # a lit hairline on top
+	var title := FairKit.label(pylon, "THE DARK SIDE" if dark else "GALACTIC GOLF", at + Vector3(0, 2.44, 0.02), 44, tint * 1.6, 0.0,
+		Color(0.03, 0.0, 0.06) if dark else Color(0.0, 0.05, 0.03), 0.0034)
+	title.outline_size = 10
+	FairKit.label(pylon, "galactic golf · lane 2\na moon on the line · heavier worlds" if dark else "six holes · one tee",
+		at + Vector3(0, 2.2, 0.02), 18, Color(0.8, 0.95, 1.0), 0.0, Color(0.01, 0.01, 0.02), 0.003)
+	board_sign = FairKit.label(pylon, "", at + Vector3(0, 1.62, 0.02), 14, Color(0.85, 0.95, 1.0), 0.0, Color(0.01, 0.01, 0.02), 0.0024)
+	board_sign.text = FairBoard.sign_text(game, {})
+	kiosk_sign = FairKit.label(pylon, "", at + Vector3(0, 0.98, 0.02), 14, Color(0.9, 0.95, 1.0), 0.0, Color(0.02, 0.02, 0.04), 0.0026)
+	kiosk_sign.text = "%s · %s to this QING · its own ticket\npractice: free, no board · six holes, par 3, 4 and 5" % ["LANE 2 · A ROUND" if dark else "A ROUND", Prices.play_text()]
+	caddie_sign = FairKit.label(pylon, "", at + Vector3(0, 3.0, 0.0), 16, Color(0.8, 1.0, 0.85), 0.0, Color(0.0, 0.03, 0.02), 0.003)
+	caddie_sign.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	caddie_sign.text = "CADDIE-9000, by radio: \"%s\"\n(do not trust)" % GolfSim.tip(int(_qing.right(6).hex_to_int()) + lane * 7, 0)
+	FairKit.mesh(pylon, FairKit.sphere_mesh(0.05, 10), at + Vector3(0, 2.8, -0.06), FairKit.glow(Color(1.0, 0.4, 0.4), 4.0, 2.0), Vector3.ZERO, false)
 
 
 func _read_board() -> void:
 	await FairBoard.read(_qing)
 	if not is_inside_tree():
 		return
-	board_sign.text = FairBoard.sign_text("golf", FairBoard.state_of(_qing))
+	board_sign.text = FairBoard.sign_text(game, FairBoard.state_of(_qing))
 	if _panel and _panel.visible:
 		refresh_boards()
 
@@ -136,16 +186,37 @@ func is_playing() -> bool:
 # --- Standing at the tee --------------------------------------------------------------------------------
 
 func _process(delta: float) -> void:
+	if dressing:
+		var show := phase == "" and not hide_dressing  # a seated round's chase camera starts behind the tee: through the sign
+		if dressing.visible != show:
+			dressing.visible = show
 	if phase != "":
 		_play_tick(delta)
+		return
+	if managed:
 		return
 	if _player == null or _hud == null or _paying or not _player.is_physics_processing():
 		_set_near(false)
 		return
-	var p := _player.global_position
+	_set_near(near_distance(_player.global_position) < INF)
+
+
+## How far `p` (world) stands from the tee when it is in reach (INF out of reach, or while a round or a payment runs).
+func near_distance(p: Vector3) -> float:
+	if phase != "" or _paying:
+		return INF
 	var t := tee_global()
-	var near := Vector2(p.x - t.x, p.z - t.z).length() < REACH and absf(p.y - t.y) < 2.5
+	var d := Vector2(p.x - t.x, p.z - t.z).length()
+	return d if d < REACH and absf(p.y - t.y) < 2.5 else INF
+
+
+## The place's word on this tee's prompt (`managed`): shows or hides it.
+func set_near(near: bool) -> void:
 	_set_near(near)
+
+
+func is_near() -> bool:
+	return _near
 
 
 func _set_near(near: bool) -> void:
@@ -154,7 +225,7 @@ func _set_near(near: bool) -> void:
 	_near = near
 	if near:
 		var what := ("a round · %s to this QING (scored)" % Prices.play_text()) if Wallet.address != "" else "practice round (no wallet: on no board)"
-		_hud.show_prompt("%s  GALACTIC GOLF · %s" % [ControlsHelp.key_of("interact"), what])
+		_hud.show_prompt("%s  %s · %s" % [ControlsHelp.key_of("interact"), GolfSim.title_of(lane), what])
 	else:
 		_hud.hide_prompt()
 
@@ -170,7 +241,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	if Wallet.address == "":
 		_play(_practice_seed(), false, "practice round · no wallet · on no board", {})
 		return
-	TicketChoice.popup(self, "GALACTIC GOLF · a round", "Paid to this QING: AFFECTION.transfer, simulated from your wallet, signed once, checked in the receipt. The round is seeded by the ticket, so the room can replay it.", [
+	TicketChoice.popup(self, "%s · a round" % GolfSim.title_of(lane), ("Its own ticket and board: the Dark Side's holes come from its own ticket. " if lane == GolfSim.DARK else "") + "Paid to this QING: AFFECTION.transfer, simulated from your wallet, signed once, checked in the receipt. The round is seeded by the ticket, so the room can replay it.", [
 		{"text": "%s · one round (six holes)" % Prices.play_button(), "note": "Scored: this computer's board, and the room's once you post it.", "do": _buy},
 		{"text": "Practice (free)", "note": "Seeded here, on no board.", "do": func(): _play(_practice_seed(), false, "practice round · on no board", {})},
 	])
@@ -184,15 +255,16 @@ func _buy() -> void:
 	if _paying or phase != "":
 		return
 	_paying = true
-	var price := Prices.text(Prices.price(TicketCode.GOLF, 1))
+	var item := GolfSim.code_of(lane)
+	var price := Prices.text(Prices.price(item, 1))
 	_hud.show_prompt("TICKET · approve %s to this QING in your wallet window…" % price)
-	var res: Dictionary = await ArcadePay.buy(_qing, "Galactic Golf · one round (%s)" % price, TicketCode.GOLF, 1)
+	var res: Dictionary = await ArcadePay.buy(_qing, "%s · one round (%s)" % [TicketCode.item_text(item), price], item, 1)
 	_paying = false
 	_hud.hide_prompt()
 	if not res.get("ok", false):
 		var msg := "Ticket not bought (%s): %s" % [res.get("stage", "?"), res.get("message", "cancelled")]
 		if AccessSteps.goal_for_failure(res, "fair_ticket") != "":
-			AccessSteps.popup(self, "fair_ticket", {"qing": _qing, "fee_wei": Prices.ticket_wei(TicketCode.GOLF, 1), "title": "Buy a round (%s)" % price})
+			AccessSteps.popup(self, "fair_ticket", {"qing": _qing, "fee_wei": Prices.ticket_wei(item, 1), "title": "Buy a round (%s)" % price})
 		print("[Golf] ", msg)
 		_hud.ticker(msg, Color("#ff8fa0"), 14.0)
 		return
@@ -222,7 +294,7 @@ func _play(seed_v: int, p_paid: bool, p_note: String, p_ticket: Dictionary) -> v
 	_overlay_key = -1
 	_shake = 0.0
 	_stop_t = 0.0
-	sim = GolfSim.new(seed_v)
+	sim = GolfSim.new(seed_v, lane)
 	_club = sim.club
 	_club_set = false
 	_player.set_physics_process(false)
@@ -233,7 +305,7 @@ func _play(seed_v: int, p_paid: bool, p_note: String, p_ticket: Dictionary) -> v
 	_bar = SwingBar.new()
 	seat.add_child(_bar)
 	_bar.visible = false
-	seat.title.text = "GALACTIC GOLF · %s" % place
+	seat.title.text = "%s · %s" % [GolfSim.title_of(lane), place]
 	seat.set_badge(note, paid)
 	seat.headline.text = "SCORE 0"
 	seat.status.text = ""
@@ -252,8 +324,7 @@ func _play(seed_v: int, p_paid: bool, p_note: String, p_ticket: Dictionary) -> v
 
 
 func howto_spec() -> Dictionary:
-	return {"title": "GALACTIC GOLF", "tag": "%s · %s" % [place, note],
-		"rules": PackedStringArray([
+	var rules := PackedStringArray([
 			"Six holes projected out from this roof: a fairway, a green, a BLACK HOLE for a cup (it takes the ball at any speed; on hole 6 it drifts).",
 			"THE SWING, three presses: start the backswing · press at the POWER you want · press again as the meter sweeps back through the MARK. Early hooks, late slices.",
 			"Clubs: DRIVER to WEDGE by carry (the HUD says how far each flies at full power), the PUTTER on the green. CADDIE-9000 picks one for you; its tips are another matter.",
@@ -261,7 +332,11 @@ func howto_spec() -> Dictionary:
 			"Planets pull and bounce you. A close pass is a SLINGSHOT: +50 when that stroke holes. The WORMHOLE (from hole 3) keeps your speed: in one end, out the other.",
 			"DUST POOLS and the hologram's edge: drop at the last lie, +1. Three over par and the ball is picked up.",
 			"ACE 500 · ALBATROSS 400 · EAGLE 300 · BIRDIE 200 · PAR 100 · BOGEY 40. Par or better in a row ×2, ×3; hole 6 is THE FINAL FRONTIER (×2).",
-		]), "controls": play_controls(), "strip": play_controls(), "accent": Color(0.6, 1.0, 0.8), "verb": "tee off",
+		])
+	if lane == GolfSim.DARK:
+		rules.insert(0, "THE DARK SIDE, lane 2: its own six holes, ticket and board. From hole 2 a MOON sits on the line and pulls every drive: carry it, skirt it or sling round it. Heavier worlds by the green; the cup drifts on hole 3 too.")
+	return {"title": GolfSim.title_of(lane), "tag": "%s · %s" % [place, note],
+		"rules": rules, "controls": play_controls(), "strip": play_controls(), "accent": Color(0.6, 1.0, 0.8), "verb": "tee off",
 		"esc": "leave (in play: the round is forfeit)"}
 
 
@@ -273,7 +348,8 @@ func play_controls() -> Array:
 
 
 func _source_line() -> String:
-	var s := "Rules: GolfSim v%d · %d ticks a second · integer physics · gravity 3.2 m/s² (the player's own) · " % [GolfSim.VERSION, GolfSim.HZ]
+	var s := "Rules: GolfSim v%d%s · %d ticks a second · integer physics · gravity 3.2 m/s² (the player's own) · " % [GolfSim.VERSION,
+		" · lane 2, the Dark Side" if lane == GolfSim.DARK else "", GolfSim.HZ]
 	if paid:
 		s += "seeded by ticket %s (block %s): anyone can replay this round from it" % [ArcadeScores.short(String(ticket.get("hash", ""))), ArcadeScores.grouped(int(ticket.get("block", 0)))]
 	else:
@@ -439,6 +515,11 @@ func _on_result() -> void:
 		FairSfx.play(self, "coin" if not big else "bell", 1.0 if not big else 1.2)
 		course.fx.burst(pos, Color(0.75, 0.45, 1.0), 1.6 if big else 0.9)
 		course.fx.popup(pos, "+%d" % pts, _result_color(), 1.4 if big else 1.0)
+		if crowd and is_instance_valid(crowd):  # onlookers on the roof (scenery: they only react to this round)
+			if sim.holed and pts >= int(GolfSim.PTS["birdie"]):
+				crowd.cheer(2.5)
+			elif sim.holed:
+				crowd.hop()
 		if sim.last_bonus:
 			course.fx.confetti(pos + Vector3(0, 1.2, 0))
 			course.fx.sparks(pos, Color(1.0, 0.9, 0.5), 2.0)
@@ -525,6 +606,8 @@ func _finish() -> void:
 		course.fx.confetti(Vector3(0, 1.2, 0))
 		FairSfx.play(self, "fanfare", 1.0)
 		seat.call_out("%d · %s" % [sim.score, GolfSim.prize(sim.score)], GOLD, CELEBRATE_T)
+		if crowd and is_instance_valid(crowd):
+			crowd.cheer(CELEBRATE_T)
 		if paid:
 			_record()
 		return
@@ -538,7 +621,7 @@ func _end_celebration() -> void:
 
 
 func _record() -> void:
-	rank = ArcadeScores.record(_qing, "golf", {"score": sim.score, "wallet": Wallet.address, "tx": String(ticket.get("hash", "")),
+	rank = ArcadeScores.record(_qing, game, {"score": sim.score, "wallet": Wallet.address, "tx": String(ticket.get("hash", "")),
 		"block": int(ticket.get("block", 0)), "at": int(Time.get_unix_time_from_system())})
 
 
@@ -549,7 +632,7 @@ func _show_result() -> void:
 	Input.set_mouse_mode(Input.MOUSE_MODE_VISIBLE)
 	course.fx.set_mode("still")
 	_panel.visible = true
-	_p_title.text = "GALACTIC GOLF · %d" % sim.score
+	_p_title.text = "%s · %d" % [GolfSim.title_of(lane), sim.score]
 	var t := ""
 	var prize := GolfSim.prize(sim.score)
 	if prize != "":
@@ -572,7 +655,7 @@ func refresh_boards() -> void:
 	if st.is_empty():
 		room += "reading this QING's room lines…"
 	else:
-		var b := FairBoard.compile(st.get("rows", []), "golf")
+		var b := FairBoard.compile(st.get("rows", []), game)
 		var rows := FairBoard.lines(b["top"])
 		if not st.get("ok", false) and st.get("rows", []).is_empty():
 			room += "—"
@@ -580,12 +663,12 @@ func refresh_boards() -> void:
 			room += "no verified rounds yet: post yours"
 		else:
 			room += "\n".join(rows)
-		var season := SeasonBoard.panel_line(st, "golf", Wallet.address)
+		var season := SeasonBoard.panel_line(st, game, Wallet.address)
 		if season != "":
 			room += "\n\n" + season
 		_p_source.text = FairBoard.source_text(st, b)
 	var local := "THIS COMPUTER (not on chain)\n"
-	var lb := ArcadeScores.board(_qing, "golf")
+	var lb := ArcadeScores.board(_qing, game)
 	if lb.is_empty():
 		local += "no paid rounds here yet"
 	else:
@@ -622,14 +705,14 @@ func post() -> void:
 		_p_status.text = blocker
 		AccessSteps.popup(self, "fair_post", {"qing": _qing, "room_name": String(Registry.get_territory(_qing).get("name", ""))})
 		return
-	var text := FairBoard.line_text("golf", sim.score, String(ticket["hash"]), sim.tokens, -1)
+	var text := FairBoard.line_text(game, sim.score, String(ticket["hash"]), sim.tokens, -1)
 	if text.length() > FairBoard.MAX_LEN:
 		_p_status.text = "This round's line is %d characters; a room line takes %d. Not posted." % [text.length(), FairBoard.MAX_LEN]
 		return
 	_posting = true
 	_hint_text()
 	_p_status.text = "Approve the room line in your wallet window… (simulate → sign → receipt → read back)"
-	var res: Dictionary = await TableBook.post(_qing, text, "Galactic Golf · post score %d" % sim.score)
+	var res: Dictionary = await TableBook.post(_qing, text, "%s · post score %d" % [TicketCode.item_text(GolfSim.code_of(lane)), sim.score])
 	_posting = false
 	if not res.get("ok", false):
 		_p_status.text = "Not posted (%s): %s" % [res.get("stage", "?"), res.get("message", "cancelled")]
@@ -641,9 +724,9 @@ func post() -> void:
 	_p_status.text = "Posted in block %s and read back from the chain. Checking the board…" % ArcadeScores.grouped(int(res["block"]))
 	_hint_text()
 	await FairBoard.read(_qing)
-	board_sign.text = FairBoard.sign_text("golf", FairBoard.state_of(_qing))
+	board_sign.text = FairBoard.sign_text(game, FairBoard.state_of(_qing))
 	refresh_boards()
-	var b := FairBoard.compile(FairBoard.state_of(_qing).get("rows", []), "golf")
+	var b := FairBoard.compile(FairBoard.state_of(_qing).get("rows", []), game)
 	var mine: Array = b["top"].filter(func(r): return r["line_tx"] == String(res["hash"]))
 	_p_status.text = ("Posted in block %s: verified, #%d on the room board." % [ArcadeScores.grouped(int(res["block"])), b["top"].find(mine[0]) + 1]) if not mine.is_empty() \
 		else "Posted in block %s. Not in the room's top %d (or still being checked)." % [ArcadeScores.grouped(int(res["block"])), FairBoard.TOP]
@@ -675,7 +758,7 @@ func leave() -> void:
 	_player.set_physics_process(true)
 	Input.set_mouse_mode(Input.MOUSE_MODE_CAPTURED)
 	if paid and sc >= 0:
-		_hud.ticker("GALACTIC GOLF · %d · on this computer's board%s" % [sc, "" if not posted.is_empty() else "; post it to the room from the result screen"], GOLD, 8.0)
+		_hud.ticker("%s · %d · on this computer's board%s" % [GolfSim.title_of(lane), sc, "" if not posted.is_empty() else "; post it to the room from the result screen"], GOLD, 8.0)
 	closed.emit(sc)
 
 
@@ -810,12 +893,12 @@ func preview(p_phase: String) -> void:
 		cam.global_transform = course.global_transform * course.cheer_eye()
 		cam.fov = 60.0
 		cam.current = true
-		course.render(GolfSim.new(0x2b1c0de5), 0.0, 0)
+		course.render(GolfSim.new(0x2b1c0de5, lane), 0.0, 0)
 		return
 	# A seed the auto player scores on (pure: a few replays), so the result screen has something to show
 	var seed_v := 0x2b1c0de5
 	for k in 6:
-		var s := GolfSim.new(seed_v)
+		var s := GolfSim.new(seed_v, lane)
 		while not s.done and s.tick < GolfSim.MAX_TICKS:
 			var c = GolfSim.auto(s)
 			if c is Array:

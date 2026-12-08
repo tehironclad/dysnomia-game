@@ -159,7 +159,9 @@ static func score_text(t: String) -> String:
 		return ""
 	var tx := m.get_string(3).to_lower()
 	var play := (" #%s" % m.get_string(4)) if m.get_string(4) != "" else ""
-	return "🎪 %s · %s · ticket %s…%s%s" % [m.get_string(1).capitalize(), m.get_string(2), tx.left(6), tx.right(4), play]
+	var game := m.get_string(1)
+	var what := "Golf · the Dark Side" if game == "dark" else game.capitalize()  # the golf's second lane (WP 16.4)
+	return "🎪 %s · %s · ticket %s…%s%s" % [what, m.get_string(2), tx.left(6), tx.right(4), play]
 
 
 static func _size(bytes: int) -> String:

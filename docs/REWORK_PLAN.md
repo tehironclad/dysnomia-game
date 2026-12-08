@@ -556,7 +556,7 @@ P12 [x] 12.0 [x] 12.1 [x] 12.2 [x] 12.3 [x] 12.4 [x] 12.5 [x] 12.6   (2026-12-05
 P13 [x] 13.1 [x] 13.2 [x] 13.3 [x] 13.4 [x] 13.5 [x] 13.6 [x] 13.7 [x] 13.8 [x] 13.9 [x] 13.10 [x] 13.11 [x] 13.12 [x] 13.13   (2026-12-07; the spine: your bars are your deck)
 P14 [x] 14.1 [x] 14.2 [x] 14.3 [x] 14.4 [x] 14.5 [x] 14.6   (2026-12-08; WORLD and WAR prep, previews until launch)
 P15 [x] 15.1 [x] 15.2 [x] 15.3 [x] 15.4 [x] 15.5 [x] 15.6 [x] 15.7 [x] 15.8 [x] 15.9 [x] 15.10 [x] 15.11 [x] 15.12   (2026-12-08; the town between visits, from the ideas list)
-P16 [x] 16.1 [x] 16.2 [x] 16.3 [ ] 16.4   (2026-12-08; finish the loops)
+P16 [x] 16.1 [x] 16.2 [x] 16.3 [x] 16.4   (2026-12-08; finish the loops)
 ```
 
 ---
@@ -826,9 +826,12 @@ simulate → sign → receipt → re-read, never a payee from text, unread is "�
   future windows' hashes do not exist yet): the game server logs each 180-block window's first block hash as it is
   mined and keeps 7 days; `C_INFO` adds the week so far (the strongest storm, shower, flare, frost and eclipse, each
   with its QING and deciding block); the site's pulse node serves it on `/api/game-live` (entropy-ai-pulse `pulse-node/`).
-- **16.4 Golf's second lane** [ ] (ideas §7c next). A lane that plays the other way off the same roof (the drop behind
-  you), its own holes from the same ticket seed, and a crowd on the roof drawn only when the server's place events say
-  players are up there (`C_PLACE` "roof"; scenery, never a chain fact).
+- **16.4 Golf's second lane** [x] (ideas §7c next; LEARNINGS §97). A lane that plays the other way off the same roof (the drop behind
+  you), its own holes from its own ticket (the user's call, 2026-12-08: `TicketCode.GOLF_DARK` 13, game "dark", its own room
+  and season boards), and a crowd on the roof drawn only when the server's place events say players are up there
+  (`C_PLACE` "roof", feature "place_roof"; scenery, never a chain fact). Done: THE DARK SIDE (`GolfSim` lane `DARK`) in the
+  roof's back-right corner, turned 40°; `RoofCrowd`; the roof's prompts picked by `ArcadeRoof.pick_focus`; the replay fix
+  for a putt that stops within a step. Shots `--golf=… --golf-lane=2`, `--view=roof_top --roof-crowd=N`.
 
 ## 6. Verification
 

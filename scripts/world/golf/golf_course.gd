@@ -14,6 +14,8 @@ const GREEN := Color(0.45, 1.0, 0.65)
 const MASS_COLORS := [Color(0.45, 0.7, 1.0), Color(1.0, 0.62, 0.3), Color(1.0, 0.3, 0.35)]
 
 var fx: FairFx
+var cheer_from := Vector3(3.2, 2.2, 3.0)    ## the wide shot (cheer_eye), in the course's frame: beside the tee box …
+var cheer_look := Vector3(-0.5, 0.2, -12.0) ## … down the hologram (a place may move it: the roof's second lane does)
 var _holo: Node3D            ## the hole's projection, turned by its bearing
 var _props: Node3D
 var _ball: MeshInstance3D
@@ -322,6 +324,4 @@ func eye_for(sim: GolfSim) -> Transform3D:
 
 ## The wide shot: beside the tee box, down the hologram.
 func cheer_eye() -> Transform3D:
-	var from := Vector3(3.2, 2.2, 3.0)
-	var look := Vector3(-0.5, 0.2, -12.0)
-	return Transform3D(Basis.looking_at(look - from, Vector3.UP), from)
+	return Transform3D(Basis.looking_at(cheer_look - cheer_from, Vector3.UP), cheer_from)

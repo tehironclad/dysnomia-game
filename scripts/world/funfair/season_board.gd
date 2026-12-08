@@ -76,9 +76,9 @@ static func pennants(rows: Array, games: Array, head: int) -> Dictionary:
 	return out
 
 
-## The games a board covers: the midway's seven, the golf, her engine house.
+## The games a board covers: the midway's seven, the golf's two lanes, her engine house.
 static func games() -> Array:
-	var out: Array = ["golf", "engine"]
+	var out: Array = ["golf", "dark", "engine"]
 	for g in MidwaySim.SPEC:
 		out.append(String(g))
 	return out

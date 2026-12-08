@@ -18,7 +18,8 @@ extends RefCounted
 ## any-game strip's play can't be posted at two stalls). Lines failing a check are dropped and
 ## counted as "unverified". Rows carry the line's block and the ticket's block.
 ## Galactic Golf (the sky deck) posts "🎪 golf …" lines the same way: its ticket is TicketCode.GOLF
-## (no strips) and its sim is GolfSim (its own version and log). Her engine house (LEARNINGS §65) posts
+## (no strips) and its sim is GolfSim (its own version and log). Its second lane on the arcade's roof (WP 16.4) posts
+## "🎪 dark …": its own ticket, TicketCode.GOLF_DARK, replayed by GolfSim on lane DARK; its own board. Her engine house (LEARNINGS §65) posts
 ## "🎪 engine <mJ> <ticket> v1:<her ledger>": TicketCode.ENGINE (no strips), EngineSim.replay, and the ledger's engine
 ## must be the one that stands in this territory (EngineSim.engine_for its YI).
 
@@ -36,7 +37,7 @@ static var _reading := {}   ## qing → true while a read runs (a second reader 
 ## The room line for a finished paid round (index: the strip play, -1 for a single ticket).
 static func line_text(game: String, score: int, ticket: String, log: Array, index: int = -1) -> String:
 	return "%s %s %d %s%s v%d:%s" % [MARK, game, score, ticket.to_lower(), ("#%d" % index) if index >= 0 else "",
-		version_of(game), GolfSim.encode_log(log) if game == "golf" else MidwaySim.encode_log(game, log)]
+		version_of(game), GolfSim.encode_log(log) if GolfSim.lane_of(game) >= 0 else MidwaySim.encode_log(game, log)]
 
 
 ## Her engine house's line: the score in mJ, the ticket, her ledger (the engine's digit + the controls).
@@ -47,25 +48,25 @@ static func engine_line_text(score_mj: int, ticket: String, engine_i: int, event
 static func version_of(game: String) -> int:
 	if game == "engine":
 		return EngineSim.VERSION
-	return GolfSim.VERSION if game == "golf" else MidwaySim.VERSION
+	return GolfSim.VERSION if GolfSim.lane_of(game) >= 0 else MidwaySim.VERSION
 
 
 static func code_of_game(game: String) -> int:
 	if game == "engine":
 		return EngineSim.CODE
-	return GolfSim.CODE if game == "golf" else MidwaySim.code(game)
+	return GolfSim.code_of(GolfSim.lane_of(game)) if GolfSim.lane_of(game) >= 0 else MidwaySim.code(game)
 
 
 static func title_of(game: String) -> String:
 	if game == "engine":
 		return "HER ENGINE HOUSE"
-	return "GALACTIC GOLF" if game == "golf" else MidwayGame.title(game)
+	return GolfSim.title_of(GolfSim.lane_of(game)) if GolfSim.lane_of(game) >= 0 else MidwayGame.title(game)
 
 
 ## {} if the text isn't a score line; else {game, score, ticket, index, version, log_text, log, log_ok}.
 static func parse(text: String) -> Dictionary:
 	if _re == null:
-		_re = RegEx.create_from_string("^🎪 (striker|entropy|regolith|crystal|motzkin|waat|saat|golf|engine) ([0-9]{1,6}) (0x[0-9a-fA-F]{64})(?:#([0-9]{1,2}))? v([0-9]+):([0-9a-zA-Z.]*)\\s*$")  # golf logs are base 62; the fair's base 36 (upper case fails their decode)
+		_re = RegEx.create_from_string("^🎪 (striker|entropy|regolith|crystal|motzkin|waat|saat|golf|dark|engine) ([0-9]{1,6}) (0x[0-9a-fA-F]{64})(?:#([0-9]{1,2}))? v([0-9]+):([0-9a-zA-Z.]*)\\s*$")  # golf logs are base 62; the fair's base 36 (upper case fails their decode)
 	var m := _re.search(text.strip_edges())
 	if m == null:
 		return {}
@@ -74,7 +75,7 @@ static func parse(text: String) -> Dictionary:
 	if game == "engine":
 		d = EngineSim.decode_log(m.get_string(6))
 	else:
-		d = GolfSim.decode_log(m.get_string(6)) if game == "golf" else MidwaySim.decode_log(game, m.get_string(6))
+		d = GolfSim.decode_log(m.get_string(6)) if GolfSim.lane_of(game) >= 0 else MidwaySim.decode_log(game, m.get_string(6))
 	return {"game": game, "score": int(m.get_string(2)), "ticket": m.get_string(3).to_lower(),
 		"index": int(m.get_string(4)) if m.get_string(4) != "" else -1,
 		"version": int(m.get_string(5)), "log_text": m.get_string(6), "log": d["log"], "log_ok": d["ok"],
@@ -112,9 +113,12 @@ static func ticket_check(receipt: Dictionary, signer: String, qing: String, game
 			return {"ok": true, "why": "", "block": String(receipt.get("blockNumber", "0x0")).hex_to_int(), "plays": 1, "item": item}
 		if not d["ok"] or not TicketCode.is_fair(item) or (item == TicketCode.FAIR_ANY and not d["strip"]):
 			return {"ok": false, "why": "not a coded fair ticket"}
-		if game == "golf" and (item != TicketCode.GOLF or d["strip"]):
-			return {"ok": false, "why": "not a Galactic Golf ticket"}
-		if game != "golf" and not TicketCode.fits_game(item, MidwaySim.code(game)):
+		var lane := GolfSim.lane_of(game)
+		if lane >= 0 and (item != GolfSim.code_of(lane) or d["strip"]):
+			if item == GolfSim.code_of(1 - lane):
+				return {"ok": false, "why": "a ticket for the other lane"}
+			return {"ok": false, "why": "not a Galactic Golf ticket" if lane == 0 else "not a ticket for the Dark Side"}
+		if lane < 0 and not TicketCode.fits_game(item, MidwaySim.code(game)):
 			return {"ok": false, "why": "the ticket was for another stall"}
 		if not Prices.covers(d):
 			return {"ok": false, "why": "the ticket paid less than its price"}
@@ -140,7 +144,7 @@ static func replay_check(p: Dictionary) -> Dictionary:
 	if game == "engine":
 		s = EngineSim.replay(seed_of(p), int(p.get("engine", -1)), p["log"])
 	else:
-		s = GolfSim.replay(seed_of(p), p["log"]) if game == "golf" else MidwaySim.replay(game, seed_of(p), p["log"])
+		s = GolfSim.replay(seed_of(p), p["log"], GolfSim.lane_of(game)) if GolfSim.lane_of(game) >= 0 else MidwaySim.replay(game, seed_of(p), p["log"])
 	if s < 0:
 		return {"ok": false, "why": "the log does not replay"}
 	if s != int(p["score"]):

@@ -620,6 +620,8 @@ var _place_sent := {}     ## "place|room" → ms of the last one sent
 func send_place(place: String, p_room: String) -> bool:
 	if not is_online() or wallet == "" or not features.has("events"):
 		return false
+	if place == "roof" and not features.has(NetEvents.ROOF_FEATURE):
+		return false  # an older server would strike it as a malformed place
 	var key := place + "|" + p_room
 	var now := _now_ms()
 	if now - NetProto.int_of(_place_sent.get(key, -1000000)) < int(NetEvents.PLACE_REPEAT_S * 1000.0):

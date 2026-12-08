@@ -3461,3 +3461,41 @@ her contract listing (entropy-ai-pulse `dysnomia-knowledge.js` worldContract / w
   (18). After a restart it read 112 windows back from its file. The week adds ~1.5 KB to S_INFO (1.7 KB in all, against a 16 KB message limit).
 - Never shown offline or invented: the front door's "THE WEEK SO FAR" appears only with a server's checked body; the
   site's block stays hidden without one.
+
+## 97. Golf's second lane: THE DARK SIDE (2026-12-08, WP 16.4; SERVER.md §8c)
+
+- **Its own ticket, by the user's call.** Lane 2 is `GolfSim` lane `DARK` (1): `TicketCode.GOLF_DARK` (13, "Galactic Golf ·
+  the Dark Side"), game word `dark`, its own room board, season board (`SeasonBoard.games`) and this computer's board. The
+  ticket's code goes into the sim's RNG (`seed ^ 0x9e3779b9 ^ code·0x45d9f3b`), so one tx never lays the same holes on both
+  lanes, and `FairBoard.ticket_check` says "a ticket for the other lane" when a lane-1 ticket backs a `dark` line (or the
+  reverse). Same price, never a rocket lamp.
+- **Its holes.** `LENGTHS_DARK` gives par 3 4 3 5 4 5 (24, like lane 1, in another order). A heavy "moon" (r 1.2–2.2 m, mass
+  2–3) sits mid-fairway from hole 2, never on the green; 2 + hole/2 planets around the green; a dust pool from the first
+  hole; rough and a wormhole from hole 2; the cup drifts on holes 3 and 6. The bearing is −15°…+10° (lane 1: ±25°), turned
+  away from lane 1. Lane 1's layout code was moved into `_first_layout` unchanged; a sweep of seeds checked it lays the
+  same holes as before.
+- **Four letters.** The line's game word is four letters on both lanes ("dark", not "darkside"). A round's line is ~66
+  characters plus 5 a stroke, so 280 characters hold a round of up to ~39 strokes. In a 40-seed sweep, the auto player's
+  rounds on the Dark Side took 16–42 strokes (scores 0–3,850). A round at the pick-up on every hole (42 strokes) still
+  doesn't fit. As on lane 1, such a round is refused a post with the count shown. It scores 0 anyway.
+- **The replay fix (both lanes).** `GolfSim.replay` waited to see the ball fly. A putt so soft that it launched, stopped
+  and was ready again within one step never showed "fly", so 4 of 40 lane-1 rounds failed to replay. Replay now counts a
+  stroke as taken when (hole, strokes) moves. All 40 + 40 sweep rounds replay to their score
+  (`tests/test_golf_lanes.gd::test_a_soft_putt_still_replays`).
+- **On the roof.** The tee is at the back-right corner (4.2, −6.1), turned −40°. It has one pylon (title, board, price,
+  CADDIE-9000 "by radio") instead of the sign, caddie and kiosk, which wouldn't fit. The parapet opens at that corner as
+  well as behind lane 1. Each opening has a lit hairline at the lip and an unseen guard, so a walker can't step off; the
+  ball is simulated, so the guard doesn't stop it. `ArcadeRoof.lane2_fits` checks the geometry.
+- **One prompt on the roof.** Four things want Use there: the lift's foot, the lift's top, and two tees.
+  `ArcadeRoof.pick_focus` (pure) gives Use to the nearest of them in reach; the tees are `managed`, so only the roof shows
+  or hides their prompts. Before this, a prompt hidden by one owner and shown by another flickered.
+- **No sign in your eye.** A seated round's chase camera starts behind the tee, so it looked through lane 1's own sign
+  (this was already true before WP 16.4). A tee's dressing now hides while its round, or the other lane's, is played.
+  The Dark Side's wide shot (`GolfCourse.cheer_from/look`) sits higher and behind, away from the lift's head.
+- **The crowd is the server's word.** Riding the lift up sends `C_PLACE` "roof". The server strikes an unknown place, so
+  the client sends it only where the welcome lists `"place_roof"`. Other players' "roof" events in this QING
+  (`RoofCrowd.after_event`, pure) count each of them as up there for 5 min. They are dropped on `offline`, on their
+  next place or on an arrival. Onlookers: none for nobody, 3 for one player, 2 more for each more, at most 8, scaled by
+  `Config.crowd`. They come up by the lift, stand along the front, cheer a hole-out and walk back down when the players
+  have gone. Offline, the roof is empty. Never yourself; never a chain fact.
+- Shots: `--golf=wide|aim|… --golf-lane=2`, `--view=roof_top --roof-crowd=N` (PREVIEW). Tests: `tests/test_golf_lanes.gd`.

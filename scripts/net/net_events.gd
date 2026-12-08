@@ -27,7 +27,10 @@ const C_CLAIM := 42
 const S_EVENT := 105
 ## Listed in S_WELCOME "features" by a server that sends events; a client sends
 ## C_PLACE / C_CLAIM only to such a server (an older one would count them as malformed).
-const FEATURES := ["events"]
+const FEATURES := ["events", "place_roof"]
+## WP 16.4: "roof" (the arcade's roof, Galactic Golf's two lanes) is a place a client says only to a server that lists
+## this; an older server would count it as a malformed place.
+const ROOF_FEATURE := "place_roof"
 const SIZES := {C_PLACE: 160, C_CLAIM: 160}
 
 ## What the server sends.
@@ -35,7 +38,8 @@ const SERVER_KINDS := ["online", "offline", "arrive", "guest", "place", "match",
 ## What a machine adds from its own chain reads (shown to that player only).
 const LOCAL_KINDS := ["fair", "hypobar", "paid", "rocket", "invite", "song", "gift"]  # gift: a receipt read here (Gift.proof)  # song: a request relayed to this room (NetJukebox)
 ## Places a player can say they walked into (PlaceBase kinds) and how a line names them.
-const PLACES := {"arcade": "the arcade", "pub": "Sunny's Pub", "hall": "the QING room", "void": "the Void", "post": "the Post Office"}
+const PLACES := {"arcade": "the arcade", "pub": "Sunny's Pub", "hall": "the QING room", "void": "the Void", "post": "the Post Office",
+	"roof": "the arcade's roof"}
 ## Where a "Join me" can lead (InviteBook.JOIN_DOORS → a place; "" = the territory itself).
 const JOIN_PLACES := {"": "", "hall": "the QING room", "arcade": "the arcade"}
 ## Claims a receiver can check on the chain.
@@ -210,6 +214,8 @@ static func format(ev: Dictionary, ctx: Dictionary = {}) -> String:
 		"guest":
 			return "A guest arrived in %s" % where.call(room)
 		"place":
+			if String(ev.get("place", "")) == "roof":
+				return "%s went up to the arcade's roof (Galactic Golf)" % a
 			return "%s entered %s" % [a, String(PLACES.get(String(ev.get("place", "")), "a place"))]
 		"match":
 			return "%s and %s sat down to %s%s" % [a, b, game.call(String(ev.get("game", ""))), (" · stake %s Ⓐ" % stake) if stake != "" else ""]

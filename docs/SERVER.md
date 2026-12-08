@@ -447,7 +447,7 @@ HUD's stack; HudLayout slot `"activity"`, top-left under the territory card), `l
 | `offline` | its last connection has been gone 20 s | signed-in players |
 | `arrive` | a signed-in player joins a QING room (not again for the same QING within 10 min) | signed-in players |
 | `guest` | a guest joins a QING room (no wallet named) | that room |
-| `place` | a signed-in player says they walked into `arcade`/`pub`/`hall`/`void` of a QING (`C_PLACE`, once per 2 min each) | that QING's room |
+| `place` | a signed-in player says they walked into `arcade`/`pub`/`hall`/`void`/`post`/`roof` of a QING (`C_PLACE`, once per 2 min each; `roof` = rode the arcade's roof lift up, sent only to a server whose welcome lists `"place_roof"`, WP 16.4) | that QING's room |
 | `match` | an invite to a game was accepted | signed-in players |
 | `join` | a "Join me" was accepted (`place` = where) | signed-in players |
 | `result` | both machines' replays agreed on a game (never a disputed one); `push` for a draw | signed-in players |
@@ -459,7 +459,10 @@ Fields: `w`/`n` (the player's wallet and their game's claimed name), `w2`/`n2` (
 `place`, `game`, `stake`, `board`, `score`, `verified`, `push`, `claim`, `t` (server unix time).
 **Limits:** per subject (wallet, or "guest|room") 1 event / 5 s after a burst of 4 for the comings and goings
 (games, results, records and joins have their own limits upstream); 5 / s for the whole server (burst 20); a
-connection may send `C_PLACE`/`C_CLAIM` once every 5 s (burst 4); an unknown place or claim is a strike.
+connection may send `C_PLACE`/`C_CLAIM` once every 5 s (burst 4); an unknown place or claim is a strike (which is why a
+new place comes with a feature: a client sends `roof` only where the welcome lists `"place_roof"`). Other players' `roof`
+events in your QING stand onlookers on the arcade's roof (`RoofCrowd`, ~5 min each, gone on `offline` or their next place):
+scenery from the server's word, never a chain fact.
 
 **What a client shows** (`NetActivity`): server events (cleaned again: the server is somebody's laptop), minus
 your own comings and goings and places/guests of other QINGs (`NetEvents.relevant`). A `claim` is shown only once
