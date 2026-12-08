@@ -1,0 +1,173 @@
+class_name Pack
+extends RefCounted
+## Your pack (WP 17.1, LEARNINGS §98): what you hold, as her inventory. Two kinds, never mixed:
+##  - from the chain: each token on your wallet, LAU and YUE as read in ONE Multicall at one block (Session.player,
+##    PlayerState), "—" where unread (no LAU/YUE to hold it, or the read failed), never a guessed 0;
+##  - from play: what this computer kept of your runs and walks (BasinRecord's items, the Specimen Book's finds, the fair's
+##    prizes), labelled "this computer": your own record, not a chain fact, never shown to anyone else as one.
+## Pure apart from `read_finds` (the three files on this machine). The verbs are PackParser's; a move opens HoldingsPanel.
+
+const THIS_COMPUTER := "this computer"
+## Every chain item: key → its name. MOVABLE (HoldingsMoves) are moved by the panel; CROWS and WITHOUT are shown only.
+const SHOWN_ONLY := {"crows": "CROWS", "without": "WITHOUT"}
+## Extra words a player may type for an item (its key and lower-case name are always taken).
+const ALIASES := {"qzu": ["qzu", "qzů", "phobos"], "affection": ["aff", "affection", "Ⓐ"], "fomalhaute": ["foma"],
+	"fornax": ["fx"], "tethys": ["teth"], "crows": ["crow"], "without": []}
+
+
+static func chain_keys() -> Array:
+	var out: Array = HoldingsMoves.MOVABLE.keys()
+	out.append_array(SHOWN_ONLY.keys())
+	return out
+
+
+static func name_of(key: String) -> String:
+	return String(HoldingsMoves.MOVABLE.get(key, SHOWN_ONLY.get(key, key)))
+
+
+static func movable(key: String) -> bool:
+	return HoldingsMoves.MOVABLE.has(key)
+
+
+## The chain side: [{key, name, movable, wallet, lau, yue (token text or "—"), block (-1 unread), held: bool}], in
+## chain_keys order. `held` = some read balance is above zero (only those count as "in your pack"; the rest show greyed).
+static func chain(ps: PlayerState) -> Array:
+	var out: Array = []
+	if ps == null:
+		return out
+	for k in chain_keys():
+		var row := {"key": k, "name": name_of(k), "movable": movable(k), "block": ps.block if ps.ok else -1, "held": false}
+		for p in HoldingsMoves.PLACES:
+			var have: bool = ps.ok and ps.holdings.has(k) and ps.holdings[k].has(p) and bool(ps.holdings_read.get(k, {}).get(p, true))
+			row[p] = TokenFormat.wei_to_tokens(ps.balance(k, p)) if have else "—"
+			if have and not BigInt.is_zero(ps.balance(k, p)):
+				row["held"] = true
+		out.append(row)
+	return out
+
+
+## The play side from what `read_finds` gathered: [{key, name, what, where: THIS_COMPUTER, block, tx}].
+##   finds = {basins: BasinRecord.kept(w), book: SpecimenBook.found(w), prizes: {qing: FairPrizes.won(qing)}}
+static func local(finds: Dictionary) -> Array:
+	var out: Array = []
+	var basins: Dictionary = finds.get("basins", {})
+	var bs: Array = basins.keys()
+	bs.sort()
+	for b in bs:
+		var r: Dictionary = basins[b]
+		var info: Dictionary = BasinGame.BASINS[int(b)] if int(b) >= 0 and int(b) < BasinGame.BASINS.size() else {}
+		out.append({"key": "basin_%d" % int(b), "name": "Item #%d · %s" % [int(r.get("item", 225 + int(b))), String(info.get("name", "basin %d" % int(b)))],
+			"what": "Her basin %s (%s) cleared on a paid run, score %d" % [String(info.get("name", "?")), String(info.get("test", "?")), int(r.get("score", 0))],
+			"where": THIS_COMPUTER, "block": int(r.get("block", -1)), "tx": String(r.get("tx", ""))})
+	var book: Dictionary = finds.get("book", {})
+	if not book.is_empty():
+		for page in SpecimenBook.PAGES:
+			var pr := SpecimenBook.page_progress(book, page)
+			if int(pr[0]) > 0:
+				out.append({"key": "book_" + page, "name": "%s · %d of %d" % [String(SpecimenBook.PAGE_TITLES.get(page, page)), int(pr[0]), int(pr[1])],
+					"what": "Found walking her land: %s" % ", ".join(_found_names(book, page)), "where": THIS_COMPUTER, "block": _last_block(book, page), "tx": ""})
+		var met := 0
+		for id in book:
+			if String(id).begins_with("meteorite:"):
+				met += 1
+		if met > 0:
+			out.append({"key": "book_meteorites", "name": "Meteorites · %d" % met, "what": "Picked up in the craters of showers the chain rolled",
+				"where": THIS_COMPUTER, "block": -1, "tx": ""})
+	var count := {}
+	var prizes: Dictionary = finds.get("prizes", {})
+	for q in prizes:
+		for w in prizes[q]:
+			var k := String(w.get("kind", ""))
+			if k != "":
+				count[k] = int(count.get(k, 0)) + 1
+	for k in FairPrizes.KINDS:
+		if count.has(k):
+			out.append({"key": "prize_" + k, "name": "%s ×%d" % [String(FairPrizes.NAMES[k]), int(count[k])],
+				"what": "Won at the Affection Fair's stalls on paid rounds", "where": THIS_COMPUTER, "block": -1, "tx": ""})
+	return out
+
+
+static func _found_names(book: Dictionary, page: String) -> Array:
+	var out: Array = []
+	for e in SpecimenBook.catalogue():
+		if e.page == page and book.has(e.id):
+			out.append(String(e.name))
+	return out
+
+
+static func _last_block(book: Dictionary, page: String) -> int:
+	var best := -1
+	for e in SpecimenBook.catalogue():
+		if e.page == page and book.has(e.id):
+			best = maxi(best, int(book[e.id].get("block", -1)))
+	return best
+
+
+## A typed word → the item's key: exact key, name or alias first, else the one item whose name starts with it (≥ 3
+## letters). "" when nothing or more than one matches.
+static func resolve(word: String, local_items: Array = []) -> String:
+	var w := word.strip_edges().to_lower()
+	if w == "":
+		return ""
+	for k in chain_keys():
+		if w == k or w == name_of(k).to_lower() or w in ALIASES.get(k, []):
+			return k
+	for it in local_items:
+		if w == String(it["key"]) or w == String(it["name"]).to_lower():
+			return String(it["key"])
+	if w.length() < 3:
+		return ""
+	var hits: Array = []
+	for k in chain_keys():
+		if name_of(k).to_lower().begins_with(w) or k.begins_with(w):
+			hits.append(k)
+	for it in local_items:
+		if String(it["name"]).to_lower().begins_with(w) or String(it["name"]).to_lower().contains(" " + w):
+			hits.append(String(it["key"]))
+	return String(hits[0]) if hits.size() == 1 else ""
+
+
+## "x <item>": one line about it, with where it was read.
+static func examine(word: String, ps: PlayerState, local_items: Array) -> String:
+	var k := resolve(word, local_items)
+	if k == "":
+		return "No “%s” in your pack. %s" % [word, contents_line(ps, local_items)]
+	for it in local_items:
+		if String(it["key"]) == k:
+			var tail := ""
+			if int(it["block"]) >= 0:
+				tail = " · block %d" % int(it["block"])
+			if String(it["tx"]) != "":
+				tail += " · tx %s" % AccessGates.short(String(it["tx"]))
+			return "%s: %s. Kept on %s, your own record, not a chain fact%s." % [it["name"], it["what"], THIS_COMPUTER, tail]
+	for row in chain(ps):
+		if String(row["key"]) == k:
+			var how := "Moves: put/take with your LAU, drop in your YUE (one way)." if row["movable"] else "Shown, not moved here."
+			if int(row["block"]) < 0:
+				return "%s: — (not read%s). %s" % [row["name"], ": connect a wallet" if ps == null else "", how]
+			return "%s: wallet %s · LAU %s · YUE %s, read at block %d (one Multicall). Yuan counts them ×1 · ×10 · ×40. %s" % [
+				row["name"], row["wallet"], row["lau"], row["yue"], int(row["block"]), how]
+	return "%s: — (not read: connect a wallet)." % name_of(k)
+
+
+## "i" in one line: what is held, then the count of finds.
+static func contents_line(ps: PlayerState, local_items: Array) -> String:
+	var held: Array = []
+	for row in chain(ps):
+		if row["held"]:
+			held.append(String(row["name"]))
+	var chain_part := ("You hold " + ", ".join(held)) if not held.is_empty() else (
+		"Nothing read from the chain yet (—)" if ps == null or not ps.ok else "No tokens on your wallet, LAU or YUE")
+	if local_items.is_empty():
+		return chain_part + "."
+	return "%s; %d kept from play on %s." % [chain_part, local_items.size(), THIS_COMPUTER]
+
+
+## The three files on this machine for `wallet` ("" = guest: the book only, nothing paid). Not pure.
+static func read_finds(wallet: String) -> Dictionary:
+	var prizes := {}
+	var c := ConfigFile.new()
+	if wallet != "" and c.load(FairPrizes.PATH) == OK:
+		for q in c.get_sections():
+			prizes[q] = c.get_value(q, "won", [])
+	return {"basins": BasinRecord.kept(wallet) if wallet != "" else {}, "book": SpecimenBook.found(wallet), "prizes": prizes}

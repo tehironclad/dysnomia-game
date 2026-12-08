@@ -459,6 +459,11 @@
   post `🎪 engine <mJ> <ticket> v1:<ledger>` (`TicketCode.ENGINE` 12, `FairBoard` replays); the Void's Court singers are
   Beat's four holdings (`CourtDesk`, `ReactorMoves.SINGERS`, the Judge's real Beat); `FurnaceMap` (Ω at every QING) colours
   the Field's Furnace mode. Shots `--view=engine_desk --session=0x…`, `--her=court_desk`, `--field-color=furnace`.
+- Your pack (WP 17.1, LEARNINGS §98): `Pack` (chain items from `Session.player` at its block, "—" unread; finds from play
+  labelled "this computer") + `PackParser` (her typed verbs: `> i`, `> x fornax`, `> put 5 fornax in lau`, `> take all
+  fornax from lau`, `> drop 1 fornax in yue`; a chat-bar line starting with "/" or ">" is a verb, never posted). A move
+  only opens `HoldingsPanel.preset(key, dir, amount, note)`: words never sign. `PackPanel` (F11 `pack`). Shot
+  `--pack[="> put 1 fornax in lau"] --session=0x…`. Her videos' forms: docs/DESIGN_HER_FORMS_2026-12-08.md §4.
 - Your bars are your deck (Phase 13, LEARNINGS §67): `BarDeck` (pure: a card per QING in `Session.bars`, RAVEN/EAGLE = Hypobar/Epibar
   tower floors, settled by the exact bars; Dysnomia's house deck from `DevelopmentSnapshot`) played by `BarsDuel` (cabinet "Bars Duel",
   first in Card Duels). A game that can't start says why in `ArcadeGame.start_blocker()`: Play stays off and no credit is spent.

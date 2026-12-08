@@ -1263,8 +1263,12 @@ Never act on the exploit and surveillance claims in the same thread. Three of he
 - "money you could print, scan and use … subtly unique because of the specific qfns you choose". The game's form is a
   printable specimen plate (WP 17.6): a keepsake, never money, no key.
 - "the 'currency' 'token' of Interpress is called DAWG". There is no such token on chain. Not for the game.
-- "gravity is when you post on a gwat the effects depend on which soeng you use". GWAT is [not live]; it goes on the
-  watch list for WORLD/WAR.
+- "gravity is when you post on a gwat the effects depend on which soeng you use" (8 Dec, 16:30 UTC, "Re: Showtime").
+  GWAT is [not live]; it goes on the watch list for WORLD/WAR. What the contract says: `GWAT.Gwat(address qing, uint256
+  lin)` runs `WAR.Faa` (the SOENG chain QI → MAI → XIA → XIE → ZI → PANG, twice) and spawns "<user>'s <asset> GWAT" (骨,
+  drain-locked). The effects do come out of SOENG, but nobody picks one: the chain is fixed and `Gwat` takes only a QING
+  and `lin`. "Which soeng you use" can only mean which inputs you bring (your Soul's Eris/Entropy, which QING's).
+  "Gravity" is the author's word, not a contract's. At launch, WarRules shows the spawn as depending on caller + QING.
 
 ## 26. Clear skies, weather from the chain, your own music, the Esc menu (2026-11-29)
 
@@ -3508,3 +3512,29 @@ her contract listing (entropy-ai-pulse `dysnomia-knowledge.js` worldContract / w
   `Config.crowd`. They come up by the lift, stand along the front, cheer a hole-out and walk back down when the players
   have gone. Offline, the roof is empty. Never yourself; never a chain fact.
 - Shots: `--golf=wide|aim|… --golf-lane=2`, `--view=roof_top --roof-crowd=N` (PREVIEW). Tests: `tests/test_golf_lanes.gd`.
+
+## 98. Your pack: her inventory, moved by typed verbs (2026-12-08, WP 17.1)
+
+- Her words: "inventory items … transformed in-game via interactive prompts (> TAKE RECEPTACLE)". The pack is what you
+  really hold, so the verbs move real tokens, and only through the checked panel.
+- `Pack` (pure, `scripts/state/pack.gd`) has two sides that never mix:
+  - From the chain (`Pack.chain(ps)`): the five movable tokens (`HoldingsMoves.MOVABLE`) plus CROWS and WITHOUT (shown
+    only). Each is on the wallet, LAU and YUE from `Session.player`'s one Multicall at one block. "—" means unread (no
+    LAU/YUE, or the read failed), never 0; `held` means a read balance above zero.
+  - From play (`Pack.local(Pack.read_finds(w))`): `BasinRecord` items (#225 + basin), the Specimen Book's pages and
+    meteorites, and the fair's prizes. Each is labelled `THIS_COMPUTER`: your own record, not a chain fact.
+  - `resolve` (exact key, name or alias first, else one unique prefix of at least 3 letters), `examine` (one line, with
+    the block), `contents_line`.
+- `PackParser` (pure) takes `i|inv|inventory|pack|bag`, `x|examine <item>`, `put [n|all] <item> in lau|yue|wallet`,
+  `take [n|all] <item> from lau`, and `drop [n|all] <item> in yue`. Fillers (the, my, of …) are dropped. Shapes it
+  can't read get a reason; take from a YUE is refused ("a YUE gives nothing back"); `{}` means not a pack line.
+- The chat bar: a line that starts with "/" or ">" (her prompt sign) is a verb and is never posted
+  (`ChatFeed.submit`). Pack verbs work anywhere, before the room's own verbs (`ChatFeed.run_pack`).
+- A move never signs from text. It opens `HoldingsLayer` with `HoldingsPanel.preset(key, dir, amount, note)`: the
+  token, the direction, the amount as typed, and a note of what was read from the words. If the amount is more than
+  the source holds at the read block, the note says so. Move then does what it always did: simulate → sign → the
+  Transfer log in the receipt → re-read. The YUE still asks twice.
+- `PackPanel` (`pack`, F11, waits for the first hour) has two columns. "Move…" on a held movable token opens the panel.
+  The foot teaches the verbs with `ControlsHelp.key_of`.
+- Shots: `--pack` (the panel), `--pack="> put 1 fornax in lau"` (any typed line; PREVIEW: nothing is signed), with
+  `--session=0x…`. Tests: `tests/test_pack.gd`.

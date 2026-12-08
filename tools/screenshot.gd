@@ -107,6 +107,7 @@ var _meeting := ""  # WP 15.2: now|soon|upcoming, a PREVIEW meeting in this room
 var _note_actions := ""  # WP 15.1: panel|toast, PREVIEW notes of each kind with their one button
 var _radar := ""  ## --radar=here|dysnomia: the radar shown in that mode (WP 12.2)
 var _levels := false  ## --levels: the beginning levels panel (WP 12.1), for this --session wallet or none
+var _pack := ""  ## --pack[=<typed line>]: your pack (F11; WP 17.1), or a typed pack verb's result (e.g. --pack="> put 1 fornax in lau")
 var _report := false  ## --report: your report card (F9): Iris, Thistle, Report Card (real reads with --session=0x…)
 var _guide := ""  ## --guide=acts|money|cascade|notes: the territory's Guide on that page (cascade reads with --session)
 var _rings := false  ## --rings: the Field's Rings I–V overlay (WP 9.9)
@@ -219,6 +220,8 @@ func _initialize() -> void:
 			_levels = true
 		elif a == "--report":
 			_report = true
+		elif a == "--pack" or a.begins_with("--pack="):
+			_pack = "> i" if a == "--pack" else a.substr(7)
 		elif a.begins_with("--journey="):
 			_journey = a.substr(10)
 		elif a == "--book" or a.begins_with("--book="):
@@ -488,7 +491,7 @@ func _run() -> void:
 		print("[shot] watch-table: %s" % ("a live game here" if ok else "no live game at that table came from the server"))
 		for i in 30:
 			await process_frame
-	if _away or _alert_replay > 0 or _alert_panel or _levels or _radar != "" or _book != "" or _journey != "" or _report:
+	if _away or _alert_replay > 0 or _alert_panel or _levels or _radar != "" or _book != "" or _journey != "" or _report or _pack != "":
 		await _alerts_preview()
 	for i in _frames:
 		if _move != "":
@@ -632,6 +635,13 @@ func _alerts_preview() -> void:
 				root.get_node("Net").ask_info()
 			for i in 60:
 				await process_frame
+	if _pack != "":
+		for i in 240:  # the session's holdings read first
+			await process_frame
+		var said: String = root.get_node("ChatFeed").call("submit", _pack)
+		print("[shot] pack: %s → %s" % [_pack, said if said != "" else "(a panel opened)"])
+		for i in 10:
+			await process_frame
 	if _report:
 		for i in 240:  # the session's record and bars read first
 			await process_frame

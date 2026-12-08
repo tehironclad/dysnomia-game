@@ -85,13 +85,22 @@ func _init() -> void:
 
 
 ## Selects a token (HoldingsMoves.MOVABLE key) and a direction (HoldingsMoves.DIRECTIONS index): her places open it
-## preset to the move at hand (ReactorMoves.open_holdings).
-func preset(key: String, dir_i: int) -> void:
+## preset to the move at hand (ReactorMoves.open_holdings). Your pack's typed verbs (WP 17.1, PackParser) also fill the
+## amount as typed and say what was read from the words: nothing is signed until Move (the YUE still asks twice).
+func preset(key: String, dir_i: int, amount := "", note := "") -> void:
 	for i in _token.item_count:
 		if String(_token.get_item_metadata(i)) == key:
 			_token.select(i)
 	_dir.select(clampi(dir_i, 0, _dir.item_count - 1))
 	_disarm()
+	_amount.text = amount
+	if note != "":
+		_say(note, Color("#9be7ff"))
+
+
+## What the panel holds now (tests, the pack's note): {token, dir, amount}.
+func selection() -> Dictionary:
+	return {"token": _selected_token(), "dir": _dir.selected, "amount": _amount.text}
 
 
 func _ready() -> void:

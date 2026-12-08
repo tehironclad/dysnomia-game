@@ -557,7 +557,7 @@ P13 [x] 13.1 [x] 13.2 [x] 13.3 [x] 13.4 [x] 13.5 [x] 13.6 [x] 13.7 [x] 13.8 [x] 
 P14 [x] 14.1 [x] 14.2 [x] 14.3 [x] 14.4 [x] 14.5 [x] 14.6   (2026-12-08; WORLD and WAR prep, previews until launch)
 P15 [x] 15.1 [x] 15.2 [x] 15.3 [x] 15.4 [x] 15.5 [x] 15.6 [x] 15.7 [x] 15.8 [x] 15.9 [x] 15.10 [x] 15.11 [x] 15.12   (2026-12-08; the town between visits, from the ideas list)
 P16 [x] 16.1 [x] 16.2 [x] 16.3 [x] 16.4   (2026-12-08; finish the loops)
-P17 [ ] 17.1 [ ] 17.2 [ ] 17.3 [ ] 17.4 [ ] 17.5 [ ] 17.6 [ ] 17.7   (2026-12-08; her forms, played: docs/DESIGN_HER_FORMS_2026-12-08.md)
+P17 [x] 17.1 [ ] 17.2 [ ] 17.3 [ ] 17.4 [ ] 17.5 [ ] 17.6 [ ] 17.7 [ ] 17.8 [ ] 17.9 [ ] 17.10   (2026-12-08; her forms, played: docs/DESIGN_HER_FORMS_2026-12-08.md)
 ```
 
 ---
@@ -841,7 +841,7 @@ Each WP below takes one of them from a cabinet to a way to play. Same rules: pur
 chain-shaped invention, every write simulate → sign → receipt → re-read, never a payee from text, third parties'
 mechanisms and never their names.
 
-- **17.1 Your pack** [ ]. Her "inventory items … transformed in-game via interactive prompts (> TAKE RECEPTACLE)".
+- **17.1 Your pack** [x] (LEARNINGS §98). Her "inventory items … transformed in-game via interactive prompts (> TAKE RECEPTACLE)".
   - `Pack` (pure) lists what you hold. From `PlayerState`, the chain items: each token on your wallet, LAU and YUE, with
     where it lies and its block, "—" unread. Then your finds from play, labelled "this computer".
   - `PackParser` (pure) reads typed lines in the chat bar, with or without "/": `i`, `x <item>`,
@@ -849,9 +849,13 @@ mechanisms and never their names.
   - A transform never signs from text. It opens `HoldingsPanel` preset to the token, the direction and the exact amount.
     That panel checks, then signs, then verifies the Transfer log, then re-reads. The YUE stays one-way: asked twice.
   - A pack panel (`PackPanel`, a key in FirstHour.HIDDEN) shows the items.
+  - Built: `Pack`, `PackParser`, `PackPanel` (`pack`, F11), `ChatFeed.run_pack`; a line that starts with ">" (her prompt
+    sign) is a verb like "/", never posted. Verbs: `i`, `x`, `put`, `take`, `drop` (the YUE). `HoldingsPanel.preset(key,
+    dir, amount, note)` says what was read from the words, and warns when the amount is more than the source holds.
 - **17.2 Every room speaks** [ ]. Her MUD rooms. `look`, `exits` and `who` are answered from real state: the room's
   players per the server, its board, its bars, its weather, each with its source. The "/" verbs grow into one parser that
-  works in every place.
+  works in every place. Her HASP I window (her videos): a borderless grid of at most five verbs, with a
+  chip keeper that says in plain words why a line was not taken.
 - **17.3 Her tournament** [ ]. Her bear arena:
   - Up to eight bears enter a bracket: players present, or her five Court bears as the house.
   - Rounds are settled by bar cards (the Bars Duel rule), with ties broken by the block hash.
@@ -864,6 +868,19 @@ mechanisms and never their names.
 - **17.6 Your printed plate** [ ]. Her 2 Dec idea, kept to a keepsake: your LAU's specimen card as a high-resolution PNG
   to print. It is unique because your QFNs are. It is never money and carries no key and no claim; it is labelled with
   its block.
+- **17.8 Your name, drawn** [ ]. Her Organic QFN blueprint (docs/DESIGN_HER_FORMS §4): your LAU's Username, read from
+  the chain, drawn as her S# turtle plate. The strokes become a METAFONT-style path (her 6 transform parameters, shear 0,
+  `tension 22/10`), and a Frenet–Serret turtle walks it in 3D in exactly 2,352 vertices (6 stalks × 392). It is stored
+  as κ/τ plus the first frame and redrawn from them losslessly (a round-trip test). It goes on the identity card and the
+  printed plate, and her turtle walks it. An unread name draws nothing.
+- **17.9 Her combined case at the Bog** [ ]. Her GASP IV loop at the Bog's Sun station. You set a time event (the
+  STOCK period) and a state event (the SPRAY threshold, KROSS bisection), run the real `Gasp4` on her Cedar Bog model,
+  read the performance measures and her GPLOT trace with event counts, and revise. Hers, labelled hers; no chain.
+- **17.10 The Post Office's windows** [ ]. Her M/G/1 → M/G/3. JOE's window queues your room lines; a `ChatOutbox` batch
+  (several lines, one Multicall3 transaction) opens two more windows. Each letter shows its measured wait, from signing
+  to receipt; the hall shows the mean. The receipts are the chain's; the moment you signed is this computer's.
+- 17.6 also takes her videos' proof artifact: the finishes come only from chain state, and it ends in her colophon
+  (block, checks passed of 8, a seal: ours, the Aura).
 - **17.7 WORLD cells** [ ]. At launch: Phase 14 is ready. Her "gravity is when you post on a gwat … which soeng you use"
   goes on the watch list (LEARNINGS §25).
 

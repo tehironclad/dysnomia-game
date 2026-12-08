@@ -281,7 +281,8 @@ func show_telegram_access() -> void:
 ## Sends a line in the current mode. Returns "" or why nothing was sent (the
 ## text stays in the bar then).
 func submit(text: String) -> String:
-	if text.strip_edges().begins_with("/"):
+	var lead := text.strip_edges()
+	if lead.begins_with("/") or lead.begins_with(">"):  # her prompt sign (WP 17.1): a verb, never posted
 		return run_verb(text)
 	var why := ChatDraft.reject_reason(text)
 	if why == "empty":
@@ -319,7 +320,10 @@ func submit(text: String) -> String:
 ## A typed verb ("/su", "/go void"): the room's own table (RoomVerbs). "" when done (the bar closes), else why not. The
 ## panels everyone has (journey, card, history) open here; the rest go to the scene's handler. Nothing is posted.
 func run_verb(text: String) -> String:
-	var said := text.strip_edges().to_lower()
+	text = text.strip_edges()
+	if text.begins_with(">"):  # "> take fornax from lau" is the same verb as "/take fornax from lau"
+		text = "/" + text.substr(1).strip_edges()
+	var said := text.to_lower()
 	if said == "/alone":  # out of your party (NetParty): anywhere, not one room's verb
 		var n := net()
 		return String(n.call("leave_party")) if n != null and n.has_method("leave_party") else "Not online: no party."
@@ -332,6 +336,9 @@ func run_verb(text: String) -> String:
 			return "No DJ booth here: the rave (in the arcade) and Sunny's Pub have one."
 		var nj := net()
 		return String(nj.call("dj_command", booth, text)) if nj != null and nj.has_method("dj_command") else "Not online: no game server answers."
+	var pk := PackParser.parse(text)  # WP 17.1: your pack, anywhere
+	if not pk.is_empty():
+		return run_pack(pk)
 	if place == "":
 		return "No verbs here: type a line without the slash to post it."
 	var p := RoomVerbs.parse(place, text)
@@ -351,6 +358,42 @@ func run_verb(text: String) -> String:
 				hud.feed.toggle_history()
 				return ""
 	return String(verb_handler.call(String(p["verb"]), String(p["noun"])))
+
+
+## WP 17.1: a pack verb (PackParser). "i" opens the pack, "x" answers in the bar, a move opens "Where to keep it" preset to
+## the token, the direction and the amount as typed: it never signs from text (the panel checks, then Move signs).
+func run_pack(pk: Dictionary) -> String:
+	var verb := String(pk.get("verb", ""))
+	if verb == "":
+		return String(pk.get("why", ""))
+	if verb == "inventory":
+		PackPanel.open(get_tree().root)
+		return ""
+	var finds := Pack.local(Pack.read_finds(Session.wallet))
+	if verb == "examine":
+		return Pack.examine(String(pk["item"]), Session.player, finds)
+	var key := Pack.resolve(String(pk["item"]), finds)
+	if key == "":
+		return "No “%s” in your pack to move: %s." % [String(pk["item"]), ", ".join(HoldingsMoves.MOVABLE.values())]
+	if not Pack.movable(key):
+		return "%s is in your pack to look at, not to move: %s." % [Pack.name_of(key),
+			"the fair's and the book's finds stay on this computer" if not key in Pack.chain_keys() else "only the panel's tokens move"]
+	if Session.wallet == "":
+		return "Connect a wallet first (the wallet chip): your pack is read from it."
+	var d: Array = HoldingsMoves.DIRECTIONS[int(pk["dir"])]
+	var amt := String(pk["amount"])
+	var note := "From your words: %s %s, %s → %s. Check it, then Move: the panel simulates it first and your wallet asks to sign." % [
+		amt if amt != "" else "(type an amount)", Pack.name_of(key), HoldingsMoves.LABEL[d[0]], HoldingsMoves.LABEL[d[1]]]
+	var ps: PlayerState = Session.player
+	if amt != "" and ps != null and ps.ok and BigInt.is_zero(HoldingsMoves.amount_wei(amt, 18, ps.balance(key, d[0]))):
+		note = "From your words: %s %s, %s → %s. Your %s holds %s %s (block %d): Move will refuse more than that; change the amount." % [
+			amt, Pack.name_of(key), HoldingsMoves.LABEL[d[0]], HoldingsMoves.LABEL[d[1]], HoldingsMoves.LABEL[d[0]],
+			TokenFormat.wei_to_tokens(ps.balance(key, d[0])), Pack.name_of(key), ps.block]
+	if int(pk["dir"]) == 2:
+		note += " ONE WAY: a YUE gives nothing back; Move asks twice."
+	var layer: HoldingsLayer = ReactorMoves.open_holdings(get_tree().root, key)
+	layer.panel.preset(key, int(pk["dir"]), amt, note)
+	return ""
 
 
 ## WP 15.2: "/meet in 30 tea at the Heart" → the room line "📅 meet <block> tea at the Heart", posted to the room you

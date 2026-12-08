@@ -41,7 +41,9 @@ exploit and surveillance claims in the same thread. Three lines touch the game:
 - 6 Dec, **her words**: "the 'currency' 'token' of Interpress is called DAWG". No such token is known on chain. It is
   not for the game.
 - 8 Dec, **her words**: "gravity is when you post on a gwat the effects depend on which soeng you use". GWAT is not
-  deployed. This goes on the watch list for WORLD/WAR.
+  deployed. This goes on the watch list for WORLD/WAR. Read against the contract: the effects come out of the fixed SOENG
+  chain (`Gwat(qing, lin)` → `WAR.Faa`), so "which soeng" means which inputs you bring (your Soul, which QING); nobody picks
+  one (LEARNINGS §25).
 
 ## 3. Phase 17: her forms, played
 
@@ -63,13 +65,14 @@ apply:
      - `x fornax`
      - `put 1.5 fornax in lau`
      - `take all fornax from lau`
-     - `give …`
-     - `feed …`
+     - `drop 1 fornax in yue`
    - A transform never signs from text. It opens the same checked panel (Check → Sign), preset to the parsed amount and
      direction. The YUE stays one-way, and the panel still asks twice.
 2. **17.2 Every room speaks.** Her MUD rooms: `look` describes the room from its real state (who is here per the
    server, its board, its bars, its weather), `exits` lists the doors, `who` lists the players. Each line carries its
-   source. This is the "/" verbs grown into a parser that works in every place.
+   source. This is the "/" verbs grown into a parser that works in every place. From her HASP I window (§4): a
+   borderless text grid of at most five verbs, with a chip keeper beside it that says in plain words why a line was
+   not taken.
 3. **17.3 Her tournament.** Her bear arena:
    - Up to eight bears enter a bracket in a QING: players present, or her five Court bears as the house.
    - Each round is settled by bar cards (the Bars Duel rule) and tie-broken by the block hash.
@@ -82,8 +85,73 @@ apply:
    it costs. Starting a game walks you there. The front door gets a "Games" door.
 6. **17.6 Your printed plate.** Her 2 Dec idea, kept to a keepsake: print your LAU's specimen card (her plate, your Shio,
    Rod and Cone) as a high-resolution PNG. It is unique because your QFNs are. It is not money, carries no key and no
-   claim, and is labelled with the block it was drawn from.
+   claim, and is labelled with the block it was drawn from. From her videos (§4): its finishes (foil or stock, the lit
+   pins) come only from chain state, and it ends in her colophon: block, checks passed of 8, and a seal. The seal is
+   ours: the Aura, `LAU.Saat(2)`. Your name, drawn (17.8), is on it.
 7. **17.7 WORLD cells.** At launch (Phase 14 is ready). Her GWAT "gravity by soeng" line goes on the watch list.
 
-Order: 17.1 first, because it is the form she described most often, and it gives the typed line real work. 17.2 grows
-the same parser. Then 17.3 and 17.4 (the cards between people), 17.5, and 17.6.
+8. **17.8 Your name, drawn.** Her Organic QFN blueprint (§4): your LAU's Username, as read from the chain, drawn as her
+   S# turtle plate. The letters' strokes become a METAFONT-style path with her six transform parameters, shear 0
+   (t_xy = t_yx = 0) and `tension 22/10`. A Frenet–Serret turtle walks it in 3D in exactly 2,352 vertices (her 6 stalks
+   × 392). It is stored as curvature and torsion plus its first frame, and redrawn from them losslessly (the
+   fundamental theorem of space curves; a test does the round trip). It is shown on the identity card and on your
+   printed plate, and her turtle walks it. Unread name: no drawing.
+9. **17.9 Her combined case at the Bog.** Her GASP IV loop (performance measures → system description → design
+   alternatives → assessment), played at the Bog's Sun station. You set the alternatives yourself: a time event (the
+   STOCK period, T + DT) and a state event (the SPRAY threshold, found by KROSS bisection). The real `Gasp4` runs her
+   Cedar Bog model; you read the measures and her GPLOT trace with its event counts, then revise. It is her model,
+   labelled hers, and needs no chain.
+10. **17.10 The Post Office's windows.** Her M/G/1 → M/G/3 ("mean wait ~3.4 s → 0.095 s"). JOE's window is the queue
+    of your room lines. When `ChatOutbox` batches several lines into one Multicall3 transaction, two more windows open.
+    Each letter shows its measured wait from signing to receipt, and the hall shows the mean, as in her comparison. The
+    receipts are the chain's; the moment you signed is this computer's, and is labelled so.
+
+Order: 17.1 first, because it is the form she described most often, and it gives the typed line real work. Then the
+video forms, because the owner asked for them: 17.8 (your name, drawn), 17.9 (the Bog's case), 17.10 (the windows).
+17.2 grows the same parser and takes her HASP window. Then 17.3 and 17.4 (the cards between people), 17.5, and 17.6,
+which carries 17.8's drawing.
+
+## 4. Her videos (the notes in `entropy-ai-pulse/sources/maria/videos/`, read 2026-12-08)
+
+There are seven AI-made explainers from her channel 靈脅用: the Auncient Ecosystem, the QFN-Talmud Engine, HASP/GASP IV
+(the reproduction and the proof), the Auncient HASP GASP proof, 3-Tier Rhabdology, and the Organic QFN Blueprint (the
+owner's brief, saved as `brief-organic-qfn-blueprint.md`). The slides are the reliable part; the narration is hype.
+Every `brief-*` copy except `brief-auncient-ecosystem.md` is byte-identical to its full note.
+
+**What they show.** They are about her simulation and drawing stack, not about the inventory, tournament, cards or
+console. Those come from her emails and files (§1, the spine). What the videos ask of the game:
+
+| Her form, in the videos | Where | In the game |
+|---|---|---|
+| The GASP IV loop, its time and state events, the GPLOT trace with event counts | Auncient Ecosystem :385–389; Repro Proof :155–176 | partly: `Gasp4` is ported, but `BogKeeper` runs its own RK4 and draws no trace → **17.9** |
+| The Cedar Bog state: Sun, Plant, Herbivore, Carnivore, Organic, Ooze | Repro Proof :195–210 | built: `CedarBog`, `BogFauna`, `BogKeeper` |
+| The Post Office queue with JOE (NNQ=7); M/G/1 → M/G/3 | Repro Proof :223–229; HASP GASP proof :35, :170–180 | the queue is built (`LedgerPlace`); the three windows are **17.10** |
+| "Same engine runs both" (the lake and the queue) | HASP GASP proof :170 | after 17.9 and 17.10: one board showing both |
+| Her six organisms and their shapes; the four Akiko/4 slopes | Auncient Ecosystem :104–107, :206–213 | built: `OrganismSignature`, `Qingdom`, LEARNINGS §37 |
+| Finishes (holo, platinum, gold, ruby foil, wax, dichroic) as "a verifiable one-to-one reflection of the digital state" | Auncient Ecosystem :157–182 | partly: `qfn_plate.gdshaderinc`, `OrganismClass` → **17.6** |
+| The colophon: volume, checks, "Qed.", seal | Talmud :126–127 | missing → **17.6** |
+| A nine-pillar status grid, all PASS | Talmud :94 | partly: the eight `QfnReactor` checks on `IdentityCard` |
+| HASP I: no title bars, five verbs only; the Cranchiid guards the output | HASP Reproduction :36–38 | partly: `FictionPanel`, `RoomVerbs` → **17.2** |
+| Your Operator's name drawn by a Frenet–Serret turtle: shear 0, tension 22/10, 2,352 vertices, invertible | Organic QFN Blueprint parts 4–5 | missing → **17.8** |
+| Relief letters (sapphire, obsidian, gold; a single closed contour) | Rhabdology :21–26, :169 | missing (flat labels; `TowerEtch` etches numbers) |
+| The 0x96 seam (ZHOU 0x09 / YAU 0x06) | HASP Reproduction :45, :145 | partly: `Moiety`, the Polarize check |
+| "8 Demon Tibet" syncing the turtle, with the Antikythera's gears | Organic QFN Blueprint part 4 | built: her eight Srung-ma (`RimGuardians`) and her Antikythera. Reading "Demon Tibet" as the Srung-ma is ours |
+
+**Her notebook answers the blueprint's open questions:**
+- **Six parameters:** "every METAFONT 2D affine `transform` has exactly 6 parameters (t_x, t_y, t_xx, t_xy, t_yx, t_yy)
+  with strictly 0 shear (t_xy = t_yx = 0)" (`tsfi2-notebook/sources/qfn_documentation/QFN.md:172`).
+- **Tension:** "`draw z1 .. tension 22/10 .. z2 …`" is METAFONT's tension 2.2 (valid: at least 3/4), and her
+  "Mach 22/10" ties it to EDO-22 (the same line).
+- **2,352 vertices:** "6 LIVRPS Stalks x 392 Cells = 2,352 Desktop Turtle Vertices" (Vol 11 :278), the S# plates
+  (S, S′, S″).
+- **The round trip:** "every S# … Turtle Graphics illustration … is losslessly invertible" by the fundamental theorem
+  of space curves (Vol 4 §16.3).
+- **The "digestive tract":** Knuth's own anatomy of TeX (eyes and mouth, gullet, stomach, output), mapped onto her
+  pins (QFN.md, the same section).
+
+**Not for the game:**
+- Her printing and hardware: foils and wax as physical work, the drain in mJ, AVX-512 throughput, fabrication.
+- Performance and security claims: SipHash rates, "zero pixel errors", replay-attack lines, the unlabelled 0.995.
+- The Talmud video's "swap that zeroes out obligations": it would fake a chain effect.
+- Rulings of religious law (Hillel/Shammai, Rashi/Ramban): never a game mechanic. If anything, only the shape, two
+  readings side by side.
