@@ -555,7 +555,7 @@ P11 [x] 11.K [x] 11.P1 [x] 11.P2 [x] 11.P3 [x] 11.P4 [x] 11.W1 [x] 11.W2 [x] 11.
 P12 [x] 12.0 [x] 12.1 [x] 12.2 [x] 12.3 [x] 12.4 [x] 12.5 [x] 12.6   (2026-12-05; the player's road: levels first)
 P13 [x] 13.1 [x] 13.2 [x] 13.3 [x] 13.4 [x] 13.5 [x] 13.6 [x] 13.7 [x] 13.8 [x] 13.9 [x] 13.10 [x] 13.11 [x] 13.12 [x] 13.13   (2026-12-07; the spine: your bars are your deck)
 P14 [x] 14.1 [x] 14.2 [x] 14.3 [x] 14.4 [x] 14.5 [x] 14.6   (2026-12-08; WORLD and WAR prep, previews until launch)
-P15 [ ] 15.1 [ ] 15.2 [ ] 15.3 [ ] 15.4 [ ] 15.5 [ ] 15.6 [ ] 15.7 [ ] 15.8 [ ] 15.9 [ ] 15.10 [ ] 15.11 [ ] 15.12   (2026-12-08; the town between visits, from the ideas list)
+P15 [x] 15.1 [ ] 15.2 [ ] 15.3 [ ] 15.4 [ ] 15.5 [ ] 15.6 [ ] 15.7 [ ] 15.8 [ ] 15.9 [ ] 15.10 [ ] 15.11 [ ] 15.12   (2026-12-08; the town between visits, from the ideas list)
 ```
 
 ---
@@ -739,10 +739,11 @@ players back; each WP is one session unless marked L.
 weather): a window's weather comes from its first block's hash, which does not exist until that block is mined
 (LEARNINGS §31). Already built, ticked in the ideas list here: §2 #10 (the neighbours' weather, `BorderRing.weather_from`).
 
-- **15.1 Alerts you can act on** [ ] (ideas §6 #29). Invites already carry Accept/Decline/Cancel; give every other note
+- **15.1 Alerts you can act on** [x] (ideas §6 #29; LEARNINGS §82). Invites already carry Accept/Decline/Cancel; give every other note
   under the bell its one button: a mention → open the room's history at that line (`ChatFeedPanel.open_history_at`),
-  an arrival in your QING → warp there, a lost crown → that QING's board, the WORLD launch → the war table. Pure
-  `NoteAction.of(note)` → {label, action} (tested); the panel and `AlertOverlay` toasts both use it.
+  an arrival in your QING → warp there (already there: say hello), a lost crown → "Win it back" (What's worth doing:
+  the Su to pass), the WORLD launch → the war table (here, else your top QING). Pure `NoteAction.of(note, ctx)` →
+  {label, go, tip, disabled} (tested); the panel and `AlertOverlay` toasts both use it.
 - **15.2 Call a meeting** [ ] (ideas §4 #21, the half that is honest). A member posts a room line
   `📅 meet <block> <words>`: a time named as a future block, the only clock everyone shares. `Meeting` (pure: parse,
   the block's estimated time from the head and the 10 s average, labelled "≈", states upcoming / now (±30 blocks) /

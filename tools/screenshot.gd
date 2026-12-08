@@ -96,6 +96,7 @@ var _daily := ""  # card | board | play: today's challenge (DailyCard, DailyBoar
 var _away := false  # --away-since (read by Alerts itself): wait for the card
 var _alert_replay := 0
 var _alert_panel := false
+var _note_actions := ""  # WP 15.1: panel|toast, PREVIEW notes of each kind with their one button
 var _radar := ""  ## --radar=here|dysnomia: the radar shown in that mode (WP 12.2)
 var _levels := false  ## --levels: the beginning levels panel (WP 12.1), for this --session wallet or none
 var _report := false  ## --report: your report card (F9): Iris, Thistle, Report Card (real reads with --session=0x…)
@@ -196,6 +197,8 @@ func _initialize() -> void:
 			_alert_replay = int(a.substr(15))
 		elif a == "--alert-panel":
 			_alert_panel = true
+		elif a.begins_with("--note-actions"):
+			_note_actions = a.substr(15) if a.length() > 15 else "panel"
 		elif a == "--levels":
 			_levels = true
 		elif a == "--report":
@@ -425,6 +428,8 @@ func _run() -> void:
 		await _phase9_preview()
 	var cam: Camera3D = null
 	var from := Transform3D()
+	if _note_actions != "":
+		await _note_actions_preview()
 	if _away or _alert_replay > 0 or _alert_panel or _levels or _radar != "" or _book != "" or _journey != "" or _report:
 		await _alerts_preview()
 	for i in _frames:
@@ -616,6 +621,49 @@ func _alerts_preview() -> void:
 		var p = current_scene.find_child("NotificationPanel", true, false) if current_scene else null
 		if p:
 			p.open()
+
+
+## WP 15.1: PREVIEW notes of each alert kind (labelled so; nothing read or raised), under the bell with their one
+## button (panel), or the newest as a toast with its action line (toast). Here = this territory; elsewhere = another.
+func _note_actions_preview() -> void:
+	for i in 40:
+		await process_frame
+	var reg = root.get_node("Registry")
+	var inv = root.get_node("Invites")
+	var gm = root.get_node("GameManager")
+	var here := String(gm.territory_address)
+	var other := ""
+	for t in reg.all():
+		if String(t.get("address", "")) != here:
+			other = String(t["address"])
+			break
+	var nm := func(q: String) -> String: return String(reg.get_territory(q).get("name", q.left(10)))
+	var notes := [
+		["world", "PREVIEW · WORLD is deployed at 0x1111…1111 · verified on-chain (World watch, block —).", {}, ""],
+		["crown", "PREVIEW · Lead lost at %s · someone passed you (YUE.Bar of known players, block —)" % nm.call(other), {"to": "qing", "qing": other}, nm.call(other)],
+		["arrive", "PREVIEW · a friend arrived at %s" % nm.call(here), {"to": "qing", "qing": here}, nm.call(here)],
+		["mention", "PREVIEW · a friend at %s: \"see you at the Heart\"" % nm.call(other), {"to": "line", "qing": other, "key": "preview", "block": 1}, nm.call(other)],
+	]
+	for n in notes:
+		inv.add_note(n[0], n[1], "", {"alerts": true, "go": n[2], "place": n[3]})
+	var al = root.get_node("Alerts")
+	if _note_actions == "toast":
+		var gate = load("res://scripts/state/alert_gate.gd").new()
+		var k := 0
+		for n in notes.slice(1):
+			k += 1
+			var r = gate.push({"kind": n[0], "group": n[0], "text": n[1], "go": n[2], "place": n[3]}, k * 100.0)
+			var t: Dictionary = r["toast"]
+			t["id"] = 9000 + k
+			al.overlay.show_toast(t)
+		for id in al.overlay._toasts:
+			al.overlay._toasts[id]["until"] = 1.0e12  # the shot is slower than a toast's life
+	else:
+		var p = current_scene.find_child("NotificationPanel", true, false) if current_scene else null
+		if p:
+			p.open()
+	for i in 20:
+		await process_frame
 
 
 ## The Telegram bridge (NetTg): waits for the game server's Telegram lines (a server with

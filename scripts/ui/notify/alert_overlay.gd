@@ -109,6 +109,10 @@ func show_toast(t: Dictionary) -> void:
 		var e: Dictionary = _toasts[id]
 		e["label"].text = AlertGate.text_of(t)
 		e["title"].text = _title(t)
+		e["t"] = t
+		e["go"] = t.get("go", e["go"])
+		e["hint"].text = hint_of(_action(t))
+		e["hint"].visible = e["hint"].text != ""
 		e["until"] = until
 		(e["node"] as Control).modulate.a = 1.0
 		return
@@ -127,10 +131,16 @@ func show_toast(t: Dictionary) -> void:
 	var w := FRONT_W if _front else float(HudLayout.COL_W)
 	p.custom_minimum_size = Vector2(w, 0)
 	var go: Dictionary = t.get("go", {})
+	var act := _action(t)  # WP 15.1: the same one button the note under the bell has
 	p.clickable = true
 	p.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	p.clicked.connect(func():
-		Alerts.go(_toasts[id]["go"] if _toasts.has(id) else go)
+		var a := _action(_toasts[id]["t"]) if _toasts.has(id) else act
+		if not a.is_empty():
+			if not bool(a["disabled"]):
+				Alerts.go(a["go"])
+		else:
+			Alerts.go(_toasts[id]["go"] if _toasts.has(id) else go)
 		_drop(id))
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 2)
@@ -151,11 +161,38 @@ func show_toast(t: Dictionary) -> void:
 	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	l.max_lines_visible = 4
 	v.add_child(l)
+	var hint := Label.new()  # what a click does, in words (NoteAction), or nothing
+	hint.name = "ActionHint"
+	hint.theme_type_variation = "MonoLabel"
+	hint.add_theme_font_size_override("font_size", DeepFieldTheme.FS_CAPTION)
+	hint.add_theme_color_override("font_color", col)
+	hint.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hint.text = hint_of(act)
+	hint.visible = hint.text != ""
+	v.add_child(hint)
 	_stack.add_child(p)
-	_toasts[id] = {"node": p, "label": l, "title": title, "until": until, "go": go}
+	_toasts[id] = {"node": p, "label": l, "title": title, "until": until, "go": go, "t": t, "hint": hint}
 	_trim()
 	p.modulate.a = 0.0
 	p.create_tween().tween_property(p, "modulate:a", 1.0, 0.2)
+
+
+## The toast as a note for NoteAction: its kind, where it goes, the place (the newest merged item's).
+static func _as_note(t: Dictionary) -> Dictionary:
+	var items: Array = t.get("items", [])
+	var last: Dictionary = items[-1] if not items.is_empty() else t
+	return {"kind": String(t.get("kind", "")), "go": t.get("go", last.get("go", {})), "place": String(last.get("place", t.get("place", "")))}
+
+
+func _action(t: Dictionary) -> Dictionary:
+	return Alerts.action_for(_as_note(t))
+
+
+## "▸ Go to Ganymede" (click), or "" for no action; a disabled one is not offered on a toast.
+static func hint_of(act: Dictionary) -> String:
+	if act.is_empty() or bool(act.get("disabled", false)):
+		return ""
+	return "▸ " + String(act["label"])
 
 
 func _title(t: Dictionary) -> String:
@@ -176,6 +213,7 @@ static func _color(kind: String) -> Color:
 		"invite": return Color("#ffd27a")
 		"arrive": return Color("#9fe8ff")
 		"crown": return Color("#ff8fa0")
+		"world": return Color("#ffb070")
 	return DeepFieldTheme.ICE
 
 

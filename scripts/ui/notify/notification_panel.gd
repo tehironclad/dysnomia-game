@@ -416,11 +416,29 @@ func _build_notes() -> void:
 		top.text = "%s · %s" % [_ago(now - int(x["at"])), String(x["kind"]).to_upper()]
 		box.add_child(top)
 		_label(box, String(x["text"]), "MonoLabel", 12, DeepFieldTheme.INK if not x["read"] else Color(0, 0, 0, 0))
+		var act := Alerts.action_for(x)  # WP 15.1: a mention, an arrival, a crown, WORLD: its one button
+		if not act.is_empty():
+			_note_button(box, act)
+			continue
 		var key := _match_of(x)
 		if key == "" or shown_refs.has(key):
 			continue
 		shown_refs[key] = true
 		_actions(box, x, now)
+
+
+## WP 15.1: a note's one button (NoteAction); a disabled one says why under it.
+func _note_button(box: VBoxContainer, act: Dictionary) -> void:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 6)
+	box.add_child(row)
+	var go: Dictionary = act["go"]
+	var b := _button(row, String(act["label"]), func(): Alerts.go(go))
+	b.name = "NoteAction"
+	b.tooltip_text = String(act["tip"])
+	b.disabled = bool(act["disabled"])
+	if b.disabled:
+		_label(box, String(act["tip"]), "MutedLabel", 11)
 
 
 func _ago(s: int) -> String:

@@ -279,6 +279,7 @@
   `AlertOverlay` toasts (HudLayout "alerts" slot) + a note under the bell (`Invites.add_note`) + sound + taskbar flash
   when unfocused. Prefs: F2 · Online & voice → Notifications (`AlertPrefs`, `user://alerts.cfg`). Tool runs (`-s`) and
   `--session=` views never write the baseline. Check: `tools/live_away.gd [-- --wallet=0x… --since=<block> | --stored]`.
+  Every note and toast has one button (`NoteAction`, WP 15.1, LEARNINGS §82; shot `--note-actions=panel|toast`).
   Shots: `--session=0x… --away-since=<block>` (front door, or a territory's arrival card), `--alert-replay=N` (a
   territory: real lines through the mention path), `--alert-panel`.
 - Telegram bridge (`scripts/net/telegram/`, `docs/SERVER.md` §5c owner steps + §8d, LEARNINGS §18): only the game SERVER

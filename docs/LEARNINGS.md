@@ -3144,3 +3144,19 @@ her contract listing (entropy-ai-pulse `dysnomia-knowledge.js` worldContract / w
   (real, not counted). Before launch nothing can be checked: turns wait, hashes show as unchecked.
 - Shots: `--view=lattice --world-board` (PREVIEW pillars + a keep: the plinth says PREVIEW), `--open=war --siege=<n>
   [--muster=di,dj] --session=0x…` (a PREVIEW party with n PREVIEW proofs; the panel's line says PREVIEW).
+
+## 82. Alerts you can act on (2026-12-08, WP 15.1)
+
+- Every note under the bell has one button, and its toast has the same action (a "▸ …" line; a click does it).
+  Invites and games keep their own row (`NotificationPanel._actions`). `NoteAction.of(note, ctx)` is pure (tested),
+  and `Alerts.action_for` / `Alerts.note_ctx` give it the here and now:
+  - **mention:** "Open at the line" here, or "Go and read it" (travel, then the history opens at the line:
+    `Alerts.pending_line`).
+  - **arrive:** "Go to <place>", or "Say hello" when you are already there (the chat bar).
+  - **crown:** "Win it back" opens What's worth doing (`territory_v2.open_opportunities`, the front door's "opps"):
+    leads within reach, the Su to pass at one block. Where no panel opens, it goes to that QING.
+  - **world:** "Open the war table [at <QING>]": the war table opens here, or on arrival at your top QING by Hypobar
+    (`NoteAction.war_qing`, `Alerts.pending_war` → `territory_v2.open_war_table`). With no QING of yours the button
+    is disabled and says why; a toast offers no disabled action.
+- Alert notes carry `place` (the QING's name) beside `go`, so the label can name it; an unread name shows the short address.
+- Shots: `--note-actions[=panel|toast]` (PREVIEW notes of each kind, labelled PREVIEW; nothing read, raised or sent).

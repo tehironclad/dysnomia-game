@@ -48,6 +48,7 @@ var away_preview := -1      # --away-since=<block>: the baseline read from the c
 var rooms: Array = []       # your rooms (AwayRead.rooms_for), watched for mentions
 var my_qings := {}
 var pending_line: Dictionary = {}
+var pending_war := ""  # WP 15.1: open the war table on arrival in this QING
 
 var _server := false
 var _away_for := ""
@@ -138,6 +139,7 @@ func _process(delta: float) -> void:
 			overlay.place(s != null and s.scene_file_path == FRONT_DOOR)
 	_maybe_arrival_card()
 	_maybe_open_line()
+	_maybe_open_war()
 	_watch_t += dt
 	_totals_t += dt
 	_save_t += dt
@@ -453,7 +455,7 @@ func raise(kind: String, group: String, a: Dictionary, add_note: bool = true) ->
 	var res := gate.push(a, now)
 	if add_note:
 		var one := {"kind": kind, "count": 1, "who": a.get("who", ""), "place": a.get("place", ""), "text": a.get("text", "")}
-		Invites.add_note(kind, AlertGate.text_of(one), String(a.get("ref", "")), {"alerts": true, "go": a.get("go", {})})
+		Invites.add_note(kind, AlertGate.text_of(one), String(a.get("ref", "")), {"alerts": true, "go": a.get("go", {}), "place": a.get("place", "")})
 	if overlay and String(res["action"]) != "held":
 		overlay.show_toast(res["toast"])
 	if prefs.sound and not a.get("quiet_sound", false) and gate.sound_ok(now):
@@ -472,7 +474,22 @@ static func _focused() -> bool:
 
 # --- Going there -------------------------------------------------------------------------------
 
-## A card line or a toast was clicked: {to: "qing"|"line"|"invite", qing, key, block, id}.
+## WP 15.1: the context NoteAction needs, from where you are now.
+func note_ctx() -> Dictionary:
+	var s := get_tree().current_scene
+	var here := GameManager.territory_address.to_lower() if s and s.scene_file_path == Travel.TERRITORY_SCENE else ""
+	var front := s != null and s.scene_file_path == FRONT_DOOR
+	var wq := NoteAction.war_qing(here, Session.bars)
+	return {"here": here, "opps": here != "" or front, "war_qing": wq,
+		"war_name": String(Registry.get_territory(wq).get("name", "")) if wq != "" else ""}
+
+
+## A note's (or a toast's) one button, here and now: NoteAction.of with note_ctx().
+func action_for(note: Dictionary) -> Dictionary:
+	return NoteAction.of(note, note_ctx())
+
+
+## A card line or a toast was clicked: {to: "qing"|"line"|"invite"|"chat"|"opps"|"war", qing, key, block, id}.
 func go(target: Dictionary) -> void:
 	var s := get_tree().current_scene
 	for p in (s.find_children("NotificationPanel", "", true, false) if s else []):
@@ -493,6 +510,37 @@ func go(target: Dictionary) -> void:
 			var p = s.find_child("NotificationPanel", true, false) if s else null
 			if p and p.has_method("open"):
 				p.open()
+		"chat":
+			if ChatFeed.hud and ChatFeed.bar_allowed():
+				ChatFeed.hud.bar.open()
+		"opps":
+			if s and s.has_method("open_opportunities"):
+				s.open_opportunities()  # a territory
+			elif s and s.scene_file_path == FRONT_DOOR and s.has_method("open_panel"):
+				s.open_panel("opps")
+			else:
+				go({"to": "qing", "qing": target.get("qing", "")})
+		"war":
+			var q := String(target.get("qing", ""))
+			if q == "":
+				return
+			pending_war = q
+			if not (s and s.scene_file_path == Travel.TERRITORY_SCENE and GameManager.territory_address.to_lower() == q.to_lower()):
+				Warp.to(get_tree(), q)
+			_maybe_open_war()
+
+
+## After a "war" click: once built in that territory, the war table opens (CoreActions.open_war).
+func _maybe_open_war() -> void:
+	if pending_war == "":
+		return
+	var s := get_tree().current_scene
+	if s == null or s.scene_file_path != Travel.TERRITORY_SCENE or GameManager.territory_address.to_lower() != pending_war.to_lower():
+		return
+	if s.get("is_built") == false or not s.has_method("open_war_table"):
+		return
+	pending_war = ""
+	s.open_war_table()
 
 
 ## After a "line" click: once in that territory with its room read, the history opens at the line.

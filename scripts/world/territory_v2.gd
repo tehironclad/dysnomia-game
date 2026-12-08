@@ -1361,6 +1361,24 @@ func _chain_life() -> void:
 ## The compass strip: click a place (with the mouse free: the Esc menu) and walk there.
 ## The Core's verbs typed in the chat bar (RoomVerbs "territory"; WP 13.5): "" when done, else why not. Su and Beat open
 ## their panels (nothing signs from a typed line); go walks you to a room by the compass.
+## WP 15.1 (an alert's button, Alerts.go "opps"): What's worth doing, open.
+func open_opportunities() -> void:
+	if not is_built or opportunities == null:
+		return
+	_close_panels(opportunities)
+	if not opportunities.is_open():
+		opportunities.toggle()
+	player.process_mode = Node.PROCESS_MODE_DISABLED
+
+
+## WP 15.1 (the WORLD launch alert's button, Alerts.go "war"): the war table here.
+func open_war_table() -> void:
+	if not is_built or actions == null:
+		return
+	_close_panels()
+	actions.open_war()
+
+
 func _do_verb(verb: String, noun: String) -> String:
 	if not is_built or actions == null:
 		return "Still arriving: —"
