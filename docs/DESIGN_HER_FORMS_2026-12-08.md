@@ -68,11 +68,14 @@ apply:
      - `drop 1 fornax in yue`
    - A transform never signs from text. It opens the same checked panel (Check → Sign), preset to the parsed amount and
      direction. The YUE stays one-way, and the panel still asks twice.
-2. **17.2 Every room speaks.** Her MUD rooms: `look` describes the room from its real state (who is here per the
-   server, its board, its bars, its weather), `exits` lists the doors, `who` lists the players. Each line carries its
-   source. This is the "/" verbs grown into a parser that works in every place. From her HASP I window (§4): a
-   borderless text grid of at most five verbs, with a chip keeper beside it that says in plain words why a line was
-   not taken.
+2. **17.2 Rooms you can search** (her discovery, `docs/RESEARCH_VIDEOS_2026-12-08.md` §1, §3). Her MUD rooms:
+   - `look` describes the room from its real state (who is here per the server, its board, its bars, its weather).
+     `exits` lists the doors and `who` lists the players. Each line carries its source.
+   - Objects carry her verb masks (from her 14 verbs) and an EDO-22 note on hover. They play two ways, by pointing or by
+     typing.
+   - What you haven't examined is faintly lit. There is a 12-item collection per town, and finds go into the pack.
+   - Your bear is the voice (her Teddy Bear Is Mind): it says only what a read backs, and a line with no fact behind it
+     is never shown.
 3. **17.3 Her tournament.** Her bear arena:
    - Up to eight bears enter a bracket in a QING: players present, or her five Court bears as the house.
    - Each round is settled by bar cards (the Bars Duel rule) and tie-broken by the block hash.
@@ -87,7 +90,8 @@ apply:
    Rod and Cone) as a high-resolution PNG. It is unique because your QFNs are. It is not money, carries no key and no
    claim, and is labelled with the block it was drawn from. From her videos (§4): its finishes (foil or stock, the lit
    pins) come only from chain state, and it ends in her colophon: block, checks passed of 8, and a seal. The seal is
-   ours: the Aura, `LAU.Saat(2)`. Your name, drawn (17.8), is on it.
+   ours: the SHA-256 of the exact values read and their block, which anyone can recompute. Your name, drawn (17.8), is
+   on it. The plate prints as one page.
 7. **17.7 WORLD cells.** At launch (Phase 14 is ready). Her GWAT "gravity by soeng" line goes on the watch list.
 
 8. **17.8 Your name, drawn.** Her Organic QFN blueprint (§4): your LAU's Username, as read from the chain, drawn as her
@@ -106,10 +110,10 @@ apply:
     Each letter shows its measured wait from signing to receipt, and the hall shows the mean, as in her comparison. The
     receipts are the chain's; the moment you signed is this computer's, and is labelled so.
 
-Order: 17.1 first, because it is the form she described most often, and it gives the typed line real work. Then the
-video forms, because the owner asked for them: 17.8 (your name, drawn), 17.9 (the Bog's case), 17.10 (the windows).
-17.2 grows the same parser and takes her HASP window. Then 17.3 and 17.4 (the cards between people), 17.5, and 17.6,
-which carries 17.8's drawing.
+Order: 17.1 first, because it is the form she described most often, and it gives the typed line real work. Then 17.2,
+which the whole channel and her notebook back best (rooms, verbs, the bear's voice). Then the other video forms: 17.8
+(your name, drawn), 17.9 (the Bog's case), 17.10 (the windows). Then 17.3 and 17.4 (the cards between people), 17.5 (as
+cartridges), and 17.6, which carries 17.8's drawing.
 
 ## 4. Her videos (the notes in `entropy-ai-pulse/sources/maria/videos/`, read 2026-12-08)
 
@@ -118,8 +122,9 @@ There are seven AI-made explainers from her channel 靈脅用: the Auncient Ecos
 owner's brief, saved as `brief-organic-qfn-blueprint.md`). The slides are the reliable part; the narration is hype.
 Every `brief-*` copy except `brief-auncient-ecosystem.md` is byte-identical to its full note.
 
-**What they show.** They are about her simulation and drawing stack, not about the inventory, tournament, cards or
-console. Those come from her emails and files (§1, the spine). What the videos ask of the game:
+**What they show.** These first seven are about her simulation and drawing stack. The whole channel (19 videos, read
+the same day: `docs/RESEARCH_VIDEOS_2026-12-08.md`) puts interactive fiction at the centre: her rooms, verbs, inventory
+and the bear's voice. That backs 17.1 and 17.2 directly. What these seven ask of the game:
 
 | Her form, in the videos | Where | In the game |
 |---|---|---|

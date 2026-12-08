@@ -852,10 +852,18 @@ mechanisms and never their names.
   - Built: `Pack`, `PackParser`, `PackPanel` (`pack`, F11), `ChatFeed.run_pack`; a line that starts with ">" (her prompt
     sign) is a verb like "/", never posted. Verbs: `i`, `x`, `put`, `take`, `drop` (the YUE). `HoldingsPanel.preset(key,
     dir, amount, note)` says what was read from the words, and warns when the amount is more than the source holds.
-- **17.2 Every room speaks** [ ]. Her MUD rooms. `look`, `exits` and `who` are answered from real state: the room's
-  players per the server, its board, its bars, its weather, each with its source. The "/" verbs grow into one parser that
-  works in every place. Her HASP I window (her videos): a borderless grid of at most five verbs, with a
-  chip keeper that says in plain words why a line was not taken.
+- **17.2 Rooms you can search** [ ]. Her MUD rooms and her discovery (docs/RESEARCH_VIDEOS_2026-12-08.md §1, §3:
+  her Vol 2 design, backed by four videos).
+  - `look`, `exits` and `who` are answered from real state (the room's players per the server, its board, its bars, its
+    weather), each with its source.
+  - Objects in every place carry her verb mask (a subset of her 14 verbs: open, close, give, pick up, look at, talk to,
+    use, push, pull, walk to, turn on, turn off, fix, read) and an EDO-22 note that sounds on hover. Two ways to play:
+    point (look, then a verb chip) or type (`> open the cabinet`, the pack's parser grown).
+  - What you haven't examined is faintly lit, and a party is drawn to what none of it has found. Her 12-item collection
+    per town goes into the pack ("this computer").
+  - Your bear is the voice (her Teddy Bear Is Mind): it says only what a read backs, with the source; a sentence with no
+    fact behind it is dropped before it shows.
+  - A verb that would change the chain opens that move's checked panel. A verb never pays, mints or claims by itself.
 - **17.3 Her tournament** [ ]. Her bear arena:
   - Up to eight bears enter a bracket: players present, or her five Court bears as the house.
   - Rounds are settled by bar cards (the Bars Duel rule), with ties broken by the block hash.
@@ -872,7 +880,8 @@ mechanisms and never their names.
   the chain, drawn as her S# turtle plate. The strokes become a METAFONT-style path (her 6 transform parameters, shear 0,
   `tension 22/10`), and a Frenet–Serret turtle walks it in 3D in exactly 2,352 vertices (6 stalks × 392). It is stored
   as κ/τ plus the first frame and redrawn from them losslessly (a round-trip test). It goes on the identity card and the
-  printed plate, and her turtle walks it. An unread name draws nothing.
+  printed plate, and her turtle walks it. An unread name draws nothing. Its look: her Rhabdology relief (single closed
+  contours, sapphire/obsidian/gold).
 - **17.9 Her combined case at the Bog** [ ]. Her GASP IV loop at the Bog's Sun station. You set a time event (the
   STOCK period) and a state event (the SPRAY threshold, KROSS bisection), run the real `Gasp4` on her Cedar Bog model,
   read the performance measures and her GPLOT trace with event counts, and revise. Hers, labelled hers; no chain.
@@ -880,7 +889,8 @@ mechanisms and never their names.
   (several lines, one Multicall3 transaction) opens two more windows. Each letter shows its measured wait, from signing
   to receipt; the hall shows the mean. The receipts are the chain's; the moment you signed is this computer's.
 - 17.6 also takes her videos' proof artifact: the finishes come only from chain state, and it ends in her colophon
-  (block, checks passed of 8, a seal: ours, the Aura).
+  (block, checks passed of 8, a seal: ours, the SHA-256 of the exact read values and their block, recomputable by
+  anyone). It prints as one page. 17.5 shows the library as cartridges in slots (her Biomimetic video).
 - **17.7 WORLD cells** [ ]. At launch: Phase 14 is ready. Her "gravity is when you post on a gwat … which soeng you use"
   goes on the watch list (LEARNINGS §25).
 

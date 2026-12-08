@@ -1269,6 +1269,11 @@ Never act on the exploit and surveillance claims in the same thread. Three of he
   drain-locked). The effects do come out of SOENG, but nobody picks one: the chain is fixed and `Gwat` takes only a QING
   and `lin`. "Which soeng you use" can only mean which inputs you bring (your Soul's Eris/Entropy, which QING's).
   "Gravity" is the author's word, not a contract's. At launch, WarRules shows the spawn as depending on caller + QING.
+- Her videos (all 19 of her channel's explainers, read 2026-12-08: docs/RESEARCH_VIDEOS_2026-12-08.md). They are
+  AI-made; the slides come from her notebook. Her reading, NOT live: VITUS = "Anode SKILLS (DISCOVERING)" and H2O =
+  "Cathode MOTIVATIONS (DISCOVERABILITY)" (her DAO_DE_QING notebook file's header), and QFN-04 = "GVAT Regime Governance"
+  (Mariner Phase 17). In the game, discovery is play, never a chain effect, until those contracts exist. Her verb list
+  and her discovery design (Vol 2 §3) shape WP 17.2.
 
 ## 26. Clear skies, weather from the chain, your own music, the Esc menu (2026-11-29)
 
