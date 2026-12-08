@@ -98,7 +98,10 @@ static func layout(list: Array, eye: Vector2, heading_deg: float, width: float, 
 		var x := x_of(bearing(eye, at), heading_deg, width)
 		if x < 0.0:
 			continue
-		rows.append({"text": "%s %s" % [String(p["name"]), fmt_m(d)], "x": x, "dist": d, "name": String(p["name"]), "at": at})
+		var t := "%s %s" % [String(p["name"]), fmt_m(d)]
+		if String(p.get("far_hint", "")) != "" and d > float(p.get("far_m", 0.0)):
+			t += " · " + String(p["far_hint"])  # WP 15.3: "CORE 340 m · T post": the room's bar works from anywhere
+		rows.append({"text": t, "x": x, "dist": d, "name": String(p["name"]), "at": at})
 	rows.sort_custom(func(a, b): return a["dist"] < b["dist"])
 	var out: Array = []
 	for r in rows:

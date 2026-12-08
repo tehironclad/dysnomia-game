@@ -283,6 +283,8 @@
   Meetings (WP 15.2, LEARNINGS §83): a room line `📅 meet <block> <words>` (`Meeting`; `/meet in 30 …` in the chat bar), found
   by Alerts (`meetings`), shown on the tracker's top line, the front door's `MeetingCard`, an alert at ~10 min and a
   `MeetingBeacon` on the plaza while it is on. Shot `--meeting=now|soon|upcoming`.
+  Leave a mark (WP 15.3, LEARNINGS §84, `LeaveMark`): the arrival's "your line here" ticker, the compass's "T post" on CORE
+  past 60 m, and the Core wall's ■/◆ per speaker by this QING's board (Aura = wallet mod Motzkin). Shot `--view=wall`.
   Shots: `--session=0x… --away-since=<block>` (front door, or a territory's arrival card), `--alert-replay=N` (a
   territory: real lines through the mention path), `--alert-panel`.
 - Telegram bridge (`scripts/net/telegram/`, `docs/SERVER.md` §5c owner steps + §8d, LEARNINGS §18): only the game SERVER

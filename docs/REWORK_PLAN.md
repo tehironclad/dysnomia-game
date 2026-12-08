@@ -555,7 +555,7 @@ P11 [x] 11.K [x] 11.P1 [x] 11.P2 [x] 11.P3 [x] 11.P4 [x] 11.W1 [x] 11.W2 [x] 11.
 P12 [x] 12.0 [x] 12.1 [x] 12.2 [x] 12.3 [x] 12.4 [x] 12.5 [x] 12.6   (2026-12-05; the player's road: levels first)
 P13 [x] 13.1 [x] 13.2 [x] 13.3 [x] 13.4 [x] 13.5 [x] 13.6 [x] 13.7 [x] 13.8 [x] 13.9 [x] 13.10 [x] 13.11 [x] 13.12 [x] 13.13   (2026-12-07; the spine: your bars are your deck)
 P14 [x] 14.1 [x] 14.2 [x] 14.3 [x] 14.4 [x] 14.5 [x] 14.6   (2026-12-08; WORLD and WAR prep, previews until launch)
-P15 [x] 15.1 [x] 15.2 [ ] 15.3 [ ] 15.4 [ ] 15.5 [ ] 15.6 [ ] 15.7 [ ] 15.8 [ ] 15.9 [ ] 15.10 [ ] 15.11 [ ] 15.12   (2026-12-08; the town between visits, from the ideas list)
+P15 [x] 15.1 [x] 15.2 [x] 15.3 [ ] 15.4 [ ] 15.5 [ ] 15.6 [ ] 15.7 [ ] 15.8 [ ] 15.9 [ ] 15.10 [ ] 15.11 [ ] 15.12   (2026-12-08; the town between visits, from the ideas list)
 ```
 
 ---
@@ -750,9 +750,11 @@ weather): a window's weather comes from its first block's hash, which does not e
   (±30) / past) over the lines Alerts reads (a week's look back over your rooms, then the tail and the room you are in);
   shown on the front door (`MeetingCard`), the tracker's top line, an alert at ~10 min (Alerts kind "meeting"), and a
   beacon on the plaza while it is "now" (`MeetingBeacon`). Posting is an ordinary room line; nothing else is signed.
-- **15.3 Leave a mark** [ ] (ideas §4 #18). On arrival at a QING where you have no room line, the HUD offers "Your line
-  here" (the chat bar, prefilled with nothing, posting to this room); far from the door, the compass strip's Room label
-  offers "post from here". Your own lines on the Core's etched wall get your moiety's mark. From `RoomFeed` only.
+- **15.3 Leave a mark** [x] (ideas §4 #18; LEARNINGS §84). On arrival where none of the room's read lines are yours, a
+  ticker invites your line (once a QING a session; an invitation, never a claim); beyond 60 m the compass's CORE label
+  says "T post" (the bar works from anywhere). The Core's etched wall marks every line with its speaker's moiety here
+  (■/◆ by this QING's bars, the speaker found by Aura = wallet mod Motzkin, or a site line's wallet, against the board):
+  territory state, the same for every viewer (the plan's "your own lines" would have depended on the viewer).
 - **15.4 Rooms that react** [ ] (ideas §2 #11). In the hall: a new on-chain line ripples the wall board from the speaker's
   seat and the `SpeakerEchoes` turn to them; a confirmed Beat at this QING (`CoreActions.beat_confirmed`, or a receipt
   the feed has read) pulses her plate in the floor once. Events already read; no new reads. Shot `--view=hall_react`.

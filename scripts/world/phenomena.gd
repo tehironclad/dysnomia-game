@@ -24,6 +24,7 @@ var _room_after := -1
 var _void_after := -1
 var _polling := false
 var _stars: Array = []
+var _state: TerritoryState  # WP 15.3: the board, for each etched line's moiety mark (LeaveMark)
 
 
 func setup(p_qing: String, p_core: TerritoryCore, p_hud: HudV2, p_monolith: VoidMonolith, state: TerritoryState, ground_y: float) -> void:
@@ -31,6 +32,7 @@ func setup(p_qing: String, p_core: TerritoryCore, p_hud: HudV2, p_monolith: Void
 	core = p_core
 	hud = p_hud
 	monolith = p_monolith
+	_state = state
 	sky_y = ground_y + 170.0
 	state.bars_moved.connect(_on_bars_moved)
 	Registry.founded.connect(_on_founded)
@@ -86,16 +88,23 @@ func _poll_logs() -> void:
 
 
 func _etch_recent(ls: Array) -> void:
+	var sides := _sides()
 	for l in ls.slice(maxi(0, ls.size() - 6)):
 		if ChatLines.is_chain_shaped(l):
-			core.etch_line("%s: %s" % [l["name"], ChatLines.clean_text(String(l["text"]), 60)], l["block"])
+			core.etch_line(LeaveMark.etch_text(l, LeaveMark.side_of(l, sides)), l["block"])
+
+
+## WP 15.3: {Aura: side} from this QING's board (known players; territory state only). Empty while unread.
+func _sides() -> Dictionary:
+	return LeaveMark.sides_by_aura(_state.board) if _state != null else {}
 
 
 ## New room lines (the HUD feed shows them too, so no ticker line).
 func _on_room_lines(fresh: Array) -> void:
 	var chain: Array = fresh.filter(func(l): return ChatLines.is_chain_shaped(l))
+	var sides := _sides() if not chain.is_empty() else {}
 	for l in chain:
-		core.etch_line("%s: %s" % [l["name"], ChatLines.clean_text(String(l["text"]), 60)], l["block"])
+		core.etch_line(LeaveMark.etch_text(l, LeaveMark.side_of(l, sides)), l["block"])
 	if not chain.is_empty():
 		room_lines.emit(chain)
 

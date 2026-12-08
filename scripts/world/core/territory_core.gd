@@ -302,7 +302,7 @@ func etch_line(text: String, block: int) -> void:
 	var l := _label("%s  · %d" % [text.left(64), block], 28)
 	l.billboard = BaseMaterial3D.BILLBOARD_DISABLED
 	l.modulate = Color(DeepFieldTheme.ICE, 0.0)
-	l.position = Vector3(0.0, 2.45, -ROOM_RADIUS + 0.45)
+	l.position = Vector3(0.0, 2.45, -ROOM_RADIUS + 1.1)  # clear of the round wall at the long lines' ends (WP 15.3: the mark leads)
 	add_child(l)
 	_wall_lines.push_front(l)
 	while _wall_lines.size() > WALL_LINES:

@@ -3193,3 +3193,20 @@ her contract listing (entropy-ai-pulse `dysnomia-knowledge.js` worldContract / w
   - Room lines carry the LAU's name, not a wallet, so "called by" is that name.
 - **Shots:** `--meeting=now|soon|upcoming` (a PREVIEW meeting in this territory's room at the real head block; nothing
   posted). With `--view=steward` for the beacon, `--view=hud` for the tracker, or `--scene=res://scenes/ui/front_door.tscn`.
+
+## 84. Leave a mark (2026-12-08, WP 15.3)
+
+- **Arrival:** once the room's lines are read (within 60 s), if none of them are yours (`AwayDiff.is_own`: the same Aura)
+  and you can post, a ticker invites your line: "YOUR LINE HERE · T opens the chat bar…".
+  - Once a QING a session (`territory_v2._mark_offer`, `LeaveMark.offer`).
+  - It is an invitation, never a claim that you never posted here: the read history is only the room's last lines.
+- **Compass:** the CORE label adds "· T post" beyond 60 m (`far_hint`/`far_m` on a place; `CompassStrip.layout`). The
+  chat bar works from anywhere; the label still walks you there when clicked.
+- **The Core's wall:** every etched line carries its speaker's moiety here (■ Raven / ◆ Eagle, by this QING's bars),
+  found from territory state only (the board), never from the viewer.
+  - A chain line's Aura = uint160(wallet) % 953467954114363, matched against the board's wallets.
+  - A site-accelerated line has no Aura but carries its tx.from wallet, matched as it is.
+  - Not a known player here, or even bars → no mark (`LeaveMark.sides_by_aura`, `side_of`, `etch_text`; `Phenomena._sides`).
+- **The wall's lines moved:** they now stand 1.1 m off the back wall (were 0.45 m). Before, the round wall hid the start
+  of the long lines, where the mark goes.
+- **Shot:** `--view=wall` (the Room's back wall from inside).

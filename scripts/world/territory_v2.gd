@@ -718,6 +718,10 @@ func _frame(view: String) -> void:
 		camera.position = Vector3(26.0, core_h + 1.7, 30.0)
 		camera.look_at(Vector3(70.0, core_h + 0.5, 64.0))
 		camera.fov = 65.0
+	elif view == "wall":  # the Room's back wall: the last lines etched, each with its speaker's moiety (WP 15.3)
+		camera.position = Vector3(0.0, core_h + 1.9, 1.6)
+		camera.look_at(Vector3(0.0, core_h + 1.7, -TerritoryCore.ROOM_RADIUS))
+		camera.fov = 62.0
 	elif view == "core":
 		camera.position = Vector3(6.0, core_h + 4.0, 34.0)
 		camera.look_at(Vector3(0.0, core_h + 8.0, 0.0))
@@ -1065,7 +1069,8 @@ func _add_bog() -> void:
 
 ## The compass strip's places (world x, z): the Core and every door and building.
 func _compass_places() -> Array:
-	var out: Array = [{"name": "CORE", "at": Vector2(core.global_position.x, core.global_position.z)}]
+	var out: Array = [{"name": "CORE", "at": Vector2(core.global_position.x, core.global_position.z),
+		"far_hint": "%s post" % ControlsHelp.key_of("chat"), "far_m": LeaveMark.FAR_M}]  # WP 15.3
 	if monolith:
 		out.append({"name": "VOID", "at": Vector2(monolith.global_position.x, monolith.global_position.z)})
 	if arcade:
@@ -1346,6 +1351,8 @@ static func ledger_door() -> Vector2:
 
 
 var _last_head := -1
+var _mark_t := 0.0                ## WP 15.3: seconds since arrival, while the "your line here" offer may still come
+static var _mark_offered := {}     ## QINGs offered this session (once each)
 var _walk_name := ""   ## click-to-walk (the compass strip): the place walked to, "" = none
 var _walk_at := Vector2.ZERO
 var _walk_t := 0.0
@@ -1438,10 +1445,31 @@ func _walk_step(delta: float) -> void:
 		_walk_stop()
 
 
+## WP 15.3: once the room's lines are read, invite your first line here (LeaveMark.offer), once a QING a session.
+func _mark_offer(delta: float) -> void:
+	var q := String(territory.get("address", "")).to_lower()
+	if q == "" or _mark_offered.has(q) or _mark_t > LeaveMark.ARRIVE_WAIT_S:
+		return
+	_mark_t += delta
+	if fmod(_mark_t, 2.0) > delta:
+		return  # look every 2 s
+	var f: RoomFeed = ChatFeed.current
+	if f == null or f.qing != q or not f.is_loaded():
+		return
+	var me := AwayDiff.me_of(Session.player, Session.wallet)
+	var can := Session.wallet != "" and Session.player != null and String(Session.player.username) != "" and ChatFeed.bar_allowed()
+	if not can:
+		return  # not able to post yet (no wallet, no name, a tool run): keep looking until the wait is over
+	_mark_offered[q] = true
+	if LeaveMark.offer(f.lines, true, me, can):
+		hud.ticker(LeaveMark.offer_text(String(territory.get("name", NetProto.short_wallet(q))), ControlsHelp.key_of("chat")), Color("#64e3a8"), 20.0)
+
+
 func _process(delta: float) -> void:
 	if is_built and view_mode == "":
 		_chain_life()
 		_walk_step(delta)
+		_mark_offer(delta)
 	if not is_built or view_mode != "" or actions == null or actions.is_open() or (venue and venue.is_open()) or not _can_use_doors():
 		_near = ""  # re-offered (and re-shown) once the player is free again
 		return
