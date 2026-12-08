@@ -176,7 +176,65 @@ func _etch(c: Dictionary, w: String, hb: PackedInt64Array) -> void:
 	mat.set_shader_parameter("etch", TowerEtch.codes_of(text))
 	mat.set_shader_parameter("etch_n", text.length())
 	var a: Array = c.get("dir_args", [0, ""])
-	(c["directory"] as Label3D).text = directory_text(int(a[0]), w, hb, String(a[1]), TowerEtch.directory_line(r))
+	var line := TowerEtch.directory_line(r)
+	var won: Array = _pennants.get(w.to_lower(), [])
+	if not won.is_empty():
+		line += "%s★ %d SEASON WIN%s" % [" · " if line != "" else "", won.size(), "" if won.size() == 1 else "S"]
+	(c["directory"] as Label3D).text = directory_text(int(a[0]), w, hb, String(a[1]), line)
+	_place_pennants(c, won)
+
+
+var _pennants := {}  ## wallet → [{season, game}]: a past season's best round here (SeasonBoard.pennants)
+const PENNANTS_SHOWN := 3
+
+
+## A season's best round (WP 15.8): every past season's winner here flies a pennant per win on their tower's mast.
+## From this QING's room lines (FairBoard, replayed), the same for every viewer.
+func set_pennants(by: Dictionary) -> void:
+	_pennants = by
+	for w in _cols:
+		var c: Dictionary = _cols[w]
+		var hb: PackedInt64Array = c["last"]
+		if not hb.is_empty():
+			_etch(c, w, hb)
+
+
+func _place_pennants(c: Dictionary, won: Array) -> void:
+	var holder: Node3D = c.get("pennants")
+	if won.is_empty():
+		if holder:
+			holder.visible = false
+		return
+	if holder == null:
+		holder = Node3D.new()
+		holder.name = "Pennants"
+		(c["root"] as Node3D).add_child(holder)
+		c["pennants"] = holder
+		for k in PENNANTS_SHOWN:
+			var f := MeshInstance3D.new()
+			var pm := PrismMesh.new()
+			pm.size = Vector3(0.55, 1.0, 0.03)
+			f.mesh = pm
+			f.rotation.z = -PI * 0.5  # the point flies out sideways
+			f.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			var m := StandardMaterial3D.new()
+			m.albedo_color = Color("#ffcf5a") if k == 0 else Color("#ffcf5a").lerp(_tint, 0.45)
+			m.emission_enabled = true
+			m.emission = m.albedo_color
+			m.emission_energy_multiplier = 0.35
+			m.roughness = 0.6
+			m.cull_mode = BaseMaterial3D.CULL_DISABLED
+			f.material_override = m
+			holder.add_child(f)
+	holder.visible = true
+	var h: float = c.get("h", 0.0)
+	var mast: Node3D = c["mast"]
+	var top := mast.position.y + mast.scale.y * 0.5 if mast.visible else h + 1.2
+	holder.position = Vector3(mast.position.x, 0.0, mast.position.z) if mast.visible else Vector3.ZERO
+	for k in holder.get_child_count():
+		var f := holder.get_child(k) as Node3D
+		f.visible = k < won.size()
+		f.position = Vector3(0.52, top - 0.32 - k * 0.62, 0.0)
 
 
 ## The podium band in its moiety's colour (her platinum for ■ Raven, her ruby for ◆ Eagle; even: the territory's tint).

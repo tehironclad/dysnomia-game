@@ -3288,3 +3288,63 @@ her contract listing (entropy-ai-pulse `dysnomia-knowledge.js` worldContract / w
   the Core (the drawn surface stands above the height query there). No prints inside the plaza's radius (metal).
 - **Shot:** `--weather=dust:0.9 --view=tracks` (a PREVIEW walk and drive by the ring road, printed at once).
 
+## 89. A season's best round (2026-12-08, WP 15.8)
+
+- **What counts:** the room boards' rounds (`FairBoard`: `🎪` room lines, each checked against its ticket's receipt and
+  replayed), cut by `Season` (100,000 blocks). A round counts for the season its line was posted in, and only if its
+  ticket was bought in that season too. A ticket bought in one season and posted in the next counts for neither (it
+  still counts on the all-time board). So an ended season's board can't change, and its winner stands.
+- **Board:** each wallet's best round in the season, best first; a tie goes to the earlier line (`SeasonBoard.board`).
+- **Where it shows:**
+  - every stall's sign and the golf tee's board: the all-time five, then "THIS SEASON · season N · <name>" and its five
+    (16 lines of ≤ 46 characters);
+  - the midway's and golf's result panels: one line with the season's leader and where you stand;
+  - the identity card: "rounds season N · best <game> <score> (<QING>, block B)" over the rooms read this session, or
+    "—" when none was read.
+- **Pennants:** every ENDED season's winner per game here flies a gold pennant on their tower's mast (up to 3), and
+  their lobby directory adds "★ N SEASON WIN(S)". From this QING's room lines: the same for every viewer.
+- **Season names:** `Season.names` (index → name) is filled when `SkyWeather` reads the season's first block. Until then
+  the label is "season N", never a guessed name.
+- **The site:** `C_LB_TOP` "<qing>/season:<game>" (SERVER.md §5b). The server reads the room lines itself; nothing is
+  submitted.
+- **Measured (2026-12-08):** TehSunFlowrScioety's room has 10 `🎪` lines, all verified, all in season 281: one wallet
+  (0xb900…6343, also its #1 tower) won all seven midway games, so its tower flies 3 pennants and its directory reads
+  "★ 7 SEASON WINS"; season 282 has no round yet. Illinois Coin and mariarahel have no `🎪` lines (blocks
+  28,136,000–28,252,500). A first read of a room with lines takes ~6 s (each ticket's receipt and signer). Check:
+  `tools/live_season.gd [-- --qing=…]`.
+- **Shot:** `--view=pennants [--pennants=N]` (#1's mast; N adds PREVIEW pennants, printed as such); a stall's sign:
+  `--fair=<game> --fair-phase=board`.
+
+## 90. Light you can feel (2026-12-08, WP 15.9)
+
+- **Regolith micro-detail (High and Ultra: `Config` preset key `micro`, terrain uniform `micro`):**
+  - within ~28 m of the eye, a third, finer scale of the same Poly Haven normal scan (4.3× the near tile) under the
+    two scales every level has;
+  - on risers and walls (`steep` > 0.25), the scan is taken side-on (the xy or zy plane by the face's normal), so a
+    slope's face is regolith, not a smear stretched along the slope. Its albedo follows, faded by distance.
+  - No new texture, no parallax (the ridges are geometry; parallax would cost a second pass of samples).
+- **The sun's streak (`SunStreak`, a CanvasLayer under the HUD):**
+  - 96 AU out the sun is a point (the sky shader's disc); the streak is one thin horizontal line through it, the
+    camera's, not the sun's;
+  - drawn only on Forward+ at High and Ultra (`SunStreak.wanted`), only while the sun is up, in front of the eye and
+    clear of anything with a collider (one physics ray every 0.15 s);
+  - its strength is the sun's own light (`DeepFieldSky.sun_strength`): a storm veils it, an eclipse ends it, night has
+    none. `--view=sun` draws it at any level (to judge it).
+- **Shots:** `--view=sun --day-fraction=0.3 --quality=3`; `--view=land_near --quality=3` against `--quality=2`.
+
+
+## 91. One-handed play (2026-12-08, WP 15.10)
+
+- **The ring (`RadialMenu`, on ChatFeed's overlay, so the same in every place with verbs):** hold `radial` (the right
+  mouse button, or the pad's right trigger) and point (mouse or right stick), let go: that slot. A tap (< 0.25 s)
+  leaves it open with the mouse free: click a slot, Esc closes.
+- **Slots:** Use, the Field, the Guide, the levels, the menu (Esc), then this place's `RoomVerbs` (≤ 10 in all).
+  Every slot is an existing action (its press and release go through `Input.parse_input_event`, so remapped keys and
+  every handler follow) or a verb the chat bar takes ("/su"). A verb that needs a word ("go <where>") is not a slot. A
+  key `FirstHour` still hides is not a slot.
+- **Not in `FirstHour.HIDDEN`:** the ring is a way to press keys that are already open, not an extra panel; what the
+  first hour hides never shows on it.
+- While the ring is open the right stick points instead of turning the camera (`RadialMenu.is_open`), and the mouse's
+  motion is taken before the camera sees it.
+- **Shot:** `--radial[=<slot>]` (the ring open, a slot pointed at; nothing fires).
+

@@ -555,7 +555,7 @@ P11 [x] 11.K [x] 11.P1 [x] 11.P2 [x] 11.P3 [x] 11.P4 [x] 11.W1 [x] 11.W2 [x] 11.
 P12 [x] 12.0 [x] 12.1 [x] 12.2 [x] 12.3 [x] 12.4 [x] 12.5 [x] 12.6   (2026-12-05; the player's road: levels first)
 P13 [x] 13.1 [x] 13.2 [x] 13.3 [x] 13.4 [x] 13.5 [x] 13.6 [x] 13.7 [x] 13.8 [x] 13.9 [x] 13.10 [x] 13.11 [x] 13.12 [x] 13.13   (2026-12-07; the spine: your bars are your deck)
 P14 [x] 14.1 [x] 14.2 [x] 14.3 [x] 14.4 [x] 14.5 [x] 14.6   (2026-12-08; WORLD and WAR prep, previews until launch)
-P15 [x] 15.1 [x] 15.2 [x] 15.3 [x] 15.4 [x] 15.5 [x] 15.6 [x] 15.7 [ ] 15.8 [ ] 15.9 [ ] 15.10 [ ] 15.11 [ ] 15.12   (2026-12-08; the town between visits, from the ideas list)
+P15 [x] 15.1 [x] 15.2 [x] 15.3 [x] 15.4 [x] 15.5 [x] 15.6 [x] 15.7 [x] 15.8 [x] 15.9 [x] 15.10 [ ] 15.11 [ ] 15.12   (2026-12-08; the town between visits, from the ideas list)
 ```
 
 ---
@@ -781,16 +781,18 @@ weather): a window's weather comes from its first block's hash, which does not e
   the ground, footprints and vehicle tracks print into it (a ring buffer of stamps per player, local and remote from
   the server's positions; a decal pass on the terrain) and fade with the window. Scenery, not a record: gone at the
   next window and never saved. Shot `--weather=dust:0.9 --view=tracks`.
-- **15.8 A season's best round** [ ] (ideas §7c next). Galactic Golf and the midway keep a per-season board (Season's
+- **15.8 A season's best round** [x] (ideas §7c next; done 2026-12-08, LEARNINGS §89: `SeasonBoard`; the crowd on
+  the roof is not built). Galactic Golf and the midway keep a per-season board (Season's
   100,000-block windows): the best replay-checked `🎪` line per wallet in the window (`FairBoard` already verifies the
   receipt and the replay), shown at the tee and on the identity card; past seasons' winners get a pennant on their
   tower. Served to the site through the pulse node's `C_LB_TOP` (SERVER.md §5b). A crowd on the roof when the server's
   place events say players are up there.
-- **15.9 Light you can feel** [ ] (ideas §3 #13, #14). High and Ultra only, inside the perf budgets (`tools/perf.gd
+- **15.9 Light you can feel** [x] (ideas §3 #13, #14; done 2026-12-08, LEARNINGS §90: no parallax, the ridges are
+  geometry; the sun stays a point at 96 AU with the camera's streak through it). High and Ultra only, inside the perf budgets (`tools/perf.gd
   --quality=3`): a detail normal map on the regolith (the Poly Haven moon set) blended by slope and faded by distance,
   and the sun as a hard disc with one screen-space streak on Forward+ (none on Compatibility). Judged at 1280×720 and
   in the habitats' night colours.
-- **15.10 One-handed play** [ ] (ideas §5 #25). Right-click (or a held pad button) opens a radial: Use, the Field, the
+- **15.10 One-handed play** [x] (ideas §5 #25; done 2026-12-08, LEARNINGS §91: `RadialMenu`). Right-click (or a held pad button) opens a radial: Use, the Field, the
   Guide, the levels, the menu, and this place's `RoomVerbs`. Every slot is an existing action (`ControlsHelp.ACTIONS`),
   so remapping and hints follow. Shot `--radial`.
 - **15.11 Listen with the DJ** [ ] (ideas §4 #19). In the rave arcade and the pub, the player the server marks as DJ

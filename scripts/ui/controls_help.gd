@@ -14,7 +14,7 @@ const ACTIONS := [
 	["vehicle_enter", "Vehicle pad: get in / out (W/S drive, A/D steer, Space hop or lift, Shift boost, Ctrl brake)"], ["vehicle_reset", "Vehicle: back on its wheels"],
 	["chat", "Chat bar anywhere in the territory (Enter send, Esc close); in a hall or the Void: the board"], ["arcade_start", "Arcade, inside a cabinet: play a credit"], ["daily_practice", "Today's challenge (front door card, or today's cabinet, marked TODAY): a free practice run (Enter: a scored try)"], ["arcade_view", "Arcade, inside a cabinet: 3D world / classic screen"], ["table_shoot", "Pool, seated: hold for power, release to strike · fair games: throw / swing / shoot (or Use)"], ["table_hit", "Twenty-One, seated: hit"], ["table_stand", "Twenty-One, seated: stand"], ["table_view", "Seated at a table: overhead / table view"], ["table_lobby", "Seated at a table: the games list (challenge, accept, concede, pay)"], ["fair_post", "Fair game result: post your score to the room (one approval; checked by replay)"], ["bar_menu", "Bar menu (at the counter in Sunny's Pub)"], ["game_help", "In any game, ride or vehicle: how to play and every control again (the strip along the bottom lists the keys)"], ["opportunities", "Opportunities: hot spots, leads in reach, crowns, streak"], ["guide", "Guide: the acts (again: Money, how money works here; again: close)"], ["settings", "Settings"], ["toggle_debug", "Performance overlay: fps, frame time, render scale (again: graphs; again: off)"], ["controls_help", "This list"],
 	["chat_history", "Room chat history (scroll; hover a line for its block)"], ["chat_dock", "Fold / unfold the room chat dock (folded: an unread count)"], ["chat_source", "Chat dock: the room's lines / Sunny's Pub on Telegram (when the game server bridges it; free, not on chain)"],["chat_quick_1", "Quick line 1 into the chat bar (2–4: more; Enter sends)"], ["chat_recall_prev", "Chat bar: recall the previous line"], ["chat_mode", "Chat bar: say (free) / Telegram (free, when the server bridges it) / post (on chain)"], ["push_to_talk", "Push to talk (online voice; turn the mic on in Settings · Online & voice)"],
-	["music_next", "Your music: next track (put .ogg / .mp3 / .wav files in the music folder: Settings · Music)"], ["music_prev", "Your music: previous track"], ["music_toggle", "Your music: pause / play"], ["photo_mode", "Photo mode: a free camera, the HUD hidden, a frame with the block; E saves a PNG to the photos folder (Esc menu › Photos)"], ["emote_wave", "Wave (emotes: others online see them; moving ends a held one)"], ["emote_dance", "Dance (again: stop)"], ["emote_sit", "Sit down where you stand (again: stand up)"], ["emote_talk", "Talk with your hands (again: stop)"], ["emote_motion", "Her basins' motions: each cleared basin teaches one (again: the next)"], ["notifications", "Notifications: game invites, stakes and wagers; who is online (invite them to pool or Twenty-One, or ask them to join you)"], ["activity_feed", "Fold / unfold the activity feed (online players' actions, under the territory card)"], ["act_tracker", "Fold / unfold \"What to do here\" (top right; a click on its title does the same)"],
+	["music_next", "Your music: next track (put .ogg / .mp3 / .wav files in the music folder: Settings · Music)"], ["music_prev", "Your music: previous track"], ["music_toggle", "Your music: pause / play"], ["photo_mode", "Photo mode: a free camera, the HUD hidden, a frame with the block; E saves a PNG to the photos folder (Esc menu › Photos)"], ["emote_wave", "Wave (emotes: others online see them; moving ends a held one)"], ["emote_dance", "Dance (again: stop)"], ["emote_sit", "Sit down where you stand (again: stand up)"], ["emote_talk", "Talk with your hands (again: stop)"], ["emote_motion", "Her basins' motions: each cleared basin teaches one (again: the next)"], ["notifications", "Notifications: game invites, stakes and wagers; who is online (invite them to pool or Twenty-One, or ask them to join you)"], ["activity_feed", "Fold / unfold the activity feed (online players' actions, under the territory card)"], ["act_tracker", "Fold / unfold \"What to do here\" (top right; a click on its title does the same)"], ["radial", "One-handed: hold for a ring (Use, the Field, Guide, levels, menu, this place's verbs); point and let go. A tap: click a slot"],
 ]
 
 const COLS := 3  # three columns: the list fits a 720p screen at the type floor
@@ -63,7 +63,7 @@ static func rows(hide: Dictionary = {}) -> Array:
 
 
 ## The gamepad, in one line (the bindings live in project.godot beside the keys).
-const PAD_LINE := "left stick move · right stick look · A jump · X use · Y fly · LS sprint · RS camera · LB crouch · RB flashlight · D-pad: guide, controls, how drawn, opportunities · Back the Field · Start the menu (settings are in it) · B back"
+const PAD_LINE := "left stick move · right stick look · A jump · X use · Y fly · LS sprint · RS camera · LB crouch · RB flashlight · D-pad: guide, controls, how drawn, opportunities · Back the Field · Start the menu (settings are in it) · B back · RT (held) the ring: point with RS"
 
 
 ## The gamepad button or stick bound to an action, as a short name ("A", "LS↑"); "" if none.
@@ -71,11 +71,13 @@ static func pad_of(action: String) -> String:
 	if not InputMap.has_action(action):
 		return ""
 	const BUTTONS := {0: "A", 1: "B", 2: "X", 3: "Y", 4: "Back", 6: "Start", 7: "LS", 8: "RS", 9: "LB", 10: "RB", 11: "D-pad up", 12: "D-pad down", 13: "D-pad left", 14: "D-pad right"}
-	const AXES := {0: "LS", 1: "LS", 2: "RS", 3: "RS"}
+	const AXES := {0: "LS", 1: "LS", 2: "RS", 3: "RS", 4: "LT", 5: "RT"}
 	for e in InputMap.action_get_events(action):
 		if e is InputEventJoypadButton and BUTTONS.has(e.button_index):
 			return String(BUTTONS[e.button_index])
 		if e is InputEventJoypadMotion and AXES.has(e.axis):
+			if e.axis >= 4:
+				return String(AXES[e.axis])  # a trigger: held, no direction
 			var arrows := ["←", "→"] if e.axis % 2 == 0 else ["↑", "↓"]
 			return String(AXES[e.axis]) + (arrows[0] if e.axis_value < 0.0 else arrows[1])
 	return ""

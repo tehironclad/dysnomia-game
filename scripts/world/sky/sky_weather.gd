@@ -152,6 +152,9 @@ func _poll() -> void:
 			if rs.get("ok", false) and rs["result"] is Dictionary:
 				_season_i = si
 				season_text = Season.label(head, String(rs["result"].get("hash", "")))
+				var sn := Season.name_of(String(rs["result"].get("hash", "")))
+				if sn != "":
+					Season.names[si] = sn  # SeasonBoard's signs name it too
 				season_changed.emit(season_text)
 		var w := WeatherForecast.window_of(head)
 		if w != _window:

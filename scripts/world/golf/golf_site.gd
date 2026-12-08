@@ -580,6 +580,9 @@ func refresh_boards() -> void:
 			room += "no verified rounds yet: post yours"
 		else:
 			room += "\n".join(rows)
+		var season := SeasonBoard.panel_line(st, "golf", Wallet.address)
+		if season != "":
+			room += "\n\n" + season
 		_p_source.text = FairBoard.source_text(st, b)
 	var local := "THIS COMPUTER (not on chain)\n"
 	var lb := ArcadeScores.board(_qing, "golf")

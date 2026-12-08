@@ -116,10 +116,10 @@ const QUALITY_PRESETS: Array[Dictionary] = [
 		"far": 0.0, "fog_far": false, "crowd": 0.75, "particles": 0.75, "mesh_step": 2, "nb_step": 1},
 	{"ssao": true, "ssil": true, "ssr": true, "glow": true, "volumetric_fog": false, "shadow_distance": 120.0, "shadow_splits": 4, "msaa": Viewport.MSAA_2X,
 		"scale": 1.0, "scale_min": 0.7, "scale_max": 1.0, "budget_mp": 3.7, "shadows": true, "simple_sky": false, "detail": 1.0,
-		"far": 0.0, "fog_far": false, "crowd": 1.0, "particles": 1.0, "mesh_step": 2, "nb_step": 1},
+		"far": 0.0, "fog_far": false, "crowd": 1.0, "particles": 1.0, "mesh_step": 2, "nb_step": 1, "micro": 1.0},
 	{"ssao": true, "ssil": true, "ssr": true, "sdfgi": true, "glow": true, "volumetric_fog": true, "shadow_distance": 320.0, "shadow_splits": 4, "msaa": Viewport.MSAA_4X,
 		"scale": 1.0, "scale_min": 0.85, "scale_max": 1.0, "budget_mp": 8.3, "shadows": true, "simple_sky": false, "detail": 1.0,
-		"far": 0.0, "fog_far": false, "crowd": 1.0, "particles": 1.0, "mesh_step": 2, "nb_step": 1, "far_min": 1800.0, "shadow_atlas": 8192, "ultra_fx": true},
+		"far": 0.0, "fog_far": false, "crowd": 1.0, "particles": 1.0, "mesh_step": 2, "nb_step": 1, "far_min": 1800.0, "shadow_atlas": 8192, "ultra_fx": true, "micro": 1.0},
 ]
 
 ## Frame-rate follow: a 10 s window, after a 12 s settle on every new scene.
@@ -748,6 +748,7 @@ func apply() -> void:
 		RenderingServer.environment_set_ssil_quality(RenderingServer.ENV_SSIL_QUALITY_HIGH if ultra else RenderingServer.ENV_SSIL_QUALITY_MEDIUM, not ultra, 0.5, 4, 50.0, 300.0)
 	if is_instance_valid(_terrain_material):
 		_terrain_material.set_shader_parameter("detail_strength", float(p["detail"]))
+		_terrain_material.set_shader_parameter("micro", float(p.get("micro", 0.0)))  # High and Ultra: the regolith's micro-detail (WP 15.9)
 		_terrain_material.set_shader_parameter("ground_lift", 4.0 if compat else 1.0)
 	if is_instance_valid(_sky_material):
 		_sky_material.set_shader_parameter("simple", bool(p["simple_sky"]))

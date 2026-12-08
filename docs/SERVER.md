@@ -208,6 +208,13 @@ It connects as a guest (it never joins a room, so nobody sees it), sends `C_INFO
 signed-in counts per territory, and the boards. That is one extra connection. Players' game settings
 (F2 → Chain → Site API) can point at the node's address as well as at the site.
 
+**Season boards (WP 15.8).** `C_LB_TOP` with the board id `<qing>/season:<game>` (game: `golf`, `engine` or one of the
+midway's seven) answers this season's best round per wallet at that QING. Nothing is submitted for it: the server reads
+the QING's room lines from the chain and replays each `🎪` line from its ticket (`FairBoard.read`, as every client does),
+then cuts them by season (`SeasonBoard`: a round counts for the season it was posted in, only if its ticket was bought
+in it too). Rows have the shape of the other boards; `check` says "verified: room line replayed from its ticket (season
+N, to block B)". A failed read answers `ok: false` with the reason, never an empty board in its place.
+
 ## 5c. Telegram: bridge Sunny's Pub to the game
 
 The game server can bridge **one Telegram group** (Sunny's Pub) both ways: the group's lines show in the game

@@ -296,6 +296,12 @@
   Tracks in the dust (WP 15.7, LEARNINGS §88, `DustTracks`): while a storm's dust lies settled, you, remote players and driven
   wheeled/tracked vehicles print into it (pure `advance`; one MultiMesh, `dust_track.gdshader`); gone with the dust, never saved.
   Shot `--weather=dust:0.9 --view=tracks`.
+  A season's best round (WP 15.8, LEARNINGS §89, `SeasonBoard`): the room boards cut by `Season` (a round counts where its line
+  AND its ticket fall), on the stall signs, result panels and identity card; ended seasons' winners fly pennants on their towers;
+  the site asks `C_LB_TOP` "<qing>/season:<game>". Check `tools/live_season.gd`; shot `--view=pennants [--pennants=N]`.
+  Light you can feel (WP 15.9, LEARNINGS §90): High/Ultra regolith micro-detail (preset `micro`) and `SunStreak` (Forward+ at High+;
+  shot `--view=sun --day-fraction=0.3`). One-handed play (WP 15.10, LEARNINGS §91): `RadialMenu` (hold `radial`: right button / RT;
+  slots = existing actions + `RoomVerbs`, none FirstHour hides); shot `--radial[=<slot>]`.
   Shots: `--session=0x… --away-since=<block>` (front door, or a territory's arrival card), `--alert-replay=N` (a
   territory: real lines through the mention path), `--alert-panel`.
 - Telegram bridge (`scripts/net/telegram/`, `docs/SERVER.md` §5c owner steps + §8d, LEARNINGS §18): only the game SERVER

@@ -45,6 +45,7 @@ extends SceneTree
 ##       the active 3D camera from where the view put it: dolly = forward by amt m, orbit = amt degrees around
 ##       the point --move-pivot m ahead, crane = up by amt m still facing that point, pan = turn amt degrees.
 ##       Linear. For trailers: run with --write-movie <abs dir>/f.png --fixed-fps 30 and keep the last --frames)
+##       [--radial[=<slot>]] (WP 15.10: the one-handed ring open over the scene, a slot pointed at; nothing is done)
 ##       [--hide-ui] (hide every 2D layer while the frames run: a clean picture for a trailer)
 ##       [--away-since=<block>] (with --session: the "while you were away" card, the baseline read from the chain
 ##       at that block, labelled PREVIEW; front door: the right column; a territory: the arrival card. Nothing stored)
@@ -71,6 +72,7 @@ var _classic := false
 var _seat := ""
 var _seat_phase := "aim"
 var _near := ""
+var _radial := -2  ## WP 15.10: the ring, pointed at this slot (-1 none; -2 off)
 var _near_back := 2.2  ## --near-back=<m>: how far in front of the cabinet to stand
 var _fair := ""
 var _fair_phase := "play"
@@ -148,6 +150,8 @@ func _initialize() -> void:
 		elif a.begins_with("--fair-codes="):
 			for c in a.substr(13).split(","):
 				_fair_codes.append(int(c))
+		elif a == "--radial" or a.begins_with("--radial="):
+			_radial = int(a.substr(9)) if a.begins_with("--radial=") else 2
 		elif a.begins_with("--near="):
 			_near = a.substr(7)
 		elif a.begins_with("--near-back="):
@@ -391,6 +395,21 @@ func _run() -> void:
 		if fs:
 			fs.preview_game(_fair, _fair_phase, _fair_codes)
 			await create_timer(2.5).timeout
+	if _radial > -2:
+		var ch = root.get_node_or_null("ChatFeed")
+		var t0 := Time.get_ticks_msec()
+		while ch and not (ch.get("verb_handler") as Callable).is_valid() and Time.get_ticks_msec() - t0 < 60000:
+			await process_frame
+		var rm = ch.hud.get("radial") if ch and ch.hud else null
+		if rm:
+			rm.open(String(ch.get("verb_place")))
+			rm.set_process(false)  # held still for the picture: nothing fires
+			if _radial >= 0 and _radial < (rm.get("slots") as Array).size():
+				var n := (rm.get("slots") as Array).size()
+				rm.set("_vec", Vector2(sin(TAU * _radial / n), -cos(TAU * _radial / n)) * 120.0)
+				rm.set("picked", _radial)
+			rm.queue_redraw()
+			print("[Radial] %d slots at %s: %s" % [(rm.get("slots") as Array).size(), ch.get("verb_place"), ", ".join((rm.get("slots") as Array).map(func(x): return String(x["words"])))])
 	if _chat != "" or _chat_replay > 0 or _party != "":
 		await _chat_preview()
 	if _field_search != "" or not _field_filter.is_empty():

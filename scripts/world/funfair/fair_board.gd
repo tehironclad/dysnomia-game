@@ -242,6 +242,11 @@ static func source_text(st: Dictionary, board: Dictionary) -> String:
 
 # --- Reading the chain ------------------------------------------------------------------------
 
+## Every QING's last read (qing → state), for SeasonBoard.best_of.
+static func states() -> Dictionary:
+	return _state
+
+
 ## The last read of a QING's score lines ({} before the first read).
 static func state_of(qing: String) -> Dictionary:
 	return _state.get(qing.to_lower(), {})
@@ -320,9 +325,11 @@ static func sign_text(game: String, st: Dictionary) -> String:
 	if not st.get("ok", false) and st.get("rows", []).is_empty():
 		return head + "\n—\n(the room's lines could not be read)"
 	var b := compile(st.get("rows", []), game)
-	var rows := lines(b["top"])
+	var rows := lines(b["top"], SeasonBoard.TOP)
 	var body := "\n".join(rows) if not rows.is_empty() else "no verified scores yet\nplay a paid round, then post it"
-	var foot := "\nblocks %s–%s" % [ArcadeScores.grouped(FROM_BLOCK), ArcadeScores.grouped(int(st.get("scanned_to", 0)))]
+	var to := int(st.get("scanned_to", 0))
+	var foot := "\nblocks %s–%s" % [ArcadeScores.grouped(FROM_BLOCK), ArcadeScores.grouped(to)]
 	if int(b["unverified"]) > 0:
 		foot += " · %d unverified dropped" % int(b["unverified"])
-	return head + "\n" + body + "\n" + foot
+	# This season's best rounds under the all-time five (WP 15.8): 16 lines in all, the sign's face
+	return head + "\n" + body + "\n\n" + SeasonBoard.sign_part(game, st) + foot

@@ -552,6 +552,9 @@ func _handle(p: Peer, msg: PackedByteArray, now: float) -> void:
 				return
 			var b := NetProto.json_body(msg)
 			var board := Leaderboards.clean_board(NetProto.str_of(b.get("board", "")))
+			if SeasonBoard.server_board(board) != {}:  # "<qing>/season:<game>": read from the room's lines (WP 15.8)
+				_season_top(p, NetProto.int_of(b.get("req", 0)), board, NetProto.int_of(b.get("n", 10)))
+				return
 			_send(p, NetProto.json_msg(NetProto.S_LB, {"req": NetProto.int_of(b.get("req", 0)), "ok": board != "", "board": board,
 				"rows": lb.top(board, NetProto.int_of(b.get("n", 10))) if board != "" else [], "error": "" if board != "" else "bad board id"}))
 		NetProto.C_LB_SUBMIT:
@@ -1006,6 +1009,19 @@ func _save_tokens() -> void:
 
 
 # ── leaderboards ───────────────────────────────────────────────────────────
+
+## A season's board for the site (WP 15.8, SERVER.md §5b): this QING's room lines replayed (FairBoard), cut to the season
+## running at the head (SeasonBoard). Read from the chain as every client reads it; nothing submitted, nothing kept here.
+func _season_top(p: Peer, req: int, board: String, n: int) -> void:
+	var sb := SeasonBoard.server_board(board)
+	var st: Dictionary = await FairBoard.read(String(sb["qing"]))
+	if not _peers.has(p.id):
+		return
+	var ok: bool = st.get("ok", false) or not st.get("rows", []).is_empty()
+	_send(p, NetProto.json_msg(NetProto.S_LB, {"req": req, "ok": ok, "board": board,
+		"rows": SeasonBoard.server_rows(st, String(sb["game"]), clampi(n, 1, 100)) if ok else [],
+		"error": "" if ok else String(st.get("error", "the room's lines could not be read"))}))
+
 
 func _lb_submit(p: Peer, b: Dictionary, now: float) -> void:
 	var req := NetProto.int_of(b.get("req", 0))

@@ -256,6 +256,9 @@ func _run() -> void:
 	ok(not gsub.get("ok", true), "a guest can't submit (%s)" % gsub.get("error"))
 	var fair: Dictionary = await a.lb_submit(ROOM + "/fair:striker", {"score": 999999999, "tx": "0x" + "ab".repeat(32)})
 	ok(not fair.get("ok", true), "a fair score above the game's maximum is refused (%s)" % fair.get("error"))
+	var season: Dictionary = await g.lb_top(ROOM + "/season:golf", 10)  # WP 15.8: read from the room's lines, never submitted
+	ok((season.get("ok", false) and season.get("rows") is Array) or (not season.get("ok", true) and String(season.get("error", "")) != ""),
+		"a season board answers from the chain, or says why not: %s" % ("%d row(s)" % (season["rows"] as Array).size() if season.get("ok", false) else String(season.get("error", ""))))
 	var top: Dictionary = await b.lb_top(board, 10)
 	ok(top.get("ok", false) and top["rows"].size() == 1 and int(top["rows"][0]["score"]) == 4200 and top["rows"][0]["wallet"] == a.wallet, "B reads the board: one real row")
 	ok(await wait_until(func(): return not got_ev("B", "record", a.wallet).is_empty(), 3.0), "B is told A set a new #1 on the board (record event)")

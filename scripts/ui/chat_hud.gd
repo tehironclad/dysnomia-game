@@ -11,6 +11,7 @@ const LAYER := 11  # just above the HUD (10); panels, seats and dives cover it
 var feed: ChatFeedPanel
 var bar: ChatBar
 var _root: Control
+var radial: RadialMenu
 
 
 func _ready() -> void:
@@ -20,6 +21,9 @@ func _ready() -> void:
 	_root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_root.theme = DeepFieldTheme.get_theme()
 	add_child(_root)
+	radial = RadialMenu.new()  # one-handed play (WP 15.10): held right button or right trigger
+	radial.name = "Radial"
+	_root.add_child(radial)
 	# The dock: bottom-left, the HUD's chat corner (HudLayout). The bar opens
 	# under it and pushes it up; the history opens in the middle of the screen.
 	feed = ChatFeedPanel.new()
@@ -114,6 +118,10 @@ func _unhandled_input(event: InputEvent) -> void:
 	if feed.is_history_open() and event.is_action_pressed("ui_cancel"):
 		get_viewport().set_input_as_handled()
 		feed.toggle_history()
+		return
+	if event.is_action_pressed("radial") and ChatFeed.verb_handler.is_valid() and not radial.visible:
+		get_viewport().set_input_as_handled()
+		radial.open(ChatFeed.verb_place)
 		return
 	if not ChatFeed.bar_allowed():
 		return

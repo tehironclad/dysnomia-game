@@ -338,6 +338,7 @@ func refresh() -> void:
 		ps.has_yue(), rec.block if rec != null else -1)
 	_lines.tooltip_text = "wallet %s\nLAU %s\nYUE %s" % [w, ps.lau if ps.has_lau() else "—", ps.yue if ps.has_yue() else "—"]
 	var trail_line := Journey.card_line(JourneyBook.current(w), JourneyBook.past(w), ControlsHelp.key_of("journey"))
+	trail_line += "\n" + _season_line(w, ps.block)
 	_lines.text = "wallet %s\nLAU    %s\nYUE    %s\nSoul %s · Aura %s\n%s\n%s\n%s\n%s\nblock %d" % [
 		AccessGates.short(w), AccessGates.short(ps.lau) if ps.has_lau() else "— (none registered)", AccessGates.short(ps.yue) if ps.has_yue() else "— (not started)",
 		ps.soul if ps.soul != "" else "—", ps.aura if ps.aura != "" else DeepField.aura(w), side_line, trait_line, larva_line, trail_line, ps.block]
@@ -357,6 +358,20 @@ func refresh() -> void:
 			b["dot"].add_theme_color_override("font_color", VERDICT_COLOR.get(v["verdict"], DeepFieldTheme.MUTED))
 			b["plate"].modulate = Color(1, 1, 1, 1.0 if v["verdict"] in ["ok", "thin", "round"] else 0.45)  # lit when held
 			b["detail"].text = "%s · %s" % [v["verdict"], v["detail"]]
+
+
+## A season's best round (WP 15.8): your best verified round this season in the rooms read this session.
+func _season_line(w: String, block: int) -> String:
+	var states := FairBoard.states()
+	var read := 0
+	var to := block
+	for q in states:
+		if states[q].get("ok", false) or not states[q].get("rows", []).is_empty():
+			read += 1
+			to = maxi(to, int(states[q].get("scanned_to", 0)))
+	var best := SeasonBoard.best_of(states, w, Season.index(to))
+	var where := String(Registry.get_territory(String(best["qing"])).get("name", "")) if not best.is_empty() else ""
+	return "rounds " + SeasonBoard.card_line(best, Season.label_known(to), read, where)
 
 
 ## Your package (Qingdom.player): the LAU's once it is read, the wallet's when there is no LAU; "—" while reading

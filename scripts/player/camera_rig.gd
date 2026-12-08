@@ -96,6 +96,8 @@ func _unhandled_input(event: InputEvent) -> void:
 func _process(delta: float) -> void:
 	# Arrow keys / right stick look (any time, including while running).
 	var look := Input.get_vector("look_left", "look_right", "look_up", "look_down")
+	if RadialMenu.is_open:
+		look = Vector2.ZERO  # the right stick points at the ring's slots (WP 15.10)
 	if look.length() > 0.05:
 		var invert_mult: float = -1.0 if Config and Config.invert_y else 1.0
 		if _camera_mode == CameraMode.FIRST_PERSON:

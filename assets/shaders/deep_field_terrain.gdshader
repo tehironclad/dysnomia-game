@@ -45,6 +45,8 @@ uniform int dev_tier = 0;
 uniform float dev_energy = 0.0;      // Epibar total, 0..1
 uniform float detail_scale = 0.18;   // tiles per metre (≈ 5.5 m tiles)
 uniform float detail_strength = 1.0;
+uniform float micro = 0.0;           // High and Ultra (Config "micro"): a third, fine regolith scale at the eye, and the
+                                     // risers' faces sampled side-on (no stretched texture on slopes). WP 15.9.
 uniform float ground_lift = 1.0;     // >1 on the Compatibility renderer, which lights darker
 uniform float relief_light = 1.0;    // faint light on risers and walls, so the relief reads at night
 uniform float grain_strength = 1.0;  // the woodcut grain (0 = off)
@@ -329,8 +331,26 @@ void fragment() {
 	float eye_f = 1.0 - smoothstep(25.0, 110.0, dist);
 	albedo = mix(albedo, albedo * 0.4 + rg * mix(0.25, 0.42, eye_f) * (1.0 - on_ink), near_f);
 	vec3 nm = mix(texture(regolith_normal, uv1).rgb, texture(regolith_normal, uv2).rgb, 0.35);
+	if (micro > 0.0) {
+		// Light you can feel (WP 15.9): at the eye, a fine third scale of the same scan (grains and pebbles under the
+		// boots), and on the risers the scan taken side-on, so a slope's face is regolith, not a smear.
+		float close_f = (1.0 - smoothstep(4.0, 28.0, dist)) * micro;
+		vec3 fine = texture(regolith_normal, world_pos.xz * detail_scale * 4.3 + vec2(0.13, 0.57)).rgb;
+		// Added, not mixed (a whiteout blend): mixing two normal maps' colours averages toward flat.
+		vec3 a = nm * 2.0 - 1.0;
+		vec3 b = fine * 2.0 - 1.0;
+		nm = normalize(vec3(a.xy + b.xy * close_f * 0.9, a.z * mix(1.0, b.z, close_f))) * 0.5 + 0.5;
+		float side_f = smoothstep(0.25, 0.7, steep) * micro;
+		if (side_f > 0.0) {
+			vec2 side_uv = (abs(wn.x) > abs(wn.z) ? world_pos.zy : world_pos.xy) * detail_scale * 1.6;
+			vec3 sa = nm * 2.0 - 1.0;
+			vec3 sb = texture(regolith_normal, side_uv).rgb * 2.0 - 1.0;
+			nm = normalize(mix(sa, vec3(sa.xy + sb.xy, sa.z * sb.z), side_f)) * 0.5 + 0.5;
+			albedo = mix(albedo, albedo * 0.55 + texture(regolith_albedo, side_uv).rgb * 0.3 * (1.0 - on_ink), side_f * near_f * 0.6);
+		}
+	}
 	NORMAL_MAP = mix(vec3(0.5, 0.5, 1.0), nm, near_f);
-	NORMAL_MAP_DEPTH = 1.2 + 0.8 * eye_f;
+	NORMAL_MAP_DEPTH = 1.2 + 0.8 * eye_f + 0.5 * micro * (1.0 - smoothstep(4.0, 28.0, dist));
 	// Relief: risers and walls catch a faint edge light in the quarter's kingdom tint (from the geometry only),
 	// so the land's shape reads at night.
 	light += kt * steep * 0.05 * relief_light * glow;

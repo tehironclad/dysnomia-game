@@ -144,6 +144,10 @@ func _ready() -> void:
 	sky.setup(terrain.params, String(territory["address"]), territory)
 	sky.set_latitude(terrain.habitat.get("climate", {}))  # the sun's path tilts with the latitude (Habitat)
 	Config.register_sky(sky.material)
+	var streak := SunStreak.new()  # the sun's one streak (WP 15.9: Forward+ at High and Ultra)
+	streak.name = "SunStreak"
+	add_child(streak)
+	streak.setup(sky)
 	LoadProfile.mark("sky")
 	Config.auto_changed.connect(func(t): hud.ticker(t, DeepFieldTheme.ICE, 14.0))
 	core.build(terrain.params, territory, terrain.heightfield.core_height)
@@ -848,6 +852,13 @@ func _frame(view: String) -> void:
 		camera.global_position = at + Vector3(10.0, th * 0.35 + 2.0, 13.0)
 		camera.look_at(at + Vector3(0, th * 0.5, 0))
 		camera.fov = 60.0
+	elif view == "pennants" and columns:  # the leader's mast top: its season pennants (WP 15.8; --pennants=N previews them)
+		var t := columns.tower_of(String(state.board[0]["wallet"])) if state and not state.board.is_empty() else {}
+		var at := (t["root"] as Node3D).global_position if not t.is_empty() else core.to_global(Vector3(0, 0, -36))
+		var th: float = t.get("height", 12.0) if not t.is_empty() else 12.0
+		camera.global_position = at + Vector3(7.0, th + 3.5, 8.0)
+		camera.look_at(at + Vector3(0, th + 1.8, 0))
+		camera.fov = 55.0
 	elif view == "tracks" and dust_tracks:  # prints in the settled dust (WP 15.7; with --weather=dust:0.9, a PREVIEW walk + drive)
 		var c := Vector3(core.global_position.x, 0.0, core.global_position.z)
 		var at := Vector2(c.x + 4.0, c.z + CoreDressing.PLAZA_R + 14.0)
@@ -914,7 +925,8 @@ func _on_state_changed() -> void:
 	if state.total_hypobar.has_value():
 		columns.update_board(state.board, state.block, Session.wallet)
 		_read_etch()
-		if view_mode.begins_with("tower_etch") or view_mode == "tower_close":
+		_read_pennants()
+		if view_mode.begins_with("tower_etch") or view_mode in ["tower_close", "pennants"]:
 			_frame(view_mode)  # the towers stand only once the board is read: frame the leader's now
 	if Session.wallet != "":  # your streak (PlayerRecord, YUE mint logs): a flame on your tower from 3 days
 		columns.set_streak(Session.wallet, Session.record.current if Session.record != null and Session.record.ok else 0)
@@ -1805,6 +1817,44 @@ func _read_etch(force: bool = false) -> void:
 		columns.set_su_here(r["by"], int(r["head"]))
 	else:
 		print("[TowerEtch] — (%s): the towers etch their floors only" % r.get("error", "unread"))
+
+
+var _pennants_at := -1e9
+var _pennants_busy := false
+
+
+## A season's best round (WP 15.8): past seasons' winners here (this QING's room lines, replayed: FairBoard) fly a
+## pennant per win on their towers. Read on arrival, then at most every ETCH_EVERY_S (FairBoard reads only newer lines).
+func _read_pennants() -> void:
+	if _pennants_busy or columns == null:
+		return
+	var now := Time.get_ticks_msec() / 1000.0
+	if now - _pennants_at < ETCH_EVERY_S:
+		return
+	_pennants_busy = true
+	_pennants_at = now
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--pennants=") and Levels.tool_run():
+			_preview_pennants = clampi(int(a.substr(11)), 0, BarColumns.PENNANTS_SHOWN)
+	var st: Dictionary = await FairBoard.read(String(territory.get("address", "")))
+	_pennants_busy = false
+	if not is_inside_tree() or columns == null:
+		return
+	if st.get("ok", false) or not st.get("rows", []).is_empty():
+		var by := SeasonBoard.pennants(st.get("rows", []), SeasonBoard.games(), int(st.get("scanned_to", 0)))
+		if _preview_pennants > 0 and state and not state.board.is_empty():  # tools: --pennants=N (PREVIEW, never a claim)
+			var w := String(state.board[0]["wallet"]).to_lower()
+			by[w] = (by.get(w, []) as Array).duplicate()  # PREVIEW ones after any real wins
+			for k in _preview_pennants:
+				by[w].append({"season": Season.index(int(st.get("scanned_to", 0))) - 1 - k, "game": "golf"})
+			print("[SeasonBoard] PREVIEW: %d pennant(s) on #1's tower (not a real win)" % _preview_pennants)
+		columns.set_pennants(by)
+		print("[SeasonBoard] season winners here: %d wallet(s) · blocks to %d" % [by.size(), int(st.get("scanned_to", 0))])
+	else:
+		print("[SeasonBoard] — (%s): no pennants" % String(st.get("error", "the room's lines could not be read")))
+
+
+var _preview_pennants := 0
 
 
 ## Tools (WP 15.7): once a previewed storm's dust lies (--weather=dust:…), print a PREVIEW walk and drive near `at`.

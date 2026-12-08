@@ -12,6 +12,8 @@ const FIRST := ["Quiet", "Bright", "Long", "Hollow", "Still", "Gilded", "Far", "
 const SECOND := ["Lattice", "Filament", "Orbit", "Tide", "Ember", "Prime", "Crater", "Beacon", "Cycle", "Ridge",
 	"Signal", "Harbour", "Terrace", "Compass", "Meridian", "Furnace", "Plinth", "Column", "Window", "Shoal"]
 
+static var names := {}  ## season index → its name, once a reader (SkyWeather) has read its first block's hash
+
 
 static func index(block: int) -> int:
 	return maxi(0, block) / SEASON_BLOCKS
@@ -38,3 +40,9 @@ static func label(block: int, hash_hex: String) -> String:
 ## Blocks until the next season.
 static func blocks_left(block: int) -> int:
 	return (index(block) + 1) * SEASON_BLOCKS - maxi(0, block)
+
+
+## "season 281 · Quiet Lattice" when that season's name has been read this session, else "season 281".
+static func label_known(block: int) -> String:
+	var i := index(block)
+	return "season %d%s" % [i, (" · " + String(names[i])) if names.has(i) else ""]

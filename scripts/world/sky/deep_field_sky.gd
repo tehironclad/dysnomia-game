@@ -253,6 +253,16 @@ func set_latitude(climate: Dictionary) -> void:
 		_place_sun(_last_fraction)
 
 
+## Toward the sun (unit), and how much of its full light reaches the ground now (0 below the horizon, veiled by a storm,
+## dark in an eclipse). For SunStreak (WP 15.9).
+func sun_toward() -> Vector3:
+	return _sun.global_transform.basis.z.normalized() if _sun and _sun.is_inside_tree() else Vector3.ZERO
+
+
+func sun_strength() -> float:
+	return clampf(_sun.light_energy / SUN_MAX_ENERGY, 0.0, 1.0) if _sun and _sun.visible else 0.0
+
+
 ## Sun path: one turn per Dysnomia day around a tilted axis; noon at 0.5.
 func _place_sun(frac: float) -> void:
 	if _sun == null:
