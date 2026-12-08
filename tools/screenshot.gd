@@ -47,6 +47,7 @@ extends SceneTree
 ##       the point --move-pivot m ahead, crane = up by amt m still facing that point, pan = turn amt degrees.
 ##       Linear. For trailers: run with --write-movie <abs dir>/f.png --fixed-fps 30 and keep the last --frames)
 ##       [--radial[=<slot>]] (WP 15.10: the one-handed ring open over the scene, a slot pointed at; nothing is done)
+##       [--search=<object>[:<typed line>]] (WP 17.2: stand facing a town object: its mote, the prompt; "monolith:> read the monolith" runs her verb, the bear says it)
 ##       [--hide-ui] (hide every 2D layer while the frames run: a clean picture for a trailer)
 ##       [--away-since=<block>] (with --session: the "while you were away" card, the baseline read from the chain
 ##       at that block, labelled PREVIEW; front door: the right column; a territory: the arrival card. Nothing stored)
@@ -107,6 +108,7 @@ var _meeting := ""  # WP 15.2: now|soon|upcoming, a PREVIEW meeting in this room
 var _note_actions := ""  # WP 15.1: panel|toast, PREVIEW notes of each kind with their one button
 var _radar := ""  ## --radar=here|dysnomia: the radar shown in that mode (WP 12.2)
 var _levels := false  ## --levels: the beginning levels panel (WP 12.1), for this --session wallet or none
+var _search := ""  ## --search=<object>[:<typed line>]: WP 17.2, stand facing a town object (its mote, prompt); a line runs her verb
 var _pack := ""  ## --pack[=<typed line>]: your pack (F11; WP 17.1), or a typed pack verb's result (e.g. --pack="> put 1 fornax in lau")
 var _report := false  ## --report: your report card (F9): Iris, Thistle, Report Card (real reads with --session=0x…)
 var _guide := ""  ## --guide=acts|money|cascade|notes: the territory's Guide on that page (cascade reads with --session)
@@ -220,6 +222,8 @@ func _initialize() -> void:
 			_levels = true
 		elif a == "--report":
 			_report = true
+		elif a.begins_with("--search="):
+			_search = a.substr(9)
 		elif a == "--pack" or a.begins_with("--pack="):
 			_pack = "> i" if a == "--pack" else a.substr(7)
 		elif a.begins_with("--journey="):
@@ -414,6 +418,21 @@ func _run() -> void:
 		if fs:
 			fs.preview_game(_fair, _fair_phase, _fair_codes)
 			await create_timer(2.5).timeout
+	if _search != "" and current_scene and current_scene.has_method("preview_search"):
+		var t0s := Time.get_ticks_msec()
+		while not bool(current_scene.get("is_built")) and Time.get_ticks_msec() - t0s < 120000:
+			await process_frame
+		for i in 240:  # the territory's state and the room's board read first
+			await process_frame
+		var chs = root.get_node("ChatFeed")
+		if chs.hud and chs.hud.get("bear"):
+			chs.hud.bear.hold = true  # the bear's line stays for the picture
+		var said: String = await current_scene.preview_search(_search.get_slice(":", 0), _search.substr(_search.get_slice(":", 0).length() + 1) if _search.contains(":") else "")
+		var ts = current_scene.get("town_search")
+		print("[shot] search: %s → %s · focus %s · cels %s" % [_search, said if said != "" else "(the bear said it)",
+			str(ts.focused()) if ts else "—", str(ts.finds.map(func(f): return "%d:%s.%s%s" % [f.n, f.obj, f.verb, (" needs %d" % f.needs) if f.needs else ""])) if ts else "—"])
+		for i in 20:
+			await process_frame
 	if _radial > -2:
 		var ch = root.get_node_or_null("ChatFeed")
 		var t0 := Time.get_ticks_msec()

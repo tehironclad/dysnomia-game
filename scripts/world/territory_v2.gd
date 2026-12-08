@@ -56,6 +56,10 @@ var habitat_field: HabitatField
 var chat_life: ChatLife  # room chat in the world: bubbles, echoes, glow, tower markers
 var steles: QuarterSteles  # her segments marked on the land, one stele per quarter (scripts/world/book/)
 var engine_house: EngineHouse  # her engine house in the east quarter (scripts/games/her/)
+var town_search: TownSearch  # WP 17.2: her rooms you can search (scripts/world/rooms/): objects, her verbs, her twelve cels
+var plaza_props: PlazaProps  # the plaza's lamps (TownSearch turns them on and off, this computer only)
+var _town_focus := -2
+var _town_prompting := false
 var summits: Summits  # her trigrams' summits: a cairn on each range's top (scripts/games/her/)
 var her_spots: HerGameSpots  # where her mini-games are played from (the engine house, the bog's Sun station)
 var rally: RallySite  # Regolith Rally: a checkpoint rally round the territory from the pad (scripts/world/rally/)
@@ -241,6 +245,7 @@ func _ready() -> void:
 	ledger.position = Vector3(LedgerFront.AT.x, terrain.get_height_at(core.global_position.x + LedgerFront.AT.x, core.global_position.z + LedgerFront.AT.y) - core_y - 0.3, LedgerFront.AT.y)
 	ledger.look_at(core.global_position + Vector3(0.0, ledger.global_position.y - core.global_position.y, 0.0), Vector3.UP, true)
 	var props := PlazaProps.new()  # the plaza furnished: streetlamps round the kerb, benches facing the Heart
+	plaza_props = props
 	core.add_child(props)
 	props.build(DeepField.to_color(terrain.params["color"]))
 	var dress := TownDress.of(territory)  # the town dressed in its token (WP 13.8): banners on the plaza's lamps
@@ -478,6 +483,7 @@ func _ready() -> void:
 		if rally:
 			rally.finished.connect(func(_ms, _kind): book.expedition_event("rally"))  # Daily Expeditions (LEARNINGS §62)
 		book.summits = summits  # standing on a range's top: her trigram's summit
+	_add_town_search(core_y)
 	await _step("acts", "Detail and labels…")
 	# Props end where they'd cover a few pixels (the fair, garage, halls from afar); state-sized
 	# geometry (the skyline towers, development) is never culled by size.
@@ -1308,6 +1314,119 @@ func _landmark_view(view: String) -> void:
 		base_jump.preview(p, d, "wingsuit")
 
 
+## WP 17.2: the town's searchable objects at its own anchors (TownObjects), Core-relative.
+func _add_town_search(core_y: float) -> void:
+	var anchors := {"heart": Vector2.ZERO, "pylons": [Vector2(-TerritoryCore.PYLON_GAP, 0.0), Vector2(TerritoryCore.PYLON_GAP, 0.0)],
+		"room": Vector2(0.0, TerritoryCore.ROOM_RADIUS), "embryo": CoreEmbryo.AT, "steward": Vector2(ActLoop.STEWARD_AT.x, ActLoop.STEWARD_AT.z),
+		"arcade": arcade_door(), "post": ledger_door(), "plinth": Vector2(WorldLattice.PLINTH_AT.x, WorldLattice.PLINTH_AT.z), "fuel": fuel_at()}
+	var c := Vector2(core.global_position.x, core.global_position.z)
+	if monolith:
+		anchors["monolith"] = Vector2(monolith.global_position.x, monolith.global_position.z) - c
+	var lamps: Array = []
+	for a_deg in PlazaProps.LAMP_ANGLES:
+		var a := deg_to_rad(float(a_deg))
+		lamps.append(Vector2(cos(a), sin(a)) * PlazaProps.LAMP_R)
+	anchors["lamps"] = lamps
+	if qfn_body:
+		var pads: Array = []
+		for side in ["north", "east", "south", "west"]:
+			pads.append_array(QfnBody.pad_centres(side))
+		anchors["pads"] = pads
+	if steles:
+		var st: Array = []
+		var sides: Array = []
+		var by: Dictionary = steles.get("_steles")
+		for side in by:
+			var r: Node3D = by[side]["root"]
+			st.append(Vector2(r.global_position.x, r.global_position.z) - c)
+			sides.append(String(side))
+		anchors["steles"] = st
+		anchors["stele_sides"] = sides
+	if summits:
+		anchors["cairns"] = summits.tops.map(func(t): return t.at)
+	town_search = TownSearch.new()
+	core.add_child(town_search)
+	town_search.setup(self, territory, anchors,
+		func(x, z): return terrain.get_height_at(c.x + x, c.y + z) - core_y)
+
+
+func _town_focus_step() -> int:
+	if town_search == null or player == null:
+		return -1
+	var cam := get_viewport().get_camera_3d()
+	var f := -cam.global_basis.z if cam else -player.global_basis.z
+	var me := Vector2(player.global_position.x - core.global_position.x, player.global_position.z - core.global_position.z)
+	return town_search.update_focus(me, Vector2(f.x, f.z))
+
+
+## The focus's prompt, only where nobody else's prompt is up (the Steward, a stall, a ride keep theirs).
+func _town_prompt(fresh: bool) -> void:
+	if _town_focus >= 0 and (_town_prompting or fresh or not hud.prompt_box.visible):
+		hud.show_prompt(town_search.prompt_text())
+		_town_prompting = true
+	elif _town_prompting:
+		hud.hide_prompt()
+		_town_prompting = false
+
+
+## Tools (--search=<object>[:<typed line>]): stand 5 m from the first <object> of the town, facing it, so it is in
+## focus (its mote, the prompt); a typed line then runs as the chat bar would. Nothing is written (a tool run).
+func preview_search(id: String, line: String = "") -> String:
+	if town_search == null or player == null:
+		return "no town here"
+	var sp: Dictionary = {}
+	for s in town_search.spots:
+		if String(s["id"]) == id:
+			sp = s
+			break
+	if sp.is_empty():
+		return "no %s in this town" % id
+	var at: Vector2 = sp["at"]
+	var away := -at.normalized() if at.length() > 1.0 else Vector2(0.7071, 0.7071)  # from the Core's side (the Heart: from the south-east, clear of the Room's door)
+	if id == "monolith" or id == "cairn" or id == "stele":
+		away = (Vector2.ZERO - at).normalized()
+	var stand := at + away * (5.0 if id != "heart" else 7.0)
+	var c := Vector2(core.global_position.x, core.global_position.z)
+	var w := c + stand
+	player.global_position = Vector3(w.x, terrain.get_height_at(w.x, w.y) + 0.2, w.y)
+	var look := (at - stand).normalized()
+	player.rotation.y = atan2(-look.x, -look.y)
+	var rig = player.get_node_or_null("CameraRig")
+	if rig:
+		rig.set("_yaw", player.rotation.y)
+		rig.set("_pitch", -0.12)
+	for i in 6:
+		await get_tree().process_frame
+	_town_focus = -2
+	if line != "":
+		return ChatFeed.run_verb(line)
+	return ""
+
+
+## look / exits / who here (RoomFacts' snapshot; ChatFeed asks).
+func room_snapshot() -> Dictionary:
+	var s := {"place": "territory", "name": String(territory.get("name", ""))}
+	if state and state.total_hypobar.has_value():
+		var t := Development.tier_of(BigInt.coerce(state.total_hypobar.value))
+		var at_least := "at least " if state.total_hypobar.state == Fact.State.FLOOR else ""  # a floor: known players only
+		s["tier"] = {"text": "%stier %d · %s" % [at_least, t, Development.tier_name(t)], "source": state.total_hypobar.source, "block": state.total_hypobar.block}
+	if weather:
+		if not (weather.forecast as Dictionary).is_empty() and weather.head >= 0:
+			s["weather"] = {"text": weather.describe(), "source": "the window's first block hash (WeatherForecast)",
+				"block": WeatherForecast.window_start(weather.head)}
+	if town_search:
+		s["cels"] = {"found": (town_search.rec["found"] as Dictionary).size(), "total": town_search.finds.size()}
+		s["unseen"] = town_search.unseen()
+	var ex: Array = []
+	var here := Vector2(player.global_position.x, player.global_position.z) if player else Vector2.ZERO
+	for p in _compass_places():
+		var at: Vector2 = p["at"]
+		ex.append({"name": String(p["name"]), "m": here.distance_to(at)})
+	ex.sort_custom(func(a, b): return float(a["m"]) < float(b["m"]))
+	s["exits"] = ex.slice(0, 8)
+	return s
+
+
 ## Which live move is in reach of the player (positions relative to the Core).
 static func zone_at(local: Vector3, monolith_local: Vector3) -> String:
 	var xz := Vector2(local.x, local.z)
@@ -1532,6 +1651,7 @@ func _process(delta: float) -> void:
 		_mark_offer(delta)
 	if not is_built or view_mode != "" or actions == null or actions.is_open() or (venue and venue.is_open()) or not _can_use_doors():
 		_near = ""  # re-offered (and re-shown) once the player is free again
+		_town_focus = -2
 		return
 	var z := zone_at(player.global_position - core.global_position, monolith.global_position - core.global_position)
 	if z == "":
@@ -1540,11 +1660,18 @@ func _process(delta: float) -> void:
 		var gk := guardians.near(player.global_position - core.global_position)
 		if gk >= 0:
 			z = "guardian:%d" % gk
+	var tf := _town_focus_step()
+	if z == "" and tf != _town_focus:
+		_town_focus = tf
+		_town_prompt(z != _near)
 	if z != _near:
 		_near = z
 		if z == "":
+			_town_prompting = false
 			hud.hide_prompt()
+			_town_prompt(true)
 		else:
+			_town_prompting = false
 			var key := "pub" if z == "arcade" and arcade and arcade.is_pub else z
 			var extra := ""
 			if z == "room" and venue and venue.is_bouncer:
@@ -1606,6 +1733,13 @@ func _unhandled_input(event: InputEvent) -> void:
 			"fuel": venue.open_fuel()
 			"tip": venue.open_tip(_tip_wallet, _tip_name)
 		_near = ""
+		return
+	if event.is_action_pressed("interact") and _near == "" and _town_focus >= 0 and town_search and _can_use_doors():
+		get_viewport().set_input_as_handled()  # WP 17.2: Use on what you face = look at it (nothing else took the key)
+		if _town_prompting:
+			hud.hide_prompt()
+			_town_prompting = false
+		town_search.do_verb("look_at", _town_focus)
 		return
 	if event.is_action_pressed("bar_menu") and _near == "room" and venue and venue.is_bouncer and _can_use_doors():
 		get_viewport().set_input_as_handled()

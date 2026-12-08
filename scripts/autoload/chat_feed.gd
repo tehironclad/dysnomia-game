@@ -336,12 +336,28 @@ func run_verb(text: String) -> String:
 			return "No DJ booth here: the rave (in the arcade) and Sunny's Pub have one."
 		var nj := net()
 		return String(nj.call("dj_command", booth, text)) if nj != null and nj.has_method("dj_command") else "Not online: no game server answers."
+	var hv := HerVerbs.parse(text)  # WP 17.2: her verbs on what is here, and look / exits / who
+	if String(hv.get("verb", "")) in HerVerbs.ROOM:
+		return say_room(String(hv["verb"]))
 	var pk := PackParser.parse(text)  # WP 17.1: your pack, anywhere
-	if not pk.is_empty():
+	var pv := String(pk.get("verb", ""))
+	if pv in ["inventory", "move"] or (pv == "examine" and Pack.resolve(String(pk["item"]), Pack.local(Pack.read_finds(Session.wallet))) != ""):
+		return run_pack(pk)  # "x fornax", "put 5 fornax in lau": the pack's, even where a thing here shares the word
+	var ts = _town_search()
+	if ts != null and String(hv.get("verb", "")) != "" and TownObjects.resolve(String(hv.get("noun", ""))) != "":
+		return String(ts.run(hv, _me_in_town()))
+	if not pk.is_empty() and (pv != "" or hv.is_empty()):
 		return run_pack(pk)
 	if place == "":
-		return "No verbs here: type a line without the slash to post it."
+		return String(hv.get("why", "")) if String(hv.get("why", "")) != "" else "No verbs here: type a line without the slash to post it."
 	var p := RoomVerbs.parse(place, text)
+	if String(p.get("verb", "")) == "" and not hv.is_empty():
+		if String(pk.get("why", "")) != "":
+			return String(pk["why"])  # a pack line it couldn't read says why in the pack's words
+		if String(hv.get("verb", "")) == "":
+			return String(hv.get("why", ""))
+		return ("Nothing here answers to “%s”. In the town: %s." % [String(hv["noun"]), ", ".join(TownObjects.OBJECTS.map(func(o): return String(o["nouns"][0])))]) \
+			if ts != null else "Her verbs work on the town's things; here: look, exits, who."
 	if String(p.get("verb", "")) == "":
 		return String(p.get("why", ""))
 	match String(p["verb"]):
@@ -358,6 +374,67 @@ func run_verb(text: String) -> String:
 				hud.feed.toggle_history()
 				return ""
 	return String(verb_handler.call(String(p["verb"]), String(p["noun"])))
+
+
+## WP 17.2: the town's TownSearch when the scene in play has one (the territory), else null.
+func _town_search():
+	var sc := get_tree().current_scene if is_inside_tree() else null
+	return sc.get("town_search") if sc != null and verb_handler.is_valid() and sc.get("town_search") != null else null
+
+
+func _me_in_town() -> Vector2:
+	var sc := get_tree().current_scene
+	var pl = sc.get("player") if sc else null
+	var core = sc.get("core") if sc else null
+	if pl is Node3D and core is Node3D:
+		return Vector2((pl as Node3D).global_position.x - (core as Node3D).global_position.x, (pl as Node3D).global_position.z - (core as Node3D).global_position.z)
+	return Vector2.ZERO
+
+
+## look / exits / who (RoomFacts) from the scene's own snapshot (`room_snapshot()`), else this room's board, its doors
+## and the game server's players; said by your bear.
+func say_room(verb: String) -> String:
+	var sc := get_tree().current_scene if is_inside_tree() else null
+	var s: Dictionary = sc.call("room_snapshot") if sc != null and sc.has_method("room_snapshot") else {"place": verb_place}
+	if not s.has("board") and current != null and current.is_loaded():
+		var last := -1
+		if not current.lines.is_empty():
+			last = int(current.lines[current.lines.size() - 1].get("block", -1))
+		s["board"] = {"count": current.lines.size(), "last_block": last, "head": current.head_seen}
+	if not s.has("exits") and String(s.get("place", "")) != "territory":
+		var ex: Array = []
+		for v in RoomVerbs.table(verb_place):
+			if String(v["id"]) == "go":
+				for n in v["nouns"]:
+					ex.append({"name": String(n), "m": -1.0})
+		s["exits"] = ex
+	s["players"] = _players_here()
+	var lines := RoomFacts.lines_for(verb, s)
+	bear_say(lines)
+	return "" if BearVoice.say(lines) != "" else "—"
+
+
+## The game server's players in this room: {online, names} (names as the server proved them; "guest" otherwise).
+func _players_here() -> Dictionary:
+	var n := net()
+	if n == null or not n.has_method("is_online") or not bool(n.call("is_online")):
+		return {"online": false, "names": []}
+	var names: Array = []
+	var cl = n.get("client")
+	if cl != null:
+		for id in cl.peers:
+			var pr: Dictionary = cl.peers[id]
+			names.append(String(pr.get("name", "")) if String(pr.get("name", "")) != "" and not bool(pr.get("guest", false)) else "guest")
+	return {"online": true, "names": names}
+
+
+## Your bear says the lines a read backs (BearVoice drops the rest), in the subtitle band and the dock's ticker.
+func bear_say(lines: Array) -> void:
+	var text := BearVoice.say(lines)
+	if text == "":
+		return
+	if hud != null and hud.get("bear") != null:
+		hud.bear.show_line(BearVoice.WHO, text, 5.0 + 2.0 * BearVoice.keep(lines).size())
 
 
 ## WP 17.1: a pack verb (PackParser). "i" opens the pack, "x" answers in the bar, a move opens "Where to keep it" preset to

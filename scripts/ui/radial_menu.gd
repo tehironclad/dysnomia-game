@@ -66,9 +66,21 @@ func _init() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 
 
+## WP 17.2: what you face in the town turns the ring into her verbs on it (TownSearch.ring_slots) and Menu.
+var title := ""
+
+
 func open(p_place: String) -> void:
 	place = p_place
 	slots = slots_for(place, func(a): return FirstHour.allows(a))
+	title = ""
+	var sc := get_tree().current_scene if is_inside_tree() else null
+	var ts = sc.get("town_search") if sc != null else null
+	if ts != null and ts.focus >= 0:
+		var her: Array = ts.ring_slots()
+		if not her.is_empty():
+			slots = her.slice(0, MAX_SLOTS - 1) + [{"id": "ui_cancel", "words": "Menu", "action": "ui_cancel", "verb": ""}]
+			title = String(TownObjects.entry(String(ts.focused()["id"]))["name"])
 	picked = -1
 	_held_s = 0.0
 	_sticky = false
@@ -112,6 +124,8 @@ func _layout() -> void:
 		var at := _centre() + Vector2(sin(a), -cos(a)) * (R_IN + R_OUT) * 0.5
 		var l := _labels[i]
 		var key := ControlsHelp.key_of(String(slots[i]["action"])) if String(slots[i]["action"]) != "" and slots[i]["action"] != "ui_cancel" else ("Esc" if slots[i]["action"] == "ui_cancel" else "/" + String(slots[i]["verb"]))
+		if slots[i].has("line"):
+			key = HerVerbs.OGHAM[HerVerbs.VERBS.find(String(slots[i]["id"]).trim_prefix("her_"))]  # her letter, by name
 		l.text = "%s\n%s" % [String(slots[i]["words"]), key]
 		l.size = Vector2(140, 0)
 		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -167,6 +181,12 @@ func _fire(s: Dictionary) -> void:
 	var a := String(s.get("action", ""))
 	if a != "":
 		_send(a)
+	elif s.has("line"):  # her verb on what you face: as the chat bar runs "> open the …"
+		var why := String(ChatFeed.run_verb(String(s["line"])))
+		var sc := get_tree().current_scene
+		var hud = sc.get("hud") if sc else null
+		if why != "" and hud != null and hud.has_method("ticker"):
+			hud.ticker(why)
 	elif String(s.get("verb", "")) != "":
 		var why := String(ChatFeed.run_verb("/" + String(s["verb"])))
 		var sc := get_tree().current_scene
@@ -210,5 +230,7 @@ func _draw() -> void:
 		draw_colored_polygon(pts, Color(DeepFieldTheme.ICE, 0.22))
 	if _vec.length() > 2.0:
 		draw_line(c, c + _vec.limit_length(R_IN - 10.0), Color(DeepFieldTheme.ICE, 0.8), 2.0, true)
+	if title != "":
+		draw_string(get_theme_default_font(), c + Vector2(-R_IN + 8.0, 6.0), title, HORIZONTAL_ALIGNMENT_CENTER, (R_IN - 8.0) * 2.0, DeepFieldTheme.FS_BODY, DeepFieldTheme.INK)
 	var hint := "let go to choose · a tap: point and click" if not _sticky else "click a slot · Esc closes"
 	draw_string(get_theme_default_font(), c + Vector2(-R_OUT, R_OUT + 24.0), hint, HORIZONTAL_ALIGNMENT_CENTER, R_OUT * 2.0, DeepFieldTheme.FS_MIN)

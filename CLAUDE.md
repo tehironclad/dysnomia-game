@@ -466,6 +466,11 @@
   fornax from lau`, `> drop 1 fornax in yue`; a chat-bar line starting with "/" or ">" is a verb, never posted). A move
   only opens `HoldingsPanel.preset(key, dir, amount, note)`: words never sign. `PackPanel` (F11 `pack`). Shot
   `--pack[="> put 1 fornax in lau"] --session=0x…`. Her videos' forms: docs/DESIGN_HER_FORMS_2026-12-08.md §4.
+- Rooms you can search (WP 17.2, LEARNINGS §99, `scripts/world/rooms/`): `HerVerbs` (her 14 verbs, Ogham by name; `> open the
+  …`, `> use cel 3 on the heart`; `/look`, `/exits`, `/who` anywhere), `TownObjects` (14 objects at the town's anchors, each a
+  verb mask + EDO-22 step; a chain-changing verb opens its panel), `TownFinds` (her 12 cels a town, SHA-256 of the address; this
+  computer), `RoomFacts` + `BearVoice` (your bear says only sourced lines, `ChatFeed.bear_say`), `TownSearch` (motes, focus,
+  note, Use = look at, the ring's verbs). Shot `--search=<object>[:<line>] --session=0x…`.
 - Your bars are your deck (Phase 13, LEARNINGS §67): `BarDeck` (pure: a card per QING in `Session.bars`, RAVEN/EAGLE = Hypobar/Epibar
   tower floors, settled by the exact bars; Dysnomia's house deck from `DevelopmentSnapshot`) played by `BarsDuel` (cabinet "Bars Duel",
   first in Card Duels). A game that can't start says why in `ArcadeGame.start_blocker()`: Play stays off and no credit is spent.

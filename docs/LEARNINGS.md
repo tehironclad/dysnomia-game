@@ -3543,3 +3543,44 @@ her contract listing (entropy-ai-pulse `dysnomia-knowledge.js` worldContract / w
   The foot teaches the verbs with `ControlsHelp.key_of`.
 - Shots: `--pack` (the panel), `--pack="> put 1 fornax in lau"` (any typed line; PREVIEW: nothing is signed), with
   `--session=0x…`. Tests: `tests/test_pack.gd`.
+
+## 99. Rooms you can search: her fourteen verbs, her twelve cels, your bear's voice (2026-12-08, WP 17.2)
+
+- Her design (TSVOS Vol 2 §3.1–3.2; docs/RESEARCH_VIDEOS_2026-12-08.md §1, §3): every discoverable object carries a verb
+  mask out of fourteen (open, close, give, pick up, look at, talk to, use, push, pull, walk to, turn on, turn off, fix,
+  read), each paired with an Ogham letter, Beith…Straif (U+1681…U+168E; shown by NAME); hovering sounds the object's
+  22-EDO note; unvisited items are pre-lit; a room set hides a 12-item collection (her S-class cels 1…12, each naming an
+  organism); a 3-kid party orients toward the unvisited. Her mechanisms, our names: no third party's title in game text.
+- Pure, `scripts/world/rooms/`:
+  - `HerVerbs`: the verbs, masks (bits in her order), `parse` of a "/" or ">" line → {verb, noun, with, why}: one- and
+    two-word verbs ("look at", "turn the lamp off", "pick the cairn up"), "use cel 3 on the heart" and "give cel 1 to the
+    Steward" (the object is the second noun), articles dropped; `look`/`l`, `exits`, `who` alone; `{}` for anything else.
+  - `TownObjects`: fourteen objects at anchors the town already builds (the Heart, the pylons, the monolith, the Room's
+    door, the eight plaza lamps, the sixteen rim pads, the quarter steles, the embryo, the Steward, the arcade and post
+    office doors, the World plinth, the fuel inlet, the summits' cairns). A verb's action is `fact:` (a read's line),
+    `move:` (Su, Beat, Fuel, the war table, the Steward: their own checked panels), `door:`, `local:` (the plaza lamps,
+    this computer), `note:` (the pad sounds, then its pin). Every object also takes walk to and "use <cel> on it".
+    `focus` = the nearest in reach inside a ~70° cone of the camera's facing. `step_of` = her EDO-22 step.
+  - `TownFinds`: the town's twelve from SHA-256("dysnomia-town-finds|" + address) (the same for everyone; never a chain
+    fact): twelve different organisms (1…18, never ORIGO), cels 1–8 each behind its own (object, verb) pair, never a
+    move or a door; cels 9–12 behind "use cel k on <object>", k an earlier cel. Only objects this town builds
+    (`present`). Record per wallet + QING in `user://town_search.cfg` (found, seen); a visitor has its own.
+  - `RoomFacts`: look/exits/who → lines {text, source, block}. Unread = "—" with the read it waits on; `from_fact`
+    turns a chain `Fact` into a line ("—" for loading/unavailable, never 0). Who = the game server's room (names as the
+    server proved them, else "guest"); offline = "—".
+  - `BearVoice`: `keep` drops every line with no text or no source (at most four); `format` appends "(source, block N)".
+- World: `TownSearch` (child of the Core, `territory_v2.town_search`): motes over what you haven't looked at
+  (`search_mote.gdshader`, one MultiMesh of billboards, additive, a soft point and a hairline ring; brighter in focus);
+  the focus's note (a short bell, her tonic × 8, `GearBells.play`); the prompt "E look at … · Mouse 2 her verbs" only
+  where nobody else's prompt is up; Use = look at when no move zone is near; the ring (`RadialMenu.open`) becomes her
+  verbs on the focus (her letter as the key) + Menu. Facts read the territory's own state (TerritoryState Facts, the
+  registry record at its block, `QfnBody.package`, `Qingdom`, `SpecimenBook`, `CoreEmbryo`, `Summits`, the room feed).
+  A find rings a bell and goes in the pack as "Her cels · <town> · n of 12" (`Pack.local`, this computer, never movable).
+- The chat bar's order (`ChatFeed.run_verb`): look/exits/who → the pack's inventory/move/examine (when the item is in
+  the pack: "x fornax" stays the pack's) → her verbs when the noun is a town object here → the pack's other lines →
+  the room's own verbs (RoomVerbs) → why. The bear speaks in `ChatHud.bear` (a SubtitleBar, "YOUR BEAR"), via
+  `ChatFeed.bear_say(lines)`; places answer look/exits/who from their board, doors and players (`room_snapshot()` when
+  the scene has one: the territory adds tier, weather, exits with distances, cels and unseen).
+- Not yet: objects inside the places, and the party's pull (needs the members' finds over the server).
+- Shots: `--search=<object>[:<typed line>]` (stands 5 m away facing it; e.g. `--search="stele:> read the stele"`; tool
+  runs never write the record), with `--radial` for the ring. Tests: `tests/test_town_search.gd`.

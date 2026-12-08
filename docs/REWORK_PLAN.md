@@ -557,7 +557,7 @@ P13 [x] 13.1 [x] 13.2 [x] 13.3 [x] 13.4 [x] 13.5 [x] 13.6 [x] 13.7 [x] 13.8 [x] 
 P14 [x] 14.1 [x] 14.2 [x] 14.3 [x] 14.4 [x] 14.5 [x] 14.6   (2026-12-08; WORLD and WAR prep, previews until launch)
 P15 [x] 15.1 [x] 15.2 [x] 15.3 [x] 15.4 [x] 15.5 [x] 15.6 [x] 15.7 [x] 15.8 [x] 15.9 [x] 15.10 [x] 15.11 [x] 15.12   (2026-12-08; the town between visits, from the ideas list)
 P16 [x] 16.1 [x] 16.2 [x] 16.3 [x] 16.4   (2026-12-08; finish the loops)
-P17 [x] 17.1 [ ] 17.2 [ ] 17.3 [ ] 17.4 [ ] 17.5 [ ] 17.6 [ ] 17.7 [ ] 17.8 [ ] 17.9 [ ] 17.10   (2026-12-08; her forms, played: docs/DESIGN_HER_FORMS_2026-12-08.md)
+P17 [x] 17.1 [x] 17.2 [ ] 17.3 [ ] 17.4 [ ] 17.5 [ ] 17.6 [ ] 17.7 [ ] 17.8 [ ] 17.9 [ ] 17.10   (2026-12-08; her forms, played: docs/DESIGN_HER_FORMS_2026-12-08.md)
 ```
 
 ---
@@ -852,7 +852,7 @@ mechanisms and never their names.
   - Built: `Pack`, `PackParser`, `PackPanel` (`pack`, F11), `ChatFeed.run_pack`; a line that starts with ">" (her prompt
     sign) is a verb like "/", never posted. Verbs: `i`, `x`, `put`, `take`, `drop` (the YUE). `HoldingsPanel.preset(key,
     dir, amount, note)` says what was read from the words, and warns when the amount is more than the source holds.
-- **17.2 Rooms you can search** [ ]. Her MUD rooms and her discovery (docs/RESEARCH_VIDEOS_2026-12-08.md §1, §3:
+- **17.2 Rooms you can search** [x]. Her MUD rooms and her discovery (docs/RESEARCH_VIDEOS_2026-12-08.md §1, §3:
   her Vol 2 design, backed by four videos).
   - `look`, `exits` and `who` are answered from real state (the room's players per the server, its board, its bars, its
     weather), each with its source.
@@ -864,6 +864,11 @@ mechanisms and never their names.
   - Your bear is the voice (her Teddy Bear Is Mind): it says only what a read backs, with the source; a sentence with no
     fact behind it is dropped before it shows.
   - A verb that would change the chain opens that move's checked panel. A verb never pays, mints or claims by itself.
+  - Landed 2026-12-08 (LEARNINGS §99): the town's fourteen objects (`TownObjects`, at its own anchors), her verbs typed
+    (`HerVerbs`) or on the ring, the hover note, the motes, her twelve cels a town (`TownFinds`, four of them behind
+    "use cel k on …"), look/exits/who everywhere (`RoomFacts`), the bear (`BearVoice`). Not yet: objects inside the
+    places (the hall, the Void, the arcade, the pub, the post office answer look/exits/who only), and the party's pull
+    (it needs each member's finds over the game server; today only your own finds dim the motes).
 - **17.3 Her tournament** [ ]. Her bear arena:
   - Up to eight bears enter a bracket: players present, or her five Court bears as the house.
   - Rounds are settled by bar cards (the Bars Duel rule), with ties broken by the block hash.

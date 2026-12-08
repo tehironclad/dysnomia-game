@@ -12,6 +12,7 @@ var feed: ChatFeedPanel
 var bar: ChatBar
 var _root: Control
 var radial: RadialMenu
+var bear: SubtitleBar  ## WP 17.2: your bear's lines (BearVoice), over every place
 
 
 func _ready() -> void:
@@ -21,6 +22,11 @@ func _ready() -> void:
 	_root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_root.theme = DeepFieldTheme.get_theme()
 	add_child(_root)
+	bear = SubtitleBar.new()
+	bear.name = "Bear"
+	bear.bottom = 132.0  # over the prompt line, clear of the dock (set below)
+	bear.max_w = 720.0
+	_root.add_child(bear)
 	radial = RadialMenu.new()  # one-handed play (WP 15.10): held right button or right trigger
 	radial.name = "Radial"
 	_root.add_child(radial)
@@ -29,6 +35,8 @@ func _ready() -> void:
 	feed = ChatFeedPanel.new()
 	feed.name = "Feed"
 	_root.add_child(feed)
+	bear.clear_of = feed
+	_root.move_child(bear, -1)  # over the dock if they ever meet
 	feed.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
 	feed.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	feed.offset_left = HudLayout.MARGIN

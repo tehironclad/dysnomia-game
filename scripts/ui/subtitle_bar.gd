@@ -7,6 +7,9 @@ var _who: Label
 var _words: Label
 var _t := 0.0
 var hold := false  ## previews: the line stays
+var bottom := 118.0    ## px above the screen's bottom edge (BOTTOM by default)
+var max_w := 900.0     ## the words wrap here
+var clear_of: Control  ## stay to the right of this (the chat dock), when set
 
 
 func _init() -> void:
@@ -45,7 +48,7 @@ func show_line(who: String, words: String, seconds: float) -> void:
 	_who.text = who.to_upper()
 	_words.text = words
 	# Long lines wrap at ~900 px; short ones keep the band snug.
-	_words.custom_minimum_size.x = minf(900.0, 11.0 * words.length())
+	_words.custom_minimum_size.x = minf(max_w, 11.0 * words.length())
 	_t = seconds
 	modulate.a = 1.0
 	visible = words != ""
@@ -62,7 +65,12 @@ func _place() -> void:
 	if not is_inside_tree():
 		return
 	var vp := get_viewport_rect().size
-	position = Vector2(roundf((vp.x - size.x) * 0.5), vp.y - BOTTOM - size.y)
+	size = get_combined_minimum_size()  # a wrapped label's height settles a frame late: the band grows up, never down
+	position = Vector2(roundf((vp.x - size.x) * 0.5), vp.y - bottom - size.y)
+	if clear_of != null and clear_of.is_visible_in_tree():
+		var edge := clear_of.global_position.x + clear_of.size.x + 14.0
+		if position.x < edge:
+			position.x = minf(edge, vp.x - size.x - 12.0)
 
 
 func clear() -> void:

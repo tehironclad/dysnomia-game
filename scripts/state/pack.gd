@@ -73,6 +73,21 @@ static func local(finds: Dictionary) -> Array:
 		if met > 0:
 			out.append({"key": "book_meteorites", "name": "Meteorites · %d" % met, "what": "Picked up in the craters of showers the chain rolled",
 				"where": THIS_COMPUTER, "block": -1, "tx": ""})
+	# WP 17.2: her twelve cels a town (TownFinds), one row a town: [{qing, n, name}] + names {qing: town name}.
+	var towns := {}
+	for c in finds.get("cels", []):
+		var q := String(c.get("qing", ""))
+		if not towns.has(q):
+			towns[q] = []
+		towns[q].append(c)
+	var tq: Array = towns.keys()
+	tq.sort()
+	for q in tq:
+		var cs: Array = towns[q]
+		cs.sort_custom(func(a, b): return int(a["n"]) < int(b["n"]))
+		var town := String((finds.get("town_names", {}) as Dictionary).get(q, ""))
+		out.append({"key": "cels_" + q, "name": "Her cels · %s · %d of %d" % [town if town != "" else NetProto.short_wallet(q), cs.size(), TownFinds.COUNT],
+			"what": "Found searching the town: %s" % ", ".join(cs.map(func(c): return String(c["name"]))), "where": THIS_COMPUTER, "block": -1, "tx": ""})
 	var count := {}
 	var prizes: Dictionary = finds.get("prizes", {})
 	for q in prizes:
@@ -170,4 +185,12 @@ static func read_finds(wallet: String) -> Dictionary:
 	if wallet != "" and c.load(FairPrizes.PATH) == OK:
 		for q in c.get_sections():
 			prizes[q] = c.get_value(q, "won", [])
-	return {"basins": BasinRecord.kept(wallet) if wallet != "" else {}, "book": SpecimenBook.found(wallet), "prizes": prizes}
+	var cels := TownFinds.all_found(wallet)
+	var names := {}
+	var reg = Engine.get_main_loop().root.get_node_or_null("/root/Registry") if Engine.get_main_loop() is SceneTree else null
+	for cel in cels:
+		var q := String(cel["qing"])
+		if reg != null and not names.has(q):
+			names[q] = String((reg.call("get_territory", q) as Dictionary).get("name", ""))
+	return {"basins": BasinRecord.kept(wallet) if wallet != "" else {}, "book": SpecimenBook.found(wallet), "prizes": prizes,
+		"cels": cels, "town_names": names}
