@@ -557,7 +557,7 @@ P13 [x] 13.1 [x] 13.2 [x] 13.3 [x] 13.4 [x] 13.5 [x] 13.6 [x] 13.7 [x] 13.8 [x] 
 P14 [x] 14.1 [x] 14.2 [x] 14.3 [x] 14.4 [x] 14.5 [x] 14.6   (2026-12-08; WORLD and WAR prep, previews until launch)
 P15 [x] 15.1 [x] 15.2 [x] 15.3 [x] 15.4 [x] 15.5 [x] 15.6 [x] 15.7 [x] 15.8 [x] 15.9 [x] 15.10 [x] 15.11 [x] 15.12   (2026-12-08; the town between visits, from the ideas list)
 P16 [x] 16.1 [x] 16.2 [x] 16.3 [x] 16.4   (2026-12-08; finish the loops)
-P17 [x] 17.1 [x] 17.2 [ ] 17.3 [ ] 17.4 [ ] 17.5 [ ] 17.6 [ ] 17.7 [x] 17.8 [x] 17.9 [x] 17.10   (2026-12-08; her forms, played: docs/DESIGN_HER_FORMS_2026-12-08.md)
+P17 [x] 17.1 [x] 17.2 [x] 17.3 [ ] 17.4 [ ] 17.5 [ ] 17.6 [ ] 17.7 [x] 17.8 [x] 17.9 [x] 17.10   (2026-12-08; her forms, played: docs/DESIGN_HER_FORMS_2026-12-08.md)
 ```
 
 ---
@@ -869,10 +869,14 @@ mechanisms and never their names.
     "use cel k on …"), look/exits/who everywhere (`RoomFacts`), the bear (`BearVoice`). Not yet: objects inside the
     places (the hall, the Void, the arcade, the pub, the post office answer look/exits/who only), and the party's pull
     (it needs each member's finds over the game server; today only your own finds dim the motes).
-- **17.3 Her tournament** [ ]. Her bear arena:
+- **17.3 Her tournament** [x]. Her bear arena:
   - Up to eight bears enter a bracket: players present, or her five Court bears as the house.
   - Rounds are settled by bar cards (the Bars Duel rule), with ties broken by the block hash.
   - The bracket is posted as room lines and anyone can replay it. The arena is a room of the town.
+  - Landed 2026-12-08 (LEARNINGS §104): `BearTournament` (the bracket), `TournamentRead` (the bears here at one block, the
+    hash, the replay), `ArenaFront` at (−32, 0) and `arena_place.gd` (the ring, the bracket wall, the arena log, the posted
+    brackets replayed), `TournamentPanel` at the stage desk; the `🧸 bears v1` room line. Not yet: the arena as a town
+    object, and brackets across QINGs.
 - **17.4 Cards across the table** [ ]. A Bars Duel between two players over the game server (`NetMatch`, honour-bound
   like pool). A deck can also be posted as one room line, her "any {json}" card, and anyone can check it against
   `YUE.Bar` at its block.

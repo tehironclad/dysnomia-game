@@ -103,6 +103,13 @@ static func shipped_block() -> int:
 	return _shipped_block
 
 
+## The shipped measurement alone ({address: record}), the same on every copy of this build: what a posted result that
+## anyone must replay may name (the house's deck in her tournament, BearTournament), never this machine's cache.
+static func shipped_records() -> Dictionary:
+	_load()
+	return _shipped.duplicate(true)
+
+
 ## Pure: tier and energy for a record from lookup().
 static func apply(rec: Dictionary) -> Dictionary:
 	var h := BigInt.from_decimal(String(rec.get("hypo", "0")))

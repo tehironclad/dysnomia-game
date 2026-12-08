@@ -137,6 +137,22 @@ func test_the_room_line_replays() -> void:
 	var rp := BearTournament.replay(p, H1, cards)
 	check(rp["ok"])
 	check(rp["champion_ok"], "anyone's replay crowns the same bear")
+	# the same bracket, bout by bout: the replay seeds from the codes exactly as the draw did
+	var codes_of := func(xs: Array) -> Array: return xs.map(func(x): return BearTournament._code(String(x)))
+	eq(codes_of.call(rp["t"]["seeds"]), codes_of.call(t["seeds"]), "the same seeding")
+	for r in t["rounds"].size():
+		for m in t["rounds"][r].size():
+			eq(BearTournament._code(String(rp["t"]["rounds"][r][m]["winner"])), BearTournament._code(String(t["rounds"][r][m]["winner"])),
+				"round %d bout %d" % [r, m])
+	eq(BearTournament._code("18f62166"), "18f62166", "a code stays a code")
+	eq(BearTournament._code("0x18F621662d6a1f23700ea32d146b32195dc33111"), "18f62166")
+	# TournamentRead.match_codes: a code to a wallet this machine knows, never a guess
+	var mc := TournamentRead.match_codes(["18f62166", "h0"], ["0x18f621662d6a1f23700ea32d146b32195dc33111", "0xabc"])
+	eq(String(mc["why"]), "")
+	eq(String(mc["wallets"]["18f62166"]), "0x18f621662d6a1f23700ea32d146b32195dc33111")
+	check(String(TournamentRead.match_codes(["deadbeef"], [])["why"]).contains("—"), "unknown here: —")
+	var twin := TournamentRead.match_codes(["18f62166"], ["0x18f621660000000000000000000000000000000a", "0x18f621660000000000000000000000000000000b"])
+	check(String(twin["why"]).contains("two wallets"), "a shared code is never guessed")
 	# a line naming another champion does not stand
 	var other := ""
 	for c in p["ids"]:
@@ -153,3 +169,36 @@ func test_the_room_line_replays() -> void:
 	eq(BearTournament.parse("🧸 bears v1 x h@1 h0,h1 > h2"), {}, "the champion must be in the field")
 	eq(BearTournament.parse("hello"), {})
 	eq(BearTournament.line({"ok": false}, [], 0), "")
+
+
+func test_the_arena_draws_its_boards() -> void:
+	var arena: GDScript = load("res://scripts/places/arena_place.gd")
+	var ps: Array = []
+	for i in 2:
+		ps.append({"id": _w(i), "kind": "player", "name": "Player %d" % i, "card": _card(str(10 ** (i + 3)), str(9 * (i + 1)))})
+	var field := BearTournament.entrants(ps, BearTournament.house_bears(_house_deck()))
+	var t := BearTournament.draw(field, 28_000_000, H2)
+	var r := {"ok": true, "t": t, "field": field, "out": [{"wallet": _w(7), "why": "no bars here"}], "house_block": 27_000_000, "block": 28_000_000}
+	var cols: Dictionary = arena.board_columns(r)
+	check(String(cols["head"]).contains("28,000,000"), "the board names its block")
+	eq(cols["rounds"].size(), 4, "eight bears: quarter-finals, semi-finals, final, then the champion's column")
+	check(String(cols["rounds"][0]).begins_with("QUARTER-FINALS"))
+	check(String(cols["rounds"][2]).begins_with("FINAL"))
+	check(String(cols["rounds"][3]).begins_with("CHAMPION"))
+	check(String(cols["rounds"][0]).contains("▶"), "each bout marks its winner")
+	var none: Dictionary = arena.board_columns({})
+	check(String(none["rounds"][0]).contains("Not drawn yet"), "nothing drawn: no bracket shown")
+	check(String(arena.board_columns({"ok": false, "why": "the chain's head: —"})["rounds"][0]).contains("—"), "a failed read says why")
+	# the stage desk's words
+	check(TournamentPanel.bears_text(r, [], {}).contains("out: no bars here"))
+	check(TournamentPanel.bears_text({}, [_w(1)], {"block": -1, "bears": []}).contains("bars here: —"), "unread before the draw")
+	check(TournamentPanel.bracket_text(r).contains("CHAMPION"))
+	eq(TournamentPanel.line_of(r), BearTournament.line(t, field, 27_000_000))
+	eq(TournamentPanel.line_of({}), "")
+	# the room's posted brackets, as replayed here
+	var ln := {"text": BearTournament.line(t, field, 27_000_000), "block": 28_000_005}
+	var posted: String = arena.posted_board([{"line": ln, "state": "ok", "rp": {"champion_ok": true}},
+		{"line": ln, "state": "failed", "rp": {"why": "who is 10000000…? —"}}, {"line": ln, "state": "reading", "rp": {}}])
+	check(posted.contains("✓") and posted.contains("— block") and posted.contains("replaying"))
+	check(TournamentPanel.posted_text([]).contains("no bracket posted"))
+	check(String(arena.posted_board([])).contains("No bracket posted"))

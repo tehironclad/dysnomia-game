@@ -3716,3 +3716,44 @@ Brought in at the user's word ("pivotal to the Dysnomia eco"). Every fact below 
   level, the levels panel offers "Basilica & DO…".
 - Selectors `Mint()`, `Minters(address)`, `Take(address)`, `PersonalMinter()` in `Contracts.SELECTORS` and the golden.
   Shot: `--scene=res://scenes/territory/territory_v2.tscn --view=hud --session=0x… --open=mints`. Tests: `tests/test_lau_mints.gd`.
+
+## 104. Her tournament: the bear arena (2026-12-08, WP 17.3)
+
+Hers: her `teddy_bear_tournament_3d.html` ("TOURNAMENT BRACKET · STAGE A", her bears fought two at a time, "Initiate
+Arena Match", "Next Tournament Stage", her ARENA LOG), her five Court bears (AuncientCourt.BEARS: Judge Bear, Witness A,
+Witness B, Juror 1, Juror 2), her plush (TeddyBear). Her page's own arena core (`/api/arena/…`) is a local server: not live,
+not used. Ours, and real: everything a bracket is made of is read from the chain at one block.
+
+- **The bracket** (`BearTournament`, pure): up to eight bears in one QING. Players present enter with their card HERE (their
+  `YUE.Bar(this QING)`, the Bars Duel's card); her Court fills the empty seats as the house, bear i playing Dysnomia's i-th
+  strongest card. The draw block's hash seeds the bracket (each entrant by SHA-256("seed:<hash>:<code>")) and picks each
+  bout's stat (RAVEN = Hypobar floors, EAGLE = Epibar floors). The higher floors win; the same floors go to the exact bars,
+  then the other stat; only bars exactly equal in both go to the hash. Byes when fewer than 8 (4, 2).
+- **The read** (`TournamentRead`): the bears present = you (Session) + the signed-in players in this room on the game server
+  (`Net.client.peers`, server-verified wallets; never guests) → `CHAN.Yan(wallet)` then `YUE.Bar(QING)`, both in Multicall3
+  at ONE head block, and that block's hash (`BlockClock.read`). No YUE / no bars here = out, with why. The house plays only
+  the SHIPPED snapshot (`DevelopmentSnapshot.shipped_records`), never this machine's cache, so anyone with the same build
+  replays it.
+- **The room line**: `🧸 bears v1 <draw block b36> h@<house snapshot block b36> <code>,… > <champion>` (a player's code = the
+  first 8 hex of the wallet, the house h0…h4; ~110 chars). Posted from the stage desk through `TableBook.post` (simulate →
+  sign → receipt → the line read back); free otherwise: nothing paid, minted or claimed.
+- **The replay** (`TournamentRead.replay_line`): each code matched to a wallet this machine knows (the known players, the
+  speaker, you, the players here; unknown or shared by two = "—", never a guess); their bars at the line's block; the house
+  only if this build ships the snapshot the line names (else "—"); the hash; then the same draw. A line naming another
+  champion is ✗ with why, and so is a draw at or after the block the line was mined in (drawn knowing the hash).
+  Fixed on the way: a replay's ids are codes, and `_code` now keeps a bare 8-hex code as it is (it had cut it to 6, so a
+  replay seeded differently; a test now checks the replay's bracket bout by bout).
+- **The arena** (a room of the town): `ArenaFront` due west of the Core at (−32, 0), the Post Office's mirror (below Outpost a
+  roped ring and a tent on planks; from Outpost a hall in her Akiko L6 Motrox-16 with a little ring on the forecourt), door
+  "arena" (`Travel.ARENA_SCENE`), compass ARENA, `/go arena`, NetEvents place "arena". Inside (`arena_place.gd`): the ring
+  (her Court's colours on the posts), eight corners, the bracket on the back wall (one column a round, the champion's),
+  her ARENA LOG on the right wall, POSTED HERE by the door (every 🧸 line in the room, replayed: ✓ / ✗ why / —), and the
+  stage desk (`TournamentPanel`: the bears here, Draw, Play it out, Post it). Playing it out walks each pair into the
+  ring under the bout's stat and floors; the punches are theatre, the result is the read.
+- Shots: `--scene=res://scenes/places/arena_place.tscn --qing=0x… --session=0x… --arena=play|panel [--arena-freeze=N]
+  --view=bout|ring|bracket|log|posted|desk` (a real draw at the head block; freeze holds the Nth bout mid-punch: PREVIEW);
+  the front `--view=arena_front`. Tests: `tests/test_bear_tournament.gd`. Live (read-only): `tools/live_tournament.gd [-- --qing=0x…
+  --wallets=0x…,…]` draws at the head block, prints the bracket and its line, and replays the line from the chain (2026-12-08:
+  enter teh QING, block 28,258,795, a 53-char line, the same champion in 0.9 s).
+- Not yet: a town object for the arena (`TownObjects`, 17.2), the players' bears as their own LAU curve before the read lands
+  (a plain plush until `TardigradeBook` has it), and a bracket over several QINGs.

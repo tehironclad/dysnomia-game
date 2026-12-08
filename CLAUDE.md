@@ -488,6 +488,12 @@
   FuckOff). `LauMints` (pure) + `LauMintsRead` (LauFinder + registry `asset` + Minters in one Multicall) → `LauMintsPanel` in
   `LauMintsLayer` (identity card "Basilica & DO…", the pack's Mint…/Take…, the levels panel). Two levels (`Levels.MOVES` "basilica",
   "do"; `MoveLog.basilica/do_take`). Shot `--view=hud --session=0x… --open=mints`.
+- Her tournament (WP 17.3, LEARNINGS §104, `scripts/games/tournament/`): `BearTournament` (pure: up to 8 bears, the house = her
+  Court with the SHIPPED snapshot's cards, seeded by the draw block's hash, bouts by the Bars Duel rule; the `🧸 bears v1` room
+  line, `parse`/`replay`), `TournamentRead` (you + signed-in peers here → CHAN.Yan → YUE.Bar(QING) at one block; replays match
+  codes to known wallets, never a guess). The arena: `ArenaFront` (−32, 0), door "arena", `arena_place.gd`, the stage desk
+  `TournamentPanel`. Shots `--scene=res://scenes/places/arena_place.tscn --qing=0x… --session=0x… --arena=play|panel
+  [--arena-freeze=N] --view=bout|ring|bracket|log|posted|desk`; the front `--view=arena_front`. Check `tools/live_tournament.gd`.
 - Your bars are your deck (Phase 13, LEARNINGS §67): `BarDeck` (pure: a card per QING in `Session.bars`, RAVEN/EAGLE = Hypobar/Epibar
   tower floors, settled by the exact bars; Dysnomia's house deck from `DevelopmentSnapshot`) played by `BarsDuel` (cabinet "Bars Duel",
   first in Card Duels). A game that can't start says why in `ArcadeGame.start_blocker()`: Play stays off and no credit is spent.

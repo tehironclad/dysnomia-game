@@ -217,9 +217,12 @@ static func replay(parsed: Dictionary, block_hash: String, cards: Dictionary) ->
 		"t": t, "champion_ok": ok}
 
 
-## The code a line carries for an entrant id.
+## The code a line carries for an entrant id: h0…h4 as they are, a wallet's first 8 hex, and a code (a replay's ids)
+## as it is, so the original draw and its replay seed alike.
 static func _code(id: String) -> String:
-	return id if HOUSE_IDS.has(id) else id.substr(2, 8).to_lower()
+	if HOUSE_IDS.has(id) or (id.length() == 8 and id.is_valid_hex_number()):
+		return id.to_lower()
+	return id.substr(2, 8).to_lower()
 
 
 static func short(w: String) -> String:

@@ -14,7 +14,7 @@ const TABLES := {
 	"territory": [
 		{"id": "su", "words": "Su at the pylon: +1 YUE, your bars here grow", "key": "interact", "nouns": []},
 		{"id": "beat", "words": "Beat the Heart (all four wheels on)", "key": "interact", "nouns": []},
-		{"id": "go", "words": "go to a room", "key": "", "nouns": ["core", "room", "void", "arcade", "pub", "post", "swap", "fair", "pad", "tower"]},
+		{"id": "go", "words": "go to a room", "key": "", "nouns": ["core", "room", "void", "arcade", "pub", "post", "arena", "swap", "fair", "pad", "tower"]},
 		{"id": "chat", "words": "a line in this room (on chain)", "key": "chat", "nouns": []},
 		{"id": "journey", "words": "your journey (a Su at each stop)", "key": "journey", "nouns": []},
 		{"id": "card", "words": "your report card", "key": "report_card", "nouns": []},
@@ -52,12 +52,18 @@ const TABLES := {
 		{"id": "go", "words": "go out", "key": "", "nouns": ["out"]},
 		{"id": "card", "words": "your report card", "key": "report_card", "nouns": []},
 	],
+	"arena": [
+		{"id": "draw", "words": "her bracket at the stage desk (draw, play, post, replay)", "key": "interact", "nouns": []},
+		{"id": "chat", "words": "a line in this room (on chain)", "key": "chat", "nouns": []},
+		{"id": "go", "words": "go out", "key": "", "nouns": ["out"]},
+		{"id": "card", "words": "your report card", "key": "report_card", "nouns": []},
+	],
 }
 
 ## Typed words that mean a verb (lower case, after the slash).
 const ALIASES := {"go": ["go", "walk", "enter", "leave", "exit", "out"], "su": ["su", "camp"], "beat": ["beat"], "chat": ["chat", "say", "post"],
 	"journey": ["journey", "trail", "wagon"], "card": ["card", "report", "iris", "thistle"], "join": ["join"], "history": ["history"],
-	"type": ["type", "terminal"], "crank": ["crank"], "play": ["play"], "order": ["order", "drink"], "read": ["read", "book"]}
+	"type": ["type", "terminal"], "crank": ["crank"], "play": ["play"], "order": ["order", "drink"], "read": ["read", "book"], "draw": ["draw", "bracket", "tournament", "fight"]}
 
 
 static func table(place: String) -> Array:

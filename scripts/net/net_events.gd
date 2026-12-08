@@ -39,7 +39,7 @@ const SERVER_KINDS := ["online", "offline", "arrive", "guest", "place", "match",
 const LOCAL_KINDS := ["fair", "hypobar", "paid", "rocket", "invite", "song", "gift"]  # gift: a receipt read here (Gift.proof)  # song: a request relayed to this room (NetJukebox)
 ## Places a player can say they walked into (PlaceBase kinds) and how a line names them.
 const PLACES := {"arcade": "the arcade", "pub": "Sunny's Pub", "hall": "the QING room", "void": "the Void", "post": "the Post Office",
-	"roof": "the arcade's roof"}
+	"roof": "the arcade's roof", "arena": "the bear arena"}
 ## Where a "Join me" can lead (InviteBook.JOIN_DOORS → a place; "" = the territory itself).
 const JOIN_PLACES := {"": "", "hall": "the QING room", "arcade": "the arcade"}
 ## Claims a receiver can check on the chain.

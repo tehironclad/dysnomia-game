@@ -9,6 +9,7 @@ const VOID_SCENE := "res://scenes/places/void_place.tscn"
 const ARCADE_SCENE := "res://scenes/places/arcade_place.tscn"
 const PUB_SCENE := "res://scenes/places/sunny_pub.tscn"
 const LEDGER_SCENE := "res://scenes/places/ledger_place.tscn"  ## the Post Office (the Ledger Quarter)
+const ARENA_SCENE := "res://scenes/places/arena_place.tscn"  ## her bear arena (WP 17.3)
 const NOTHING_SCENE := "res://scenes/places/nothing_place.tscn"  ## the beginning, walked (NothingPlan)
 
 ## A walk through a door in progress (DoorSequence): which territory door
@@ -97,12 +98,13 @@ static func pub(tree: SceneTree) -> void:
 
 # --- Doors (DoorSequence plays the walk; these change the scene) -------------
 
-## The place behind a territory door ("room" | "void" | "arcade" | "ledger").
+## The place behind a territory door ("room" | "void" | "arcade" | "ledger" | "arena").
 static func place_scene(kind: String, address: String) -> String:
 	match kind:
 		"room": return HALL_SCENE
 		"void": return VOID_SCENE
 		"ledger": return LEDGER_SCENE
+		"arena": return ARENA_SCENE
 		"arcade": return PUB_SCENE if ArcadeFront.pub_for(address) else ARCADE_SCENE
 	return ""
 
@@ -113,6 +115,7 @@ static func door_of_scene(path: String) -> String:
 		HALL_SCENE: return "room"
 		VOID_SCENE: return "void"
 		LEDGER_SCENE: return "ledger"
+		ARENA_SCENE: return "arena"
 		ARCADE_SCENE, PUB_SCENE: return "arcade"
 	return ""
 
