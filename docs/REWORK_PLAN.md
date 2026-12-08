@@ -557,6 +557,7 @@ P13 [x] 13.1 [x] 13.2 [x] 13.3 [x] 13.4 [x] 13.5 [x] 13.6 [x] 13.7 [x] 13.8 [x] 
 P14 [x] 14.1 [x] 14.2 [x] 14.3 [x] 14.4 [x] 14.5 [x] 14.6   (2026-12-08; WORLD and WAR prep, previews until launch)
 P15 [x] 15.1 [x] 15.2 [x] 15.3 [x] 15.4 [x] 15.5 [x] 15.6 [x] 15.7 [x] 15.8 [x] 15.9 [x] 15.10 [x] 15.11 [x] 15.12   (2026-12-08; the town between visits, from the ideas list)
 P16 [x] 16.1 [x] 16.2 [x] 16.3 [x] 16.4   (2026-12-08; finish the loops)
+P17 [ ] 17.1 [ ] 17.2 [ ] 17.3 [ ] 17.4 [ ] 17.5 [ ] 17.6 [ ] 17.7   (2026-12-08; her forms, played: docs/DESIGN_HER_FORMS_2026-12-08.md)
 ```
 
 ---
@@ -832,6 +833,39 @@ simulate → sign → receipt → re-read, never a payee from text, unread is "�
   (`C_PLACE` "roof", feature "place_roof"; scenery, never a chain fact). Done: THE DARK SIDE (`GolfSim` lane `DARK`) in the
   roof's back-right corner, turned 40°; `RoofCrowd`; the roof's prompts picked by `ArcadeRoof.pick_focus`; the replay fix
   for a putt that stops within a step. Shots `--golf=… --golf-lane=2`, `--view=roof_top --roof-crowd=N`.
+
+### Phase 17 — her forms, played (2026-12-08; docs/DESIGN_HER_FORMS_2026-12-08.md) **[L]**
+The owner asked whether the game meets Maria's goals. The scorecard says the spine is in (Phase 13), but three of her
+own forms are only cabinets or link-outs: the typed-verb world with items, the bear tournament, cards between people.
+Each WP below takes one of them from a cabinet to a way to play. Same rules: pure rules with tests first, no
+chain-shaped invention, every write simulate → sign → receipt → re-read, never a payee from text, third parties'
+mechanisms and never their names.
+
+- **17.1 Your pack** [ ]. Her "inventory items … transformed in-game via interactive prompts (> TAKE RECEPTACLE)".
+  - `Pack` (pure) lists what you hold. From `PlayerState`, the chain items: each token on your wallet, LAU and YUE, with
+    where it lies and its block, "—" unread. Then your finds from play, labelled "this computer".
+  - `PackParser` (pure) reads typed lines in the chat bar, with or without "/": `i`, `x <item>`,
+    `put <n|all> <item> in lau`, `take <n|all> <item> from lau`, `drop <n|all> <item> in yue`.
+  - A transform never signs from text. It opens `HoldingsPanel` preset to the token, the direction and the exact amount.
+    That panel checks, then signs, then verifies the Transfer log, then re-reads. The YUE stays one-way: asked twice.
+  - A pack panel (`PackPanel`, a key in FirstHour.HIDDEN) shows the items.
+- **17.2 Every room speaks** [ ]. Her MUD rooms. `look`, `exits` and `who` are answered from real state: the room's
+  players per the server, its board, its bars, its weather, each with its source. The "/" verbs grow into one parser that
+  works in every place.
+- **17.3 Her tournament** [ ]. Her bear arena:
+  - Up to eight bears enter a bracket: players present, or her five Court bears as the house.
+  - Rounds are settled by bar cards (the Bars Duel rule), with ties broken by the block hash.
+  - The bracket is posted as room lines and anyone can replay it. The arena is a room of the town.
+- **17.4 Cards across the table** [ ]. A Bars Duel between two players over the game server (`NetMatch`, honour-bound
+  like pool). A deck can also be posted as one room line, her "any {json}" card, and anyone can check it against
+  `YUE.Bar` at its block.
+- **17.5 The console** [ ]. Her platform as one library: every game in the town in one menu, with where it lives and
+  what it costs. Starting a game walks you there. The front door gets a "Games" door.
+- **17.6 Your printed plate** [ ]. Her 2 Dec idea, kept to a keepsake: your LAU's specimen card as a high-resolution PNG
+  to print. It is unique because your QFNs are. It is never money and carries no key and no claim; it is labelled with
+  its block.
+- **17.7 WORLD cells** [ ]. At launch: Phase 14 is ready. Her "gravity is when you post on a gwat … which soeng you use"
+  goes on the watch list (LEARNINGS §25).
 
 ## 6. Verification
 

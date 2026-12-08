@@ -1257,6 +1257,15 @@ IoT through the YUE; her email of 28 Jan 2026, which calls terraforming the "har
 (PLANTAE, ANIMALIA, FUNGI, INSECTA, MACHINA; mask 0x1F), a possible YUE opt-in on `Distribute`, and her VITUS 15,999 /
 H2O 2,016 flavour numbers.
 
+**Added 2026-12-08 (her threads of 1–8 Dec; docs/DESIGN_HER_FORMS_2026-12-08.md §2):** almost all of it is about her
+printing and hardware work (Interpress, Mylar laminates, Napier multipliers, binding), so it goes under "hers, not ours".
+Never act on the exploit and surveillance claims in the same thread. Three of her lines touch the game:
+- "money you could print, scan and use … subtly unique because of the specific qfns you choose". The game's form is a
+  printable specimen plate (WP 17.6): a keepsake, never money, no key.
+- "the 'currency' 'token' of Interpress is called DAWG". There is no such token on chain. Not for the game.
+- "gravity is when you post on a gwat the effects depend on which soeng you use". GWAT is [not live]; it goes on the
+  watch list for WORLD/WAR.
+
 ## 26. Clear skies, weather from the chain, your own music, the Esc menu (2026-11-29)
 
 - **The sky is clear.** The sky shader's nebula (the territory's two colours as drifting patches; players read it as
