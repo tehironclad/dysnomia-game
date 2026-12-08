@@ -82,6 +82,17 @@ func show_wagon(w: Dictionary) -> void:
 			b.pressed.connect(func(): fix.emit(String(wh["key"]), kind))
 			row.add_child(b)
 		_rows.add_child(row)
+	var fixable := 0
+	for wh in w.get("wheels", []):
+		if String(wh["fix"]) != "":
+			fixable += 1
+	if fixable > 0:  # WP 16.1: one panel with every wheel's exact steps (WagonShopPanel)
+		var all_b := Button.new()
+		all_b.add_theme_font_size_override("font_size", DeepFieldTheme.FS_CAPTION)
+		all_b.text = "Fix the wagon… (%d wheel%s, exact amounts)" % [fixable, "" if fixable == 1 else "s"]
+		all_b.tooltip_text = "Every off wheel's steps in one panel: buy the shortfall on PulseX, put it on your LAU; each its own transaction."
+		all_b.pressed.connect(func(): fix.emit("", "all"))
+		_rows.add_child(all_b)
 	_canvas.queue_redraw()
 
 

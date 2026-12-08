@@ -3391,3 +3391,25 @@ her contract listing (entropy-ai-pulse `dysnomia-knowledge.js` worldContract / w
   is yours: a contract can answer `Username()` with anyone's name.
 - Shot: `--view=hud --session=0x… --open=gift` (the first tower on the board that isn't yours; nothing is signed).
   Tests: `tests/test_gift.gd`. A real gift is on `docs/WALLET_TESTS.md` (security checks 7–8).
+
+## 94. Fix your wagon (2026-12-08, WP 16.1)
+
+- **Where:** the Heart's Beat panel, under the wagon: "Fix the wagon… (N wheels, exact amounts)" when any wheel has a fix
+  (`WagonView` → `CoreActions._fix_wheel("", "all")` → `WagonShopPanel.open_over`). The per-wheel buttons (Swap Hall,
+  "Where to keep it") stay.
+- **The plan is pure (`WagonShop.steps`):** for each off or cracked wheel, the shortfall to the line Readiness uses
+  (`MILLI` = 0.001): Fomalhaute and Fornax ON THE LAU (what the wallet already holds is moved, only the rest bought;
+  never more than the shortfall moved), Tethys and qZů in total (wallet + LAU + YUE; bought into the wallet, never
+  placed: qZů on the LAU above 3e13 wei shrinks Yeo). A round qZů total buys `ROUND_NEED` (0.0001). Grey (unread) wheels
+  get no step.
+- **A buy** is `swapExactETHForTokens` (or its fee-on-transfer variant, as the Swap Hall picks it): PLS in =
+  PulseX's getAmountIn on the reserves read at one block (`WagonShop.amount_in_for`) + 3 % headroom, and
+  **amountOutMin = the shortfall itself**, so the swap reverts rather than leave the wheel short. Simulated from the
+  wallet (`SwapPanel._simulate`), signed, then `PulseX.verify_swap` and received ≥ shortfall. No approval: buying with
+  PLS needs none.
+- **A place** is `HoldingsMoves.plan(key, "wallet", "lau")` → simulate → sign → `verify_transfer` (the token's own
+  Transfer log).
+- After each step the panel reads your holdings and the readiness probe again (`PlayerState.read`, `Readiness.evaluate`)
+  and re-plans; closing it runs `Session.refresh()`. The wagon rolls only on the probe's word.
+- Shot: `--view=hud --session=0x… --open=wagon` (no wallet connected: every step's button is off). Tests:
+  `tests/test_wagon_shop.gd`.

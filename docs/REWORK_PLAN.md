@@ -556,6 +556,7 @@ P12 [x] 12.0 [x] 12.1 [x] 12.2 [x] 12.3 [x] 12.4 [x] 12.5 [x] 12.6   (2026-12-05
 P13 [x] 13.1 [x] 13.2 [x] 13.3 [x] 13.4 [x] 13.5 [x] 13.6 [x] 13.7 [x] 13.8 [x] 13.9 [x] 13.10 [x] 13.11 [x] 13.12 [x] 13.13   (2026-12-07; the spine: your bars are your deck)
 P14 [x] 14.1 [x] 14.2 [x] 14.3 [x] 14.4 [x] 14.5 [x] 14.6   (2026-12-08; WORLD and WAR prep, previews until launch)
 P15 [x] 15.1 [x] 15.2 [x] 15.3 [x] 15.4 [x] 15.5 [x] 15.6 [x] 15.7 [x] 15.8 [x] 15.9 [x] 15.10 [x] 15.11 [x] 15.12   (2026-12-08; the town between visits, from the ideas list)
+P16 [x] 16.1 [ ] 16.2 [ ] 16.3 [ ] 16.4   (2026-12-08; finish the loops)
 ```
 
 ---
@@ -803,6 +804,28 @@ weather): a window's weather comes from its first block's hash, which does not e
   LAU), so this is a gift: an exact AFFECTION or Fornax amount to another player's LAU, the payee taken from the chain's
   board (a tower, a party member's server-verified wallet), never from chat text; simulate → sign → receipt → re-read,
   then a free room line "🎁". Security review against `docs/SECURITY_AUDIT.md` before it ships. **L** with the review.
+
+### Phase 16 — finish the loops (2026-12-08; the ideas list's last open items) **[M]**
+Phase 15 opened the town between visits; this closes the loops it and Phase 13 left half done. Same rules: every write
+simulate → sign → receipt → re-read, never a payee from text, unread is "—", weather only from blocks already mined.
+
+- **16.1 Fix your wagon** [x] (done 2026-12-08, LEARNINGS §94: `WagonShop`, `WagonShopPanel`; ideas §7b "the four holdings for Beat bought on PulseX from one panel"). The Heart's wagon
+  says which wheels are off; one panel (`WagonShop` pure + `WagonShopPanel`) turns each off or cracked wheel into exact
+  steps: buy the shortfall on PulseX with PLS (exact-in, `amountOutMin` = the shortfall itself, so the swap reverts
+  rather than leave the wheel short; the PLS from the reserves at one block plus headroom), then put it on your LAU
+  for Fomalhaute and Fornax (`HoldingsMoves` wallet → LAU, Transfer log checked). Tethys and qZů stay in the wallet
+  (qZů on the LAU shrinks Yeo). Each step is its own transaction; no approvals (buying with PLS needs none). After each,
+  `Session.refresh()` and the wheels re-read; the wagon rolls only on the readiness probe's word.
+- **16.2 A gift to you** [ ] (after 15.12). A proven gift to your LAU raises an alert (kind "gift": toast, note under the
+  bell, its button opens "Where to keep it"), and "While you were away" lists gifts to your LAU from AFFECTION and
+  Fornax Transfer logs since your baseline (from, amount, block; the giver named by the chain).
+- **16.3 The week's weather, so far** [ ] (ideas §8 #34, in the form the chain allows). Not "this week's big storm" (the
+  future windows' hashes do not exist yet): the game server logs each 180-block window's first block hash as it is
+  mined and keeps 7 days; `C_INFO` adds the week so far (the strongest storm, shower, flare, frost and eclipse, each
+  with its QING and deciding block); the site's pulse node serves it on `/api/game-live` (entropy-ai-pulse `pulse-node/`).
+- **16.4 Golf's second lane** [ ] (ideas §7c next). A lane that plays the other way off the same roof (the drop behind
+  you), its own holes from the same ticket seed, and a crowd on the roof drawn only when the server's place events say
+  players are up there (`C_PLACE` "roof"; scenery, never a chain fact).
 
 ## 6. Verification
 

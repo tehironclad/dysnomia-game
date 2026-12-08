@@ -457,6 +457,9 @@
   `PlayerState.holdings_read`: sound/cracked/off/grey; grey = unread, never off; it rolls only on the probe's word) drawn by
   `WagonView` under the Heart's Beat panel (`CoreActions._show_wagon`; fixes via `ReactorMoves.open_swap/open_holdings`);
   `Wagon.short` is the HUD tracker's Beat line. Shot: `--view=hud --open=beat --session=0x…`.
+  Fix your wagon (WP 16.1, LEARNINGS §94): `WagonShop` (pure: each off wheel's shortfall to 0.001 → buy on PulseX with
+  amountOutMin = the shortfall, then wallet → LAU for Fomalhaute/Fornax) run by `WagonShopPanel` ("Fix the wagon…" under
+  the wagon), each step its own checked transaction, the wheels re-read after each. Shot `--view=hud --session=0x… --open=wagon`.
 - Every QING its own place (Phase 13.6, LEARNINGS §69, docs/DESIGN_UNIQUE_QINGS_2026-12-07.md): `Habitat` (pure: her organism →
   one of 13 habitats (her organisms are all sea creatures; her atlas volumes name their habitats), latitude → climate: band,
   polar ice, the sun path's tilt; unread = "—", the old 28° sun) drives the ground shader (`DeepFieldTerrain.set_habitat`:

@@ -292,6 +292,9 @@ func _run() -> void:
 			current_scene.open_panel(_open)  # the front door: void | identity | guide | opps
 		elif _open == "steward" and current_scene and current_scene.get("act_loop"):
 			current_scene.act_loop.open_steward()  # the Steward's words (ActLoop)
+		elif _open == "wagon" and current_scene:
+			# WP 16.1: fix your wagon (read-only preview: no wallet connected, so every step's button is off)
+			load("res://scripts/ui/wagon_shop_panel.gd").open_over(current_scene)
 		elif _open == "gift" and current_scene and current_scene.get("venue"):
 			# WP 15.12: the gift panel for the first tower on the board that isn't the session's (read-only: nothing is signed)
 			var st = current_scene.get("state")

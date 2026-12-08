@@ -258,6 +258,9 @@ func _on_session_wagon() -> void:
 
 ## A wheel's fix: the game's own panels, preset to the token (ReactorMoves); they keep the write rule.
 func _fix_wheel(key: String, kind: String) -> void:
+	if kind == "all":  # WP 16.1: every wheel's exact steps in one panel
+		WagonShopPanel.open_over(self)
+		return
 	if kind == "place":
 		ReactorMoves.open_holdings(self, key)
 	else:
