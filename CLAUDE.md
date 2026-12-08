@@ -471,6 +471,11 @@
   verb mask + EDO-22 step; a chain-changing verb opens its panel), `TownFinds` (her 12 cels a town, SHA-256 of the address; this
   computer), `RoomFacts` + `BearVoice` (your bear says only sourced lines, `ChatFeed.bear_say`), `TownSearch` (motes, focus,
   note, Use = look at, the ring's verbs). Shot `--search=<object>[:<line>] --session=0x…`.
+- Your name, drawn (WP 17.8, LEARNINGS §100, `scripts/qfn/`): `MfPath` (METAFONT's path, her tension 22/10), `TurtleFont`
+  (ours: one stroke a glyph; a missing letter = her die mark ◇), `NameTurtle` (your LAU's Username → 2,352 equal steps,
+  6 stalks × 392, kept as κ/τ + the first frame, `redraw` round trip ≈ 1e-13; `pack`/`unpack` her data.bin; "" = {}),
+  drawn by `NameTurtleTile` on the identity card. Shot `--open=identity --session=0x… --name-walk=0.6 --scroll=1100`;
+  font sheet `tools/preview_name.gd -- --out=<abs png> --text="a|b"`.
 - Your bars are your deck (Phase 13, LEARNINGS §67): `BarDeck` (pure: a card per QING in `Session.bars`, RAVEN/EAGLE = Hypobar/Epibar
   tower floors, settled by the exact bars; Dysnomia's house deck from `DevelopmentSnapshot`) played by `BarsDuel` (cabinet "Bars Duel",
   first in Card Duels). A game that can't start says why in `ArcadeGame.start_blocker()`: Play stays off and no credit is spent.

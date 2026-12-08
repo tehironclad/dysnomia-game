@@ -557,7 +557,7 @@ P13 [x] 13.1 [x] 13.2 [x] 13.3 [x] 13.4 [x] 13.5 [x] 13.6 [x] 13.7 [x] 13.8 [x] 
 P14 [x] 14.1 [x] 14.2 [x] 14.3 [x] 14.4 [x] 14.5 [x] 14.6   (2026-12-08; WORLD and WAR prep, previews until launch)
 P15 [x] 15.1 [x] 15.2 [x] 15.3 [x] 15.4 [x] 15.5 [x] 15.6 [x] 15.7 [x] 15.8 [x] 15.9 [x] 15.10 [x] 15.11 [x] 15.12   (2026-12-08; the town between visits, from the ideas list)
 P16 [x] 16.1 [x] 16.2 [x] 16.3 [x] 16.4   (2026-12-08; finish the loops)
-P17 [x] 17.1 [x] 17.2 [ ] 17.3 [ ] 17.4 [ ] 17.5 [ ] 17.6 [ ] 17.7 [ ] 17.8 [ ] 17.9 [ ] 17.10   (2026-12-08; her forms, played: docs/DESIGN_HER_FORMS_2026-12-08.md)
+P17 [x] 17.1 [x] 17.2 [ ] 17.3 [ ] 17.4 [ ] 17.5 [ ] 17.6 [ ] 17.7 [x] 17.8 [ ] 17.9 [ ] 17.10   (2026-12-08; her forms, played: docs/DESIGN_HER_FORMS_2026-12-08.md)
 ```
 
 ---
@@ -881,12 +881,14 @@ mechanisms and never their names.
 - **17.6 Your printed plate** [ ]. Her 2 Dec idea, kept to a keepsake: your LAU's specimen card as a high-resolution PNG
   to print. It is unique because your QFNs are. It is never money and carries no key and no claim; it is labelled with
   its block.
-- **17.8 Your name, drawn** [ ]. Her Organic QFN blueprint (docs/DESIGN_HER_FORMS §4): your LAU's Username, read from
+- **17.8 Your name, drawn** [x]. Her Organic QFN blueprint (docs/DESIGN_HER_FORMS §4): your LAU's Username, read from
   the chain, drawn as her S# turtle plate. The strokes become a METAFONT-style path (her 6 transform parameters, shear 0,
   `tension 22/10`), and a Frenet–Serret turtle walks it in 3D in exactly 2,352 vertices (6 stalks × 392). It is stored
   as κ/τ plus the first frame and redrawn from them losslessly (a round-trip test). It goes on the identity card and the
   printed plate, and her turtle walks it. An unread name draws nothing. Its look: her Rhabdology relief (single closed
   contours, sapphire/obsidian/gold).
+  Landed (LEARNINGS §100): `MfPath`, `TurtleFont`, `NameTurtle`, `NameTurtleTile` on the identity card. Not yet: the
+  printed plate (it is 17.6's).
 - **17.9 Her combined case at the Bog** [ ]. Her GASP IV loop at the Bog's Sun station. You set a time event (the
   STOCK period) and a state event (the SPRAY threshold, KROSS bisection), run the real `Gasp4` on her Cedar Bog model,
   read the performance measures and her GPLOT trace with event counts, and revise. Hers, labelled hers; no chain.

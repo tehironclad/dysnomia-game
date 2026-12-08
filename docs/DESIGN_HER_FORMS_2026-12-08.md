@@ -137,8 +137,8 @@ and the bear's voice. That backs 17.1 and 17.2 directly. What these seven ask of
 | The colophon: volume, checks, "Qed.", seal | Talmud :126–127 | missing → **17.6** |
 | A nine-pillar status grid, all PASS | Talmud :94 | partly: the eight `QfnReactor` checks on `IdentityCard` |
 | HASP I: no title bars, five verbs only; the Cranchiid guards the output | HASP Reproduction :36–38 | partly: `FictionPanel`, `RoomVerbs` → **17.2** |
-| Your Operator's name drawn by a Frenet–Serret turtle: shear 0, tension 22/10, 2,352 vertices, invertible | Organic QFN Blueprint parts 4–5 | missing → **17.8** |
-| Relief letters (sapphire, obsidian, gold; a single closed contour) | Rhabdology :21–26, :169 | missing (flat labels; `TowerEtch` etches numbers) |
+| Your Operator's name drawn by a Frenet–Serret turtle: shear 0, tension 22/10, 2,352 vertices, invertible | Organic QFN Blueprint parts 4–5 | built: `NameTurtle` on the identity card (**17.8**) |
+| Relief letters (sapphire, obsidian, gold; a single closed contour) | Rhabdology :21–26, :169 | your name's plate only (`NameTurtleTile`, 17.8); elsewhere flat labels |
 | The 0x96 seam (ZHOU 0x09 / YAU 0x06) | HASP Reproduction :45, :145 | partly: `Moiety`, the Polarize check |
 | "8 Demon Tibet" syncing the turtle, with the Antikythera's gears | Organic QFN Blueprint part 4 | built: her eight Srung-ma (`RimGuardians`) and her Antikythera. Reading "Demon Tibet" as the Srung-ma is ours |
 

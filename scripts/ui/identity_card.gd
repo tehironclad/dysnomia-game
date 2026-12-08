@@ -22,6 +22,11 @@ var _body_row: HBoxContainer
 var _body_title: Label
 var _body_text: Label
 var _sigil_lau := ""
+var name_view: NameTurtleTile  ## WP 17.8: your LAU's Username drawn by her S# turtle (NameTurtle)
+var _name_box: VBoxContainer
+var _name_title: Label
+var _name_text: Label
+var _name_for := "~"
 var package_view: SpecimenPlate  ## WP 10.5: the LAU's reactor pair as her QFN-16 package, read live (her plate since Phase 11)
 var _pkg_row: HBoxContainer
 var _pkg_title: Label
@@ -163,6 +168,24 @@ func _init() -> void:
 	_body_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	bcol.add_child(_body_text)
 	_body_row.visible = false
+	# Your name, drawn (WP 17.8, LEARNINGS §100): your LAU's Username as her S# turtle plate (NameTurtle).
+	_name_box = VBoxContainer.new()
+	_name_box.add_theme_constant_override("separation", 4)
+	col.add_child(_name_box)
+	_name_title = Label.new()
+	_name_title.theme_type_variation = "MonoLabel"
+	_name_title.add_theme_font_size_override("font_size", DeepFieldTheme.FS_CAPTION)
+	_name_title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_name_title.text = "YOUR NAME, DRAWN · —"
+	_name_box.add_child(_name_title)
+	name_view = NameTurtleTile.new()
+	_name_box.add_child(name_view)
+	_name_text = Label.new()
+	_name_text.theme_type_variation = "MutedLabel"
+	_name_text.add_theme_font_size_override("font_size", DeepFieldTheme.FS_CAPTION)
+	_name_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_name_box.add_child(_name_text)
+	_name_box.visible = false
 	var hrow := HBoxContainer.new()
 	col.add_child(hrow)
 	var hl := Label.new()
@@ -299,6 +322,8 @@ func refresh() -> void:
 		sigil.visible = false
 		_pkg_row.visible = false
 		_body_row.visible = false
+		_name_box.visible = false
+		_name_for = "~"
 		for k in _bodies:
 			_bodies[k]["detail"].text = "—"
 			_bodies[k]["plate"].modulate = Color(1, 1, 1, 0.45)
@@ -325,6 +350,7 @@ func refresh() -> void:
 	_load_sigil(ps)
 	_load_package(ps)
 	_load_body(ps)
+	_load_name(ps)
 	var mo = Moiety.of_bars(Session.bars, Session.bars_block)
 	var side_line := "side   —" if mo == null else "side   %s%s\n       Σ Hypobar %s vs Σ Epibar %s, block %d" % [Moiety.label(mo.side),
 		(" (" + String(Moiety.WHAT[mo.side]) + ")") if String(mo.side) != "" else "", TokenFormat.group(BigInt.to_decimal(mo.hypo)),
@@ -425,6 +451,34 @@ func _load_body(ps: PlayerState) -> void:
 	body_view.lau_wallet = ps.wallet.to_lower()
 	var des := TardigradeBook.request(ps.wallet, body_view)
 	show_body(des, TardigradeBook.state_of(ps.wallet))
+
+
+## Your name, drawn (WP 17.8): the Username your LAU returned at the player read's block, walked by her turtle. A
+## LAU with no Username (or none read) draws nothing.
+func _load_name(ps: PlayerState) -> void:
+	_name_box.visible = ps.has_lau()
+	if not ps.has_lau():
+		return
+	var key := "%s|%s|%d" % [ps.lau, ps.username, ps.block]
+	if key == _name_for:
+		return
+	_name_for = key
+	show_name(NameTurtle.of(ps.username, "your LAU %s's Username" % AccessGates.short(ps.lau), ps.block) if ps.ok else {},
+		"—" if not ps.ok else "Your LAU has no Username yet: there is no name to draw.")
+
+
+## Shows a NameTurtle model, or {} with why nothing is drawn.
+func show_name(m: Dictionary, why: String = "—") -> void:
+	name_view.apply(m, why)
+	name_view.visible = not m.is_empty()
+	if m.is_empty():
+		_name_title.text = "YOUR NAME, DRAWN · —"
+		_name_text.text = why
+		return
+	_name_title.text = "YOUR NAME, DRAWN · her S# turtle plate"
+	_name_text.text = "“%s”: your LAU's Username, block %s · METAFONT paths, tension 22/10, no shear · 2,352 vertices in 6 stalks × 392, kept as κ/τ + the first frame and drawn from them%s" % [
+		String(m["text"]), TokenFormat.group(str(int(m["block"]))),
+		(" · %d not in the turtle's font: her die mark ◇" % int(m["missing"])) if int(m["missing"]) > 0 else ""]
 
 
 ## Shows a design (or {} with the book's state: reading / failed / none).

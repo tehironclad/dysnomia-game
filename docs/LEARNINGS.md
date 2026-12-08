@@ -3584,3 +3584,38 @@ her contract listing (entropy-ai-pulse `dysnomia-knowledge.js` worldContract / w
 - Not yet: objects inside the places, and the party's pull (needs the members' finds over the server).
 - Shots: `--search=<object>[:<typed line>]` (stands 5 m away facing it; e.g. `--search="stele:> read the stele"`; tool
   runs never write the record), with `--radial` for the ring. Tests: `tests/test_town_search.gd`.
+
+## 100. Your name, drawn: her S# turtle plate (2026-12-08, WP 17.8)
+
+- Her design (Organic QFN blueprint parts 4–5, `entropy-ai-pulse/sources/maria/videos/brief-organic-qfn-blueprint.md`; her
+  notebook answers its open questions, docs/DESIGN_HER_FORMS_2026-12-08.md §4): the operator's name as METAFONT paths, six
+  transform parameters with no shear (QFN.md:172), `tension 22/10`, a Frenet–Serret turtle, 2,352 vertices = "6 LIVRPS
+  Stalks × 392 Cells" (Vol 11 :278), losslessly invertible (fundamental theorem of space curves, Vol 4 §16.3). The look is
+  her Rhabdology relief (sapphire, obsidian, gold; a single closed contour). Not taken: her printing, throughput, "zero
+  pixel errors", the Turtle Trap's hardware story.
+- Pure, `scripts/qfn/`:
+  - `MfPath`: METAFONT's path (the Program §§255–300, Hobby's mock curvature) at tension 2.2: interior equations
+    t·θ_{k−1}/d_{k−1} + (3−t)(θ_k+ψ_k)/d_{k−1} + (3−t)θ_k/d_k − t·φ_{k+1}/d_k = 0; curl 1 ends (with one tension:
+    θ_0 = φ_1, θ_{n−1} = φ_n); cycles; Hobby's velocity for the arms (d·f/(3t)). Check: four points on a circle at
+    tension 1 give arms 0.5523 r (tested).
+  - `TurtleFont`: ours (no font has her turtle's strokes): one stroke skeleton a glyph on a grid (baseline 3, x-height 9,
+    cap 12), `-` = METAFONT's `--`, `~` = `..`, `c` = `.. cycle`, `E:` an eight-point ellipse. A–Z, a–z, 0–9, common
+    signs; a letter it lacks is her die mark ◇ (counted, never guessed); joiners and variation selectors draw nothing.
+  - `NameTurtle`: `of(username, source, block)` → {} for an empty/unread name, else {n 2352, ds, origin, frame (T, N, B),
+    kappa[], tau[], transform (t_x, t_y, t_xx, t_xy = 0, t_yx = 0, t_yy), missing, strokes, text, source, block}.
+    The route: every stroke on the plate (z = 0) in order, a half-sine leap over the plate between strokes, a lift-off
+    at the end (so the walk ends in the air and never shortens a stroke). `walk`: 2,352 vertices, each exactly ds from
+    the last (the route's first exit from the ball), ds by bisection so the last lands half way up the lift-off.
+    `measure`/`redraw`: the discrete Frenet frame, signed κ (B kept on the side nearest the last, so the strokes have
+    τ = 0 and only leaps twist; |T×T'| < 1e-13 = straight, the frame carried); each turn re-orthonormalises the frame
+    (without it rounding feeds back through the rotations and blows up after ~1,000 steps). Round trip ≈ 1e-13 of a
+    2-unit plate. `pack`/`unpack`: her data.bin ("S#T1", n, ds, origin, frame, κ, τ as float64). ~60 ms a name, cached.
+- UI: `NameTurtleTile` (identity card, "YOUR NAME, DRAWN", under YOUR BODY): drawn from `redraw(κ/τ)` only; obsidian
+  plate, grooves for strokes not yet walked, walked strokes raised (shadow, one gold contour, sapphire ridge lit from the
+  upper left), leaps as faint gold dots, the turtle a gold die with its frame (T gold, N sapphire, B pale), "stalk V ·
+  vertex n of 2,352 · κ · τ". Source line: "your LAU's Username, block N" (the player read's block). No LAU: no row; no
+  Username: the row says so and draws nothing.
+- The printed plate (17.6) is not built yet: it should take `NameTurtle.of` + `NameTurtleTile`'s drawing.
+- Shots: `--open=identity --session=0x… --name-walk=<0..1> [--scroll=1100]`; any text (a font check, not a game view):
+  `tools/preview_name.gd -- --out=<abs png> [--text="a|b"]`. Tests: `tests/test_name_turtle.gd`.
+
