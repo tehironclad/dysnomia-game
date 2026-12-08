@@ -1274,6 +1274,15 @@ Never act on the exploit and surveillance claims in the same thread. Three of he
   "Cathode MOTIVATIONS (DISCOVERABILITY)" (her DAO_DE_QING notebook file's header), and QFN-04 = "GVAT Regime Governance"
   (Mariner Phase 17). In the game, discovery is play, never a chain effect, until those contracts exist. Her verb list
   and her discovery design (Vol 2 §3) shape WP 17.2.
+- Two more lines from her emails, relayed 2026-12-08. Her claims, unverified; neither goes in the game UI or on the site:
+  - "the aaa "netting"/"collections" platform that makes yr games so slow". Nothing in the game or the site is a
+    netting or collections platform, and no such service sits between the game and the chain. What we measured as slow
+    is our own: reads from the public PulseChain node (one call at a time, no batches; Multicall3 is the fix, §2) and
+    rendering on weak GPUs (`Config` calibration, `tools/perf.gd`, `tools/load_time.gd`). If a slowdown is blamed on a
+    third party, measure it first; don't add or remove anything on her word.
+  - "all the code was written by chen jurchen". An authorship claim about the contracts' code; nothing on chain can
+    confirm or refute it (the deployer is an address, §1). It changes nothing we read or build. Keep calling the author
+    Maria in our docs, and never name a person as an author in the game or on the site on the strength of an email.
 
 ## 26. Clear skies, weather from the chain, your own music, the Esc menu (2026-11-29)
 
