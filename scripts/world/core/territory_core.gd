@@ -406,7 +406,7 @@ func set_pennant(words: String) -> void:
 		var l := _label("", 48)  # read from the plaza: LegibleLabels ends it ≈ 32 m away
 		l.name = "Words"
 		l.modulate = ActTracker.RISE_COLOR
-		l.position = Vector3(0.0, 4.55, 0.0)
+		l.position = Vector3(1.0, 4.55, 0.0)  # over the flag, which flies outward: clear of the Heart's rings
 		_pennant.add_child(l)
 	(_pennant.get_node("Words") as Label3D).text = words
 

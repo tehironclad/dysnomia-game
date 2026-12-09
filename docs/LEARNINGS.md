@@ -4907,6 +4907,8 @@ A town's history is in the chain, not only in what this computer happened to see
   - `Risings.relayed_candidates` (a known player's transaction naming the QING in its calldata, when the block has no
     direct Su) + `Risings.relayed` (its receipt holds the sender's YUE reactions, `Stoke.reactions`, one a Su; a failed
     transaction none) → `RisingRead._relayed`. RatKing's five risings now all name 0x530c…f95f (live check 2026-12-09).
+  - The shipped file (block 28,266,148, 57 known players): 28 towns, 56 risings, 8 still "raiser —"; Qingston and
+    0xb0ba…53c6e1 failed on the node twice and are not in it (their towns read their own).
   - The tower etch (§87) uses the same evidence: a reaction through a contract whose calldata names exactly ONE registered
     QING (`TowerEtch.named_qing`) is a Su there; none or several stay unknown. CHOA.Play takes a LAU, never a QING.
 - **Wall signs fit their lines** (`TerritoryCore.sign_height`): the plaque's slab is as tall as its lines; the season's
