@@ -24,7 +24,8 @@ func test_menu_is_real_calls_only() -> void:
 	eq(ops, ["Alpha(uint64)", "Beta(uint64)", "Generate()", "Pi()", "Rho()", "Upsilon(uint64,bool)"])
 	eq(BarTab.target(BarTab.drink("house_su")), Contracts.CHEON)
 	eq(BarMenu.board_lines().size(), BarTab.DRINKS.size() + 1)
-	eq(BarMenu.board_lines()[-1], ["Round for the House", ArcadePay.fee_text()])
+	eq(BarMenu.board_lines()[-1], ["Round for the House", Prices.text(Prices.ROUND)], "the round stays a payment in Ⓐ")
+	eq(BarMenu.board_lines()[0][1], "the call · gas only", "a drink is its own call (LEARNINGS §115)")
 
 
 func test_calldata() -> void:

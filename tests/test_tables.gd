@@ -196,4 +196,4 @@ func test_arcade_receipt_verification() -> void:
 	check(not ArcadePay.verify_receipt(wrong_token, A, q)["ok"], "another token's Transfer doesn't count")
 	var short_pay := {"logs": [{"address": Contracts.AFFECTION, "topics": good["logs"][0]["topics"], "data": "0x" + BigInt.to_word(BigInt.from_decimal("5"))}]}
 	check(not ArcadePay.verify_receipt(short_pay, A, q)["ok"], "less than the fee doesn't count")
-	eq(ArcadePay.fee_text(), "1 Ⓐ")
+	eq(ArcadePay.fee_text(), Prices.play_text(), "a play is a mint call (LEARNINGS §115); transfers stay for payments")

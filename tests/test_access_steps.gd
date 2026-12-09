@@ -106,7 +106,7 @@ func test_room_cover_join() -> void:
 
 func test_affection_step() -> void:
 	# A play is minted (LEARNINGS §115): a fair ticket asks no Ⓐ; the round for the house ("drink") still does
-	eq(_ids(AccessGates.resolve("drink", _ready_signer())), ["wallet", "window", "chain"], "a mint needs no Ⓐ")
+	eq(_ids(AccessGates.resolve("fair_ticket", _ready_signer())), ["wallet", "window", "chain"], "a mint needs no Ⓐ")
 	var f := _ready_signer()
 	f["aff"] = {"state": "reading"}
 	var r := AccessGates.resolve("drink", f)
