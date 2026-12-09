@@ -177,7 +177,13 @@ func _run() -> void:
 		var f := FileAccess.open(_out, FileAccess.WRITE)
 		f.store_string(JSON.stringify(report, "  "))
 		print("written %s" % _out)
-	print("Read these, then set WorldRules.LAUNCH with this block (%d). Nothing was sent." % head)
+	# WP 6.3: the line to paste into scripts/state/world_rules.gd once a person has read the answers above. An answer
+	# that is "—" stays "" (and an order other than registry/swapped keeps Code off: WorldMoves.gate).
+	var launch_line := 'const LAUNCH := {"block": %d, "order": "%s", "push": "%s", "mark": "%s", "noop": "%s"}' % [head,
+		String(report.get("order", {}).get("answer", "")), String(report.get("push", {}).get("answer", "")),
+		String(report.get("mark", {}).get("answer", "")), String(report.get("noop", {}).get("answer", ""))]
+	print("paste   " + launch_line)
+	print("Read these, then set WorldRules.LAUNCH with this block (%d): the line above. Nothing was sent." % head)
 	quit(0)
 
 

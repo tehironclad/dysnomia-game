@@ -333,10 +333,9 @@ func open_world() -> void:
 	lines.append("The exact call: Code(int256,int256,address) %s…" % String(cc["data"]).left(10))
 	lines.append("  (argument order to confirm on the first real Code by simulating both)")
 	action.set_body("\n".join(lines) + "\n\nReading your Beat and Su here…")
-	var code_why := "WORLD is not deployed: nothing to call." if not World.is_live() \
-		else "WORLD is live, but Code waits for the launch kit (WP 6.3: argument order and guards checked first)."
+	var g := WorldMoves.gate(World.is_live(), World.address_of("WORLD"), WorldRules.LAUNCH)
 	action.set_primary("Open the war table", true, open_war)
-	action.set_status("Code (disabled): " + code_why, Color("#ffd27a"))
+	action.set_status(("Code: on the war table. " if g["ok"] else "Code (disabled): ") + String(g["why"]), Color("#ffd27a"))
 	var ib := _identity_blocker(true)
 	if ib != "":
 		action.set_body("\n".join(lines) + "\n\n" + ib)

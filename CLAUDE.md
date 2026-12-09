@@ -578,6 +578,10 @@
   (Faa on the creator ladder, GWAT's checks and "<user>'s <asset> GWAT" 骨). The war table (`WarTable` + `WarBoard`, the
   World plinth's "Open the war table"): your sheet, the 9 × 9 board with your reach, the roll at a cell vs empty / a what-if
   rival. Never show damage, owners or claims the chain didn't record. Shot: `--open=war --session=0x… --frames=240`.
+  The launch kit (WP 6.3, LEARNINGS §114): `WorldMoves` (pure: `gate` = World live AND `WorldRules.LAUNCH` read; `code_tx`/`faa_tx`;
+  `take_verdict`/`raid_verdict` from the receipt's VITUS/H2O mint to YOUR YUE; the purse VITUS/H2O/CO2), `WorldClaims` (the chain's own
+  claims index: VITUS mint logs from block 28,260,624 + Code calldata; `latest` per cell, `hill` = king of the hill), the war table's
+  Code/Raid buttons (off until the gate opens). The smoke prints the `const LAUNCH := {…}` line to paste.
   At launch: `godot --headless --path . -s res://tools/world_launch_smoke.gd [-- --wallet= --qing= --out=]` (read-only;
   `--check-override` works today) → set `WorldRules.LAUNCH` by hand; `WorldCells` then reads the board (Bun/Buzz/Tail;
   takes only with a receipt's VITUS mint) and the war table turns LIVE. The node's stateDiff refuses zero: use `state: {}`.

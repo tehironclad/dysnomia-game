@@ -22,7 +22,10 @@ var centre: Array = []  ## [arg0, arg1] signed hex
 var cells := {}  ## "di,dj" → PackedInt64Array (Bun)
 var credit := {}  ## di → PackedInt64Array (your Buzz at that latitude)
 var ladder: Array = []  ## PackedInt64Array per position (Tail); absent past a failed read
-var captures := {}  ## "di,dj" → {yue, block, tx} (verified by the receipt's VITUS mint)
+var captures := {}  ## "di,dj" → {yue, block, tx[, wallet]} (verified by the receipt's VITUS mint)
+var world_addr := ""
+var hill: Array = []  ## WorldClaims.hill for this QING (the chain's index only)
+var claims_note := ""  ## where the takes came from
 
 
 static func key(di: int, dj: int) -> String:
@@ -136,6 +139,7 @@ static func read(world: String, vitus: String, qing: String, lat_word: String, l
 	if world == "":
 		w.why = "WORLD is not deployed"
 		return w
+	w.world_addr = world.to_lower()
 	w.centre = LaunchSmoke.centre_args(String(WorldRules.LAUNCH["order"]), lat_word, lon_word)
 	var head := await Chain.refresh_head()
 	if head < 0:
@@ -152,11 +156,25 @@ static func read(world: String, vitus: String, qing: String, lat_word: String, l
 	return w
 
 
-## The last Code per board cell from the site's index, each confirmed by its receipt. Failures leave the cell without a
-## capture ("—"); the values above stand on their own.
+## The last take per board cell: from the chain's own index (WorldClaims: VITUS's mints in Code transactions, WP 6.3),
+## else the site's index with each tx confirmed by its receipt. Failures leave the cell without a capture ("—"); the
+## values above stand on their own. `hill` (WorldClaims.hill over every cell of this QING, not only the board's) comes
+## with the chain index.
 func _captures(vitus: String, qing: String) -> void:
 	if vitus == "":
 		return
+	var ix: Dictionary = await WorldClaims.refresh(world_addr, vitus)
+	if ix.get("ok", false):
+		var last := WorldClaims.latest(WorldClaims.rows(), qing)
+		for k in last:
+			var row: Dictionary = last[k]
+			var o := offset_of(centre, String(row["lat"]), String(row["lon"]))
+			if not o.is_empty():
+				captures[key(int(o["di"]), int(o["dj"]))] = {"yue": String(row["yue"]), "block": int(row["block"]), "tx": String(row["tx"]), "wallet": String(row["wallet"])}
+		hill = WorldClaims.hill(last)
+		claims_note = "takes indexed from the chain to block %d%s" % [int(ix["scanned_to"]), " (more to read)" if bool(ix.get("partial", false)) else ""]
+		return
+	claims_note = "the chain's index did not read (%s): the site's index, each take checked by its receipt" % String(ix.get("why", "—"))
 	var r: Dictionary = await Chain.site.get_json("/api/world-claims", {"qing": qing})
 	if not r.get("ok", false) or not (r["data"] is Dictionary) or String(r["data"].get("status", "")) != "world-deployed":
 		return

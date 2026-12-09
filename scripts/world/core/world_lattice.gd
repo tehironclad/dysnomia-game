@@ -257,6 +257,8 @@ func refresh() -> void:
 	if c.ok:
 		show_board(c, found)
 		plinth_label.text = "WORLD\nLIVE · %d cells held\nread at block %s" % [pillars(c.cells, c.captures).size(), TokenFormat.group(str(c.block))]
+		if not c.hill.is_empty():  # WP 6.3: the last take on the most cells (WorldClaims, the chain's own index)
+			plinth_label.text += "\nhill: %s · %d" % [NetProto.short_wallet(String(c.hill[0]["wallet"])), int(c.hill[0]["cells"])]
 
 
 ## Stands the pillars of a board (null = none) and the keeps.

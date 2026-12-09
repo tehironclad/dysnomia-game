@@ -73,11 +73,12 @@ func is_live() -> bool:
 	return status == "live"
 
 
-## The verified address of a kind ("" unless found on-chain and, for WORLD, wired).
+## The verified address of a kind ("" unless found on-chain and, for WORLD and WAR, wired: WORLD to CHEON/META/MAP,
+## WAR's World() to that WORLD).
 func address_of(kind: String) -> String:
 	if not found.has(kind):
 		return ""
-	if kind == "WORLD" and found[kind].get("wired") != true:
+	if (kind == "WORLD" or kind == "WAR") and found[kind].get("wired") != true:
 		return ""
 	return String(found[kind]["address"])
 
@@ -141,6 +142,10 @@ func check() -> void:
 	if new_found.has("WORLD"):
 		await _inspect_world(new_found["WORLD"], head)
 		ev.append("WORLD Cheon/Meta/Map → %s" % ("the real CHEON, META, MAP (wired)" if new_found["WORLD"]["wired"] == true else "NOT the live system (unverified)"))
+		if new_found.has("WAR"):
+			await _inspect_war(new_found["WAR"], String(new_found["WORLD"]["address"]), head)
+			ev.append("WAR World() → %s; Water() (H2O) %s" % ["this WORLD (wired)" if new_found["WAR"]["wired"] == true else "not this WORLD (unverified)",
+				String(new_found["WAR"]["points"].get("h2o", "")) if String(new_found["WAR"]["points"].get("h2o", "")) != "" else "—"])
 	found = new_found
 	var st := "latent"
 	if n > Contracts.DEPLOYER_NONCE_BASELINE:
@@ -168,6 +173,26 @@ func _inspect_world(w: Dictionary, head: int) -> void:
 		w["wired"] = null
 	else:
 		w["wired"] = pts["cheon"] == Contracts.CHEON and pts["meta"] == Contracts.META and pts["map"] == Contracts.MAP
+
+
+## WAR (WP 6.3): World() must be the wired WORLD; Water() is the H2O a raid mints. points: {world, h2o}.
+func _inspect_war(w: Dictionary, world: String, head: int) -> void:
+	var a: String = w["address"]
+	var res: Array = await Chain.multicall.run([Multicall.make_call(a, "World()"), Multicall.make_call(a, "Water()")], "", head)
+	var pts := {}
+	var keys := ["world", "h2o"]
+	for i in 2:
+		var v = Multicall.value(res[i], ["address"]) if i < res.size() else null
+		pts[keys[i]] = String(v[0]).to_lower() if v != null else ""
+	w["points"] = pts
+	w["wired"] = null if pts["world"] == "" else pts["world"] == world.to_lower()
+
+
+## The address a WORLD-family contract named at a point (WORLD: cheon, meta, map, vitus; WAR: world, h2o); "" unknown.
+func point(kind: String, key: String) -> String:
+	if address_of(kind) == "":
+		return ""
+	return String(found[kind].get("points", {}).get(key, ""))
 
 
 func _read_site() -> void:

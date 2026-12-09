@@ -4048,3 +4048,39 @@ queues any game in `InviteBook.GAMES`, and "bars" is one (§105). What was missi
   compile (`NetMatch` → `BarsMatch` → `BarDeck` → `BarColumns` → `TowerEtch` → `PlayerRecord` names the `Chain`
   autoload); the tower-floor rule now lives in pure `Development.floors_for` (`BarColumns.floors_for` delegates), so
   `BarDeck` no longer reaches the tower. A class a `-s` tool names must not reach an autoload by name, however deep.
+
+## 114. The launch kit, ready to switch on (2026-12-09, WP 6.3)
+
+WORLD is still not deployed: the deployer's nonce read 712 at block 28,260,624, and `tools/world_launch_smoke.gd` printed
+"Nothing to smoke". 6.3's acceptance (the post-deploy smoke passes) can only be met at launch, so this WP builds the rest
+of the kit so that launch day is a reading and a one-line edit, not new code. Everything below stays off until then.
+- **The gate** (`WorldMoves.gate`, pure): a take may be sent only when World watch has verified a wired WORLD AND
+  `WorldRules.LAUNCH` holds a block and an order the smoke answered ("registry" | "swapped"). The shipped LAUNCH has no
+  block (a test checks it), so nothing can be sent before a person has read the smoke. A raid (`raid_gate`) also needs a
+  WAR whose `World()` is that WORLD and its H2O (`Water()`): World watch now reads both (`_inspect_war`, `World.point`),
+  and `World.address_of("WAR")` is "" until WAR is wired to the verified WORLD.
+- **The writes** (the war table's Code and Raid buttons; the plinth's WORLD panel names the gate's reason): the exact
+  calls `WorldMoves.code_tx` (the board cell from `LaunchSmoke.centre_args` for the order read) and `faa_tx` (the ladder
+  place, `next_target` = the first place holding a creator; › aims at the next), each through `Wallet.send` (simulate from
+  the wallet → sign → receipt → the mined tx must equal the request). The receipt then decides, not the wallet:
+  `take_verdict` = VITUS minted to YOUR YUE → "taken", no mint → "no take" (your roll below the cell, or 0; Su and Beat
+  still ran), a mint to another YUE → refused; `raid_verdict` = H2O minted to your YUE → "struck", else "dry". Then the
+  board and the purse are re-read and `Session.refresh()`. Disabled with the reason when Beat fails here (the Code would
+  revert), when the wallet window is not this session's account, or while one is in flight.
+- **The purse** (`purse_calls`/`purse_take`): VITUS and H2O in your YUE and WAR's `CO2()` (one counter for everyone), one
+  Multicall3 call at one block; on the war table's sheet once WORLD is live. A failed read stays "—", never 0.
+- **The claims index from the chain** (`WorldClaims`): WORLD records no claim event, so a take is found by what it leaves:
+  VITUS's mint logs (Transfer from 0x0; one topic filter, chunked by `Chain.logs.scan`) from `FROM_BLOCK` = 28,260,624
+  (proven: no WORLD then), each new tx read once (`eth_getTransactionByHash` + receipt, never batched, ≤ 120 a refresh; the
+  rest wait, said "more to read"), kept when it is a call to WORLD with Code's calldata and its receipt holds the mint.
+  `latest(rows, qing)` = the last take per cell (block, then position in the block); `WorldCells` uses it first and the
+  site's /api/world-claims only if the chain's index fails. OPEN (§81): a take with Dione 0 may mint nothing; then it is
+  missed (the cell's value still shows it was coded).
+- **King of the hill** (`WorldClaims.hill`, `hill_line`): wallets by cells where theirs is the last take, most first; a tie
+  goes to who has held their newest longest. Said as "the last take on N cells", never as an owner (cells hold a value).
+  On the war table under the roll and on the plinth's label ("hill: 0x…·N"). Territory state, the same for every viewer.
+- **The launch line**: the smoke now ends with `paste const LAUNCH := {"block": N, "order": "…", …}` built from its own
+  answers; a person reads the run, then pastes it into `scripts/state/world_rules.gd`. An unanswered step stays "".
+- **Launch day, in order**: World watch reads "live" → run `tools/world_launch_smoke.gd` from a ready wallet → read every
+  answer → paste the line → `tools/check.sh` → the war table's buttons switch on. Before then the live view cannot be
+  seen on screen without inventing cells; it is tested by its pure parts (`tests/test_world_kit.gd`).

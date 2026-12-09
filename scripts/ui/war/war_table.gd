@@ -1,7 +1,10 @@
 class_name WarTable
 extends PanelContainer
 ## The war table (Phase 14.2, LEARNINGS §81): a siege at this QING, previewed with your real numbers. WORLD and WAR are
-## NOT deployed: everything here is PREVIEW, ruled by WorldRules/WarRules (her listing), and nothing is sent.
+## NOT deployed: everything here is PREVIEW, ruled by WorldRules/WarRules (her listing), and nothing is sent. At launch the
+## launch kit (WP 6.3, WorldMoves) switches the Code and Raid buttons on, once World watch has verified a wired WORLD AND
+## the launch-day smoke's answers are in WorldRules.LAUNCH; each is then simulated from the wallet, signed, proven by its
+## receipt (VITUS / H2O minted to your YUE) and the board and purse re-read.
 ##   left   YOUR SHEET: reach (Yeo), roll (Su's Charge now, its kind and ceiling: Fomalhaute on your LAU), stake (your
 ##          Hypobar here after a Su: what a take banks), loot (Dione VITUS), renown (Deimos), the wagon's wheels.
 ##          Each from a simulation from your wallet at a block; unread is "—".
@@ -30,6 +33,11 @@ var _head: Label
 var _badge: Label
 var _foot: Label
 var _code_btn: Button
+var _raid_btn: Button
+var _next_btn: Button
+var _raid_pos := -1  ## the ladder place a raid aims at (WorldMoves.next_target)
+var _busy := false
+var purse := {}  ## WorldMoves.purse_take: {block, vitus?, h2o?, co2?}; absent = unread
 ## Read once on open: {beat, su, fomal, asset_name, asset_symbol, block}; absent = unread.
 var d := {}
 var rivals: Array = []  ## [{label, hypobar}] from the board here, you excluded
@@ -151,12 +159,26 @@ func _init() -> void:
 	_code_btn = Button.new()
 	_code_btn.text = "Code (disabled)"
 	_code_btn.disabled = true
+	_code_btn.pressed.connect(_do_code)
 	bottom.add_child(_code_btn)
+	_raid_btn = Button.new()
+	_raid_btn.text = "Raid (disabled)"
+	_raid_btn.disabled = true
+	_raid_btn.pressed.connect(_do_raid)
+	bottom.add_child(_raid_btn)
+	_next_btn = Button.new()
+	_next_btn.text = "›"
+	_next_btn.tooltip_text = "Aim the raid at the next place on the ladder that holds a creator."
+	_next_btn.disabled = true
+	_next_btn.pressed.connect(func():
+		_raid_pos = WorldMoves.next_target(cells.ladder, _raid_pos + 1) if _live() else -1
+		_fill_buttons())
+	bottom.add_child(_next_btn)
 	_foot = Label.new()
 	_foot.theme_type_variation = "MutedLabel"
 	_foot.add_theme_font_size_override("font_size", DeepFieldTheme.FS_MIN)
 	_foot.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_foot.custom_minimum_size = Vector2(980, 0)
+	_foot.custom_minimum_size = Vector2(760, 0)
 	_foot.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	bottom.add_child(_foot)
 
@@ -172,10 +194,9 @@ func _col(parent: Node, w: int) -> VBoxContainer:
 func _ready() -> void:
 	_head.text = "WAR TABLE"
 	_badge.text = "PREVIEW · %s · %s" % [String(territory.get("name", "—")), World.headline()]
-	_code_btn.tooltip_text = "WORLD is not deployed: nothing to call." if not World.is_live() \
-		else "WORLD is live, but Code waits for the launch kit (WP 6.3)."
+	_fill_buttons()
 	_foot.text = ("Rules: her WORLD and WAR listing, read by us (WorldRules, WarRules). The argument order, the ledger's push "
-		+ "rules and the raid's high-water store are confirmed by the launch kit (WP 6.3). Nothing here is sent. %s") % _code_btn.tooltip_text
+		+ "rules and the raid's high-water store are confirmed by the launch-day smoke. %s") % _code_btn.tooltip_text
 	_rivals()
 	_fill_sheet()
 	_fill_roll()
@@ -305,7 +326,25 @@ func _read_cells(yue: String) -> void:
 	board.queue_redraw()
 	_badge.text = ("LIVE · %s · read at block %d" % [String(territory.get("name", "—")), cells.block]) if cells.ok \
 		else ("WORLD live · the board did not read: %s" % cells.why)
+	if cells.ok and (_raid_pos < 0 or _raid_pos >= cells.ladder.size() or BigInt.is_zero(BigInt.coerce(cells.ladder[_raid_pos]))):
+		_raid_pos = WorldMoves.next_target(cells.ladder, 0)
+	await _read_purse(yue)
+	if not is_instance_valid(self):
+		return
+	_fill_sheet()
 	_fill_roll()
+
+
+## The purse (WP 6.3): VITUS and H2O in your YUE, WAR's CO2, at one block. Unread stays absent ("—").
+func _read_purse(yue: String) -> void:
+	var calls := WorldMoves.purse_calls(World.point("WORLD", "vitus"), World.point("WAR", "h2o"), World.address_of("WAR"), yue)
+	if calls.is_empty():
+		return
+	var head: int = await Chain.refresh_head()
+	if head < 0:
+		return
+	var res: Array = await Chain.multicall.run(calls.map(func(c): return c[1]), "", head)
+	purse = WorldMoves.purse_take(calls, res, head)
 
 
 func _live() -> bool:
@@ -353,6 +392,10 @@ func _fill_sheet() -> void:
 	_row(_sheet, "Renown", _n(_bv("deimos")) + " creator credit a take", "Deimos, META.Beat")
 	var wag := Wagon.of(Session.readiness, Session.player, String(Session.wallet))
 	_row(_sheet, "Wheels", Wagon.short(wag), "the four holdings (Beat panics without them)")
+	if World.is_live():
+		var pb := ("block %d" % int(purse["block"])) if purse.has("block") else "—"
+		_row(_sheet, "Purse", "%s VITUS · %s H2O in your YUE" % [_tok(purse.get("vitus")), _tok(purse.get("h2o"))], "VITUS / H2O balanceOf(your YUE) · " + pb)
+		_row(_sheet, "CO2", _tok(purse.get("co2")) + " (everyone's)", "WAR.CO2() · " + pb)
 	if d.has("beat") and not _beat_ok():
 		_text(_sheet, String(d["beat"].get("message", "Beat: —")) + " → a Code here would revert.", BAD)
 		board.note = "your reach: — (Beat fails here)"
@@ -393,8 +436,14 @@ func _fill_roll() -> void:
 	_roll.add_child(choose)
 	if _live():
 		var cap: Dictionary = cells.captures.get(WorldCells.key(_cell.x, _cell.y), {})
-		_text(_roll, ("last taken by YUE %s at block %d (tx %s…)" % [NetProto.short_wallet(String(cap["yue"])), int(cap["block"]), String(cap["tx"]).left(10)])
+		_text(_roll, ("last taken by %s at block %d (tx %s…)" % [("wallet " + NetProto.short_wallet(String(cap["wallet"]))) if cap.has("wallet")
+			else ("YUE " + NetProto.short_wallet(String(cap["yue"]))), int(cap["block"]), String(cap["tx"]).left(10)])
 			if not cap.is_empty() else "no take here confirmed by a receipt", MUTED)
+		var hl := WorldClaims.hill_line(cells.hill)
+		if hl != "":
+			_text(_roll, hl, GOLD)
+		if cells.claims_note != "":
+			_text(_roll, cells.claims_note, MUTED)
 	if unread_cell:
 		_text(_roll, "This cell's value is unread (—): no outcome without it.", MUTED)
 	elif not (_beat_ok() or (d.has("beat"))):
@@ -433,6 +482,133 @@ func _fill_roll() -> void:
 	var sy := String(d.get("asset_symbol", "—"))
 	_text(_roll, "%s · %s" % [WarRules.gwat_name(un, an), WarRules.gwat_symbol(sy)], GOLD)
 	_text(_roll, "One per QING per YUE, spawned from a raid's roll; drain-locked forever (nothing sent to it comes back).", MUTED)
+	_fill_buttons()
+
+
+static func _tok(v) -> String:
+	return "—" if v == null else TokenFormat.wei_to_tokens(BigInt.coerce(v))
+
+
+# --- The launch kit's writes (WP 6.3) ---------------------------------------------------------------------------------
+
+func _gate() -> Dictionary:
+	return WorldMoves.gate(World.is_live(), World.address_of("WORLD"), WorldRules.LAUNCH)
+
+
+func _raid_gate() -> Dictionary:
+	return WorldMoves.raid_gate(World.is_live(), World.address_of("WORLD"), World.address_of("WAR"), World.point("WAR", "h2o"), WorldRules.LAUNCH)
+
+
+## Pure-ish: what blocks a write from this wallet now ("" = nothing). Wallet must be the session's, with a YUE.
+func _signer_blocker() -> String:
+	var ps: PlayerState = Session.player
+	if Session.wallet == "" or ps == null or not ps.ok or not ps.has_yue():
+		return "Connect a wallet that has a YUE (the beginning levels)."
+	if Wallet.address == "" or Wallet.address != Session.wallet:
+		return "Your wallet window is not on this account: connect it (the wallet chip)."
+	return ""
+
+
+func _fill_buttons() -> void:
+	if _code_btn == null:
+		return
+	var g := _gate()
+	var why := String(g["why"])
+	var can := bool(g["ok"]) and not _busy
+	if can and d.has("beat") and not _beat_ok():
+		can = false
+		why = "Your Beat fails here, so a Code would revert: " + String(d["beat"].get("message", "—"))
+	if can and _signer_blocker() != "":
+		can = false
+		why = _signer_blocker()
+	_code_btn.text = ("Code (%+d, %+d)" % [_cell.x, _cell.y]) if bool(g["ok"]) else "Code (disabled)"
+	_code_btn.disabled = not can
+	_code_btn.tooltip_text = why
+	var rg := _raid_gate()
+	var rwhy := String(rg["why"])
+	var rcan := bool(rg["ok"]) and not _busy
+	if rcan and (not _live() or _raid_pos < 0):
+		rcan = false
+		rwhy = "No place on this QING's ladder holds a creator: a raid would return 0."
+	if rcan and _signer_blocker() != "":
+		rcan = false
+		rwhy = _signer_blocker()
+	_raid_btn.text = ("Raid place %d" % _raid_pos) if bool(rg["ok"]) and _raid_pos >= 0 else "Raid (disabled)"
+	_raid_btn.disabled = not rcan
+	_raid_btn.tooltip_text = rwhy
+	_next_btn.disabled = not (bool(rg["ok"]) and _live() and cells.creators() > 1)
+
+
+func _say(text: String, col: Color) -> void:
+	_foot.text = text
+	_foot.add_theme_color_override("font_color", col)
+
+
+## A take at the picked cell: Wallet.send simulates from your wallet, signs, waits for the receipt and checks the mined tx
+## is this one; the receipt then says taken (VITUS to your YUE) or no take; the board and purse are re-read.
+func _do_code() -> void:
+	if _busy or not bool(_gate()["ok"]) or _signer_blocker() != "":
+		return
+	var world := World.address_of("WORLD")
+	var vitus := World.point("WORLD", "vitus")
+	var lat_w := BigInt.word_to_signed_hex(String(territory.get("lat_word", "")))
+	var lon_w := BigInt.word_to_signed_hex(String(territory.get("lon_word", "")))
+	var tx := WorldMoves.code_tx(world, LaunchSmoke.centre_args(String(WorldRules.LAUNCH["order"]), lat_w, lon_w), _cell.x, _cell.y,
+		String(territory.get("address", "")))
+	var label := "Code (%+d, %+d) at %s" % [_cell.x, _cell.y, String(territory.get("name", "a QING"))]
+	_busy = true
+	_fill_buttons()
+	_say("Checking %s from your wallet, then your wallet asks you to sign…" % tx["text"], GOLD)
+	var res: Dictionary = await Wallet.send(label, String(tx["to"]), String(tx["data"]))
+	_busy = false
+	if not is_instance_valid(self):
+		return
+	if not res.get("ok", false):
+		_say(String(res.get("message", "Not sent.")), BAD)
+		_fill_buttons()
+		return
+	var yue := String(Session.player.yue)
+	var v := WorldMoves.take_verdict(res["receipt"], world, vitus, yue)
+	if not v.get("ok", false):
+		Wallet.report_failure(label, "verify", "Mined in block %d, but: %s" % [res["block"], v["why"]])
+		_say("Mined in block %d, but: %s" % [res["block"], v["why"]], BAD)
+	elif v["result"] == "taken":
+		_say("TAKEN in block %d: %s VITUS to your YUE; the cell banks your Hypobar here. (tx %s)" % [res["block"], _tok(v["vitus"]), String(res["hash"]).left(12)], GOOD)
+	else:
+		_say("NO TAKE in block %d: no VITUS minted (your roll was below the cell, or 0). Su and Beat still ran. (tx %s)" % [res["block"], String(res["hash"]).left(12)], GOLD)
+	Session.refresh()
+	await _read_cells(yue)
+
+
+## A raid on the aimed ladder place: the same pipeline; the receipt says struck (H2O to your YUE) or dry.
+func _do_raid() -> void:
+	if _busy or not bool(_raid_gate()["ok"]) or _raid_pos < 0 or _signer_blocker() != "":
+		return
+	var war := World.address_of("WAR")
+	var tx := WorldMoves.faa_tx(war, String(territory.get("address", "")), _raid_pos)
+	var label := "Raid place %d at %s" % [_raid_pos, String(territory.get("name", "a QING"))]
+	_busy = true
+	_fill_buttons()
+	_say("Checking %s from your wallet, then your wallet asks you to sign…" % tx["text"], GOLD)
+	var res: Dictionary = await Wallet.send(label, String(tx["to"]), String(tx["data"]))
+	_busy = false
+	if not is_instance_valid(self):
+		return
+	if not res.get("ok", false):
+		_say(String(res.get("message", "Not sent.")), BAD)
+		_fill_buttons()
+		return
+	var yue := String(Session.player.yue)
+	var v := WorldMoves.raid_verdict(res["receipt"], war, World.point("WAR", "h2o"), yue)
+	if not v.get("ok", false):
+		Wallet.report_failure(label, "verify", "Mined in block %d, but: %s" % [res["block"], v["why"]])
+		_say("Mined in block %d, but: %s" % [res["block"], v["why"]], BAD)
+	elif v["result"] == "struck":
+		_say("STRUCK in block %d: %s H2O to your YUE; CO2 rose for everyone. (tx %s)" % [res["block"], _tok(v["h2o"]), String(res["hash"]).left(12)], GOOD)
+	else:
+		_say("DRY in block %d: no H2O minted (your roll did not beat that place's mark). (tx %s)" % [res["block"], String(res["hash"]).left(12)], GOLD)
+	Session.refresh()
+	await _read_cells(yue)
 
 
 static func _pct(s: float) -> String:

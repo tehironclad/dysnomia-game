@@ -454,7 +454,7 @@ Effort tags are recommendations for the coding session: **[H]** high (protocol, 
 |---|---|---|
 | 6.1 | **World watch**: deployer nonce (chain) + `world-watch` (site), stored as a fact; an empty address config; launch alert. | nothing reads "live" unless verified on-chain |
 | 6.2 | **Range preview**: per territory, your Yeo/Dione/Charge/Deimos; the WORLD lattice around the Core (log-scaled); centre cell; the exact `Code(…)` call; the button disabled with the evidence. | matches the site's `world.html` for sample wallets |
-| 6.3 | **Launch kit** (run when deployed): the smoke test from WORLD_LAUNCH_REVIEW §10; wire `Code` (simulate both argument orders once); claims index from calldata (no events); cell pillars (banked Hypobar) + king-of-the-hill; VITUS; `Faa`/H2O/CO2; GWAT bone pillars. | the post-deploy smoke test passes |
+| 6.3 | **Launch kit** [~ built 2026-12-09, LEARNINGS §114: gated Code/Raid writes (`WorldMoves`), the chain's own claims index + king of the hill (`WorldClaims`), the purse (VITUS/H2O/CO2), WAR wiring in World watch, the smoke's paste line; what remains is launch day itself] (run when deployed): the smoke test from WORLD_LAUNCH_REVIEW §10; wire `Code` (simulate both argument orders once); claims index from calldata (no events); cell pillars (banked Hypobar) + king-of-the-hill; VITUS; `Faa`/H2O/CO2; GWAT bone pillars. | the post-deploy smoke test passes |
 
 ### Phase 7 — Progression, sound, polish, docs **[M]**
 | WP | Work | Acceptance |
@@ -543,7 +543,7 @@ P2  [x] 2.1 [x] 2.2 [x] 2.3 [x] 2.4 [x] 2.5 [x] 2.6
 P3  [x] 3.1 [x] 3.2 [x] 3.3                                   ── M1 Viewport
 P4  [x] 4.1 [x] 4.2 [x] 4.3 [x] 4.4 [x] 4.5
 P5  [x] 5.1 [x] 5.2 [x] 5.3 [x] 5.4 [x] 5.5 [x] 5.6 (AFFECTION reactor deferred)           ── M2 Live loop
-P6  [x] 6.1 [x] 6.2 [ ] 6.3 (at launch: WORLD still latent, nonce 712)                       ── M3 WORLD-ready
+P6  [x] 6.1 [x] 6.2 [~] 6.3 (kit built 2026-12-09, LEARNINGS §114; switch-on at launch: WORLD still latent, nonce 712 at block 28,260,624)                       ── M3 WORLD-ready
 P7  [x] 7.1 [x] 7.2 [x] 7.3 [x] 7.4 [x] 7.5 [x] 7.6           ── M4 v2.0  (2026-11-23)
 P8  optional, not started. The .fkc cartridges are 6502 programs (some animated), so showing them
     needs a 6502 emulator. Nym has no known address. DEFCON and the Federal Worker quest need their
