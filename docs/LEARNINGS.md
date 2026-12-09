@@ -5025,3 +5025,42 @@ Something to defend: each crown you hold, and the Su it would take to lose it.
 - **Tests.** `tests/test_crowns.gd`: the threat with and without a runner-up, Ω 0 and unread, the rows' order and the HUD
   lines.
 
+
+## 140. The exhibits folded (2026-12-09, WP 21.8)
+
+A HUD that points one way: the rising, the season and your crowns stay; her plate's forms fold behind one line.
+
+- **The territory card** (`TerritoryCard`): her plate's forms (the habitat and climate, the QFN package line, the four
+  quarters, the EDO-22 strip, her six lines, the ENTROPY and MAP rows) are now in one box behind a clickable line,
+  "▸ her plate: habitat, package, quarters, EDO, six lines". Folded is the default.
+  - Open or folded is kept on this computer (`user://hud.cfg`, `[card] exhibits_open`). `set_exhibits_open(on, save)`.
+  - Nothing is deleted. The same forms are in the Inspector (H), the Field, the Specimen Book and the Heart.
+  - Shots that need them open: `--card-plate`.
+- **The SEASON row** (`HudV2.set_season`, `HudV2.season_fact(r, here)`): under the tier rows, this town's place and gain
+  this season and the days left ("#1 · +4,378,170 · ≈ 4.0 days left"; "+0 here · ≈ …" when it gained nothing), from the
+  same `SeasonRaceRead` as the Core's board (WP 21.4). An unread race is "—" (unavailable), never "+0".
+- What stays on the card and why: Ω a Su (what a Su gives), the Hypobar and tier (how far to the next rising), you here,
+  the sides, the season. Each is something a player aims at, wins or loses.
+- **Tests.** `tests/test_season_race.gd` `test_the_cards_season_row`.
+
+## 141. Her four orders on your card (2026-12-09, WP 21.9)
+
+What you are storing, in her words.
+
+- **Her four orders** (her TaiChi bond graphs vol. 1–4 and her lore note; docs/RESEARCH_AUNCIENT_LEDGER_2026-12-09.md §1):
+  - ORDER 1 GUARDIANS = the LAU, "the effort source".
+  - ORDER 2 SKILLS = the QING, capacitance.
+  - ORDER 3 MOTIVATIONS = the YUE, inertia.
+  - ORDER 4 REGIMES = the GWAT, the discharge. GWAT is not deployed.
+  - Her bars in her words (TSVOS Vol. 5, Plate VI): Hypobar = Motivation, Epibar = Skill.
+- **`FourOrders`** (`scripts/state/four_orders.gd`, pure) gives the identity card five or six lines under "side":
+  - I Guardian: your LAU by its Username (else its short address): the effort source. No LAU: "none yet: the beginning
+    forges your LAU". Unread: "—".
+  - II Skill: Σ Epibar over `Session.bars`, with the number of QINGs and `bars_block`.
+  - III Motivation: Σ Hypobar: it raises towns (the rising, the season).
+  - IV Regimes: "not deployed (GWAT, WORLD)", and under it the one thing that would count there now: a WORLD Charge
+    rolls below the Fomalhaute on your LAU (`WorldRules`: modExp(QI, MAI, Fomalhaute), 0 without it), at the player
+    read's block. No LAU, 0, and unread are each said plainly; a failed balance read is "—", never 0.
+  - `facts_of(ps, bars, bars_block)` takes what the card already holds; nothing new is read.
+- Nothing here is a reward or a rank. It names the four places your play is stored and what each does.
+- **Tests.** `tests/test_four_orders.gd`: a player with bars and Fomalhaute, and the unread / none / zero lines.

@@ -175,7 +175,7 @@ func _build_where() -> void:
 	grid.add_theme_constant_override("v_separation", 2)
 	col.add_child(grid)
 	for row in [["omega", "Ω PER SU"], ["hypo", "HYPOBAR"], ["epi", "EPIBAR HERE"],
-			["reactors", "REACTORS"], ["door", "COVER CHARGE"], ["dev", "TIER"], ["you", "YOU HERE"], ["sides", "SIDES HERE"]]:
+			["reactors", "REACTORS"], ["door", "COVER CHARGE"], ["dev", "TIER"], ["season", "SEASON"], ["you", "YOU HERE"], ["sides", "SIDES HERE"]]:
 		# Less clutter: Epibar, reactors and the cover live in the Inspector (H) and
 		# the act tracker; the facts are still read and kept current.
 		var shown: bool = not row[0] in COMPACT_HIDDEN
@@ -493,6 +493,27 @@ static func sides_fact(st: TerritoryState) -> Fact:
 
 
 ## The territory's development tier, from its Hypobar total (a floor).
+## WP 21.8: the season's line on the card (the town's Motivation this season, its rank, days left): from the race's rows.
+func set_season(f: Fact) -> void:
+	if _facts.has("season"):
+		_facts["season"].set_fact(f)
+
+
+## Pure: the season row's fact for `here` from a SeasonRaceRead result ("+0 here · ≈ 4.0 days left", "#1 · +4,378,170 ·
+## ≈ 4.0 days left"); unavailable when the race wasn't read.
+static func season_fact(r: Dictionary, here: String) -> Fact:
+	if not bool(r.get("ok", false)):
+		return Fact.unavailable("Σ YUE.Bar(QING).Hypobar now − at the season's first block (known players)", String(r.get("error", "not read")))
+	var row := SeasonRace.of_town(r["now"], here)
+	var left := "≈ %.1f days left" % (Season.blocks_left(int(r["head"])) * 10.0 / 86400.0)
+	var src := "Σ YUE.Bar(QING).Hypobar at block %d − at the season's first block %d (known players, a floor); season %d" % [
+		int(r["head"]), int(r["start"]), Season.index(int(r["head"]))]
+	if row.is_empty() or row["gained"] == null:
+		return Fact.unavailable(src, "this town was not read")
+	var g := "+" + TokenFormat.group(BigInt.to_decimal(row["gained"]))
+	return Fact.ok(("#%d · %s · %s" % [int(row["rank"]), g, left]) if int(row["rank"]) > 0 else ("%s here · %s" % [g, left]), src, int(r["head"]))
+
+
 static func dev_fact(st: TerritoryState) -> Fact:
 	if not st.total_hypobar.has_value():
 		return st.total_hypobar

@@ -180,6 +180,8 @@ func _ready() -> void:
 	state.changed.connect(_on_state_changed)
 	state.setup(territory)
 	hud.bind(String(territory["address"]), state, sky)
+	if OS.get_cmdline_user_args().has("--card-plate") and hud.card:  # a shot of her plate's forms on the card (WP 21.8)
+		hud.card.set_exhibits_open(true, false)
 	await _step("state+hud", "The skyline…")
 	columns = BarColumns.new()
 	columns.name = "BarColumns"
@@ -852,8 +854,8 @@ func _frame(view: String) -> void:
 		camera.look_at(sd * TerritoryCore.ROOM_RADIUS + Vector3(0.0, core_h + 2.0, 0.0))
 		camera.fov = 60.0
 	elif view == "pennant":  # the ended season's winner's pennant over the Room (WP 21.4)
-		camera.position = Vector3(10.0, core_h + 6.0, 22.0)
-		camera.look_at(Vector3(0.0, core_h + 8.0, -TerritoryCore.ROOM_RADIUS))
+		camera.position = Vector3(15.0, core_h + 3.0, 19.0)
+		camera.look_at(Vector3(6.0, core_h + 7.0, 2.0))
 		camera.fov = 55.0
 	elif view == "rising":  # from the plaza, facing the Room's door: the rising sign under the Heart, the plaque (WP 21.1/21.3)
 		camera.position = Vector3(4.0, core_h + 2.0, 30.0)
@@ -1374,7 +1376,9 @@ func _show_season() -> void:
 	if not bool(r.get("ok", false)):
 		_season_busy = false
 		core.set_season_board("THE SEASON", ["— (%s)" % String(r.get("error", "the towns could not be read"))])
+		hud.set_season(HudV2.season_fact(r, q))
 		return
+	hud.set_season(HudV2.season_fact(r, q))  # WP 21.8: the season on the card, beside the tier
 	var lines := SeasonRace.board(r["now"], q, 3, BOARD_NAME)
 	var here := SeasonRace.of_town(r["now"], q)
 	var yue := String(Session.player.yue) if Session.player else ""

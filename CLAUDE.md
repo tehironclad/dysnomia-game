@@ -517,6 +517,10 @@
   Crowns (WP 21.6, LEARNINGS §139, `Crowns` pure): the Su the runner-up needs to pass the leader (⌈(lead − runner + 1) ÷ Ω⌉;
   Ω 0 = none passes; unread "—") on the crowned tower (`BarColumns.set_crown_line`, territory state) and your crowns on the
   tracker's ♛ line (`Session.crowns` + FurnaceMap's Ω; `ActTracker.set_crowns`).
+  The exhibits folded (WP 21.8, LEARNINGS §140): her plate's forms on `TerritoryCard` fold behind "▸ her plate" (kept in
+  `user://hud.cfg`; shots `--card-plate`); the card's SEASON row (`HudV2.season_fact`). Her four orders (WP 21.9, LEARNINGS
+  §141, `FourOrders` pure): Guardian = your LAU, Skill = Σ Epibar, Motivation = Σ Hypobar, Regimes = not deployed (a WORLD
+  Charge rolls below the Fomalhaute on your LAU) on the identity card. Shot `--open=identity --session=0x…`.
 - Her six lines (WP 19.1, LEARNINGS §116, `HexagramLines`): the territory's YI hexagram (Entropy mod 64) grows from the bottom,
   tier t lighting t + 1 lines (her six stages by name, `STAGES`); the Heart's rings split for a broken line (`HeartOrrery.arc_tube`),
   the card shows `HexagramGlyph`. Unread = closed rings, "—". Shot `--view=heart [--hide-ui] --qing=0x…`.

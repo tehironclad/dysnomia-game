@@ -23,6 +23,10 @@ var _habitat: Label  ## her organism's habitat and the latitude's climate (Habit
 var _address := ""
 var _detail_rows: Array = []  # the ENTROPY and MAP rows (hidden when compact)
 var compact := false
+var exhibits_open := false  ## WP 21.8: her plate's forms shown (folded by default)
+var _fold: Label
+var _exhibit_box: VBoxContainer
+const FOLD_PATH := "user://hud.cfg"
 
 
 func _init() -> void:
@@ -47,6 +51,23 @@ func _init() -> void:
 	_rarity = Label.new()
 	_rarity.theme_type_variation = "MonoLabel"
 	col.add_child(_rarity)
+	# WP 21.8: her plate's forms (habitat, package, quarters, EDO-22, six lines) serve no goal on the HUD: folded behind
+	# one line, never deleted (the Inspector, the Field and the Specimen Book keep them too). Open or shut is remembered.
+	_fold = Label.new()
+	_fold.theme_type_variation = "MutedLabel"
+	_fold.add_theme_font_size_override("font_size", DeepFieldTheme.FS_CAPTION)
+	_fold.mouse_filter = Control.MOUSE_FILTER_STOP
+	_fold.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	_fold.tooltip_text = "Her plate's forms for this land: its habitat, the QFN package, the four quarters, the EDO-22 detent and her six lines. Click to open or fold."
+	_fold.gui_input.connect(func(e):
+		if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT:
+			set_exhibits_open(not exhibits_open)
+			accept_event())
+	col.add_child(_fold)
+	_exhibit_box = VBoxContainer.new()
+	_exhibit_box.add_theme_constant_override("separation", 2)
+	col.add_child(_exhibit_box)
+	col = _exhibit_box
 	_habitat = Label.new()
 	_habitat.theme_type_variation = "MutedLabel"
 	_habitat.add_theme_font_size_override("font_size", DeepFieldTheme.FS_CAPTION)
@@ -80,6 +101,20 @@ func _init() -> void:
 	_hex_row.add_child(_hex_label)
 	_entropy = _fact_row(col, "ENTROPY")
 	_coords = _fact_row(col, "MAP")
+	var cfg := ConfigFile.new()
+	set_exhibits_open(cfg.load(FOLD_PATH) == OK and bool(cfg.get_value("card", "exhibits_open", false)), false)
+
+
+## WP 21.8: open or fold her plate's forms on the card (`save`: remember it on this computer).
+func set_exhibits_open(on: bool, save: bool = true) -> void:
+	exhibits_open = on
+	_exhibit_box.visible = on
+	_fold.text = ("▾ her plate" if on else "▸ her plate: habitat, package, quarters, EDO, six lines")
+	if save:
+		var cfg := ConfigFile.new()
+		cfg.load(FOLD_PATH)
+		cfg.set_value("card", "exhibits_open", on)
+		cfg.save(FOLD_PATH)
 
 
 func _fact_row(parent: Container, label: String) -> FactLabel:

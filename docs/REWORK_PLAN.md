@@ -561,7 +561,7 @@ P17 [x] 17.1 [x] 17.2 [x] 17.3 [x] 17.4 [x] 17.5 [x] 17.6 [ ] 17.7 [x] 17.8 [x] 
 P18 [x] 18.1 [x] 18.2 [x] 18.3 [x] 18.4 [x] 18.5 [x] 18.6   (2026-12-09; the "Not yet"s of Phases 15–17, by what they give players)
 P19 [x] 19.1   (2026-12-09; her six lines = the six tiers, from the Whisper hearing: docs/RESEARCH_WHISPER_2026-12-09.md)
 P20 [x] 20.1 [x] 20.2 [x] 20.3 [x] 20.4 [x] 20.5 [x] 20.6 [x] 20.7 [x] 20.8 [x] 20.9 [x] 20.10 [x] 20.11 [x] 20.12 [x] 20.13 [x] 20.14 [x] 20.15 [x] 20.16 [x]   (proposed 2026-12-09; what her files still hold: docs/DESIGN_GAPS_2026-12-09.md)
-P21 [ ] 21.0 [x] 21.1 [x] 21.2 [x] 21.3 [x] 21.4 [x] 21.5 [x] 21.6 [x] 21.7 [x] 21.8 [ ] 21.9 [ ]   (proposed 2026-12-09; the town rises, a motive from the chain: docs/DESIGN_SEASONS_2026-12-09.md)
+P21 [ ] 21.0 [x] 21.1 [x] 21.2 [x] 21.3 [x] 21.4 [x] 21.5 [x] 21.6 [x] 21.7 [x] 21.8 [x] 21.9 [x]   (proposed 2026-12-09; the town rises, a motive from the chain: docs/DESIGN_SEASONS_2026-12-09.md)
 MT  [x] plays minted, not spent   (2026-12-09, the user's call; LEARNINGS §115: a ticket = the wallet's AFFECTION.Upsilon(code, false), gas only)
 ```
 
@@ -1065,8 +1065,10 @@ what it gives a player to aim for, win or lose. Order: 21.0, 21.1, 21.2, 21.3, 2
   right to withdraw on the same line.
 - **21.6 Crowns up front** [x] (2026-12-09, LEARNINGS §139). Your crowns and the Su that threaten them on the HUD and your tower.
 - **21.7 The first hour points at one goal** [x] (2026-12-09, LEARNINGS §138). After the beginning: "raise this town"; Explore picks a town close to rising.
-- **21.8 Fold the exhibits** [ ]. Forms that serve no goal move behind the console and the book (never deleted).
-- **21.9 Her four orders on the card** [ ]. Guardian (LAU), Skill (Epibar), Motivation (Hypobar), Regimes (WORLD, not deployed).
+- **21.8 Fold the exhibits** [x] (2026-12-09, LEARNINGS §140). Her plate's forms on the territory card fold behind one line (kept, never
+  deleted); the card gains the SEASON row beside the rising and the crowns.
+- **21.9 Her four orders on the card** [x] (2026-12-09, LEARNINGS §141). Guardian (LAU), Skill (Epibar), Motivation (Hypobar), Regimes (WORLD, not
+  deployed; a Charge rolls below the Fomalhaute on your LAU).
 
 ## 6. Verification
 

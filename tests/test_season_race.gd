@@ -99,3 +99,14 @@ func test_the_neighbours_and_long_names() -> void:
 		"in compass order; a town the race didn't read is —; the ones that gained nothing share a line")
 	eq(SeasonRace.line(r[2], 12), "#3 TehSunFlowr… +51,234")
 	eq(SeasonRace.short_name("Zürich QING", 20), "Zürich QING")
+
+
+func test_the_cards_season_row() -> void:
+	var r := {"ok": true, "head": 28265430, "start": 28200000, "now": _this_season()}
+	var f := HudV2.season_fact(r, RAT)
+	check(f.has_value(), "read")
+	check(String(f.value).begins_with("#1 · +4,378,170 · ≈ 4.0 days left"), String(f.value))
+	eq(f.block, 28265430)
+	check(String(HudV2.season_fact(r, HONEY).value).begins_with("+0 here · ≈ "), "a town that gained nothing has no rank")
+	check(not HudV2.season_fact(r, BROKEN).has_value(), "an unread town is —, never +0")
+	check(not HudV2.season_fact({"ok": false, "error": "x"}, RAT).has_value())

@@ -17,6 +17,7 @@ const ROOM_RADIUS := 6.0
 const RISE_Y := 8.4  ## the rising sign, under the Heart (at 11 m) and over the Room's crown
 const PLAQUE_DEG := 54.0  ## the risings plaque: the wall panel right of the door (the door faces +Z, 90°)
 const SEASON_DEG := 126.0  ## the season's board: the wall panel left of the door
+const PENNANT_DEG := 18.0  ## the last season's winner's pennant: on the rim past the plaque, seen from the plaza
 const SIGN_OUT := 0.62  ## the boards stand this far out from the wall (past the panels' centre struts)
 const SIGN_TOP := 3.1  ## their top edge, above the Core's floor
 const SIGN_SIZE := Vector2(3.5, 2.1)  ## ≈ 44 characters × 13 lines of 22 px at 0.006 m a pixel
@@ -346,7 +347,9 @@ func set_pennant(words: String) -> void:
 	if _pennant == null:
 		_pennant = Node3D.new()
 		_pennant.name = "SeasonPennant"
-		_pennant.position = Vector3(0.0, 4.6, -(ROOM_RADIUS + 0.4))  # on the back panels' top, clear of the Heart's sign
+		var pd := Vector3(cos(deg_to_rad(PENNANT_DEG)), 0.0, sin(deg_to_rad(PENNANT_DEG)))
+		_pennant.position = pd * (ROOM_RADIUS + 0.4) + Vector3(0.0, 4.6, 0.0)  # on the rim, clear of the Heart
+		_pennant.rotation.y = -deg_to_rad(PENNANT_DEG)  # its flag flies outward, away from the Room
 		add_child(_pennant)
 		var pole := MeshInstance3D.new()
 		var cyl := CylinderMesh.new()

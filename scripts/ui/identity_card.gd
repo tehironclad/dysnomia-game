@@ -463,6 +463,7 @@ func refresh() -> void:
 	var side_line := "side   —" if mo == null else "side   %s%s\n       Σ Hypobar %s vs Σ Epibar %s, block %d" % [Moiety.label(mo.side),
 		(" (" + String(Moiety.WHAT[mo.side]) + ")") if String(mo.side) != "" else "", TokenFormat.group(BigInt.to_decimal(mo.hypo)),
 		TokenFormat.group(BigInt.to_decimal(mo.epi)), mo.block]
+	side_line += "\n" + "\n".join(FourOrders.lines(FourOrders.facts_of(ps, Session.bars, Session.bars_block)))  # WP 21.9
 	var rec: PlayerRecord = Session.record
 	var spec := PlayerSpecimen.for_wallet(w)
 	var tr := OrganismSignature.trait_of(int(spec.get("k", 0)))
