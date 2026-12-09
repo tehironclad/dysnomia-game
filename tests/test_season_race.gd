@@ -61,7 +61,7 @@ func test_the_board_shows_the_top_and_here() -> void:
 	var b2 := SeasonRace.board(_this_season(), RAT, 3)
 	eq(b2.size(), 3, "a town already on the board is not repeated")
 	var none := SeasonRace.board(SeasonRace.rows(_towns(), {HONEY: _b("7")}, {HONEY: _b("7")}), HONEY)
-	eq(String(none[0]), "no town has gained yet this season")
+	eq(String(none[0]), "no town read has gained yet this season (5 unread: —)", "five towns unread: never a plain no-gain")
 
 
 func test_the_last_seasons_winner() -> void:
@@ -110,3 +110,16 @@ func test_the_cards_season_row() -> void:
 	check(String(HudV2.season_fact(r, HONEY).value).begins_with("+0 here · ≈ "), "a town that gained nothing has no rank")
 	check(not HudV2.season_fact(r, BROKEN).has_value(), "an unread town is —, never +0")
 	check(not HudV2.season_fact({"ok": false, "error": "x"}, RAT).has_value())
+
+
+## A failed read is never "no town has gained": "—" when none was read, a floor when some were not.
+func test_unread_towns_are_never_no_gain() -> void:
+	var towns := [{"address": "0x01", "name": "A"}, {"address": "0x02", "name": "B"}]
+	var none_read := SeasonRace.rows(towns, {}, {})
+	eq(SeasonRace.none_line(none_read), "— (no town could be read at the season's blocks)")
+	eq(SeasonRace.board(none_read, "0x01")[0], "— (no town could be read at the season's blocks)")
+	var half := SeasonRace.rows(towns, {"0x01": BigInt.from_int(5)}, {"0x01": BigInt.from_int(5)})
+	eq(SeasonRace.none_line(half, "last season"), "no town read has gained last season (1 unread: —)")
+	var all_read := SeasonRace.rows(towns, {"0x01": BigInt.from_int(5), "0x02": BigInt.from_int(7)},
+		{"0x01": BigInt.from_int(5), "0x02": BigInt.from_int(7)})
+	eq(SeasonRace.none_line(all_read), "no town has gained yet this season")

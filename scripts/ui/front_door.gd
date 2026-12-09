@@ -1205,7 +1205,9 @@ func _show_race(r: Dictionary, reading: bool) -> void:
 		shown += 1
 		_race_row(SeasonRace.line(row), String(row["address"]))
 	if shown == 0:
-		_race_box.add_child(_label("no town has gained yet this season: one Su starts it", "MonoLabel", DeepFieldTheme.FS_CAPTION))
+		var nl := SeasonRace.none_line(r["now"])
+		_race_box.add_child(_label(nl + (": one Su starts it" if nl == "no town has gained yet this season" else ""), "MonoLabel",
+			DeepFieldTheme.FS_CAPTION))
 	var w := SeasonRace.winner(r["last"])
 	if not w.is_empty():
 		_race_row("last season: %s +%s" % [String(w["name"]), TokenFormat.group(BigInt.to_decimal(w["gained"]))], String(w["address"]))

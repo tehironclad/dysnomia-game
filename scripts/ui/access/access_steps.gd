@@ -218,7 +218,7 @@ static func embed_fitted(parent: Node, above: Array) -> AccessSteps:
 	return a
 
 
-const FIT_MARGIN := 40.0  ## the stack's gaps and a little air at the window's edges
+const FIT_MARGIN := 110.0  ## the stack's gaps, air at the window's edges, and the HUD's key bar at the bottom
 const FIT_MIN := 140.0  ## never squeezed below a step or two
 
 

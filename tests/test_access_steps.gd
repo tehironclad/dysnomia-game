@@ -193,6 +193,6 @@ func test_wallet_diagnosis_refines_wallet_steps() -> void:
 
 ## The embedded steps under a centred panel scroll rather than run off a 1280×720 window (core, venue, border).
 func test_embedded_steps_fit_the_window() -> void:
-	eq(AccessSteps.fit_height(500.0, 720.0, 340.0), 340.0, "720 − 340 − 40 left for the steps")
+	eq(AccessSteps.fit_height(500.0, 720.0, 340.0), 270.0, "720 − 340 − 110 left for the steps, clear of the key bar")
 	eq(AccessSteps.fit_height(200.0, 720.0, 340.0), 200.0, "short lists keep their height")
 	eq(AccessSteps.fit_height(500.0, 720.0, 700.0), AccessSteps.FIT_MIN, "never squeezed under a step or two")

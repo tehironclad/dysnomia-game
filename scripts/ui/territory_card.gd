@@ -109,7 +109,7 @@ func _init() -> void:
 func set_exhibits_open(on: bool, save: bool = true) -> void:
 	exhibits_open = on
 	_exhibit_box.visible = on
-	_fold.text = ("▾ her plate" if on else "▸ her plate: habitat, package, quarters, EDO, six lines")
+	_fold.text = ("▾ her plate" if on else "▸ her plate: land, package, six lines")
 	if save:
 		var cfg := ConfigFile.new()
 		cfg.load(FOLD_PATH)

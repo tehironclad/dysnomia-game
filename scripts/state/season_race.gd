@@ -81,11 +81,25 @@ static func board(rws: Array, here: String, n: int = 5, max_name: int = 0) -> Ar
 		out.append(line(r, max_name))
 		shown = shown or String(r["address"]) == here.to_lower()
 	if out.is_empty():
-		out.append("no town has gained yet this season")
+		out.append(none_line(rws))
 	var me := of_town(rws, here)
 	if not shown and not me.is_empty():
 		out.append("HERE " + line(me, max_name))
 	return out
+
+
+## Pure: what to say when no town ranks. Unread is never "no gain": "—" when no town was read, a floor when some were
+## not, the plain words only when every town was read. `when`: "yet this season" / "last season".
+static func none_line(rws: Array, when: String = "yet this season") -> String:
+	var unread := 0
+	for r in rws:
+		if r["gained"] == null:
+			unread += 1
+	if rws.is_empty() or unread == rws.size():
+		return "— (no town could be read at the season's blocks)"
+	if unread > 0:
+		return "no town read has gained %s (%d unread: —)" % [when, unread]
+	return "no town has gained %s" % when
 
 
 ## Pure: the neighbours across the borders (`sides`: "n"/"e"/"s"/"w" → address), in N, E, S, W order: a line each for one

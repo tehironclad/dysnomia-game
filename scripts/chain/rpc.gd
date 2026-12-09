@@ -33,6 +33,17 @@ var last_error := ""
 var _relay_first_until := 0
 const RELAY_FIRST_MS := 60000
 var _logged := {}
+## The node in use before a failover (the player's own or the default, which keeps old blocks' state: the season's and the
+## risings' reads need it). It is tried again HOME_RETRY_MS after a failover; a fallback such as publicnode refuses
+## eth_call at old blocks (2026-12-09), so staying there for good would leave those reads "—" until a restart.
+var _home := ""
+var _home_at := 0
+const HOME_RETRY_MS := 60000
+
+
+## The endpoint was chosen anew (Settings → Apply): it is the home now.
+func reset_home() -> void:
+	_home = ""
 var _in_flight := 0
 var _next_id := 1
 ## Counters for diagnostics overlays.
@@ -66,7 +77,10 @@ func request(method: String, params: Array = []) -> Dictionary:
 			_in_flight -= 1
 			_slot_freed.emit()
 			return res
-	# 1) the current node, once, with a short timeout
+	# 1) the current node, once, with a short timeout (back to the home node a while after a failover)
+	if _home != "" and endpoint != _home and Time.get_ticks_msec() - _home_at >= HOME_RETRY_MS:
+		_home_at = Time.get_ticks_msec()
+		endpoint = _home
 	var tried := endpoint
 	res = await _send_once(method, params, tried)
 	# 2) unreachable → every other public node once (fast failover, not 4 slow retries)
@@ -80,6 +94,9 @@ func request(method: String, params: Array = []) -> Dictionary:
 				# Concurrent requests fail over together: only the first one switches (and says so).
 				if endpoint == tried:
 					print("[Rpc] %s unreachable (%s) — switched to %s" % [tried, res["error"]["message"], alt])
+					if _home == "":
+						_home = tried
+					_home_at = Time.get_ticks_msec()
 					endpoint = alt
 				res = r2
 				break

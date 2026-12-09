@@ -4893,6 +4893,9 @@ A town's history is in the chain, not only in what this computer happened to see
   - Reads at past blocks need an archive node. `rpc.pulsechain.com` keeps old state; when it answers 503 the client fails
     over to publicnode, which refused the reads at block 17,000,000 (2026-12-09). The tool puts the endpoint back before
     each try, tries a town 3 times 20 s apart, and keeps the rows the file already had for a town that fails.
+  - The game had the same trap: after a failover `Rpc` stayed on the fallback for the session, so the season's and the
+    risings' past-block reads were "—" until a restart. It now tries its home node again `HOME_RETRY_MS` (60 s) after a
+    failover (the home = the node in use before it; `reset_home()` on Settings → Apply).
   - Found by that run: a block with a contract creation (its `to` is null) broke `Risings.su_in` (`String(null)`); it is
     read with `str` now, in the game too.
 - **Wall signs fit their lines** (`TerritoryCore.sign_height`): the plaque's slab is as tall as its lines; the season's
@@ -4949,6 +4952,10 @@ A town has other towns to beat, over days: the season's race, read from the chai
   last season's winner, your share, the title, the neighbours and trimmed names.
 - **Shots.** `--view=season` (the board), `--view=pennant` (at TehSunFlowrScioety
   0x2b78b345880807ac9be28c1309ab55d6fa8796de), the front door `--scroll=N` for THE SEASON.
+- **Unread is never "no gain"** (fixed 2026-12-09, `SeasonRace.none_line`): with every town unread (the past blocks
+  refused by a fallback node), the front door said "no town has gained yet this season". Now: "— (no town could be read
+  at the season's blocks)", or "no town read has gained yet this season (N unread: —)" when some were read; the plain
+  words (and "one Su starts it") only when every town was read. The board's and LAST SEASON's lines use it too.
 
 ## 137. Fuel the town (2026-12-09, WP 21.5)
 
@@ -5042,7 +5049,7 @@ A HUD that points one way: the rising, the season and your crowns stay; her plat
 
 - **The territory card** (`TerritoryCard`): her plate's forms (the habitat and climate, the QFN package line, the four
   quarters, the EDO-22 strip, her six lines, the ENTROPY and MAP rows) are now in one box behind a clickable line,
-  "▸ her plate: habitat, package, quarters, EDO, six lines". Folded is the default.
+  "▸ her plate: land, package, six lines" (its tooltip names them all). Folded is the default.
   - Open or folded is kept on this computer (`user://hud.cfg`, `[card] exhibits_open`). `set_exhibits_open(on, save)`.
   - Nothing is deleted. The same forms are in the Inspector (H), the Field, the Specimen Book and the Heart.
   - Shots that need them open: `--card-plate`.

@@ -1399,7 +1399,7 @@ func _show_season() -> void:
 	var w := SeasonRace.winner(r["last"])
 	var last_season := Season.index(int(r["prev_start"]))
 	lines.append("LAST SEASON %d%s" % [last_season, (" · " + String(r["last_name"])) if String(r["last_name"]) != "" else ""])
-	lines.append(("  " + SeasonRace.line(w, BOARD_NAME)) if not w.is_empty() else "  no town gained")
+	lines.append("  " + (SeasonRace.line(w, BOARD_NAME) if not w.is_empty() else SeasonRace.none_line(r["last"], "last season")))
 	lines.append("%d towns · %d players · block %s" % [(r["towns"] as Array).size(), int(r["players"]), TokenFormat.group(str(r["head"]))])
 	core.set_season_board(SeasonRace.title(int(r["head"]), String(r["name"])).replace(" · ≈ ", "\n≈ "), lines)
 	core.set_pennant(("WON season %d%s" % [last_season, (" · " + String(r["last_name"])) if String(r["last_name"]) != "" else ""])
