@@ -485,6 +485,9 @@
   round's block (`Contracts.STRINGS`; she deals 2…MaxLength − 1, never sent); the `🔤 nym <round> <phrase>` room line; `fits` mirrors
   her rule for hints only), `NymRead` (letters cached per round; her `CheckAcronym` for every answer in one Multicall3), `NymPanel`.
   `/nym` opens it, `/nym <phrase>` posts. Shot `--qing=0x… --session=0x… --nym[=<draft>]`.
+- Small truths (WP 20.12, LEARNINGS §132): her red foils' four parts on their home gate (`QfnAnatomy.FOILS`; the site's
+  `lib/qfn-anatomy.js` too), her Velella's pads by layer (`QfnAnatomy.pad`), her counts on the chip creatures, her 64 under the
+  Heart (`HexagramInlay`, this land's ball lit), a Capital's planetary ring (`HeartOrrery`), her 22 shrutis on the EDO strip (`Edo22.shruti`).
 - Her six lines (WP 19.1, LEARNINGS §116, `HexagramLines`): the territory's YI hexagram (Entropy mod 64) grows from the bottom,
   tier t lighting t + 1 lines (her six stages by name, `STAGES`); the Heart's rings split for a broken line (`HeartOrrery.arc_tube`),
   the card shows `HexagramGlyph`. Unread = closed rings, "—". Shot `--view=heart [--hide-ui] --qing=0x…`.

@@ -2232,7 +2232,8 @@ merged.
 
 - Hers: what lies at each side of each stock die, as her QFNs Book vol. I and her QFN-44 canon write it ("Pins 1–4
   (North): Aerated steam intake…"); summarised in the site's intake appendix (maria-notebook-deep-2026-12-04.md). Only
-  her 14 stock organisms; her four red foils and ORIGO have none in her files, so they show none.
+  her 14 stock organisms; her four red foils and ORIGO have none in her files, so they show none. (Corrected in §132: her
+  Basel atlas gives each red foil four like parts and a home bank, now on its home gate.)
 - `QfnAnatomy` (`scripts/qfn/qfn_anatomy.gd`; the site's `lib/qfn-anatomy.js` holds the same table): each bank gate's
   label gains a fourth line, "her Velella: chitinous sail tare and drag" (QfnBody), and the package's Inspector entry
   the whole die. The site's /package names it on each bank card and at Pin 0 (the slug). Shot: `--view=package`.
@@ -4725,3 +4726,40 @@ The site's `lib/seven-colours.js` changed first (entropy-ai-pulse, same branch n
   parse, the board, and the board waiting for the room's lines.
 - **Shot.** `--scene=res://scenes/territory/territory_v2.tscn --qing=0x… --session=0x… --nym[=<draft>]` (real reads: the round's
   letters and the room's answers; the draft is typed, never posted).
+
+## 132. Small truths (2026-12-09, WP 20.12)
+
+- **Her red foils, home bank** (`QfnAnatomy.FOILS`). Her Basel atlas (folios 5–6) has no bank-by-bank table for her four
+  red foils, but gives each a morphology line of four like parts and a home bank: Myxobolus "4 polar capsules, West
+  CELERITAS", Syringammina "4 stercome conduits, East SPATIUM", Nanomia "4 radial canals, South PONDUS", Mnemiopsis
+  "4 ciliated balancers, North ACTIO". Each home bank is the side `QfnPackage.PACKAGES` already gave the foil, and her
+  Latin word is that bank's own (`BANKS.props`). `QfnAnatomy.at` gives the parts on the home side only; the gate there
+  reads "her Myxobolus: 4 polar capsules (her home bank, CELERITAS)"; the Inspector cites the atlas. The site's
+  `lib/qfn-anatomy.js` holds the same (`foil`, `at`), and /identity and /package say it.
+- **Her Velella's pads** (`QfnAnatomy.PADS`, `pad`). Her Akiko/4 table names her Velella's four nacre contact pads by
+  layer: Space 1 LAU "Umbo Hinge", 2 QING "Pallial Meniscus", 3 YUE "Adductor Myostracum", 4 GWAT "Ventral Commissure".
+  The same table gives QING the slope 22,528 and YUE 42,768, the reverse of her QFN.md, which the gates follow (§38,
+  DESIGN_GAPS §6), so each pad goes with its LAYER: west (LAU), south (QING), east (YUE), north (GWAT). The pairing by
+  layer is our reading, said so on the Inspector and the site's /package. Only a Velella's gates show them.
+- **Her count on the chip creatures** (`OrganismSignature`). Her atlas, her plates and the land draw Myxobolus with four
+  polar capsules; the chip creature had the living spore's two. It now carries her four (the TRAIT line says "four", the
+  header says the living spore has two). Her Mnemiopsis has four ciliated balancers round the statolith (living comb
+  jellies have four too): drawn on top; its eight comb rows are the living animal's and stay.
+- **Her 64** (`HexagramInlay`, under the Heart on the Room's floor). Her Vol. I: "each of the 64 micro-balls maps 1-to-1
+  to a canonical YI Hexagram". An 8 × 8 inlay of micro-balls in the territory's laminate; this land's hexagram
+  (Entropy mod 64) the one lit. Ours: the layout (a row per upper trigram north to south, a column per lower trigram
+  west to east, her Fu Xi order: #0 Qian over Qian north-west, #63 Kun over Kun south-east), the place, the look.
+  Unread: none lit, "HER 64 · —". The plaza's ontogeny grid is not used: at most tiers it isn't 8 × 8, and a quarter of
+  its 64 places stand under the room, the wells and the pads.
+- **A Capital's planetary ring** (`HeartOrrery.PLANET_R`, `_build_planet`). Her Stage VI is the "Planetary Atoll"
+  (`HexagramLines.STAGES[5]`). At Capital, five faint hairline ringlets (6.0–7.2 m, out past the sixth ring) lie round
+  the orrery, tilted, turning slowly. Hairlines, never a flat sheet (§59).
+- **Her 22 shrutis** (`Edo22.SHRUTI`, `NOTCH`, `shruti`). Her Vol. 6 §39.1 names the 22 EDO-22 detents, s = 0 "Tivra" …
+  s = 21 "Kshobhini", each with an Ogham notch (20 Feda + 2 Forfeda, by NAME: Beith … Ór; her table spells Duir and Ur
+  where `Qingdom.OGHAM` has Dair and Úr). The territory card's EDO strip writes this land's under its framed cell: "EDO-22
+  · 2 · her shruti Manda · Ogham Fearn" (the longest wording that fits the card); the tooltip says where it comes from.
+- **Tests.** `tests/test_small_truths.gd` (the foils against the package table and the banks, her pads by layer, her
+  counts, the 64 one-to-one with her trigrams, the planetary ring's place, the 22 names); `tests/test_qfn_anatomy.gd`
+  now expects the foils' home banks.
+- **Shots.** `--view=package --qing=<a Velella>` (the gates' pads), `--view=heart` (her 64 under the Heart; at a Capital
+  the planetary ring), `--view=hud` (the card's shruti line).

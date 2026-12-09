@@ -258,6 +258,10 @@ func _build_heart(tint: Color) -> void:
 	add_child(heart)
 	heart.build(params, tint, DeepField.to_color(params.get("color2", "#ffb070")))
 	heart.set_hexagram(QfnPackage.of(territory).get("hexagram"))  # her six lines on its rings (WP 19.1)
+	var inlay := HexagramInlay.new()  # her 64 on the Room's floor under the Heart, this land's ball lit (WP 20.12)
+	inlay.name = "Her64"
+	add_child(inlay)
+	inlay.build(QfnPackage.of(territory) if String(territory.get("entropy", "")) != "" else {}, tint)
 
 
 ## Development (tier from the Hypobar total, energy from the Epibar total):

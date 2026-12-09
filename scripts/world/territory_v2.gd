@@ -845,6 +845,10 @@ func _frame(view: String) -> void:
 		camera.fov = 55.0
 		if core.heart:  # held still so the lines read: the spin turns the gaps away from the lens
 			core.heart.set_process(false)
+	elif view == "her64":  # her 64 under the Heart, this land's ball lit (WP 20.12, HexagramInlay)
+		camera.global_position = core.global_position + Vector3(0.0, 3.4, 3.2)
+		camera.look_at(core.global_position + Vector3(0.0, 0.0, 0.2))
+		camera.fov = 50.0
 	elif view == "core":
 		camera.position = Vector3(6.0, core_h + 4.0, 34.0)
 		camera.look_at(Vector3(0.0, core_h + 8.0, 0.0))

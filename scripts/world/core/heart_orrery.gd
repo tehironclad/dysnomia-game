@@ -14,11 +14,15 @@ extends Node3D
 ## - the heartbeat: a soft tick on every new block the territory is read at (the
 ##   chain's own clock), a full beat (rings flare, a shock ring spreads) when a
 ##   Beat is confirmed here, a smaller one when bars move (a Su lands).
+## - a Capital's planetary ring (WP 20.12): her Stage VI is the "Planetary Atoll" (HexagramLines.STAGES[5]); at Capital a
+##   faint ring of hairline ringlets lies round the whole orrery, out past the sixth ring. Hers: the stage; ours: the drawing.
 
 const RING_R0 := 2.1
 const RING_STEP := 0.55
 const GOLDEN := 2.399963  # radians
 const MAX_RINGS := 6
+const PLANET_R := [6.0, 6.25, 6.55, 6.8, 7.2]  ## a Capital's ringlets (m): out past the sixth ring (RING_R0 + 5 · RING_STEP)
+const PLANET_TIER := 5
 
 var tint := Color("#7fd3ff")
 var tint2 := Color("#ffb070")
@@ -39,6 +43,7 @@ var _shock_mat: StandardMaterial3D
 var _t := 0.0
 var _beat := 0.0   # 0..1, decays
 var _shock_t := 1.0
+var _planet: Node3D  ## a Capital's planetary ring, or null
 
 
 func build(p: Dictionary, p_tint: Color, p_tint2: Color) -> void:
@@ -171,6 +176,7 @@ func _build_rings() -> void:
 	for r in _rings:
 		(r["node"] as Node3D).queue_free()
 	_rings.clear()
+	_build_planet(t)
 	var c: Array = params.get("c", [0.0, 0.0])
 	for i in rings_for(t):
 		var g := Node3D.new()
@@ -204,6 +210,36 @@ func _build_rings() -> void:
 		bead.position = Vector3(radius, 0.0, 0.0)
 		spin.add_child(bead)
 		_rings.append({"node": g, "spin": spin, "speed": (0.22 + 0.06 * i) * (1.0 if i % 2 == 0 else -1.0)})
+
+
+## Her Stage VI, the Planetary Atoll: hairline ringlets round the orrery, only at Capital (never a flat sheet).
+func _build_planet(t: int) -> void:
+	if _planet:
+		_planet.queue_free()
+		_planet = null
+	if t < PLANET_TIER:
+		return
+	_planet = Node3D.new()
+	_planet.name = "PlanetaryRing"
+	_planet.rotation = Vector3(deg_to_rad(14.0), 0.0, deg_to_rad(-6.0))  # a planet's ring lies tilted to its viewer
+	add_child(_planet)
+	var m := StandardMaterial3D.new()
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	m.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	m.albedo_color = Color(tint2.lerp(Color.WHITE, 0.35), 0.32)
+	for i in PLANET_R.size():
+		var tm := TorusMesh.new()
+		var w := 0.012 + 0.006 * (i % 2)
+		tm.inner_radius = float(PLANET_R[i]) - w
+		tm.outer_radius = float(PLANET_R[i]) + w
+		tm.rings = 128
+		tm.ring_segments = 4
+		var mi := MeshInstance3D.new()
+		mi.mesh = tm
+		mi.material_override = m
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		_planet.add_child(mi)
 
 
 ## Arcs of a ring in the XZ plane (as TorusMesh lies), each a tube of radius r with flat end caps: a broken line.
@@ -263,6 +299,8 @@ func _process(delta: float) -> void:
 		(r["spin"] as Node3D).rotation.y += float(r["speed"]) * speed * delta
 	var b := _beat * _beat
 	_shell.rotation.y += delta * 0.12
+	if _planet:
+		_planet.rotate_object_local(Vector3.UP, delta * 0.03)
 	_shell.scale = Vector3.ONE * (1.0 + 0.12 * b)
 	_core.scale = Vector3.ONE * (1.0 + 0.6 * b + 0.05 * sin(_t * 1.3))
 	_core_mat.emission_energy_multiplier = 2.4 + 5.0 * b
