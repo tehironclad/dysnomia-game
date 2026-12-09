@@ -82,6 +82,8 @@ var _fair_phase := "play"
 var _golf := ""  ## --golf=aim|swing|fly|green|hole|result|howto|wide (with a developed QING: the tower's deck)
 var _fair_codes: Array = []
 var _chat := ""  # bar | history: the chat bar open (with --chat-text) or the history panel
+var _who := -1  ## --who=N (with --chat=history): the N-th line from the newest clicked: who spoke (SoulBook, WP 20.15), read live
+var _lau_alias := ""  ## --lau-alias=<name> (with --view=swap_panel): PREVIEW of a name your LAU keeps (WP 20.15); nothing read or sent
 var _chat_text := ""
 var _siege := -1  # --siege=<n>: the siege panel over the war table, a PREVIEW party with n PREVIEW proven turns
 var _world_board := false  # --world-board: PREVIEW pillars and a keep on the WORLD lattice (nothing read)
@@ -165,6 +167,10 @@ func _initialize() -> void:
 			_near_back = float(a.substr(12))
 		elif a.begins_with("--chat="):
 			_chat = a.substr(7)
+		elif a.begins_with("--who="):
+			_who = int(a.substr(6))
+		elif a.begins_with("--lau-alias="):
+			_lau_alias = a.substr(12)
 		elif a.begins_with("--chat-text="):
 			_chat_text = a.substr(12)
 		elif a.begins_with("--guide="):
@@ -541,7 +547,7 @@ func _run() -> void:
 			await process_frame
 		if current_scene and current_scene.has_method("preview_update"):
 			current_scene.preview_update(_update)
-	if _guide != "" or _rings or _cipher > -2 or _lever or _alias != "":
+	if _guide != "" or _rings or _cipher > -2 or _lever or _alias != "" or _lau_alias != "":
 		await _phase9_preview()
 	var cam: Camera3D = null
 	var from := Transform3D()
@@ -705,6 +711,16 @@ func _chat_preview() -> void:
 		cf.hud.bar.open(_chat_text)
 	elif _chat == "history":
 		cf.hud.feed.toggle_history()
+		if _who >= 0 and cf.current and not cf.current.lines.is_empty():
+			var l: Dictionary = cf.current.lines[maxi(0, cf.current.lines.size() - 1 - _who)]
+			cf.hud.feed.show_who(load("res://scripts/state/chat_lines.gd").key(l))
+			var SB = load("res://scripts/state/soul_book.gd")
+			var t1 := Time.get_ticks_msec()
+			while SB.cached(String(l.get("soul", ""))).is_empty() and Time.get_ticks_msec() - t1 < 90000:
+				await process_frame
+			print("[shot] who spoke: ", SB.cached(String(l.get("soul", ""))))
+			for i in 6:
+				await process_frame
 
 
 
@@ -1089,6 +1105,19 @@ func _phase9_preview() -> void:
 			for i in 10:
 				await process_frame
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(TA.path))
+	if _lau_alias != "":
+		var t2 := Time.get_ticks_msec()
+		var sp2 = null
+		while sp2 == null and Time.get_ticks_msec() - t2 < 90000:
+			for n in root.find_children("*", "", true, false):
+				if n.has_method("preview_lau_alias") and n.visible and not (n.get("board") as Dictionary).is_empty() and int(n.get("_sel")) >= 0:
+					sp2 = n
+					break
+			await process_frame
+		if sp2:
+			sp2.preview_lau_alias(_lau_alias)
+			for i in 10:
+				await process_frame
 
 
 ## A PREVIEW practice journey: the first suggested route, its first two stops "reached" at real blocks (their real hashes

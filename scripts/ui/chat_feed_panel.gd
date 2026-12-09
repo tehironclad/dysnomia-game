@@ -52,6 +52,8 @@ var _style: StyleBoxFlat
 var _mouse_before := Input.MOUSE_MODE_CAPTURED
 var _keys := {}  # meta key → line (history hover)
 var _focus_key := ""  # a line the history was opened at (Alerts: a card line or a toast), highlighted
+var _who_key := ""  # a line clicked in the history: its speaker card stays under the lines (SoulBook, WP 20.15)
+const HOVER_HINT := "Hover a line for its block, transaction and source; click it for who spoke."
 ## What the dock shows: "room" (this QING's chain lines) or "telegram" (the game server's
 ## Telegram group, NetTg: free text, not on chain). The Telegram tab exists only while the
 ## server bridges a group; 0 (`chat_source`) switches (ChatHud), and the bar's Telegram mode opens it.
@@ -201,14 +203,17 @@ func _build_history() -> void:
 	history_text.add_theme_font_size_override("normal_font_size", DeepFieldTheme.FS_SMALL)
 	history_text.meta_underlined = false
 	history_text.meta_hover_started.connect(func(m): _hover(String(m)))
-	history_text.meta_hover_ended.connect(func(_m): history_hover.text = "Hover a line for its block, transaction and source.")
+	history_text.meta_hover_ended.connect(func(_m):
+		if _who_key == "":
+			history_hover.text = HOVER_HINT)
+	history_text.meta_clicked.connect(func(m): show_who(String(m)))
 	col.add_child(history_text)
 	history_hover = Label.new()
 	history_hover.theme_type_variation = "MonoLabel"
 	history_hover.add_theme_color_override("font_color", DeepFieldTheme.ICE)
 	history_hover.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	history_hover.custom_minimum_size = Vector2(HISTORY_W - 50, 0)
-	history_hover.text = "Hover a line for its block, transaction and source."
+	history_hover.text = HOVER_HINT
 	col.add_child(history_hover)
 	var f := HBoxContainer.new()
 	f.add_theme_constant_override("separation", 6)
@@ -592,7 +597,8 @@ func _fill_row(p: Control, l: Dictionary) -> void:
 	var age := h.get_node("Age") as Label
 	var say := String(l.get("source", "chain")) == "say"
 	age.text = "say" if say else ChatLines.age_text(int(l.get("block", -1)), _head())
-	age.tooltip_text = ChatLines.provenance(l)
+	var who := SoulBook.short_line(l)
+	age.tooltip_text = ChatLines.provenance(l) + ("\n" + who if who != "" else "")
 	p.set_meta("mention", mention)
 	var sb := p.get_theme_stylebox("panel") as StyleBoxFlat
 	if mention:
@@ -815,11 +821,15 @@ func toggle_history() -> void:
 		Input.set_mouse_mode(Input.MOUSE_MODE_VISIBLE)
 		mark_read()
 		_render_history()
+		_ask_souls()
 		history.modulate.a = 0.0
 		history.create_tween().tween_property(history, "modulate:a", 1.0, 0.18)
 	else:
 		Input.set_mouse_mode(_mouse_before if _mouse_before != Input.MOUSE_MODE_VISIBLE else Input.MOUSE_MODE_CAPTURED)
 		_focus_key = ""
+		_who_key = ""
+		history_hover.text = HOVER_HINT
+		history_text.custom_minimum_size.y = 460
 		history_text.scroll_following = true
 	_refresh_header()
 
@@ -891,8 +901,57 @@ func _render_history() -> void:
 
 
 func _hover(k: String) -> void:
+	if _who_key != "":
+		return  # a clicked line's speaker card stays until another click
 	var l: Dictionary = _keys.get(k, {})
 	history_hover.text = ChatLines.provenance(l) if not l.is_empty() else ""
+
+
+## Who spoke (WP 20.15): a clicked line's speaker card (SoulBook): the wallet behind its Soul, checked by its Aura, the
+## LAU it plays now, its organism and its tower here, each with its block. Click the same line again to let it go.
+func show_who(k: String) -> void:
+	if k == _who_key or not _keys.has(k):
+		_who_key = ""
+		history_hover.text = HOVER_HINT
+		history_text.custom_minimum_size.y = 460
+		return
+	_who_key = k
+	history_text.custom_minimum_size.y = 320
+	var l: Dictionary = _keys[k]
+	history_hover.text = SoulBook.card(l, SoulBook.cached(String(l.get("soul", ""))), _here())
+	var soul := String(l.get("soul", ""))
+	if SoulBook.cached(soul).is_empty() and soul != "":
+		if SoulBook.asking(soul):
+			# The history's own read (_ask_souls) is on its way: wait for it rather than ask twice.
+			var t0 := Time.get_ticks_msec()
+			while SoulBook.asking(soul) and is_inside_tree() and Time.get_ticks_msec() - t0 < 90000:
+				await get_tree().process_frame
+		else:
+			await SoulBook.resolve([[soul, String(l.get("aura", ""))]])
+		if _who_key == k and is_inside_tree():
+			history_hover.text = SoulBook.card(l, SoulBook.cached(String(l["soul"])), _here())
+
+
+## The board of the territory you stand in ({} elsewhere): its QING, rows sorted by Hypobar, its block.
+func _here() -> Dictionary:
+	var sc := get_tree().current_scene if is_inside_tree() else null
+	var st = sc.get("state") if sc != null else null
+	if st is TerritoryState:
+		return {"qing": String(st.address), "board": st.board, "block": int(st.block)}
+	return {}
+
+
+## Asks CHO for the Souls of the history's last lines, so a click or a dock row's tooltip answers at once.
+func _ask_souls() -> void:
+	if _feed == null:
+		return
+	var pairs: Array = []
+	for l in _feed.lines.slice(maxi(0, _feed.lines.size() - 40)):
+		if String(l.get("soul", "")) != "":
+			pairs.append([String(l["soul"]), String(l.get("aura", ""))])
+	await SoulBook.resolve(pairs)
+	if is_inside_tree():
+		_render_rows()
 
 
 func _register() -> void:

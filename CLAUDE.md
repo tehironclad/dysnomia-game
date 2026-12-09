@@ -437,6 +437,12 @@
 - Your journal (WP 20.14, LEARNINGS §120): your SHIO's own `LogEvent(uint64,uint64,string)` lines (`Journal` pure, `JournalRead`:
   LAU.On().Shio + one address getLogs) in `JournalPanel` (identity card "Journal…", `/journal`); a line of your own = `SHIO.Log(your
   Soul, your Aura, line)` (owner only, public, two clicks). Shot `--view=hud --session=0x… --open=journal`.
+- Who spoke, what you hold, names you keep (WP 20.15, LEARNINGS §121): `SoulBook` (a room line's Soul → `CHO.GetAddressBySoul`
+  (view; never GetUserBySoul) → wallet, checked by the line's Aura; its LAU now, organism, tower; cached per Soul + block; the history
+  click card, dock tooltips; shot `--chat=history --who=0`), her 21 CHATLOG/Dysnomia tokens on the wallet (`PlayerState.SYSTEM`, same
+  Multicall; the pack's "FROM HER CONTRACTS", `> x chan`; never moved), `LauAlias` (`LAU.Alias(address,string)` ≤ 32 bytes, owner
+  only, public, two clicks, verified by reading it back; labels: your LAU's name, then this machine's, the chain's last; the Swap
+  Hall's "On my LAU…"; shot `--view=swap_panel --session=0x… --lau-alias=<name>`).
 - Her six lines (WP 19.1, LEARNINGS §116, `HexagramLines`): the territory's YI hexagram (Entropy mod 64) grows from the bottom,
   tier t lighting t + 1 lines (her six stages by name, `STAGES`); the Heart's rings split for a broken line (`HeartOrrery.arc_tube`),
   the card shows `HexagramGlyph`. Unread = closed rings, "—". Shot `--view=heart [--hide-ui] --qing=0x…`.

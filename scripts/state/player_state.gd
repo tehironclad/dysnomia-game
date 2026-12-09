@@ -4,7 +4,7 @@ extends RefCounted
 ## pinned to one block. The connected wallet is the identity root:
 ## wallet → CHO.GetUserTokenAddress → LAU → Username, Saat(0..2) (Pole, Soul,
 ## Aura) ; wallet → CHAN.Yan → YUE. Holdings of the four Beat tokens, CROWS
-## and WITHOUT on wallet, LAU and YUE.
+## and WITHOUT on wallet, LAU and YUE; her contracts' own tokens on the wallet (SYSTEM).
 
 const ONE := "1000000000000000000"
 
@@ -35,6 +35,22 @@ const TOKENS := {
 	"affection": Contracts.AFFECTION,  # for the holdings panel (HoldingsMoves); not a readiness holding
 	"basilica": Contracts.BASILICA, "do": Contracts.DO,  # LEARNINGS §103: shown, never a readiness holding
 }
+
+## Her contracts' own tokens (WP 20.15, LEARNINGS §121): each of her CHATLOG and Dysnomia contracts is an ERC-20 (18
+## decimals), and players hold them on their WALLET (a survey of real players, 2026-12-09: none on a LAU). Read in the
+## same Multicall at the same block as everything else; the pack shows them "from her contracts", never moved here.
+## [symbol(), address, name()] as the chain answered (CHO's own token, Tethys, is in TOKENS).
+const SYSTEM := [
+	["VOID", Contracts.VOID, "CHATLOG Void"], ["SIU", Contracts.SIU, "CHATLOG Siu"], ["YI", Contracts.YI, "CHATLOG Yi"],
+	["ZHOU", Contracts.ZHOU, "CHATLOG Zhou"], ["YANG", Contracts.YANG, "CHATLOG Yang"], ["ZHENG", Contracts.ZHENG, "CHATLOG Zheng"],
+	["YAU", Contracts.YAU, "CHATLOG Yau"], ["MAP", Contracts.MAP, "Dysnomia Map"], ["HECKE", Contracts.HECKE, "Dysnomia Hecke"],
+	["CHAN", Contracts.CHAN, "Dysnomia Chan"], ["CHOA", Contracts.CHOA, "Dysnomia Chao"], ["SEI", Contracts.SEI, "Dysnomia Sei"],
+	["CHEON", Contracts.CHEON, "Dysnomia Cheon"], ["META", Contracts.META, "Dysnomia Meta"], ["RING", Contracts.RING, "Dysnomia Ring"],
+	["PANG", Contracts.PANG, "Dysnomia Pang"], ["ZI", Contracts.ZI, "Dysnomia Zi"], ["XIE", Contracts.XIE, "Dysnomia Xie"],
+	["XIA", Contracts.XIA, "Dysnomia Xia"], ["MAI", Contracts.MAI, "Dysnomia MAI"], ["QI", Contracts.QI, "DYSNOMIA Qi"],
+]
+var system := {}  ## symbol → PackedInt64Array: the wallet's balance (wei) at `block`
+var system_read := {}  ## symbol → true when that balance was read (an empty balance is also a zero one)
 
 
 func has_lau() -> bool:
@@ -121,6 +137,8 @@ static func read(p_wallet: String) -> PlayerState:
 		for w in holders:
 			calls.append(Multicall.make_call(TOKENS[tk], "balanceOf(address)", [holders[w]]))
 			order.append([tk, w])
+	for sy in SYSTEM:
+		calls.append(Multicall.make_call(String(sy[1]), "balanceOf(address)", [st.wallet]))
 	var r2: Array = await Chain.multicall.run(calls, st.wallet, head)
 	var k := 0
 	if st.has_lau():
@@ -148,6 +166,11 @@ static func read(p_wallet: String) -> PlayerState:
 		if not st.holdings_read.has(o[0]):
 			st.holdings_read[o[0]] = {}
 		st.holdings_read[o[0]][o[1]] = v != null  # an empty balance is also a zero one: this says which
+		k += 1
+	for sy in SYSTEM:
+		var v = Multicall.value(r2[k], ["uint256"])
+		st.system[sy[0]] = BigInt.from_hex(v[0]) if v != null else PackedInt64Array()
+		st.system_read[sy[0]] = v != null
 		k += 1
 	var bal := await Chain.rpc.request("eth_getBalance", [st.wallet, Rpc.block_param(head)])
 	if bal["ok"]:

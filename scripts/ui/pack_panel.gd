@@ -10,6 +10,7 @@ signal closed
 static var _ref: WeakRef = null
 
 var _chain: GridContainer
+var _system: Label  ## her contracts' own tokens (WP 20.15)
 var _chain_head: Label
 var _play: VBoxContainer
 var _foot: Label
@@ -87,6 +88,14 @@ func _init() -> void:
 	_chain.add_theme_constant_override("h_separation", 18)
 	_chain.add_theme_constant_override("v_separation", 4)
 	left.add_child(_chain)
+	# WP 20.15: her contracts' own tokens, on the wallet, read in the same Multicall (shown, never moved here).
+	var sh := Label.new()
+	sh.theme_type_variation = "MutedLabel"
+	sh.add_theme_font_size_override("font_size", DeepFieldTheme.FS_CAPTION)
+	sh.text = "FROM HER CONTRACTS · on your wallet, the same block · shown, not moved"
+	left.add_child(sh)
+	_system = _text(left, "—", Color("#c9d3e3"), 600)
+	_system.add_theme_font_size_override("font_size", DeepFieldTheme.FS_SMALL)
 	var right := VBoxContainer.new()
 	right.add_theme_constant_override("separation", 6)
 	right.custom_minimum_size = Vector2(430, 0)
@@ -171,6 +180,8 @@ func refresh() -> void:
 			_chain.add_child(mb)
 		else:
 			_cell("" if r["movable"] else "shown", Color("#6f7787"), false)
+	_system.text = Pack.system_line(ps) if w != "" else "—"
+	_system.tooltip_text = "Each of her CHATLOG and Dysnomia contracts is a token too (symbol() and name() as the chain gives them); players hold them on their wallet. x <symbol> in the chat bar says one."
 	var finds := Pack.local(Pack.read_finds(w))
 	if finds.is_empty():
 		_text(_play, "Nothing yet. Her basins (a paid run over the mark), her Specimen Book (walk her land; %s) and the fair's prizes keep here." % ControlsHelp.key_of("specimen_book"),

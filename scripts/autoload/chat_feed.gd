@@ -467,6 +467,9 @@ func run_pack(pk: Dictionary) -> String:
 	if verb == "examine":
 		return Pack.examine(String(pk["item"]), Session.player, finds)
 	var key := Pack.resolve(String(pk["item"]), finds)
+	if key == "" and Pack.system_key(String(pk["item"])) != "":
+		return "%s is her contract's own token: in your pack to look at (> x %s), not to move." % [Pack.system_key(String(pk["item"])),
+			Pack.system_key(String(pk["item"])).to_lower()]
 	if key == "":
 		return "No “%s” in your pack to move: %s." % [String(pk["item"]), ", ".join(HoldingsMoves.MOVABLE.values())]
 	if not Pack.movable(key):

@@ -206,3 +206,14 @@ needs a funded wallet and is on `docs/WALLET_TESTS.md`.
 - "Write it" sends only `SHIO.Log(your Soul, your Aura, line)` to your own SHIO (LAU.On() read at a block, never an address
   from chat, server or site text). It moves nothing (gas only). The line is public for good: the first click says so, the
   second signs. The receipt must carry your SHIO's LogEvent with exactly those words before the panel says it is written.
+
+## Names you keep on your LAU (WP 20.15, 2026-12-09, LEARNINGS §121)
+
+- "On my LAU…" sends only `LAU.Alias(token, name)` to your own LAU (CHO.GetUserTokenAddress read at a block for the
+  connected wallet; never an address from chat, server or site text), for the token selected in the Swap Hall. It moves
+  nothing of yours (gas only; her contract mints 1 LAU into your LAU). The name is public: the first click says so and
+  simulates from your wallet, the second signs. Done only when the receipt is your wallet's call to your LAU and the name
+  reads back from your LAU at the receipt's block. The game never reads anyone else's aliases (it can't: owner only).
+- Who spoke uses views only (`CHO.GetAddressBySoul`, `CHO.GetUserTokenAddress`); a speaker's wallet is shown, never
+  used as a payee.
+

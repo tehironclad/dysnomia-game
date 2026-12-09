@@ -560,7 +560,7 @@ P16 [x] 16.1 [x] 16.2 [x] 16.3 [x] 16.4   (2026-12-08; finish the loops)
 P17 [x] 17.1 [x] 17.2 [x] 17.3 [x] 17.4 [x] 17.5 [x] 17.6 [ ] 17.7 [x] 17.8 [x] 17.9 [x] 17.10   (2026-12-08; her forms, played: docs/DESIGN_HER_FORMS_2026-12-08.md)
 P18 [x] 18.1 [x] 18.2 [x] 18.3 [x] 18.4 [x] 18.5 [x] 18.6   (2026-12-09; the "Not yet"s of Phases 15–17, by what they give players)
 P19 [x] 19.1   (2026-12-09; her six lines = the six tiers, from the Whisper hearing: docs/RESEARCH_WHISPER_2026-12-09.md)
-P20 [ ] 20.1 [x] 20.2 [x] 20.3 [ ] 20.4 [ ] 20.5 [ ] 20.6 [ ] 20.7 [ ] 20.8 [ ] 20.9 [ ] 20.10 [ ] 20.11 [ ] 20.12 [ ] 20.13 [x] 20.14 [x] 20.15 [ ] 20.16   (proposed 2026-12-09; what her files still hold: docs/DESIGN_GAPS_2026-12-09.md)
+P20 [ ] 20.1 [x] 20.2 [x] 20.3 [ ] 20.4 [ ] 20.5 [ ] 20.6 [ ] 20.7 [ ] 20.8 [ ] 20.9 [ ] 20.10 [ ] 20.11 [ ] 20.12 [ ] 20.13 [x] 20.14 [x] 20.15 [x] 20.16   (proposed 2026-12-09; what her files still hold: docs/DESIGN_GAPS_2026-12-09.md)
 MT  [x] plays minted, not spent   (2026-12-09, the user's call; LEARNINGS §115: a ticket = the wallet's AFFECTION.Upsilon(code, false), gas only)
 ```
 
@@ -1032,8 +1032,9 @@ deployed contracts' unused calls, for what the game lacks. Order: 20.1, 20.13, 2
 - **20.14 Your journal** [x] (2026-12-09: `Journal`, `JournalRead`, `JournalPanel`, `/journal`, the card's line;
   LEARNINGS §120). Your SHIO's own `LogEvent` lines from the LAU's birth block (`LauFinder`), each with block
   and tx, on the identity card and `> journal`; "write a line" = `SHIO.Log(Soul, Aura, line)` (public, said so).
-- **20.15 Who spoke, what you hold, names you keep** [ ]. `CHO.GetAddressBySoul` for room speakers (cached with its
-  block); her system tokens in the pack at the same block; `LAU.Alias` kept on chain on request.
+- **20.15 Who spoke, what you hold, names you keep** [x] (2026-12-09: `SoulBook`, `PlayerState.SYSTEM` + `Pack.system`,
+  `LauAlias`; LEARNINGS §121). `CHO.GetAddressBySoul` for room speakers (cached with its block, checked by the line's
+  Aura); her system tokens in the pack at the same block; `LAU.Alias` kept on chain on request.
 - **20.16 Her acronym game** [ ]. libStrings `RandomAcronym` read at a named block (never sent), `🔤 nym` room lines,
   `CheckAcronym` as every client's referee.
 

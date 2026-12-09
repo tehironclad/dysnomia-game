@@ -4259,3 +4259,41 @@ player's own call of `AFFECTION.Upsilon(code, false)`, and the player keeps thei
   clicks → simulate → sign → receipt → read again), the card's "journal  N lines · newest: …" line. Shot
   `--view=hud --session=0x… --open=journal`.
 - Tests: `tests/test_journal.gd` (real lines: birth, username, withdraw; other emitters/topics; the card; the write + proof).
+
+## 121. Who spoke, what you hold, names you keep (2026-12-09, WP 20.15)
+
+- **Who spoke** (`SoulBook`): a room line carries its speaker's chain name, Soul and Aura, never a wallet.
+  `CHO.GetAddressBySoul(uint64)` (0x60844f9d, a view) names the wallet behind the Soul: Everest92's line "E 277.7T" at
+  0x0a2f…2634 (Soul 220,226,379,031,929) → 0x1f97…6436, and the line's own Aura checks it (Aura = wallet mod MotzkinPrime,
+  299,105,663,404,033 ✓). A Soul no player has reverts `SoulNotEntered(uint64)` (Soul 12345). Never `CHO.GetUserBySoul`
+  for this: it rewrites CHO's Entropy (the site's contract guide), so it is no read. Then `CHO.GetUserTokenAddress(wallet)`
+  at the same block gives the LAU it plays NOW (it may have switched since it spoke), its organism is the package its
+  avatar wears (`PlayerSpecimen.for_wallet`), its tower is its row on this QING's board when you stand in it. Two
+  Multicalls at the head for every Soul asked; cached per Soul with its block for the run. The tx sender (`RoomFeed.
+  resolve_wallets`, one read per line) stays as it was.
+- **Where**: the room history (Y): the history's last 40 Souls are read when it opens; click a line → its card (SPOKE ·
+  WALLET (Aura ✓/✗) · LAU · ORGANISM · TOWER · READ block), click again to let go; the dock rows' age tooltip adds "Soul
+  … → wallet …". Shot `--chat=history --who=0` (live reads).
+- **Her contracts' own tokens** (`PlayerState.SYSTEM`): each of her CHATLOG (VOID, SIU, YI, ZHOU, YANG, ZHENG, YAU) and
+  Dysnomia (MAP, HECKE, CHAN, CHOA ("Dysnomia Chao"), SEI, CHEON, META, RING, PANG, ZI, XIE, XIA, MAI, QI ("DYSNOMIA Qi"))
+  contracts is an 18-decimal ERC-20 (name()/symbol() read 2026-12-09). Players hold them on their WALLET: 0x1f97…6436 had
+  19 of the 21 (VOID 3,483 · CHEON 2,401 · QI 3,023 …), its LAU none. Read in PlayerState's second Multicall at the same
+  block (21 more balanceOf); the pack's "FROM HER CONTRACTS" line (pairs never split), `> x chan` in the chat bar (a town
+  thing of the same word wins first: "x void" in a territory looks at the monolith, whose nouns take "void"), never moved (`Pack.resolve` never
+  returns them; a move says so). How they reach a wallet is not claimed: the pack only says where they are.
+  Contracts.ERIS's own name() is "CHATLOG Shio" (symbol SHIO): it stays the game's Eris and is not listed twice.
+- **Names you keep** (`LauAlias`): `LAU.Alias(address, string)` (0x00b660ef, owner only) keeps your name for any address;
+  `LAU.Alias(address)` (0xed70e46c) reads it back for the owner alone: tx.origin, so a Multicall from the owner answers, a
+  stranger gets `OwnableUnauthorizedAccount`, an address never named reverts `AliasNotFound(address)` (0x5f2c73e5).
+  Simulated 2026-12-09 from 0x1f97…6436: 0, 2, 3 ("火") and 32 bytes pass, 33 revert 0xf14029c2 (text, 33, 32: the same
+  error as Username's 12; its name is not in her sources, so it is not in `Contracts.ERRORS`), ≈ 232,000 gas. Per the
+  site's trace it logs "Alias[<address>] set to <name>" through your SHIO (your journal shows it) and mints 1 LAU into the
+  LAU while below its cap. The Swap Hall's name row: "Call it that" (this machine, `TokenAlias`) or "On my LAU…" (two
+  clicks: the check + simulation, then Sign it; done only when the receipt is yours to your LAU AND the name reads back at
+  its block). Labels put your LAU's name first, then this machine's, the chain's name always last (`LauAlias.label`).
+  Shot `--view=swap_panel --session=0x… --lau-alias=<name>` (PREVIEW).
+- `TurnStrip.VERBS` now names Phase 20's writes: OptOut (Stop … drawing from your YUE), New (Found your LAU's QING), Log
+  (your journal), Alias.
+- Tests: `tests/test_who_spoke.gd` (the real line, Soul → wallet + Aura, none vs unread, the card, her 21 tokens, the pack,
+  the alias limits/reads/write/proof, label order).
+

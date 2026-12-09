@@ -24,6 +24,12 @@ const MOTZKIN_PRIME := 953467954114363
 # --- Addresses (lower-case) ---------------------------------------------------
 const VOID := "0x965b0d74591bf30327075a247c47dbf487dcff08"
 const SIU := "0x43136735603d4060f226c279613a4dd97146937c"
+## Her CHATLOG tokens beside VOID and SIU (WP 20.15; name()/symbol() read 2026-12-09, 18 decimals, held on players' wallets).
+const YI := "0x4757438723055f14a1af5c9651c2e37730f41a9e"
+const ZHOU := "0x5cc318d0c01fed5942b5ed2f53db07727d36e261"
+const YANG := "0xb702b3ec6d9de1011be963efe30a28b6ddfbe011"
+const ZHENG := "0x24e62c39e34d7fe2b7df1162e1344eb6eb3b3e15"
+const YAU := "0x7e91d862a346659daeed93726e733c8c1347a225"
 const LAU_FACTORY := "0xba6ccd38992839aee20d5bf9125b1d94190b091c"
 const CHO := "0xb6be11f0a788014c1f68c92f8d6ccc1abf78f2ab"  # also the Tethys token
 const MAP := "0xd3a7a95012edd46ea115c693b74c5e524b3dda75"
@@ -98,6 +104,9 @@ const SELECTORS := {
 	# writes
 	"New(string,string)": "0x8c6dc5ec",  # LAUFactory
 	"Log(uint64,uint64,string)": "0xdaeee482",  # SHIO: a line in your journal (its owner only; WP 20.14)
+	"GetAddressBySoul(uint64)": "0x60844f9d",  # CHO: the wallet behind a Soul (view; WP 20.15)
+	"Alias(address)": "0xed70e46c",  # LAU: your name for an address (its owner only, tx.origin; AliasNotFound if none)
+	"Alias(address,string)": "0x00b660ef",  # LAU: keep a name for an address on your LAU (≤ 32 bytes; logged by your SHIO)
 	"New(address)": "0xddb59200",  # MAP: found a token's QING (anyone; the caller is its staff). As an eth_call: the lookup (WP 20.13)
 	"Username(string)": "0xc6bf2b65",  # LAU, owner only, ≤12 chars
 	"Enter(address)": "0x37a2e752",  # CHO
@@ -263,6 +272,8 @@ const ERRORS := {
 	"0xeac9c52c": ["DerivativeQing", ["address", "uint256"]],  # the token is itself a QING (token, Waat)
 	"0x1e7c09c7": ["ForbiddenToken", ["address"]],
 	"0xd80c0864": ["OwnableInvalidOwner", ["address", "address", "address"]],  # the token's owner() is 0x0 (origin, owner, what)
+	# LAU.Alias (WP 20.15; seen simulated 2026-12-09)
+	"0x5f2c73e5": ["AliasNotFound", ["address"]],  # you have given this address no name
 }
 
 ## Plain-language explanations for reverts players will actually hit.
@@ -289,6 +300,7 @@ const ERROR_HINTS := {
 	"OnlyGameTokens": "Only game tokens can leave a YUE that way.",
 	"BouncerUnauthorized": "Not a bouncer here: staff, the creator, 25 CROWS, or 1/BouncerDivisor of the room's token.",
 	"PlayerMustOptIn": "This wallet has not let that contract move tokens out of its YUE (CHAN.OptIn), and the game never asks you to.",
+	"AliasNotFound": "You have given this address no name on your LAU yet.",
 }
 
 const PANIC_CODES := {

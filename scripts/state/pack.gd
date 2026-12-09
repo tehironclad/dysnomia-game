@@ -5,6 +5,7 @@ extends RefCounted
 ##    PlayerState), "—" where unread (no LAU/YUE to hold it, or the read failed), never a guessed 0;
 ##  - from play: what this computer kept of your runs and walks (BasinRecord's items, the Specimen Book's finds, the fair's
 ##    prizes), labelled "this computer": your own record, not a chain fact, never shown to anyone else as one.
+## Her contracts' own tokens (VOID … QI, WP 20.15) are a third list, "from her contracts", on the wallet, shown only.
 ## Pure apart from `read_finds` (the three files on this machine). The verbs are PackParser's; a move opens HoldingsPanel.
 
 const THIS_COMPUTER := "this computer"
@@ -46,6 +47,53 @@ static func chain(ps: PlayerState) -> Array:
 				row["held"] = true
 		out.append(row)
 	return out
+
+
+## Her contracts' own tokens (WP 20.15, PlayerState.SYSTEM): [{sym, name, address, wallet (token text or "—"), held, block}],
+## read with the rest at one block, on the wallet only. Shown, never moved here.
+static func system(ps: PlayerState) -> Array:
+	var out: Array = []
+	for sy in PlayerState.SYSTEM:
+		var sym := String(sy[0])
+		var have: bool = ps != null and ps.ok and bool(ps.system_read.get(sym, false))
+		var bal: PackedInt64Array = ps.system.get(sym, PackedInt64Array()) if have else PackedInt64Array()
+		out.append({"sym": sym, "name": String(sy[2]), "address": String(sy[1]), "wallet": TokenFormat.wei_to_tokens(bal) if have else "—",
+			"held": have and not BigInt.is_zero(bal), "block": ps.block if have else -1})
+	return out
+
+
+## Pure: her tokens in one wrapped line: the held ones with their amounts, then how many are at 0 or unread.
+static func system_line(ps: PlayerState) -> String:
+	if ps == null or not ps.ok:
+		return "—"
+	var held: Array = []
+	var zero := 0
+	var unread := 0
+	for r in system(ps):
+		if String(r["wallet"]) == "—":
+			unread += 1
+		elif r["held"]:
+			held.append("%s\u00a0%s" % [r["sym"], r["wallet"]])  # no break inside a pair
+		else:
+			zero += 1
+	var parts: Array = []
+	parts.append(" · ".join(held) if not held.is_empty() else "none held")
+	if zero > 0:
+		parts.append("%d at 0" % zero)
+	if unread > 0:
+		parts.append("%d unread (—)" % unread)
+	return "; ".join(parts)
+
+
+## A typed word → her token's symbol ("" none): its symbol or its on-chain name, any case.
+static func system_key(word: String) -> String:
+	var w := word.strip_edges().to_lower()
+	if w == "":
+		return ""
+	for sy in PlayerState.SYSTEM:
+		if w == String(sy[0]).to_lower() or w == String(sy[2]).to_lower():
+			return String(sy[0])
+	return ""
 
 
 ## The play side from what `read_finds` gathered: [{key, name, what, where: THIS_COMPUTER, block, tx}].
@@ -147,6 +195,14 @@ static func resolve(word: String, local_items: Array = []) -> String:
 ## "x <item>": one line about it, with where it was read.
 static func examine(word: String, ps: PlayerState, local_items: Array) -> String:
 	var k := resolve(word, local_items)
+	if k == "" and system_key(word) != "":
+		for r in system(ps):
+			if String(r["sym"]) == system_key(word):
+				if int(r["block"]) < 0:
+					return "%s (%s, her contract %s): — (not read%s). Her contract's own token: shown, not moved here." % [
+						r["sym"], r["name"], AccessGates.short(String(r["address"])), ": connect a wallet" if ps == null else ""]
+				return "%s (%s, her contract %s): %s on your wallet, read at block %d with the rest (one Multicall). Her contract's own token: shown, not moved here." % [
+					r["sym"], r["name"], AccessGates.short(String(r["address"])), r["wallet"], int(r["block"])]
 	if k == "":
 		return "No “%s” in your pack. %s" % [word, contents_line(ps, local_items)]
 	for it in local_items:
