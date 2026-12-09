@@ -35,6 +35,8 @@ var frame_mat: Material
 var glass_mat: Material
 var dwell := DWELL_S         ## how long the doors stay open (a preview holds them open)
 var managed := false         ## the host decides when this lift's prompt shows (focus() + use())
+var sign_y := CAR_H + 0.42   ## the floor sign over each landing (opts "sign_y": on the header, where a slab sits close above)
+var landing_lamps := true    ## a lamp over every landing (opts "lamps": a host that lights its own floors turns them off)
 
 var car: AnimatableBody3D
 var at := 0                  ## the stop the car is at (or last left)
@@ -87,7 +89,11 @@ static func inside(local: Vector3, inner_size: Vector2) -> bool:
 ## Pure: is a point (car-local) in the doorway band of a face (side ±1), where a closing door would strike it?
 static func in_doorway(local: Vector3, inner_size: Vector2, side: int) -> bool:
 	var face_z := inner_size.y * 0.5 * side
-	return absf(local.z - face_z) < 0.55 and absf(local.x) < OPENING * 0.5 + 0.3 and local.y > -0.3 and local.y < CAR_H
+	# 0.55 m either side of the door line, but in a small car (a tower's 1.3 m) never so far in that a rider standing in
+	# the middle holds the doors open: a capsule (r 0.3) is struck only within 0.45 of the leaves
+	var d := (local.z - face_z) * side  # > 0 outside the car, < 0 inside
+	var inward := minf(0.55, inner_size.y * 0.5 - 0.2)
+	return d > -inward and d < 0.55 and absf(local.x) < OPENING * 0.5 + 0.3 and local.y > -0.3 and local.y < CAR_H
 
 
 # --- Build ---------------------------------------------------------------------------------------------------------
@@ -103,6 +109,8 @@ func setup(p_stops: PackedFloat32Array, p_names: PackedStringArray, p_sides: Pac
 	accent = opts.get("accent", accent)
 	at = int(opts.get("start", 0))
 	managed = bool(opts.get("managed", false))
+	landing_lamps = bool(opts.get("lamps", true))
+	sign_y = float(opts.get("sign_y", sign_y))
 	frame_mat = opts.get("frame_mat", FairKit.paint(Color(0.3, 0.31, 0.35), 0.4, 0.6, 0.3))
 	glass_mat = opts.get("glass_mat", FairKit.glass(Color(0.75, 0.9, 1.0, 0.14)))
 	return self
@@ -178,7 +186,10 @@ func _build_car() -> void:
 	var lamp := FairKit.glow(accent.lerp(Color.WHITE, 0.6), 2.2, 1.2)
 	FairKit.box(car, Vector3(w * 0.7, 0.01, 0.04), Vector3(0.0, CAR_H - 0.006, -d * 0.2), lamp)
 	FairKit.box(car, Vector3(w * 0.7, 0.01, 0.04), Vector3(0.0, CAR_H - 0.006, d * 0.2), lamp)
-	FairKit.omni(car, Vector3(0.0, CAR_H - 0.3, 0.0), accent.lerp(Color.WHITE, 0.7), 0.9, 4.0, 0.6)
+	# Its own light, soft: a small car's walls are close to it, so the energy goes with the car and the highlights stay low
+	var car_light := FairKit.omni(car, Vector3(0.0, CAR_H - 0.35, 0.0), accent.lerp(Color.WHITE, 0.7), 0.9 * clampf(minf(w, d) / 2.2, 0.35, 1.0), 4.0, 0.6)
+	car_light.omni_attenuation = 1.0
+	car_light.light_specular = 0.12
 	var faces := _faces()
 	# The two sides (±X) are glass in a frame, a handrail across each
 	for sx in [-1.0, 1.0]:
@@ -322,7 +333,7 @@ func _build_landing(i: int) -> void:
 	var btn := FairKit.mesh(landing, FairKit.cyl_mesh(0.035, 0.035, 0.02, 16), Vector3(bx, 1.05, z + side * 0.18), FairKit.glow(accent, 2.0, 1.0),
 		Vector3(PI * 0.5, 0.0, 0.0), false)
 	btn.name = "CallButton"
-	var sign := FairKit.label(landing, "", Vector3(0.0, CAR_H + 0.42, z + side * 0.07), 26, accent * 1.3, 0.0 if side > 0 else PI,
+	var sign := FairKit.label(landing, "", Vector3(0.0, sign_y, z + side * 0.07), 26, accent * 1.3, 0.0 if side > 0 else PI,
 		Color(0.0, 0.03, 0.04), 0.004)
 	_hall_labels.append(sign)
 	# The landing is lit: a soffit strip under the header and a warm-white lamp over where you wait, so the doors read
@@ -330,7 +341,8 @@ func _build_landing(i: int) -> void:
 	FairKit.box(landing, Vector3(OPENING + 0.3, 0.015, 0.05), Vector3(0.0, CAR_H + 0.005, z + side * 0.09), FairKit.glow(accent.lerp(Color.WHITE, 0.55), 2.4, 1.0))
 	for sx in [-1.0, 1.0]:  # the doorway's sides: two lit hairlines up the jambs' faces
 		FairKit.box(landing, Vector3(0.015, CAR_H - 0.1, 0.02), Vector3(sx * (OPENING * 0.5 + 0.03), CAR_H * 0.5, z + side * 0.05), FairKit.glow(accent, 1.6, 0.7))
-	FairKit.omni(landing, Vector3(0.0, CAR_H + 0.1, z + side * 0.7), accent.lerp(Color(1.0, 0.95, 0.88), 0.7), 1.1, 4.5, 0.4)
+	if landing_lamps:
+		FairKit.omni(landing, Vector3(0.0, CAR_H + 0.1, z + side * 0.7), accent.lerp(Color(1.0, 0.95, 0.88), 0.7), 1.1, 4.5, 0.4)
 	# Screens: at every floor the shaft's other three faces are glass to above head height, so nobody on that floor
 	# can step into the shaft (under a car coming down) from the side; between floors the shaft stays open (posts, rails)
 	var hx := inner.x * 0.5 + 0.22

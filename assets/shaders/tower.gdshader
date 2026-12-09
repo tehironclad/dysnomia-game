@@ -25,6 +25,8 @@ uniform bool glass_corners = false; // a wide chamfer (an octagon) is curtain wa
 uniform float chamfer_k = 0.07;     // TowerMesh.prism's chamfer (of the unit width)
 uniform int etch[20];               // TowerEtch.codes_of: one seven-segment code a character (0 = a space)
 uniform int etch_n = 0;             // characters in use (0: nothing etched)
+uniform float open_below = -1.0;     // WP 19.2: while its interior stands, the skin under this height (m above the foot) is not drawn (the lobby's real walls are)
+uniform bool open_caps = false;      // …nor the sections' flat tops and bottoms (the cornice rings cover them; the storeys go on up through)
 
 const float CW = 1.5;   // a window's width (m)
 const float FH = 3.0;   // a floor (m)
@@ -139,6 +141,9 @@ void fragment() {
 	float v = wpos.y - base_y;
 	bool roof = n.y > 0.6;
 	bool under = n.y < -0.6;
+	if (v < open_below || (open_caps && (roof || under))) {
+		discard;
+	}
 	bool chamfer = !glass_corners && abs(onrm.x) > 0.3 && abs(onrm.z) > 0.3;
 	vec3 em = vec3(0.0);
 	vec3 alb = vec3(0.04, 0.045, 0.06);

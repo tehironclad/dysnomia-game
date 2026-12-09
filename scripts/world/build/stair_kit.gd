@@ -162,16 +162,18 @@ static func spiral(parent: Node3D, rise: float, sweep: float, xform: Transform3D
 	body.set_meta("built", true)
 	root.add_child(body)
 	var rail_pts := PackedVector3Array()
+	var tread_xf: Array = []
+	var post_xf: Array = []
+	var nose_xf: Array = []
+	var glow_c: Variant = opts.get("glow", null)
+	var post_h := RAIL_H
 	for i in n:
 		var mid_a := a0 + (i + 0.5) * da
 		var top := (i + 1) * r
-		var mi := MeshInstance3D.new()
-		mi.mesh = tread_mesh
-		mi.material_override = tread_mat
 		# The wedge is drawn in XY and extruded along Z: tip it flat (−90° about X: its y → −z, its depth → y), then turn
-		# it to its angle (about Y: +X goes to (cos a, 0, −sin a), the helix's own convention)
-		mi.transform = Transform3D(Basis(Vector3.UP, mid_a) * Basis(Vector3.RIGHT, -PI * 0.5), Vector3(0.0, top - TREAD_T * 0.5, 0.0))
-		root.add_child(mi)
+		# it to its angle (about Y: +X goes to (cos a, 0, −sin a), the helix's own convention). One MultiMesh for all of
+		# them: a tower's stair is hundreds of treads.
+		tread_xf.append(Transform3D(Basis(Vector3.UP, mid_a) * Basis(Vector3.RIGHT, -PI * 0.5), Vector3(0.0, top - TREAD_T * 0.5, 0.0)))
 		# The collider: thin sloped convex slices (SLICES a tread) whose tops climb from this nosing to the next along the
 		# helix. A whole tread's top is a twisted quad, and its convex hull folds it into a facet steeper than a floor; a
 		# third of a tread is planar to the eye and to the capsule. The band stops short of the newel (no one's centre
@@ -191,12 +193,70 @@ static func spiral(parent: Node3D, rise: float, sweep: float, xform: Transform3D
 			sh.points = pts
 			cs.shape = sh
 			body.add_child(cs)
-		rail_pts.append(Vector3(cos(mid_a) * (r_out - 0.05), top + RAIL_H, -sin(mid_a) * (r_out - 0.05)))
-		FairKit.beam(root, Vector3(cos(mid_a) * (r_out - 0.05), top, -sin(mid_a) * (r_out - 0.05)), rail_pts[i], 0.013, rail_mat, 8)
-	for i in range(rail_pts.size() - 1):
-		FairKit.beam(root, rail_pts[i], rail_pts[i + 1], 0.022, rail_mat, 10)
+		var edge := Vector3(cos(mid_a) * (r_out - 0.05), top, -sin(mid_a) * (r_out - 0.05))
+		rail_pts.append(edge + Vector3(0.0, RAIL_H, 0.0))
+		post_xf.append(Transform3D(Basis(), edge + Vector3(0.0, post_h * 0.5, 0.0)))
+		if glow_c != null:  # a lit hairline along each nosing (her rims, ours on a stair): the treads read in the dark
+			var a_n := a0 + i * da
+			var rm := (r_in + r_out) * 0.5 + 0.06
+			nose_xf.append(Transform3D(Basis(Vector3.UP, a_n), Vector3(cos(a_n) * rm, top + 0.003, -sin(a_n) * rm)))
+	_multi(root, tread_mesh, tread_xf, tread_mat, "Treads")
+	_multi(root, FairKit.cyl_mesh(0.013, 0.013, post_h, 8), post_xf, rail_mat, "Balusters")
+	if glow_c != null:
+		_multi(root, FairKit.box_mesh(Vector3(r_out - r_in - 0.3, 0.008, 0.02)), nose_xf, FairKit.glow(glow_c as Color, 1.8, 0.6), "Nosings")
+	var rail := MeshInstance3D.new()
+	rail.name = "Handrail"
+	rail.mesh = sweep_tube(rail_pts, 0.022, 10)
+	rail.material_override = rail_mat
+	root.add_child(rail)
+	for mi in root.find_children("*", "GeometryInstance3D", true, false):
+		if mi.name != "Treads":  # the treads' own shadows carry the stair; posts and rail are hairlines (perf)
+			(mi as GeometryInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	root.set_meta("plan", p)
 	return root
+
+
+## Pure-ish: one round tube along `pts` (a handrail), `radius` thick, `sides` round; smooth normals, UV.x round, UV.y
+## metres along.
+static func sweep_tube(pts: PackedVector3Array, radius: float, sides: int = 10) -> ArrayMesh:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	if pts.size() < 2:
+		return st.commit()
+	var rings: Array = []
+	var along := 0.0
+	var prev_n := Vector3.ZERO
+	for i in pts.size():
+		var t := (pts[mini(i + 1, pts.size() - 1)] - pts[maxi(i - 1, 0)]).normalized()
+		var n := Vector3.UP.cross(t)
+		if n.length() < 1e-4:
+			n = Vector3.RIGHT.cross(t)
+		n = n.normalized()
+		if prev_n != Vector3.ZERO and n.dot(prev_n) < 0.0:
+			n = -n
+		prev_n = n
+		var b := t.cross(n).normalized()
+		if i > 0:
+			along += pts[i].distance_to(pts[i - 1])
+		var ring: Array = []
+		for k in sides + 1:
+			var a := TAU * float(k) / float(sides)
+			var d := n * cos(a) + b * sin(a)
+			ring.append([pts[i] + d * radius, d, Vector2(float(k) / float(sides), along)])
+		rings.append(ring)
+	for i in range(rings.size() - 1):
+		for k in sides:
+			var q := [rings[i][k], rings[i][k + 1], rings[i + 1][k + 1], rings[i + 1][k]]
+			for tri in [[0, 1, 2], [0, 2, 3]]:
+				var v: Array = [q[tri[0]], q[tri[1]], q[tri[2]]]
+				var face_n: Vector3 = (v[0][1] + v[1][1] + v[2][1]).normalized()
+				if ((v[1][0] - v[0][0]) as Vector3).cross(v[2][0] - v[0][0]).dot(face_n) > 0.0:
+					v = [v[0], v[2], v[1]]  # Godot's front faces are clockwise
+				for e in v:
+					st.set_normal(e[1])
+					st.set_uv(e[2])
+					st.add_vertex(e[0])
+	return st.commit()
 
 
 ## A wedge tread (an annulus sector of `span` radians centred on +X), `thick` deep, rounded on its nosing by a small

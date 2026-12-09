@@ -112,6 +112,11 @@ func test_inside_the_car_and_its_doorway() -> void:
 	check(LiftCar.in_doorway(Vector3(0.2, 0.0, -1.1), inner, -1), "just outside the −Z doors")
 	check(not LiftCar.in_doorway(Vector3(0.0, 0.0, 0.8), inner, -1), "the other face's doorway is not this one")
 	check(not LiftCar.in_doorway(Vector3(0.0, 0.0, 0.0), inner, 1), "the middle of the car is no doorway")
+	# a tower's small car (1.3 m): a rider a little off the middle does not hold its doors open; the threshold still does
+	var small := Vector2(1.3, 1.3)
+	check(not LiftCar.in_doorway(Vector3(0.0, 0.0, -0.18), small, -1), "near the middle of a small car is no doorway")
+	check(LiftCar.in_doorway(Vector3(0.0, 0.0, -0.5), small, -1), "on a small car's threshold")
+	check(LiftCar.in_doorway(Vector3(0.0, 0.0, -1.0), small, -1), "just outside a small car's doors")
 
 
 ## A deck with a shaft through it: the pieces cover the disc less the hole, none overlaps it, none has a hole of its own.

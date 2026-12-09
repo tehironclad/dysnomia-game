@@ -138,7 +138,7 @@ func test_the_post_office_door_and_its_ground() -> void:
 	# arc behind the Room, either ring, the widest tower with its podium) and of the arcade's block.
 	var u := LedgerFront.AT.normalized()
 	var perp := Vector2(-u.y, u.x)
-	var tower_half := (5.0 + 1.3) * 0.5
+	var tower_half := BarColumns.podium_for(8.5) * 0.5  # the widest tower BarColumns stands (the leader of a few)
 	for k in 29:
 		var a := deg_to_rad(lerpf(BarColumns.ARC_FROM, BarColumns.ARC_TO, float(k) / 28.0))
 		for r in BarColumns.RINGS:

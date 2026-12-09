@@ -39,6 +39,28 @@ static func poly_minus_rect(outline: PackedVector2Array, hole: Rect2) -> Array:
 	return out
 
 
+## An outline less a CONVEX polygon `hole` (a stair's sector), split the same way: along the vertical line through the
+## hole's middle, so each piece is a simple polygon with a notch (a convex hole meets each half in one piece, on the cut).
+## A hole that is not convex goes in convex parts, one call each, over the pieces. Pure.
+static func poly_minus_poly(outline: PackedVector2Array, hole: PackedVector2Array) -> Array:
+	var lo := Vector2(INF, INF)
+	var hi := Vector2(-INF, -INF)
+	for p in hole:
+		lo = Vector2(minf(lo.x, p.x), minf(lo.y, p.y))
+		hi = Vector2(maxf(hi.x, p.x), maxf(hi.y, p.y))
+	var cx := (lo.x + hi.x) * 0.5
+	var big := 1.0e4
+	var out: Array = []
+	for side in [-1.0, 1.0]:
+		var x0 := minf(cx, cx + side * big)
+		var x1 := maxf(cx, cx + side * big)
+		var half_rect := PackedVector2Array([Vector2(x0, -big), Vector2(x1, -big), Vector2(x1, big), Vector2(x0, big)])
+		for half in Geometry2D.intersect_polygons(outline, half_rect):
+			for piece in Geometry2D.clip_polygons(half, hole):
+				out.append(piece)
+	return out
+
+
 ## Area of a simple polygon (shoelace), positive whatever its winding. Pure.
 static func area(poly: PackedVector2Array) -> float:
 	var s := 0.0

@@ -990,6 +990,8 @@ labelled ours, never a third party's name; no melodies or texts the author didn'
   The skyline towers (1–16 floors), the landmark (every lift stop a floor, stairs between), the arcade, post office and
   arena fronts (their ground floors open into the street, an upper floor each), the swap hall's mezzanine. Places keep
   their doors; a door into a place still goes there. Perf: one interior built at a time, within the High budgets.
+  Progress (2026-12-09, LEARNINGS §117): the skyline towers are done (`FloorPlan`, `TowerInterior`: lobby, every storey,
+  lift or spiral stair to a roof lookout; `tools/probe_tower.gd`); the landmark, arcade, post office, arena and swap hall remain.
 - **19.3 The bear tournament you fight** [ ]. Her fighting bears and her ballet: each bout is played. Your bear's
   stats come from your bars at the draw block (her HP, spike, phase, sickness), her damage rule (12 + spike×10 −
   sickness×4), her eight joints that warp on a hit; the moves are her nine ballet positions and the graph of legal

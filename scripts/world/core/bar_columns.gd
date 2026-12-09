@@ -9,7 +9,7 @@ extends Node3D
 ## "YOU" tag is personal.
 
 const MAX_COLUMNS := 24
-const RINGS := [36.0, 43.0]
+const RINGS := [36.0, 47.0]  ## the inner and outer rings (2026-12-09: 11 m apart, so the towers between them can be walked into)
 const ARC_FROM := 200.0  # 270° is straight behind the Room (-Z)
 const ARC_TO := 340.0
 const FLOOR_M := 3.0
@@ -47,13 +47,39 @@ static func height_for(hypobar: PackedInt64Array) -> float:
 	return 0.15 if f == 0 else f * FLOOR_M
 
 
-## Pure: tower `i`'s width (m) when `n` stand on the arc: as wide as its neighbours on its side leave room for (2026-12-06:
-## fixed 3.6 m towers read as toys from the plaza), the leader widest. A full board of 24 keeps them apart.
+## Pure: tower `i`'s place on the arc when `n` stand there: {a (radians), r (m)}. The leader stands straight behind the
+## Room; the rest alternate outwards a slot at a time, odd slots on the outer ring (2026-12-09: the rings interleave, so
+## neighbours on one ring are two slots apart and the ring between keeps the others apart: twice the room a tower had).
+static func slot_of(i: int, n: int) -> Dictionary:
+	var per_side := ceilf(maxf(1.0, n - 1) / 2.0)
+	var j := int(ceilf(i / 2.0)) * (1 if i % 2 == 1 else -1)
+	var a := deg_to_rad(lerpf(ARC_FROM, ARC_TO, 0.5 + 0.5 * float(j) / per_side))
+	return {"a": a, "r": RINGS[0] if absi(j) % 2 == 0 or n <= 3 else RINGS[1]}
+
+
+const WALK := 2.5  ## the least walk between two podiums (m)
+
+
+## Pure: tower `i`'s width (m) when `n` stand on the arc: as wide as its neighbours leave room for (2026-12-06: fixed
+## 3.6 m towers read as toys from the plaza; 2026-12-09: storeys you walk into need room), the leader widest. Its podium
+## keeps WALK from the next tower on its own ring (two slots on) and, across the rings, from the one a slot away (the
+## rings' 11 m apart do it, or the slot's width). A full board of 24 keeps every podium apart (tested).
 static func width_for(i: int, n: int) -> float:
 	var per_side := ceilf(maxf(1.0, n - 1) / 2.0)
-	var r: float = RINGS[0] if i % 2 == 0 or n <= 3 else RINGS[1]
-	var gap := deg_to_rad((ARC_TO - ARC_FROM) * 0.5 / per_side) * r
-	return clampf(gap * 0.5, 2.6, 7.0 if i == 0 else 5.6)
+	var slot := deg_to_rad((ARC_TO - ARC_FROM) * 0.5 / per_side) * float(RINGS[0])
+	var pw := slot - WALK
+	if n > 3:
+		pw = minf(2.0 * slot - WALK, maxf(float(RINGS[1]) - float(RINGS[0]), slot) - WALK)
+	return clampf(tower_of_podium(pw), 2.6, 8.5 if i == 0 else 7.0)
+
+
+## Pure: the widest tower whose podium is `pw` (podium_for's inverse).
+static func tower_of_podium(pw: float) -> float:
+	if pw - 1.6 >= 1.6 / 0.3:
+		return pw - 1.6
+	if pw - 0.8 <= 0.8 / 0.3:
+		return pw - 0.8
+	return pw / 1.3
 
 
 ## Pure: the podium's width under a tower `w` wide (width_for already leaves room for it beside its neighbours).
@@ -89,11 +115,10 @@ func update_board(board: Array, block: int, me: String = "") -> void:
 		if c.is_empty():
 			c = _make(w)
 			_cols[w] = c
-		# The leader stands straight behind the Room; the rest alternate outwards,
-		# every other one on the outer ring.
-		var slot := 0.5 + (0.5 if i % 2 == 1 else -0.5) * ceilf(i / 2.0) / ceilf(maxf(1.0, n - 1) / 2.0)
-		var a := deg_to_rad(lerpf(ARC_FROM, ARC_TO, slot))
-		var r: float = RINGS[0] if i % 2 == 0 or n <= 3 else RINGS[1]
+		# The leader stands straight behind the Room; the rest alternate outwards, odd slots on the outer ring
+		var sl := slot_of(i, n)
+		var a: float = sl["a"]
+		var r: float = sl["r"]
 		var at := Vector3(cos(a) * r, 0.0, sin(a) * r)
 		at.y = _height_at.call(at.x, at.z) - 0.5 if _height_at.is_valid() else 0.0
 		c["root"].position = at
@@ -101,6 +126,13 @@ func update_board(board: Array, block: int, me: String = "") -> void:
 		var hb: PackedInt64Array = row["hypobar"]
 		var h := height_for(hb)
 		var width := width_for(i, n)
+		if c.has("interior") and Vector2(h, width) != Vector2(c["h"], c["w"]):
+			if _player_inside(c):
+				c["reshape"] = Vector2(h, width)  # a new Su never moves the floors under someone inside: it reshapes when they leave
+				h = c["h"]
+				width = c["w"]
+			else:
+				_close(c)
 		_shape(c, h, width)
 		var solid: StaticBody3D = c["solid"]
 		((solid.get_child(0) as CollisionShape3D).shape as BoxShape3D).size = Vector3(width, h, width)
@@ -430,7 +462,7 @@ func _shape(c: Dictionary, h: float, w: float) -> void:
 	(c["mast"] as Node3D).visible = h >= 3.0
 	(c["aviation"] as Node3D).visible = h >= 3.0
 	var pw := podium_for(w)
-	var ph := 3.0 if h >= 3.0 else 0.4
+	var ph := FloorPlan.podium_h(roundi(h / FLOOR_M)) if h >= 3.0 else 0.4  # a storey: the lobby you walk into (WP 19.2)
 	var podium: MeshInstance3D = c["podium"]
 	var pm := BoxMesh.new()
 	pm.size = Vector3(pw, ph, pw)
@@ -440,14 +472,14 @@ func _shape(c: Dictionary, h: float, w: float) -> void:
 	var lobby: MeshInstance3D = c["lobby"]
 	lobby.visible = h >= 3.0
 	var q := QuadMesh.new()
-	q.size = Vector2(pw - 1.0, 2.5)
+	q.size = Vector2(pw - 1.0, ph - 1.5)
 	lobby.mesh = q
 	(lobby.material_override as ShaderMaterial).set_shader_parameter("pane", q.size)
-	lobby.position = Vector3(0, 1.35, -pw * 0.5 - 0.012)
+	lobby.position = Vector3(0, 0.55 + q.size.y * 0.5, -pw * 0.5 - 0.012)
 	lobby.rotation.y = PI  # faces the Core (−Z)
 	var dir: Label3D = c["directory"]
 	dir.visible = h >= 3.0
-	dir.position = Vector3(0, 2.78, -pw * 0.5 - 0.03)
+	dir.position = Vector3(0, ph - 0.47, -pw * 0.5 - 0.03)
 	dir.width = maxf(40.0, (pw - 0.6) / dir.pixel_size)
 	var band: MeshInstance3D = c["root"].get_node("Band")
 	band.scale = Vector3(pw + 0.04, 0.06, pw + 0.04)
@@ -518,6 +550,8 @@ func set_night(n: float) -> void:
 	_night = n
 	for w in _cols:
 		(_cols[w]["mat"] as ShaderMaterial).set_shader_parameter("night", n)
+		if _cols[w].has("interior"):
+			(_cols[w]["interior"] as TowerInterior).set_night(n)
 
 
 var _night := 1.0
@@ -553,3 +587,151 @@ func _process(delta: float) -> void:
 		av.visible = float(c.get("h", 0.0)) >= 3.0 and fmod(_blink_t + float(c.get("w", 0.0)) * 0.37, 1.6) < 0.35  # the red light's blink
 	if pulsing and _pulse_t >= PULSE_S:
 		_pulse_t = -1.0
+	_open_t += delta
+	if _open_t > 0.25:
+		_open_t = 0.0
+		_check_open()
+
+
+# --- Towers you walk into (WP 19.2, LEARNINGS §117) ---------------------------------------------------------------------
+# One tower at a time is opened: its skin stops drawing the lobby and the sections' caps (tower.gdshader open_below /
+# open_caps), its one box collider goes, the setback cornices become rings, and a TowerInterior is built under its root
+# (lobby, storeys, lift or stair, furnished). Walking away closes it again; the skyline is the board, unchanged.
+
+const OPEN_R := 9.0     ## metres from the podium's edge at which its tower opens…
+const CLOSE_R := 15.0   ## …and closes again (unless someone is inside)
+
+var _hud: Node
+var _player: Node3D
+var _open_w := ""
+var _open_t := 0.0
+var pinned := false  ## views: the open tower stays open wherever the player is
+
+
+## Who walks in (the territory's HUD and player): until bound, no tower opens.
+func bind(hud: Node, player: Node3D) -> void:
+	_hud = hud
+	_player = player
+
+
+func _check_open() -> void:
+	if _player == null or not is_instance_valid(_player) or not _player.is_inside_tree():
+		return
+	var pp := _player.global_position
+	if _open_w != "":
+		var c: Dictionary = _cols.get(_open_w, {})
+		if c.is_empty() or not is_instance_valid(c.get("interior")):
+			_open_w = ""
+		else:
+			var root: Node3D = c["root"]
+			var d := Vector2(pp.x - root.global_position.x, pp.z - root.global_position.z).length() - podium_for(float(c["w"])) * 0.5
+			if d > CLOSE_R and not _player_inside(c) and not pinned:
+				_close(c)
+			else:
+				return
+	var best := ""
+	var best_d := OPEN_R
+	for w in _cols:
+		var c: Dictionary = _cols[w]
+		if float(c.get("h", 0.0)) < FLOOR_M:
+			continue
+		var root: Node3D = c["root"]
+		var d := Vector2(pp.x - root.global_position.x, pp.z - root.global_position.z).length() - podium_for(float(c["w"])) * 0.5
+		if d < best_d:
+			best_d = d
+			best = w
+	if best != "":
+		open_tower(best)
+
+
+func _player_inside(c: Dictionary) -> bool:
+	var it = c.get("interior")
+	return it != null and is_instance_valid(it) and _player != null and (it as TowerInterior).holds(_player.global_position)
+
+
+## Opens a tower (by wallet, as the board has it): its interior built, its skin opened. Tools call it for views.
+func open_tower(wallet: String) -> TowerInterior:
+	var c: Dictionary = _cols.get(wallet, {})
+	if c.is_empty():
+		return null
+	if c.has("interior") and is_instance_valid(c["interior"]):
+		return c["interior"]
+	if _open_w != "" and _open_w != wallet and _cols.has(_open_w):
+		_close(_cols[_open_w])
+	var floors := roundi(float(c["h"]) / FLOOR_M)
+	if floors < 1:
+		return null
+	var form: Dictionary = FORMS[int(c.get("form", 0))]
+	var w := float(c["w"])
+	var pw := podium_for(w)
+	var p := FloorPlan.plan(floors, w, pw, bool(form["stepped"]), float(form["chamfer"]))
+	var mat: ShaderMaterial = c["mat"]
+	mat.set_shader_parameter("open_below", float(p["podium_h"]))
+	mat.set_shader_parameter("open_caps", true)
+	(c["podium"] as Node3D).visible = false
+	(c["lobby"] as Node3D).visible = false
+	var solid: StaticBody3D = c["solid"]
+	(solid.get_child(0) as CollisionShape3D).disabled = true
+	# The setbacks' cornices become rings round the storeys going on up; a stair tower's roof is its lookout deck
+	var secs: Array = p["sections"]
+	var cornices: Array = c["cornices"]
+	var cham: float = form["chamfer"]
+	for k in secs.size():
+		var sw := float(secs[k][2])
+		var cn: MeshInstance3D = cornices[k][0]
+		var lip: MeshInstance3D = cornices[k][1]
+		lip.mesh = TowerMesh.ring(cham, sw / (sw + 0.34))
+		if k < secs.size() - 1:
+			cn.mesh = TowerMesh.ring(cham, (float(secs[k + 1][2]) - 2.0 * FloorPlan.SHELL) / (sw + 0.3))
+		elif String(p["core"]) == "stair":
+			cn.visible = false
+	if String(p["core"]) == "stair":
+		_mast_to_deck(c, p)
+	var it := TowerInterior.new().setup(p, wallet, _tint, (c["directory"] as Label3D).text, _hud, _player)
+	it.night = _night
+	(c["root"] as Node3D).add_child(it)
+	c["interior"] = it
+	_open_w = wallet
+	return it
+
+
+## A stair tower's mast stands in the lookout's corner, clear of the hole the stair comes up through.
+func _mast_to_deck(c: Dictionary, p: Dictionary) -> void:
+	var S: Dictionary = p["stair"]
+	var a := float(S["a_end"]) + PI * 0.25
+	var dir := Vector2(cos(a), -sin(a))
+	# the octagon's corner nearest that bearing
+	var best := Vector2(1, 1)
+	for cn in [Vector2(1, 1), Vector2(-1, 1), Vector2(1, -1), Vector2(-1, -1)]:
+		if cn.normalized().dot(dir) > best.normalized().dot(dir):
+			best = cn
+	var r := float(S["r_out"]) + 0.3
+	var at := best.normalized() * r
+	var mast: MeshInstance3D = c["mast"]
+	mast.position = Vector3(at.x, mast.position.y, at.y)
+	var av: Node3D = c["aviation"]
+	av.position = Vector3(at.x, av.position.y, at.y)
+
+
+func _close(c: Dictionary) -> void:
+	var it = c.get("interior")
+	if it != null and is_instance_valid(it):
+		(it as Node).queue_free()
+	c.erase("interior")
+	var mat: ShaderMaterial = c["mat"]
+	mat.set_shader_parameter("open_below", -1.0)
+	mat.set_shader_parameter("open_caps", false)
+	(c["podium"] as Node3D).visible = true
+	(c["solid"].get_child(0) as CollisionShape3D).disabled = false
+	var form: Dictionary = FORMS[int(c.get("form", 0))]
+	for pair in c["cornices"]:
+		(pair[0] as MeshInstance3D).mesh = TowerMesh.prism(float(form["chamfer"]))
+		(pair[1] as MeshInstance3D).mesh = TowerMesh.prism(float(form["chamfer"]))
+	c["shaped"] = Vector2(-1, -1)
+	var hw: Vector2 = c.get("reshape", Vector2(float(c["h"]), float(c["w"])))  # a Su held while someone was inside
+	c.erase("reshape")
+	_shape(c, hw.x, hw.y)  # the lobby glass, the cornices' visibility and the mast, as they were
+	(((c["solid"] as StaticBody3D).get_child(0) as CollisionShape3D).shape as BoxShape3D).size = Vector3(hw.y, hw.x, hw.y)
+	(c["solid"] as Node3D).position.y = hw.x * 0.5
+	if _open_w != "" and _cols.has(_open_w) and is_same(_cols[_open_w], c):
+		_open_w = ""

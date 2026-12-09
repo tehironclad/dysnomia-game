@@ -34,14 +34,37 @@ func test_tower_floors() -> void:
 
 
 func test_tower_widths_fit_the_arc() -> void:
-	# Towers are as wide as the arc leaves room for: wide when few, never touching their neighbours on a full board.
-	for n in [1, 2, 3, 5, 8, 13, 24]:
-		var per_side := ceilf(maxf(1.0, n - 1) / 2.0)
-		var step := deg_to_rad((BarColumns.ARC_TO - BarColumns.ARC_FROM) * 0.5 / per_side)
+	# Towers are as wide as the arc leaves room for: wide when few, never touching on a full board. Each podium is a square
+	# facing the Core at its slot; every pair keeps a walk between them (BarColumns.WALK, less the turn between slots).
+	for n in [1, 2, 3, 4, 5, 8, 12, 13, 24]:
+		var sq: Array = []
 		for i in n:
-			var r: float = BarColumns.RINGS[0] if i % 2 == 0 or n <= 3 else BarColumns.RINGS[1]
-			var chord := 2.0 * r * sin(step * 0.5)
-			var w := BarColumns.width_for(i, n)
-			check(BarColumns.podium_for(w) < chord, "n=%d #%d: podium %.1f m inside the %.1f m gap" % [n, i + 1, BarColumns.podium_for(w), chord])
+			var sl := BarColumns.slot_of(i, n)
+			var a: float = sl["a"]
+			var c := Vector2(cos(a), sin(a)) * float(sl["r"])
+			var hw := BarColumns.podium_for(BarColumns.width_for(i, n)) * 0.5
+			var u := Vector2(cos(a), sin(a))
+			var v := Vector2(-u.y, u.x)
+			sq.append(PackedVector2Array([c + (u + v) * hw, c + (u - v) * hw, c - (u + v) * hw, c - (u - v) * hw]))
+		for i in n:
+			for k in range(i + 1, n):
+				var d := _poly_gap(sq[i], sq[k])
+				check(d >= 1.5, "n=%d: podiums #%d and #%d are %.2f m apart" % [n, i + 1, k + 1, d])
+	check(BarColumns.width_for(0, 12) >= 6.0, "a dozen towers still have storeys you walk into")
+	check(BarColumns.width_for(0, 24) >= 3.5, "a full board's towers are towers, not posts")
 	check(BarColumns.width_for(0, 5) > BarColumns.width_for(1, 5), "the leader stands widest")
 	check(BarColumns.width_for(2, 5) >= 5.0, "a few towers are real towers, not posts")
+
+
+## The least distance between two convex polygons that do not overlap (0 when they do).
+func _poly_gap(p: PackedVector2Array, q: PackedVector2Array) -> float:
+	if not Geometry2D.intersect_polygons(p, q).is_empty():
+		return 0.0
+	var best := INF
+	for pair in [[p, q], [q, p]]:
+		var a: PackedVector2Array = pair[0]
+		var b: PackedVector2Array = pair[1]
+		for pt in a:
+			for e in b.size():
+				best = minf(best, pt.distance_to(Geometry2D.get_closest_point_to_segment(pt, b[e], b[(e + 1) % b.size()])))
+	return best

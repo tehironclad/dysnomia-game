@@ -186,6 +186,7 @@ func _ready() -> void:
 	var core_y := terrain.heightfield.core_height
 	columns.setup(DeepField.to_color(terrain.params["color"]), func(x, z): return terrain.get_height_at(x, z) - core_y)
 	core.add_child(columns)
+	columns.bind(hud, player)  # its towers open as you walk up to them (WP 19.2)
 	development = DevelopmentSite.new()
 	development.name = "Development"
 	development.setup(DeepField.to_color(terrain.params["color"]), territory)
@@ -907,6 +908,55 @@ func _frame(view: String) -> void:
 			camera.global_position = root.to_global(Vector3(1.2, 3.6, -hw - 6.5))
 			camera.look_at(root.to_global(Vector3(0, 4.3, -hw)))
 			camera.fov = 52.0
+	elif view.begins_with("tower_") and view.get_slice(":", 0) in ["tower_door", "tower_in", "tower_floor", "tower_up", "tower_roof", "tower_lift"] and columns and state:
+		# Inside a player's tower (WP 19.2): tower_door|tower_in|tower_floor|tower_up|tower_lift|tower_roof[:rank[:storey]]
+		var parts := view.split(":")
+		var rank := clampi(int(parts[1]) - 1, 0, maxi(0, state.board.size() - 1)) if parts.size() > 1 else 0
+		if state.board.size() > rank:
+			columns.pinned = true
+			var it: TowerInterior = columns.open_tower(String(state.board[rank]["wallet"]))
+			if it != null:
+				var root: Node3D = it.get_parent()
+				var p: Dictionary = it.plan
+				var pw: float = p["pw"]
+				var levels: Array = p["levels"]
+				var k := clampi(int(parts[2]) if parts.size() > 2 else levels.size() - 1, 0, levels.size() - 1)
+				var ly := float(levels[k]["y"])
+				var inner := float(levels[k]["inner"])
+				camera.fov = 70.0
+				match parts[0]:
+					"tower_door":  # the lobby's front from the plaza, its doors open
+						it.hold_door = true
+						camera.global_position = root.to_global(Vector3(-2.2, 2.0, -pw * 0.5 - 5.5))
+						camera.look_at(root.to_global(Vector3(0.0, 1.7, -pw * 0.5)))
+						camera.fov = 62.0
+					"tower_in":  # just inside the doors, looking in
+						it.preview_level = 0
+						camera.global_position = root.to_global(Vector3(-pw * 0.5 + 0.55, 1.95, -pw * 0.5 + 0.55))
+						camera.look_at(root.to_global(Vector3(pw * 0.2, 1.1, pw * 0.2)))
+						camera.fov = 78.0
+					"tower_floor", "tower_up":  # a storey from beside its lift (or the stair), looking across it to the glass
+						it.preview_level = k
+						var cz: float = float(p["lift"]["centre"].y) if p.has("lift") else 0.0
+						camera.global_position = root.to_global(Vector3(inner * 0.36, ly + 1.7, -inner * 0.4))  # by the front glass
+						camera.look_at(root.to_global(Vector3(-inner * 0.2, ly + 0.8, cz)))  # back across the room to the core
+						if parts[0] == "tower_up":  # looking up the stair tube
+							camera.global_position = root.to_global(Vector3(0.2, ly + 0.6, -inner * 0.45))
+							camera.look_at(root.to_global(Vector3(0.0, ly + 9.0, 0.0)))
+					"tower_lift":  # a landing, the car's doors open
+						it.preview_level = k
+						if it.lift:
+							it.lift.dwell = 1e9
+							it.lift.park(k)
+						var cz2: float = float(p["lift"]["centre"].y) if p.has("lift") else 0.0
+						camera.global_position = root.to_global(Vector3(0.9, ly + 1.6, cz2 - FloorPlan.SHAFT_HALF - 2.3))
+						camera.look_at(root.to_global(Vector3(0.0, ly + 1.2, cz2)))
+					"tower_roof":  # the roof from above and beside
+						it.preview_level = levels.size() - 1
+						var ry: float = p["roof_y"]
+						camera.global_position = root.to_global(Vector3(3.5, ry + 3.2, -4.5))
+						camera.look_at(root.to_global(Vector3(0.0, ry + 0.4, 0.0)))
+						camera.fov = 60.0
 	elif view == "arcade_front" and arcade:  # the arcade's storefront at eye level
 		camera.global_position = arcade.to_global(Vector3(4.5, 2.0, 10.5))
 		camera.look_at(arcade.to_global(Vector3(0.0, 2.6, -0.5)))
@@ -971,7 +1021,7 @@ func _on_state_changed() -> void:
 		columns.update_board(state.board, state.block, Session.wallet)
 		_read_etch()
 		_read_pennants()
-		if view_mode.begins_with("tower_etch") or view_mode in ["tower_close", "pennants"]:
+		if view_mode.begins_with("tower_") or view_mode == "pennants":
 			_frame(view_mode)  # the towers stand only once the board is read: frame the leader's now
 	if Session.wallet != "":  # your streak (PlayerRecord, YUE mint logs): a flame on your tower from 3 days
 		columns.set_streak(Session.wallet, Session.record.current if Session.record != null and Session.record.ok else 0)

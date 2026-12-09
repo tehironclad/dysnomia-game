@@ -2492,8 +2492,8 @@ full strength, labels up to 4× size out to 900 m, an empty plaza, and previews 
   screens, 4 a tower lobby; a second plane inside the room carries figures and desks). Walls are her package's moulding
   (`package_wall.gdshader` via `StorefrontKit.wall_material`: speckle, parting-line seams, ejector dimples, a bevel, a
   hairline edge). Canopies with downlights, cones that fade to the ground, light pools, sconces, roof gear.
-- **Towers** (`BarColumns`, `TowerMesh`, `tower.gdshader`): width from the arc's room (`width_for`, tested: a full board
-  of 24 never touches), three set-back sections over 10 m, steel cornices, a mast with its red light, a stone lobby
+- **Towers** (`BarColumns`, `TowerMesh`, `tower.gdshader`): width from the arc's room (`width_for`, `slot_of`: interleaved rings
+  36/47 m, a 2.5 m walk between podiums, tested to a full board of 24; §117), three set-back sections over 10 m, steel cornices, a mast with its red light, a stone lobby
   facing the Core, a lit edge round the podium (`TowerMesh.frame`, the moiety's colour). The facade: glass 0.2 m behind
   dark mullions (the reveals drawn where the ray meets them), rooms with a desk, a screen, someone at some desks, blinds
   part way down in some; lit share `(0.06 + 0.4·energy)·(0.3 + 0.7·night)` by a fixed hash (the same for everyone); a fine
@@ -4201,3 +4201,54 @@ player's physics and set their position each frame. Now:
   the screens) and the tower's (over a 0.1 m lobby floor, through a SlabCut deck, both ways at 2.4 m/s²): 0 wrong. Tests:
   `tests/test_build_kit.gd`. Previews: `tools/preview_build.gd -- --out=<dir> --view=wide|stair|spiral|lift|lift_in|boxes`;
   territory `--view=roof_lift|lift_lobby|lift_deck`; the Void `--view=lift|lift_deck`.
+
+## 117. Towers you walk into (2026-12-09, WP 19.2: the skyline towers)
+
+Each player's skyline tower (`BarColumns`) used to be a closed box with a lobby painted on its glass. Now the one you
+walk up to opens, and every storey its bars give it is a floor you can stand on.
+- **The plan** (`FloorPlan`, pure, `tests/test_floor_plan.gd`): storeys 3 m apart (`FLOOR_M`, the bars' floors), the
+  lobby's floor at `GROUND_Y` 0.56 (a 6 cm doorstep over the land: a floor level with the ground z-fights with the
+  terrain's roads), storey k at 3k + GROUND_Y so every storey clears 2.7 m under the slab above (a lift landing's header
+  fits); the setbacks fall on whole storeys (`sections`: no storey is cut by a cornice); each level's inner width comes
+  from its section less the curtain's 0.14 m. The core: a lift when the top storey is 3 m across inside (`LIFT_MIN`; a
+  1.3 m car against the back, a 1.25 m landing before it), else a spiral stair (r ≤ 1.45 m, one turn every 3 m) up a
+  glass tube onto a lookout on the roof; none for a one-storey tower. What a storey holds (`TowerInterior.kind_of`:
+  office, lounge, gallery, library, garden; SHA-256 of "wallet#k") is ours, scenery, never a chain fact.
+- **Room to walk into** (`BarColumns.slot_of`, `width_for`, `WALK`): the rings are 36 m and 47 m and interleave (odd
+  slots on the outer ring), so neighbours on a ring are two slots apart and the 11 m between the rings keeps the others
+  apart; a podium keeps a 2.5 m walk from every other (tested as real squares facing the Core, every board size to 24).
+  A dozen towers are now 6.9 m (the leader up to 8.5 m) where they were 3.7 m: a 3.4 m storey round a 1.3 m lift is a
+  cupboard. A full board's towers are 3.7 m (were 2.6 m) and climbed by their stairs.
+- **Opening** (`BarColumns.bind(hud, player)`, `open_tower`, `OPEN_R` 9 m / `CLOSE_R` 15 m from the podium's edge, one at a
+  time): the tower's shader cuts its skin below the podium's top and its caps (`open_below`, `open_caps`), the podium
+  box, painted lobby and box collider go, the setbacks' cornices become rings, and a `TowerInterior` is built under its
+  root. Walking away (nobody inside) frees it and puts everything back; a board that resizes the tower while you are in
+  it waits (`reshape`) until you leave.
+- **The lobby**: the podium's real walls (its package skin outside, plaster in, `Solid`), a glass front with steel
+  mullions and two sliding glass leaves that open within 2.6 m (no collider: always open to whoever walks at them), a
+  honed stone floor with the lift's pit cut out, a runner in the tint with lit edges, the threshold slab, the owner's
+  specimen plate framed on the west wall (`Qingdom.player("", wallet)`, the same for everyone), the tower's directory
+  on the east (the bars read, its block), a reception desk, a sofa, planters (`_furnish`: groups against walls or free,
+  kept off the way to the core and the lift's landing).
+- **The storeys**: slabs from `SlabCut` (casting: with the caps cut away it is the slab above that keeps the sun off a
+  storey; a slab that cast nothing let the sun burn the glass car white), a pale ceiling with light strips every 1.8 m,
+  floors by kind (Poly Haven planks or paint), the curtain's inside (`tower_glass_in.gdshader`: transparent glass,
+  mullions every 1.5 m, spandrel bands at each slab, a transom; lit hairlines at night) with a box collider per face,
+  the furniture: Poly Haven CC0 (desk, arm and lounge chairs, coffee and side tables, steel shelves, sofa, bookshelf,
+  laptop, planters, bench, and her organisms' kin as bronze whale/ray/shark statues on lit plinths in the galleries; they
+  all face +Z, checked). Only the storeys within `NEAR` 2 of you are drawn (and furnished, lazily); hidden ones keep
+  their colliders. One soft storey light follows your level, hung 1.6 m over the floor (a point light near a slab burns
+  it white); the lift car's own light scales with the car and keeps its highlights low.
+- **The lift** (`LiftCar`, managed by the interior like the landmark's): a stop a storey, doors to the front, `lamps`
+  off (the storey light does it), a floor picker that grids past 6 stops (`TicketChoice.GRID_FROM`, 3 columns), the
+  storey's name on each landing (`sign_y`), the overrun housing on the roof. `in_doorway` now measures how far into the
+  car a rider stands (a 1.3 m car's middle once held its doors open for ever).
+- **The stair** (`StairKit.spiral`, now one MultiMesh of treads, one of balusters, lit nosings, the handrail one swept
+  tube, `sweep_tube`): storey labels on the tube, a glow collar at each slab, and the roof lookout: the deck is the
+  outline less the stairwell's sector (the hatch covers 300° behind the top step: a climber's head met the deck at
+  280°), glass parapet, a guard round the hatch.
+- Check: `tools/probe_tower.gd` (headless, real physics): a lift tower opens as the walker comes, the threshold is a
+  doorstep, in through the doors, the lift called and ridden 45 m to the top storey (0 frames off the floor), out, held
+  by the glass, down, out, 20 m away it closes with its collider back; a stair tower climbed onto its roof deck. 0 wrong.
+  Shots: `--view=tower_door|tower_in|tower_floor|tower_up|tower_lift|tower_roof[:rank[:storey]]` (pinned open).
+- Still to come in 19.2: the landmark's floors, the arcade, post office and arena upper floors, the swap hall's mezzanine.

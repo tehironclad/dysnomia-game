@@ -10,6 +10,7 @@ signal closed
 signal chosen(index: int)
 
 const WIDTH := 720  ## the column; type sizes are DeepFieldTheme.FS_* (never under FS_MIN)
+const GRID_FROM := 6  ## more choices than this go in a grid of three
 
 static var _ref: WeakRef = null
 
@@ -49,13 +50,29 @@ func fill(title: String, subtitle: String, options: Array) -> void:
 	_label(title, "DisplayLabel", DeepFieldTheme.FS_TITLE, Color(1.0, 0.82, 0.48))
 	if subtitle != "":
 		_label(subtitle, "MutedLabel", DeepFieldTheme.FS_SMALL)
+	# Many choices (a tall tower's lift: up to 15 floors) sit in a grid of three, each note on its button, so the
+	# popup stays on a 720-pixel screen
+	var grid: GridContainer = null
+	if options.size() > GRID_FROM:
+		grid = GridContainer.new()
+		grid.columns = 3
+		grid.add_theme_constant_override("h_separation", 10)
+		grid.add_theme_constant_override("v_separation", 8)
+		_col.add_child(grid)
 	for i in options.size():
 		var o: Dictionary = options[i]
 		var b := Button.new()
 		b.text = String(o["text"])
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		b.custom_minimum_size = Vector2(WIDTH, 52)
-		b.add_theme_font_size_override("font_size", DeepFieldTheme.FS_LEAD)
+		if grid != null:
+			b.alignment = HORIZONTAL_ALIGNMENT_CENTER
+			b.custom_minimum_size = Vector2((WIDTH - 20) / 3.0, 50)
+			b.add_theme_font_size_override("font_size", DeepFieldTheme.FS_BODY)
+			if String(o.get("note", "")) != "":
+				b.text = "%s  %s" % [b.text, String(o["note"])]
+		if grid == null:
+			b.add_theme_font_size_override("font_size", DeepFieldTheme.FS_LEAD)
 		b.disabled = bool(o.get("disabled", false))
 		b.focus_mode = Control.FOCUS_NONE  # a click buys, never a stray Space/Enter
 		var cb: Callable = o.get("do", Callable())
@@ -64,9 +81,9 @@ func fill(title: String, subtitle: String, options: Array) -> void:
 			close()
 			if cb.is_valid():
 				cb.call())
-		_col.add_child(b)
+		(grid if grid != null else _col).add_child(b)
 		buttons.append(b)
-		if String(o.get("note", "")) != "":
+		if grid == null and String(o.get("note", "")) != "":
 			var n := _label(String(o["note"]), "MutedLabel", DeepFieldTheme.FS_CAPTION)
 			n.custom_minimum_size = Vector2(WIDTH - 20, 0)
 	var cancel := Button.new()
