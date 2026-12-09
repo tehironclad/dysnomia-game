@@ -115,7 +115,7 @@
   Prices live in ONE table, `scripts/games/prices.gd` (`Prices`); never write a price literal. Plays are MINTED, not
   spent (LEARNINGS §115): a ticket is the player's own `AFFECTION.Upsilon(code, false)` (`MintTicket`: the uint64 = magic +
   QING tag + plays + item; gas only, 1 Ⓐ into AFFECTION's reserve; proof = receipt + the call's input, `FairBoard.
-  ticket_receipt`); older transfer tickets still verify (`MintTicket.of`). Payments by nature stay Ⓐ transfers: the round
+  ticket_receipt`); older transfer tickets still verify (`MintTicket.of`). A ticket is never lost: the Ledger re-reads every hash it signed (`ArcadePay.recover`/`claim`, pure `ticket_of`), `/ticket 0x…` claims one by hash, golf/engine offer held tickets first; `tools/check_ticket.gd -- --tx=0x… [--claim]`. Payments by nature stay Ⓐ transfers: the round
   for the house, tips, gifts, wagers, Fuel, cover; a drink is its own call. Ticket strips (LEARNINGS §14): `TicketCode` holds the items, strips and
   seeds (and the older tickets' amount code: A Ⓐ + plays·100 + item wei), `ArcadePay.buy(qing, label, item, plays)` mints
   and records it (`ArcadePay.mint`: no credit, a ride), play i is seeded by SHA-256("<tx>#<i>") and room lines

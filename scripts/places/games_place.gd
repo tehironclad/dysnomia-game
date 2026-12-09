@@ -905,10 +905,18 @@ func _build_dive() -> void:
 	dive.entered.connect(func():
 		if not _running:
 			dive.show_menu())
+	# A ticket found on the chain later (Ledger.recover_tickets, /ticket): Play lights up with it.
+	Ledger.tickets_found.connect(_on_tickets_found)  # a method: disconnected with this place
+	Ledger.recover_tickets.call_deferred(qing)
 	# Session's reads (your bars) can land while the menu is open: Bars Duel's Play waits on them.
 	Session.changed.connect(func():
 		if dive != null and dive.is_active() and not _running and not _busy:
 			_refresh_play())
+
+
+func _on_tickets_found(_found: Array) -> void:
+	if dive != null and dive.is_active() and not _running and not _busy:
+		_refresh_play("A minted ticket was found on the chain and counted.")
 
 
 func _open_cabinet(c: ArcadeCabinet) -> void:
@@ -1063,7 +1071,7 @@ func _start_run() -> void:
 		return
 	var credit := ArcadePay.use_credit(Session.wallet, qing)
 	if credit.is_empty():
-		_refresh_play("No credit left: pay for a play first.")
+		_refresh_play("No plays left here: mint one (gas only). Minted already and not counted? Type /ticket 0x… with its hash.")
 		return
 	_running = true
 	_busy = true

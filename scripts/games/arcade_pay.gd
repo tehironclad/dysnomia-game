@@ -74,6 +74,8 @@ static func pay(qing: String, place_name: String) -> Dictionary:
 static func buy(qing: String, label: String, item: int, plays: int = 1) -> Dictionary:
 	var r := await mint(qing, label, item, plays)
 	if not r["ok"]:
+		if String(r.get("stage", "")) in ["receipt", "verify"]:  # signed and sent: the Ledger re-reads it (recover)
+			r["message"] = String(r.get("message", "")) + " If it was mined, the game counts it by itself once the chain answers; or type /ticket with its hash."
 		return r
 	add_credit(r["from"], qing.to_lower(), r["hash"], r["block"], item, plays)
 	r["ticket"] = {"tx": r["hash"], "block": r["block"], "item": item, "plays": plays}
@@ -361,3 +363,147 @@ static func sync_strip(wallet: String, qing: String, tx: String, block: int, ite
 ## The seed hex of a credit from use_credit (older callers' credits: the tx itself).
 static func seed_tx(credit: Dictionary) -> String:
 	return String(credit.get("seed_tx", credit.get("tx", "")))
+
+
+# --- Tickets that must never be lost (2026-12-09) ---------------------------------------------------
+# A ticket is a call that stands on the chain. If the game could not finish checking it when it was
+# minted (a slow node, the read-back failing, the game closed while waiting), the play is still owed.
+# Every hash this machine signed is in the Ledger's book; recover() re-reads each one not yet credited
+# or ruled out, proves it with MintTicket (the receipt + the call's input, from this wallet, a ticket
+# code), finds the QING its tag names and records the credit. claim() does the same for a hash the
+# player gives (a ticket minted on another computer, or found in their wallet's activity). Nothing is
+# credited without its receipt; a read that fails leaves the hash to be tried again.
+
+const CHECKED := "checked"  ## section: hashes read and found not to be tickets of this wallet (never re-read)
+const CHECKED_KEEP := 200
+
+
+## Pure: the QING whose tag is `tag` among `addresses`; `hint` wins when it matches; "" when none or
+## when two QINGs share the tag and the hint is neither.
+static func qing_of_tag(tag: int, addresses: Array, hint: String = "") -> String:
+	if tag <= 0:
+		return ""
+	if hint != "" and MintTicket.tag_of(hint) == tag:
+		return hint.to_lower()
+	var found := ""
+	for a in addresses:
+		var s := String(a).to_lower()
+		if MintTicket.tag_of(s) != tag:
+			continue
+		if found != "" and found != s:
+			return ""  # two QINGs share the tag: only the hint could say which
+		found = s
+	return found
+
+
+## Pure: is `tx` already in this computer's ledger for `wallet` (at any QING)?
+static func has_ticket(wallet: String, tx: String) -> bool:
+	if wallet == "" or tx == "":
+		return false
+	var c := _load()
+	var prefix := wallet.to_lower() + "@"
+	var h := tx.to_lower()
+	for k in (c.get_section_keys("credits") if c.has_section("credits") else PackedStringArray()):
+		if not String(k).begins_with(prefix):
+			continue
+		for e in c.get_value("credits", k, []):
+			if String(e.get("tx", "")).to_lower() == h:
+				return true
+	return false
+
+
+static func was_checked(tx: String) -> bool:
+	return _load().get_value(CHECKED, "hashes", []).has(tx.to_lower())
+
+
+static func _mark_checked(tx: String) -> void:
+	var c := _load()
+	var list: Array = c.get_value(CHECKED, "hashes", [])
+	if list.has(tx.to_lower()):
+		return
+	list.append(tx.to_lower())
+	c.set_value(CHECKED, "hashes", list.slice(maxi(0, list.size() - CHECKED_KEEP)))
+	c.save(LEDGER)
+
+
+## Pure: what a proven ticket receipt credits. `rc` is the receipt with the call's input attached
+## (FairBoard.ticket_receipt), `wallet` the player's, `addresses` the QINGs known (Registry), `hint`
+## the QING the player stands in. {ok, qing, item, plays, block} or {ok:false, final, why}: final = the
+## receipt says it is no ticket of this wallet (never read again); else a read to try again.
+static func ticket_of(rc, wallet: String, addresses: Array, hint: String = "") -> Dictionary:
+	if not (rc is Dictionary) or (rc as Dictionary).is_empty():
+		return {"ok": false, "final": false, "why": "no receipt yet: not mined, or the node did not answer (—)"}
+	var r: Dictionary = rc
+	if String(r.get("to", "")).to_lower() != Contracts.AFFECTION:
+		return {"ok": false, "final": true, "why": "not a call to AFFECTION, so not a ticket"}
+	if Abi.strip0x(String(r.get("from", ""))).to_lower() != Abi.strip0x(wallet).to_lower():
+		return {"ok": false, "final": true, "why": "minted by another wallet (%s)" % ArcadeScores.short(String(r.get("from", "")))}
+	if String(r.get("status", "")) != "0x1":
+		return {"ok": false, "final": true, "why": "the transaction reverted: no ticket"}
+	if not MintTicket.is_mint(r):
+		if not r.has("input"):
+			return {"ok": false, "final": false, "why": "its call could not be read back (—)"}
+		if hint != "":  # an older transfer ticket pays the QING itself: only the QING here can be asked
+			var old := MintTicket.of(r, wallet, hint)
+			if old["ok"]:
+				return {"ok": true, "qing": hint.to_lower(), "item": int(old["item"]), "plays": int(old["plays"]), "block": int(old["block"])}
+		return {"ok": false, "final": true, "why": "not a ticket call (AFFECTION.Upsilon with a ticket code)"}
+	var d := MintTicket.decode(MintTicket.code_in(String(r["input"])))
+	if not d["ok"]:
+		return {"ok": false, "final": true, "why": "an Upsilon call without a ticket code"}
+	var q := qing_of_tag(int(d["tag"]), addresses, hint)
+	if q == "":
+		return {"ok": false, "final": false, "why": "a ticket for a QING this game does not know yet (tag %08x)" % int(d["tag"])}
+	var v := MintTicket.check(r, wallet, q)
+	if not v["ok"]:
+		return {"ok": false, "final": true, "why": String(v["why"])}
+	return {"ok": true, "qing": q, "item": int(v["item"]), "plays": int(v["plays"]), "block": int(v["block"])}
+
+
+## The QINGs the game knows (the Registry autoload), for tags.
+static func _known_qings() -> Array:
+	var reg = Engine.get_main_loop().root.get_node_or_null("/root/Registry") if Engine.get_main_loop() is SceneTree else null
+	var out: Array = []
+	if reg != null:
+		for t in reg.all():
+			out.append(String(t.get("address", "")).to_lower())
+	return out
+
+
+## Reads `tx` from the chain and records its ticket for `wallet` if it is one. `hint` = the QING here.
+## {ok, qing, item, plays, block, tx, already} or {ok:false, final, why}.
+static func claim(tx: String, wallet: String, hint: String = "") -> Dictionary:
+	var h := tx.strip_edges().to_lower()
+	if not Wallet.is_tx_hash(h):
+		return {"ok": false, "final": true, "why": "that is not a transaction hash (0x + 64 hex)"}
+	if wallet == "":
+		return {"ok": false, "final": false, "why": "no wallet connected: a ticket belongs to the wallet that minted it"}
+	if has_ticket(wallet, h):
+		return {"ok": true, "already": true, "tx": h, "why": "already in your tickets on this computer"}
+	var got: Dictionary = await FairBoard.ticket_receipt(h)
+	if not got.get("ok", false):
+		return {"ok": false, "final": false, "why": "the chain could not be read just now (—); try again"}
+	var t := ticket_of(got.get("result", null), wallet, _known_qings(), hint)
+	if not t["ok"]:
+		if bool(t.get("final", false)):
+			_mark_checked(h)
+		return t
+	add_credit(wallet, String(t["qing"]), h, int(t["block"]), int(t["item"]), int(t["plays"]))
+	t["tx"] = h
+	t["already"] = false
+	print("[Pay] ticket %s claimed from the chain: %s at %s, block %d" % [h, describe(int(t["item"]), int(t["plays"])), t["qing"], int(t["block"])])
+	return t
+
+
+## Every hash in `hashes` not yet credited nor ruled out, claimed in turn. Returns the tickets newly
+## recorded ([{tx, qing, item, plays, block}]).
+static func recover(wallet: String, hashes: Array, hint: String = "") -> Array:
+	var found: Array = []
+	for x in hashes:
+		var h := String(x).to_lower()
+		if not Wallet.is_tx_hash(h) or has_ticket(wallet, h) or was_checked(h):
+			continue
+		var t := await claim(h, wallet, hint)
+		if t.get("ok", false) and not bool(t.get("already", false)):
+			found.append(t)
+	return found

@@ -84,6 +84,10 @@ func _fill() -> void:
 		("%s Fornax wallet → LAU: only Fornax on your LAU feeds your Epibar." % TokenFormat.wei_to_tokens(w_fx)) if can_place
 			else ("No Fornax in your wallet to move: buy some first." if ps and ps.has_lau() else "Needs a LAU of your own (the beginning levels)."),
 		_place, can_place)
+	var held := ArcadePay.credits(Wallet.address, String(territory.get("address", "")).to_lower(), [TicketCode.ENGINE]) if Wallet.address != "" else 0
+	if held > 0:  # a run's ticket already minted and checked (or claimed from the chain later): no new call
+		move("RUN HER ENGINE ON YOUR TICKET  ·  %d held" % held, "Minted already and checked in its receipt: the ticket seeds your run.",
+			_paid_held, not _buying)
 	move("RUN HER ENGINE FOR THE ROOM'S BOARD  ·  %s" % Prices.play_text(),
 		"The ticket seeds your run; her ledger keeps your controls; post it, the room replays it, and the line feeds your bars.",
 		_paid, not _buying)
@@ -141,15 +145,33 @@ func _paid() -> void:
 		if AccessSteps.goal_for_failure(res, "fair_ticket") != "":
 			AccessSteps.popup(self, "fair_ticket", {"qing": qa, "title": "Mint a run's ticket (%s)" % price})
 		return
+	ArcadePay.use_credit(Wallet.address, qa, [], String(res["hash"]))  # this run spends the ticket it bought
+	_run_paid(qa, String(res["hash"]), int(res["block"]))
+
+
+## A run on a ticket already held here (the oldest ENGINE ticket): no new call.
+func _paid_held() -> void:
+	if _buying:
+		return
+	var qa := String(territory.get("address", "")).to_lower()
+	var c := ArcadePay.use_credit(Wallet.address, qa, [TicketCode.ENGINE])
+	if c.is_empty():
+		say("No run's ticket held here.", Color("#ffb070"))
+		refill()
+		return
+	_run_paid(qa, String(c["tx"]), int(c.get("block", 0)))
+
+
+func _run_paid(qa: String, tx: String, block: int) -> void:
 	var p := EnginePanel.new()
 	p.title = "HER ENGINE HOUSE · PAID RUN"
 	p.accent = Color("#ffb347")
 	p.engine_i = house.engine_i if house else 0
-	p.seed = MidwayGame.seed_from_tx(String(res["hash"]))
+	p.seed = MidwayGame.seed_from_tx(tx)
 	p.best_key = qa
 	p.paid = true
 	p.qing = qa
-	p.ticket = {"hash": String(res["hash"]), "block": int(res["block"])}
+	p.ticket = {"hash": tx, "block": block}
 	close()
 	if spots:
 		spots.show_panel(p)

@@ -335,6 +335,8 @@ func run_verb(text: String) -> String:
 	if said == "/plate":  # WP 17.6: your printed plate, anywhere
 		PlatePanel.open_for.call_deferred(get_tree())
 		return ""
+	if said == "/ticket" or said == "/tickets" or said.begins_with("/ticket "):  # a minted ticket the game lost: claim it from the chain
+		return run_ticket(said.get_slice(" ", 1).strip_edges() if said.contains(" ") else "")
 	var place := verb_place if verb_handler.is_valid() else ""
 	if said == "/dj" or said.begins_with("/dj "):  # WP 15.11: the booth of the place you are in
 		var booth := String(NetJukebox.BOOTH_OF_PLACE.get(place, ""))
@@ -440,6 +442,75 @@ func _players_here() -> Dictionary:
 			var pr: Dictionary = cl.peers[id]
 			names.append(String(pr.get("name", "")) if String(pr.get("name", "")) != "" and not bool(pr.get("guest", false)) else "guest")
 	return {"online": true, "names": names}
+
+
+## "/ticket 0x…": reads that transaction from the chain and, if it is a ticket this wallet minted (MintTicket: the receipt
+## and the call), records it for the QING its code names. "/ticket" alone counts the tickets held here and re-checks
+## every hash in the Ledger's book. Answers at once; the chain's answer follows in the subtitle band.
+func run_ticket(hash: String) -> String:
+	var w := String(Wallet.address)
+	if w == "":
+		return "Connect your wallet first: a ticket belongs to the wallet that minted it."
+	var here := _here_qing()
+	if hash == "":
+		_recover_and_say(here)
+		return "Tickets held here: %s. Checking every write in your book for tickets not counted yet…" % ticket_summary(w, here)
+	if not Wallet.is_tx_hash(hash):
+		return "/ticket 0x<64 hex>: the hash of the mint call (your wallet's activity, or the explorer)."
+	_claim_and_say(hash, w, here)
+	return "Reading %s from the chain…" % ArcadeScores.short(hash)
+
+
+## "2 arcade plays · 1 golf round" or "none": what this wallet holds at `qing` (this computer's ledger).
+static func ticket_summary(wallet: String, qing: String) -> String:
+	if qing == "":
+		return "—"
+	var parts: PackedStringArray = []
+	for e in ArcadePay.strips(wallet, qing, range(0, 100)):
+		parts.append("%d × %s" % [int(e["left"]), TicketCode.item_text(int(e["item"]))])
+	return " · ".join(parts) if not parts.is_empty() else "none"
+
+
+func _claim_and_say(hash: String, wallet: String, here: String) -> void:
+	var t: Dictionary = await ArcadePay.claim(hash, wallet, here)
+	_say_ticket(t)
+	if t.get("ok", false) and not bool(t.get("already", false)):
+		Ledger.tickets_found.emit([t])
+
+
+func _recover_and_say(here: String) -> void:
+	var found: Array = await Ledger.recover_tickets(here)
+	if found.is_empty():
+		_tell("No uncounted tickets in your book on this computer. Minted on another one? /ticket 0x… with its hash.")
+	for t in found:
+		_say_ticket(t)
+
+
+func _say_ticket(t: Dictionary) -> void:
+	if not t.get("ok", false):
+		_tell("Not a ticket to count: %s." % String(t.get("why", "—")))
+	elif bool(t.get("already", false)):
+		_tell("That ticket is already counted on this computer.")
+	else:
+		var q := String(t["qing"])
+		var where := String(Registry.get_territory(q).get("name", ArcadeScores.short(q)))
+		_tell("Ticket counted: %s at %s (block %s, checked in its receipt)." % [ArcadePay.describe(int(t["item"]), int(t["plays"])),
+			where, ArcadeScores.grouped(int(t["block"]))])
+
+
+func _tell(text: String) -> void:
+	print("[Ticket] ", text)
+	if hud != null and hud.get("bear") != null:
+		hud.bear.show_line("TICKETS", text, 9.0)
+
+
+## The QING of the scene in play: a place's `qing`, else the territory's.
+func _here_qing() -> String:
+	var sc := get_tree().current_scene if is_inside_tree() else null
+	var q = sc.get("qing") if sc != null else null
+	if q is String and String(q) != "":
+		return String(q).to_lower()
+	return String(GameManager.territory_address).to_lower()
 
 
 ## Your bear says the lines a read backs (BearVoice drops the rest), in the subtitle band and the dock's ticker.

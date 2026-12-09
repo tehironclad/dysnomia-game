@@ -326,11 +326,11 @@ func _ensure_chain() -> Dictionary:
 ## eth_getTransactionByHash, a few tries (a node can serve the receipt a moment
 ## before the transaction). {} if it can't be read.
 func read_transaction(hash: String) -> Dictionary:
-	for i in 4:
+	for i in 8:  # ~20 s: the public node's servers can lag one another by several blocks
 		var r: Dictionary = await Chain.rpc.request("eth_getTransactionByHash", [hash])
 		if r["ok"] and r["result"] is Dictionary:
 			return r["result"]
-		await get_tree().create_timer(2.0).timeout
+		await get_tree().create_timer(2.5).timeout
 	return {}
 
 

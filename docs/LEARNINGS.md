@@ -4133,3 +4133,27 @@ player's own call of `AFFECTION.Upsilon(code, false)`, and the player keeps thei
   RIDE/ROCKET/DRINKS` stay as the older tickets' prices, never to be raised.
 - Tests: `tests/test_mint_ticket.gd` (codes, calldata parsing, the proof, both kinds, the boards, rule (c), labels).
 
+
+**A ticket is never lost (2026-12-09, a player's report: "the games don't recognise my mints").** Three real
+mints (two arcade plays, one golf round) stood on the chain, valid, while the game showed none. Each passes
+`MintTicket.check` from its receipt plus input (`tools/check_ticket.gd -- --tx=0x… [--claim]`), so the
+verifier was right. What failed was the live hand-off after mining: Wallet.send's read-back of the mined
+transaction, or its receipt wait, gave up, and the credit was only ever written at that moment. Separately,
+golf and the engine house added the credit they bought and then never spent it, and never offered a round
+on a ticket already held. Now:
+- `ArcadePay.claim(tx, wallet, hint)` reads any hash. `ticket_of` (pure) proves it: to AFFECTION, from
+  this wallet, status 1, Upsilon with a v1 code. `qing_of_tag` finds the QING the code's tag names among
+  the Registry's (the QING here breaks a tie; two QINGs sharing a tag and no hint give "", never a guess).
+  The credit is then recorded. An older transfer ticket is claimed only for the QING here. A hash that is
+  no ticket of this wallet goes in the `checked` section and is never read again. A read that fails is
+  tried again later.
+- The Ledger (`recover_tickets`) runs `ArcadePay.recover` over every hash in its book. It runs when the
+  wallet connects, after each write's re-read, twice more after a failed write that had a hash (20 s,
+  90 s), and when a games place opens (`tickets_found` lights the dive's Play). It never runs in tool runs
+  or `--session` views.
+- `/ticket 0x…` (anywhere) claims a ticket minted on another computer. `/ticket` alone counts what is held
+  here and re-checks the book.
+- Golf's tee and the engine house's desk offer "Play your ticket · N held" first, and spend the ticket they
+  just bought.
+- `Wallet.read_transaction` waits ~20 s, not 8.
+Nothing is credited without its receipt; the chain, not this computer, says what a ticket was.

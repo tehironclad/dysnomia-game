@@ -241,10 +241,13 @@ func _unhandled_input(event: InputEvent) -> void:
 	if Wallet.address == "":
 		_play(_practice_seed(), false, "practice round · no wallet · on no board", {})
 		return
-	TicketChoice.popup(self, "%s · a round" % GolfSim.title_of(lane), ("Its own ticket and board: the Dark Side's holes come from its own ticket. " if lane == GolfSim.DARK else "") + "A ticket is a mint: AFFECTION.Upsilon from your wallet, %s; gas only, you keep your Ⓐ. Simulated, signed once, checked in the receipt. The round is seeded by the ticket, so the room can replay it." % Prices.mint_note(), [
-		{"text": "%s · one round (six holes)" % Prices.play_button(), "note": "Scored: this computer's board, and the room's once you post it.", "do": _buy},
-		{"text": "Practice (free)", "note": "Seeded here, on no board.", "do": func(): _play(_practice_seed(), false, "practice round · on no board", {})},
-	])
+	var options: Array = []
+	var held := ArcadePay.credits(Wallet.address, _qing, [GolfSim.code_of(lane)])
+	if held > 0:  # a round's ticket already minted (one whose check finished later, or claimed from the chain): play it first
+		options.append({"text": "Play your ticket · %d round%s held" % [held, "" if held == 1 else "s"], "note": "Minted already and checked in its receipt: no new call.", "do": _play_held})
+	options.append({"text": "%s · one round (six holes)" % Prices.play_button(), "note": "Scored: this computer's board, and the room's once you post it.", "do": _buy})
+	options.append({"text": "Practice (free)", "note": "Seeded here, on no board.", "do": func(): _play(_practice_seed(), false, "practice round · on no board", {})})
+	TicketChoice.popup(self, "%s · a round" % GolfSim.title_of(lane), ("Its own ticket and board: the Dark Side's holes come from its own ticket. " if lane == GolfSim.DARK else "") + "A ticket is a mint: AFFECTION.Upsilon from your wallet, %s; gas only, you keep your Ⓐ. Simulated, signed once, checked in the receipt. The round is seeded by the ticket, so the room can replay it." % Prices.mint_note(), options)
 
 
 static func _practice_seed() -> int:
@@ -269,8 +272,22 @@ func _buy() -> void:
 		_hud.ticker(msg, Color("#ff8fa0"), 14.0)
 		return
 	print("[Golf] round ticket verified · %s · block %d" % [res["hash"], int(res["block"])])
+	ArcadePay.use_credit(Wallet.address, _qing, [], String(res["hash"]))  # this round spends the ticket it bought
 	var tk := {"hash": String(res["hash"]), "block": int(res["block"]), "index": -1, "plays": 1}
 	_play(MidwayGame.seed_from_tx(String(res["hash"])), true, "ticket %s · block %s" % [ArcadeScores.short(String(res["hash"])), ArcadeScores.grouped(int(res["block"]))], tk)
+
+
+## A round on a ticket already in the ledger (the oldest of this lane's): no new call.
+func _play_held() -> void:
+	if _paying or phase != "":
+		return
+	var c := ArcadePay.use_credit(Wallet.address, _qing, [GolfSim.code_of(lane)])
+	if c.is_empty():
+		_hud.ticker("No round's ticket held here.", Color("#ff8fa0"), 8.0)
+		return
+	var tx := String(c["tx"])
+	var tk := {"hash": tx, "block": int(c.get("block", 0)), "index": int(c.get("index", -1)), "plays": int(c.get("plays", 1))}
+	_play(MidwayGame.seed_from_tx(ArcadePay.seed_tx(c)), true, "ticket %s · block %s" % [ArcadeScores.short(tx), ArcadeScores.grouped(int(c.get("block", 0)))], tk)
 
 
 # --- A round ----------------------------------------------------------------------------------------------

@@ -162,3 +162,78 @@ func test_the_wallet_window_says_what_the_call_is() -> void:
 	check(s.contains("10 plays of any fair game") and s.contains("pays nobody"), s)
 	check(Wallet.call_summary(Contracts.AFFECTION, MintTicket.calldata(QING, 3)).contains("a ticket: "), "a single ticket")
 	check(not Wallet.call_summary(Contracts.AFFECTION, Abi.encode_call(MintTicket.OP, [1001, true])).contains("ticket"), "the pub's Upsilon Fizz is no ticket")
+
+
+# --- Tickets that are never lost (ArcadePay.ticket_of / qing_of_tag / recover's ledger) --------------
+
+func test_a_tag_names_its_qing() -> void:
+	var known := [QING, QING2, "0x00000000000000000000000000000000000000ff"]
+	eq(ArcadePay.qing_of_tag(MintTicket.tag_of(QING), known), QING, "the one QING with that tag")
+	eq(ArcadePay.qing_of_tag(MintTicket.tag_of(QING2), known), QING2)
+	eq(ArcadePay.qing_of_tag(0x12345678, known), "", "no QING known with it")
+	eq(ArcadePay.qing_of_tag(0, known), "", "no tag")
+	var twin := "0xb0ba7d36000000000000000000000000000000bb"
+	eq(ArcadePay.qing_of_tag(MintTicket.tag_of(QING), known + [twin]), "", "two share the tag: unknown, never a guess")
+	eq(ArcadePay.qing_of_tag(MintTicket.tag_of(QING), known + [twin], twin), twin, "the QING here decides between them")
+	eq(ArcadePay.qing_of_tag(MintTicket.tag_of(QING), [], QING.to_upper().replace("0X", "0x")), QING, "the hint alone, lower-cased")
+
+
+func test_a_lost_ticket_is_found_from_its_receipt() -> void:
+	var known := [QING, QING2]
+	var t := ArcadePay.ticket_of(_mint_rc(PLAYER, QING, TicketCode.GENERAL), PLAYER, known)
+	check(t["ok"], "a plain play")
+	eq([t["qing"], t["item"], t["plays"], t["block"]], [QING, TicketCode.GENERAL, 1, 0x1af3c00])
+	t = ArcadePay.ticket_of(_mint_rc(PLAYER, QING2, TicketCode.GOLF), PLAYER, known, QING)
+	check(t["ok"], "a golf round for another QING than the one here: its code names its QING")
+	eq([t["qing"], t["item"]], [QING2, TicketCode.GOLF])
+	t = ArcadePay.ticket_of(_mint_rc(PLAYER, QING, TicketCode.ARCADE, 10), PLAYER.to_upper().replace("0X", "0x"), known)
+	check(t["ok"] and int(t["plays"]) == 10, "a strip; the wallet's case does not matter")
+
+
+func test_what_is_no_ticket_is_ruled_out_or_tried_again() -> void:
+	var known := [QING]
+	var t := ArcadePay.ticket_of(_mint_rc(OTHER, QING, TicketCode.GENERAL), PLAYER, known)
+	check(not t["ok"] and t["final"], "another wallet's ticket: never ours")
+	t = ArcadePay.ticket_of(_mint_rc(PLAYER, QING, TicketCode.GENERAL, 1, true, "0x0"), PLAYER, known)
+	check(not t["ok"] and t["final"], "reverted")
+	var rc := _mint_rc(PLAYER, QING, TicketCode.GENERAL)
+	rc["to"] = QING2
+	t = ArcadePay.ticket_of(rc, PLAYER, known)
+	check(not t["ok"] and t["final"], "a Su, a room line, anything else: not to AFFECTION")
+	t = ArcadePay.ticket_of(null, PLAYER, known)
+	check(not t["ok"] and not t["final"], "no receipt yet: try again later")
+	t = ArcadePay.ticket_of({}, PLAYER, known)
+	check(not t["ok"] and not t["final"], "an empty answer: try again")
+	rc = _mint_rc(PLAYER, QING, TicketCode.GENERAL)
+	rc.erase("input")
+	t = ArcadePay.ticket_of(rc, PLAYER, known)
+	check(not t["ok"] and not t["final"], "the call could not be read back: try again")
+	t = ArcadePay.ticket_of(_mint_rc(PLAYER, "0x7777777700000000000000000000000000000000", TicketCode.GENERAL), PLAYER, known)
+	check(not t["ok"] and not t["final"], "a QING the registry has not caught up with: try again")
+	rc = _mint_rc(PLAYER, QING, TicketCode.GENERAL)
+	rc["input"] = MintTicket.SELECTOR + "0".repeat(128)
+	t = ArcadePay.ticket_of(rc, PLAYER, known)
+	check(not t["ok"] and t["final"], "Upsilon without a ticket code")
+
+
+func test_recovered_tickets_are_counted_once() -> void:
+	var w := "0x3333333333333333333333333333333333333333"
+	var tx := "0x" + "ab".repeat(32)
+	check(not ArcadePay.has_ticket(w, tx), "not yet")
+	ArcadePay.add_credit(w, QING, tx, 100, TicketCode.GOLF, 1)
+	check(ArcadePay.has_ticket(w, tx.to_upper().replace("0X", "0x")), "in the ledger, by hash")
+	check(not ArcadePay.has_ticket("0x4444444444444444444444444444444444444444", tx), "another wallet's ledger")
+	ArcadePay.add_credit(w, QING, tx, 100, TicketCode.GOLF, 1)
+	eq(ArcadePay.credits(w, QING, [TicketCode.GOLF]), 1, "claimed twice, counted once")
+	check(not ArcadePay.use_credit(w, QING, [TicketCode.GOLF]).is_empty(), "played")
+	ArcadePay.add_credit(w, QING, tx, 100, TicketCode.GOLF, 1)
+	eq(ArcadePay.credits(w, QING, [TicketCode.GOLF]), 0, "a played ticket claimed again stays played")
+	_forget(w)
+
+
+func _forget(w: String) -> void:
+	var c := ConfigFile.new()
+	c.load(ArcadePay.LEDGER)
+	if c.has_section_key("credits", "%s@%s" % [w, QING]):
+		c.erase_section_key("credits", "%s@%s" % [w, QING])
+	c.save(ArcadePay.LEDGER)

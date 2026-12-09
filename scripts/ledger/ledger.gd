@@ -7,6 +7,8 @@ extends Node
 ## in user://ledger.cfg (hashes and blocks from the chain; nothing invented). The Post Office (LedgerPlace) shows the book.
 
 signal changed(rec: Dictionary)
+## Tickets found on the chain that this computer had not credited (ArcadePay.recover): [{tx, qing, item, plays, block}].
+signal tickets_found(found: Array)
 
 const FILE := "user://ledger.cfg"
 const KEEP := 40
@@ -45,6 +47,8 @@ func _on_session() -> void:
 	_wallet = w
 	records = _load(w)
 	current = {}
+	if w != "":
+		recover_tickets.call_deferred()
 
 
 ## Pure-ish: one stage of a write lands on the book (tests call it directly).
@@ -84,6 +88,48 @@ func _on_stage(label: String, stage: String, info: Dictionary) -> void:
 	_publish(rec)
 	if stage == "confirmed":
 		_reread(rec)
+	elif stage == "failed" and String(rec.get("hash", "")) != "":
+		_recover_later()  # signed and sent, then something failed: the ticket may stand on the chain all the same
+
+
+var _recovering := false
+var _again := false
+
+
+## Every hash in the book that may be a ticket this computer never credited: claimed from the chain (ArcadePay.recover).
+## A ticket whose check failed when it was minted (the node slow, the read-back failing, the game closed) is played
+## after all. Hashes ruled out are never read again. Not in a --session view or a tool run.
+func recover_tickets(hint: String = "") -> Array:
+	if _wallet == "" or _viewing():
+		return []
+	if _recovering:
+		_again = true
+		return []
+	_recovering = true
+	var hashes: Array = []
+	for r in records:
+		if String(r.get("hash", "")) != "":
+			hashes.append(String(r["hash"]))
+	var found: Array = await ArcadePay.recover(_wallet, hashes, hint)
+	_recovering = false
+	if not found.is_empty():
+		tickets_found.emit(found)
+	if _again:
+		_again = false
+		return await recover_tickets(hint)
+	return found
+
+
+## After a failed write that had a hash: try the chain twice more (the node may only be slow).
+func _recover_later() -> void:
+	for wait_s in [20.0, 90.0]:
+		await get_tree().create_timer(wait_s).timeout
+		await recover_tickets()
+
+
+func _viewing() -> bool:
+	# A tool (-s) runs its own SceneTree script; a --session view looks at another wallet's book.
+	return get_tree().get_script() != null or Array(OS.get_cmdline_user_args()).any(func(a): return String(a).begins_with("--session="))
 
 
 ## The fourth guardian: read the chain again after the receipt. The tx's nonce and the wallet's transaction count at the
@@ -110,6 +156,7 @@ func _reread(rec: Dictionary) -> void:
 			rec["reread_block"] = head
 	rec["done"] = true
 	_publish(rec)
+	recover_tickets()
 
 
 ## Adds facts the writer knows to the record of tx `hash` (ChatFeed: {room, lines} for a room-line write). False = no
