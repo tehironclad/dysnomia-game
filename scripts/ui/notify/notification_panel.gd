@@ -282,7 +282,7 @@ func _build_panel(root: Control) -> void:
 		_game_buttons[g] = b
 	_stake = LineEdit.new()
 	_stake.placeholder_text = "stake Ⓐ (optional)"
-	_stake.custom_minimum_size = Vector2(150, 0)
+	_stake.custom_minimum_size = Vector2(230, 0)
 	_stake.add_theme_font_size_override("font_size", DeepFieldTheme.FS_CAPTION)
 	_stake.focus_entered.connect(_guard)
 	_stake.focus_exited.connect(_unguard)
