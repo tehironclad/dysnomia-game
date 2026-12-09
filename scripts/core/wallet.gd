@@ -407,6 +407,12 @@ static func call_summary(to: String, data: String, value: String = "0x0") -> Str
 		var arg := "0x" + d.substr(34, 40)
 		var amt := BigInt.from_hex("0x" + d.substr(74, 64))
 		out += " %s %s, %s wei" % ["to" if fn.begins_with("transfer") else "for spender", arg, BigInt.to_decimal(amt)]
+	if fn == MintTicket.OP:  # a play's ticket (LEARNINGS §115): say what it is, and that it pays nobody
+		var t := MintTicket.decode(MintTicket.code_in(d))
+		if t["ok"]:
+			out += " · a ticket: %s (mints %s into AFFECTION's reserve; pays nobody)" % [
+				("%d plays of %s" % [int(t["plays"]), TicketCode.item_text(int(t["item"]))]) if t["strip"] else TicketCode.item_text(int(t["item"])),
+				Prices.text(Prices.MINTED)]
 	if value != "" and value != "0x0":
 		out += " · paying %s wei of PLS" % BigInt.to_decimal(BigInt.from_hex(value))
 	return out

@@ -12,7 +12,8 @@ extends RefCounted
 ## Every chain number comes from a read at a named block; a failed read is a ✗ with
 ## its reason, never a guessed value.
 
-const TICKET_WEI := "1000000000000000001"  # 1 Ⓐ + a 1-wei code, like a fair ticket
+const TICKET_WEI := "1000000000000000001"  # 1 Ⓐ + a 1-wei code: an OLDER fair ticket (kept for older callers)
+const SIM_STEP := "A ticket's mint call simulates"  # a play is AFFECTION.Upsilon from the wallet (MintTicket, LEARNINGS §115)
 const LINK_WAIT_S := 30.0
 
 
@@ -79,7 +80,7 @@ static func run(opts: Dictionary = {}) -> Array:
 	else:
 		_add(out, "chain", "Wallet on PulseChain (369)", null, "skipped: no wallet in a linked window")
 	if wallet == "":
-		for s in [["balance", "Ⓐ in this wallet"], ["gas", "PLS for gas"], ["simulate", "A 1 Ⓐ ticket simulates"]]:
+		for s in [["balance", "Ⓐ in this wallet"], ["gas", "PLS for gas"], ["simulate", SIM_STEP]]:
 			_add(out, s[0], s[1], null, "skipped: no account")
 	else:
 		await _chain_checks(out, wallet, String(opts.get("qing", "")))
@@ -107,29 +108,24 @@ static func _chain_checks(out: Array, wallet: String, qing: String) -> void:
 	var head: Dictionary = await Chain.rpc.block_number()
 	if not head["ok"]:
 		var why := "the chain could not be read (%s)" % String(head.get("error", {}).get("message", "?"))
-		for s in [["balance", "Ⓐ in this wallet"], ["gas", "PLS for gas"], ["simulate", "A 1 Ⓐ ticket simulates"]]:
+		for s in [["balance", "Ⓐ in this wallet"], ["gas", "PLS for gas"], ["simulate", SIM_STEP]]:
 			_add(out, s[0], s[1], false, why)
 		return
 	var block: int = head["block"]
-	var fee := BigInt.from_decimal(TICKET_WEI)
+	# A play needs no Ⓐ (it is minted): the balance is shown for rounds, tips, gifts and wagers; only an unread one fails.
 	var bal: Dictionary = await ArcadePay.read_balance(wallet, block)
 	if not bal["ok"]:
 		_add(out, "balance", "Ⓐ in this wallet", false, "AFFECTION.balanceOf could not be read at block %d" % block)
-	elif BigInt.cmp(bal["balance"], fee) >= 0:
-		_add(out, "balance", "Ⓐ in this wallet", true, "%s · AFFECTION.balanceOf · block %d" % [ArcadePay.fmt(bal["balance"]), block])
 	else:
-		var why := "%s · block %d: a ticket needs 1 Ⓐ in the wallet itself" % [ArcadePay.fmt(bal["balance"]), block]
-		var ps = Session.player
-		if ps != null and ps.has_lau():
-			why += " (Ⓐ on your LAU is moved over with LAU.Withdraw when you pay)"
-		_add(out, "balance", "Ⓐ in this wallet", false, why)
+		_add(out, "balance", "Ⓐ in this wallet", true, "%s · AFFECTION.balanceOf · block %d · plays need none (they are minted); Ⓐ is for rounds, tips, gifts and wagers" % [
+			ArcadePay.fmt(bal["balance"]), block])
 	if qing == "":
 		qing = _default_qing()
 	if qing == "":
 		_add(out, "gas", "PLS for gas", null, "skipped: no territory known yet")
-		_add(out, "simulate", "A 1 Ⓐ ticket simulates", null, "skipped: no territory known yet")
+		_add(out, "simulate", SIM_STEP, null, "skipped: no territory known yet")
 		return
-	var data := Abi.encode_call("transfer(address,uint256)", [qing, TICKET_WEI])
+	var data := MintTicket.calldata(qing, TicketCode.GENERAL, 1)
 	var gas: Dictionary = await Chain.rpc.estimate_gas(wallet, Contracts.AFFECTION, data)
 	var price: Dictionary = await Chain.rpc.gas_price()
 	var pls: Dictionary = await Chain.rpc.request("eth_getBalance", [wallet, Rpc.block_param(block)])
@@ -142,13 +138,13 @@ static func _chain_checks(out: Array, wallet: String, qing: String) -> void:
 		var line := "%s PLS; a ticket's gas ≈ %s PLS (%d gas%s) · block %d" % [TokenFormat.wei_to_tokens(have), TokenFormat.wei_to_tokens(need), units, "" if gas["ok"] else ", assumed", block]
 		_add(out, "gas", "PLS for gas", BigInt.cmp(have, need) >= 0, line)
 	var sim: Dictionary = await Chain.rpc.eth_call(Contracts.AFFECTION, data, wallet, block)
-	var what := "AFFECTION.transfer(%s, 1 Ⓐ + 1 wei) from %s at block %d" % [_short(qing), _short(wallet), block]
+	var what := "AFFECTION.Upsilon(a play's code for %s, false) from %s at block %d" % [_short(qing), _short(wallet), block]
 	if sim["ok"]:
-		_add(out, "simulate", "A 1 Ⓐ ticket simulates", true, what + ": would succeed")
+		_add(out, "simulate", SIM_STEP, true, what + ": would succeed")
 	elif sim.get("kind") == "revert":
-		_add(out, "simulate", "A 1 Ⓐ ticket simulates", false, what + ": reverts — " + String(sim["revert"]["message"]))
+		_add(out, "simulate", SIM_STEP, false, what + ": reverts — " + String(sim["revert"]["message"]))
 	else:
-		_add(out, "simulate", "A 1 Ⓐ ticket simulates", false, what + ": could not run (%s)" % String(sim.get("error", {}).get("message", "?")))
+		_add(out, "simulate", SIM_STEP, false, what + ": could not run (%s)" % String(sim.get("error", {}).get("message", "?")))
 
 
 static func _short(a: String) -> String:

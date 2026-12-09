@@ -154,3 +154,11 @@ func test_prices_say_minted() -> void:
 	for g in ["arcade", "fair_ticket", "rocket"]:
 		check(not Array(AccessGates.GOALS[g]["gates"]).has("affection"), "%s needs no Ⓐ" % g)
 	check(Array(AccessGates.GOALS["drink"]["gates"]).has("affection"), "the round does")
+
+
+func test_the_wallet_window_says_what_the_call_is() -> void:
+	var s := Wallet.call_summary(Contracts.AFFECTION, MintTicket.calldata(QING, TicketCode.FAIR_ANY, 10))
+	check(s.begins_with("AFFECTION.Upsilon(uint64,bool)"), s)
+	check(s.contains("10 plays of any fair game") and s.contains("pays nobody"), s)
+	check(Wallet.call_summary(Contracts.AFFECTION, MintTicket.calldata(QING, 3)).contains("a ticket: "), "a single ticket")
+	check(not Wallet.call_summary(Contracts.AFFECTION, Abi.encode_call(MintTicket.OP, [1001, true])).contains("ticket"), "the pub's Upsilon Fizz is no ticket")

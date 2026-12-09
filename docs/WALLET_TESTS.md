@@ -66,9 +66,9 @@ console prints the same lines with `[Pay]` (run the game from a terminal, or rea
 | Browser wallet in that window | the window opened in a browser without your wallet (e.g. Chrome while Rabby is in Brave) | F2 → "Wallet browser (.exe)": the path of the browser with your wallet, e.g. `C:/Program Files/BraveSoftware/Brave-Browser/Application/brave.exe`; Apply; click the chip. With several wallets, pick yours with the "Use …" buttons in the window |
 | Account connected | the wallet hasn't approved the page, or shows another account | click Connect wallet in the window and approve; switch to the account the game shows |
 | Wallet on PulseChain (369) | the wallet is on another chain | a payment asks it to switch; or switch in the wallet now |
-| Ⓐ in this wallet | under 1 Ⓐ in the wallet itself | Ⓐ on your LAU is moved over (LAU.Withdraw) when you pay; or send Ⓐ to the wallet |
-| PLS for gas | not enough PLS for the transfer's gas | add PLS |
-| A 1 Ⓐ ticket simulates | `AFFECTION.transfer(QING, 1 Ⓐ + 1 wei)` from your wallet reverts | the reason is shown (decoded revert) |
+| Ⓐ in this wallet | the balance could not be read | plays need none (they are minted, LEARNINGS §115); Ⓐ is for rounds, tips, gifts and wagers, and LAU Ⓐ is moved over (LAU.Withdraw) when you pay one |
+| PLS for gas | not enough PLS for a ticket's gas | add PLS |
+| A ticket's mint call simulates | `AFFECTION.Upsilon(a play's code, false)` from your wallet reverts | the reason is shown (decoded revert) |
 | Free signature round trip (optional box) | the wallet didn't sign, or the signature recovers to another address | approve the popup; if it never appears, the window step is the problem |
 
 3. All ✓ but a payment still fails? Its stage tells where: *the chain check* (nothing was sent: the
@@ -94,7 +94,7 @@ Automated in `tools/e2e_wallet.sh` and `tools/net_selftest.gd`; repeat these by 
 
 | # | Do | Expect |
 |---|---|---|
-| 1 | Buy an arcade credit and read the wallet window before approving | It names the request ("Arcade credit at …"), `AFFECTION.transfer(address,uint256) to 0x<the QING>, 1000000000000000000 wei`, the contract, value 0 PLS, chain 369. The wallet popup shows the same contract, recipient and amount. |
+| 1 | Buy an arcade play and read the wallet window before approving | It names the request ("Arcade play at …"), `AFFECTION.Upsilon(uint64,bool) · a ticket: a play (mints 1 Ⓐ into AFFECTION's reserve; pays nobody)`, the contract, value 0 PLS, chain 369 (LEARNINGS §115). The wallet popup shows a call to AFFECTION with no token amount and no recipient. After it: "Minted in block N: +1 Ⓐ into AFFECTION's reserve", and your Ⓐ balance is unchanged. |
 | 2 | `curl -H "Host: evil.example:38420" http://127.0.0.1:38420/` while the game runs | `403 Forbidden`, no `TOKEN` in the body. With `Host: localhost:38420` the page comes back with CSP and `X-Frame-Options: DENY` headers. |
 | 3 | Open any website and put `<iframe src="http://localhost:38420/">` in it (browser devtools) | The frame refuses to load; the game's wallet window stays linked. |
 | 4 | Swap on PulseX (sell a token) | The approval asks for exactly the amount you sell, never "unlimited". |
