@@ -69,6 +69,8 @@ var _headbob_timer: float = 0.0
 var _headbob_offset: float = 0.0
 
 # Landing camera punch
+var _step_ease: float = 0.0         # Under 0 just after a step up: the camera and the model catch up (m)
+const STEP_EASE_RATE: float = 2.6    # m/s the step's lift is eased over
 var _land_punch: float = 0.0        # Camera dip on landing
 var _land_punch_velocity: float = 0.0
 
@@ -183,7 +185,19 @@ func _physics_process(delta: float) -> void:
 	# Update landing camera punch
 	_update_land_punch(delta)
 
+	# Step up a ledge, a riser or a stage edge without a jump (StepUp, WP 19.1)
+	if not is_flying and is_on_floor():
+		var lift := StepUp.rise(self, velocity * delta)
+		if lift > 0.0:
+			global_position.y += lift + 0.005
+			_step_ease -= lift  # the camera and the body glide over it instead of popping
+
 	move_and_slide()
+	if _step_ease != 0.0:  # only while easing: nothing else is moved for it
+		_step_ease = move_toward(_step_ease, 0.0, STEP_EASE_RATE * delta)
+		var step_model := get_node_or_null("PlayerModel") as Node3D
+		if step_model:
+			step_model.position.y = _step_ease
 
 	# Boundary clamping — prevent escaping past territory edges
 	# Expands in directions where a neighbor has been joined
@@ -478,7 +492,7 @@ func _update_crouch(delta: float) -> void:
 		var spring_arm: SpringArm3D = _camera_rig.get_node_or_null("SpringArm3D")
 		if spring_arm:
 			var base_y: float = stand_height * 0.83  # Default camera height (1.5 for 1.8 tall)
-			var want_y := base_y + _crouch_camera_offset + _headbob_offset + _land_punch
+			var want_y := base_y + _crouch_camera_offset + _headbob_offset + _land_punch + _step_ease
 			# Ease big jumps (back from a vehicle's chase height) instead of popping.
 			if absf(spring_arm.position.y - want_y) > 0.25:
 				spring_arm.position.y = lerpf(spring_arm.position.y, want_y, minf(8.0 * delta, 1.0))
