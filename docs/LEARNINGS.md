@@ -4650,3 +4650,42 @@ The site's `lib/seven-colours.js` changed first (entropy-ai-pulse, same branch n
 - **Tests.** `tests/test_fet_atlas.gd`: FET-0001 and FET-0002 as printed, the counts, the halves, the engines one to one,
   and each verb's action on real cards.
 - **Shot.** `--scene=res://scenes/places/arcade_place.tscn --dive=atlas_duel --dive-phase=inside [--qing=0x…]`.
+
+## 130. Three of you, one errand (2026-12-09, WP 20.11)
+
+- **Hers.** Her "3-Kid Coop" (docs/DESIGN_SPINE_2026-12-07.md §3.2: three players, one shared task) and her rule "undo
+  isolated" (repro proof :1101, :1124: each user's undo touches only their own steps). From her email of 11 Nov 2026:
+  "pick stuff up in one room and put it down in another".
+- **Ours: the errand** (`Errand`, pure, `scripts/world/rooms/errand.gd`). A party of exactly three in a town (NetParty)
+  shares one errand. Every member works it out from what the server told them: SHA-256 of
+  "dysnomia-errand|<qing>|<party id>|<sorted wallets>" deals the three roles round the sorted members and picks:
+  - **the key**: cel k of this town (k = 1…8, a cel behind a plain verb, `TownFinds`). The step is the verb on the object
+    that hides it (`TownSearch._errand_key`), found now or before;
+  - **the lock**: a thing indoors that acts, in a place of the party's own QING that every town has: the Room's door or
+    cipher computer, the post office's boxes, the arcade's card table (`Errand.LOCKS`). Never the Void: its server room is
+    VOID's, so walking in ends the party. For the lock's holder the thing stays shut until the key is in; then her verb
+    there opens it and does what it always does (`PlaceSearch._errand_lock`);
+  - **the route**: four of the town's single objects in order (`ROUTE_POOL`), each within 6 m (the Heart ×2.4), the last
+    within 240 s of the first (this computer's clock; out of time, the walker's own steps go back and it starts again:
+    `TownSearch._errand_route`).
+- **Over the server** (SERVER.md §8f, feature "errand"): `C_PARTY_ERRAND` (82) `{op}` / `{undo: true}`, op names only.
+  The server keeps a step only if it is the sender's role's and in order (`Errand.may`). An undo takes back the sender's
+  own last step (`Errand.undo`): a lock opened stays open if the key is taken back, and the errand waits for the key
+  again. A change of members drops the steps. A step is a member's word, never proven, never a chain fact or a score.
+- **Seen.** The HUD tracker's gold line "◇ ERRAND · key ✓ · lock · · route 2/4 · you: the route · 3:12 left"
+  (`Errand.status_line`); `/errand` (every role in plain words, who holds it, what's done) and `/errand undo`; the bear
+  says each step ("The key is in: cel 4. The lock's holder can open her 704 boxes in the post office now."). At the end:
+  a party note under the bell (`Errand.done_note`, `Invites.add_note` kind "errand", no button) and the errand kept on
+  this computer (`user://errands.cfg`) for the Specimen Book's new page "◇ Errands" (where, your role, with whom, when).
+- **Her cels, put down** (`CelDrop`, pure; `CelMarks`): `> put cel 3 here` leaves a cel you hold where you stand, in the
+  town (from the Core) or in a place (its frame); `> take cel 3` (or `> take cel`, the nearest) picks it up within 3 m.
+  This computer only (`user://cel_drops.cfg`). A cel put down is out of your hands: a small gold card turns where it lies,
+  the pack says where ("cel 3 · Chironex (put down in the arcade of …)"), and "use cel 3 on …" waits until you take it.
+  "Cel 3" means this town's first, else the first held. In a territory the chat bar then opens in SAY with the free line
+  "📦 left cel 3 · Chironex here"; you send it or not (it never posts on chain by itself).
+- **Tests.** `tests/test_errand.gd`: the roles (each once, the same in any order, none for two or four), plans that stand
+  on what every town has (24 seeds), who may take which step, the server's book (role, order, undo isolated, a leave
+  starts over), a whole errand over the wire (garbage ops dropped), the kept record once per party, and the cel's words,
+  pick, put, reach and record.
+- **Shots.** `--qing=0x… --session=0x… --errand=key,r1,r2 [--cel-drop]` (a PREVIEW party of three: members nobody owns;
+  nothing sent or stored); `--book=errands`.

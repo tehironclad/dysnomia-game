@@ -696,6 +696,18 @@ func send_party_finds(seen: Array, cels: int) -> bool:
 	return _send(NetParty.finds_msg(seen, cels))
 
 
+## True when this server keeps a party's errand (S_WELCOME "errand", WP 20.11).
+func has_errand() -> bool:
+	return has_party() and features.has("errand")
+
+
+## An errand step's name (Errand.OPS), or undo = take your own last step back.
+func send_party_errand(op: String, undo: bool = false) -> bool:
+	if not has_errand() or wallet == "":
+		return false
+	return _send(NetParty.errand_msg(op, undo))
+
+
 ## True when this server keeps spectators and table lines (S_WELCOME "watch", NetWatch).
 func has_watch() -> bool:
 	return is_online() and features.has("watch")

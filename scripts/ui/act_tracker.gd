@@ -17,6 +17,7 @@ var _daily: Label
 var _daily_t := 0.0
 var _exped: Label  ## Daily Expeditions (Expeditions; LEARNINGS §62)
 var _meet: Label  ## WP 15.2: the soonest meeting called in your rooms (Alerts.meetings_now)
+var _errand: Label  ## WP 20.11: your party's errand here (Errand.status_line)
 var _why: Label
 var _compact := false
 var _head: Label
@@ -46,6 +47,8 @@ func set_compact(on: bool) -> void:
 		_exped.visible = not on
 	if _meet:
 		_meet.visible = _meet.text != ""  # a meeting shows even on the compact HUD
+	if _errand:
+		_errand.visible = _errand.text != "" and not on
 
 
 ## Fits it into `h` pixels (2026-12-06, the owner: "these overlap": it ran into the radar). The acts always stay;
@@ -93,6 +96,8 @@ func _restore_rows() -> void:
 		_exped.visible = not _compact
 	if _meet:
 		_meet.visible = _meet.text != ""
+	if _errand:
+		_errand.visible = _errand.text != ""
 
 
 func _title() -> void:
@@ -133,6 +138,19 @@ func _ready() -> void:
 	_meet.tooltip_text = "A meeting called in one of your rooms: a room line naming a block (📅 meet <block> …). The time is an estimate (≈, 10 s a block); the block is the fact. Call one: /meet in 30 … in the chat bar."
 	_meet.visible = false
 	v.add_child(_meet)
+	_errand = Label.new()
+	_errand.name = "Errand"
+	_errand.theme_type_variation = "MonoLabel"
+	_errand.add_theme_font_size_override("font_size", DeepFieldTheme.FS_CAPTION)
+	_errand.add_theme_color_override("font_color", Color("#ffd36b"))
+	_errand.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_errand.mouse_filter = Control.MOUSE_FILTER_PASS
+	_errand.tooltip_text = "Three of you, one errand: the key, the lock and the route (/errand in the chat bar says it all). Drawn from your party and this QING; each step is a member's word over the game server, never a chain fact. /errand undo takes back your own last step."
+	_errand.visible = false
+	v.add_child(_errand)
+	var net := get_node_or_null("/root/Net")
+	if net and net.has_signal("party_changed"):
+		net.party_changed.connect(func(_pt): _show_errand())
 	var why := Label.new()  # the three rewards in plain words, before any number (IDEAS §1)
 	_why = why
 	why.theme_type_variation = "MutedLabel"
@@ -207,7 +225,14 @@ func _unhandled_input(event: InputEvent) -> void:
 		set_folded(not folded, true)
 
 
+var _errand_t := 0.0
+
+
 func _process(delta: float) -> void:
+	_errand_t += delta
+	if _errand_t >= 1.0:  # the route's clock
+		_errand_t = 0.0
+		_show_errand()
 	_daily_t += delta
 	if _daily_t >= 5.0:
 		_daily_t = 0.0
@@ -222,6 +247,7 @@ func _show_daily() -> void:
 	_daily.text = "★ TODAY · %s · %s · %s · the arcade's ★ cabinet" % [st["title"], tries, st["left_text"]]
 	_show_expeditions()
 	_show_meeting()
+	_show_errand()
 
 
 ## "◆ EXPEDITIONS 1/3 · next: Find her Chironex · streak 4 · F6"
@@ -261,6 +287,26 @@ func _show_meeting() -> void:
 		return
 	_meet.text = t
 	_meet.visible = t != "" and not folded
+	_fit.call_deferred()
+
+
+## "◇ ERRAND · key ✓ · lock · · route 2/4 · you: the route · 3:12 left" (WP 20.11), or nothing without a party of three.
+func _show_errand() -> void:
+	if _errand == null:
+		return
+	var net := get_node_or_null("/root/Net")
+	var t := ""
+	if net and net.has_method("errand_plan"):
+		var pt: Dictionary = net.get("party") if net.get("party") is Dictionary else {}
+		var p: Dictionary = net.errand_plan(String(pt.get("qing", "")))
+		t = Errand.status_line(p, net.errand_ops(), String(net.errand_me()))
+		var left := float(net.route_left_s())
+		if t != "" and net.route_running() and left > 0.0 and not t.begins_with("◇ ERRAND DONE"):
+			t += " · %d:%02d left" % [int(left) / 60, int(left) % 60]
+	if t == _errand.text:
+		return
+	_errand.text = t
+	_errand.visible = t != "" and not folded
 	_fit.call_deferred()
 
 

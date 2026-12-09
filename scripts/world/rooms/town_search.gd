@@ -186,6 +186,7 @@ func nearest_unread(me: Vector2) -> int:
 
 ## Called by the territory each frame (Core-relative position and facing); returns the focus index (-1 none).
 func update_focus(me: Vector2, facing: Vector2) -> int:
+	_errand_route(me)
 	var f := TownObjects.focus(spots, me, facing.normalized() if facing.length() > 0.01 else Vector2(0, -1))
 	if f != focus:
 		focus = f
@@ -287,6 +288,8 @@ func do_verb(verb: String, i: int, with_words := "") -> String:
 	if not HerVerbs.has(TownObjects.mask(id), verb):
 		return TownObjects.refuse(id, verb)
 	var cel := HerVerbs.cel_number(with_words) if with_words != "" else 0
+	if cel != 0 and not CelDrop.is_left(CelDrop.load_left(wallet), qing, cel).is_empty():
+		return "Cel %d lies where you left it: take it first (“> take cel %d” there)." % [cel, cel]
 	if with_words != "" and cel == 0:
 		return "Use what on %s? Name a cel you hold: “> use cel 3 on the %s”." % [String(TownObjects.entry(id)["name"]), String(TownObjects.entry(id)["nouns"][0])]
 	if cel != 0 and not (rec["found"] as Dictionary).has(cel):
@@ -336,8 +339,79 @@ func do_verb(verb: String, i: int, with_words := "") -> String:
 			GearBells.play(self, GearBells.bell(Edo22.hz(_tonic * 4.0, Edo22.MAJOR[(n - 1) % Edo22.MAJOR.size()])), -6.0)
 	elif cel != 0:
 		lines.append({"text": "Cel %d does nothing at %s." % [cel, String(TownObjects.entry(id)["name"])], "source": "this computer"})
+	lines.append_array(_errand_key(id, verb))
 	say(lines)
 	return ""
+
+
+# --- The errand (WP 20.11, Errand): the key's step on a verb, the route's on arrival ------------------------------------
+
+var _route_sent := ""     ## the last route step sent, until the party's word shows it (no resend every frame)
+var _route_sent_ms := 0
+var _route_check_ms := 0
+
+
+func _net() -> Node:
+	return get_node_or_null("/root/Net") if is_inside_tree() else null
+
+
+## The key: the verb on the object hiding cel k of this town (found now or before) is the key's step.
+func _errand_key(id: String, verb: String) -> Array:
+	var net := _net()
+	if net == null or not net.has_method("errand_plan"):
+		return []
+	var p: Dictionary = net.errand_plan(qing)
+	if p.is_empty() or String(net.errand_role(qing)) != "key":
+		return []
+	var k := int(p["key_cel"])
+	if k < 1 or k > finds.size() or String(finds[k - 1]["obj"]) != id or String(finds[k - 1]["verb"]) != verb:
+		return []
+	if String(Errand.progress(net.errand_ops())["key"]) != "":
+		return []
+	var why: String = net.errand_step(qing, "key")
+	if why != "":
+		return [{"text": "The errand's key: %s." % why, "source": "your party (the game server)"}]
+	return [{"text": "The key is in: cel %d. The lock's holder can %s now." % [k, Errand.lock_words(p)], "source": "your party (the game server)"}]
+
+
+## The route: each stop in order within STOP_M; past ROUTE_S from the first, your steps go back and it starts again.
+func _errand_route(me: Vector2) -> void:
+	var now := Time.get_ticks_msec()
+	if now - _route_check_ms < 250:
+		return
+	_route_check_ms = now
+	var net := _net()
+	if net == null or not net.has_method("errand_plan") or String(net.errand_role(qing)) != "route":
+		return
+	var p: Dictionary = net.errand_plan(qing)
+	var mine: Array = (net.errand_ops() as Dictionary).get(String(net.errand_me()), [])
+	var k := mine.filter(func(o): return String(o).begins_with("r")).size()
+	if k >= 4:
+		return
+	if k >= 1 and not net.route_running():
+		net.route_resume()  # steps from before this computer knew: the clock starts now
+	elif k >= 1 and float(net.route_left_s()) <= 0.0:
+		net.errand_undo(true)
+		say([{"text": "The route ran out of time: start again at %s." % String(TownObjects.entry(String(p["route"][0]))["name"]),
+			"source": "your party (the game server)"}])
+		return
+	var stop := String(p["route"][k])
+	var op := "r%d" % (k + 1)
+	if _route_sent == op and now - _route_sent_ms < 3000:
+		return
+	for sp in spots:
+		if String(sp["id"]) != stop:
+			continue
+		var reach := Errand.STOP_M * (2.4 if stop in ["heart", "monolith", "cairn"] else 1.0)
+		if me.distance_to(sp["at"]) > reach:
+			continue
+		var why: String = net.errand_step(qing, op)
+		_route_sent = op
+		_route_sent_ms = now
+		var nxt := (" Next: %s, %d s left." % [String(TownObjects.entry(String(p["route"][k + 1]))["name"]), int(net.route_left_s())]) if k < 3 else " The route is walked."
+		say([{"text": ("Stop %d of 4: %s.%s" % [k + 1, String(TownObjects.entry(stop)["name"]), nxt]) if why == "" else "The route: %s." % why,
+			"source": "your party (the game server)"}])
+		return
 
 
 func say(lines: Array) -> void:

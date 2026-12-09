@@ -1473,6 +1473,9 @@ func _add_town_search(core_y: float) -> void:
 	core.add_child(town_search)
 	town_search.setup(self, territory, anchors,
 		func(x, z): return terrain.get_height_at(c.x + x, c.y + z) - core_y)
+	var marks := CelMarks.new()  # WP 20.11: your cels put down in this town (this computer)
+	core.add_child(marks)
+	marks.setup(String(territory.get("address", "")), "town")
 
 
 func _town_focus_step() -> int:

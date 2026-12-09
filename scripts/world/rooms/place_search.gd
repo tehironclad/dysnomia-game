@@ -19,6 +19,7 @@ const TONE_S := 0.9
 
 var host: Node
 var place := ""
+var qing := ""                ## the QING this place belongs to (the errand's town, WP 20.11)
 var room := ""                ## the record's key: "<qing>/<place>" (the Void: one room for everyone)
 var spots: Array = []         ## [{id, idx, at: Vector2 (x, z), y}]
 var focus := -1
@@ -29,11 +30,12 @@ var _label: Label
 var _tonic := Edo22.A1
 
 
-func setup(p_host: Node, p_place: String, qing: String, anchors: Dictionary) -> void:
+func setup(p_host: Node, p_place: String, p_qing: String, anchors: Dictionary) -> void:
 	name = "PlaceSearch"
 	host = p_host
 	place = p_place
-	room = ("void" if place == "void" else qing.to_lower()) + "/" + place
+	qing = p_qing.to_lower()
+	room = ("void" if place == "void" else qing) + "/" + place
 	spots = PlaceObjects.spots(place, anchors)
 	var t = host.get("territory") if host else null
 	if t is Dictionary and (t as Dictionary).get("entropy") != null:
@@ -200,6 +202,12 @@ func do_verb(verb: String, i: int) -> String:
 	if not HerVerbs.has(PlaceObjects.mask(place, id), verb):
 		return PlaceObjects.refuse(place, id, verb)
 	var a := PlaceObjects.action(place, id, verb)
+	var lk := _errand_lock(id, verb)
+	if lk.has("stop"):
+		say([{"text": String(lk["stop"]), "source": "your party (the game server)"}])
+		return ""
+	if lk.has("said"):
+		say(lk["said"])
 	_mark_seen(id)
 	match String(a["kind"]):
 		"walk":
@@ -217,6 +225,25 @@ func do_verb(verb: String, i: int) -> String:
 			say([fact(String(a["key"]))])
 			return ""
 	return PlaceObjects.refuse(place, id, verb)
+
+
+## WP 20.11: the errand's lock. {} = not the lock (or not yours); {stop: why it stays shut}; {said: lines} = it opened.
+func _errand_lock(id: String, verb: String) -> Dictionary:
+	var net := get_node_or_null("/root/Net") if is_inside_tree() else null
+	if net == null or not net.has_method("errand_plan") or String(net.errand_role(qing)) != "lock":
+		return {}
+	var p: Dictionary = net.errand_plan(qing)
+	var lk: Dictionary = p.get("lock", {})
+	if String(lk.get("place", "")) != place or String(lk.get("id", "")) != id or String(lk.get("verb", "")) != verb:
+		return {}
+	var g := Errand.progress(net.errand_ops())
+	if String(g["lock"]) != "":
+		return {}
+	if String(g["key"]) == "":
+		return {"stop": "Locked: the errand's key, cel %d, isn't in yet. Your party's key holder is finding it (/errand)." % int(p["key_cel"])}
+	var why: String = net.errand_step(qing, "lock")
+	return {"said": [{"text": "The lock opens: %s, yours." % String(PlaceObjects.entry(place, id).get("name", "")) if why == "" else "The lock: %s." % why,
+		"source": "your party (the game server)"}]}
 
 
 func say(lines: Array) -> void:
@@ -300,10 +327,10 @@ func _table_fact(kind: String) -> Dictionary:
 	var nt := _net()
 	if nt == null or not nt.has_method("is_online") or not bool(nt.call("is_online")):
 		return {"text": "Who plays at the %s: — (the game server isn't answering). Sit down to practise." % word, "source": "the game server"}
-	var qing := String(host.get("qing")) if host and host.get("qing") != null else ""
+	var hq := String(host.get("qing")) if host and host.get("qing") != null else ""
 	var rows: Array = []
 	for g in (["cards", "bars"] if kind == "cards" else ["pool"]):
-		var r: Dictionary = Invites.watch_row(qing, g)
+		var r: Dictionary = Invites.watch_row(hq, g)
 		if not r.is_empty():
 			rows.append(r)
 	if rows.is_empty():

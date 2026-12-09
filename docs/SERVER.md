@@ -609,7 +609,7 @@ lists `"party"`.
 - Left: joining another QING; `C_PARTY_LEAVE` (62) `{}` ("/alone" in the chat bar); `C_LEAVE` when none of the wallet's
   connections is in a room (the front door); offline past `NetEvents.OFFLINE_GRACE_S` (a reconnect inside the grace keeps
   it and is re-told). One member left = the party ends.
-- `S_PARTY` (122) `{party: {id, qing, members: [{w, n, seen?, cels?}]}}` goes to every member on each change, and to the one who left;
+- `S_PARTY` (122) `{party: {id, qing, members: [{w, n, seen?, cels?, ops?}]}}` goes to every member on each change, and to the one who left;
   `members: []` = no party. Clients keep only a party they are in (`NetParty.clean`: valid wallets, ≤ 3, ≥ 2) and show
   the chain's name for each wallet, never `n`.
 - Guests are never in a party. A party is company: no score, share or chain fact rides on it.
@@ -629,6 +629,13 @@ lists `"party"`.
   it), and re-sends `S_PARTY` with `members: [{w, n, seen, cels}]` when they change (the same finds again: nothing). Sent
   by `Net.share_finds` only when you are in a party in that QING and the server's copy differs (no echo loop). Clients
   light the motes nobody in the party has looked at (`NetParty.pull`) once another member has said.
+- The errand (WP 20.11, LEARNINGS §130, feature `"errand"`): `C_PARTY_ERRAND` (82) `{op}` (one of `key`, `lock`, `r1`…`r4`)
+  or `{undo: true}`, from a signed-in member of a party of exactly three, throttled like `C_PARTY_LEAVE`. The server works
+  out the roles from the QING, the party id and the members (`Errand.roles`, SHA-256) and keeps a step only if it is the
+  sender's role's and in order (`Errand.may`: the lock after the key, the route r1 → r4 by the same member); an undo takes
+  back the sender's own last step, never another's (her "undo isolated"). Steps are kept per member while the party lasts
+  and dropped when its members change (new members, new roles); `S_PARTY` carries `members: [{…, ops: [op]}]`. A step is
+  a member's word: the server proves nothing and nothing rides on it (no score, no chain fact).
 
 
 ## 8g. Spectators and the table's line (for developers)

@@ -476,6 +476,11 @@
   under `WagonView`), her brood #28–#35 (`Brood`: one real read per member, unread "—", #31 dark (GWAT), the crown only at six E5s)
   and her mineral cabinet (`MineralCabinet`) on the identity card (`BroodTile`). Shots `--view=hud --open=beat --session=0x…`,
   `--open=identity --session=0x… --scroll=N`.
+- Three of you, one errand (WP 20.11, LEARNINGS §130): `Errand` (pure: a party of three's roles from SHA-256 of QING + party id +
+  members; the key = cel k's verb (`TownSearch`), the lock = a thing indoors, shut until the key is in (`PlaceSearch`; never the
+  Void), the route = four stops in 240 s); `C_PARTY_ERRAND` 82 (feature "errand", op names only, undo isolated); the tracker's gold
+  line, `/errand [undo]`, a party note, the book's "◇ Errands" page. `> put cel 3 here` / `> take cel 3` (`CelDrop`, `CelMarks`;
+  this computer; the free "📦 left …" SAY line offered). Shot `--qing=0x… --session=0x… --errand=key,r1,r2 [--cel-drop]`, `--book=errands`.
 - Her six lines (WP 19.1, LEARNINGS §116, `HexagramLines`): the territory's YI hexagram (Entropy mod 64) grows from the bottom,
   tier t lighting t + 1 lines (her six stages by name, `STAGES`); the Heart's rings split for a broken line (`HeartOrrery.arc_tube`),
   the card shows `HexagramGlyph`. Unread = closed rings, "—". Shot `--view=heart [--hide-ui] --qing=0x…`.

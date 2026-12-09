@@ -565,6 +565,7 @@ func _on_party(pt: Dictionary) -> void:
 	var before := party
 	party = pt
 	if before != pt:
+		_errand_after(before, pt)
 		party_changed.emit(pt)
 	_share_finds_if_needed()
 
@@ -639,6 +640,116 @@ func report_turn(tx: String) -> String:
 	if not client.send_party_turn(NetParty.tx_of(tx)):
 		return "Not sent (the connection dropped)."
 	return ""
+
+
+# ── The errand (WP 20.11, Errand, NetParty.C_PARTY_ERRAND) ──────────────────
+
+## The errand finished for the three of you (the moment the last step came in): its plan and the steps by member.
+signal errand_done(plan: Dictionary, ops_by: Dictionary)
+
+var _route_t0 := -1  ## when this player's route began (this computer's clock, ms); -1 = not walking it
+
+
+## Your party's errand in `qing` ({} = none: no party of three there).
+func errand_plan(qing: String) -> Dictionary:
+	return Errand.of_party(party, qing)
+
+
+## The steps taken so far, by member (op names, as the server passed them on).
+func errand_ops() -> Dictionary:
+	return Errand.ops_of(party)
+
+
+func _me() -> String:
+	return String(client.wallet).to_lower() if client != null else String(Session.wallet).to_lower()
+
+
+## Your role in `qing`'s errand ("" = none).
+func errand_role(qing: String) -> String:
+	return String((errand_plan(qing).get("roles", {}) as Dictionary).get(_me(), ""))
+
+
+## Take step `op` of the errand in `qing`. "" = sent; else why not (checked here first, as the server will).
+func errand_step(qing: String, op: String) -> String:
+	var p := errand_plan(qing)
+	if p.is_empty():
+		return "No errand: it takes a party of three in one town."
+	var why := Errand.may(p["roles"], _me(), op, errand_ops())
+	if why != "":
+		return why
+	if client == null or not client.has_errand():
+		return "This game server keeps no errands (no \"errand\")."
+	if not client.send_party_errand(op):
+		return "Not sent (the connection dropped)."
+	if op == "r1":
+		_route_t0 = Time.get_ticks_msec()
+	return ""
+
+
+## Her "undo isolated": take back your own last step (all = every step of yours, as a route that ran out of time does).
+func errand_undo(all: bool = false) -> String:
+	var mine: Array = errand_ops().get(_me(), [])
+	if mine.is_empty():
+		return "You have no step of the errand to take back."
+	if client == null or not client.has_errand():
+		return "This game server keeps no errands (no \"errand\")."
+	for i in (mine.size() if all else 1):
+		client.send_party_errand("", true)
+	if all or mine.size() == 1:
+		_route_t0 = -1
+	return ""
+
+
+func errand_me() -> String:
+	return _me()
+
+
+## True while this computer times your route.
+func route_running() -> bool:
+	return _route_t0 >= 0
+
+
+## Route steps from before this computer knew (after a reconnect): the clock starts now.
+func route_resume() -> void:
+	if _route_t0 < 0:
+		_route_t0 = Time.get_ticks_msec()
+
+
+## The route's time left (s), or -1 when you aren't walking it. Past ROUTE_S the route starts over (your steps back).
+func route_left_s() -> float:
+	if _route_t0 < 0:
+		return -1.0
+	return float(Errand.ROUTE_S) - float(Time.get_ticks_msec() - _route_t0) / 1000.0
+
+
+func _errand_after(before: Dictionary, after: Dictionary) -> void:
+	var q := String(after.get("qing", ""))
+	var p := Errand.of_party(after, q)
+	if p.is_empty() or String(before.get("id", "")) != String(after.get("id", "")):
+		_route_t0 = -1
+		return
+	var was := Errand.progress(Errand.ops_of(before))
+	var now := Errand.progress(Errand.ops_of(after))
+	if bool(now["done"]) and not bool(was["done"]):
+		_route_t0 = -1
+		var ops := Errand.ops_of(after)
+		errand_done.emit(p, ops)
+		_errand_note(p, ops)
+
+
+## The party note under the bell and the errand kept for the book's page (this computer; tool runs keep nothing).
+func _errand_note(p: Dictionary, ops: Dictionary) -> void:
+	var names := {}
+	for m in party.get("members", []):
+		names[String(m["w"])] = String(m["n"])
+	var reg := get_node_or_null("/root/Registry")
+	var t: Dictionary = reg.get_territory(String(p["qing"])) if reg else {}
+	names[String(p["qing"])] = String(t.get("name", ""))
+	var inv := get_node_or_null("/root/Invites")
+	if inv and inv.has_method("add_note"):
+		inv.add_note("errand", Errand.done_note(p, ops, _me(), names), String(p["pid"]))
+	if not Levels.tool_run():
+		Errand.keep(_me(), Errand.entry_of(p, _me(), int(Time.get_unix_time_from_system())))
 
 
 # ── Song requests (NetJukebox) ──────────────────────────────────────────────

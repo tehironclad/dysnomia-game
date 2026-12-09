@@ -136,8 +136,13 @@ static func local(finds: Dictionary) -> Array:
 		var cs: Array = towns[q]
 		cs.sort_custom(func(a, b): return int(a["n"]) < int(b["n"]))
 		var town := String((finds.get("town_names", {}) as Dictionary).get(q, ""))
+		var left: Array = finds.get("left", [])  # WP 20.11: a cel put down lies where you left it, out of your hands
+		var said: Array = []
+		for cel in cs:
+			var e := CelDrop.is_left(left, q, int(cel["n"]))
+			said.append(String(cel["name"]) + ("" if e.is_empty() else " (put down in %s)" % CelDrop.where_words(e)))
 		out.append({"key": "cels_" + q, "name": "Her cels · %s · %d of %d" % [town if town != "" else NetProto.short_wallet(q), cs.size(), TownFinds.COUNT],
-			"what": "Found searching the town: %s" % ", ".join(cs.map(func(c): return String(c["name"]))), "where": THIS_COMPUTER, "block": -1, "tx": ""})
+			"what": "Found searching the town: %s" % ", ".join(said), "where": THIS_COMPUTER, "block": -1, "tx": ""})
 	var count := {}
 	var prizes: Dictionary = finds.get("prizes", {})
 	for q in prizes:
@@ -252,4 +257,4 @@ static func read_finds(wallet: String) -> Dictionary:
 		if reg != null and not names.has(q):
 			names[q] = String((reg.call("get_territory", q) as Dictionary).get("name", ""))
 	return {"basins": BasinRecord.kept(wallet) if wallet != "" else {}, "book": SpecimenBook.found(wallet), "prizes": prizes,
-		"cels": cels, "town_names": names, "words": WordBook.load_for(wallet)}
+		"cels": cels, "town_names": names, "words": WordBook.load_for(wallet), "left": CelDrop.load_left(wallet)}

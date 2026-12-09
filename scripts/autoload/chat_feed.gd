@@ -352,6 +352,11 @@ func run_verb(text: String) -> String:
 			return "No room here to seek in."
 		SeekView.open_for.call_deferred(get_tree(), sw)
 		return ""
+	if said == "/errand" or said.begins_with("/errand "):  # WP 20.11: your party's errand, anywhere in its town
+		return run_errand(said)
+	var cd := CelDrop.parse(text)  # WP 20.11: "> put cel 3 here", "> take cel 3": her cels put down and picked up
+	if not cd.is_empty():
+		return run_cel(cd)
 	var place := verb_place if verb_handler.is_valid() else ""
 	if said == "/dj" or said.begins_with("/dj "):  # WP 15.11: the booth of the place you are in
 		var booth := String(NetJukebox.BOOTH_OF_PLACE.get(place, ""))
@@ -402,6 +407,65 @@ func run_verb(text: String) -> String:
 				hud.feed.toggle_history()
 				return ""
 	return String(verb_handler.call(String(p["verb"]), String(p["noun"])))
+
+
+## WP 20.11: "/errand" (the whole errand, who holds what) and "/errand undo" (your own last step back: her "undo isolated").
+func run_errand(said: String) -> String:
+	var n := net()
+	if n == null or not n.has_method("errand_plan"):
+		return "Not online: no party, no errand."
+	var pt: Dictionary = n.get("party") if n.get("party") is Dictionary else {}
+	var q := String(pt.get("qing", ""))
+	if said.strip_edges() == "/errand undo":
+		var why: String = n.errand_undo()
+		return why if why != "" else "Your last step of the errand goes back (only yours)."
+	var p: Dictionary = n.errand_plan(q)
+	var names := {}
+	for m in pt.get("members", []):
+		names[String(m["w"])] = String(m["n"])
+	var lines: Array = Errand.lines(p, n.errand_ops(), String(n.errand_me()), names)
+	bear_say(lines.map(func(t): return {"text": String(t), "source": "your party (the game server)"}))
+	return String(lines[0]) if p.is_empty() else ""
+
+
+## WP 20.11: put one of her cels down where you stand (town or place), or take one back; this computer only. A put offers
+## the free line "📦 left …" in the chat bar (SAY; you send it or not).
+func run_cel(cd: Dictionary) -> String:
+	if cd.has("why"):
+		return String(cd["why"])
+	var ts = _town_search()
+	var ps = _place_search()
+	var sc := get_tree().current_scene if is_inside_tree() else null
+	var pl = sc.get("player") if sc else null
+	if (ts == null and ps == null) or not (pl is Node3D):
+		return "Nowhere to put a cel down here: the town and its places keep them."
+	var q := String(ts.qing) if ts != null else String(ps.qing)
+	var where := "town" if ts != null else String(ps.place)
+	var at := (pl as Node3D).global_position
+	if ts != null:
+		at -= (sc.get("core") as Node3D).global_position  # the town's cels lie from the Core
+	var w := Session.wallet
+	var left := CelDrop.load_left(w)
+	if String(cd["op"]) == "take":
+		var e := CelDrop.nearest(left, q, where, Vector2(at.x, at.z), int(cd["n"]))
+		if e.is_empty():
+			return "No cel of yours lies within %d m here." % int(CelDrop.TAKE_M)
+		if not Levels.tool_run():
+			CelDrop.save_left(w, CelDrop.take(left, e))
+		get_tree().call_group("cel_marks", "refresh")
+		bear_say([{"text": "You pick up %s. It's in your pack again (%s)." % [String(e["name"]), ControlsHelp.key_of("pack")], "source": "this computer"}])
+		return ""
+	var c := CelDrop.pick(TownFinds.all_found(w), left, int(cd["n"]), ts.qing if ts != null else q)
+	if c.has("why"):
+		return String(c["why"])
+	if not Levels.tool_run():
+		CelDrop.save_left(w, CelDrop.put(left, c, q, where, at, int(Time.get_unix_time_from_system())))
+	get_tree().call_group("cel_marks", "refresh")
+	bear_say([{"text": "You put %s down here. It lies here until you take it (“> take cel %d”)." % [String(c["name"]), int(c["n"])], "source": "this computer"}])
+	if "say" in modes() and hud != null and bar_allowed():  # the free line, never a room line on chain unless you post it
+		set_mode("say")
+		hud.bar.open.call_deferred(CelDrop.line_of(c))
+	return ""
 
 
 ## WP 17.2: the town's TownSearch when the scene in play has one (the territory), else null.

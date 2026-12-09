@@ -21,11 +21,18 @@ extends RefCounted
 ## and how many of her cels it has found (ids from TownObjects and a count: never which cels, never where they hide).
 ## A party is drawn to what none of its members has examined: those motes glow brighter (TownSearch).
 ##
+## The errand (WP 20.11, LEARNINGS §130, `Errand`): a party of three shares one errand (the key · the lock · the route);
+## each member reports the op names of the steps it has taken. The server keeps them per member, checks only that a step
+## is the sender's (Errand.roles) and in order (Errand.may), and passes them on; an undo takes back the sender's own
+## last step, never another's (her "undo isolated"). A change of members starts the errand over. A member's word,
+## never proven, never stored past the party.
+##
 ##   C_PARTY_LEAVE (client → server) [62] json {}                          "I go alone"
 ##   C_PARTY_MARK  (client → server) [63] json {di, dj} | {clear: true}    "this cell, friends" (feature "muster")
 ##   C_PARTY_TURN  (client → server) [64] json {tx}                        "my siege turn's tx" (feature "siege")
 ##   C_PARTY_FINDS (client → server) [81] json {seen: [object id], cels}   "what I have looked at here" (feature "pull")
-##   S_PARTY       (server → member) [122] json {party: {id, qing, members: [{w, n, seen?, cels?}], mark?: {di, dj, by},
+##   C_PARTY_ERRAND(client → server) [82] json {op} | {undo: true}         "my errand step" / "take mine back" ("errand")
+##   S_PARTY       (server → member) [122] json {party: {id, qing, members: [{w, n, seen?, cels?, ops?}], mark?: {di, dj, by},
 ##                                                       turns?: [{w, tx}]}}
 ##                                                                         (members [] = no party)
 ##
@@ -35,11 +42,13 @@ const C_PARTY_LEAVE := 62
 const C_PARTY_MARK := 63
 const C_PARTY_TURN := 64
 const C_PARTY_FINDS := 81
+const C_PARTY_ERRAND := 82
 const S_PARTY := 122
 ## Listed in S_WELCOME "features": "party" = forms parties (C_PARTY_LEAVE), "muster" = keeps a party's mark (C_PARTY_MARK),
-## "siege" passes turns on (C_PARTY_TURN), "pull" shares what members have looked at (C_PARTY_FINDS).
-const FEATURES := ["party", "muster", "siege", "pull"]
-const SIZES := {C_PARTY_LEAVE: 32, C_PARTY_MARK: 64, C_PARTY_TURN: 128, C_PARTY_FINDS: 384}
+## "siege" passes turns on (C_PARTY_TURN), "pull" shares what members have looked at (C_PARTY_FINDS), "errand" keeps a
+## party's errand steps (C_PARTY_ERRAND).
+const FEATURES := ["party", "muster", "siege", "pull", "errand"]
+const SIZES := {C_PARTY_LEAVE: 32, C_PARTY_MARK: 64, C_PARTY_TURN: 128, C_PARTY_FINDS: 384, C_PARTY_ERRAND: 48}
 const TURNS_MAX := 12      ## reported turns kept per siege (2 × MAX turns, with room for a few out of turn)
 const MARK_HALF := 4       ## the war table's board: 9 × 9 cells round the QING's centre (WorldRules.BOARD_HALF)
 
@@ -75,6 +84,11 @@ static func turn_msg(tx: String) -> PackedByteArray:
 static func finds_msg(seen: Array, cels: int) -> PackedByteArray:
 	var f := finds_of({"seen": seen, "cels": cels})
 	return NetProto.json_msg(C_PARTY_FINDS, f if not f.is_empty() else {"seen": [], "cels": 0})
+
+
+## "My errand step" (an Errand.OPS name), or "take my last one back".
+static func errand_msg(op: String, undo: bool = false) -> PackedByteArray:
+	return NetProto.json_msg(C_PARTY_ERRAND, {"undo": true} if undo else {"op": op})
 
 
 ## Pure: a finds body → {seen: [known TownObjects ids, sorted, once each], cels: 0…TownFinds.COUNT}; {} when malformed.
@@ -179,6 +193,12 @@ static func clean(b: Dictionary) -> Dictionary:
 				if not f.is_empty():
 					row["seen"] = f["seen"]
 					row["cels"] = f["cels"]
+			if m.has("ops") and m["ops"] is Array:
+				var ops: Array = []
+				for o in m["ops"]:
+					if o is String and String(o) in Errand.OPS and not String(o) in ops:
+						ops.append(String(o))
+				row["ops"] = ops  # op names only: a member's word (Errand)
 			out.append(row)
 			if out.size() >= MAX:
 				break
@@ -249,6 +269,7 @@ func join(wallet: String, name: String, room: String, now: float) -> Array:
 		parties[target] = {"id": target, "qing": q, "members": [], "names": {}, "formed": now, "open_until": now + WINDOW_S}
 	(parties[target]["members"] as Array).append(w)
 	parties[target]["names"][w] = name
+	parties[target].erase("ops")  # new members, new roles: the errand starts over (Errand)
 	of[w] = target
 	if not changed.has(target):
 		changed.append(target)
@@ -269,6 +290,7 @@ func leave(wallet: String, _now: float) -> Array:
 	(p["members"] as Array).erase(w)
 	(p["names"] as Dictionary).erase(w)
 	(p.get("finds", {}) as Dictionary).erase(w)
+	p.erase("ops")  # the errand starts over with the members left
 	if (p["members"] as Array).size() <= 1:
 		last_members[pid] = (p["members"] as Array).duplicate()
 		for m in p["members"]:
@@ -289,11 +311,14 @@ func notice(pid: String, gone: String = "") -> Array:
 	var p: Dictionary = parties[pid]
 	var ms: Array = []
 	var fs: Dictionary = p.get("finds", {})
+	var es: Dictionary = p.get("ops", {})
 	for m in p["members"]:
 		var row := {"w": m, "n": String(p["names"].get(m, ""))}
 		if fs.has(m):
 			row["seen"] = (fs[m]["seen"] as Array).duplicate()
 			row["cels"] = int(fs[m]["cels"])
+		if es.has(m):
+			row["ops"] = (es[m] as Array).duplicate()
 		ms.append(row)
 	var to2: Array = (p["members"] as Array).duplicate()
 	if gone != "":
@@ -351,6 +376,33 @@ func finds(wallet: String, f: Dictionary, _now: float) -> Array:
 		return []
 	p["finds"][w] = f
 	return [pid] if (p["members"] as Array).size() >= 2 else []
+
+
+## `wallet` takes an errand step (body {op}) or takes its own last one back ({undo: true}). [pid] when it changed, else []
+## (no party of three, not the sender's step, out of order, or nothing to undo). Kept per member while the party lasts.
+func errand(wallet: String, body: Dictionary, _now: float) -> Array:
+	var w := wallet.to_lower()
+	var pid: String = of.get(w, "")
+	if pid == "" or not parties.has(pid) or body.is_empty():
+		return []
+	var p: Dictionary = parties[pid]
+	var r := Errand.roles(String(p["qing"]), pid, p["members"])
+	if r.is_empty():
+		return []
+	if not p.has("ops"):
+		p["ops"] = {}
+	var mine: Array = (p["ops"] as Dictionary).get(w, [])
+	if body.get("undo", false) == true:
+		if mine.is_empty():
+			return []
+		p["ops"][w] = Errand.undo(mine)  # her "undo isolated": only the sender's own last step
+		return [pid]
+	var op := String(body.get("op", ""))
+	if Errand.may(r, w, op, p["ops"]) != "":
+		return []
+	mine.append(op)
+	p["ops"][w] = mine
+	return [pid]
 
 
 ## `wallet` reports a siege turn's tx (only with a mark: the siege is at the mark). [pid] when kept, else [].

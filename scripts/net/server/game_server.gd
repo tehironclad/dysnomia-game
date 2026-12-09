@@ -598,6 +598,12 @@ func _handle(p: Peer, msg: PackedByteArray, now: float) -> void:
 				return
 			if p.wallet != "":  # WP 18.6: object ids and a count, passed to the party; nothing kept past it
 				_party_tell(party.finds(p.wallet, NetParty.finds_of(NetProto.json_body(msg)), _now()))
+		NetParty.C_PARTY_ERRAND:
+			if not p.b_ctrl.take(now):
+				_throttled(p, now)
+				return
+			if p.wallet != "":  # WP 20.11: an errand step's name (or an undo of your own), checked for role and order only
+				_party_tell(party.errand(p.wallet, Errand.body_of(NetProto.json_body(msg)), _now()))
 		NetJukebox.C_SONG:
 			_song(p, msg, now)
 		NetJukebox.C_DJ:

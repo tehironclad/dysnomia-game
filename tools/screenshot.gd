@@ -89,6 +89,9 @@ var _siege := -1  # --siege=<n>: the siege panel over the war table, a PREVIEW p
 var _world_board := false  # --world-board: PREVIEW pillars and a keep on the WORLD lattice (nothing read)
 var _muster := ""  # --muster=<di>,<dj>: a PREVIEW party here whose mark is that cell (the war table; nothing sent)
 var _party := ""  # --party=<name>,<name>: a PREVIEW party in the dock + its room line (no server, nothing sent)
+var _errand := "-"  # WP 20.11: --errand[=<op>,<op>…]: a PREVIEW party of three here with those steps taken (the tracker's line, /errand's
+                    # words); --cel-drop: a PREVIEW cel card put down in front of you (nothing stored, nothing sent)
+var _cel_drop := false
 var _chat_replay := 0  # replay the room's last N real lines as new (bubbles, echoes rising, feed rows)
 var _field_search := ""
 var _field_filter: Array = []
@@ -190,6 +193,10 @@ func _initialize() -> void:
 			_alias = a.substr(8)
 		elif a.begins_with("--party="):
 			_party = a.substr(8)
+		elif a == "--errand" or a.begins_with("--errand="):
+			_errand = a.substr(9) if a.begins_with("--errand=") else ""
+		elif a == "--cel-drop":
+			_cel_drop = true
 		elif a.begins_with("--muster="):
 			_muster = a.substr(9)
 		elif a.begins_with("--siege="):
@@ -578,6 +585,8 @@ func _run() -> void:
 		await _alerts_preview()
 	if _seek != "":
 		await _seek_preview()
+	if _errand != "-" or _cel_drop:
+		await _errand_preview()
 	if _console != "-":
 		await _console_preview()
 	if _plate:
@@ -871,6 +880,52 @@ func _hall_react_preview() -> void:
 	current_scene.react(current_scene.chat_ctl.lines[-1])
 	print("[shot] hall-react: replayed the newest line, block %d" % int(current_scene.chat_ctl.lines[-1]["block"]))
 	for i in _hall_react:
+		await process_frame
+
+
+## WP 20.11: a PREVIEW party of three in this town (you + two members nobody owns), the steps in --errand taken by whoever
+## holds them; the tracker's line and /errand's words through the chat bar's verb path. --cel-drop: a PREVIEW cel card
+## 2 m in front of you. Nothing is sent or stored.
+func _errand_preview() -> void:
+	for i in 40:
+		await process_frame
+	var net = root.get_node("Net")
+	var me := String(root.get_node("Session").wallet)
+	me = me.to_lower() if me != "" else "0x" + "0".repeat(40)
+	var q := String(root.get_node("GameManager").territory_address).to_lower()
+	if _errand != "-":
+		var ws := [me, "0x" + "01".repeat(20), "0x" + "02".repeat(20)]  # PREVIEW members: not wallets anyone owns
+		var E = load("res://scripts/world/rooms/errand.gd")
+		var r: Dictionary = E.roles(q, "preview", ws)
+		var ops := {}
+		for w in ws:
+			ops[w] = []
+		for op in _errand.split(",", false):
+			for w in r:
+				if op in (E.OPS_OF[String(r[w])] as Array):
+					(ops[w] as Array).append(op)
+		var ms: Array = []
+		var names := ["you", "friend", "friend 2"]
+		for i in 3:
+			ms.append({"w": ws[i], "n": names[i], "ops": ops[ws[i]]})
+		net.party = {"id": "preview", "qing": q, "members": ms}
+		net.party_changed.emit(net.party)
+		if "r1" in _errand.split(","):
+			net.route_resume()
+		print("[shot] errand: you are the %s · %s" % [String(r.get(me, "—")), E.status_line(E.plan(q, "preview", ws), ops, me)])
+		root.get_node("ChatFeed").call("submit", "/errand")
+	if _cel_drop and current_scene and current_scene.get("player") is Node3D:
+		var pl: Node3D = current_scene.get("player")
+		var marks = current_scene.find_child("CelMarks", true, false)
+		if marks:
+			var fwd := -pl.global_transform.basis.z
+			var at := pl.global_position + Vector3(fwd.x, 0.0, fwd.z).normalized() * 2.0
+			var parent := marks.get_parent() as Node3D
+			if parent:
+				at -= parent.global_position
+			marks.call("_card", {"n": 3, "name": "PREVIEW · cel 3 · Chironex", "x": at.x, "y": at.y, "z": at.z})
+			print("[shot] cel-drop: a PREVIEW card at %s" % str(at))
+	for i in 60:
 		await process_frame
 
 
