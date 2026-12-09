@@ -34,13 +34,11 @@ var court: AuncientCourt
 var _fiction: FictionPanel
 var _near_terminal := false
 var machine: AntikytheraMachine
-var _spot := ""            ## seal | terminal | crank | lift_down | lift_up | lift_call | ""
-var _riding := false
-var _ride_t := 0.0
-var _ride_down := true
-var _ride_carry := false   ## the player rides (false: the lift comes to them empty)
+var _spot := ""            ## seal | terminal | crank | lift | moniac | court | ""
+var _lift_text := ""
+var _lift_shown := ""
 var _head_t := 0.0
-const LIFT_GAP := [14, 15]  ## the rail segments left out at her machine's lift (160°)
+const LIFT_GAP := [14]      ## the rail segment left out at her machine's lift (157.5°): its landing doors stand there
 
 
 func _ready() -> void:
@@ -77,6 +75,7 @@ func _ready() -> void:
 	machine = AntikytheraMachine.new()
 	add_child(machine)
 	machine.build(QfnPackage.of(Registry.get_territory(GameManager.territory_address)).get("edo"))
+	machine.lift.arrived.connect(_on_lift_arrived)
 	Session.changed.connect(_wind_court)
 	_wind_court()
 	for a in OS.get_cmdline_user_args():
@@ -100,7 +99,9 @@ func _ready() -> void:
 ## Fixed views for tools/screenshot.gd: --view=court.
 const VIEWS := {"court": [Vector3(-3.4, 2.4, -3.6), Vector3(-9.6, 1.6, -11.0)],
 	"antikythera": [Vector3(1.5, -3.6, 8.5), Vector3(-1.0, -2.9, -3.0)],
-	"antikythera_deck": [Vector3(-9.0, -3.4, 5.5), Vector3(-3.5, -3.0, -3.5)],
+	"antikythera_deck": [Vector3(-6.0, -3.4, 8.6), Vector3(-3.5, -3.0, -3.5)],  # off the lift's shaft (157.5°, r 10.45)
+	"lift": [Vector3(-4.2, 1.7, 1.7), Vector3(-9.6, 1.3, 4.0)],             # the lift's platform doors (WP 19.1)
+	"lift_deck": [Vector3(-5.2, -3.5, 1.0), Vector3(-9.6, -3.9, 4.0)],      # its doors at her deck
 	"antikythera_top": [Vector3(0.0, 4.2, 6.5), Vector3(0.0, -2.4, -2.5)],
 	"crank": [Vector3(-2.2, 1.9, 1.4), Vector3(-4.85, 0.6, -2.0)]}
 
@@ -117,6 +118,8 @@ func _apply_view() -> void:
 	add_child(cam)
 	cam.look_at_from_position(VIEWS[view][0], VIEWS[view][1])
 	cam.current = true
+	if view.begins_with("lift") and machine and machine.lift:
+		machine.lift.park(0 if view == "lift_deck" else 1)
 
 
 func _environment() -> void:
@@ -311,25 +314,21 @@ func _process(delta: float) -> void:
 	if _head_t <= 0.0 and machine:
 		_head_t = 10.0
 		_tick_head()
-	if _riding:
-		_ride_tick(delta)
-		return
 	if player == null or _side_open() or (chat_ctl and chat_ctl.is_open()) or _near_exit:
 		return
 	var s := _spot_at(player.global_position)
 	_near_seal = s == "seal"
 	_near_terminal = s == "terminal"
-	if s != _spot:
+	if s != _spot or (s == "lift" and _lift_text != _lift_shown):
 		_spot = s
+		_lift_shown = _lift_text if s == "lift" else ""
 		var k := ControlsHelp.key_of("interact")
 		var t := ""
 		match s:
 			"seal": t = "%s  read the seal" % k
 			"terminal": t = "%s  use the terminal" % k
 			"crank": t = "%s  turn her Antikythera's crank: your nine numbers, one block" % k
-			"lift_down": t = "%s  lift down into her machine" % k
-			"lift_up": t = "%s  lift up to the platform" % k
-			"lift_call": t = "%s  call the lift" % k
+			"lift": t = _lift_text
 			"moniac": t = "%s  work her MONIAC's valves: bring her chambers to their heads" % k
 			"court": t = "%s  her Court: wind her bears, the Judge's Beat, dance" % k
 		PromptFade.set_text(prompt_label, t)
@@ -420,15 +419,13 @@ func _spot_at(p: Vector3) -> String:
 			return "crank"
 		if xz.distance_to(Vector2(COURT_AT.x, COURT_AT.z)) < 5.5:
 			return "court"
-	if machine:
-		var lc := machine.lift_centre()
-		var d := xz.distance_to(Vector2(lc.x, lc.z))
-		var up_here := p.y > -1.0
-		if d < AntikytheraMachine.LIFT_PAD_R + (0.2 if not up_here else 0.0) or (up_here and d < AntikytheraMachine.LIFT_PAD_R + 1.4):
-			if up_here:
-				return "lift_down" if not machine.lift_down else "lift_call"
-			return "lift_up" if machine.lift_down else "lift_call"
-		if not up_here:
+	if machine and machine.lift:
+		machine.lift.bind(null, player)
+		var f := machine.lift.focus(p)
+		if String(f["act"]) != "" and float(f["d"]) < 2.2:
+			_lift_text = String(f["text"])
+			return "lift"
+		if p.y < -1.0:
 			return "moniac"  # on the deck among her chambers: her MONIAC, by hand
 	return ""
 
@@ -467,38 +464,10 @@ func _tick_head() -> void:
 		machine.set_head(h)
 
 
-func _start_ride(down: bool, carry: bool) -> void:
-	_riding = true
-	_ride_t = 0.0
-	_ride_down = down
-	_ride_carry = carry
-	_spot = "?"
-	PromptFade.set_text(prompt_label, "")
-	if carry:
-		player.set_physics_process(false)
-		player.velocity = Vector3.ZERO
-
-
-func _ride_tick(delta: float) -> void:
-	_ride_t += delta
-	var h := -AntikytheraMachine.DECK_Y
-	var T := LandmarkPlan.lift_duration(h)
-	var d := LandmarkPlan.lift_travel(minf(_ride_t, T), h)
-	var y := -d if _ride_down else -h + d
-	var lc := machine.lift_centre()
-	machine.lift.position = Vector3(lc.x, y, lc.z)
-	if _ride_carry and is_instance_valid(player):
-		var at := player.global_position
-		var off := Vector2(at.x - lc.x, at.z - lc.z).limit_length(AntikytheraMachine.LIFT_PAD_R - 0.4)
-		player.global_position = Vector3(lc.x + off.x, y + 0.12, lc.z + off.y)
-	if _ride_t >= T:
-		_riding = false
-		machine.lift_down = _ride_down
-		if _ride_carry:
-			player.velocity = Vector3.ZERO
-			player.set_physics_process(true)
-			if _ride_down:
-				info_label.text = "Her Antikythera from below: nine wheels, her MONIAC chambers on their arbors. The plates say what turned each one."
+## The car opened at her deck with you in it: what you are looking at.
+func _on_lift_arrived(stop: int) -> void:
+	if stop == 0 and machine and machine.lift.rider_inside():
+		info_label.text = "Her Antikythera from below: nine wheels, her MONIAC chambers on their arbors. The plates say what turned each one."
 
 
 func _side_open() -> bool:
@@ -506,18 +475,16 @@ func _side_open() -> bool:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if _side_open() or _riding:
+	if _side_open():
 		return
-	if _spot in ["seal", "terminal", "crank", "lift_down", "lift_up", "lift_call", "moniac", "court"] and not _near_exit and event.is_action_pressed("interact") \
+	if _spot in ["seal", "terminal", "crank", "lift", "moniac", "court"] and not _near_exit and event.is_action_pressed("interact") \
 			and not panel_open() and not (chat_ctl and chat_ctl.is_open()):
 		get_viewport().set_input_as_handled()
 		match _spot:
 			"seal": _open_seal()
 			"terminal": _open_terminal()
 			"crank": _crank()
-			"lift_down": _start_ride(true, true)
-			"lift_up": _start_ride(false, true)
-			"lift_call": _start_ride(not machine.lift_down, false)
+			"lift": machine.lift.use()
 			"moniac": open_her_game(_spot)
 			"court": open_court_desk()
 		return

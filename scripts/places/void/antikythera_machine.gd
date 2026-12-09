@@ -21,9 +21,9 @@ const SAROS_C := Vector2(4.85, -2.0)
 const GAP := 0.1
 ## The small wheels: [part, host (0 = Ա, 6 = Է), angle around the host (deg; x = cos, z = sin)].
 const SMALL := [[1, 0, 150.0], [2, 0, 180.0], [3, 0, 222.0], [4, 0, 95.0], [5, 6, 30.0], [7, 6, -40.0], [8, 6, 85.0]]
-const LIFT_ANGLE := 160.0
+const LIFT_ANGLE := 157.5   ## on one of the platform rail's 32 segments (the one left out for its doors)
 const LIFT_R := 10.45
-const LIFT_PAD_R := 1.45
+const LIFT_PAD_R := 1.75    ## the lift shaft's reach from its centre (a 2 m car's shaft, to its corners)
 const CRANK_REACH := 1.9
 const BRONZE := Color("#b08d57")
 const BRONZE_DARK := Color("#6e5333")
@@ -36,8 +36,7 @@ var plates: Array = []     # Label3D per part
 var fills: Array = []      # MeshInstance3D per part (the water), or null
 var heights: Array = []    # chamber height per part (0 = no tank)
 var crank_at := Vector3.ZERO
-var lift: Node3D
-var lift_down := false
+var lift: LiftCar          ## a bronze car you walk into (WP 19.1): the platform's rim (y 0) and her deck (DECK_Y)
 var reads: Array = []      # Antikythera.readings of the last crank
 var block := -1
 var busy := false
@@ -433,34 +432,16 @@ func _saros_dial(bronze: Material) -> void:
 
 func _lift() -> void:
 	var a := deg_to_rad(LIFT_ANGLE)
-	var c := Vector3(cos(a) * LIFT_R, 0.0, sin(a) * LIFT_R)
-	# Two bronze rails from the deck up past the platform.
-	for side in [-1.0, 1.0]:
-		var off: Vector3 = Vector3(-sin(a), 0, cos(a)) * float(side) * (LIFT_PAD_R + 0.12)
-		var rail := _cyl(0.05, 1.6 - DECK_Y, _bronze(BRONZE_DARK, 0.5))
-		rail.position = c + off + Vector3(0, (DECK_Y + 1.6) * 0.5, 0)
-		add_child(rail)
-	lift = AnimatableBody3D.new()
+	var c := lift_centre()
+	# A car in her bronze: both stops open toward the machine's axis (the platform above, her deck below)
+	lift = LiftCar.new()
 	lift.name = "Lift"
 	lift.position = c
+	lift.rotation.y = atan2(-cos(a), -sin(a))  # its +Z toward the axis
+	lift.setup(PackedFloat32Array([DECK_Y, 0.0]), PackedStringArray(["HER DECK", "THE PLATFORM"]), PackedInt32Array([1, 1]), Vector2(2.0, 2.0),
+		{"start": 1, "managed": true, "top_v": 2.0, "accent": BRONZE.lightened(0.35), "frame_mat": _bronze(BRONZE_DARK, 0.42),
+		"glass_mat": _glass_tint(Color(0.55, 0.75, 1.0, 0.16))})
 	add_child(lift)
-	var disc := _cyl(LIFT_PAD_R, 0.14, _glass_tint(Color(0.55, 0.75, 1.0, 0.45)))
-	disc.position.y = -0.07
-	lift.add_child(disc)
-	var ring := MeshInstance3D.new()
-	var t := TorusMesh.new()
-	t.inner_radius = LIFT_PAD_R - 0.05
-	t.outer_radius = LIFT_PAD_R + 0.03
-	ring.mesh = t
-	ring.material_override = _glow(BRONZE.lightened(0.3), 2.0)
-	lift.add_child(ring)
-	var cs := CollisionShape3D.new()
-	var sh := CylinderShape3D.new()
-	sh.radius = LIFT_PAD_R
-	sh.height = 0.14
-	cs.shape = sh
-	cs.position.y = -0.07
-	lift.add_child(cs)
 	var lab := Label3D.new()
 	lab.text = "LIFT · down into her machine"
 	lab.font = DeepFieldTheme.mono_font()
@@ -469,8 +450,13 @@ func _lift() -> void:
 	lab.billboard = BaseMaterial3D.BILLBOARD_FIXED_Y
 	lab.modulate = Color(0.8, 0.92, 1.0, 0.9)
 	lab.outline_size = 6
-	lab.position = c + Vector3(0, 2.0, 0)
+	lab.position = c + Vector3(0, LiftCar.CAR_H + 1.1, 0)
 	add_child(lab)
+
+
+## Is the car down at her deck (or on its way there)?
+func lift_is_down() -> bool:
+	return lift != null and lift.at == 0
 
 
 func lift_centre() -> Vector3:

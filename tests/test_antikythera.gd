@@ -104,6 +104,8 @@ func test_the_layout_holds_together() -> void:
 	var saros_r := Antikythera.radius(223)
 	var gap: float = (m.centres[0] as Vector2).distance_to(m.centres[6]) - hub_r - saros_r
 	check(gap > 2.0 * Antikythera.MODULE and gap < 0.5, "her 224 and 223 nearly touch: %.2f m" % gap)
+	var hx := m.lift.inner.x * 0.5 + 0.22
+	check(Vector2(hx, hx).length() <= AntikytheraMachine.LIFT_PAD_R, "LIFT_PAD_R reaches the shaft's corners")
 	m.free()
 
 
