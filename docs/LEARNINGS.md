@@ -4217,3 +4217,23 @@ player's own call of `AFFECTION.Upsilon(code, false)`, and the player keeps thei
   "QING   your LAU's: … (MAP, block N)" (`LauQingRead.cached`, asked once a run per LAU; a failed ask shows "—").
 - Shots: `--view=hud --session=0x… --open=mints`; `--lau-qing=none|blocked` previews that section (marked PREVIEW).
 - Tests: `tests/test_lau_qing.gd` (the real revert, a clean call, never a guess, the receipt, the errors' words).
+
+## 119. The Wire: every room from one read (2026-12-09, WP 20.2)
+
+- **The read** (`WireRead.read`): room lines are QING.Chat's `LogEvent(string,uint64,uint64,string)`
+  (`Contracts.TOPIC_ROOM_CHAT`, nothing indexed). One eth_getLogs with **no address** over ≈ 7 days (`Wire.WINDOW` = 60,480
+  blocks, sent as two halves), then only emitters in the registry are kept (anyone can emit the same event; they are counted
+  as "ignored", never shown). Her email of 28 Feb 2025 asks for "one event monitor". Live, 2026-12-09: 28 lines from 24 QINGs
+  in the week, 0 from other contracts; the call answers in under a second on rpc.pulsechain.com (it took 60,480 blocks at
+  once; a 500,000-block read returned 980 lines from 933 emitters).
+- **The backup node refuses it**: pulsechain-rpc.publicnode.com caps eth_getLogs at 50,000 blocks, refuses any read with no
+  address ("Please specify an address…") and any address list over 10 (HTTP 403, -32602). So when `Rpc` has failed over to it,
+  The Wire is "— (the node in use … refuses a read of every room at once)" (`WireRead.refusal`), never "quiet". The read does
+  NOT go through `LogScanner`: its halving on a refusal would shrink the shared `max_window` to 2,000 for the session. Note for
+  other readers: `Alerts`' multi-room tail sends address lists, which publicnode refuses past 10.
+- **Rows** (`Wire.digest`, pure): per QING its lines, speakers (name + Aura), first/last block, the newest line (name, text,
+  tx), newest first. Ages are "≈" from 10 s a block; the block is the fact (`Wire.tip`).
+- **Where**: the front door's "TALKING NOW" (four rows, Go warps; under the weather), Explore (`LivelyPick.pick(…, talk_rows)`:
+  players online first, then the QING that spoke last on chain, then a developed one), and the radar's DYSNOMIA mode with no
+  game server (ice dots sized by lines, "N spoke · 7 d"). One read is shared for 120 s (`WireRead.fresh`).
+- Tests: `tests/test_wire.gd` (real lines from Everest92's room, the filter, order, "—", LivelyPick, the backup's refusal).

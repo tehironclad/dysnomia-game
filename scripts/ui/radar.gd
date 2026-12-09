@@ -5,7 +5,8 @@ extends Control
 ##             other player the game server says is in this territory (RemotePlayer), clamped to the rim past range.
 ##   DYSNOMIA  the moon centred on this QING (its lat/lon, an orthographic view): a dot for every QING with players
 ##             online now, sized by how many, the busiest named underneath.
-## Presence is the game server's (off chain): "online now". With no server, both views say so and show only you.
+## Presence is the game server's (off chain): "online now". With no server, HERE says so and shows only you, and DYSNOMIA
+## shows the QINGs whose rooms spoke on chain in ≈ 7 days instead (The Wire, WP 20.2; ice dots sized by lines; "—" unread).
 
 const SIZE := 208.0
 const RANGE_M := 380.0          ## HERE: the rim's distance from you
@@ -46,6 +47,8 @@ func cycle() -> void:
 	c.save(CFG)
 	if mode == "dysnomia":
 		Net.ask_info()
+		if not Net.is_online():
+			WireRead.read()  # no server: the QINGs that spoke on chain (The Wire, WP 20.2)
 	queue_redraw()
 
 
@@ -53,10 +56,14 @@ func _process(delta: float) -> void:
 	if not visible:
 		return
 	if mode == "dysnomia":
+		if not Net.is_online() and WireRead.cached().is_empty():
+			WireRead.read()  # the first look offline (it reads once; a running read is not started again)
 		_info_t += delta
 		if _info_t > INFO_EVERY_S:
 			_info_t = 0.0
 			Net.ask_info()
+			if not Net.is_online() and not WireRead.fresh():
+				WireRead.read()
 	queue_redraw()
 
 
@@ -131,6 +138,9 @@ func _draw_dysnomia(c: Vector2, r: float) -> void:
 	var lon0 := deg_to_rad(float(here.get("lon", 0.0)))
 	draw_circle(c, r, Color("#2e1065", 0.25))
 	var counts := {}
+	var wire := {} if Net.is_online() else WireRead.cached()  # offline: room lines in ≈ 7 days stand in for players
+	for row in wire.get("rows", []) if bool(wire.get("ok", false)) else []:
+		counts[String(row["qing"])] = int(row["lines"])
 	for row in Net.room_counts():
 		var room := String(row.get("room", "")).to_lower()
 		var addr := room.split("/")[0]
@@ -154,7 +164,8 @@ func _draw_dysnomia(c: Vector2, r: float) -> void:
 		if far:
 			p = _clamp_r(c, r - 3.0, c + Vector2(x, -y).normalized() * r)
 		var n := int(counts[addr])
-		draw_circle(p, clampf(3.0 + n * 1.2, 3.0, 9.0), Color("#64e3a8", 0.45 if far else 0.95))
+		var dot := Color("#9ad8ff") if not wire.is_empty() else Color("#64e3a8")  # ice: room lines (chain); green: players (server)
+		draw_circle(p, clampf(3.0 + n * 1.2, 3.0, 9.0), Color(dot, 0.45 if far else 0.95))
 		if addr == qing:
 			draw_arc(p, 10.0, 0.0, TAU, 24, Color("#f9a8d4"), 1.5, true)
 	draw_arc(c, 6.0, 0.0, TAU, 24, Color("#f9a8d4", 0.9), 1.5, true)
@@ -165,7 +176,13 @@ func _draw_dysnomia(c: Vector2, r: float) -> void:
 	for addr in busiest.slice(0, 3):
 		top.append("%s %d" % [String(Registry.get_territory(addr).get("name", "")).trim_suffix(" QING"), int(counts[addr])])
 	if not Net.is_online():
-		_caption("DYSNOMIA · offline", "%s radar · no game server" % ControlsHelp.key_of("radar"))
+		if wire.is_empty():
+			_caption("DYSNOMIA · offline", "%s · room lines…" % ControlsHelp.key_of("radar"))
+		elif not bool(wire.get("ok", false)):
+			_caption("DYSNOMIA · offline", "%s · room lines —" % ControlsHelp.key_of("radar"))
+		else:
+			_caption("DYSNOMIA · %d spoke · 7 d" % counts.size(),
+				("lines: " + " · ".join(top)) if not top.is_empty() else "no room line on chain in ≈ 7 days")
 	else:
 		_caption("DYSNOMIA · %d in %d QING%s" % [total, counts.size(), "" if counts.size() == 1 else "s"],
 			(" · ".join(top)) if not top.is_empty() else "nobody else online right now")

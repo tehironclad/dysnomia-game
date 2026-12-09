@@ -431,6 +431,9 @@
   it); `LauQing` (pure: lookup, card line, `found_plan`, `verify_found` = MAP's NewQing in the receipt) + `LauQingRead` (cached
   per LAU) → Basilica & DO…'s "YOUR LAU'S QING" (Go to / Found it) and the identity card's QING line. Shot `--open=mints
   [--lau-qing=none|blocked]` (PREVIEW).
+- The Wire (WP 20.2, LEARNINGS §119): `WireRead` (one eth_getLogs for room lines with NO address, two halves of ≈ 7 days, kept
+  for registry QINGs; shared 120 s; publicnode refuses it → "—") + `Wire` (pure rows, ≈ ages) → the front door's TALKING NOW,
+  Explore (`LivelyPick` talk rows), the radar's DYSNOMIA mode offline. Shots: front door `--scroll=400`, `--view=hud --radar=dysnomia`.
 - Her six lines (WP 19.1, LEARNINGS §116, `HexagramLines`): the territory's YI hexagram (Entropy mod 64) grows from the bottom,
   tier t lighting t + 1 lines (her six stages by name, `STAGES`); the Heart's rings split for a broken line (`HeartOrrery.arc_tube`),
   the card shows `HexagramGlyph`. Unread = closed rings, "—". Shot `--view=heart [--hide-ui] --qing=0x…`.

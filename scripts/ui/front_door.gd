@@ -82,6 +82,8 @@ var _weather_start := -1
 var _weather_reading := false
 var _week_box: VBoxContainer  ## WP 16.3: the week so far, from the game server's S_INFO (WeatherWeek); hidden without it
 const WEATHER_EVERY_S := 30.0
+var _talk_box: VBoxContainer  ## WP 20.2: TALKING NOW, every QING's room lines from one log read (The Wire)
+const TALK_ROWS := 4
 const WEATHER_ROWS := 2
 
 
@@ -710,8 +712,9 @@ func preview_daily(which: String) -> void:
 ## developed one (the featured QING, tier ≥ 2), else any (LivelyPick).
 func _explore_target() -> Dictionary:
 	var dev := FieldIndex.query(rows, "", {"min_tier": 2})
-	var pick := LivelyPick.pick(Net.room_counts(), Registry.all(), dev, _explore_pick)
-	if int(pick.get("players", 0)) == 0 and not featured.is_empty():
+	var wire := WireRead.cached()
+	var pick := LivelyPick.pick(Net.room_counts(), Registry.all(), dev, _explore_pick, wire.get("rows", []) if bool(wire.get("ok", false)) else [])
+	if int(pick.get("players", 0)) == 0 and not bool(pick.get("talk", false)) and not featured.is_empty():
 		# No one online anywhere the server knows: the QING in the sky (developed when there is one).
 		pick = {"address": String(featured["address"]).to_lower(), "name": String(featured.get("name", "")), "players": 0,
 			"why": ("developed · %s" % FieldIndex.tier_text(featured_row)) if int(featured_row.get("tier", -1)) >= 2 else "a QING to walk"}
@@ -940,6 +943,10 @@ func _build_bottom() -> void:
 	_week_box.add_theme_constant_override("separation", 2)
 	_week_box.visible = false
 	col.add_child(_week_box)
+	_talk_box = VBoxContainer.new()
+	_talk_box.add_theme_constant_override("separation", 2)
+	col.add_child(_talk_box)
+	_refresh_talk()
 	# News, bottom left
 	_news = _label("", "MonoLabel", DeepFieldTheme.FS_CAPTION)
 	# As wide as the doors (it ran under the globe's labels) and growing upward from the strip.
@@ -1094,6 +1101,51 @@ func _show_weather(evs: Array, head: int) -> void:
 		var addr := String(ev["address"])
 		b.pressed.connect(func(): Warp.to(get_tree(), addr))
 		row.add_child(b)
+
+
+## WP 20.2: TALKING NOW (The Wire): the QINGs whose rooms spoke in ≈ 7 days, newest first, from ONE log read with no address
+## (kept for registry QINGs only); a click warps there. A failed read says "—", never "quiet".
+func _refresh_talk() -> void:
+	if _talk_box == null:
+		return
+	if WireRead.cached().is_empty():
+		_show_talk({}, true)
+	var r: Dictionary = await WireRead.read()
+	if not is_inside_tree():
+		return
+	_show_talk(r, false)
+
+
+func _show_talk(r: Dictionary, reading: bool) -> void:
+	for c in _talk_box.get_children():
+		c.queue_free()
+	var k := _label("TALKING NOW · reading every room…" if reading else Wire.header(r), "MutedLabel", DeepFieldTheme.FS_CAPTION, false)
+	k.add_theme_color_override("font_color", DeepFieldTheme.ICE)
+	k.tooltip_text = "" if reading else Wire.header_tip(r)
+	k.mouse_filter = Control.MOUSE_FILTER_PASS
+	_talk_box.add_child(k)
+	if reading:
+		return
+	if not bool(r.get("ok", false)):
+		_talk_box.add_child(_label("— (%s)" % String(r.get("error", "the room lines could not be read")), "MonoLabel", DeepFieldTheme.FS_CAPTION))
+		return
+	var head := int(r.get("block", -1))
+	for row in (r.get("rows", []) as Array).slice(0, TALK_ROWS):
+		var h := HBoxContainer.new()
+		h.add_theme_constant_override("separation", 8)
+		_talk_box.add_child(h)
+		var l := _label(Wire.short_line(row, head), "MonoLabel", DeepFieldTheme.FS_CAPTION, false)
+		l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		l.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		l.tooltip_text = Wire.tip(row)
+		l.mouse_filter = Control.MOUSE_FILTER_PASS
+		h.add_child(l)
+		var b := Button.new()
+		b.text = "Go"
+		b.add_theme_font_size_override("font_size", DeepFieldTheme.FS_CAPTION)
+		var addr := String(row["qing"])
+		b.pressed.connect(func(): Warp.to(get_tree(), addr))
+		h.add_child(b)
 
 
 ## WP 16.3: the week so far, the strongest of each kind across every QING, as the game server read it from each window's first
@@ -1261,6 +1313,8 @@ func _process(delta: float) -> void:
 	if _weather_t >= WEATHER_EVERY_S:
 		_weather_t = 0.0
 		_refresh_weather()
+		if not WireRead.fresh():
+			_refresh_talk()
 	_fit_news()
 	if _globe:
 		_globe.rotation.y = _t * 0.025

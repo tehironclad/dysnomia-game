@@ -3,7 +3,8 @@ extends RefCounted
 ## Where "Explore" lands (2026-11-30): somewhere alive. First the known QING with
 ## the most players online now, from the game server's own counts (S_INFO
 ## `rooms`: [{room, players}], a room being a QING address or "<qing>/<place>";
-## both count toward the QING); else a developed one (tier ≥ 2 in the
+## both count toward the QING); else the QING that spoke last on chain (The Wire,
+## WP 20.2: its rows, newest first); else a developed one (tier ≥ 2 in the
 ## development snapshot); else any. Pure: the server's counts come in, a pick
 ## goes out; no counts = no "online" claim.
 
@@ -27,7 +28,7 @@ static func counts(rooms: Array, known: Dictionary) -> Dictionary:
 ## {address, name, why, players}: the busiest known QING, else a developed one (a row of
 ## `dev_rows`, each with "i" into `all` and a tier), else any of `all`; {} if `all` is empty.
 ## `rng_pick` breaks ties and picks among the fallbacks (the caller's random number).
-static func pick(rooms: Array, all: Array, dev_rows: Array, rng_pick: int) -> Dictionary:
+static func pick(rooms: Array, all: Array, dev_rows: Array, rng_pick: int, talk_rows: Array = []) -> Dictionary:
 	if all.is_empty():
 		return {}
 	var known := {}
@@ -45,6 +46,12 @@ static func pick(rooms: Array, all: Array, dev_rows: Array, rng_pick: int) -> Di
 		var q: Dictionary = all[int(known[best])]
 		return {"address": best, "name": String(q.get("name", best)), "players": best_n,
 			"why": "%d player%s online now" % [best_n, "" if best_n == 1 else "s"]}
+	for t in talk_rows:  # The Wire: newest first; only registry QINGs
+		var a := String(t.get("qing", "")).to_lower()
+		if known.has(a):
+			var q: Dictionary = all[int(known[a])]
+			return {"address": a, "name": String(q.get("name", a)), "players": 0, "talk": true,
+				"why": "the last room line on chain (block %d)" % int(t.get("last_block", -1))}
 	if not dev_rows.is_empty():
 		var r: Dictionary = dev_rows[absi(rng_pick) % dev_rows.size()]
 		var q: Dictionary = all[int(r["i"])]
