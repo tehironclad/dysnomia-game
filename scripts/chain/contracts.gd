@@ -97,6 +97,7 @@ const MAP_FIRST_BLOCK := 22813947
 const SELECTORS := {
 	# writes
 	"New(string,string)": "0x8c6dc5ec",  # LAUFactory
+	"Log(uint64,uint64,string)": "0xdaeee482",  # SHIO: a line in your journal (its owner only; WP 20.14)
 	"New(address)": "0xddb59200",  # MAP: found a token's QING (anyone; the caller is its staff). As an eth_call: the lookup (WP 20.13)
 	"Username(string)": "0xc6bf2b65",  # LAU, owner only, ≤12 chars
 	"Enter(address)": "0x37a2e752",  # CHO

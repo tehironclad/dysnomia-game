@@ -30,7 +30,7 @@ const root = path.resolve(__dirname, '..', '..');
 // Every function/event/error signature the game uses. Must mirror scripts/chain/contracts.gd.
 const SIGNATURES = {
   functions: [
-    'New(string,string)', 'New(address)', 'Username(string)', 'Enter(address)', 'Start(address,string,string)',
+    'New(string,string)', 'New(address)', 'Log(uint64,uint64,string)', 'Username(string)', 'Enter(address)', 'Start(address,string,string)',
     'Play(address)', 'Su(address)', 'Chat(address,string)', 'Join(address)', 'Chat(string)',
     'bouncer(address)', 'NoCROWS()', 'setCoverCharge(uint256)', 'setGuestlist(address)', 'removeGuest(address)',
     'setStaff(address,bool)', 'setBouncerDivisor(uint16)',

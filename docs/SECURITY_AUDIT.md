@@ -200,3 +200,9 @@ needs a funded wallet and is on `docs/WALLET_TESTS.md`.
   wallet), never an address from chat, server or site text, and only after the same call simulated cleanly from your wallet
   at a block. It moves no tokens (gas only); the receipt must carry MAP's own NewQing log naming your LAU, and MAP.New is
   read again (it must now name the QING) before the panel says it is done.
+
+## Your journal (WP 20.14, 2026-12-09, LEARNINGS §120)
+
+- "Write it" sends only `SHIO.Log(your Soul, your Aura, line)` to your own SHIO (LAU.On() read at a block, never an address
+  from chat, server or site text). It moves nothing (gas only). The line is public for good: the first click says so, the
+  second signs. The receipt must carry your SHIO's LogEvent with exactly those words before the panel says it is written.

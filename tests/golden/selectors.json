@@ -2,6 +2,7 @@
  "selectors": {
   "New(string,string)": "0x8c6dc5ec",
   "New(address)": "0xddb59200",
+  "Log(uint64,uint64,string)": "0xdaeee482",
   "Username(string)": "0xc6bf2b65",
   "Enter(address)": "0x37a2e752",
   "Start(address,string,string)": "0x78519019",

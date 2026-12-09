@@ -3,7 +3,7 @@ extends SceneTree
 ## run under xvfb-run with Vulkan, e.g. lavapipe; see CLAUDE.md).
 ##   godot --path . -s res://tools/screenshot.gd -- --out=/abs/shot.png
 ##       [--scene=<the main scene: the front door>] [--qing=0x…] [--frames=90] [--quality=0..3]
-##       [--session=0x…] [--open=su|beat|world|steward|fuel|venue|holdings|mints] (with --view=hud: a move's panel, previewed only)
+##       [--session=0x…] [--open=su|beat|world|steward|fuel|venue|holdings|mints|journal] (with --view=hud: a move's panel, previewed only)
 ##       [--photo] (a territory, no --view: photo mode, its frame and controls strip)
 ##       [--controls] (a territory: Settings with the Controls… key remapper open)
 ##       [--compact] (the compact HUD) · [--weather-board] (the front door: read this window's weather across the QINGs)
@@ -326,6 +326,8 @@ func _run() -> void:
 					break
 		elif _open in ["fuel", "venue"] and current_scene and current_scene.get("venue"):
 			current_scene.venue.call("open_" + _open)  # VenueActions: fuel the land / the bouncers' panel (read-only previews)
+		elif _open == "journal" and current_scene:
+			load("res://scripts/ui/journal_panel.gd").open_for(self)  # WP 20.14: read live for --session (nothing can be signed)
 		elif _open == "mints" and current_scene:
 			# Basilica & DO (LEARNINGS §103): read live for --session (view only: nothing can be signed)
 			var ml = load("res://scripts/ui/lau_mints_layer.gd").open(current_scene)

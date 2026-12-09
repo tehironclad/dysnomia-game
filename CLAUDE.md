@@ -434,6 +434,9 @@
 - The Wire (WP 20.2, LEARNINGS §119): `WireRead` (one eth_getLogs for room lines with NO address, two halves of ≈ 7 days, kept
   for registry QINGs; shared 120 s; publicnode refuses it → "—") + `Wire` (pure rows, ≈ ages) → the front door's TALKING NOW,
   Explore (`LivelyPick` talk rows), the radar's DYSNOMIA mode offline. Shots: front door `--scroll=400`, `--view=hud --radar=dysnomia`.
+- Your journal (WP 20.14, LEARNINGS §120): your SHIO's own `LogEvent(uint64,uint64,string)` lines (`Journal` pure, `JournalRead`:
+  LAU.On().Shio + one address getLogs) in `JournalPanel` (identity card "Journal…", `/journal`); a line of your own = `SHIO.Log(your
+  Soul, your Aura, line)` (owner only, public, two clicks). Shot `--view=hud --session=0x… --open=journal`.
 - Her six lines (WP 19.1, LEARNINGS §116, `HexagramLines`): the territory's YI hexagram (Entropy mod 64) grows from the bottom,
   tier t lighting t + 1 lines (her six stages by name, `STAGES`); the Heart's rings split for a broken line (`HeartOrrery.arc_tube`),
   the card shows `HexagramGlyph`. Unread = closed rings, "—". Shot `--view=heart [--hide-ui] --qing=0x…`.

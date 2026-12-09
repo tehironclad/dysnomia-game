@@ -45,6 +45,7 @@ var _connect: Button
 var _keep: Button
 var _holdings: HoldingsPanel  ## "Where to keep it": unfolds below (LEARNINGS §35)
 var _mints: Button  ## Basilica & DO (LEARNINGS §103): its own overlay
+var _journal: Button  ## WP 20.14: your journal (JournalPanel)
 const BODY_KINDS := ["male", "female"]
 
 
@@ -253,6 +254,13 @@ func _init() -> void:
 	_mints.visible = false
 	_mints.pressed.connect(func(): LauMintsLayer.open(self))
 	keep_row.add_child(_mints)
+	_journal = Button.new()
+	_journal.text = "Journal…"
+	_journal.tooltip_text = "Every line your contracts wrote about you (your SHIO's log), and a line of your own (public). /journal anywhere."
+	_journal.custom_minimum_size = Vector2(100, 32)
+	_journal.visible = false
+	_journal.pressed.connect(func(): JournalPanel.open_for(get_tree()))
+	keep_row.add_child(_journal)
 	_holdings = HoldingsPanel.new()
 	_holdings.visible = false
 	col.add_child(_holdings)
@@ -306,6 +314,35 @@ func _lau_qing_line(ps: PlayerState) -> String:
 		_lq_asking = ps.lau
 		_ask_lau_qing(ps.wallet, ps.lau)
 	return "QING   your LAU's: asking MAP…"
+
+
+var _jr_asking := ""  ## the LAU whose journal is being read (WP 20.14)
+var _jr_failed: Dictionary = {}
+
+
+## "journal  14 lines · newest: … (block N)" from JournalRead's cache; the first time, reads it and draws again.
+func _journal_line(ps: PlayerState) -> String:
+	if not ps.has_lau():
+		return "journal  — (kept by a LAU's SHIO: none yet)"
+	var r := JournalRead.cached(ps.lau)
+	if not r.is_empty():
+		return Journal.card_line(r)
+	if String(_jr_failed.get("lau", "")) == ps.lau.to_lower():
+		return Journal.card_line(_jr_failed)
+	if _jr_asking != ps.lau:
+		_jr_asking = ps.lau
+		_ask_journal(ps.wallet, ps.lau)
+	return Journal.card_line({})
+
+
+func _ask_journal(wallet: String, lau: String) -> void:
+	var r: Dictionary = await JournalRead.read(wallet, lau)
+	_jr_asking = ""
+	if not bool(r.get("ok", false)):
+		_jr_failed = r.duplicate()
+		_jr_failed["lau"] = lau.to_lower()
+	if is_inside_tree() and visible and Session.player != null and Session.player.lau == lau:
+		refresh()
 
 
 func _ask_lau_qing(wallet: String, lau: String) -> void:
@@ -379,6 +416,7 @@ func refresh() -> void:
 		_connect.visible = true
 		_keep.visible = false
 		_mints.visible = false
+		_journal.visible = false
 		_holdings.visible = false
 		return
 	emblem.visible = true
@@ -386,6 +424,7 @@ func refresh() -> void:
 	_keep.visible = true
 	_mints.visible = true
 	var ps: PlayerState = Session.player
+	_journal.visible = ps != null and ps.has_lau()
 	_show_emblem(w, ps)
 	if ps == null:
 		_name.text = "READING…"
@@ -414,6 +453,7 @@ func refresh() -> void:
 	trail_line += "\n" + _season_line(w, ps.block)
 	trail_line += "\n" + LauMints.card_line(ps)
 	trail_line += "\n" + _lau_qing_line(ps)
+	trail_line += "\n" + _journal_line(ps)
 	_lines.text = "wallet %s\nLAU    %s\nYUE    %s\nSoul %s · Aura %s\n%s\n%s\n%s\n%s\nblock %d" % [
 		AccessGates.short(w), AccessGates.short(ps.lau) if ps.has_lau() else "— (none registered)", AccessGates.short(ps.yue) if ps.has_yue() else "— (not started)",
 		ps.soul if ps.soul != "" else "—", ps.aura if ps.aura != "" else DeepField.aura(w), side_line, trait_line, larva_line, trail_line, ps.block]

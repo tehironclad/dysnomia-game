@@ -335,6 +335,9 @@ func run_verb(text: String) -> String:
 	if said == "/plate":  # WP 17.6: your printed plate, anywhere
 		PlatePanel.open_for.call_deferred(get_tree())
 		return ""
+	if said == "/journal":  # WP 20.14: every line your contracts wrote about you, anywhere
+		JournalPanel.open_for.call_deferred(get_tree())
+		return ""
 	var place := verb_place if verb_handler.is_valid() else ""
 	if said == "/dj" or said.begins_with("/dj "):  # WP 15.11: the booth of the place you are in
 		var booth := String(NetJukebox.BOOTH_OF_PLACE.get(place, ""))

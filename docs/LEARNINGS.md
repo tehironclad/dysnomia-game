@@ -4237,3 +4237,25 @@ player's own call of `AFFECTION.Upsilon(code, false)`, and the player keeps thei
   players online first, then the QING that spoke last on chain, then a developed one), and the radar's DYSNOMIA mode with no
   game server (ice dots sized by lines, "N spoke · 7 d"). One read is shared for 120 s (`WireRead.fresh`).
 - Tests: `tests/test_wire.gd` (real lines from Everest92's room, the filter, order, "—", LivelyPick, the backup's refusal).
+
+## 120. Your journal (2026-12-09, WP 20.14)
+
+- **What her contracts write about you**: your LAU's SHIO (`LAU.On()`'s fifth word, `QfnReader.shio_of`) emits
+  `LogEvent(uint64 Soul, uint64 Aura, string)`: the Void's topic (`TOPIC_VOID_CHAT`) from the SHIO's own address (the Void's
+  reader keeps Fomalhaute's only, so these never show there). Seen on 0x9753…9edb (LAU 0x9847…d7b9), 14 lines: "Added to
+  Yi.Nu" (Soul 0, Aura 0) and "Cone Installed In Zheng Sigma" in its birth tx, "Username set to s㉾vereign", then "Withdraw
+  Of <wei> <token> To <wallet>" for each LAU.Withdraw. Others in her code: "Alias[…] set to …", "Left Play". The SHIO
+  also logs OwnershipUpdate and Transfer (not read here).
+- **A line of your own**: `SHIO.Log(uint64 Soul, uint64 Aura, string)` (0xdaeee482): from the owner wallet it goes through
+  (≈ 33,344 gas, trace: one call, no subcalls); from anyone else it reverts `OwnableUnauthorizedAccount`. The game passes
+  your own Soul and Aura as read (`PlayerState.soul/aura`), never typed; lines are capped at 140 bytes (ours) and the
+  panel says before signing that the line is public for good.
+- **The rule** (`Journal`, pure): `parse`/`lines` (this SHIO + this topic only, de-duplicated, chain order), `kind_of` (her
+  openings → born/name/alias/withdraw/left, else "own"; the plain words are ours), `shown` (addresses shortened; the tooltip
+  keeps the line, tx, Soul and Aura), `card_line`, `write_plan`, `verify_write` (the receipt's SHIO log with these words).
+- **The read** (`JournalRead`): On() at the head, then the SHIO's lines over the whole chain in one eth_getLogs with its
+  address (as LauFinder does), else LogScanner windows from 22,000,000; cached per LAU for the run.
+- **Where**: `JournalPanel` (identity card "Journal…", `/journal` or `> journal` anywhere; newest first; Write it → two
+  clicks → simulate → sign → receipt → read again), the card's "journal  N lines · newest: …" line. Shot
+  `--view=hud --session=0x… --open=journal`.
+- Tests: `tests/test_journal.gd` (real lines: birth, username, withdraw; other emitters/topics; the card; the write + proof).
