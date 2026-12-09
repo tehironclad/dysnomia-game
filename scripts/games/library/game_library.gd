@@ -87,7 +87,7 @@ static func entries() -> Array:
 	for id in MidwayGame.GAMES:
 		var g: Dictionary = MidwayGame.GAMES[id]
 		out.append(_row("fair_" + id, title_case(String(g["title"])), "fair", String(g.get("how", "")), "ours", "", "stall:" + id,
-			Prices.cost_short(), "A play is %s (%s), or a strip of %d in one call. Free practice without a wallet. Scores post as room lines anyone can replay." % [
+			Prices.cost_short(), "A play is %s that %s; a strip of %d is one call. Free practice without a wallet. Scores post as room lines anyone can replay." % [
 				Prices.play_text(), Prices.mint_note(), Prices.STRIP_PLAYS], "fair:1", false, "its stall on the midway"))
 	for id: String in ["carousel", "wheel", "drop", "rocket"]:
 		var r: Dictionary = AttractionCatalog.ride(id)

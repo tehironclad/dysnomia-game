@@ -178,7 +178,7 @@ func _init() -> void:
 	_go.pressed.connect(_go_pressed)
 	gr.add_child(_go)
 	_say = _text(det, "", AWAY, dw)
-	var foot := _text(box, "Go only walks you there: each game sells its own ticket at its own counter.   ↑ ↓ choose · Enter goes · Esc closes · /games or the Esc menu opens this.", DeepFieldTheme.MUTED, W - 40)
+	var foot := _text(box, "Go only walks you there: each game mints its own ticket at its own counter.   ↑ ↓ choose · Enter goes · Esc closes · /games or the Esc menu opens this.", DeepFieldTheme.MUTED, W - 40)
 	foot.add_theme_font_size_override("font_size", DeepFieldTheme.FS_CAPTION)
 
 
