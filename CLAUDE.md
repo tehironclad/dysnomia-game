@@ -428,7 +428,7 @@
   a lift above `WALKUP` 4 storeys, else a spiral walk-up through storeys round a guarded well) → `TowerInterior` (lobby, slabs, curtain, furniture by storey kind, lift/stair, roof lookout), opened by
   `BarColumns.open_tower` within 9 m of a podium (one at a time; `bind(hud, player)`). Tower slots: `BarColumns.slot_of`/`width_for`
   (rings 36/47 m interleaved, `WALK` 2.5 m between podiums). Check `tools/probe_tower.gd`; shots `--view=tower_door|tower_in|
-  tower_floor|tower_up|tower_lift|tower_roof[:rank[:storey]]`. Furniture: Poly Haven CC0 in `assets/models/polyhaven/` (`tools/fetch_polyhaven.py`).
+  tower_floor|tower_up|tower_lift|tower_roof[:rank[:storey]]`. A walk-up offline: `tools/preview_build.gd -- --out=<png> --view=walkup|walkup_in|walkup_floor|walkup_up`. Furniture: Poly Haven CC0 in `assets/models/polyhaven/` (`tools/fetch_polyhaven.py`).
 - The Ledger Quarter (LEARNINGS §55): autoload `Ledger` books every `Wallet.tx_stage` write and lights her Cardinal
   Scheuchzer's four lamps (`Scheuchzer`: simulate · sign · receipt · re-read, her threats for failures; `ScheuchzerLamps`
   overlay). Her Post Office (`LedgerFront` at (32, 0), door "ledger"; `LedgerPlace`): the room's last 7 lines queue at

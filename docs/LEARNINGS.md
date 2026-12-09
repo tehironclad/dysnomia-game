@@ -4257,4 +4257,5 @@ walk up to opens, and every storey its bars give it is a floor you can stand on.
   by the glass, down, out, 20 m away it closes with its collider back; a 4-storey walk-up climbed past each storey's
   floor onto its roof deck; every storey's floor found by a ray where the plan puts it, in both.
   Shots: `--view=tower_door|tower_in|tower_floor|tower_up|tower_lift|tower_roof[:rank[:storey]]` (pinned open).
+  A walk-up without a territory that has one: `tools/preview_build.gd -- --view=walkup|walkup_in|walkup_floor|walkup_up`.
 - Still to come in 19.2: the landmark's floors, the arcade, post office and arena upper floors, the swap hall's mezzanine.

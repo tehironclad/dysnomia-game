@@ -2,7 +2,9 @@ extends SceneTree
 ## Renders the build kit (WP 19.1/19.7) in a studio: a straight StairKit flight, a spiral, a LiftCar with its doors
 ## open at the ground, and a row of BevelMesh boxes beside plain ones. Needs a GPU or xvfb + lavapipe:
 ##   VK_ICD_FILENAMES=/opt/lavapipe/lvp_icd.json xvfb-run -a -s "-screen 0 1280x720x24" godot --path . --resolution 1280x720 \
-##     -s res://tools/preview_build.gd -- --out=<abs png> [--view=wide|stair|spiral|lift|lift_in|boxes]
+##     -s res://tools/preview_build.gd -- --out=<abs png> [--view=wide|stair|spiral|lift|lift_in|boxes|walkup|walkup_in|walkup_floor|walkup_up]
+## The walkup views (WP 19.2) open a 4-storey walk-up (the leader of a board of 12, BarColumns) far off: from the plaza,
+## its lobby, its second storey from the front glass, and up its well.
 
 var _out := ""
 var _view := "wide"
@@ -72,6 +74,10 @@ func _build() -> void:
 	_cam = Camera3D.new()
 	_cam.fov = 55.0
 	world.add_child(_cam)
+	if _view.begins_with("walkup"):
+		_walkup(world)
+		_cam.current = true
+		return
 	match _view:
 		"stair":
 			_cam.look_at_from_position(Vector3(-2.0, 2.2, 4.5), Vector3(-6.0, 1.3, 0.0))
@@ -86,6 +92,62 @@ func _build() -> void:
 		_:
 			_cam.look_at_from_position(Vector3(2.0, 6.5, 14.0), Vector3(1.0, 1.2, 0.0))
 	_cam.current = true
+
+
+## A 4-storey walk-up opened (pinned) under a night sky: the camera by the view.
+func _walkup(world: Node3D) -> void:
+	var BC = load("res://scripts/world/core/bar_columns.gd")
+	var FK = load("res://scripts/world/funfair/fair_kit.gd")
+	var land := MeshInstance3D.new()
+	var lm := PlaneMesh.new()
+	lm.size = Vector2(400, 400)
+	land.mesh = lm
+	land.material_override = FK.paint(Color(0.2, 0.2, 0.22), 0.95, 0.0)
+	land.position = Vector3(-200.0, 0.0, 0.0)
+	world.add_child(land)
+	var cols: Node3D = BC.new()
+	cols.position = Vector3(-200.0, 0.0, 0.0)
+	world.add_child(cols)
+	cols.setup(Color("#7fd3ff"), func(_x, _z): return 0.0)
+	var rows: Array = [{"wallet": "0x3333333333333333333333333333333333333333", "yue": "", "hypobar": BigInt.from_decimal("300"), "epibar": BigInt.from_decimal("1")}]
+	for i in 11:
+		rows.append({"wallet": "0x%040x" % (0x4000 + i), "yue": "", "hypobar": BigInt.from_decimal("10"), "epibar": BigInt.from_decimal("1")})
+	cols.update_board(rows, 1, "")
+	cols.pinned = true
+	var it: Node3D = cols.open_tower("0x3333333333333333333333333333333333333333")
+	var r: Node3D = it.get_parent()
+	var p: Dictionary = it.plan
+	var pw: float = p["pw"]
+	var inner: float = float(p["levels"][1]["inner"])
+	var hole: float = float(p["stair"]["hole_r"])
+	_cam.fov = 70.0
+	match _view:
+		"walkup":
+			it.hold_door = true
+			_cam.global_position = r.to_global(Vector3(-4.0, 3.2, -pw * 0.5 - 9.0))
+			_cam.look_at(r.to_global(Vector3(0.0, 5.0, 0.0)))
+			_cam.fov = 60.0
+		"walkup_in":
+			it.preview_level = 0
+			_cam.global_position = r.to_global(Vector3(-pw * 0.5 + 0.55, 1.95, -pw * 0.5 + 0.55))
+			_cam.look_at(r.to_global(Vector3(0.6, 1.4, 0.4)))
+			_cam.fov = 78.0
+		"walkup_floor":
+			it.preview_level = 2
+			var y := float(p["levels"][2]["y"])
+			_cam.global_position = r.to_global(Vector3(inner * 0.36, y + 1.7, -inner * 0.42))
+			_cam.look_at(r.to_global(Vector3(-0.3, y + 0.6, 0.3)))
+			_cam.fov = 78.0
+		_:  # up the well from the first storey's way off
+			it.preview_level = 1
+			var y1 := float(p["levels"][1]["y"])
+			_cam.global_position = r.to_global(Vector3(0.0, y1 + 1.6, -hole - 0.6))
+			_cam.look_at(r.to_global(Vector3(0.0, y1 + 4.5, 0.2)))
+	var lamp := OmniLight3D.new()  # the studio's sun is far off: a little moonlight round the tower
+	lamp.position = r.to_global(Vector3(0.0, 14.0, -10.0)) - world.global_position
+	lamp.omni_range = 40.0
+	lamp.light_energy = 0.4
+	world.add_child(lamp)
 
 
 func _process(_delta: float) -> bool:
