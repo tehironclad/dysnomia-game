@@ -81,12 +81,12 @@ func _init() -> void:
 	right.custom_minimum_size = Vector2(620, 0)
 	right.add_theme_constant_override("separation", 8)
 	body.add_child(right)
-	info = mono(12)
+	info = mono(DeepFieldTheme.FS_CAPTION)
 	status = Label.new()
 	status.theme_type_variation = "MutedLabel"
 	status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	status.custom_minimum_size = Vector2(1000, 0)
-	result = mono(12)
+	result = mono(DeepFieldTheme.FS_CAPTION)
 	result.custom_minimum_size = Vector2(1000, 0)
 	buttons = HBoxContainer.new()
 	buttons.add_theme_constant_override("separation", 10)
@@ -114,13 +114,30 @@ func set_titles(title: String, sub: String) -> void:
 	_sub.text = sub
 
 
-func mono(size: int = 13) -> Label:
+## A mono line, never under the floor (DeepFieldTheme.FS_MIN).
+func mono(size: int = DeepFieldTheme.FS_CAPTION) -> Label:
 	var l := Label.new()
 	l.theme_type_variation = "MonoLabel"
-	l.add_theme_font_size_override("font_size", size)
+	l.add_theme_font_size_override("font_size", DeepFieldTheme.fs(size))
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	l.custom_minimum_size = Vector2(600, 0)
 	return l
+
+
+## One row of the list on the left: mono, FS_CAPTION, wrapped inside the list's
+## 390 px, so a long name or price never widens the panel past its 1040 px.
+func list_row(text: String, group: ButtonGroup, action: Callable) -> Button:
+	var b := Button.new()
+	b.toggle_mode = true
+	b.button_group = group
+	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	b.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	b.add_theme_font_override("font", DeepFieldTheme.mono_font())
+	b.add_theme_font_size_override("font_size", DeepFieldTheme.FS_CAPTION)
+	b.text = text
+	b.pressed.connect(action)
+	list.add_child(b)
+	return b
 
 
 func button(text: String, action: Callable, parent: Node = null) -> Button:

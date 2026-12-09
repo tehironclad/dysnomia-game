@@ -52,7 +52,7 @@ func setup(p_qing: String, p_place: String, p_asset: String, where: String) -> v
 	r2.add_child(al)
 	_amount = LineEdit.new()
 	_amount.placeholder_text = "e.g. 0.001"
-	_amount.custom_minimum_size = Vector2(200, 0)
+	_amount.custom_minimum_size = Vector2(190, 0)  # the row stays inside the 620 px column
 	_amount.text_submitted.connect(func(_t): _plan_trade())
 	r2.add_child(_amount)
 	button("Check", _plan_trade, r2)
@@ -89,16 +89,7 @@ func refresh() -> void:
 	var group := ButtonGroup.new()
 	for i in _items.size():
 		var it: Dictionary = _items[i]
-		var b := Button.new()
-		b.toggle_mode = true
-		b.button_group = group
-		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		b.add_theme_font_override("font", DeepFieldTheme.mono_font())
-		b.add_theme_font_size_override("font_size", DeepFieldTheme.FS_CAPTION)
-		b.text = item_line(it, rated != null, YueExchange.rated_block())
-		b.pressed.connect(_load_pair.bind(i))
-		list.add_child(b)
-		_rows.append(b)
+		_rows.append(list_row(item_line(it, rated != null, YueExchange.rated_block()), group, _load_pair.bind(i)))
 	if rated != null:
 		say("%d of %d territories have a market rate (%s). Pick one; this territory is first." % [rated.size(), Registry.count(), blk(YueExchange.rated_block())], OK)
 	await _load_pair(0)

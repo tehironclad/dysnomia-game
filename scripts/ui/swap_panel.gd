@@ -152,16 +152,7 @@ func _fill_list() -> void:
 	var group := ButtonGroup.new()
 	for i in board["tokens"].size():
 		var t: Dictionary = board["tokens"][i]
-		var b := Button.new()
-		b.toggle_mode = true
-		b.button_group = group
-		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		b.add_theme_font_override("font", DeepFieldTheme.mono_font())
-		b.add_theme_font_size_override("font_size", DeepFieldTheme.FS_CAPTION)
-		b.text = list_line(t, qing)
-		b.pressed.connect(_select.bind(i))
-		list.add_child(b)
-		_rows.append(b)
+		_rows.append(list_row(list_line(t, qing), group, _select.bind(i)))
 		_target.add_item(t["name"])
 		_target.set_item_disabled(i, t["best"] == "")
 
