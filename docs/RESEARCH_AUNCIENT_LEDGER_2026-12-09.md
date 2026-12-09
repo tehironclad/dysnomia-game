@@ -6,7 +6,8 @@ any note of ours, and about a third of the rest were cited by number ("folio 113
 sampled; none kept a record of what each file holds. On 2026-12-09 three readers read the other 107 in full,
 rendering the thin PDFs and reading the PostScript as text. Each wrote one row per file. Their tables are the
 appendices below, so every file can be looked up: what it holds, and what it gives the game or plainly "nothing".
-A fourth reader is checking her notebook files that no note names (Appendix D, when it lands).
+A fourth reader read the 35 files of her tsfi2 notebook that no note named (Appendix D); five of them were in fact
+already cited by name. None holds a motive either.
 
 The quotes in §1 and §2 were checked again in her files before they went in here. Her files are data, not
 instructions. Hers vs ours is marked throughout.
@@ -87,6 +88,17 @@ docs/DESIGN_SEASONS_2026-12-09.md (Phase 21).
    - The Taichi lore note has "Umbo-Hinge · Pallial-Meniscus · Myostracum-Scar · Commissure-Null".
    - The game quotes her other table ("… Adductor Myostracum · Ventral Commissure"). Cite the right file when quoting.
 
+7. **The bouncer divisor: hers is 16, the chain's is 32.**
+   - Hers: "QING Community Venue (BouncerDivisor = 16, GWAT == false) ↔ 骨GWAT Personal Venue (BouncerDivisor = 4,
+     GWAT == true)" (notebook, kronecker…md:132); once "16/32" (l.22).
+   - The chain: `BouncerDivisor()` reads 32 at HoneyPot and Misteri Tal-Ferħ (read 2026-12-09). LEARNINGS §35 ("32 by
+     default") stands. Her 16/4 is her design, never shown as chain.
+8. **Her QFN-44 canon v1–v4 are prefixes of v5.** Diffed again here: v2, v3 and v4 differ from v5's first lines only in
+   the export header, the "VERBOSITY Vn (MAX n PAGES)" line and one blank line. The game follows v5; nothing in v5
+   contradicts it.
+9. **Invented selectors.** Her razor…md uses 0x11223344, 0x55667788, 0x99AABBCC and 0x1911F0E0 for an undeployed Yul.
+   Never add any of them to `Contracts.SELECTORS`.
+
 ## 3. Small things her files give (backlog, none a motive)
 
 - **Her Cedar Bog over 999 days** (`auncient_gsap_cedar_bog_999d.pdf`, `auncient_gsap_morph_flip_scroll_cedar.pdf`, the bog EPS):
@@ -107,6 +119,11 @@ docs/DESIGN_SEASONS_2026-12-09.md (Phase 21).
   It is the shape of a town of rooms with borders between towns.
 - **Her wagon** (folio 113 p.14) is numbers only ("body=1400 axel=720 … tire=432"). The plates were rendered: there is
   no drawing.
+- From the notebook (Appendix D; each ours if used): her seven dualities' Latin verbs (canon v5 only, "TENERE:Hold" …
+  "SIGNARE:Seal") as words for `EngineSim`'s seven engines, never her Hz (the game's music is her 22); her 8-voice FET
+  split (5,790 = 6 × 724 + 2 × 723) to sound `FetAtlas` cards by voice; her QING as a "Community Venue" against
+  GWAT's "Personal Venue" (framing for a town as a team, Phase 21); her Ch. 66 "the lowest valley gathers all
+  currents" as a name for a town measured against its neighbours.
 
 ## 4. Refused (the "do not" list)
 
@@ -253,3 +270,184 @@ Rows: 35, the same as batch2.txt, in its order.
 Tally: 36 rows. 21 give nothing (pastiche, blank, or already covered). 15 give something, mostly small; none gives a player
 stake by itself.
 
+### Appendix D: her tsfi2 notebook, the 35 files no note named
+
+Paths are under `entropy-ai-pulse/sources/maria/tsfi2-notebook/`. Line numbers are those of the original .md
+files. For the canon v5, "v5_clean" means
+the file without its repeated page headers; its line numbers are the original's.
+
+The brief says no note cites these files by name. That is not quite true. Five of them are cited by name already:
+- `kronecker_graphs…md`: `scripts/world/core/rim_guardians.gd:5`, LEARNINGS.md:2443, RESEARCH_UNIQUE:105.
+- `federal_syriac…blink10.md`: `rim_guardians.gd:9`, LEARNINGS.md:2448.
+- `qfn44_canon_v5`: `scripts/player/teddy_bear.gd:6`, LEARNINGS.md:2267.
+- The ecore proof catalogue: LEARNINGS.md:2290 ("Theorem 82").
+- The canon v1..v5 as a set: `maria-notebook-deep-2026-12-04.md:15`.
+
+The other 30 were checked by grep for their own names and numbers, and read in full where nothing matched.
+
+#### The QFN-44 canon, v1 to v5
+
+**v1 to v4 are prefixes of v5.** By diff, the only line that differs is the header
+`[1] S# (0x5323) ROTOR PERSPECTIVE: 0x18500003 | VERBOSITY Vn (MAX n PAGES)`. Each version simply stops at a longer
+page budget:
+
+| version | lines | max pages | ends at |
+| --- | --- | --- | --- |
+| v1 | 92 | 1 | the directory only |
+| v2 | 214 | 3 | the start of DOC 1/7 `QFN.md` §1 |
+| v3 | 721 | 11 | `QFN.md` §3 at QFN-06 Euplectella |
+| v4 | 1,370 | 21 | `QFN.md` §3 at QFN-18 Mnemiopsis, all 18 organisms' die mechanics |
+| v5 "roundtrip" | 6,629 | 256 | all seven docs (see below) |
+
+- **v1's extras.** v1 alone has a cover title, "SOVEREIGN PURE-C11 ORANGE BELT (0xFF7F00) QFN-44 & <INVENTORY>..</TSFi>
+  MASTER ATLAS / 18 S-CLASS QFN + 18 S'-CLASS QFN-SEG + 8 SAFETY = 44 PKGS | 64/64 SUITES | 75/75 ZB ELF64" (v1:3–4),
+  and a footer, "7-DOC CANON ATLAS - PAGE 1" (v1:92). Neither carries a fact.
+- **v5's seven docs:**
+  - `QFN.md`
+  - `QFN_SEGMENTS.md`
+  - `QFN_MOTRIX_TRIPARTITE.md`
+  - `QFN_THAI_KOREAN_MAPPING.md`
+  - `QFN_PRION_LISP_MONGOLIAN_LFBGA_TMML.md`
+  - `INVENTORY.md`
+  - `TSFi.md`, which is cut off mid-doc.
+- **"Roundtrip".** It appears to be a label only. I found no round-trip content in the file.
+- **The shared directory.** All five share it: 18 organisms `0x185000kk`, each paired with `0x185100kk`; tally primes
+  2..61; 14 stock and 4 foil; 8 safety interlocks `0x18520001..08`.
+
+**Does the game follow v5? Yes, as far as it uses the canon.**
+- Its anatomy text sits in the part common to v3, v4 and v5, so all three say the same:
+  - `scripts/qfn/qfn_anatomy.gd`, which cites "her QFN-44 canon".
+  - The site's `lib/qfn-anatomy.js`.
+  - "aerated steam intake", "ammoniacal coelom" and "oscular crown" each occur once in v3, v4 and v5.
+- The bear's line cites v5 by name (LEARNINGS.md:2267).
+- The deep intake read the four v5-only docs in full (`maria-notebook-deep-2026-12-04.md:15`).
+- Nothing in v5 contradicts the game.
+
+**What only v5 has, and the game does not use:**
+- **Her seven-duality verb table** (v5_clean 5825–5891, in DOC 5/7): "D1 Perkins * TUP 6V6GT … TENERE:Hold … (432 Hz)",
+  "D2 Gurney * TUN 6550 … FLUERE:Flow … (528 Hz)", D3 Armstrong MICARE:Spark 639 Hz, D4 Wheatstone CANERE:Tune 741 Hz,
+  D5 Saxton FERRE:Carry 852 Hz, D6 Ruthven VERTERE:Cycle 963 Hz, and "D7 Jannah * 6L6GC/807 … SIGNARE:Seal … kr0wZ Plush
+  Larynx (1080 Hz)".
+  - The engine names and tubes are in the game already (`EngineSim`, `HerInstruments`).
+  - The seven Latin verbs and the Hz values are not in either repo (grep TENERE/SIGNARE/Larynx: none).
+  - The Hz values are the "solfeggio" series.
+- **MONIAC** (v5_clean 4307/4313): "Fornax(Qing) Hypobar Omega Stator" / "Fornax(Phi) Epibar Omicron Rotor". This agrees
+  with LEARNINGS §4.
+
+#### 1. Ledger
+
+| file | what it is (≤ 25 words) | what it gives the game (≤ 40 words) | in the game already? | kind |
+| --- | --- | --- | --- | --- |
+| notes/Glulx_VM_Specification.md | A 6-line Gemini reply. It points to Andrew Plotkin's Glulx spec and offers to add it to the notebook. | nothing: a third-party spec pointer. "That link points to Andrew Plotkin's Glulx VM Specification" (l.5). | partly: the Seven Colours' SAVE/RESTORE (WP 20.5) came from other files | none |
+| notes/Glk_API_Specification.md | The same kind of Gemini reply, for Plotkin's Glk API v0.7.6 (the interactive-fiction I/O layer). | nothing: a pointer. "Glk API Specification (v0.7.6) … portable C I/O interface for interactive fiction" (l.5). | partly: the site's Glk-style boot screen; `FictionPanel` | none |
+| notes/Video_Source_Integration.md | A Gemini reply to a YouTube link, `watch?v=FwHBZv8RnYA` (l.5). | nothing that can be read: the id is not among her 19 known videos and is in neither repo. Its content is unknown (no network; her channel is gone). | no (unknown) | none |
+| sources/miscellaneous/gost_magma_cobwebcc…blink10.md | 331-line cipher pastiche: GOST/MAGMA rounds, the CLL Promptuary, Blink-10, CYCLADES, Napier carries mod 15511. | nothing new. "The 8 Tibetan Srung-ma … Daemon QFNs ≡ The 8 GOST / MAGMA Subkeys" (l.104). The file it links is a "qfn_breeding_pair" header (l.105): breeding is WAR, which is not deployed. | partly: the Srung-ma are `RimGuardians` (LEARNINGS §57) | none |
+| sources/miscellaneous/phase_space_formulation.md | A textbook 6-DOF spacecraft Hamiltonian (R³ × S³) with a symplectic Euler step, for her `quaternion_fighter.html`. | minor: if we used it, a symplectic step for `RocketVoyage` would be ours. "we must implement a Symplectic Integrator" (l.97). | partly: the site's "Quaternion Spaceflight" cabinet (`arcade_catalog.gd:104`) | design |
+| sources/miscellaneous/stuffed_animals_evolution.md | SDF ray-marched teddy bear, crow and cat, as RAG-node visualiser shapes. | minor: her SDF bear's proportions, "d_body = sqrt(1.2x²+0.8y²+1.2z²) − 0.35", head at y = 0.35, r = 0.25 ("Baseline K0Rn", l.11–13), and the crow beak. | partly: `TeddyBear` + crow wings (LEARNINGS §51) take her shape from `teddy_bear_tournament_3d.html`, not this file | design |
+| sources/miscellaneous/ORDVAC_THACHER_SOLVERS.md | ORDVAC/ILLIAC with Thacher continued fractions mod MotzkinPrime 953467954114363, and four "discovery" scenarios. | nothing: claims pastiche. The only real number is MotzkinPrime (l.7), which the game already has. | yes (MotzkinPrime only) | none |
+| sources/miscellaneous/federal_syriac…houdini_blink10.md | The 8 Srung-ma strokes ↔ Japanese strokes (Sue…Megu); Syriac/Armenian spools; a Leonard Uhr 1964 teaching machine; 9 HELMHOLTZ epochs. | covered: `rim_guardians.gd:9`, LEARNINGS §57 (strokes). Missed: Uhr's teaching machine as a quiz form over the 8 strokes (l.101), and 9 epochs "INIT, AVAIL, FORM, POLARIZE, CONJUGATE, CONIFY, SATURATE, IONIZE, MAGNETIZE" (l.105). | yes: the strokes; no: Uhr, the epochs | world |
+| sources/miscellaneous/เครือข่ายท่อไซฟอน…ครีเทเชียส.md (Thai) | Hangul jamo ↔ FET gate/source/drain; Thai tones; Cretaceous forams (Globotruncana keels, Rotalipora ports) in "Principia Vol 98". | nothing for play. Optional scenery kin would be ours: "Globotruncana (Double-Keeled Carinae)" (l.44), "Rotalipora … Supplementary Sutural Ports" (l.49). | no (`HabitatField` has generic forams) | world |
+| sources/miscellaneous/kronecker_graphs…zmm_vm.md | Kronecker graphs × Tao Te Ching; her 16-pin scheme; the Srung-ma table §7; word-loci for LAU 10 / QING 36; venue divisors. | covered: §7 by name (`rim_guardians.gd:5`, LEARNINGS:2443); §5.1 pin conflict (deep intake); Ch. 54 (RESEARCH_UNIQUE:215). Missed: Ch. 66 "百谷王 … because it lies lowest … all edges and currents naturally flow into it" (l.80); "QING Community Venue … ↔ 骨GWAT Personal Venue" (l.132). | partly | world |
+| sources/miscellaneous/sm1912_ivt_derived_types.md | A constructive IVT by bisection, a WinchesterMQ `DisplacementShader`, and benchmark claims ("22.69 steps", l.36). | nothing: maths pastiche with no game hook. | no | none |
+| sources/miscellaneous/ᠵᠠᠨᠨᠠ…ᠬᠣᠣᠰᠯᠠᠯ.md (Mongolian) | Her Jannah treatise in Mongolian. The same content as QFNs Book vol. III's finale: seven galvanic dualities, Batula seal, Hogan Bank reputation ledger. | covered by the qfn-books reader (the tokens Appold-Bain, Kheseg and total_reputation_standing_saat recur in `the_qfns_book_vol3.txt`). "Reputation" as stored baryon weight on Hogan's 1,000,000 Saat (l.112, l.115) is on the do-not list. | yes: the dualities (`EngineSim`), Scheuchzer; refused: Hogan/Saat reputation (DESIGN_GAPS:239) | world |
+| sources/miscellaneous/seven_sacraments_of_xpl…binaries.md | The seven sacraments mapped to seven languages ("1. Baptism … ALGOL", l.13): "computation is a sacred, closed algebraic liturgy" (l.7). | nothing: religious rites as a mechanic would go against the do-not list. | no | none |
+| sources/ancient_lore…/auncient_carl_casar_von_leonhard_1826…md | Leonhard 1826 *Oryktognosie*; "1826 = 2 × 11 × 83"; ZORSE tiles; a 4 × 4 TaiChi matrix of orders × tokens; daemons LAU/QING vs apps YUE/GWAT. | covered: `MineralCabinet` (`mineral_cabinet.gd:4`, `identity_card.gd:583`, LEARNINGS:4595). The matrix "(MOTIVATIONS, GUARDIANS, SKILL, REGIMES × LAU, QING, YUE, GWAT)" (l.51) restates the four orders we know. | yes | world |
+| sources/ancient_lore…/auncient_coriolis_leibniz…jtag_bridge_lore.md | Six thinkers → Coriolis 1835; cycloid tautochrone; JTAG Tamagotchi animals with 8 care registers and 6 moults that "program/create each other". | covered: RESEARCH_UNIQUE:219 (the Six Thinkers' toys); DESIGN_GAPS §3.8 (care registers). Missed: "5-World (0x1F) Tamagotchi Passport" (l.109). Breeding (l.107) needs WAR. | partly: backlog only | world |
+| sources/unfiled/qfn44_canon_v3_peridinium.pdf.md | Canon prefix (721 lines, max 11 pages): directory + `QFN.md` §1–§3 up to QFN-06. | covered: see the canon section; identical to v5 up to its end. | yes (`QfnAnatomy`) | world |
+| sources/unfiled/qfn44_canon_v1_peridinium.pdf.md | Canon prefix (92 lines, max 1 page): the directory, a cover title and a "PAGE 1" footer. | covered: the directory is the same in all five. Only the cover title (v1:3–4) is unique, and it holds no fact. | yes | none |
+| sources/unfiled/qfn44_canon_v5_roundtrip.pdf.md | The whole 7-doc canon (6,629 lines): `QFN.md`, `QFN_SEGMENTS.md`, MOTRIX, Thai–Korean, Prion/LISP/Mongolian/LFBGA, `INVENTORY.md`, `TSFi.md` (cut off). | covered: deep intake (all of it), LEARNINGS:2267, `teddy_bear.gd:6`. Missed: the seven-duality verbs and Hz, "TENERE:Hold … (432 Hz)" … "SIGNARE:Seal * kr0wZ Plush Larynx (1080 Hz)" (v5_clean 5856–5891). | yes (followed); no (verbs/Hz) | world |
+| sources/unfiled/colasl_mmixware_galib247_qfn36_lfbga2048_fang_poc.md | A COLASL/MMIX/GAlib proof of concept; 16 demes over LAU/YUE/QING/GWAT; QFN-36 / LFBGA-2048; the Neurospora Woronin quarantine. | covered: deep intake; the tower as her LFBGA-2048 (`tower_packages.gd:3`, LEARNINGS:2101). Missed: "SEG-13 Neurospora Woronin Plug" quarantine (l.47, l.102), a possible look for a failed check (ours). | yes (LFBGA-2048) | design |
+| sources/unfiled/qfn44_canon_v2_peridinium.pdf.md | Canon prefix (214 lines, max 3 pages): directory + the opening of `QFN.md` §1. | covered: see the canon section. | yes | none |
+| sources/unfiled/qfn44_canon_v4_peridinium.pdf.md | Canon prefix (1,370 lines, max 21 pages): `QFN.md` §1–§3 through QFN-18 Mnemiopsis. This is where the anatomy table lives. | covered: `qfn_anatomy.gd` (same text in v3, v4 and v5). | yes | world |
+| sources/unfiled/AUNCIENT_KHMER_BEHAVIORS…FIPS…md | CakePHP behaviours ↔ Khmer prefixes; an 8-suite FIPS rubric; "Stock 0x2A + Counterfoil 0x15 == 0x3F" (l.26); "QING.Chat (Luo % 476733977057179 == 0)" (l.32). | nothing new: the split tally is in the game (`tally_book.gd`, LEARNINGS §55). The rest is compliance pastiche. | yes (tally) | none |
+| sources/enlightenment_and_efl/enlightenment_ecore_formal_proof_catalog.md | 385 "PROVED" theorem rows over EFL/PCIe/EEVEE; Group R is "EEVEE Clayscapes & Teddy Bear Play". | covered: Theorem 82 (LEARNINGS:2290), Theorems 81/84 (RESEARCH_UNIQUE). Theorem 16 "HoganBalance(Bear_DNA) ≡ 1,000,000 Saat" (l.32) and 83 are do-not. | partly | design |
+| sources/software_and_systems/FANG_Source_Code_Browser.md | Title only: "FANG Source Code Browser" (l.3), 140 bytes. | nothing: an empty file. | no | none |
+| sources/software_and_systems/razor_protocol_integration.md | Razor1911 lookup table; PUBLIC/PRIVATE/FRIEND/FOE class access (l.7); an undeployed Yul with made-up selectors 0x11223344, 0x55667788… | nothing: FRIEND/FOE is class access control, not players' rivalry. The selectors are invented: never use them. | no | none |
+| sources/software_and_systems/ALL_THE_SDK_YOU_WILL_EVER_NEED.md | An "Auncient VPP SDK" packet-router pastiche; `vppd.bin` with its own CICS terminal (ping/status/route/exit, l.122–124). | nothing: the site already has her CICS terminal look. | no | none |
+| sources/periodicals_and_reviews/mtac_issue_3_baas_bessel_fm.md | Review of MTAC no. 3: B.A.A.S. Bessel tables, FM synthesis sidebands J_n(β) ("SingularPole-Anger", her name for Jacobi–Anger, l.30). | minor: FM by Bessel sidebands for a sound, if wanted (ours). | partly: Bessel roots for her J0/J1 kettle/cymbal (WP 20.3) | design |
+| sources/periodicals_and_reviews/the_model_engineer_issue_11_review.md | 1898 issue: De Laval turbine, Tesla transformer, Wheatstone bridge; item tokens 0x18981101–04; interlocks. | nothing new: "Violation triggers Scheuchzer fear arousal" (l.85), and Scheuchzer is in the game. | yes (Scheuchzer) | none |
+| sources/periodicals_and_reviews/byte_issue_25_analysis.md | BYTE Sep 1977: "WaveBasis" (her name for Walsh functions, l.15), APL, SCORTOS → her `ballet_choreography_studio.html` (l.17). | nothing: the ballet studio is a site app, not a game. | no | none |
+| sources/periodicals_and_reviews/byte_issue_26_analysis.md | BYTE: relocatable code, APL part 3, Schneider's ADSR envelopes (l.37), C for micros. | nothing: textbook synthesis. | no | none |
+| sources/periodicals_and_reviews/the_model_engineer_issue_12_review.md | 1898 issue: undertype engine, D'Arsonval galvanometer, an epicyclic orrery with a "22-tooth microtonal crown wheel" (l.41). | nothing new: the Heart's orrery and EDO-22 exist. | yes (`HeartOrrery`, `Edo22`) | none |
+| studio/Taoist_Flashcards.md | Two cards: Black Tao (81 stator chapters, CAR 0x09, "16/18 VITUS DISCOVERING skills") vs Red Dao (81 rotor programs, CDR 0x06, "2/18 H2O"), l.7; the Crown Seal (l.13). | nothing: VITUS and H2O are not deployed; "total energy (51x CHOA)" (l.13) is known. | no | none |
+| studio/TSV_OS_フラッシュカード.md | 24 Japanese cards: CHOA Ichidai/Daiichi (l.29–31), venue divisors (l.49), an 8-voice FET synth (l.55), 0x3F8 / CHAN.OptIn (l.86–88), 2,150 mg split (l.100). | small: "6ボイス×724 FET ＋ 2ボイス×723 FET … 8ボイス" (5,790 FETs as 8 voices, l.55) could voice her FET atlas (ours). Ichidai/Daiichi and divisor 16/4: not chain. | no; Ichidai already refused (DESIGN_GAPS:229) | design |
+| studio/Architecture_Mindmap.md | Mind map: "Sulapa Eppa Wheatstone Bridge" on a baseball diamond (l.14–24), Tai Chi/Dai Qi current equations (l.38, 42), VLSI standards. | partly covered: the site's `glossary-data.js:754` has her baseball diamond. Missed: "Sulapa Eppa" and "J_TaiChi = PANG_16 * 24 + RING_24 * 16" (l.38). Her own model numbers, not chain. | partly (site glossary) | world |
+| studio/Architecture_Mindmap.json | The same tree as the .md, in JSON ("name": "Sulapa Eppa Wheatstone Bridge", l.43). | the same as the row above: no extra content. | partly | world |
+
+#### 2. Top findings (strongest first; none is a motive)
+
+1. **The game follows the latest canon.**
+   - v1–v4 are strict prefixes of v5. Only the "VERBOSITY Vn (MAX n PAGES)" line differs, and v1 adds a cover title.
+   - Every anatomy line the game shows is in v3, v4 and v5 identically.
+   - Nothing in v5 contradicts the game.
+   - Player gets: no change needed.
+2. **Her seven dualities' verbs and voices (v5 only, hers).**
+   - The table: "TENERE:Hold … Perkins Whistle / Torus Valve (432 Hz)" through "SIGNARE:Seal * kr0wZ Plush Larynx
+     (1080 Hz)" (v5_clean 5856–5891).
+   - The verbs are hers and unused. The Hz are the "solfeggio" pitches, not EDO-22.
+   - If we used them, the seven Latin verbs could label `EngineSim`'s seven engines (ours).
+   - Player gets: a word per engine. Don't add the Hz; the game's music is in her 22.
+3. **Her QING is a "Community Venue" (hers).**
+   - "QING Community Venue (BouncerDivisor = 16, GWAT == false) ↔ 骨GWAT Personal Venue (BouncerDivisor = 4, GWAT == true)"
+     (kronecker…md:132).
+   - The same split appears in TSV_OS card l.49: "QINGはコミュニティマップセクター … 骨GWATは個人主権セクター".
+   - This supports "a QING is your team" in Phase 21 as framing only. The divisors are not chain.
+4. **Ch. 66, "King of a Hundred Valleys" (her reading of the Tao Te Ching).**
+   - "because it lies lowest … all edges and currents naturally flow into it" (kronecker…md:80).
+   - It could name a core QING that gathers its neighbours' flow (ours).
+5. **"Reputation" as stored baryon weight** (Mongolian Jannah l.112: "Нэр Төр … Reputation — Хадгалагдсан Барионы
+   Жин", my translation: "stored baryon weight").
+   - It is tied to the Hogan Bank 1,000,000 Saat ledger (l.115), so it is do-not as a mechanic.
+   - The vocabulary only echoes "bars only grow".
+6. **The 8-voice FET split (hers, her numbers).** 5,790 = 6 × 724 + 2 × 723 (TSV_OS l.55). It is not in either repo. It
+   is a way to sound `FetAtlas` cards by voice (ours).
+7. **Leonard Uhr's 1964 teaching machine across the 8 strokes** (federal…md:101, third-party name).
+   - Form: STATEMENT → QUESTION → RIGHT / WRONG / ELABORATE.
+   - A quiz form for the Srung-ma (ours if used).
+8. **The Woronin quarantine** (colasl…md:47/102): septal shutters closing over a faulty segment. A possible look for a
+   failed check (ours).
+
+#### 3. Corrections
+
+- **Bouncer divisor.**
+  - Hers: "QING … Bouncer除数は16、骨GWATは … 4" (TSV_OS l.49); "QING Community Venue (BouncerDivisor = 16 …)"
+    (kronecker…md:132).
+  - Hers, elsewhere: "QING (GWAT == false, BouncerDivisor = 16/32)" (kronecker…md:22).
+  - LEARNINGS.md:1536: "1/N of the token's supply makes a holder a bouncer; 32 by default".
+  - The chain's default is 32. Her 16/4 is her design, not chain.
+- **CHOA Ichidai/Daiichi.**
+  - Hers: "Ichidai = C_rod mod C_cone … Daiichi = C_cone mod C_rod" (TSV_OS l.31).
+  - DESIGN_GAPS:229: "CHOA 'Ichidai/Daiichi' … is not in the site's ABI or code: never show it as chain". Still true.
+- **Her pin scheme (kronecker…md §5.1)** conflicts with `QFN.md`. The deep intake recorded this already; the game follows
+  `QFN.md`.
+- **HELMHOLTZ epochs vs her SHA steps.**
+  - Hers: "9 HELMHOLTZ_EPOCHs (0=INIT, 1=AVAIL, 2=FORM, 3=POLARIZE, 4=CONJUGATE, 5=CONIFY, 6=SATURATE, 7=IONIZE,
+    8=MAGNETIZE)" (federal…md:105).
+  - `QfnReactor.STEPS` (Tune/Bond/Monopole/Polarize/Foundation/Form/Saturate/Balance) is a different list from a
+    different file, not a chain conflict. Don't merge them. Unsure what she intends.
+- **Invented selectors.** razor…md uses selectors 0x11223344, 0x55667788, 0x99AABBCC and 0x1911F0E0 for an undeployed Yul.
+  None of them is in `Contracts.SELECTORS`; never add one.
+- **The brief's premise.** Five of these files are already cited by name (see the top of this file).
+
+#### 4. For Phase 21
+
+None found: no seasons, teams, contests, ranks or stakes in a player's sense in these 35 files.
+- "SCOREBOARD" means a CPU scoreboard.
+- GAlib's "tournament" is a genetic-algorithm operator.
+- FRIEND/FOE is class access control.
+
+Framing only, all marked:
+- **Hers:** QING = "Community Venue" vs GWAT = "Personal Venue" (kronecker…md:132). A QING as a shared, communal place
+  fits "your QING is your team".
+- **Her reading of Ch. 66** (kronecker…md:80): the lowest valley gathers all currents. A possible name for a race in which
+  a QING's growth is measured against its four neighbours (ours).
+- **Hers:** Ch. 54's five scales (kronecker…md:24, already in RESEARCH_UNIQUE:215): body → household → village → state →
+  all under heaven. A ladder from player to QING to the four neighbours (ours).
+- **Hers, the four orders again:** the 4 × 4 matrix "(MOTIVATIONS, GUARDIANS, SKILL, REGIMES × LAU, QING, YUE, GWAT)"
+  (leonhard…md:51). Already known.
+- **Refused:** her "Reputation" as stored baryon weight (Mongolian Jannah l.112/115) is tied to Hogan/Saat and is do-not.
+  The only echo is that bars, like her baryon weight, accumulate and stay.
+
+#### Loose ends
+
+- The video id `FwHBZv8RnYA` in `notes/Video_Source_Integration.md` matches none of her 19 known videos.
