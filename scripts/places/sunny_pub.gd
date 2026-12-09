@@ -412,19 +412,19 @@ func _build_wait_chip() -> void:
 	_wait_chip.add_child(col)
 	var t := Label.new()
 	t.theme_type_variation = "DisplayLabel"
-	t.add_theme_font_size_override("font_size", 14)
+	t.add_theme_font_size_override("font_size", DeepFieldTheme.FS_CAPTION)
 	t.add_theme_color_override("font_color", Color(1.0, 0.8, 0.45))
 	t.text = "YOUR ORDER · IN YOUR WALLET WINDOW"
 	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	col.add_child(t)
 	_wait_label = Label.new()
 	_wait_label.theme_type_variation = "MonoLabel"
-	_wait_label.add_theme_font_size_override("font_size", 15)
+	_wait_label.add_theme_font_size_override("font_size", DeepFieldTheme.FS_CAPTION)
 	_wait_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	col.add_child(_wait_label)
 	var esc := Label.new()
 	esc.theme_type_variation = "MutedLabel"
-	esc.add_theme_font_size_override("font_size", 13)
+	esc.add_theme_font_size_override("font_size", DeepFieldTheme.FS_CAPTION)
 	esc.text = "Esc: walk around meanwhile (Sunny pours when the chain has it)"
 	esc.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	col.add_child(esc)

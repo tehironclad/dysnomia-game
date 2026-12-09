@@ -269,7 +269,7 @@ func _site_screen() -> void:
 		_site_nodes.append(tr)
 	var l := Label.new()
 	l.text = "ON ENTERDYSNOMIA.COM"
-	l.add_theme_font_size_override("font_size", 14)
+	l.add_theme_font_size_override("font_size", DeepFieldTheme.FS_CAPTION)
 	l.add_theme_color_override("font_color", Color("#ffd36b"))
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	l.size = Vector2(320, 24)

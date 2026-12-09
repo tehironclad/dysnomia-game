@@ -215,7 +215,7 @@ func _label(parent: Control, text: String, variation: String = "MutedLabel", siz
 func _button(parent: Control, text: String, cb: Callable) -> Button:
 	var b := Button.new()
 	b.text = text
-	b.add_theme_font_size_override("font_size", 13)
+	b.add_theme_font_size_override("font_size", DeepFieldTheme.FS_CAPTION)
 	b.pressed.connect(cb)
 	b.focus_mode = Control.FOCUS_NONE
 	parent.add_child(b)
@@ -246,7 +246,7 @@ func _build_panel(root: Control) -> void:
 	col.add_child(head)
 	var t := Label.new()
 	t.theme_type_variation = "DisplayLabel"
-	t.add_theme_font_size_override("font_size", 18)
+	t.add_theme_font_size_override("font_size", DeepFieldTheme.FS_CAPTION)
 	t.text = "NOTIFICATIONS"
 	t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	head.add_child(t)
@@ -273,14 +273,14 @@ func _build_panel(root: Control) -> void:
 		b.toggle_mode = true
 		b.button_group = group
 		b.focus_mode = Control.FOCUS_NONE
-		b.add_theme_font_size_override("font_size", 13)
+		b.add_theme_font_size_override("font_size", DeepFieldTheme.FS_CAPTION)
 		b.pressed.connect(func(): _set_game(g))
 		row.add_child(b)
 		_game_buttons[g] = b
 	_stake = LineEdit.new()
 	_stake.placeholder_text = "stake Ⓐ (optional)"
 	_stake.custom_minimum_size = Vector2(150, 0)
-	_stake.add_theme_font_size_override("font_size", 13)
+	_stake.add_theme_font_size_override("font_size", DeepFieldTheme.FS_CAPTION)
 	_stake.focus_entered.connect(_guard)
 	_stake.focus_exited.connect(_unguard)
 	_stake.text_submitted.connect(func(_t): _stake.release_focus())
@@ -355,7 +355,7 @@ func _build_online(b: String) -> void:
 		_online_box.add_child(row)
 		var l := Label.new()
 		l.theme_type_variation = "MonoLabel"
-		l.add_theme_font_size_override("font_size", 12)
+		l.add_theme_font_size_override("font_size", DeepFieldTheme.FS_CAPTION)
 		var where := Invites.place_name(String(r.get("room", ""))) if String(r.get("room", "")) != "" else "between places"
 		l.text = "%s · %s%s" % [Invites._who(String(r["wallet"]), String(r.get("name", ""))), where, " · in a game" if r.get("busy", false) else ""]
 		l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -413,7 +413,7 @@ func _build_notes() -> void:
 		_notes_box.add_child(box)
 		var top := Label.new()
 		top.theme_type_variation = "MutedLabel"
-		top.add_theme_font_size_override("font_size", 11)
+		top.add_theme_font_size_override("font_size", DeepFieldTheme.FS_CAPTION)
 		top.text = "%s · %s" % [_ago(now - int(x["at"])), String(x["kind"]).to_upper()]
 		box.add_child(top)
 		_label(box, String(x["text"]), "MonoLabel", 12, DeepFieldTheme.INK if not x["read"] else Color(0, 0, 0, 0))

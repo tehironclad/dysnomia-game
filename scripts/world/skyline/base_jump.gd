@@ -580,7 +580,7 @@ func _build_hud() -> void:
 	_panel = Label.new()
 	_panel.theme = DeepFieldTheme.get_theme()
 	_panel.theme_type_variation = "MonoLabel"
-	_panel.add_theme_font_size_override("font_size", 18)
+	_panel.add_theme_font_size_override("font_size", DeepFieldTheme.FS_CAPTION)
 	_panel.add_theme_color_override("font_color", DeepFieldTheme.ICE)
 	_panel.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.85))
 	_panel.add_theme_constant_override("outline_size", 6)
@@ -601,7 +601,7 @@ func _build_hud() -> void:
 	_hud.add_child(_card)
 	_card_label = Label.new()
 	_card_label.theme_type_variation = "MonoLabel"
-	_card_label.add_theme_font_size_override("font_size", 15)
+	_card_label.add_theme_font_size_override("font_size", DeepFieldTheme.FS_CAPTION)
 	_card_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_card.add_child(_card_label)
 

@@ -564,7 +564,7 @@ func _ensure_speedo() -> void:
 		return
 	_speedo = Label.new()
 	_speedo.theme_type_variation = "MonoLabel"
-	_speedo.add_theme_font_size_override("font_size", 15)
+	_speedo.add_theme_font_size_override("font_size", DeepFieldTheme.FS_CAPTION)
 	_speedo.add_theme_color_override("font_color", DeepFieldTheme.ICE)
 	_speedo.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.8))
 	_speedo.add_theme_constant_override("outline_size", 6)

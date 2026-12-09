@@ -662,7 +662,7 @@ func _build_menu(root: Control) -> void:
 	col.add_child(menu_blurb)
 	var ch := Label.new()
 	ch.theme_type_variation = "DisplayLabel"
-	ch.add_theme_font_size_override("font_size", 14)
+	ch.add_theme_font_size_override("font_size", DeepFieldTheme.FS_CAPTION)
 	ch.add_theme_color_override("font_color", ICE)
 	ch.text = "HOW TO PLAY  ·  %s: this card again in a run" % ControlsHelp.key_of(GameHowto.HELP_ACTION)
 	col.add_child(ch)
@@ -697,10 +697,10 @@ func _build_menu(root: Control) -> void:
 	scores_title.theme_type_variation = "MutedLabel"
 	scores_title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	scores_title.custom_minimum_size = Vector2(560, 0)
-	scores_title.add_theme_font_size_override("font_size", 13)
+	scores_title.add_theme_font_size_override("font_size", DeepFieldTheme.FS_CAPTION)
 	col.add_child(scores_title)
 	scores_label = Label.new()
 	scores_label.theme_type_variation = "MonoLabel"
-	scores_label.add_theme_font_size_override("font_size", 15)
+	scores_label.add_theme_font_size_override("font_size", DeepFieldTheme.FS_CAPTION)
 	scores_label.add_theme_color_override("font_color", GOLD)
 	col.add_child(scores_label)

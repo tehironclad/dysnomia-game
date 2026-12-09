@@ -31,7 +31,7 @@ func _init() -> void:
 	add_child(row)
 	_who = Label.new()
 	_who.theme_type_variation = "DisplayLabel"
-	_who.add_theme_font_size_override("font_size", 18)
+	_who.add_theme_font_size_override("font_size", DeepFieldTheme.FS_CAPTION)
 	_who.add_theme_color_override("font_color", Color(1.0, 0.8, 0.45))
 	_who.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	row.add_child(_who)

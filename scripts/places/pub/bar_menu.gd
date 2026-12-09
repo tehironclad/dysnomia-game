@@ -111,7 +111,7 @@ func _init() -> void:
 	body.add_child(right)
 	_name = Label.new()
 	_name.theme_type_variation = "DisplayLabel"
-	_name.add_theme_font_size_override("font_size", 17)
+	_name.add_theme_font_size_override("font_size", DeepFieldTheme.FS_CAPTION)
 	right.add_child(_name)
 	_call = Label.new()
 	_call.theme_type_variation = "MonoLabel"
@@ -271,7 +271,7 @@ func _refresh_preview() -> void:
 	if _access == null:
 		_access = AccessSteps.embed(_status.get_parent(), _status.get_index() + 1)
 	_access.update_for(blocker, "drink" if is_round else ("su" if _sel.get("kind") == BarTab.KIND_SU else "sign"), {"qing": qing, "fee_wei": Prices.wei(cost),
-		"title": "Buy the round" if is_round else "Order %s (a Su at this bar)" % String(_sel.get("name", "a drink"))})
+		"title": "Buy the round" if is_round else ("Order %s (a Su at this bar)" if _sel.get("kind") == BarTab.KIND_SU else "Order %s (an AFFECTION call)") % String(_sel.get("name", "a drink"))})
 	_status.add_theme_color_override("font_color", WARN)
 	if is_round:
 		_preview.text = "Paid to %s's QING contract (its own balance). Wallet.send simulates the transfer from your wallet before you sign; the receipt must show AFFECTION's Transfer(you → this QING, ≥ %s)." % [place, Prices.text(Prices.ROUND)]

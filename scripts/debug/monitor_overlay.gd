@@ -41,7 +41,7 @@ func _rebuild_ui() -> void:
 	# Create header
 	var header := Label.new()
 	header.text = "Performance Monitor"
-	header.add_theme_font_size_override("font_size", 14)
+	header.add_theme_font_size_override("font_size", DeepFieldTheme.FS_CAPTION)
 	header.add_theme_color_override("font_color", Color(0.6, 0.8, 1.0))
 	header.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(header)
@@ -54,7 +54,7 @@ func _rebuild_ui() -> void:
 	_graphs.push_back(sep)
 
 	_status = Label.new()
-	_status.add_theme_font_size_override("font_size", 13)
+	_status.add_theme_font_size_override("font_size", DeepFieldTheme.FS_CAPTION)
 	_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_status.custom_minimum_size.x = 280
 	_status.mouse_filter = Control.MOUSE_FILTER_IGNORE

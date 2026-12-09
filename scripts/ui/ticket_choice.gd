@@ -1,13 +1,15 @@
 class_name TicketChoice
 extends PanelContainer
-## What to buy at a stall or cabinet: one play, or a ticket strip (one approval, gas once), with
-## the prices from Prices. Opened over everything like AccessSteps.popup (mouse visible; Esc or
-## Cancel closes and restores the mouse). It only chooses: the caller pays through ArcadePay.buy.
+## What to mint at a stall or cabinet: one play, or a ticket strip (one mint call, gas once), with
+## the words from Prices. Opened over everything like AccessSteps.popup (mouse visible; Esc or
+## Cancel closes and restores the mouse). It only chooses: the caller mints through ArcadePay.buy.
 ##   TicketChoice.popup(self, "ENTROPY TOSS · mint a ticket", "why", [
 ##       {"text": Prices.play_button(), "note": "…", "do": func(): _buy(…)}, …])
 
 signal closed
 signal chosen(index: int)
+
+const WIDTH := 720  ## the column; type sizes are DeepFieldTheme.FS_* (never under FS_MIN)
 
 static var _ref: WeakRef = null
 
@@ -21,7 +23,7 @@ func _init() -> void:
 	var sb := DeepFieldTheme.panel_style(Color(1.0, 0.82, 0.48, 0.55))
 	sb.bg_color.a = 0.97
 	add_theme_stylebox_override("panel", sb)
-	custom_minimum_size = Vector2(560, 0)
+	custom_minimum_size = Vector2(WIDTH + 40, 0)
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	_col = VBoxContainer.new()
 	_col.add_theme_constant_override("separation", 10)
@@ -32,7 +34,7 @@ func _label(text: String, variation: String, size: int, color: Color = Color(0, 
 	var l := Label.new()
 	l.theme_type_variation = variation
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	l.custom_minimum_size = Vector2(520, 0)
+	l.custom_minimum_size = Vector2(WIDTH, 0)
 	if size > 0:
 		l.add_theme_font_size_override("font_size", size)
 	if color.a > 0.0:
@@ -44,16 +46,16 @@ func _label(text: String, variation: String, size: int, color: Color = Color(0, 
 
 ## options: [{text, note?, do: Callable, disabled?}]
 func fill(title: String, subtitle: String, options: Array) -> void:
-	_label(title, "DisplayLabel", 22, Color(1.0, 0.82, 0.48))
+	_label(title, "DisplayLabel", DeepFieldTheme.FS_TITLE, Color(1.0, 0.82, 0.48))
 	if subtitle != "":
-		_label(subtitle, "MutedLabel", 14)
+		_label(subtitle, "MutedLabel", DeepFieldTheme.FS_SMALL)
 	for i in options.size():
 		var o: Dictionary = options[i]
 		var b := Button.new()
 		b.text = String(o["text"])
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		b.custom_minimum_size = Vector2(520, 44)
-		b.add_theme_font_size_override("font_size", 18)
+		b.custom_minimum_size = Vector2(WIDTH, 52)
+		b.add_theme_font_size_override("font_size", DeepFieldTheme.FS_LEAD)
 		b.disabled = bool(o.get("disabled", false))
 		b.focus_mode = Control.FOCUS_NONE  # a click buys, never a stray Space/Enter
 		var cb: Callable = o.get("do", Callable())
@@ -65,10 +67,11 @@ func fill(title: String, subtitle: String, options: Array) -> void:
 		_col.add_child(b)
 		buttons.append(b)
 		if String(o.get("note", "")) != "":
-			var n := _label(String(o["note"]), "MutedLabel", 13)
-			n.custom_minimum_size = Vector2(500, 0)
+			var n := _label(String(o["note"]), "MutedLabel", DeepFieldTheme.FS_CAPTION)
+			n.custom_minimum_size = Vector2(WIDTH - 20, 0)
 	var cancel := Button.new()
 	cancel.text = "Not now (Esc)"
+	cancel.add_theme_font_size_override("font_size", DeepFieldTheme.FS_BODY)
 	cancel.pressed.connect(close)
 	_col.add_child(cancel)
 

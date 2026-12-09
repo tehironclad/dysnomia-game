@@ -54,7 +54,7 @@ func _init() -> void:
 	add_child(col)
 	_title = Label.new()
 	_title.theme_type_variation = "DisplayLabel"
-	_title.add_theme_font_size_override("font_size", 18)
+	_title.add_theme_font_size_override("font_size", DeepFieldTheme.FS_TITLE)
 	col.add_child(_title)
 	_sub = Label.new()
 	_sub.theme_type_variation = "MutedLabel"
@@ -69,7 +69,7 @@ func _init() -> void:
 	_list = ItemList.new()
 	_list.custom_minimum_size = Vector2(340, 300)
 	_list.add_theme_font_override("font", DeepFieldTheme.mono_font())
-	_list.add_theme_font_size_override("font_size", 12)
+	_list.add_theme_font_size_override("font_size", DeepFieldTheme.FS_CAPTION)
 	_list.item_selected.connect(func(i): _sel_id = String(_shown[i]["id"]) if i < _shown.size() else ""; _refresh_detail())
 	left.add_child(_list)
 	var lrow := HBoxContainer.new()
@@ -85,7 +85,7 @@ func _init() -> void:
 	right.add_child(_view)
 	_events = Label.new()
 	_events.theme_type_variation = "MonoLabel"
-	_events.add_theme_font_size_override("font_size", 12)
+	_events.add_theme_font_size_override("font_size", DeepFieldTheme.FS_CAPTION)
 	_events.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_events.custom_minimum_size = Vector2(560, 60)
 	right.add_child(_events)
