@@ -419,9 +419,12 @@
   herbivores/carnivores S, ooze W, her Sun station E = compass BOG). Scenery from her model, never chain data. Shots
   `--view=bog|bog_n|bog_e|bog_w`. Her engraving stages: the ground's hatching by tier (`DeepFieldTerrain.ENGRAVE`).
 - The Seven Colours (LEARNINGS §48): the Void terminal's parser story (`SevenColours`, port of the site's
-  lib/seven-colours.js, which /void plays too; golden `node tools/golden/seven_colours.js <entropy-ai-pulse>`; regenerate the
-  port's data block from the JS when the story changes). `FictionPanel` is the terminal; windows show `read_facts()`, "—" unread.
-  Shot `--scene=res://scenes/places/void_place.tscn --open=terminal --if-play=N`. Her Auncient Court (`AuncientCourt`, LEARNINGS §54):
+  lib/seven-colours.js, which /void plays too; golden `node tools/golden/seven_colours.js <entropy-ai-pulse> --port` (the JS
+  first, then the goldens and the port's data block). `FictionPanel` is the terminal; windows show `read_facts()`, "—" unread.
+  v2 (WP 20.5, LEARNINGS §125): Alley still until talked to, walks with you until BYE (ASK ALLEY ABOUT …); her pitchfork sorts
+  your `BarDeck` (SORT DECK); her duty lights the frame (`SevenColours.duty`); SAVE/RESTORE with a SHA-256 seal (one per
+  wallet, `user://seven_colours.cfg`). Shot `--scene=res://scenes/places/void_place.tscn --open=terminal --if-play=N` or
+  `--session=0x… --if-cmds="talk to alley;…;sort deck"`. Her Auncient Court (`AuncientCourt`, LEARNINGS §54):
   her five clockwork stuffed bears (her plush; a LAU's curve once read), off the Void's back-left; `--view=court`.
 - Keys to your YUE (WP 20.1, LEARNINGS §117, SECURITY_AUDIT.md): `YueKeys` (pure: CHAN's `NewSpenderContractOptIn` logs, nothing
   indexed, filtered by data; rows, summary, `stop_call`, `verify_stop`) + `YueKeysRead` (logs + one Multicall `OptedIn(yue, c)`,

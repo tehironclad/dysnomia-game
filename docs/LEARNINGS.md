@@ -4429,3 +4429,42 @@ player's own call of `AFFECTION.Upsilon(code, false)`, and the player keeps thei
   - her six numbers;
   - striking by her formula (the live answers, the revert, the lines);
   - the shaft's spacing and its string's pitch.
+
+## 125. The Seven Colours, v2 (2026-12-09, WP 20.5)
+
+The site's `lib/seven-colours.js` changed first (entropy-ai-pulse, same branch name); the port follows it line for line.
+- **Hers** (her Pitchfork transcript, `sources/maria/auncient/the_pitchfork_bionika_photopia_interactive_fiction.md`):
+  - **Alley's two states.** "Alley shifts from `HermitActorState` into `InConversationState` (`<!stay>` tag active)".
+    Alley now starts in RED and stands still where you leave it. TALK TO ALLEY or ASK ALLEY ABOUT … starts a talk, and
+    Alley walks with you from room to room until BYE. Elsewhere: "Alley is not here. You left Alley in …".
+  - **The Pitchfork.** Bone, seven shaft rings, nine crown rods, four collars, 63 notches. Her three prongs: < pivot
+    curving to the −Y Hypobar stator (Raven), == pivot locked on the 0-Bar, > pivot to the +Y Epibar rotor (Eagle). It
+    leans in the Dyad. TAKE it; SORT DECK (also "use pitchfork", "hold deck to pitchfork") holds the player's own
+    `BarDeck` to it, with the 0-bar as the pivot. A card goes by which bar is larger, exactly (`BigInt.cmp` of the
+    card's Hypobar and Epibar, as the game read them at `Session.bars_block`).
+  - **Her duty.** Each scene's `pwm_waveform`: period 805,000 ns, duty 115,000 · 230,000 · 345,000 · 460,000 · 528,000
+    (= φ(805), one waveform for V–VI) · 805,000. Not exactly "a seventh a scene": BLUE and INDIGO share φ(805). The frame
+    is lit by duty ÷ period (`SevenColours.duty`; the site's `status().duty/period`).
+  - **Her ending.** "RESTART, RESTORE a saved … stream, UNDO, or CONTINUE". The end line now offers RESTORE.
+- **Ours:**
+  - Every word Alley says. Each room has `topics`, and `TOPICS` hold what Alley knows anywhere. The windows' facts are
+    quoted as the host wrote them (with their block), or "—, Nothing has been read for it." Another room's thing gets
+    "You will find that in …".
+  - The order inside a prong: Eagle floors − Raven floors, then the deck's order. At most 12 names a prong, then
+    "and N more". Unread deck = "—"; an empty deck says one Su deals a card.
+  - **SAVE/RESTORE.** SAVE hands the host a text: `THE SEVEN COLOURS save 1`, `moves N`, then one `> <words>` line a move
+    (the normalised words; meta verbs are not moves), then `seal sha256 <hex>` over the lines above it. RESTORE replays
+    the moves from a fresh story with today's facts. It refuses a missing or changed seal, a foreign text, and a save
+    that does not replay. The seal shows a save was not changed. It is no signature: anyone can reseal an edited save,
+    and the story says so.
+  - The game keeps one save per wallet in `user://seven_colours.cfg` ("guest" without one). Tool runs keep it in memory
+    only. The site keeps it in this browser's `localStorage`.
+- **SHA-256 twice.** The site's story carries its own pure SHA-256 (ASCII, synchronous; tested against node's crypto
+  around the 55/56/64-byte block edges). The port uses `HashingContext`, whose `update` refuses an empty buffer (skip it:
+  the digest of nothing is the start's). The goldens hold every save text, so both seals are compared byte for byte.
+- **Tools.** `node tools/golden/seven_colours.js <entropy-ai-pulse> [--port]`: the goldens (nine runs, 547 steps,
+  including Alley's states, the pitchfork over a seven-card deck, long and empty decks, and saves with a broken seal);
+  `--port` rewrites the port's data block from the JS. Shot `--scene=res://scenes/places/void_place.tscn --session=0x…
+  --open=terminal --if-cmds="talk to alley;…;sort deck"` (it waits for the session's bars).
+- **Tests.** The game's `tests/test_seven_colours.gd` (the transcripts, each save's text, her duty, the seal) and the
+  site's `api/tests/seven-colours.test.js` (12 tests).

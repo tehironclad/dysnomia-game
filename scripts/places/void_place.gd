@@ -868,7 +868,8 @@ func _open_terminal() -> void:
 	_fiction.open(FictionPanel.read_facts())
 
 
-## Previews (screenshot.gd --open=terminal|seal; --if-play=N plays the walkthrough's first N commands).
+## Previews (screenshot.gd --open=terminal|seal; --if-play=N plays the walkthrough's first N commands; --if-cmds="a;b"
+## plays these).
 func open_panel(which: String) -> void:
 	if which == "seal":
 		_open_seal()
@@ -877,6 +878,8 @@ func open_panel(which: String) -> void:
 		for a in OS.get_cmdline_user_args():
 			if a.begins_with("--if-play="):
 				_fiction.preview_play(int(a.substr(10)))
+			elif a.begins_with("--if-cmds="):  # WP 20.5: any commands, once the session's bars are read
+				_fiction.preview_cmds(Array(a.substr(10).split(";", false)))
 
 
 ## This room's verbs (RoomVerbs, WP 13.5).

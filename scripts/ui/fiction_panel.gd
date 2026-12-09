@@ -2,7 +2,10 @@ class_name FictionPanel
 extends PanelContainer
 ## The Void terminal (WP 12.11; it held the seven Void scenes of WP 9.8): "The Seven Colours", a parser game
 ## (SevenColours, the same story as the site's /void). Her split window: a status bar in the room's colour over the story,
-## and a command line. Each room's window shows one live fact the host passes in (`facts`, written, "—" when unread).
+## and a command line. Each room's window shows one live fact the host passes in (`facts`, written, "—" when unread), and
+## the pitchfork sorts the player's own deck (BarDeck from Session.bars at its block). v2 (WP 20.5): the frame is lit by
+## her scene's duty (SevenColours.duty); SAVE keeps the moves, sealed, on this computer (user://seven_colours.cfg, one per
+## wallet; tool runs keep it in memory only) and RESTORE replays them only if the seal holds.
 ## Enter sends; Up recalls the last commands; Esc steps away (the story waits, this session).
 
 signal closed
@@ -10,9 +13,11 @@ signal closed
 const WALK := ["pull conify", "pull saturate", "pull bond", "u", "put rod on left pan", "put cone on right pan", "u", "sign book", "u",
 	"show soul to clerk", "u", "blow into pipe", "u", "open vault", "touch heart", "u", "knock on door"]  ## tools' previews only
 const KEEP_LINES := 400
+const SAVES := "user://seven_colours.cfg"
 
 static var _state: Dictionary = {}  ## the story so far, kept across visits in a session
 static var _lines: Array = []  ## [[kind, text]]: kind "story" | "cmd" | "room"
+static var _tool_save = null  ## tool runs: the save, in memory only
 
 var _status: Label
 var _status_box: PanelContainer
@@ -61,13 +66,13 @@ func _init() -> void:
 	row.add_child(caret)
 	_input = LineEdit.new()
 	_input.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_input.placeholder_text = "type a command: LOOK, X LEDGER, TALK TO ALLEY, HELP"
+	_input.placeholder_text = "type a command: LOOK, X LEDGER, ASK ALLEY ABOUT PRESS, SAVE, HELP"
 	_input.add_theme_font_override("font", DeepFieldTheme.mono_font())
 	_input.text_submitted.connect(_on_submit)
 	_input.gui_input.connect(_on_input_key)
 	row.add_child(_input)
 	var foot := Label.new()
-	foot.text = "Enter sends · Up recalls · Esc steps away · the story is ours, its shape hers (her seven colours, her Rings I–V)"
+	foot.text = "Enter sends · Up recalls · Esc steps away · SAVE keeps your moves on this computer, sealed · the story is ours, its shape hers (her seven colours, Alley, her pitchfork, her Rings I–V)"
 	foot.add_theme_font_size_override("font_size", DeepFieldTheme.FS_CAPTION)
 	foot.add_theme_color_override("font_color", DeepFieldTheme.MUTED)
 	foot.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -115,9 +120,11 @@ func text() -> String:
 ## One command, as typed.
 func submit(cmd: String) -> void:
 	_lines.append(["cmd", "> " + cmd])
-	var r := SevenColours.step(_state, cmd)
+	var r := SevenColours.step(_state, cmd, _kept())
 	var room_before: int = _state.get("room", 0)
 	_state = r["state"]
+	if r.has("save"):
+		_keep(String(r["save"]))
 	_say(r["out"], int(_state["room"]) != room_before)
 	if int(_state.get("score", 0)) >= 7 and not Levels.tool_run():  # Iris (WP 13.4): all seven rooms solved
 		ReportCard.keep_colours(String(Session.wallet), int(_state.get("moves", 0)))
@@ -133,9 +140,50 @@ func preview_play(n: int) -> void:
 		submit(WALK[i])
 
 
+## Tools' previews (--if-cmds="a;b;c"): these commands, once the session's bars are read (or 20 s have passed), with
+## the facts read again.
+func preview_cmds(cmds: Array) -> void:
+	var tree := get_tree()
+	var session := tree.root.get_node_or_null("Session")
+	for i in 400:
+		if session == null or String(session.wallet) == "" or int(session.bars_block) >= 0:
+			break
+		await tree.process_frame
+	_state["facts"] = SevenColours.create(read_facts())["facts"]
+	for c in cmds:
+		submit(String(c))
+
+
 static func reset_story() -> void:
 	_state = {}
 	_lines = []
+
+
+## The save on this computer for this wallet ("guest" without one), or null.
+static func _kept():
+	if Levels.tool_run():
+		return _tool_save
+	var cf := ConfigFile.new()
+	if cf.load(SAVES) != OK:
+		return null
+	return cf.get_value("saves", _who(), null)
+
+
+static func _keep(text: String) -> void:
+	if Levels.tool_run():
+		_tool_save = text
+		return
+	var cf := ConfigFile.new()
+	cf.load(SAVES)
+	cf.set_value("saves", _who(), text)
+	cf.save(SAVES)
+
+
+static func _who() -> String:
+	var tree := Engine.get_main_loop() as SceneTree
+	var session := tree.root.get_node_or_null("Session") if tree else null
+	var w := String(session.wallet).to_lower() if session else ""
+	return w if w != "" else "guest"
 
 
 func _say(out: Array, _moved := false) -> void:
@@ -186,7 +234,23 @@ static func read_facts() -> Dictionary:
 		f["qings"] += " · your LAU %s…%s" % [session.player.lau.substr(0, 6), session.player.lau.substr(session.player.lau.length() - 4)]
 	if world and world.nonce != null and (world.nonce as Fact).has_value():
 		f["nonce"] = "%s at block %s" % [(world.nonce as Fact).display(), TokenFormat.group(str(world.block))]
+	if session and int(session.bars_block) >= 0:
+		f["deck"] = deck_fact(session.bars, int(session.bars_block), registry)
 	return f
+
+
+## The pitchfork's deck: your BarDeck at its block, each card's tower floors and which bar is larger, exactly (BigInt).
+static func deck_fact(bars: Dictionary, block: int, registry = null) -> Dictionary:
+	var names := {}
+	if registry:
+		for q in bars:
+			names[String(q).to_lower()] = String(registry.get_territory(String(q)).get("name", ""))
+	var cards: Array = []
+	for c in BarDeck.of_bars(bars, block, names):
+		var k := BigInt.cmp(c["hypo"], c["epi"])
+		cards.append({"name": String(c["name"]), "raven": int(c["floors"][0]), "eagle": int(c["floors"][1]),
+			"more": "raven" if k > 0 else ("eagle" if k < 0 else "even")})
+	return {"at": "block " + TokenFormat.group(str(block)), "cards": cards}
 
 
 func _exit_tree() -> void:
@@ -197,6 +261,14 @@ func _exit_tree() -> void:
 func _render() -> void:
 	var room: int = _state.get("room", 0)
 	var hue := Color(SevenColours.HEX[room])
+	# Her scene's pwm_waveform: the frame is lit by duty ÷ period, a seventh at RED, all of it at VIOLET.
+	var frame := DeepFieldTheme.panel_style()
+	frame.bg_color = Color(0.02, 0.015, 0.04, 0.96)
+	frame.set_border_width_all(2)
+	frame.border_color = Color(hue.r, hue.g, hue.b, SevenColours.duty(_state))
+	frame.shadow_color = Color(hue.r, hue.g, hue.b, 0.3 * SevenColours.duty(_state))
+	frame.shadow_size = int(round(18.0 * SevenColours.duty(_state)))
+	add_theme_stylebox_override("panel", frame)
 	var sb := StyleBoxFlat.new()
 	sb.bg_color = hue
 	sb.content_margin_left = 12
