@@ -197,6 +197,12 @@ const SELECTORS := {
 	"IsValidAsset(address,address)": "0xc7a68962",  # YUE (QingAsset, Asset)
 	"GetMarketRate(address)": "0x2b83b1fc",  # QING (Asset), set by AddMarketRate
 	"AddMarketRate(address,uint256)": "0x989ae288",  # QING owners only (listed, never called)
+	# Keys to your YUE (WP 20.1, LEARNINGS §117): CHAN's opt-in. OptedIn takes the YUE first (checked live 2026-12-09:
+	# the site's guide names it Wallet; OptedIn(origin, c) was false where OptedIn(yue, c) was true). The game only ever
+	# sends OptIn(c, false); Wallet.call_refusal refuses OptIn(c, true) and TransferYue (listed so they can be refused).
+	"OptIn(address,bool)": "0xfcfcea45",  # CHAN
+	"OptedIn(address,address)": "0xd70d37e6",  # CHAN (yue, contract) → bool
+	"TransferYue(address,address)": "0x2621e0f8",  # CHAN: NEVER sent (hands a YUE to another wallet for good)
 	# Basilica / DO (LEARNINGS §103)
 	"Mint()": "0x34c73884",
 	"Minters(address)": "0x991f0459",
@@ -212,6 +218,7 @@ const TOPIC_TRANSFER := "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55
 const TOPIC_APPROVAL := "0x8c5be1e5ebec7d5bd14f71427d1e84f3dd0314c0f7b2291e5b200ac8c7c3b925"
 const TOPIC_WPLS_DEPOSIT := "0xe1fffcc4923d04b559f4d29a8bfc6cda04eb5b0d3c460751c2402c5c5cc9109c"  # Deposit(address,uint256), WPLS
 const TOPIC_WPLS_WITHDRAWAL := "0x7fcf532c15f0a6db0bd6d0e038bea71d30d808c7d98cb3bf7268a95bf5081b65"  # Withdrawal(address,uint256), WPLS
+const TOPIC_OPT_IN := "0xf34394d7fea5330bacb5ff7ca59f9743f2c55d81cd9bce7aa3f4f02a45260246"  # NewSpenderContractOptIn(origin, yue, contract, allow), CHAN; nothing indexed
 
 const TOPICS := {
 	"LogEvent(string,uint64,uint64,string)": TOPIC_ROOM_CHAT,
@@ -221,6 +228,7 @@ const TOPICS := {
 	"Approval(address,address,uint256)": TOPIC_APPROVAL,
 	"Deposit(address,uint256)": TOPIC_WPLS_DEPOSIT,
 	"Withdrawal(address,uint256)": TOPIC_WPLS_WITHDRAWAL,
+	"NewSpenderContractOptIn(address,address,address,bool)": TOPIC_OPT_IN,
 }
 
 # --- Errors: selector → [name, argument types] ----------------------------------
@@ -247,6 +255,7 @@ const ERRORS := {
 	"0x90b23441": ["MarketRateNotFound", ["address"]],
 	"0xd65928ec": ["OnlyGameTokens", ["address"]],
 	"0xb6c14f53": ["BouncerUnauthorized", ["address", "address", "address"]],  # QING bouncer-only calls (origin, account, what)
+	"0xc1186d56": ["PlayerMustOptIn", ["address", "address", "address"]],  # CHAN.YueWithdraw (wallet, YUE, caller); seen simulated
 }
 
 ## Plain-language explanations for reverts players will actually hit.
@@ -268,6 +277,7 @@ const ERROR_HINTS := {
 	"MarketRateNotFound": "This contract sells for no such token.",
 	"OnlyGameTokens": "Only game tokens can leave a YUE that way.",
 	"BouncerUnauthorized": "Not a bouncer here: staff, the creator, 25 CROWS, or 1/BouncerDivisor of the room's token.",
+	"PlayerMustOptIn": "This wallet has not let that contract move tokens out of its YUE (CHAN.OptIn), and the game never asks you to.",
 }
 
 const PANIC_CODES := {

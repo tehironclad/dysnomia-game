@@ -4170,3 +4170,29 @@ player's own call of `AFFECTION.Upsilon(code, false)`, and the player keeps thei
   (0xe4169cf2…400b, #46 Water over Mountain, Capital) shows broken, broken, solid, broken, solid, broken from the inside.
 - Tests: `tests/test_hexagram_lines.gd` (all 64 against her trigram names, lit by tier, unread, card line, arcs, the
   Heart's rings, stages); `test_ui.gd` counts the card's third Inspector entry.
+
+## 117. Keys to your YUE (2026-12-09, WP 20.1)
+
+- **What CHAN keeps**: `_optInList[YUE][contract]`. CHAN calls that move tokens out of a YUE (`YueWithdraw`, and in her
+  notes `YueForceTransfer`, cross-YUE markets/escrow) check `_optInList[YUE][msg.sender]` and otherwise revert
+  `PlayerMustOptIn(player, YUE, caller)` (0xc1186d56, now in `Contracts.ERRORS` with its words). Su needs no key.
+- **The read** (`YueKeysRead.read`, one block): the head, then CHAN's `NewSpenderContractOptIn(origin, yue, contract,
+  allow)` logs (topic `Contracts.TOPIC_OPT_IN`; **nothing is indexed**, so every log is fetched and filtered by its data:
+  origin = this wallet or yue = this YUE), then one Multicall3 of `CHAN.OptedIn(yue, c)` for every logged contract and every
+  contract in `YueKeys.KNOWN`. **`OptedIn` takes the YUE first** (checked live; the site's guide labels it "Wallet").
+  126 logs on chain as read on 2026-12-09 (head ≈ 28,262,900), 73 of them naming CHEON; most were sent from wallets with
+  no YUE yet, so CHAN keyed them to the zero YUE and they bind nothing (the row says so: "sent before you had a YUE").
+- **Your own wallet's key**: many wallets have allowed their own address. That is what lets the wallet call
+  `CHAN.YueWithdraw` itself (game tokens only); it gives nothing to anyone else, so its row says so and has no Stop.
+- **The rows** (`YueKeys.rows`, pure): allowed first, then unread ("—"), then not-allowed contracts that a log names; the
+  game's own contracts that are not allowed and were never logged are counted ("15 of the game's own contracts asked: none
+  of them may"), not listed. A failed read is "—", never "none".
+- **Opt out only**: Stop = `CHAN.OptIn(contract, false)`, two clicks (the second names the call), simulate → sign →
+  receipt (CHAN's own revoke log from this wallet for this contract: `YueKeys.verify_stop`) → re-read `OptedIn` at a new
+  block. `Wallet.call_refusal` refuses `OptIn(_, true)`, any malformed `OptIn`, and `CHAN.TransferYue` (it hands your
+  YUE to another wallet for good; moving a LAU stays on the site). SECURITY_AUDIT.md "Keys to your YUE".
+- **Where**: `YueKeysView` under "Where to keep it" (`HoldingsPanel.keys`). The in-play "You" card now sits in a
+  `ScrollContainer` (`territory_v2._open_you`): with the holdings unfolded it is taller than 720p and its foot could not be
+  reached before. Shot: `--view=hud --session=0x… --open=holdings --scroll=1` (scrolls to the keys once read).
+- Tests: `tests/test_yue_keys.gd` (real logs: parse, history, rows incl. before-YUE and own-wallet, summary, the stop call
+  and the wallet's refusals, verify_stop, the error's words).

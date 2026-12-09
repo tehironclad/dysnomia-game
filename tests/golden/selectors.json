@@ -106,6 +106,9 @@
   "Minters(address)": "0x991f0459",
   "Take(address)": "0x8f26e8d5",
   "PersonalMinter()": "0x80280063",
+  "OptIn(address,bool)": "0xfcfcea45",
+  "OptedIn(address,address)": "0xd70d37e6",
+  "TransferYue(address,address)": "0x2621e0f8",
   "Error(string)": "0x08c379a0",
   "Panic(uint256)": "0x4e487b71",
   "NotStarted(address)": "0x12efd467",
@@ -126,7 +129,8 @@
   "ExchangeRateNotFound(address,address)": "0x464460b9",
   "MarketRateNotFound(address)": "0x90b23441",
   "OnlyGameTokens(address)": "0xd65928ec",
-  "BouncerUnauthorized(address,address,address)": "0xb6c14f53"
+  "BouncerUnauthorized(address,address,address)": "0xb6c14f53",
+  "PlayerMustOptIn(address,address,address)": "0xc1186d56"
  },
  "topics": {
   "LogEvent(string,uint64,uint64,string)": "0xb916a3aaef1d0f80cd78f5fca0067f557f3db4a63748929d2e5e8d0014549374",
@@ -135,6 +139,7 @@
   "Transfer(address,address,uint256)": "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef",
   "Approval(address,address,uint256)": "0x8c5be1e5ebec7d5bd14f71427d1e84f3dd0314c0f7b2291e5b200ac8c7c3b925",
   "Deposit(address,uint256)": "0xe1fffcc4923d04b559f4d29a8bfc6cda04eb5b0d3c460751c2402c5c5cc9109c",
-  "Withdrawal(address,uint256)": "0x7fcf532c15f0a6db0bd6d0e038bea71d30d808c7d98cb3bf7268a95bf5081b65"
+  "Withdrawal(address,uint256)": "0x7fcf532c15f0a6db0bd6d0e038bea71d30d808c7d98cb3bf7268a95bf5081b65",
+  "NewSpenderContractOptIn(address,address,address,bool)": "0xf34394d7fea5330bacb5ff7ca59f9743f2c55d81cd9bce7aa3f4f02a45260246"
  }
 }

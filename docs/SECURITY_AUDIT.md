@@ -181,3 +181,15 @@ needs a funded wallet and is on `docs/WALLET_TESTS.md`.
 - The proof never trusts a server or a site: the receipt and the transaction input are read from the chain by the machine
   that shows the score (and by the game server's `FairVerifier`), and an unread input stays "—" (pending), never verified.
 
+
+## Keys to your YUE (WP 20.1, 2026-12-09, LEARNINGS §117)
+
+- The game only ever takes a key back: `CHAN.OptIn(contract, false)`. `Wallet.call_refusal` refuses `CHAN.OptIn` with a
+  true flag (it would let a contract move game tokens out of your YUE), any `OptIn` whose calldata is not exactly
+  selector + address + bool, and `CHAN.TransferYue` (it hands your YUE to another wallet for good). Moving a LAU to a new
+  wallet stays on the site, where its owner can read what it does.
+- The contract to stop comes from CHAN's own logs and `OptedIn` read at one block, never from chat, server or site text.
+  The stop is simulated with `from` = wallet, the mined transaction must equal the request, the receipt must carry CHAN's
+  revoke log from this wallet for that contract, and `OptedIn` is read again before the panel says it is done.
+- Your own wallet's key (it lets you call `CHAN.YueWithdraw` yourself) gets no Stop button: taking it away protects
+  nothing and would only lock you out of your own game-token withdrawals.

@@ -331,6 +331,29 @@ func _run() -> void:
 			for i in 10:
 				await process_frame
 			current_scene.get("_you").toggle_holdings(1)
+			if _scroll > 0:  # --scroll=<px>: down the You column to WP 20.1's keys (under the holdings), once read
+				var you: Node = current_scene.get("_you")
+				var kv: Control = null
+				for i in 1500:
+					await process_frame
+					kv = null
+					for c in you.find_children("*", "VBoxContainer", true, false):
+						if c.get_script() and (c.get_script() as Script).get_global_name() == &"YueKeysView":
+							kv = c
+							break
+					if kv and not (kv.get("_read") as Dictionary).is_empty():
+						break
+				for i in 30:
+					await process_frame
+				var n: Node = kv
+				while n != null and not (n is ScrollContainer):
+					n = n.get_parent()
+				if n and kv:
+					var sc := n as ScrollContainer
+					sc.scroll_vertical = int(kv.global_position.y - sc.global_position.y) + sc.scroll_vertical - 40
+				elif n:
+					(n as ScrollContainer).scroll_vertical = _scroll
+				_scroll = 0
 		elif acts and acts.has_method("open_" + _open):
 			acts.call("open_" + _open)
 		elif acts:

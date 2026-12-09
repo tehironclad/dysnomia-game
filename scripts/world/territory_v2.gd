@@ -2072,12 +2072,23 @@ const FRONT_DOOR := "res://scenes/ui/front_door.tscn"
 ## The Esc menu's "You": the identity card (the front door's), here.
 func _open_you() -> void:
 	if _you == null:
+		# The card with its holdings and keys is taller than a 720p screen: it scrolls, centred while it fits.
+		var sc := ScrollContainer.new()
+		sc.name = "YouScroll"
+		sc.set_anchors_preset(Control.PRESET_FULL_RECT)
+		sc.offset_top = 12
+		sc.offset_bottom = -12
+		sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+		sc.visible = false
+		_panels.add_child(sc)
+		var mid := CenterContainer.new()
+		mid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		mid.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		sc.add_child(mid)
 		_you = IdentityCard.new()
-		_you.set_anchors_preset(Control.PRESET_CENTER)
-		_you.grow_horizontal = Control.GROW_DIRECTION_BOTH
-		_you.grow_vertical = Control.GROW_DIRECTION_BOTH
 		_you.visible = false
-		_panels.add_child(_you)
+		_you.visibility_changed.connect(func(): sc.visible = _you.visible)
+		mid.add_child(_you)
 	_you.refresh()
 	_you.visible = true
 	player.process_mode = Node.PROCESS_MODE_DISABLED

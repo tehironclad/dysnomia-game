@@ -423,6 +423,10 @@
   port's data block from the JS when the story changes). `FictionPanel` is the terminal; windows show `read_facts()`, "—" unread.
   Shot `--scene=res://scenes/places/void_place.tscn --open=terminal --if-play=N`. Her Auncient Court (`AuncientCourt`, LEARNINGS §54):
   her five clockwork stuffed bears (her plush; a LAU's curve once read), off the Void's back-left; `--view=court`.
+- Keys to your YUE (WP 20.1, LEARNINGS §117, SECURITY_AUDIT.md): `YueKeys` (pure: CHAN's `NewSpenderContractOptIn` logs, nothing
+  indexed, filtered by data; rows, summary, `stop_call`, `verify_stop`) + `YueKeysRead` (logs + one Multicall `OptedIn(yue, c)`,
+  the YUE first) → `YueKeysView` under "Where to keep it". Opt out only: `Wallet.call_refusal` refuses `OptIn(_, true)` and
+  `TransferYue`; your own wallet's key (CHAN.YueWithdraw by you) has no Stop. Shot `--view=hud --session=0x… --open=holdings --scroll=1`.
 - Her six lines (WP 19.1, LEARNINGS §116, `HexagramLines`): the territory's YI hexagram (Entropy mod 64) grows from the bottom,
   tier t lighting t + 1 lines (her six stages by name, `STAGES`); the Heart's rings split for a broken line (`HeartOrrery.arc_tube`),
   the card shows `HexagramGlyph`. Unread = closed rings, "—". Shot `--view=heart [--hide-ui] --qing=0x…`.

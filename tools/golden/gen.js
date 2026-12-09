@@ -61,11 +61,14 @@ const SIGNATURES = {
     'IsValidAsset(address,address)', 'GetMarketRate(address)', 'AddMarketRate(address,uint256)',
     // Basilica / DO (LEARNINGS §103)
     'Mint()', 'Minters(address)', 'Take(address)', 'PersonalMinter()',
+    // Keys to your YUE (WP 20.1)
+    'OptIn(address,bool)', 'OptedIn(address,address)', 'TransferYue(address,address)',
   ],
   events: [
     'LogEvent(string,uint64,uint64,string)', 'LogEvent(uint64,uint64,string)',
     'NewQing(address,address,uint256)', 'Transfer(address,address,uint256)',
     'Approval(address,address,uint256)', 'Deposit(address,uint256)', 'Withdrawal(address,uint256)',
+    'NewSpenderContractOptIn(address,address,address,bool)',
   ],
   errors: [
     'Error(string)', 'Panic(uint256)', 'NotStarted(address)', 'ZeroHoldings(address)',
@@ -77,6 +80,7 @@ const SIGNATURES = {
     'ERC20InsufficientBalance(address,uint256,uint256)', 'ERC20InsufficientAllowance(address,uint256,uint256)',
     'InvalidPair(address,address)', 'ExchangeRateNotFound(address,address)', 'MarketRateNotFound(address)',
     'OnlyGameTokens(address)', 'BouncerUnauthorized(address,address,address)',
+    'PlayerMustOptIn(address,address,address)',
   ],
 };
 

@@ -560,7 +560,7 @@ P16 [x] 16.1 [x] 16.2 [x] 16.3 [x] 16.4   (2026-12-08; finish the loops)
 P17 [x] 17.1 [x] 17.2 [x] 17.3 [x] 17.4 [x] 17.5 [x] 17.6 [ ] 17.7 [x] 17.8 [x] 17.9 [x] 17.10   (2026-12-08; her forms, played: docs/DESIGN_HER_FORMS_2026-12-08.md)
 P18 [x] 18.1 [x] 18.2 [x] 18.3 [x] 18.4 [x] 18.5 [x] 18.6   (2026-12-09; the "Not yet"s of Phases 15–17, by what they give players)
 P19 [x] 19.1   (2026-12-09; her six lines = the six tiers, from the Whisper hearing: docs/RESEARCH_WHISPER_2026-12-09.md)
-P20 [ ] 20.1 [ ] 20.2 [ ] 20.3 [ ] 20.4 [ ] 20.5 [ ] 20.6 [ ] 20.7 [ ] 20.8 [ ] 20.9 [ ] 20.10 [ ] 20.11 [ ] 20.12 [ ] 20.13 [ ] 20.14 [ ] 20.15 [ ] 20.16   (proposed 2026-12-09; what her files still hold: docs/DESIGN_GAPS_2026-12-09.md)
+P20 [ ] 20.1 [x] 20.2 [ ] 20.3 [ ] 20.4 [ ] 20.5 [ ] 20.6 [ ] 20.7 [ ] 20.8 [ ] 20.9 [ ] 20.10 [ ] 20.11 [ ] 20.12 [ ] 20.13 [ ] 20.14 [ ] 20.15 [ ] 20.16   (proposed 2026-12-09; what her files still hold: docs/DESIGN_GAPS_2026-12-09.md)
 MT  [x] plays minted, not spent   (2026-12-09, the user's call; LEARNINGS §115: a ticket = the wallet's AFFECTION.Upsilon(code, false), gas only)
 ```
 
@@ -989,7 +989,8 @@ Seven readers went through her notebook, TSVOS books, QFN books, Auncient files,
 deployed contracts' unused calls, for what the game lacks. Order: 20.1, 20.13, 20.2, 20.14, 20.15, 20.3, 20.4, 20.6,
 20.5, 20.10, 20.7, 20.8, 20.9, 20.11, 20.16 (20.12 alongside); the design doc has the sources, hers vs ours, and the backlog.
 
-- **20.1 Keys to your YUE** [ ]. `CHAN.OptedIn(yue, c)` (the YUE first: checked live) for every contract in your opt-in
+- **20.1 Keys to your YUE** [x] (2026-12-09: `YueKeys`, `YueKeysRead`, `YueKeysView` under the holdings; the in-play You
+  card scrolls; your own wallet's key has no Stop; LEARNINGS §117). `CHAN.OptedIn(yue, c)` (the YUE first: checked live) for every contract in your opt-in
   logs and in `Contracts`, at one block ("none may draw from it" or the list); CHAN's `NewSpenderContractOptIn` logs
   (nothing indexed: filter the data) for the history; **opt out only** (`OptIn(c, false)`: simulate → sign → receipt
   → re-read), never an Allow button. Moving a LAU to a new wallet stays on the site (irreversible). New selectors +
