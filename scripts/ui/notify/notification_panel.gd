@@ -11,7 +11,7 @@ extends CanvasLayer
 ## On top: "while you were away" (Alerts' AwayCard: what changed since your last visit on
 ## this computer; click a line to go there). Toasts are Alerts' (AlertOverlay), one stack.
 
-const W := 500.0
+const W := 600.0
 const GAMES := ["pool", "cards", "bars"]
 
 var _bell: Bell
@@ -202,7 +202,7 @@ func _has_countdown() -> bool:
 func _label(parent: Control, text: String, variation: String = "MutedLabel", size: int = 13, color := Color(0, 0, 0, 0)) -> Label:
 	var l := Label.new()
 	l.theme_type_variation = variation
-	l.add_theme_font_size_override("font_size", size)
+	l.add_theme_font_size_override("font_size", DeepFieldTheme.fs(size))  # never under FS_MIN
 	if color.a > 0.0:
 		l.add_theme_color_override("font_color", color)
 	l.text = text
@@ -246,7 +246,7 @@ func _build_panel(root: Control) -> void:
 	col.add_child(head)
 	var t := Label.new()
 	t.theme_type_variation = "DisplayLabel"
-	t.add_theme_font_size_override("font_size", DeepFieldTheme.FS_CAPTION)
+	t.add_theme_font_size_override("font_size", DeepFieldTheme.FS_LEAD)
 	t.text = "NOTIFICATIONS"
 	t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	head.add_child(t)
@@ -255,6 +255,8 @@ func _build_panel(root: Control) -> void:
 	_sign_in = _button(col, "Sign in so others see your name (one free signature, not a transaction)", func():
 		get_node("/root/Net").sign_in()
 		_msg.text = "Approve the free signature in your wallet window (not a transaction).")
+	_sign_in.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART  # its long line wraps inside the panel
+	_sign_in.custom_minimum_size = Vector2(W - 40, 0)
 	_msg = _label(col, "", "MonoLabel", 12, DeepFieldTheme.ICE)
 	_away = AwayCard.new(false, W - 40)
 	_away.dismissable = false
@@ -263,8 +265,9 @@ func _build_panel(root: Control) -> void:
 	_refresh_away()
 	col.add_child(HSeparator.new())
 	_label(col, "INVITE A PLAYER ONLINE", "DisplayLabel", 13, DeepFieldTheme.ICE)
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 6)
+	var row := HFlowContainer.new()  # the games, the stake and Refresh wrap inside the panel
+	row.add_theme_constant_override("h_separation", 6)
+	row.add_theme_constant_override("v_separation", 6)
 	col.add_child(row)
 	var group := ButtonGroup.new()
 	for g in GAMES:
