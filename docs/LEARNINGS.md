@@ -4969,6 +4969,15 @@ A town has other towns to beat, over days: the season's race, read from the chai
   refused by a fallback node), the front door said "no town has gained yet this season". Now: "— (no town could be read
   at the season's blocks)", or "no town read has gained yet this season (N unread: —)" when some were read; the plain
   words (and "one Su starts it") only when every town was read. The board's and LAST SEASON's lines use it too.
+- **The site shows the same race** (entropy-ai-pulse, 2026-12-09): `GET /api/season` (`api/season.js`) and the board
+  on `/territories` (#season); `/download`'s live strip names the leader. Its rules are `lib/season-race.js`, a port of
+  `SeasonRace.rows`/`line`/`none_line` and `Season.name_of` (DeepField's mix, salts 31/32); its test pins seasons 281
+  and 282 to the game's names (Keen Ember, Keen Cycle). Its players are the site's (`api/lib/players.js`: the shipped
+  list plus every YUE that received a Su or chat transfer since), a superset of the game's `Players`, so its totals can
+  be a little higher; both are floors. It reads only the pairs with a Hypobar now (bars only grow), each end at its own
+  block (`chain.aggregate({block, settle})`); a refused chunk leaves its towns unread (null), never 0. Read 2026-12-09
+  at block 28,267,259: RatKing +4,378,170, Zürich +444,935, TehSunFlowrScioety +51,234, Illinois Coin +52; last
+  season TehSunFlowrScioety +307,404. A change to the game's rules goes into both files.
 
 ## 137. Fuel the town (2026-12-09, WP 21.5)
 
