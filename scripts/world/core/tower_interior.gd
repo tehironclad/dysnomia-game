@@ -177,9 +177,12 @@ func _build_lobby() -> void:
 		"lift":
 			ceil_polys = SlabCut.rect_minus_rect(inner, _lift_hole())
 		"stair":
-			var s0: Array = plan["sections"][0]
-			ceil_polys = SlabCut.poly_minus_poly(_rect_poly(inner), FloorPlan.outline(float(s0[2]) - 2.0 * FloorPlan.SHELL, float(plan["chamfer"])))
-	_slab(0, ceil_polys, ph, 0.3 if int(plan["floors"]) >= 2 else 0.15, _steel_floor(1))
+			if bool(plan["stair"]["storeys"]):  # a walk-up: the first storey's floor, the stairwell round
+				ceil_polys = SlabCut.poly_minus_poly(_rect_poly(inner), _circle(float(plan["stair"]["hole_r"])))
+			else:  # the glass tube goes on up from here
+				var s0: Array = plan["sections"][0]
+				ceil_polys = SlabCut.poly_minus_poly(_rect_poly(inner), FloorPlan.outline(float(s0[2]) - 2.0 * FloorPlan.SHELL, float(plan["chamfer"])))
+	_slab(0, ceil_polys, ph, 0.3 if int(plan["floors"]) >= 2 else 0.15, _floor_mat(kind_of(wallet, 1)) if int(plan["floors"]) >= 2 else _steel_floor(1))
 	_lobby_dressing(lobby, inner)
 
 
@@ -394,18 +397,84 @@ func _build_stair() -> void:
 		{"r_in": float(S["r_in"]), "r_out": r_out, "a0": float(S["a0"]), "glow": tint,
 		"tread_mat": FairKit.paint(Color(0.24, 0.245, 0.26), 0.4, 0.6), "frame_mat": _steel,
 		"rail_mat": FairKit.paint(Color(0.76, 0.78, 0.82), 0.22, 0.95)})
-	# Each storey marked on the tube's glass where the stair passes it
 	var levels: Array = plan["levels"]
 	var top_inner: float = plan["top_inner"]
+	var rooms: bool = S["storeys"]
+	if rooms:
+		_build_stair_storeys()
+	# Each storey named where the stair passes it (on the tube's glass, or over a walk-up's way off)
 	for i in range(1, levels.size()):
 		var y := float(levels[i]["y"])
 		var a := float(S["a0"]) + (y - FloorPlan.GROUND_Y) / float(S["rise"]) * float(S["sweep"])
 		var rr := minf(r_out + 0.35, top_inner * 0.5 - 0.03)
 		var at := Vector3(cos(a) * rr, y + 1.45, -sin(a) * rr)
-		var lab := FairKit.label(_level_root(i), String(levels[i]["name"]), at, 26, tint.lerp(Color.WHITE, 0.6), 0.0, Color(0.0, 0.02, 0.03), 0.0045)
+		if rooms:  # over the way off, beside it, facing the stair
+			at = Vector3(cos(a + 0.5) * (float(S["hole_r"]) + 0.02), y + 1.25, -sin(a + 0.5) * (float(S["hole_r"]) + 0.02))
+		var text := "%s · %s" % [String(levels[i]["name"]), kind_of(wallet, i).to_upper()] if rooms else String(levels[i]["name"])
+		var lab := FairKit.label(_level_root(i), text, at, 26, tint.lerp(Color.WHITE, 0.6), 0.0, Color(0.0, 0.02, 0.03), 0.0045)
 		lab.look_at_from_position(at, Vector3(at.x * 2.0, at.y, at.z * 2.0), Vector3.UP)  # its face (+Z) to the stair
 		FairKit.cyl(_level_root(i), float(S["r_in"]) + 0.012, float(S["r_in"]) + 0.012, 0.03, Vector3(0.0, y, 0.0), FairKit.glow(tint, 1.6, 0.6), 20)
 	_build_roof_lookout()
+
+
+## A walk-up's storeys: a slab at each with a round stairwell (the stair turns once a storey, so its way off is at a0 on
+## every one, toward the door), the top storey's ceiling, and a glass guard round the well but for the way off: a turn
+## of treads passes under a storey's edge, 0.75 m below it a quarter turn back and as much above a quarter turn on.
+const WAY_OFF := [deg_to_rad(-25.0), deg_to_rad(40.0)]  ## the guard's opening either side of a0 (ours)
+func _build_stair_storeys() -> void:
+	var S: Dictionary = plan["stair"]
+	var cham: float = plan["chamfer"]
+	var levels: Array = plan["levels"]
+	var hole := _circle(float(S["hole_r"]))
+	for i in range(2, levels.size()):
+		var l: Dictionary = levels[i]
+		_slab(i - 1, SlabCut.poly_minus_poly(FloorPlan.outline(float(l["inner"]), cham), hole), float(l["y"]), FloorPlan.SLAB_T,
+			_floor_mat(kind_of(wallet, i)))
+	var guard := FairKit.glass(Color(0.75, 0.88, 1.0, 0.1))
+	var rail := FairKit.paint(Color(0.76, 0.78, 0.82), 0.22, 0.95)
+	var a0: float = S["a0"]
+	var r: float = float(S["hole_r"]) + 0.03
+	for i in range(1, levels.size()):
+		var y := float(levels[i]["y"])
+		var from: float = a0 + WAY_OFF[1]
+		var to: float = a0 + TAU + WAY_OFF[0]
+		var n := 14
+		var pts: Array = []
+		for j in n + 1:
+			var a := from + (to - from) * float(j) / float(n)
+			pts.append(Vector2(cos(a), -sin(a)) * r)
+		for j in n:
+			_glass_panel(pts[j], pts[j + 1], y, 1.05, guard, _level_root(i))
+		var tube := MeshInstance3D.new()
+		var path := PackedVector3Array()
+		for p in pts:
+			path.append(Vector3(p.x, y + 1.06, p.y))
+		tube.mesh = StairKit.sweep_tube(path, 0.025, 8)
+		tube.material_override = rail
+		_level_root(i).add_child(tube)
+		for p in [pts[0], pts[n]]:  # posts where the guard ends at the way off
+			FairKit.cyl(_level_root(i), 0.03, 0.03, 1.06, Vector3(p.x, y + 0.53, p.y), rail, 10)
+	# The top storey's ceiling under the lookout's deck
+	var top: Dictionary = levels[levels.size() - 1]
+	var polys := SlabCut.poly_minus_poly(FloorPlan.outline(float(top["inner"]), cham), hole)
+	var ceil_mat := FairKit.paint(Color(0.74, 0.75, 0.77), 0.9, 0.0)
+	for poly in polys:
+		var mi := MeshInstance3D.new()
+		mi.mesh = FairKit.extrude(poly, 0.02)
+		mi.material_override = ceil_mat
+		mi.rotation.x = PI * 0.5
+		mi.position.y = float(plan["h"]) - 0.02
+		_level_root(int(top["k"])).add_child(mi)
+	_light_strips(_level_root(int(top["k"])), polys, float(plan["h"]) - 0.035)
+
+
+## A round hole as a convex polygon (24 sides), counter-clockwise from above.
+func _circle(r: float) -> PackedVector2Array:
+	var pts := PackedVector2Array()
+	for i in 24:
+		var a := TAU * float(i) / 24.0
+		pts.append(Vector2(cos(a), sin(a)) * r)
+	return pts
 
 
 ## The lookout on a stair tower's roof: the deck the stair comes up through (her cornice's width), the hole over the
@@ -482,7 +551,9 @@ func _sector(r: float, a0: float, a1: float) -> PackedVector2Array:
 	return pts
 
 
-func _glass_panel(a: Vector2, b: Vector2, y0: float, h: float, mat: Material) -> void:
+func _glass_panel(a: Vector2, b: Vector2, y0: float, h: float, mat: Material, parent: Node3D = null) -> void:
+	if parent == null:
+		parent = self
 	var d := b - a
 	var len := d.length()
 	if len < 0.02:
@@ -493,10 +564,10 @@ func _glass_panel(a: Vector2, b: Vector2, y0: float, h: float, mat: Material) ->
 	var mid := (a + b) * 0.5
 	mi.transform = Transform3D(Basis(Vector3.UP, atan2(-d.y, d.x)), Vector3(mid.x, y0 + h * 0.5, mid.y))
 	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	add_child(mi)
+	parent.add_child(mi)
 	var body := StaticBody3D.new()
 	body.transform = mi.transform
-	add_child(body)
+	parent.add_child(body)
 	var cs := CollisionShape3D.new()
 	var sh := BoxShape3D.new()
 	sh.size = Vector3(len, h + 0.1, 0.08)
@@ -565,12 +636,16 @@ func _lobby_dressing(lobby: Node3D, inner: Rect2) -> void:
 
 func _furnish_level(k: int) -> void:
 	var e := _level_entry(k)
-	if e["furnished"] or k == 0 or lift == null:
+	if e["furnished"] or k == 0 or (lift == null and not (String(plan["core"]) == "stair" and bool(plan["stair"]["storeys"]))):
 		return
 	e["furnished"] = true
 	var l: Dictionary = plan["levels"][k]
 	var poly := FloorPlan.outline(float(l["inner"]), float(plan["chamfer"]))
 	var keep: Array = []
+	if String(plan["core"]) == "stair":  # the stairwell, and the way off it to the front
+		var hr: float = float(plan["stair"]["hole_r"]) + 0.45
+		keep.append(Rect2(-hr, -hr, 2.0 * hr, 2.0 * hr))
+		keep.append(Rect2(-0.8, -float(l["inner"]) * 0.5 - 0.5, 1.6, float(l["inner"]) * 0.5 + 0.5))
 	if lift != null:
 		keep.append(_lift_hole().grow(0.25))
 		keep.append(plan["lift"]["landing"])

@@ -425,7 +425,7 @@
   previews), `SlabCut` (a deck with a shaft through it). The roof lift, the tower's glass lift and the Void's lift are LiftCars.
   Check `tools/probe_climb.gd`; previews `tools/preview_build.gd -- --out=<dir> --view=…`, `--view=roof_lift|lift_lobby|lift_deck`.
 - Towers you walk into (WP 19.2, LEARNINGS §117): `FloorPlan` (pure: storeys at 3k + `GROUND_Y` 0.56, setbacks on whole storeys,
-  lift core or spiral stair) → `TowerInterior` (lobby, slabs, curtain, furniture by storey kind, lift/stair, roof lookout), opened by
+  a lift above `WALKUP` 4 storeys, else a spiral walk-up through storeys round a guarded well) → `TowerInterior` (lobby, slabs, curtain, furniture by storey kind, lift/stair, roof lookout), opened by
   `BarColumns.open_tower` within 9 m of a podium (one at a time; `bind(hud, player)`). Tower slots: `BarColumns.slot_of`/`width_for`
   (rings 36/47 m interleaved, `WALK` 2.5 m between podiums). Check `tools/probe_tower.gd`; shots `--view=tower_door|tower_in|
   tower_floor|tower_up|tower_lift|tower_roof[:rank[:storey]]`. Furniture: Poly Haven CC0 in `assets/models/polyhaven/` (`tools/fetch_polyhaven.py`).

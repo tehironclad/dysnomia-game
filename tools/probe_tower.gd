@@ -1,12 +1,13 @@
 extends SceneTree
 ## Headless tower probe (WP 19.2): the skyline as BarColumns builds it from a board, and the player's capsule (r 0.3,
 ## h 1.8, floor snap 0.4, gravity 3.2, StepUp as PlayerController steps) walking into two towers:
-##   a LIFT tower   (the leader of a two-tower board: 16 storeys, 7 m): it opens as the walker comes up; through the
+##   a LIFT tower   (the leader of a two-tower board: 16 storeys, 8.5 m): it opens as the walker comes up; through the
 ##                  lobby doors to the lift, called, ridden 45 m to the top storey (feet on the car's floor the whole
 ##                  way), out onto the top floor, stopped by its glass, down again, out of the doors, away 20 m: it
 ##                  closes (interior gone, the box collider back);
-##   a STAIR tower  (the leader of a 24-tower board: 13 storeys, 2.6 m): through its doors and up its spiral, steering
-##                  along the walking line, out onto the lookout on its roof.
+##   a WALK-UP      (the leader of a 12-tower board: 4 storeys, 6.9 m): through its doors and up its spiral past each
+##                  storey's floor (a round well, a turn a storey), steering along the walking line, out onto the
+##                  lookout on its roof.
 ## Also every storey's slab stands where FloorPlan says, and the lobby's floor is a doorstep (6 cm) over the land outside.
 ##   godot --headless --path . -s res://tools/probe_tower.gd
 ## Prints a line per check and "tower probe: N wrong"; exit 1 when any is wrong.
@@ -56,13 +57,13 @@ func _build() -> void:
 	_cols_a.setup(Color("#7fd3ff"), func(_x, _z): return 0.5)
 	_cols_a.update_board([_row("0x1111111111111111111111111111111111111111", "1000000000000"),
 		_row("0x2222222222222222222222222222222222222222", "100000")], 1, "")
-	# B: a full board of 24, far off: every tower 2.6 m, its leader 12 storeys
+	# B: a board of 12, far off: every tower 6.9 m, its leader a 4-storey walk-up (the rest 2 storeys)
 	_cols_b = BC.new()
 	world.add_child(_cols_b)
 	_cols_b.position = Vector3(200.0, 0.0, 0.0)
 	_cols_b.setup(Color("#ffb070"), func(_x, _z): return 0.5)
-	var rows: Array = [_row("0x3333333333333333333333333333333333333333", "500000000")]
-	for i in 23:
+	var rows: Array = [_row("0x3333333333333333333333333333333333333333", "300")]
+	for i in 11:
 		rows.append(_row("0x%040x" % (0x4000 + i), "10"))
 	_cols_b.update_board(rows, 1, "")
 	var ta: Dictionary = _cols_a.tower_of("0x1111111111111111111111111111111111111111")
@@ -170,6 +171,7 @@ func _lift_tick(delta: float) -> void:
 				_check(String(p["core"]) == "lift" and int(p["floors"]) == 16, "plan: %s, %d storeys, %d stops" % [p["core"], p["floors"], (p["lift"]["stops"] as PackedFloat32Array).size()])
 				_lphase = "to_lift"
 				_lt = 0.0
+				_slabs.call_deferred(_lroot, it)
 			elif _lt > 20.0:
 				_check(false, "lift tower never opened")
 				_done_l = true
@@ -298,9 +300,11 @@ func _stair_tick(delta: float) -> void:
 			var door := _sroot.to_global(Vector3(0.0, 0.5, -float(it.plan["pw"]) * 0.5 - 0.4)) if it else _sroot.to_global(Vector3(0, 0.5, -3.0))
 			if _toward(b, door, delta) and it != null:
 				var p: Dictionary = it.plan
-				_check(String(p["core"]) == "stair" and int(p["floors"]) == 13, "stair tower opened: %s, %d storeys, r_out %.2f" % [p["core"], p["floors"], p["stair"]["r_out"]])
+				_check(String(p["core"]) == "stair" and int(p["floors"]) == 4 and bool(p.get("stair", {}).get("storeys", false)),
+					"walk-up opened: %s, %d storeys, storeys round the well %s" % [p["core"], p["floors"], p.get("stair", {}).get("storeys", "—")])
 				_sphase = "in"
 				_st = 0.0
+				_slabs.call_deferred(_sroot, it)
 			elif _st > 20.0:
 				_check(false, "stair tower never opened")
 				_done_s = true
@@ -343,3 +347,20 @@ func _stair_tick(delta: float) -> void:
 				var roof_y: float = it.plan["roof_y"]
 				_check(b.is_on_floor() and absf(lp.y - roof_y) < 0.1, "up the spiral onto the roof's lookout · y %.2f (deck %.2f) · on floor %s" % [lp.y, roof_y, b.is_on_floor()])
 				_done_s = true
+
+
+## Every storey's floor where FloorPlan says: a ray down the kept-clear way in from the front glass, a metre over each.
+func _slabs(r: Node3D, it: Node3D) -> void:
+	await physics_frame
+	await physics_frame
+	var space := r.get_world_3d().direct_space_state
+	var bad := PackedStringArray()
+	for l in (it.plan["levels"] as Array).slice(1):
+		var y := float(l["y"])
+		var at := Vector3(0.0, y + 1.0, -float(l["inner"]) * 0.5 + 0.5)
+		var q := PhysicsRayQueryParameters3D.create(r.to_global(at), r.to_global(at - Vector3(0.0, 2.0, 0.0)))
+		var hit := space.intersect_ray(q)
+		if hit.is_empty() or absf(r.to_local(hit["position"]).y - y) > 0.02:
+			bad.append("%s %s" % [l["name"], "none" if hit.is_empty() else "%.2f" % r.to_local(hit["position"]).y])
+	_check(bad.is_empty(), "every storey's floor stands where the plan puts it (%d)%s" % [(it.plan["levels"] as Array).size() - 1,
+		"" if bad.is_empty() else " · " + ", ".join(bad)])

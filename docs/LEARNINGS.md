@@ -4210,15 +4210,20 @@ walk up to opens, and every storey its bars give it is a floor you can stand on.
   lobby's floor at `GROUND_Y` 0.56 (a 6 cm doorstep over the land: a floor level with the ground z-fights with the
   terrain's roads), storey k at 3k + GROUND_Y so every storey clears 2.7 m under the slab above (a lift landing's header
   fits); the setbacks fall on whole storeys (`sections`: no storey is cut by a cornice); each level's inner width comes
-  from its section less the curtain's 0.14 m. The core: a lift when the top storey is 3 m across inside (`LIFT_MIN`; a
-  1.3 m car against the back, a 1.25 m landing before it), else a spiral stair (r ≤ 1.45 m, one turn every 3 m) up a
-  glass tube onto a lookout on the roof; none for a one-storey tower. What a storey holds (`TowerInterior.kind_of`:
+  from its section less the curtain's 0.14 m; setbacks only above `WALKUP` storeys. The core: a lift when the tower is
+  taller than `WALKUP` (4) storeys and its top storey is 3 m across inside (`LIFT_MIN`; a 1.3 m car against the back, a
+  1.25 m landing before it); else a spiral stair (r ≤ 1.45 m, one turn a storey, so every storey's way off is at a0,
+  toward the door) to a lookout on the roof: a walk-up (low buildings are climbed, as real ones are) whose storeys are
+  slabs with a round well (`hole_r`) guarded in glass but for the way off (`WAY_OFF`, −25°…+40° about a0: a quarter turn
+  either side a tread is 0.75 m off the floor), furnished like the others, wherever a ring of floor ≥ `STAIR_RING` 0.9 m
+  is left round the well; in a tower too narrow for that, the stair climbs a glass tube with the storeys marked on it.
+  None for a one-storey tower. What a storey holds (`TowerInterior.kind_of`:
   office, lounge, gallery, library, garden; SHA-256 of "wallet#k") is ours, scenery, never a chain fact.
 - **Room to walk into** (`BarColumns.slot_of`, `width_for`, `WALK`): the rings are 36 m and 47 m and interleave (odd
   slots on the outer ring), so neighbours on a ring are two slots apart and the 11 m between the rings keeps the others
   apart; a podium keeps a 2.5 m walk from every other (tested as real squares facing the Core, every board size to 24).
   A dozen towers are now 6.9 m (the leader up to 8.5 m) where they were 3.7 m: a 3.4 m storey round a 1.3 m lift is a
-  cupboard. A full board's towers are 3.7 m (were 2.6 m) and climbed by their stairs.
+  cupboard. A full board's towers are 3.7 m (were 2.6 m): a tall one rides a lift, a low one climbs a tube.
 - **Opening** (`BarColumns.bind(hud, player)`, `open_tower`, `OPEN_R` 9 m / `CLOSE_R` 15 m from the podium's edge, one at a
   time): the tower's shader cuts its skin below the podium's top and its caps (`open_below`, `open_caps`), the podium
   box, painted lobby and box collider go, the setbacks' cornices become rings, and a `TowerInterior` is built under its
@@ -4243,12 +4248,13 @@ walk up to opens, and every storey its bars give it is a floor you can stand on.
   off (the storey light does it), a floor picker that grids past 6 stops (`TicketChoice.GRID_FROM`, 3 columns), the
   storey's name on each landing (`sign_y`), the overrun housing on the roof. `in_doorway` now measures how far into the
   car a rider stands (a 1.3 m car's middle once held its doors open for ever).
-- **The stair** (`StairKit.spiral`, now one MultiMesh of treads, one of balusters, lit nosings, the handrail one swept
+- **The stair** (`TowerInterior._build_stair` + `_build_stair_storeys`; `StairKit.spiral`, now one MultiMesh of treads, one of balusters, lit nosings, the handrail one swept
   tube, `sweep_tube`): storey labels on the tube, a glow collar at each slab, and the roof lookout: the deck is the
   outline less the stairwell's sector (the hatch covers 300° behind the top step: a climber's head met the deck at
   280°), glass parapet, a guard round the hatch.
 - Check: `tools/probe_tower.gd` (headless, real physics): a lift tower opens as the walker comes, the threshold is a
   doorstep, in through the doors, the lift called and ridden 45 m to the top storey (0 frames off the floor), out, held
-  by the glass, down, out, 20 m away it closes with its collider back; a stair tower climbed onto its roof deck. 0 wrong.
+  by the glass, down, out, 20 m away it closes with its collider back; a 4-storey walk-up climbed past each storey's
+  floor onto its roof deck; every storey's floor found by a ray where the plan puts it, in both.
   Shots: `--view=tower_door|tower_in|tower_floor|tower_up|tower_lift|tower_roof[:rank[:storey]]` (pinned open).
 - Still to come in 19.2: the landmark's floors, the arcade, post office and arena upper floors, the swap hall's mezzanine.

@@ -11,9 +11,11 @@ extends RefCounted
 ##                the plaza: the root stands 0.5 m under the ground), k ≥ 1 the storeys at 3k + GROUND_Y (3 m apart, each
 ##                2.7 m clear under the slab above: a lift landing's header fits).
 ##       core     "lift": a lift at the back of the floor plate, doors to the front, a stop at every floor;
-##                "stair": too narrow a tower for a lift and a floor beside it, so it is a stair tower: one spiral
-##                stair from the lobby up through a glass tube to a roof terrace (its storeys are marked on the
-##                tube, not slabs: a slab with a stair hole in a 2.6 m plate would leave no floor to stand on);
+##                "stair": a walk-up (WALKUP storeys or fewer: low buildings are climbed, as real ones are) or a tower
+##                too narrow for a lift and a floor beside it: one spiral stair from the lobby to a lookout on the roof,
+##                a turn a storey, so every storey's way off is at a0, toward the door. Where a ring of floor ≥
+##                STAIR_RING wide is left round the stairwell (`storeys`), every storey is a slab with a round hole
+##                (`hole_r`) guarded but for the way off; else the storeys are only marked on the glass tube;
 ##                "none": one storey, the lobby is the tower.
 ##
 ## Coordinates: the tower root's own (x across, z away from the Core: the lobby's door is on −Z), metres.
@@ -24,6 +26,8 @@ const SLAB_T := 0.3          ## a floor slab's thickness (its top is the level's
 const SHELL := 0.14          ## the inner curtain wall stands this far inside the tower's skin
 const PODIUM_WALL := 0.2
 const LIFT_MIN := 3.0        ## the narrowest inner plate that takes a lift and a floor in front of it
+const WALKUP := 4            ## a tower of this many storeys or fewer is climbed by its stair (ours: low buildings are walk-ups)
+const STAIR_RING := 0.9      ## the least floor round a stairwell that makes its storeys rooms
 const CAR := 1.3             ## the lift car's inside (square)
 const SHAFT_HALF := 0.87     ## LiftCar: car/2 + 0.22 (its posts)
 const LANDING := 1.25        ## clear floor in front of the lift doors (sill, leaves, the call post, a person waiting)
@@ -38,7 +42,7 @@ static func sections(floors: int, w: float, stepped: bool = true) -> Array:
 	if floors <= 0:
 		return [[0.0, 0.15, w]]
 	var h := floors * FLOOR_M
-	if floors < 4 or not stepped:
+	if floors <= WALKUP or not stepped:  # a walk-up stands straight: its storeys keep their floor round the well
 		return [[0.0, h, w]]
 	var n1 := maxi(1, roundi(floors * 0.29))
 	var n2 := maxi(1, floors - roundi(floors * 0.56) - n1)
@@ -74,7 +78,7 @@ static func plan(floors: int, w: float, pw: float, stepped: bool = true, chamfer
 	var top_inner := float(secs[secs.size() - 1][2]) - 2.0 * SHELL
 	var core := "none"
 	if floors >= 2:
-		core = "lift" if top_inner >= LIFT_MIN else "stair"
+		core = "lift" if top_inner >= LIFT_MIN and floors > WALKUP else "stair"
 	var out := {"floors": floors, "h": floors * FLOOR_M, "w": w, "pw": pw, "chamfer": chamfer, "sections": secs, "podium_h": podium_h(floors),
 		"levels": levels, "core": core, "top_inner": top_inner, "roof_y": floors * FLOOR_M + ROOF_LIP}
 	if core == "lift":
@@ -90,8 +94,13 @@ static func plan(floors: int, w: float, pw: float, stepped: bool = true, chamfer
 		var rise: float = float(out["roof_y"]) - GROUND_Y
 		var sweep := TAU * rise / FLOOR_M
 		var a0 := PI * 0.5  # the first tread points to −Z: you walk in from the door straight onto it
+		var hole_r := r_out + 0.08
+		var least := INF
+		for l in levels.slice(1):
+			least = minf(least, float(l["inner"]))
 		out["stair"] = {"r_in": STAIR_R_IN, "r_out": r_out, "rise": rise, "sweep": sweep, "a0": a0, "a_end": a0 + sweep,
-			"hatch": Rect2(-r_out - 0.06, -r_out - 0.06, 2.0 * r_out + 0.12, 2.0 * r_out + 0.12)}
+			"hatch": Rect2(-r_out - 0.06, -r_out - 0.06, 2.0 * r_out + 0.12, 2.0 * r_out + 0.12),
+			"hole_r": hole_r, "storeys": least * 0.5 - hole_r >= STAIR_RING}
 	return out
 
 

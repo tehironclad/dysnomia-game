@@ -18,7 +18,7 @@ func test_setbacks_fall_on_floor_lines_and_sum_to_the_height() -> void:
 					check(float(s[2]) >= minf(w, FloorPlan.LIFT_MIN + 2.0 * FloorPlan.SHELL) - 1e-6, "a plate a person can stand in")
 					y += float(s[1])
 				near(y, f * FloorPlan.FLOOR_M, 1e-6, "sections fill the tower (%d)" % f)
-				check(secs.size() == (3 if stepped and f >= 4 else 1), "%d storeys %s: %d sections" % [f, stepped, secs.size()])
+				check(secs.size() == (3 if stepped and f > FloorPlan.WALKUP else 1), "%d storeys %s: %d sections" % [f, stepped, secs.size()])
 	# The skin's own sections are these when the height is whole storeys
 	eq(TowerMesh.sections(12.0, 5.6, true), FloorPlan.sections(4, 5.6, true))
 
@@ -43,6 +43,17 @@ func test_a_lift_where_it_fits_else_a_stair_tower() -> void:
 	eq(String(FloorPlan.plan(1, 5.6, 7.2)["core"]), "none")
 	eq(String(FloorPlan.plan(8, 5.6, 7.2)["core"]), "lift")
 	eq(String(FloorPlan.plan(12, 2.6, 3.4)["core"]), "stair")
+	check(not bool(FloorPlan.plan(12, 2.6, 3.4)["stair"]["storeys"]), "a 2.6 m stair tower is a tube: no storeys round its well")
+	# A low tower is a walk-up: its spiral through real storeys, each with a floor round the well
+	var wu := FloorPlan.plan(FloorPlan.WALKUP, 6.9, 8.5)
+	eq(String(wu["core"]), "stair")
+	check(bool(wu["stair"]["storeys"]), "a 6.9 m walk-up has rooms round its well")
+	for l in (wu["levels"] as Array).slice(1):
+		check(float(l["inner"]) * 0.5 - float(wu["stair"]["hole_r"]) >= FloorPlan.STAIR_RING, "%s keeps a ring of floor" % l["name"])
+		# a turn a storey: every storey's way off is at a0, where the stair's tread meets its floor
+		var turns: float = (float(l["y"]) - FloorPlan.GROUND_Y) / FloorPlan.FLOOR_M
+		near(turns, roundf(turns), 1e-6)
+	eq(String(FloorPlan.plan(FloorPlan.WALKUP + 1, 6.9, 8.5)["core"]), "lift")
 	check(FloorPlan.plan(0, 5.6, 7.2).is_empty(), "no floors, no inside")
 	var p := FloorPlan.plan(16, 5.6, 7.2, true)
 	var L: Dictionary = p["lift"]
