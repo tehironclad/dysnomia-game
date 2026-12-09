@@ -149,6 +149,7 @@ static func local(finds: Dictionary) -> Array:
 		if count.has(k):
 			out.append({"key": "prize_" + k, "name": "%s ×%d" % [String(FairPrizes.NAMES[k]), int(count[k])],
 				"what": "Won at the Affection Fair's stalls on paid rounds", "where": THIS_COMPUTER, "block": -1, "tx": ""})
+	out.append_array(WordBook.pack_rows(finds.get("words", {})))  # WP 20.7: kept lines, the word book
 	return out
 
 
@@ -251,4 +252,4 @@ static func read_finds(wallet: String) -> Dictionary:
 		if reg != null and not names.has(q):
 			names[q] = String((reg.call("get_territory", q) as Dictionary).get("name", ""))
 	return {"basins": BasinRecord.kept(wallet) if wallet != "" else {}, "book": SpecimenBook.found(wallet), "prizes": prizes,
-		"cels": cels, "town_names": names}
+		"cels": cels, "town_names": names, "words": WordBook.load_for(wallet)}

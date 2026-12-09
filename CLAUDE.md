@@ -466,6 +466,11 @@
   `TillRead`) over the right bank and in the Venue's "The till…": Withdraw only where `Withdraw(token, balance)` simulated from
   your wallet passes (owners only). `Abi.revert_of(r)` reads an eth_call's revert. Check `tools/live_till.gd [-- --qing= --wallet=]`;
   shot `--scene=res://scenes/places/ledger_place.tscn --qing=0x… --session=0x… [--away-since=N] --view=boxes|till|post_box [--post-box]`.
+- Seek (WP 20.7, LEARNINGS §127): `> seek <word>` / `/seek <word>` over the room you are in, through her three gates (`Seek` pure:
+  Praxis = the read, newest first a window at a time (`SeekRead`, `Chain.logs.scan`); Poiesis = her 64 petals, one a line found;
+  Odoiporikon = the climb up her 40 = 8 × 5 landings); "no line says 'X' in blocks A–B" only when all was read, else "the rest —".
+  A found line is quoted into the chat bar (you post it) or kept in the pack; the word book (`WordBook`, this computer: caught,
+  written at your line's receipt, carried to another QING). Shot `--qing=0x… --seek=<word> [--seek-pick=0 --seek-carry]`.
 - Her six lines (WP 19.1, LEARNINGS §116, `HexagramLines`): the territory's YI hexagram (Entropy mod 64) grows from the bottom,
   tier t lighting t + 1 lines (her six stages by name, `STAGES`); the Heart's rings split for a broken line (`HeartOrrery.arc_tube`),
   the card shows `HexagramGlyph`. Unread = closed rings, "—". Shot `--view=heart [--hide-ui] --qing=0x…`.

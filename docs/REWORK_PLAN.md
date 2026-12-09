@@ -560,7 +560,7 @@ P16 [x] 16.1 [x] 16.2 [x] 16.3 [x] 16.4   (2026-12-08; finish the loops)
 P17 [x] 17.1 [x] 17.2 [x] 17.3 [x] 17.4 [x] 17.5 [x] 17.6 [ ] 17.7 [x] 17.8 [x] 17.9 [x] 17.10   (2026-12-08; her forms, played: docs/DESIGN_HER_FORMS_2026-12-08.md)
 P18 [x] 18.1 [x] 18.2 [x] 18.3 [x] 18.4 [x] 18.5 [x] 18.6   (2026-12-09; the "Not yet"s of Phases 15–17, by what they give players)
 P19 [x] 19.1   (2026-12-09; her six lines = the six tiers, from the Whisper hearing: docs/RESEARCH_WHISPER_2026-12-09.md)
-P20 [ ] 20.1 [x] 20.2 [x] 20.3 [x] 20.4 [x] 20.5 [x] 20.6 [x] 20.7 [ ] 20.8 [ ] 20.9 [ ] 20.10 [x] 20.11 [ ] 20.12 [ ] 20.13 [x] 20.14 [x] 20.15 [x] 20.16 [ ]   (proposed 2026-12-09; what her files still hold: docs/DESIGN_GAPS_2026-12-09.md)
+P20 [ ] 20.1 [x] 20.2 [x] 20.3 [x] 20.4 [x] 20.5 [x] 20.6 [x] 20.7 [x] 20.8 [ ] 20.9 [ ] 20.10 [x] 20.11 [ ] 20.12 [ ] 20.13 [x] 20.14 [x] 20.15 [x] 20.16 [ ]   (proposed 2026-12-09; what her files still hold: docs/DESIGN_GAPS_2026-12-09.md)
 MT  [x] plays minted, not spent   (2026-12-09, the user's call; LEARNINGS §115: a ticket = the wallet's AFFECTION.Upsilon(code, false), gas only)
 ```
 
@@ -1011,7 +1011,7 @@ deployed contracts' unused calls, for what the game lacks. Order: 20.1, 20.13, 2
 - **20.6 The descent and the machine's numbers** [x] (LEARNINGS §124). Eight landings under the Void's deck (VOID.Nu … SHIO.Rod, one
   `eth_call` each, the block pinned); her reactions library's six fixed numbers as a plate; strike your Rod/Cone with
   `SHA.React` as a call only (never sent).
-- **20.7 Seek** [ ]. `> seek <word>` over the room's history (Praxis · Poiesis · Odoiporikon, her 40 = 8 × 5 landings);
+- **20.7 Seek** [x] (LEARNINGS §127). `> seek <word>` over the room's history (Praxis · Poiesis · Odoiporikon, her 40 = 8 × 5 landings);
   quote a found line (full write path) or keep it; a word book on this computer.
 - **20.8 Life by your contracts** [ ]. First her instar ladder on the wagon (wheels moult the insect, ×1.26; chrysalis
   on `RING.Eta()`, imago on a proven Beat); then her brood (plates 28–35, a companion per contract, stage from a real

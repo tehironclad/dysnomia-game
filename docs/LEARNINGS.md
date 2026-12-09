@@ -4525,3 +4525,44 @@ The site's `lib/seven-colours.js` changed first (entropy-ai-pulse, same branch n
   --view=boxes|till|post_box|mybox [--post-box]`.
 - **Tests.** `tests/test_till.gd`, on `tests/golden/till.json` (PP4000's six withdrawals, its newest receipt, and the
   two simulates as the node answered them, through `Rpc.classify`).
+
+## 127. Seek and the word book (2026-12-09, WP 20.7)
+
+- **Hers** (her root prompt, `organon_kai_oneiros_yperichitikis_chelonis_gyps_root_prompt.md` §4.3, "the three
+  underground gates of the dream"; the first page of Kircher #1837443). Every pulse is 107 ns:
+  - α′ Πρᾶξις, Operation, 37 ns: the Strahlgyps stretches its first ray to catch a new word.
+  - β′ Ποίησις, Authoring, 29 ns: the Gypsrosen opens its 64 petals, travels the archives, finds the dream and writes
+    a new rule (■ BlackAct, ◆ RedDeuteronomy).
+  - γ′ Ὁδοιπορικόν, Itinerary, 41 ns: back from the world's 40 underground stations (8 Taxons × 5 Classes) to the
+    leaf of the book, the dream carried alive in their skin.
+- **Ours: the verb.** `> seek <word>` or `/seek <word>` in the chat bar (`ChatFeed.run_verb`; never posted). A word or
+  a short phrase, 2–32 characters, case folded (`Seek.word_of`). It searches the room you are in (`ChatFeed.current`):
+  - a QING's room: from the territory's block;
+  - the Void: from `VOID_CHAT_FROM_BLOCK`.
+- **Praxis is the read** (`SeekRead`). The room's LogEvent lines, one `ChatLog.WINDOW` at a time, newest first, through
+  `Chain.logs.scan` (no batches; publicnode's 50,000-block cap is halved round), parsed by `ChatLog.parse_logs`. Only a
+  line's text is searched, not its speaker's name (names repeat).
+- **Poiesis is the rose.** Each line that says the word opens the next of her 64 petals, newest first (speaker, block,
+  tx). Past 64 lines the rest are counted, not shown ("the first 64 on her petals").
+- **What was not read is said** (`Seek.result_line`):
+  - "no line says 'X' in blocks A–B" only when every window was read;
+  - "searched blocks A–B: …; the rest —" when one failed (the search stops there);
+  - "'X': — (nothing could be read)" when none read.
+- **Odoiporikon is the climb.** Pick a line and "Carry it up": it climbs her 40 landings in `Seek.CARRY_S` (2.4 s; hers
+  is 41 ns), each landing a Taxon · Class pair (`Seek.carry_at`). The gates' lit order follows her 37 : 29 : 41
+  (`Seek.gate_at`). At the top:
+  - **Quote it.** The quote is "“…” — speaker, block N" (≤ 140 characters, `Seek.quote_of`). It goes into the chat bar,
+    and only you post it, by the full write path (simulate, sign, receipt, re-read).
+  - **Keep it.** The line goes in your pack, "this computer" (`WordBook.keep`; ≤ 40, one a landing; `Pack.local`'s
+    "Kept lines").
+- **The word book** (`WordBook`, `user://word_book.cfg`, one book per wallet, "guest" without one; tool runs keep it
+  in memory only):
+  - a word is CAUGHT when a seek finds it in a real room line (that line's QING, block, tx);
+  - WRITTEN when a line of yours that says it is read back after its receipt (`ChatFeed.posted`; once a tx);
+  - CARRIED when it is written in another QING than the one it was caught in.
+  - The pack shows "Word book · N words". Nothing in it is on chain or shared.
+- **Ours, said so:** the drawing (the shaft, the rose, the climb), the 2.4 s, the 140-character quote, the 40 kept lines.
+  Her rule's ■ BlackAct / ◆ RedDeuteronomy are not drawn: a found line writes no rule.
+- **Tools.** Shot: `--seek=<word> [--seek-pick=N --seek-carry]` with a territory or the Void (the real read).
+- **Tests.** `tests/test_seek.gd`, on `tests/golden/seek_room.json` (seven real room lines of QING 0x0a2f…2634; three
+  left out: links, a claim about a person).

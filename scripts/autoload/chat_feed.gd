@@ -344,6 +344,14 @@ func run_verb(text: String) -> String:
 	if said == "/journal":  # WP 20.14: every line your contracts wrote about you, anywhere
 		JournalPanel.open_for.call_deferred(get_tree())
 		return ""
+	if said == "/seek" or said.begins_with("/seek "):  # WP 20.7: a word over this room's history
+		var sw := Seek.word_of(text)
+		if sw == "":
+			return "Seek what? /seek <word> (%d–%d letters): every line of this room that says it." % [Seek.WORD_MIN, Seek.WORD_MAX]
+		if current == null:
+			return "No room here to seek in."
+		SeekView.open_for.call_deferred(get_tree(), sw)
+		return ""
 	var place := verb_place if verb_handler.is_valid() else ""
 	if said == "/dj" or said.begins_with("/dj "):  # WP 15.11: the booth of the place you are in
 		var booth := String(NetJukebox.BOOTH_OF_PLACE.get(place, ""))
@@ -607,6 +615,11 @@ func _send(batch: Array) -> void:
 	if ledger:
 		ledger.tag(String(res["hash"]), {"room": qing, "lines": batch.size()})  # the Post Office's windows (PostWindows)
 	posted.emit(mine, res)
+	if not mine.is_empty():  # WP 20.7: a caught word written in a line of yours (read back after its receipt)
+		var wb := WordBook.load_for(Session.wallet)
+		var nb := WordBook.on_posted(wb, mine)
+		if nb != wb:
+			WordBook.save_for(Session.wallet, nb)
 	Acts.set_flag(Session.wallet, "door")
 
 

@@ -114,6 +114,9 @@ var _levels := false  ## --levels: the beginning levels panel (WP 12.1), for thi
 var _search := ""  ## --search=<object>[:<typed line>]: WP 17.2, stand facing a town object (its mote, prompt); a line runs her verb
 var _console := "-"  ## --console[=<group|row id|search words>]: the console (WP 17.5), over whatever scene is shown
 var _plate := false  ## --plate: the printed plate panel (WP 17.6)
+var _seek := ""  ## --seek=<word> [--seek-pick=N] [--seek-carry]: Seek over the room you are in (WP 20.7; a real read)
+var _seek_pick := -1
+var _seek_carry := false
 var _pack := ""  ## --pack[=<typed line>]: your pack (F11; WP 17.1), or a typed pack verb's result (e.g. --pack="> put 1 fornax in lau")
 var _report := false  ## --report: your report card (F9): Iris, Thistle, Report Card (real reads with --session=0x…)
 var _guide := ""  ## --guide=acts|money|cascade|notes: the territory's Guide on that page (cascade reads with --session)
@@ -237,6 +240,12 @@ func _initialize() -> void:
 			_console = "" if a == "--console" else a.substr(10)
 		elif a == "--plate":
 			_plate = true
+		elif a.begins_with("--seek="):
+			_seek = a.substr(7)
+		elif a.begins_with("--seek-pick="):
+			_seek_pick = int(a.substr(12))
+		elif a == "--seek-carry":
+			_seek_carry = true
 		elif a == "--pack" or a.begins_with("--pack="):
 			_pack = "> i" if a == "--pack" else a.substr(7)
 		elif a.begins_with("--journey="):
@@ -567,6 +576,8 @@ func _run() -> void:
 			await process_frame
 	if _away or _alert_replay > 0 or _alert_panel or _levels or _radar != "" or _book != "" or _journey != "" or _report or _pack != "":
 		await _alerts_preview()
+	if _seek != "":
+		await _seek_preview()
 	if _console != "-":
 		await _console_preview()
 	if _plate:
@@ -722,6 +733,33 @@ func _chat_preview() -> void:
 			for i in 6:
 				await process_frame
 
+
+## WP 20.7: `/seek <word>` through the chat bar's own verb path, the read waited for, then a line picked and carried up.
+func _seek_preview() -> void:
+	for i in 60:
+		await process_frame
+	var said: String = root.get_node("ChatFeed").call("submit", "/seek " + _seek)
+	print("[shot] seek: %s" % (said if said != "" else "the view opened"))
+	var v: Node = null
+	for i in 3000:
+		await process_frame
+		var layer := root.get_node_or_null("SeekLayer")
+		v = layer.get_child(0) if layer and layer.get_child_count() > 0 else null
+		if v and bool((v.get("state") as Dictionary).get("done", false)):
+			break
+	if v == null:
+		print("[shot] seek: no view")
+		return
+	var seek = load("res://scripts/state/seek.gd")
+	print("[shot] seek: %s" % seek.result_line(v.get("state")))
+	if _seek_pick >= 0:
+		v.call("_pick", _seek_pick)
+		if _seek_carry:
+			v.call("_start_carry")
+			for i in int(seek.CARRY_S * 60.0) + 40:
+				await process_frame
+	for i in 20:
+		await process_frame
 
 
 ## "While you were away" and the alerts (Alerts): waits for the card (read from the chain:
