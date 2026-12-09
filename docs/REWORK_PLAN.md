@@ -558,7 +558,7 @@ P14 [x] 14.1 [x] 14.2 [x] 14.3 [x] 14.4 [x] 14.5 [x] 14.6   (2026-12-08; WORLD a
 P15 [x] 15.1 [x] 15.2 [x] 15.3 [x] 15.4 [x] 15.5 [x] 15.6 [x] 15.7 [x] 15.8 [x] 15.9 [x] 15.10 [x] 15.11 [x] 15.12   (2026-12-08; the town between visits, from the ideas list)
 P16 [x] 16.1 [x] 16.2 [x] 16.3 [x] 16.4   (2026-12-08; finish the loops)
 P17 [x] 17.1 [x] 17.2 [x] 17.3 [x] 17.4 [x] 17.5 [x] 17.6 [ ] 17.7 [x] 17.8 [x] 17.9 [x] 17.10   (2026-12-08; her forms, played: docs/DESIGN_HER_FORMS_2026-12-08.md)
-P18 [x] 18.1 [x] 18.2 [ ] 18.3 [ ] 18.4 [ ] 18.5 [ ] 18.6   (2026-12-09; the "Not yet"s of Phases 15–17, by what they give players)
+P18 [x] 18.1 [x] 18.2 [x] 18.3 [ ] 18.4 [ ] 18.5 [ ] 18.6   (2026-12-09; the "Not yet"s of Phases 15–17, by what they give players)
 ```
 
 ---
@@ -938,8 +938,11 @@ The same rules: nothing invented, unread is "—", ours labelled ours.
   NetMatch too: spectators see both cards as each block draws them, and queue for the table.
   Landed 2026-12-09 (LEARNINGS §109): Use at the card table watches a live Bars Duel when no Twenty-One is on; its
   table opens as a spectator's (`BarsTable`: "BARS DUEL · WATCHING", N watching, the line, "Wait for the table").
-- **18.3 The arena in the town** [ ]. A town object for the arena (`TownObjects`: her verbs at its door), and the
+- **18.3 The arena in the town** [x]. A town object for the arena (`TownObjects`: her verbs at its door), and the
   players' bears drawn from their own LAU's curve before the tournament's read lands, when `TardigradeBook` has them.
+  Landed 2026-12-09 (LEARNINGS §110): "the arena's door" (look at, read = the last tournament posted here, open = in);
+  it hides no cel (`TownFinds.FIND_OBJECTS` keeps every town's 12 where they were); the arena asks `TardigradeBook` for
+  everyone present on arrival and every 8 s, so a drawn bear wears its own curve from the start.
 - **18.4 Objects inside the places** [ ]. `TownObjects` stand out in the territory only. The hall, the Void, the
   arcade, the pub and the post office get theirs, with her verb masks and notes, and `/look` in a place lists them.
 - **18.5 A mark the printed plate can be scanned by** [ ]. A QR code of the plate's canonical text on the page (her

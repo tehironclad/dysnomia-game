@@ -542,8 +542,25 @@ func _walk(av: HumanAvatar, to: Vector3, dur: float) -> void:
 
 # --- Use: the stage desk -----------------------------------------------------------------------------------------------
 
+## The players here, their bears asked for ahead of the draw (WP 18.3): TardigradeBook reads each wallet's LAU curve
+## (one Multicall each) while you walk to the desk, so a drawn bear wears its own curve from the start, not her plain
+## plush until its read lands. Only wallets the game server says are here, and yours; nothing is guessed.
+const PREFETCH_S := 8.0
+var _prefetch_t := PREFETCH_S
+
+
+func _prefetch_bears(delta: float) -> void:
+	_prefetch_t += delta
+	if _prefetch_t < PREFETCH_S:
+		return
+	_prefetch_t = 0.0
+	for w in TournamentRead.present_wallets():
+		TardigradeBook.request(String(w))  # reads only what it hasn't (or whose read has aged): its own cache decides
+
+
 func _process(delta: float) -> void:
 	super._process(delta)
+	_prefetch_bears(delta)
 	_offer_spot()
 	for id in bears:  # each tag rides over its bear (into the ring and back)
 		var b: Dictionary = bears[id]

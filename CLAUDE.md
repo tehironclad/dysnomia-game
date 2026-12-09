@@ -494,6 +494,8 @@
   codes to known wallets, never a guess). The arena: `ArenaFront` (−32, 0), door "arena", `arena_place.gd`, the stage desk
   `TournamentPanel`. Shots `--scene=res://scenes/places/arena_place.tscn --qing=0x… --session=0x… --arena=play|panel
   [--arena-freeze=N] --view=bout|ring|bracket|log|posted|desk`; the front `--view=arena_front`. Check `tools/live_tournament.gd`.
+  In the town (WP 18.3, LEARNINGS §110): the arena's door is a `TownObjects` object (read = the last tournament posted;
+  it hides no cel: `TownFinds.FIND_OBJECTS`); the arena prefetches present players' bears (`TardigradeBook.request`).
 - Cards across the table (WP 17.4, LEARNINGS §105, `scripts/games/cards/`): `BarsMatch` (pure: two players' bars as decks,
   the other card drawn by the block after the pick, 12 rounds / 3 wounds), `BarsRead` (both decks at the deal block), NetMatch
   kind "bars" (invite "Bars", op `pick`), `BarsTable` + `BarCardFace` (the overlay; `/deck` in the arcade), `DeckLine` (the

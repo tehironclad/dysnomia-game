@@ -3928,3 +3928,22 @@ queues any game in `InviteBook.GAMES`, and "bars" is one (§105). What was missi
   --qing=0x… --net-url=ws://127.0.0.1:N --net-key=<test key> --watch-table=bars:seated` opens the table watching, "1 watching ·
   1 in line". A stake keeps the game live: test keys hold no bars, so without one it ends at once as no contest.
   Preview (no server): `--bars=watch`. Tests: `tests/test_net_watch.gd` (listed, watched, queued, offered, worded).
+
+## 110. The arena in the town (2026-12-09, WP 18.3)
+
+§104's "Not yet"s: no town object for the arena, and a player's bear was her plain plush until its LAU curve was read.
+- **The arena's door** (`TownObjects`, id "arena": nouns arena/tournament/bears/ring/stage, EDO-22 step 21): look at
+  (`fact:arena`: her Court's five are the house, up to eight bears, the bracket ours), read (`fact:tournament`: the last
+  `🧸 bears v1` line in the room's lines read so far, "<champion> won, N bears, drawn at block B (as posted: the arena
+  replays it)", the champion by `BearTournament.who(code)`: "her Court's Judge Bear" or "0x1a2b3c4d…"; unread "—"),
+  open (`door:arena`, walks you in). Anchored at `territory_v2.arena_door()`.
+- **It hides no cel**: the 12 cels are drawn from the objects' verbs, so a new object would move every town's finds.
+  `TownFinds.FIND_OBJECTS` pins 17.2's fourteen; the draw for a town is pinned in a test, and was compared with the
+  stashed 17.2 code (identical). A later object that should hide cels needs that list changed, which moves them all.
+- **Bears before the draw** (`ArenaPlace._prefetch_bears`): on arrival and every 8 s the arena asks
+  `TardigradeBook.request` for each wallet `TournamentRead.present_wallets()` names (yours, and players the game server
+  says are here; never a guess). Its cache decides what to read (one Multicall a wallet; a failed read is retried after
+  its TTL). A drawn bear then wears its curve at once: checked headless, a wallet's design was in 5.4 s after arrival.
+  Before its read, or with no LAU, a bear is still her plain plush.
+- Shot: `screenshot.gd -- --scene=res://scenes/territory/territory_v2.tscn --qing=0x… --session=0x… --search="arena:> read
+  the arena"`. Tests: `tests/test_town_search.gd` (`test_the_arena_stands_but_hides_no_cel`).

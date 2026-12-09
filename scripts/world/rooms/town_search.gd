@@ -15,7 +15,7 @@ signal found(n: int, name: String)
 const MOTE_SIZE := 0.9
 ## How high an object's mote floats (m above its foot).
 const MOTE_Y := {"heart": 4.6, "pylon": 7.2, "monolith": 10.2, "room": 4.2, "lamp": 6.1, "pad": 1.1, "stele": 6.4,
-	"embryo": 3.2, "steward": 2.9, "arcade": 5.2, "post": 5.2, "plinth": 3.0, "fuel": 2.2, "cairn": 2.6}
+	"embryo": 3.2, "steward": 2.9, "arcade": 5.2, "post": 5.2, "plinth": 3.0, "fuel": 2.2, "cairn": 2.6, "arena": 5.2}
 const TONE_S := 0.9
 
 var host: Node
@@ -413,6 +413,22 @@ func fact(key: String) -> Dictionary:
 				return {"text": "The room's board is quiet: no lines read.", "source": "QING room lines (LogEvent)", "block": f.head_seen}
 			var l: Dictionary = f.lines[f.lines.size() - 1]
 			return {"text": "The room's last line: “%s”." % String(l.get("text", "")).left(80), "source": "QING room lines (LogEvent)", "block": int(l.get("block", -1))}
+		"arena":
+			return {"text": "The arena: her clockwork bears play the bars here, up to eight a tournament; the house is her Court's five. Open it to play.",
+				"source": "her Court (AuncientCourt.BEARS); the bracket is ours (BearTournament)"}
+		"tournament":
+			var tf: RoomFeed = ChatFeed.current
+			if tf == null or not tf.is_loaded():
+				return {"text": "The last tournament here: — (the board not read yet).", "source": "QING room lines (🧸 bears v1)"}
+			for li in range(tf.lines.size() - 1, -1, -1):
+				var bl: Dictionary = tf.lines[li]
+				var bp := BearTournament.parse(String(bl.get("text", "")))
+				if bp.is_empty():
+					continue
+				return {"text": "The last tournament here: %s won, %d bears, drawn at block %d (as posted: the arena replays it)." % [
+					BearTournament.who(String(bp["champion"])), (bp["ids"] as Array).size(), int(bp["block"])],
+					"source": "QING room lines (🧸 bears v1)", "block": int(bl.get("block", -1))}
+			return {"text": "No tournament in the room's lines read so far.", "source": "QING room lines (🧸 bears v1)", "block": tf.head_seen}
 		"world":
 			if int(WorldRules.LAUNCH["block"]) < 0:
 				return {"text": "WORLD isn't deployed: the war table shows a PREVIEW, nothing on it is a claim.", "source": "WorldRules.LAUNCH (no launch block set)"}

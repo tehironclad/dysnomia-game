@@ -207,3 +207,20 @@ func test_pack_shows_the_towns_cels() -> void:
 	check(not Pack.movable(String(rows[0]["key"])), "a cel never moves on the chain")
 	var unnamed := Pack.local({"cels": [{"qing": Q, "n": 2, "name": a[1].name}]})
 	check(String(unnamed[0]["name"]).begins_with("Her cels · 0x"), "no name read: the short address")
+
+
+func test_the_arena_stands_but_hides_no_cel() -> void:
+	# WP 18.3: the arena's door is searchable (her verbs; open walks in), and every town keeps the cels it had.
+	eq(TownObjects.resolve("arena"), "arena")
+	eq(TownObjects.resolve("tournament"), "arena")
+	eq(TownObjects.action("arena", "open"), {"kind": "door", "key": "arena"})
+	eq(TownObjects.action("arena", "read"), {"kind": "fact", "key": "tournament"})
+	eq(TownObjects.spots({"arena": Vector2(-28, 0)}), [{"id": "arena", "idx": 0, "at": Vector2(-28, 0)}])
+	check(not "arena" in TownFinds.FIND_OBJECTS)
+	for f in TownFinds.of(Q) + TownFinds.of(Q2):
+		check(String(f["obj"]) in TownFinds.FIND_OBJECTS, "%s" % f)
+	# 17.2's draw for one town, pinned: adding an object moved nothing.
+	eq(",".join(TownFinds.of("0xd127839b83cbf537c29b7d268c135f745a0da2e8").map(func(f): return "%s.%s.%d" % [f.obj, f.verb, f.needs])),
+		"embryo.look_at.0,stele.read.0,embryo.talk_to.0,heart.read.0,pylon.look_at.0,lamp.turn_on.0,heart.look_at.0,pad.look_at.0,pylon.use.4,steward.use.3,room.use.1,stele.use.4")
+	eq(BearTournament.who("h0"), "her Court's Judge Bear")
+	eq(BearTournament.who("1a2b3c4d"), "0x1a2b3c4d…")

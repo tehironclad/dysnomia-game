@@ -22,12 +22,18 @@ static func _sha(text: String) -> PackedByteArray:
 	return h.finish()
 
 
+## The objects the cels may hide behind: 17.2's fourteen. An object added later (the arena, WP 18.3) stands in the town
+## but hides no cel, so every town keeps the finds it had; changing this list moves every town's cels.
+const FIND_OBJECTS := ["heart", "pylon", "monolith", "room", "lamp", "pad", "stele", "embryo", "steward", "arcade", "post",
+	"plinth", "fuel", "cairn"]
+
+
 ## The (object, verb) pairs a plain cel may hide behind (her masks, less moves and doors), in a fixed order.
 static func candidates(present: Array = []) -> Array:
 	var out: Array = []
 	for o in TownObjects.OBJECTS:
 		var id := String(o["id"])
-		if not present.is_empty() and not id in present:
+		if not id in FIND_OBJECTS or (not present.is_empty() and not id in present):
 			continue
 		for v in HerVerbs.VERBS:
 			if not (o["verbs"] as Dictionary).has(v):
@@ -50,7 +56,7 @@ static func of(qing: String, present: Array = []) -> Array:
 	var bytes := seed + more  # 64 bytes, enough for every draw below
 	var orgs: Array = range(1, 19)
 	var pairs := candidates(present)
-	var objs: Array = TownObjects.ids().filter(func(id): return present.is_empty() or id in present)
+	var objs: Array = TownObjects.ids().filter(func(id): return id in FIND_OBJECTS and (present.is_empty() or id in present))
 	var out: Array = []
 	for k in COUNT:
 		var b := int(bytes[k])

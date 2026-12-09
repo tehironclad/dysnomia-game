@@ -45,6 +45,8 @@ const OBJECTS := [
 		"verbs": {"look_at": "fact:fornax", "use": "move:fuel", "fix": "move:fuel"}},
 	{"id": "cairn", "name": "a summit cairn", "nouns": ["cairn", "summit", "trigram", "peak"], "step": 11,
 		"verbs": {"look_at": "fact:summit:%d", "read": "fact:summit:%d", "pick_up": "fact:summit:%d"}},
+	{"id": "arena", "name": "the arena's door", "nouns": ["arena", "tournament", "bears", "ring", "stage"], "step": 21,
+		"verbs": {"look_at": "fact:arena", "read": "fact:tournament", "open": "door:arena"}},  # WP 18.3
 ]
 
 
@@ -120,7 +122,7 @@ static func refuse(id: String, verb: String) -> String:
 
 
 ## Where the objects stand (Core-relative x, z), from the town's own anchors (`at`: {heart, pylons[], monolith, room,
-## lamps[], pads[], steles[], embryo, steward, arcade, post, plinth, fuel, cairns[]}; a missing anchor = no object).
+## lamps[], pads[], steles[], embryo, steward, arcade, post, plinth, fuel, cairns[], arena}; a missing anchor = no object).
 ## → [{id, idx, at: Vector2}].
 static func spots(at: Dictionary) -> Array:
 	var out: Array = []

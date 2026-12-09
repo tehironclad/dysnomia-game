@@ -1361,6 +1361,8 @@ func _add_town_search(core_y: float) -> void:
 	var anchors := {"heart": Vector2.ZERO, "pylons": [Vector2(-TerritoryCore.PYLON_GAP, 0.0), Vector2(TerritoryCore.PYLON_GAP, 0.0)],
 		"room": Vector2(0.0, TerritoryCore.ROOM_RADIUS), "embryo": CoreEmbryo.AT, "steward": Vector2(ActLoop.STEWARD_AT.x, ActLoop.STEWARD_AT.z),
 		"arcade": arcade_door(), "post": ledger_door(), "plinth": Vector2(WorldLattice.PLINTH_AT.x, WorldLattice.PLINTH_AT.z), "fuel": fuel_at()}
+	if arena:
+		anchors["arena"] = arena_door()  # WP 18.3
 	var c := Vector2(core.global_position.x, core.global_position.z)
 	if monolith:
 		anchors["monolith"] = Vector2(monolith.global_position.x, monolith.global_position.z) - c

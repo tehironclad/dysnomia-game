@@ -35,6 +35,15 @@ static func house_bears(house_deck: Array) -> Array:
 	return out
 
 
+## A line's code in words, without a read: the house's codes are her Court's bears ("her Court's Judge Bear"), a
+## player's the first 8 hex of the wallet ("0x1a2b3c4d…").
+static func who(code: String) -> String:
+	var i := HOUSE_IDS.find(code)
+	if i >= 0:
+		return "her Court's %s" % _title(String(AuncientCourt.BEARS[i]["role"]))
+	return "0x%s…" % code
+
+
 ## Players present who hold a card HERE: `present` wallets, `board` TerritoryState rows {wallet, hypobar, epibar} read at
 ## `block`. {bears: [...], out: [{wallet, why}]}: a wallet with no bars here is out ("one Su here deals you a card").
 static func player_bears(present: Array, board: Array, block: int, qing: String, qing_name: String, names: Dictionary = {}) -> Dictionary:
