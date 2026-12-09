@@ -332,6 +332,9 @@ func run_verb(text: String) -> String:
 	if said == "/games" or said == "/console":  # WP 17.5: every game in the town, anywhere
 		ConsoleGo.open.call_deferred(get_tree())  # after the chat bar has closed (and given the keys back)
 		return ""
+	if said == "/plate":  # WP 17.6: your printed plate, anywhere
+		PlatePanel.open_for.call_deferred(get_tree())
+		return ""
 	var place := verb_place if verb_handler.is_valid() else ""
 	if said == "/dj" or said.begins_with("/dj "):  # WP 15.11: the booth of the place you are in
 		var booth := String(NetJukebox.BOOTH_OF_PLACE.get(place, ""))

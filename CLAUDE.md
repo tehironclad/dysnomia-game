@@ -505,6 +505,12 @@
   `ConsoleGo.open(tree)`; scenes answer `library_here()`/`library_go(e)` (places: `library_spot`, `library_obstacles`). Opened
   by the Esc menu's "Games", `/games`, the front door's GAMES door (no key). A new game goes into `GameLibrary.entries()` with
   its price from `Prices`. Check `tools/probe_console.gd`; shot `--console[=<shelf>|<id>|<words>]`.
+- Your printed plate (WP 17.6, LEARNINGS §107): `PlateRead` (QfnReader's pair + `LAU.Username()` at ONE block; `QfnReader.read`
+  takes a block), `PrintedPlate` (pure: the read as one canonical text, numbers decimal; seal = its SHA-256; her colophon; `parse`/
+  `differ`; a part read = no plate), `PlatePage` (A4 at 300 dpi: her plate in "ink", the name at `NameTurtleTile.print_scale`, the
+  eight checks, every value, the colophon; finishes only from the read), `PlatePrint` (off-screen render; `user://plates/*.png`
+  + `.txt`), `PlatePanel` (identity card "Print my plate…", `/plate`). A keepsake: never money, no key, no claim. Check
+  `tools/print_plate.gd [-- --lau= --out=<dir> | --check=<.txt>]`; shot `--session=0x… --plate`.
 - Your bars are your deck (Phase 13, LEARNINGS §67): `BarDeck` (pure: a card per QING in `Session.bars`, RAVEN/EAGLE = Hypobar/Epibar
   tower floors, settled by the exact bars; Dysnomia's house deck from `DevelopmentSnapshot`) played by `BarsDuel` (cabinet "Bars Duel",
   first in Card Duels). A game that can't start says why in `ArcadeGame.start_blocker()`: Play stays off and no credit is spent.

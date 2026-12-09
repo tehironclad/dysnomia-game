@@ -32,6 +32,7 @@ var _pkg_row: HBoxContainer
 var _pkg_title: Label
 var _pkg_lanes: Label
 var _pkg_lau := ""
+var _pkg_wallet := ""  ## the wallet the package was read for (the printed plate reads with it)
 var _name: Label
 var _lines: Label
 var _state: Label
@@ -146,6 +147,13 @@ func _init() -> void:
 	_pkg_lanes.add_theme_font_size_override("font_size", DeepFieldTheme.FS_CAPTION)
 	_pkg_lanes.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	pcol.add_child(_pkg_lanes)
+	# Your printed plate (WP 17.6, LEARNINGS §107): this package as one page to print, read again at one block.
+	var print_btn := Button.new()
+	print_btn.text = "Print my plate…"
+	print_btn.tooltip_text = "Your LAU's specimen plate on one page (PNG, A4 at 300 dpi), with her colophon and a seal anyone can recompute. A keepsake: never money, no key, no claim."
+	print_btn.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	print_btn.pressed.connect(func(): PlatePanel.open(get_tree().root, _pkg_lau, _pkg_wallet))
+	pcol.add_child(print_btn)
 	_pkg_row.visible = false
 	# Your body (LEARNINGS §51, §53): her YI → LAU → bear timeline on your LAU's own registers (LauEvolutionTile).
 	_body_row = HBoxContainer.new()
@@ -451,6 +459,7 @@ func _load_package(ps: PlayerState) -> void:
 	if not ps.has_lau() or ps.lau == _pkg_lau:
 		return
 	_pkg_lau = ps.lau
+	_pkg_wallet = ps.wallet
 	show_package({}, "reading your LAU's reactor pair…")
 	var r: Dictionary = await QfnReader.read(ps.lau, ps.wallet)
 	if is_instance_valid(package_view) and _pkg_lau == ps.lau:

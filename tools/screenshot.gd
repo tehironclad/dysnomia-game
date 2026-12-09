@@ -110,6 +110,7 @@ var _radar := ""  ## --radar=here|dysnomia: the radar shown in that mode (WP 12.
 var _levels := false  ## --levels: the beginning levels panel (WP 12.1), for this --session wallet or none
 var _search := ""  ## --search=<object>[:<typed line>]: WP 17.2, stand facing a town object (its mote, prompt); a line runs her verb
 var _console := "-"  ## --console[=<group|row id|search words>]: the console (WP 17.5), over whatever scene is shown
+var _plate := false  ## --plate: the printed plate panel (WP 17.6)
 var _pack := ""  ## --pack[=<typed line>]: your pack (F11; WP 17.1), or a typed pack verb's result (e.g. --pack="> put 1 fornax in lau")
 var _report := false  ## --report: your report card (F9): Iris, Thistle, Report Card (real reads with --session=0x…)
 var _guide := ""  ## --guide=acts|money|cascade|notes: the territory's Guide on that page (cascade reads with --session)
@@ -227,6 +228,8 @@ func _initialize() -> void:
 			_search = a.substr(9)
 		elif a == "--console" or a.begins_with("--console="):
 			_console = "" if a == "--console" else a.substr(10)
+		elif a == "--plate":
+			_plate = true
 		elif a == "--pack" or a.begins_with("--pack="):
 			_pack = "> i" if a == "--pack" else a.substr(7)
 		elif a.begins_with("--journey="):
@@ -520,6 +523,8 @@ func _run() -> void:
 		await _alerts_preview()
 	if _console != "-":
 		await _console_preview()
+	if _plate:
+		await _plate_preview()
 	for i in _frames:
 		if _move != "":
 			var c := root.get_viewport().get_camera_3d()
@@ -580,6 +585,20 @@ func _console_preview() -> void:
 			p.get("_search").text = _console
 			p.call("_refill")
 	print("[shot] console: %d rows · showing %d" % [p.rows.size(), p.shown.size()])
+	for i in 10:
+		await process_frame
+
+
+## --plate: your printed plate's panel for --session's LAU (reads at the head block, draws the page; nothing saved).
+func _plate_preview() -> void:
+	for i in 60:
+		await process_frame
+	var p = load("res://scripts/ui/plates/plate_panel.gd").open_for(self)
+	for i in 600:
+		await process_frame
+		if not bool(p.get("_reading")) and i > 10:
+			break
+	print("[shot] plate: %s" % String(p.get("_status").text).replace("\n", " "))
 	for i in 10:
 		await process_frame
 

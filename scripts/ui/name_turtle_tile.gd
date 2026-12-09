@@ -17,6 +17,9 @@ const HOLD_S := 3.0      ## the finished plate rests
 const TILT := 0.62       ## the plate tipped back (radians), so the leaps rise off it
 const SWAY := 0.10       ## a slow yaw, for depth
 
+var print_scale := 1.0    ## the printed plate (WP 17.6) draws it this many times larger: lines, relief and type
+var show_state := true    ## the walk's state line (the printed plate leaves it off: it says the same under the tile)
+
 var t_fixed := -1.0      ## previews: hold the walk at this fraction (0..1)
 var _m := {}
 var _v := PackedFloat64Array()
@@ -124,11 +127,12 @@ func _draw() -> void:
 	for b in bands:
 		var a := float(b) / bands
 		draw_rect(Rect2(0, sz.y * a * 0.5, sz.x, sz.y * 0.5 / bands), Color(OBSIDIAN_HI, 0.5 * (1.0 - a)))
-	draw_rect(r.grow(-2), Color(GOLD, 0.45), false, 1.0)
-	draw_rect(r.grow(-5), Color(GOLD_DIM, 0.25), false, 1.0)
-	var fs := DeepFieldTheme.FS_MIN
-	var top := fs + 14.0
-	var room := Rect2(18, top, sz.x - 36, sz.y - top - 14)
+	var ps := print_scale
+	draw_rect(r.grow(-2 * ps), Color(GOLD, 0.45), false, 1.0 * ps)
+	draw_rect(r.grow(-5 * ps), Color(GOLD_DIM, 0.25), false, 1.0 * ps)
+	var fs := int(DeepFieldTheme.FS_MIN * ps)
+	var top := (fs + 14.0 * ps) if show_state else 18.0 * ps
+	var room := Rect2(18 * ps, top, sz.x - 36 * ps, sz.y - top - 14 * ps)
 	var k := minf(room.size.x / maxf(_box.size.x, 0.01), room.size.y / maxf(_box.size.y, 0.01))
 	var c := room.get_center() - _box.get_center() * k
 	var yaw := 0.0 if t_fixed >= 0.0 else sin(_secs * 0.35) * SWAY
@@ -138,16 +142,16 @@ func _draw() -> void:
 		var into := fposmod(_secs, WALK_S + HOLD_S)
 		if into > WALK_S + HOLD_S - 0.6:
 			fade = (WALK_S + HOLD_S - into) / 0.6  # the raised name settles back into its grooves before the next walk
-	var w := clampf(k * 0.018, 2.6, 6.0)
+	var w := clampf(k * 0.018, 2.6 * ps, 6.0 * ps)
 	# 1. the grooves: every stroke, cut into the plate
 	for run in _runs:
 		var pts := _run_pts(int(run[0]), int(run[1]), c, k, yaw)
-		draw_polyline(pts, Color(0, 0, 0, 0.9), w + 1.5, true)
-		draw_polyline(_shift(pts, Vector2(0, -0.8)), Color(GOLD_DIM, 0.22), 1.0, true)
+		draw_polyline(pts, Color(0, 0, 0, 0.9), w + 1.5 * ps, true)
+		draw_polyline(_shift(pts, Vector2(0, -0.8) * ps), Color(GOLD_DIM, 0.22), 1.0 * ps, true)
 	# 2. the leaps the turtle has made: faint gold dots over the plate
 	for i in range(0, mini(here, NameTurtle.VERTICES), 3):
 		if not NameTurtle.pen_down(_v, i):
-			draw_circle(_proj(i, c, k, yaw), 0.9, Color(GOLD, 0.35 * fade))
+			draw_circle(_proj(i, c, k, yaw), 0.9 * ps, Color(GOLD, 0.35 * fade))
 	# 3. the walked strokes in relief: shadow, one gold contour, the sapphire ridge, its lit edge
 	for run in _runs:
 		var a := int(run[0])
@@ -156,17 +160,18 @@ func _draw() -> void:
 			continue
 		var pts := _run_pts(a, b, c, k, yaw)
 		var al := fade
-		draw_polyline(_shift(pts, Vector2(1.2, 1.8)), Color(0, 0, 0, 0.75 * al), w + 2.4, true)
-		draw_polyline(pts, Color(GOLD, al), w + 2.2, true)
-		_caps(pts, (w + 2.2) * 0.5, Color(GOLD, al))
+		draw_polyline(_shift(pts, Vector2(1.2, 1.8) * ps), Color(0, 0, 0, 0.75 * al), w + 2.4 * ps, true)
+		draw_polyline(pts, Color(GOLD, al), w + 2.2 * ps, true)
+		_caps(pts, (w + 2.2 * ps) * 0.5, Color(GOLD, al))
 		draw_polyline_colors(pts, _shade(pts, al), w, true)
 		_caps(pts, w * 0.5, Color(SAPPHIRE, al))
-		draw_polyline(_shift(pts, Vector2(-0.4, -w * 0.28)), Color(SAPPHIRE_HI, 0.55 * al), 1.0, true)
+		draw_polyline(_shift(pts, Vector2(-0.4 * ps, -w * 0.28)), Color(SAPPHIRE_HI, 0.55 * al), 1.0 * ps, true)
 	# 4. her turtle and its frame
 	if here < NameTurtle.VERTICES - 1 or t_fixed >= 0.0:
 		_turtle(here, c, k, yaw)
 	var font := get_theme_default_font()
-	draw_string(font, Vector2(12, fs + 6), state_line(), HORIZONTAL_ALIGNMENT_LEFT, sz.x - 20, fs, Color(1, 1, 1, 0.55))
+	if show_state:
+		draw_string(font, Vector2(12 * ps, fs + 6 * ps), state_line(), HORIZONTAL_ALIGNMENT_LEFT, sz.x - 20 * ps, fs, Color(1, 1, 1, 0.55))
 
 
 func _run_pts(a: int, b: int, c: Vector2, k: float, yaw: float) -> PackedVector2Array:
@@ -211,18 +216,19 @@ func _turtle(i: int, c: Vector2, k: float, yaw: float) -> void:
 	var y := _v[i * 3 + 1]
 	var z := _v[i * 3 + 2]
 	var arm := 0.05
+	var ps := print_scale
 	var ends := []
 	for j in 3:
 		var o := i * 9 + j * 3
 		ends.append(_proj_xyz(x + _f[o] * arm, y + _f[o + 1] * arm, z + _f[o + 2] * arm, c, k, yaw))
-	draw_line(p, ends[2], Color(0.9, 0.93, 1.0, 0.8), 1.5, true)
-	draw_line(p, ends[1], Color(SAPPHIRE_HI, 0.9), 1.5, true)
-	draw_line(p, ends[0], GOLD, 2.0, true)
+	draw_line(p, ends[2], Color(0.9, 0.93, 1.0, 0.8), 1.5 * ps, true)
+	draw_line(p, ends[1], Color(SAPPHIRE_HI, 0.9), 1.5 * ps, true)
+	draw_line(p, ends[0], GOLD, 2.0 * ps, true)
 	var dir: Vector2 = (ends[0] - p).normalized() if (ends[0] - p).length() > 0.01 else Vector2.RIGHT
-	var s := 4.5
+	var s := 4.5 * ps
 	var die := PackedVector2Array([p + dir * s, p + dir.orthogonal() * s, p - dir * s, p - dir.orthogonal() * s])
 	draw_colored_polygon(die, GOLD)
-	draw_polyline(PackedVector2Array([die[0], die[1], die[2], die[3], die[0]]), OBSIDIAN, 1.0, true)
+	draw_polyline(PackedVector2Array([die[0], die[1], die[2], die[3], die[0]]), OBSIDIAN, 1.0 * ps, true)
 
 
 func _tooltip() -> String:

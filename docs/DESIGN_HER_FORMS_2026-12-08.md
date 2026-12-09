@@ -133,8 +133,8 @@ and the bear's voice. That backs 17.1 and 17.2 directly. What these seven ask of
 | The Post Office queue with JOE (NNQ=7); M/G/1 → M/G/3 | Repro Proof :223–229; HASP GASP proof :35, :170–180 | built: `LedgerPlace`'s queue; `PostWindows` opens the side windows for a batch and shows each letter's measured wait and the means beside hers (**17.10**) |
 | "Same engine runs both" (the lake and the queue) | HASP GASP proof :170 | after 17.9 and 17.10: one board showing both |
 | Her six organisms and their shapes; the four Akiko/4 slopes | Auncient Ecosystem :104–107, :206–213 | built: `OrganismSignature`, `Qingdom`, LEARNINGS §37 |
-| Finishes (holo, platinum, gold, ruby foil, wax, dichroic) as "a verifiable one-to-one reflection of the digital state" | Auncient Ecosystem :157–182 | partly: `qfn_plate.gdshaderinc`, `OrganismClass` → **17.6** |
-| The colophon: volume, checks, "Qed.", seal | Talmud :126–127 | missing → **17.6** |
+| Finishes (holo, platinum, gold, ruby foil, wax, dichroic) as "a verifiable one-to-one reflection of the digital state" | Auncient Ecosystem :157–182 | built: `qfn_plate.gdshaderinc`, `OrganismClass`; the printed page's laminate rules and lit pins come only from the read (**17.6**, `PlatePage`) |
+| The colophon: volume, checks, "Qed.", seal | Talmud :126–127 | built: the printed plate's colophon (block, checks passed of 8, the seal = SHA-256 of the read as text, "Qed."; **17.6**, `PrintedPlate`) |
 | A nine-pillar status grid, all PASS | Talmud :94 | partly: the eight `QfnReactor` checks on `IdentityCard` |
 | HASP I: no title bars, five verbs only; the Cranchiid guards the output | HASP Reproduction :36–38 | partly: `FictionPanel`, `RoomVerbs` → **17.2** |
 | Your Operator's name drawn by a Frenet–Serret turtle: shear 0, tension 22/10, 2,352 vertices, invertible | Organic QFN Blueprint parts 4–5 | built: `NameTurtle` on the identity card (**17.8**) |

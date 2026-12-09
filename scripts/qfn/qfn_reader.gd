@@ -66,13 +66,14 @@ static func fold_poles(out: Dictionary, results: Array) -> Dictionary:
 	return out
 
 
-## Reads `lau`'s reactor pair at the head block, with from = `wallet` (harmless here; the game's reads all pass it).
-static func read(lau: String, wallet: String = "") -> Dictionary:
+## Reads `lau`'s reactor pair at the head block (or at `block`, e.g. a printed plate's), with from = `wallet`
+## (harmless here; the game's reads all pass it).
+static func read(lau: String, wallet: String = "", block: int = -1) -> Dictionary:
 	var out := empty(lau)
 	if not is_addr(lau):
 		out["error"] = "not an address"
 		return out
-	var head: int = await Chain.refresh_head()
+	var head: int = block if block >= 0 else await Chain.refresh_head()
 	if head < 0:
 		out["error"] = "chain head unavailable"
 		return out

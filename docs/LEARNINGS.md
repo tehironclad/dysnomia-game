@@ -3841,3 +3841,40 @@ there. The cartridges in slots are from her Biomimetic video; the shelves, their
   tiers, the tower, search, routes, the pending Go, the detour).
 - Not yet: Go to a game in another QING from inside a territory (it says "Not in this QING"; warp first), the console
   as a cabinet in the arcade itself.
+
+## 107. Your printed plate: one page with her colophon and a seal anyone can recompute (2026-12-09, WP 17.6)
+
+Maria's 2 Dec line ("money you could print, scan and use but it would always be subtly unique because of the specific
+qfns you choose") kept to its harmless half: a keepsake page of your own specimen. It is never money, it holds no key
+and it makes no claim; nothing is signed or sent. Her colophon (Talmud :126–127) and her finishes as "a verifiable
+one-to-one reflection of the digital state" (Auncient Ecosystem :157–182) give its form; the seal, the page and its
+type are ours.
+- **The read** (`PlateRead`, read-only): `QfnReader.read(lau, wallet, block)` (it now takes a block: LAU.On() →
+  SHIO.Rho() → Rod and Cone View() + Dynamo(), each call pinned to one block), then `LAU.Username()` at that SAME block.
+  Given a plate's block it re-reads the plate there.
+- **The text and the seal** (`PrintedPlate`, pure): one value a line, each ended by "\n" (UTF-8): `dysnomia plate v1`,
+  `chain 369`, `block <n>`, `lau`/`shio`/`rod`/`cone` (lower case), `barn <decimal>`, the Rod's 13 View() words in
+  `QfnReactor.FA` order then `rod.Dynamo`, the same for the Cone, `username <as read>` ("\" → "\\", a line break → "\n";
+  empty when it has none). Numbers are always decimal, however the node returned them. The seal is the SHA-256 of that
+  text; `sha256sum` of the saved .txt gives it. Any part not read (a View() short or missing, a Dynamo(), the Barn, the
+  Username, the block) means no plate and says which: nothing is filled in. `parse` reads a plate back; `differ` names
+  the values a re-read changed. The test recomputes a seal against Python's hashlib.
+- **The page** (`PlatePage`, A4 at 300 dpi = 2480 × 3508, drawn only from a whole read): the Username as read, the
+  organism · laminate · class · state, the four addresses; her specimen plate of your pair (`SpecimenPlate`, her paper
+  theme "ink"); your name, drawn (`NameTurtleTile` at `print_scale` 2.6, the finished walk, no state line; no Username:
+  the page says so); her eight checks (✓/✗/·, her step's name, the formula's first clause); every value read in a table
+  (Rod · Cone, then the Barn), so the seal can be recomputed by hand; her colophon: the block and the checks passed of 8,
+  "Seal (ours): sha256 …", "Qed.", the keepsake line, the recipe. Its finishes come from the chain only: the page's rules
+  are the laminate (`QfnReactor.build`'s material: gold, copper-rose, or platinum for a red-foil organism) and the lit pins
+  on the plate.
+- **Drawn and kept** (`PlatePrint`): an off-screen SubViewport at the page's size, drawn once (MSAA 4×); a renderer that
+  draws nothing (headless) gives no page. `save` → `user://plates/plate_<lau 0x+8>_<block>.png` + `.txt` (the exact text).
+  The panel's preview is a Lanczos-reduced copy, not the full texture scaled.
+- **The panel** (`PlatePanel`, CanvasLayer 95): the page beside its read (organism, laminate, class, checks, block, the
+  seal in four groups), Save the page (PNG), Open the folder, Read again. Opened by the identity card's "Print my
+  plate…" (under YOUR PACKAGE; the front door's and the Esc menu's "You" card) and `/plate` in the chat bar.
+- Check (read-only): `tools/print_plate.gd [-- --lau=0x… --wallet=0x… --block=N]` prints the read and its seal (2026-12-09:
+  8 of 8, ~2.2 s); under xvfb with `--out=<abs dir>` it writes the page and the .txt; `--check=<abs .txt>` re-reads at the
+  plate's block and says "the same ✓" or names the values that differ ✗ (a changed `rod.Base` was caught). Shot:
+  `screenshot.gd -- --session=0x… --plate` (any scene; reads and draws, saves nothing). Tests: `tests/test_printed_plate.gd`.
+- Not yet: a QR or other machine-readable mark on the page (the values are printed; a scan is her idea, not needed to check).
