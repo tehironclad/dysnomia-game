@@ -7,8 +7,9 @@ extends RefCounted
 ##      within MidwayGame.max_score(game);
 ##   2. the input log (MidwaySim's v1 text) replayed from the ticket's seed must
 ##      give exactly the claimed score (MidwaySim.replay): "verified: replayed";
-##   3. the ticket: its receipt read from the chain must show status 0x1 and
-##      `from` = the signed-in wallet. Unreachable chain → kept "unverified".
+##   3. the ticket: its receipt read from the chain (with its call's input, FairBoard.ticket_receipt) must
+##      show status 0x1, `from` = the signed-in wallet, and this QING's ticket for this game: a mint ticket
+##      (MintTicket) or an older transfer ticket. Unreachable chain → kept "unverified".
 ## Anything not checked is labelled so; nothing is assumed.
 
 const MIDWAY := "res://scripts/world/funfair/midway_game.gd"
@@ -43,7 +44,7 @@ static func verify(board: String, entry: Dictionary, wallet: String) -> Dictiona
 	if replayed != score:
 		return {"ok": false, "check": "replay of the input log scores %d, not %d" % [replayed, score]}
 	notes.append("replayed")
-	var rec: Dictionary = await Chain.rpc.get_receipt(tx)
+	var rec: Dictionary = await FairBoard.ticket_receipt(tx)
 	if rec.get("ok", false) and rec.get("result") is Dictionary:
 		var r: Dictionary = rec["result"]
 		if String(r.get("status", "")) != "0x1":
@@ -52,7 +53,7 @@ static func verify(board: String, entry: Dictionary, wallet: String) -> Dictiona
 			return {"ok": false, "check": "the ticket was bought by another wallet"}
 		var qing := board.get_slice("/", 0) if board.contains("/") else ""
 		if qing.begins_with("0x"):
-			# The same check as the room boards: Transfer(wallet → this QING, 1 Ⓐ + this stall's code)
+			# The same check as the room boards: this QING's mint ticket for this stall (or an older transfer ticket)
 			var t: Dictionary = FairBoard.ticket_check(r, wallet, qing, game, index)
 			if not t.get("ok", false):
 				return {"ok": false, "check": String(t.get("why", "ticket check failed"))}

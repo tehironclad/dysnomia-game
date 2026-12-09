@@ -373,7 +373,7 @@ func _build_work(current: String) -> void:
 		var why := Label.new()
 		why.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		why.theme_type_variation = "MutedLabel"
-		why.text = "The arcade, the fair, the pub and golf take %s a play, paid to the territory. Swap PLS for it here (PulseX, quoted and simulated before you sign) or at the Swap Hall in any territory." % Prices.play_text()
+		why.text = "Plays are minted (%s), so Ⓐ is for what you give: a round for the house, a tip, a gift, a wager. Swap PLS for it here (PulseX, quoted and simulated before you sign) or at the Swap Hall in any territory." % Prices.play_text()
 		_work.add_child(why)
 		_work.add_child(_balance_line("Your Ⓐ", _aff_text()))
 		var sw := Button.new()

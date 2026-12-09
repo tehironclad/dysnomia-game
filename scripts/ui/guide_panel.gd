@@ -167,18 +167,6 @@ func refresh() -> void:
 	_list.text = t
 
 
-## "1–2 Ⓐ": the cheapest and dearest drink in the price table.
-static func drink_range() -> String:
-	var lo := 1 << 30
-	var hi := 0
-	for id in Prices.DRINKS:
-		lo = mini(lo, int(Prices.DRINKS[id]))
-		hi = maxi(hi, int(Prices.DRINKS[id]))
-	if hi == 0:
-		return "—"
-	return Prices.text(lo) if lo == hi else "%d–%s" % [lo, Prices.text(hi)]
-
-
 ## "Wild → Outpost → … → Capital"
 static func tier_ladder() -> String:
 	var names: Array[String] = []
@@ -197,10 +185,10 @@ static func money_text() -> String:
 	var a := Prices.SYMBOL
 	var pts: Array[String] = [
 		"[color=%s][b]PLS pays gas.[/b][/color] Every move you sign, a Su, a room line or a payment, costs a little PLS. Swap %s for PLS at the Swap Hall." % [PLS, a],
-		"[color=%s][b]%s AFFECTION is the everyday money:[/b][/color] what you spend here, gift to friends and trade." % [AFF, a],
-		"[color=%s][b]Prices here:[/b][/color] a play, ride, vehicle or jump %s · %d plays for %s (one approval, gas once) · drinks %s · the rocket %s. You pay [b]this QING[/b] (its own balance); a play counts once its receipt is read." % [AFF, Prices.play_text(), Prices.STRIP_PLAYS, Prices.strip_text(), drink_range(), Prices.text(Prices.ROCKET)],
+		"[color=%s][b]%s AFFECTION is the everyday money:[/b][/color] what you give here (a round for the house, a tip, a gift, a wager), gift to friends and trade." % [AFF, a],
+		"[color=%s][b]Plays are minted, not spent:[/b][/color] a play, ride, rental, jump, round of golf or rocket flight is your own AFFECTION.Upsilon call, %s; %d plays are one call (gas once). Drinks are their own AFFECTION calls. You keep your %s; a play counts once its receipt is read. A round for the house is %s to [b]this QING[/b]." % [AFF, Prices.mint_note(), Prices.STRIP_PLAYS, a, Prices.text(Prices.ROUND)],
 		"[color=%s][b]What grows this territory:[/b][/color] a Su, or a line in the Room, adds this QING's Ω to your bar here. Bars only grow. The tier, %s, comes from them, and the world builds from it." % [GROW, tier_ladder()],
-		"[color=%s][b]Plainly:[/b][/color] holding %s, or paying it here, raises no bar and no tier. Moves grow territories; %s pays for fun." % [GROW, a, a],
+		"[color=%s][b]Plainly:[/b][/color] holding %s, paying it or minting it here raises no bar and no tier. Moves grow territories." % [GROW, a],
 		"[color=%s][b]Ω[/b][/color] = the Fornax this QING holds ÷ its Entropy, the same for everyone. Anyone who sends it Fornax raises Ω for all." % GROW,
 		"[color=%s][b]YUE:[/b][/color] +1 per Su, your score here. At the YUE Exchange it is also a desk: Hong buys a QING's token, Hung sells it." % YUE,
 		"[color=%s][b]Four holdings[/b][/color] (Fomalhaute and Fornax on your LAU, Tethys, qZů) make Beat work. [color=%s]Not live yet: WORLD · WAR · GWAT · VITUS · H2O.[/color]" % [YUE, DIM],

@@ -886,7 +886,7 @@ func _cabinet_prompt(c: ArcadeCabinet, title: String) -> String:
 	if not c.playable():
 		return "dive into %s (Maria's cartridge, full-screen CRT, free)" % title
 	var n := ArcadePay.credits(Session.wallet, qing)
-	return "dive into %s · %s, to this QING%s" % [title, Prices.menu_line(), (" · %d play%s left" % [n, "" if n == 1 else "s"]) if n > 0 else ""]
+	return "dive into %s · %s%s" % [title, Prices.menu_line(), (" · %d play%s left" % [n, "" if n == 1 else "s"]) if n > 0 else ""]
 
 
 func _build_dive() -> void:
@@ -973,23 +973,23 @@ func _refresh_play(note: String = "") -> void:
 	var site: bool = _cab.entry.get("kind", "") == "site"
 	dive.site_button.visible = site
 	dive.site_button.text = "Open %s on the site →" % title
-	dive.pay_button.text = "Buy 1 play · %s" % Prices.play_text()
+	dive.pay_button.text = Prices.play_button()
 	dive.pay_button.visible = _cab.playable() and not _running
 	dive.strip_button.text = Prices.strip_button()
 	dive.strip_button.visible = dive.pay_button.visible and blocker == ""
 	dive.strip_button.disabled = _busy
-	# A credit is a plain AFFECTION.transfer from the wallet: no LAU involved, so only
+	# A credit is a mint call from the wallet (MintTicket): no LAU involved and no Ⓐ spent, so only
 	# the wallet/chain checks apply (table moves, which are room lines, still need a LAU).
 	# Blocked: the button stays live and shows the steps to pay (AccessSteps) instead of a dead end.
 	dive.pay_button.disabled = _busy
 	if blocker != "":
-		dive.pay_button.text = "How to pay %s for a play →" % ArcadePay.fee_text()
+		dive.pay_button.text = "How to mint a play →"
 	dive.start_button.text = ("Play · %d left · %s" % [n, ControlsHelp.key_of("arcade_start")]) if n > 0 else "Play (buy a play first) · %s" % ControlsHelp.key_of("arcade_start")
 	dive.start_button.visible = _cab.playable() and not _running
 	var cant := _cab.start_blocker() if _cab.playable() else ""
 	dive.start_button.disabled = _busy or n <= 0 or cant != ""
-	var info := "%s: AFFECTION.transfer to %s's QING contract (its own balance), checked in the receipt on chain before the game starts. A strip is one approval, gas once; each run is seeded by its play (SHA-256 of the strip's tx and the play number). Plays left here: %d." % [
-		Prices.menu_line(), String(territory.get("name", "")), n]
+	var info := "%s: your own AFFECTION.Upsilon call, coded for %s, %s; you keep your Ⓐ. Checked in the receipt on chain before the game starts. A strip is one call, gas once; each run is seeded by its play (SHA-256 of the strip's tx and the play number). Plays left here: %d." % [
+		Prices.menu_line(), String(territory.get("name", "")), Prices.mint_note(), n]
 	if site:
 		info = "On enterdysnomia.com: it opens in your browser. Free; nothing on chain."
 	elif not _cab.playable():
@@ -1009,7 +1009,7 @@ func _refresh_play(note: String = "") -> void:
 	dive.scores_label.visible = playable
 	if playable:
 		var board := ArcadeScores.board(qing, String(_cab.entry.get("id", "")))
-		dive.scores_title.text = "%s: the credit's block shows it was paid." % ArcadeScores.LABEL
+		dive.scores_title.text = "%s: the credit's block shows it was minted." % ArcadeScores.LABEL
 		dive.scores_label.text = "\n".join(ArcadeScores.lines(board)) if not board.is_empty() else "No paid runs on this cabinet yet (on this computer)."
 
 
@@ -1030,17 +1030,17 @@ func _pay_credit(plays: int = 1) -> void:
 		return
 	_busy = true
 	var item := TicketCode.GENERAL if plays <= 1 else TicketCode.ARCADE
-	_pay_label = "Arcade %s at %s (%s)" % ["credit" if plays <= 1 else "strip of %d" % plays, String(territory.get("name", "")),
-		Prices.text(Prices.price(item, plays))]
-	_refresh_play("Paying…")
+	_pay_label = "Arcade %s at %s (%s)" % ["play" if plays <= 1 else "strip of %d" % plays, String(territory.get("name", "")),
+		Prices.play_text()]
+	_refresh_play("Minting… confirm the call in your wallet (gas only).")
 	var r := await ArcadePay.buy(qing, _pay_label, item, plays)
 	_busy = false
 	if r["ok"]:
-		var bal: Variant = r.get("qing_balance", null)
-		_refresh_play("Paid: the Transfer to the QING is in block %d%s. %s added." % [r["block"],
-			(" · the QING now holds %s" % ArcadePay.fmt(bal)) if bal != null else "", "One play" if plays <= 1 else "%d plays" % plays])
+		var res_v: Variant = r.get("reserve", null)
+		_refresh_play("Minted in block %d: %s%s. %s added." % [r["block"], MintTicket.minted_text(r.get("minted", null)),
+			(" · AFFECTION's reserve now holds %s" % ArcadePay.fmt(res_v)) if res_v != null else "", "One play" if plays <= 1 else "%d plays" % plays])
 	else:
-		_refresh_play("Not paid (%s): %s" % [r.get("stage", "?"), r.get("message", "")])
+		_refresh_play("Not minted (%s): %s" % [r.get("stage", "?"), r.get("message", "")])
 		var g := AccessSteps.goal_for_failure(r, "arcade")
 		if g != "":
 			_show_access(g)
@@ -1051,7 +1051,7 @@ func _show_access(goal: String) -> void:
 	var handlers := {}
 	if chat_ctl != null:
 		handlers["join"] = chat_ctl._join
-	AccessSteps.popup(self, goal, {"qing": qing, "room_name": String(territory.get("name", "")), "fee_wei": ArcadePay.FEE_WEI}, handlers)
+	AccessSteps.popup(self, goal, {"qing": qing, "room_name": String(territory.get("name", ""))}, handlers)
 
 
 func _start_run() -> void:
@@ -1078,7 +1078,7 @@ func _start_run() -> void:
 		return
 	_cab.start_run(seed)
 	var play := (" · strip play %d of %d · %d left" % [int(credit["index"]) + 1, int(credit["plays"]), int(credit.get("left", 0))]) if int(credit.get("index", -1)) >= 0 else ""
-	dive.set_running(true, "PAID RUN · credit tx %s%s · block %s · paid to this QING, verified in the receipt" % [ArcadeScores.short(String(credit["tx"])), play, ArcadeScores.grouped(int(credit.get("block", 0)))])
+	dive.set_running(true, "PAID RUN · ticket tx %s%s · block %s · a mint call, verified in the receipt" % [ArcadeScores.short(String(credit["tx"])), play, ArcadeScores.grouped(int(credit.get("block", 0)))])
 	_refresh_play()
 
 

@@ -104,23 +104,25 @@ func test_room_cover_join() -> void:
 	eq(AccessGates.resolve("room_post", f)["steps"][4]["status"], "unknown")
 
 
-func test_fair_ticket_affection() -> void:
+func test_affection_step() -> void:
+	# A play is minted (LEARNINGS §115): a fair ticket asks no Ⓐ; the round for the house ("drink") still does
+	eq(_ids(AccessGates.resolve("drink", _ready_signer())), ["wallet", "window", "chain"], "a mint needs no Ⓐ")
 	var f := _ready_signer()
 	f["aff"] = {"state": "reading"}
-	var r := AccessGates.resolve("fair_ticket", f)
+	var r := AccessGates.resolve("drink", f)
 	eq(r["steps"][3]["status"], "checking")
 	f["aff"] = {"state": "ok", "wallet": "0", "lau": "5" + ONE.substr(1), "fee": ONE.left(18) + "2"}
-	r = AccessGates.resolve("fair_ticket", f)
+	r = AccessGates.resolve("drink", f)
 	eq(r["steps"][3]["action"], "move_lau", "the LAU holds enough: move it")
 	check(String(r["steps"][3]["detail"]).contains("LAU"))
 	f["aff"] = {"state": "ok", "wallet": "0", "lau": "0", "fee": ONE}
-	r = AccessGates.resolve("fair_ticket", f)
+	r = AccessGates.resolve("drink", f)
 	eq(r["steps"][3]["action"], "get_affection", "nothing anywhere: buy some")
 	f["aff"] = {"state": "ok", "wallet": "2" + ONE.substr(1), "lau": "", "fee": ONE}
-	check(AccessGates.resolve("fair_ticket", f)["ready"])
+	check(AccessGates.resolve("drink", f)["ready"])
 	f["aff"] = {"state": "failed"}
-	eq(AccessGates.resolve("fair_ticket", f)["steps"][3]["mark"], "→")
-	eq(AccessGates.resolve("fair_ticket", f)["steps"][3]["status"], "unknown")
+	eq(AccessGates.resolve("drink", f)["steps"][3]["mark"], "→")
+	eq(AccessGates.resolve("drink", f)["steps"][3]["status"], "unknown")
 
 
 func test_rocket_needs_seven() -> void:
@@ -183,7 +185,7 @@ func test_wallet_diagnosis_refines_wallet_steps() -> void:
 	f.merge(d)
 	f["aff"] = {"state": "ok", "wallet": ONE, "fee": ONE}
 	var r := AccessGates.resolve("fair_ticket", f)
-	eq(_ids(r), ["wallet", "window", "chain", "provider", "gas", "affection"])
+	eq(_ids(r), ["wallet", "window", "chain", "provider", "gas"])
 	eq(r["steps"][r["current"]]["id"], "chain", "the diagnosis's chain verdict wins over the cached chain id")
 	check(String(r["steps"][2]["detail"]).contains("chain 1"))
 	eq(AccessGates.from_diagnosis(rows, "building"), {"override": {"chain": {"status": "todo", "detail": "the wallet is on chain 1"}}, "provider_steps": [AccessGates.from_diagnosis(rows, "building")["provider_steps"][0]]}, "no gas step for a goal that signs nothing")

@@ -330,21 +330,23 @@ async function main() {
     const fee = BigInt(fair.fee_wei || '0');
     expect(fee > 10n ** 18n && fee <= 10n ** 18n + 7n, 'the fair fee is 1 Ⓐ + a 1..7 wei code (' + fee + ')');
     const wantFair = '0xa9059cbb' + pad(QING) + pad(fee.toString(16));
-    const wantArcade = '0xa9059cbb' + pad(QING) + pad((10n ** 18n).toString(16));
+    // A play is a mint call (LEARNINGS §115): AFFECTION.Upsilon(MAGIC·2^48 | QING tag·2^16 | plays·2^8 | item, false)
+    const mintData = (item, plays) => '0xdf4c7406' + ((0x5449n << 48n) | (BigInt('0x' + QING.slice(2, 10)) << 16n)
+      | (BigInt(plays) << 8n) | BigInt(item)).toString(16).padStart(64, '0') + '0'.repeat(64);
+    const wantArcade = mintData(0, 1);
     expect(sends.length === 7, 'exactly 7 eth_sendTransaction reached the wallet (got ' + sends.length + '; the reverting one, the unlimited approve must not)');
     expect(sends.every((x) => !String(x.data).startsWith('0x095ea7b3')), 'no approve reached the wallet (the unlimited one was refused in the game)');
     expect(st.tampered === 1 && st.txServed >= 6, 'one transaction was tampered with in the wallet; the game read each of the 6 mined transactions back (' + st.txServed + ')');
     const s0 = sends[0] || {};
     expect(s0.from === WALLET && s0.to === AFFECTION && s0.data === wantFair, 'fair ticket params: from, to = AFFECTION, data = transfer(QING, 1e18+k)');
     expect(s0.chainId === '0x171' && s0.value === undefined && s0.gas === undefined, 'fair ticket: chainId 0x171, no value, no gas (the wallet estimates)');
-    expect((sends[1] || {}).data === wantArcade, 'arcade credit data = transfer(QING, 1e18)');
+    expect((sends[1] || {}).data === wantArcade, 'arcade credit data = Upsilon(the code for one general play here, false): a mint, no Ⓐ');
+    expect((res.results.find((r) => r.name === 'arcade credit') || {}).calldata === wantArcade, 'the game and this harness agree on the code');
     expect(sends.slice(2, 5).every((x) => x.data === wantFair), 'the later tickets carry the same fair calldata');
-    // The strip: one transfer of 10 Ⓐ + (10 × 100 + 8) wei, for 10 plays of any fair game
+    // The strip: one mint call coded for 10 plays of any fair game (item 8)
     const strip = res.results.find((r) => r.name.startsWith('fair strip')) || {};
-    const stripFee = BigInt(strip.fee_wei || '0');
-    expect(stripFee === 10n * 10n ** 18n + 1008n, 'the strip is 10 Ⓐ + 1008 wei (' + stripFee + ')');
-    expect((sends[6] || {}).data === '0xa9059cbb' + pad(QING) + pad(stripFee.toString(16)), 'strip data = transfer(QING, 10e18 + 1008): one approval for 10 plays');
-    expect(st.reencoded.length >= 1 && st.reencoded.every((x) => x.served === stripFee.toString()), 'only the strip\'s receipt was re-encoded (' + st.reencoded.length + 'x), to the signed amount');
+    expect(strip.calldata === mintData(8, 10) && (sends[6] || {}).data === mintData(8, 10), 'strip data = Upsilon(the code for 10 plays of any fair game here, false): one call for 10 plays');
+    expect((strip.mint_proof || {}).ok && strip.mint_proof.plays === 10 && strip.mint_proof.item === 8, 'the strip proves itself from the receipt + its call read back: ' + JSON.stringify(strip.mint_proof));
     expect((strip.plays || []).length === 2 && strip.plays.every((p) => p.verified && p.replay === p.score), 'two plays of the strip replay and verify: ' + JSON.stringify((strip.plays || []).map((p) => [p.game, p.index, p.score])));
     expect(strip.plays_left_local === 8 && strip.plays_left_derived === 8, 'plays left: 8 here, 8 derived from the chain (' + strip.plays_left_local + ', ' + strip.plays_left_derived + ')');
     expect((strip.refused || []).length === 2 && /not one of the strip/.test(strip.refused[0]) && /already posted/.test(strip.refused[1]), 'refused: ' + JSON.stringify(strip.refused));

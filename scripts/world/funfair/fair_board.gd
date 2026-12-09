@@ -82,50 +82,39 @@ static func parse(text: String) -> Dictionary:
 		"engine": int(d.get("engine", -1))}
 
 
-## (a): the ticket's receipt pays this QING from the signer for this game (and, for a strip, the
-## play index is one of its plays). Pure. {ok, why, block, plays, item}
+## (a): the ticket's receipt (with its call's input attached: ticket_receipt) is this QING's ticket from the
+## signer for this game: a mint ticket (MintTicket: AFFECTION.Upsilon with this QING's code) or an older
+## transfer ticket (Transfer(signer → QING), TicketCode in the amount); for a strip, the play index is one
+## of its plays. Pure. {ok, why, block, plays, item, kind "mint"|"transfer"}
 static func ticket_check(receipt: Dictionary, signer: String, qing: String, game: String, index: int = -1) -> Dictionary:
-	if receipt.is_empty():
-		return {"ok": false, "why": "no receipt for that ticket"}
-	if String(receipt.get("status", "0x1")) != "0x1":
-		return {"ok": false, "why": "ticket transaction reverted"}
-	var want_from := Abi.strip0x(signer).to_lower()
-	var want_to := Abi.strip0x(qing).to_lower()
-	for lg in receipt.get("logs", []):
-		if String(lg.get("address", "")).to_lower() != Contracts.AFFECTION:
-			continue
-		var t: Array = lg.get("topics", [])
-		if t.size() < 3 or String(t[0]).to_lower() != Contracts.TOPIC_TRANSFER:
-			continue
-		if String(t[2]).to_lower().right(40) != want_to:
-			continue
-		if String(t[1]).to_lower().right(40) != want_from:
-			return {"ok": false, "why": "the ticket was paid by another wallet"}
-		var d := TicketCode.decode(BigInt.from_hex(String(lg.get("data", "0x0"))))
-		var item := int(d["item"])
-		if game == "engine":  # her engine house: its own ticket, no strips
-			if not d["ok"] or item != TicketCode.ENGINE or d["strip"]:
-				return {"ok": false, "why": "not a ticket for her engine house"}
-			if not Prices.covers(d):
-				return {"ok": false, "why": "the ticket paid less than its price"}
-			if index != -1:
-				return {"ok": false, "why": "a single ticket has no play number"}
-			return {"ok": true, "why": "", "block": String(receipt.get("blockNumber", "0x0")).hex_to_int(), "plays": 1, "item": item}
-		if not d["ok"] or not TicketCode.is_fair(item) or (item == TicketCode.FAIR_ANY and not d["strip"]):
-			return {"ok": false, "why": "not a coded fair ticket"}
-		var lane := GolfSim.lane_of(game)
-		if lane >= 0 and (item != GolfSim.code_of(lane) or d["strip"]):
-			if item == GolfSim.code_of(1 - lane):
-				return {"ok": false, "why": "a ticket for the other lane"}
-			return {"ok": false, "why": "not a Galactic Golf ticket" if lane == 0 else "not a ticket for the Dark Side"}
-		if lane < 0 and not TicketCode.fits_game(item, MidwaySim.code(game)):
-			return {"ok": false, "why": "the ticket was for another stall"}
+	var t := MintTicket.of(receipt, signer, qing)  # a mint ticket (Upsilon) or an older transfer ticket
+	if not t["ok"]:
+		return {"ok": false, "why": String(t["why"])}
+	var d: Dictionary = t["d"]
+	var item := int(d["item"])
+	var block := int(t["block"])
+	if game == "engine":  # her engine house: its own ticket, no strips
+		if not d["ok"] or item != TicketCode.ENGINE or d["strip"]:
+			return {"ok": false, "why": "not a ticket for her engine house"}
 		if not Prices.covers(d):
 			return {"ok": false, "why": "the ticket paid less than its price"}
-		if not TicketCode.index_ok(int(d["plays"]), index):
-			return {"ok": false, "why": ("play #%d is not one of the strip's %d" % [index, int(d["plays"])]) if d["strip"] else "a single ticket has no play number"}
-		return {"ok": true, "why": "", "block": String(receipt.get("blockNumber", "0x0")).hex_to_int(), "plays": int(d["plays"]), "item": item}
-	return {"ok": false, "why": "the ticket paid nothing to this QING"}
+		if index != -1:
+			return {"ok": false, "why": "a single ticket has no play number"}
+		return {"ok": true, "why": "", "block": block, "plays": 1, "item": item, "kind": t["kind"]}
+	if not d["ok"] or not TicketCode.is_fair(item) or (item == TicketCode.FAIR_ANY and not d["strip"]):
+		return {"ok": false, "why": "not a coded fair ticket"}
+	var lane := GolfSim.lane_of(game)
+	if lane >= 0 and (item != GolfSim.code_of(lane) or d["strip"]):
+		if item == GolfSim.code_of(1 - lane):
+			return {"ok": false, "why": "a ticket for the other lane"}
+		return {"ok": false, "why": "not a Galactic Golf ticket" if lane == 0 else "not a ticket for the Dark Side"}
+	if lane < 0 and not TicketCode.fits_game(item, MidwaySim.code(game)):
+		return {"ok": false, "why": "the ticket was for another stall"}
+	if not Prices.covers(d):
+		return {"ok": false, "why": "the ticket paid less than its price"}
+	if not TicketCode.index_ok(int(d["plays"]), index):
+		return {"ok": false, "why": ("play #%d is not one of the strip's %d" % [index, int(d["plays"])]) if d["strip"] else "a single ticket has no play number"}
+	return {"ok": true, "why": "", "block": block, "plays": int(d["plays"]), "item": item, "kind": t["kind"]}
 
 
 ## The seed a line's round was played from: the ticket's hash, or its strip play's derived hash.
@@ -295,7 +284,8 @@ static func _read(qing: String) -> Dictionary:
 		var from := await TableBook.tx_from(String(l["tx"]))
 		var p := parse(String(l["text"]))
 		var rc := await receipt(String(p["ticket"]))
-		if from == "" or (rc.is_empty() and not _receipts.has(String(p["ticket"]))):
+		var unread_call := String(rc.get("to", "")).to_lower() == Contracts.AFFECTION and not rc.has("input")  # a mint's code unread
+		if from == "" or unread_call or (rc.is_empty() and not _receipts.has(String(p["ticket"]))):
 			st["pending"].append(l)  # retried on the next read; not shown meanwhile
 			all_read = false
 			continue
@@ -313,12 +303,32 @@ static func _read(qing: String) -> Dictionary:
 static func receipt(tx: String) -> Dictionary:
 	if _receipts.has(tx):
 		return _receipts[tx]
-	var r: Dictionary = await Chain.rpc.get_receipt(tx)
+	var r := await ticket_receipt(tx)
 	if not r["ok"]:
 		return {}
 	var rc = r["result"]
+	if rc is Dictionary and String(rc.get("to", "")).to_lower() == Contracts.AFFECTION and not rc.has("input"):
+		return rc  # the call couldn't be read: not cached, so the next refresh asks again
 	_receipts[tx] = rc if rc is Dictionary else {}
 	return _receipts[tx]
+
+
+## A ticket's receipt read from the chain, with its transaction's input attached as "input" when it went to
+## AFFECTION (a mint ticket's code is in its calldata: MintTicket). {ok, result (Dictionary or null)}; ok false
+## when the receipt couldn't be read. The input missing (read failed) leaves the receipt without "input".
+static func ticket_receipt(tx: String) -> Dictionary:
+	var r: Dictionary = await Chain.rpc.get_receipt(tx)
+	if not r["ok"]:
+		return {"ok": false, "result": null}
+	var rc = r["result"]
+	if rc is Dictionary and String(rc.get("to", "")).to_lower() == Contracts.AFFECTION:
+		var t: Dictionary = await Chain.rpc.request("eth_getTransactionByHash", [tx])
+		if t["ok"] and t["result"] is Dictionary:
+			var src: Dictionary = t["result"]
+			if String(src.get("from", "")).to_lower() == String(rc.get("from", "")).to_lower():
+				rc = (rc as Dictionary).duplicate()
+				rc["input"] = String(src.get("input", "")).to_lower()
+	return {"ok": true, "result": rc}
 
 
 ## The text of a stall's 3D board (top 10, or "—" when the room couldn't be read).

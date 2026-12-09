@@ -1,19 +1,22 @@
 class_name ArcadePay
 extends RefCounted
-## Arcade credits. Every play on a cabinet costs FEE Ⓐ (AFFECTION, 18
-## decimals), paid with AFFECTION.transfer(QING, FEE) to the QING contract of
-## the territory the cabinet stands in: the territory's own balance.
+## Arcade credits and tickets. Since 2026-12-09 (LEARNINGS §115) a play is MINTED, not spent:
+## buy() has the wallet call AFFECTION.Upsilon(code, false) (MintTicket), one of AFFECTION's own
+## permissionless ops, which mints Prices.MINTED Ⓐ into AFFECTION's own reserve. The player pays gas
+## only; no Ⓐ leaves the wallet and the QING receives nothing. The code (the call's uint64) names the
+## item, the plays and this QING's tag, so the chain itself says what the ticket was for.
 ##
-## The pipeline is the game's write rule: Wallet.send simulates the transfer
-## from the wallet, has it signed, and reads the receipt from the chain; then
-## verify_receipt() finds AFFECTION's own Transfer(wallet → QING, ≥ FEE) log in
-## that receipt, and the QING's AFFECTION balance is re-read at that block.
-## Only then is one credit recorded (locally, keyed by the tx hash); starting
-## a game spends it. A credit belongs to the QING it was paid to.
+## The pipeline is the game's write rule: Wallet.send simulates the call from the wallet, has it
+## signed, reads the receipt from the chain and reads the mined transaction back (it must equal the
+## request: so its input IS the code asked for); MintTicket.check proves the ticket from that receipt
+## + input; AFFECTION's reserve (balanceOf(AFFECTION)) is re-read at the receipt's block. Only then is
+## the credit recorded (locally, keyed by the tx hash); starting a game spends it. A credit belongs to
+## the QING its code names.
 ##
-## Ticket strips (buy): one transfer buys several plays (Prices.STRIP for Prices.STRIP_PLAYS, gas
-## once); its amount carries the item and the strip size (TicketCode). The ledger keeps one entry
-## per transfer with the play indices spent; play i is seeded by TicketCode.seed_tx(tx, i).
+## Ticket strips (buy): one call buys several plays (Prices.STRIP_PLAYS, gas once); the ledger keeps one
+## entry per call with the play indices spent; play i is seeded by TicketCode.seed_tx(tx, i).
+## Older tickets (AFFECTION.transfer to the QING, TicketCode in the amount) stay valid everywhere
+## (MintTicket.of); transfer_to_qing remains for payments by nature: a round for the house, a tip.
 
 static var FEE_WEI: String = Prices.wei(Prices.PLAY)  ## one play (Prices: the price table)
 const SYMBOL := Prices.SYMBOL  # AFFECTION.symbol() on chain
@@ -58,30 +61,84 @@ static func verify_receipt(receipt: Dictionary, from: String, to: String, fee_we
 	return {"ok": false, "message": "The receipt has no AFFECTION Transfer from the wallet to the QING."}
 
 
-## Pays one credit at `qing`. Returns {ok, hash, block, qing_balance} or the
-## failure from Wallet.send / verification ({ok:false, stage, message}).
+## Mints one credit at `qing` (buy GENERAL 1). {ok, hash, block, reserve, …} or the failure from
+## Wallet.send / verification ({ok:false, stage, message}).
 static func pay(qing: String, place_name: String) -> Dictionary:
-	return await buy(qing, "Arcade credit at %s (%s)" % [place_name, fee_text()], TicketCode.GENERAL, 1)
+	return await buy(qing, "A play at %s (%s)" % [place_name, fee_text()], TicketCode.GENERAL, 1)
 
 
-## Buys `plays` plays of `item` (TicketCode) at `qing` for Prices.price(item, plays): one transfer
-## of Prices.ticket_wei through transfer_to_qing (simulate → sign → receipt → Transfer log → QING
-## re-read). The receipt's own Transfer amount must decode to exactly that item and size and cover
-## its price; then the ledger gets one entry with `plays` plays. {ok, hash, block, from,
-## qing_balance, value, ticket: {tx, block, item, plays}} or {ok:false, stage, message}.
+## Buys `plays` plays of `item` (TicketCode) at `qing` by minting: mint() (simulate → sign → receipt →
+## the mined call read back → MintTicket.check → AFFECTION's reserve re-read), then the ledger gets one
+## entry with `plays` plays. {ok, hash, block, from, reserve, minted, ticket: {tx, block, item, plays}}
+## or {ok:false, stage, message}.
 static func buy(qing: String, label: String, item: int, plays: int = 1) -> Dictionary:
-	var fee := Prices.ticket_wei(item, plays)
-	var r := await transfer_to_qing(qing, label, fee)
+	var r := await mint(qing, label, item, plays)
 	if not r["ok"]:
 		return r
-	var d := TicketCode.decode(r["value"])
-	if not d["ok"] or int(d["item"]) != item or int(d["plays"]) != plays or not Prices.covers(d):
-		return Wallet.report_failure(label, "verify", "Mined in block %d, but the transfer's amount (%s wei) is not %s." % [
-			r["block"], BigInt.to_decimal(r["value"]), describe(item, plays)])
 	add_credit(r["from"], qing.to_lower(), r["hash"], r["block"], item, plays)
 	r["ticket"] = {"tx": r["hash"], "block": r["block"], "item": item, "plays": plays}
 	print("[Pay] %s · %s recorded (%s)" % [label, describe(item, plays), r["hash"]])
 	return r
+
+
+## A mint ticket without a credit (a ride: it is used at once). The same write rule as buy().
+## {ok, from, hash, block, reserve (AFFECTION's own balance at that block, null if unread), minted
+## (BigInt or null), qing_balance: null (the QING receives nothing)} or {ok:false, stage, message}.
+static func mint(qing: String, label: String, item: int, plays: int = 1) -> Dictionary:
+	qing = qing.to_lower()
+	var wallet := Wallet.address
+	var data := MintTicket.calldata(qing, item, plays)
+	print("[Pay] %s · AFFECTION.Upsilon(%d, false) from %s" % [label, MintTicket.encode(qing, item, plays), wallet if wallet != "" else "(no wallet)"])
+	var res: Dictionary = await Wallet.send(label, Contracts.AFFECTION, data)
+	if not res["ok"]:
+		return res
+	# Wallet.send read the mined transaction back and it equals the request: its input is `data`.
+	var rc: Dictionary = (res["receipt"] as Dictionary).duplicate()
+	rc["input"] = data
+	var v := MintTicket.check(rc, wallet, qing)
+	if not v["ok"] or int(v["item"]) != item or int(v["plays"]) != plays:
+		return Wallet.report_failure(label, "verify", "Mined in block %d, but it is not %s: %s" % [res["block"], describe(item, plays),
+			String(v.get("why", "")) if not v["ok"] else "its code says otherwise"])
+	var after := await read_balance(Contracts.AFFECTION, res["block"])
+	print("[Pay] %s · minted and verified in block %d (%s; %s)" % [label, res["block"], res["hash"], MintTicket.minted_text(v["minted"])])
+	return {"ok": true, "from": wallet, "hash": res["hash"], "block": res["block"], "reserve": after.get("balance", null),
+		"minted": v["minted"], "qing_balance": null, "mint": true}
+
+
+## The fair tickets in this computer's ledger for `wallet` at any of `qings` (address → anything): the oldest
+## as {tx, block, qing, item, source}; {} when none. Each was proven from its receipt when bought (MintTicket);
+## the call stands on the chain for anyone to read (MoveLog: a mint leaves no Transfer to search for).
+static func first_fair(wallet: String, qings: Dictionary) -> Dictionary:
+	var best := {}
+	if wallet == "":
+		return best
+	var c := _load()
+	var prefix := wallet.to_lower() + "@"
+	for k in (c.get_section_keys("credits") if c.has_section("credits") else PackedStringArray()):
+		if not String(k).begins_with(prefix):
+			continue
+		var q := String(k).substr(prefix.length())
+		if not qings.has(q):
+			continue
+		for e in c.get_value("credits", k, []):
+			if not TicketCode.is_fair(_item(e)):
+				continue
+			if best.is_empty() or int(e.get("block", 0)) < int(best["block"]):
+				best = {"tx": String(e["tx"]), "block": int(e.get("block", 0)), "qing": q, "item": _item(e), "source": "this computer's receipt"}
+	return best
+
+
+## The fair game codes (1..7) of single and per-game tickets in this computer's ledger at `qing`: FairProgress's rule (c).
+static func fair_codes(wallet: String, qing: String) -> Array:
+	var out: Array = []
+	if wallet == "":
+		return out
+	for e in _load().get_value("credits", _key(wallet, qing), []):
+		var k := _item(e)
+		if k >= 1 and k <= 7 and not out.has(k):
+			out.append(k)
+	out.sort()
+	return out
 
 
 ## "a strip of 10 plays of any fair game" / "one play of the Upsilon Rocket"

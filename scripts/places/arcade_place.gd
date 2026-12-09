@@ -3,7 +3,7 @@ extends GamesPlace
 ## walls, a dance floor that changes on every beat, lasers and spot cones through the haze, a DJ on
 ## the decks and a crowd dancing to a synthesised track (RaveMusic), all in this QING's colours and
 ## tempo (RaveStyle: from the territory, never the viewer). Every game in the catalog stands in a
-## cabinet along the side walls (1 Ⓐ a play, paid to this QING); the pool table and the card table by
+## cabinet along the side walls (a play is a mint call, gas only: MintTicket); the pool table and the card table by
 ## the door (games in this QING's room lines), the room's chat on T, and the door back out.
 
 const HX := 12.0
@@ -42,7 +42,8 @@ func _ready() -> void:
 	setup_player(Vector3(0, 0.1, HZ - 2.6), 0.0)
 	add_door("slide", 2.4, 3.2, Vector3(0, 0, HZ))
 	setup_hud("THE ARCADE · %s" % String(territory.get("name", "")).to_upper())
-	info_label.text = "Cabinets: %s (one approval), paid to this QING and checked on chain before the run. Pool and Twenty-One are played in this room's lines (T opens the chat). DJ set: %d BPM, synthesised here." % [Prices.menu_line(), int(rave.style["bpm"])]
+	info_label.text = "Cabinets: %s (%s), checked on chain before the run. Pool and Twenty-One are played in this room's lines (%s opens the chat). DJ set: %d BPM, synthesised here." % [
+		Prices.menu_line(), Prices.mint_note(), ControlsHelp.key_of("chat"), int(rave.style["bpm"])]
 	var spots: Array = []
 	for i in SpeakerEchoes.MAX:
 		# Two rows of three either side of the entrance lane: you walk in between them, not into them.
@@ -141,7 +142,7 @@ func _fixtures() -> void:
 	box(self, Vector3(0.75, 0.05, 3.0), Vector3(-HX + 1.0, 1.07, cz), glow(accent, 1.6))
 	box(self, Vector3(0.02, 0.04, 3.0), Vector3(-HX + 1.36, 0.12, cz), glow(c0, 2.2))
 	var sign := Label3D.new()
-	sign.text = "Ⓐ CREDITS\n%s a play · goes to this QING\nstrip of %d: %s" % [ArcadePay.fee_text(), Prices.STRIP_PLAYS, Prices.strip_text()]
+	sign.text = "Ⓐ PLAYS ARE MINTED\none call a play · gas only\neach mints %s\nstrip of %d: one call" % [Prices.text(Prices.MINTED), Prices.STRIP_PLAYS]
 	sign.font = DeepFieldTheme.display_font()
 	sign.font_size = 56
 	sign.pixel_size = 0.008

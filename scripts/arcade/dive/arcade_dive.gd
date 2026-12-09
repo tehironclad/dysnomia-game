@@ -168,7 +168,7 @@ func howto_spec() -> Dictionary:
 	var rules := PackedStringArray()
 	if cab:
 		rules.append(String(cab.entry.get("blurb", "")))
-	rules.append("A run is a credit: %s paid to this QING (the receipt is checked). The demo plays itself for free." % ArcadePay.fee_text())
+	rules.append("A run is a credit: %s, %s (the receipt is checked). The demo plays itself for free." % [ArcadePay.fee_text(), Prices.mint_note()])
 	return {"title": title, "tag": "Arcade cabinet · %s" % ("classic screen" if classic else "3D world"), "rules": rules,
 		"controls": controls_rows(), "accent": ICE, "verb": "play", "esc": "end the run" if running else "leave"}
 

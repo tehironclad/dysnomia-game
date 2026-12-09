@@ -12,8 +12,8 @@ extends RefCounted
 ##   the receipt's block and shows the measured change (+0 is the honest answer),
 ##   and it sums the AFFECTION Transfer(0x0 → …) mints found in the receipt.
 ## - The House Su is CHEON.Su(this QING), the move that does grow your bars here.
-## - A round for the house is ArcadePay.transfer_to_qing: Prices.ROUND Ⓐ to this QING. Each drink
-##   costs its Prices.DRINKS price (1–2 Ⓐ), paid to this QING before its call (BarMenu).
+## - A round for the house is ArcadePay.transfer_to_qing: Prices.ROUND Ⓐ to this QING, the one payment at
+##   the bar. Each drink is its own call and nothing before it (LEARNINGS §115): gas only.
 ## A failed read shows "—". Nothing here invents a number.
 
 const KIND_OP := "op"

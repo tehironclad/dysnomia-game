@@ -44,11 +44,12 @@ func test_groups_come_in_order() -> void:
 
 
 func test_prices_come_from_the_price_table() -> void:
-	eq(GameLibrary.find("entropy_drift")["cost"], "%s a play" % Prices.play_text())
-	check(String(GameLibrary.find("entropy_drift")["cost_more"]).contains(Prices.text(Prices.STRIP)), "the strip's price")
-	eq(GameLibrary.find("ride_rocket")["cost"], Prices.text(Prices.ROCKET))
-	eq(GameLibrary.find("ride_wheel")["cost"], Prices.text(Prices.RIDE))
-	eq(GameLibrary.find("golf")["cost"], "%s a round" % Prices.play_text())
+	# Plays are minted (LEARNINGS §115): every paid game's cost is the mint call, from the one table
+	for id in ["entropy_drift", "ride_rocket", "ride_wheel", "golf", "golf_dark", "base_jump", "vehicles", "fair_regolith"]:
+		eq(GameLibrary.find(id)["cost"], Prices.cost_short(), id)
+	check(String(GameLibrary.find("entropy_drift")["cost_more"]).contains(Prices.mint_note()), "what a play mints")
+	check(String(GameLibrary.find("entropy_drift")["cost_more"]).contains(str(Prices.STRIP_PLAYS)), "the strip's size")
+	check(not String(GameLibrary.find("ride_wheel")["cost_more"]).contains("to this QING"), "a ride pays the QING nothing")
 	check(String(GameLibrary.find("pool")["cost_more"]).contains(Prices.text(Prices.WAGER_MAX)), "the wager bound")
 	for id in ["rally", "seven_colours", "court", "summits", "daily", "site_star_castle"]:
 		var e := GameLibrary.find(id)

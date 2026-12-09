@@ -34,24 +34,25 @@ func _line(text: String, from: String, block: int, tx: String, idx: int = 0) -> 
 
 
 func test_prices_are_one_table() -> void:
-	eq(Prices.play_text(), "1 Ⓐ")
-	eq(Prices.strip_text(), "10 Ⓐ")
-	eq(Prices.play_button(), "Play 1 · 1 Ⓐ")
-	eq(Prices.strip_button(), "Strip of 10 · 10 Ⓐ (gas once)")
-	eq(Prices.menu_line(), "1 Ⓐ a play · strip of 10: 10 Ⓐ")
-	eq(ArcadePay.FEE_WEI, Prices.wei(Prices.PLAY), "ArcadePay's fee is the table's")
+	# Plays are minted (LEARNINGS §115): the labels say the call, not an Ⓐ price
+	eq(Prices.play_text(), "a mint call (gas only)")
+	eq(Prices.strip_text(), "one mint call")
+	eq(Prices.play_button(), "Play 1 · mint 1 Ⓐ (gas only)")
+	eq(Prices.strip_button(), "Strip of 10 · one mint call (gas once)")
+	eq(Prices.menu_line(), "a play: one mint call, gas only · strip of 10: one call")
+	eq(ArcadePay.FEE_WEI, Prices.wei(Prices.PLAY), "the older tickets' fee is the table's")
 	eq(ArcadePay.fee_text(), Prices.play_text())
+	# The older tickets' prices: covers() still checks them
 	eq(Prices.price(3, 1), 1)
 	eq(Prices.price(3, 10), 10)
 	eq(Prices.price(TicketCode.ROCKET, 1), 5, "the rocket's flight")
-	eq(Prices.drink("pi_shot"), 1)
-	eq(Prices.drink("upsilon_fizz"), 2)
+	eq(Prices.drink("pi_shot"), 0, "a drink is its own call today")
 	eq(Prices.drink("house_round"), Prices.ROUND)
 	for d in BarTab.DRINKS:
-		var w := Prices.drink(String(d["id"]))
-		check(w >= 1 and w <= 2, "every drink is 1–2 Ⓐ (%s)" % d["id"])
+		var w := int(Prices.DRINKS.get(String(d["id"]), 0))
+		check(w >= 1 and w <= 2, "every older drink price was 1–2 Ⓐ (%s)" % d["id"])
 		check(Prices.DRINK_ITEMS.has(String(d["id"])), "every drink has an item code (%s)" % d["id"])
-	eq(Prices.drink_wei("alpha_sour"), "2000000000000000024", "2 Ⓐ + the drink's code")
+	eq(Prices.drink_wei("alpha_sour"), "0", "nothing to pay before the drink")
 	eq(Prices.drink_wei("house_round"), "1000000000000000020")
 
 

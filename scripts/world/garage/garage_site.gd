@@ -7,7 +7,7 @@ extends Node3D
 ## viewer except those signs, which are about the viewer, not the territory.
 ##
 ## V gets in and out, R puts a vehicle back on its wheels; E at a locked bay rents
-## that vehicle for this session for 1 Ⓐ to this QING (ArcadePay: simulated,
+## that vehicle for this session with one mint call, gas only (ArcadePay, MintTicket: simulated,
 ## signed, receipt-verified). A vehicle stays where you leave it; V at its empty
 ## bay brings it back.
 
@@ -309,7 +309,7 @@ func refresh_unlocks() -> void:
 		sign.modulate = col.lerp(DeepFieldTheme.INK, 0.35)
 		lines.append("%s — %s: %s" % [VehicleSpecs.display_name(kind), VehicleUnlocks.status_word(st["state"]), st["why"]])
 	Inspector.register(self, "Vehicle pad (your unlocks)",
-		"Which vehicles you may drive, from your own chain state (read by the identity and bars passes; nothing guessed):\n%s\nRent a locked one for this session: E at its bay, %s to this QING, receipt-verified." % ["\n".join(lines), ArcadePay.fee_text()])
+		"Which vehicles you may drive, from your own chain state (read by the identity and bars passes; nothing guessed):\n%s\nRent a locked one for this session: %s at its bay, %s, receipt-verified." % ["\n".join(lines), ControlsHelp.key_of("interact"), ArcadePay.fee_text()])
 	_prompt = ""  # re-show with the new reasons
 
 
@@ -359,7 +359,7 @@ func _prompt_text() -> String:
 	var nm := VehicleSpecs.display_name(_focus)
 	if st["state"] == VehicleUnlocks.State.OPEN:
 		return "%s  drive the %s · %s" % [ControlsHelp.key_of("vehicle_enter"), nm, st["why"]]
-	var rent := ("%s  rent it for this session (%s to this QING)" % [ControlsHelp.key_of("interact"), ArcadePay.fee_text()]) \
+	var rent := ("%s  rent it for this session (%s)" % [ControlsHelp.key_of("interact"), ArcadePay.fee_text()]) \
 		if Session.wallet != "" else "connect a wallet to rent it"
 	return "%s %s · %s\n%s" % [nm, VehicleUnlocks.status_word(st["state"]), st["why"], rent]
 
@@ -527,7 +527,7 @@ func _show_unlock_steps(kind: String) -> void:
 	var why := String(st.get("why", "…"))
 	var stv := "done" if st["state"] == VehicleUnlocks.State.OPEN else ("todo" if st["state"] == VehicleUnlocks.State.LOCKED else ("checking" if why.begins_with("…") else "unknown"))
 	var steps := AccessSteps.popup(self, "vehicle", {"title": "Drive the %s" % VehicleSpecs.display_name(kind), "qing": _qing,
-		"subtitle": "Or rent it for this session: %s to this QING, receipt-verified." % ArcadePay.fee_text(),
+		"subtitle": "Or rent it for this session: %s (%s), receipt-verified." % [ArcadePay.fee_text(), Prices.mint_note()],
 		"extra": [{"id": kind, "title": String(VehicleUnlocks.RULES[kind]).capitalize(), "status": stv, "detail": why,
 			"explain": "Vehicles open from your own chain state; nothing is guessed. Su here or anywhere grows your bars."}]})
 	steps.add_footer_button("Rent it (%s)" % ArcadePay.fee_text(), func(): _rent(kind))
@@ -538,20 +538,20 @@ func _rent(kind: String) -> void:
 		return
 	var nm := VehicleSpecs.display_name(kind)
 	if Wallet.address == "":
-		_hud.ticker("Renting the %s needs a connected wallet (%s to this QING)." % [nm, ArcadePay.fee_text()], Color("#ff8fa0"), 8.0)
-		AccessSteps.popup(self, "arcade", {"title": "Rent the %s (%s)" % [nm, ArcadePay.fee_text()], "qing": _qing, "fee_wei": ArcadePay.FEE_WEI})
+		_hud.ticker("Renting the %s needs a connected wallet (%s)." % [nm, ArcadePay.fee_text()], Color("#ff8fa0"), 8.0)
+		AccessSteps.popup(self, "arcade", {"title": "Rent the %s (%s)" % [nm, ArcadePay.fee_text()], "qing": _qing})
 		return
 	_paying = true
-	_hud.ticker("Rental: approve %s to this QING in your wallet…" % ArcadePay.fee_text(), DeepFieldTheme.ICE, 20.0)
+	_hud.ticker("Rental: confirm the mint call in your wallet (gas only)…", DeepFieldTheme.ICE, 20.0)
 	var res: Dictionary = await ArcadePay.pay(_qing, "Vehicle pad · %s for this session" % nm)
 	_paying = false
 	if not res.get("ok", false):
 		Cues.play(self, "fail")
 		_hud.ticker("Not rented: %s" % res.get("message", "cancelled"), Color("#ff8fa0"), 10.0)
 		if AccessSteps.goal_for_failure(res, "arcade") != "":
-			AccessSteps.popup(self, "arcade", {"title": "Rent the %s (%s)" % [nm, ArcadePay.fee_text()], "qing": _qing, "fee_wei": ArcadePay.FEE_WEI})
+			AccessSteps.popup(self, "arcade", {"title": "Rent the %s (%s)" % [nm, ArcadePay.fee_text()], "qing": _qing})
 		return
-	# The payment was this rental, not an arcade play: spend the credit it recorded.
+	# The ticket was this rental, not an arcade play: spend the credit it recorded.
 	ArcadePay.use_credit(Wallet.address, _qing, [], String(res["hash"]))  # this very payment, not an older strip play
 	VehicleUnlocks.add_rental(Wallet.address, _qing, kind, String(res["hash"]), int(res["block"]))
 	Cues.play(self, "confirm")

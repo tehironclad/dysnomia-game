@@ -2,7 +2,7 @@ class_name ArcadeFront
 extends Node3D
 ## The arcade's storefront in a territory, across the plaza from the Void
 ## monolith. Its door leads inside: the mall arcade (cabinets at 1 Ⓐ a play,
-## paid to this QING, plus the pool and card tables). In TehSunFlowrScioety
+## minted by the player's own call, plus the pool and card tables). In TehSunFlowrScioety
 ## QING the same door is Sunny's Pub. Which one depends only on the territory.
 
 const SUNFLOWER_QING := "0x2b78b345880807ac9be28c1309ab55d6fa8796de"
@@ -78,7 +78,7 @@ func _build_camp() -> void:
 	sign.position = Vector3(0.0, 4.75, 0.36)
 	_built.add_child(sign)
 	var sub := Label3D.new()
-	sub.text = "a camp under the scaffold · %s · paid to this QING\nthe block rises with this QING's first bars" % Prices.menu_line()
+	sub.text = "a camp under the scaffold · %s\nthe block rises with this QING's first bars" % Prices.menu_line()
 	sub.font = DeepFieldTheme.mono_font()
 	sub.font_size = 30
 	sub.pixel_size = 0.0058
@@ -147,7 +147,7 @@ func _build_shop() -> void:
 	sign.position = Vector3(0.0, 4.75, 0.26)
 	_built.add_child(sign)
 	var sub := Label3D.new()
-	sub.text = "arcade · pool · cards · a drink with Sunny" if is_pub else "%s · paid to this QING · pool & cards in the back" % Prices.menu_line()
+	sub.text = "arcade · pool · cards · a drink with Sunny" if is_pub else "%s · pool & cards in the back" % Prices.menu_line()
 	sub.font = DeepFieldTheme.mono_font()
 	sub.font_size = 30
 	sub.pixel_size = 0.0068

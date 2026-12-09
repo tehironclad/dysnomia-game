@@ -2,8 +2,8 @@ class_name GolfSite
 extends Node3D
 ## GALACTIC GOLF (LEARNINGS §36): the tee box on a roof (the landmark's sky deck, the arcade's roof), a
 ## neon sign, CADDIE-9000, a kiosk with the price, the room board, and the hole projected out from the
-## tee as a hologram (GolfCourse). Use at the tee offers a round: 1 Ⓐ to this QING (ArcadePay.buy, item
-## TicketCode.GOLF: simulated, signed, the receipt checked, the QING re-read), or practice (no wallet, on
+## tee as a hologram (GolfCourse). Use at the tee offers a round: one mint call, gas only (ArcadePay.buy, MintTicket,
+## item TicketCode.GOLF: simulated, signed, the receipt checked, AFFECTION's reserve re-read), or practice (no wallet, on
 ## no board). A round is GolfSim (pure, seeded by the ticket); the player swings seated in first person
 ## (TableSeat): the aim with the mouse or A/D, the club with W/S, the one button three times (start the
 ## backswing · the power · the strike at the mark), the chase camera follows the ball. The result screen
@@ -131,7 +131,7 @@ func _build_dressing() -> void:
 	FairKit.box(dressing, Vector3(0.56, 0.04, 0.46), Vector3(kx, 1.07, 0.2), FairKit.paint(Color(0.5, 0.42, 0.36), 0.8, 0.1))
 	kiosk_sign = FairKit.label(dressing, "", Vector3(kx, 1.3, 0.2), 14, Color(0.9, 0.95, 1.0), 0.0, Color(0.02, 0.02, 0.04), 0.0028)
 	kiosk_sign.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-	kiosk_sign.text = "%s · %s to this QING\npractice: free, no board\nsix holes · par 3, 4 and 5" % ["LANE 2 · A ROUND" if dark else "A ROUND", Prices.play_text()]
+	kiosk_sign.text = "%s · %s\npractice: free, no board\nsix holes · par 3, 4 and 5" % ["LANE 2 · A ROUND" if dark else "A ROUND", Prices.play_text()]
 	# The room board: a panel on the sign's left post, facing the tee
 	FairKit.box(dressing, Vector3(1.3, 0.9, 0.04), Vector3(-1.9, 1.3, 1.18), FairKit.paint(Color(0.03, 0.03, 0.05), 0.7, 0.2))
 	board_sign = FairKit.label(dressing, "", Vector3(-1.9, 1.3, 1.15), 14, Color(0.85, 0.95, 1.0), PI, Color(0.01, 0.01, 0.02), 0.0024)
@@ -158,7 +158,7 @@ func _build_pylon() -> void:
 	board_sign = FairKit.label(pylon, "", at + Vector3(0, 1.62, 0.02), 14, Color(0.85, 0.95, 1.0), 0.0, Color(0.01, 0.01, 0.02), 0.0024)
 	board_sign.text = FairBoard.sign_text(game, {})
 	kiosk_sign = FairKit.label(pylon, "", at + Vector3(0, 0.98, 0.02), 14, Color(0.9, 0.95, 1.0), 0.0, Color(0.02, 0.02, 0.04), 0.0026)
-	kiosk_sign.text = "%s · %s to this QING · its own ticket\npractice: free, no board · six holes, par 3, 4 and 5" % ["LANE 2 · A ROUND" if dark else "A ROUND", Prices.play_text()]
+	kiosk_sign.text = "%s · %s · its own ticket\npractice: free, no board · six holes, par 3, 4 and 5" % ["LANE 2 · A ROUND" if dark else "A ROUND", Prices.play_text()]
 	caddie_sign = FairKit.label(pylon, "", at + Vector3(0, 3.0, 0.0), 16, Color(0.8, 1.0, 0.85), 0.0, Color(0.0, 0.03, 0.02), 0.003)
 	caddie_sign.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	caddie_sign.text = "CADDIE-9000, by radio: \"%s\"\n(do not trust)" % GolfSim.tip(int(_qing.right(6).hex_to_int()) + lane * 7, 0)
@@ -224,7 +224,7 @@ func _set_near(near: bool) -> void:
 		return
 	_near = near
 	if near:
-		var what := ("a round · %s to this QING (scored)" % Prices.play_text()) if Wallet.address != "" else "practice round (no wallet: on no board)"
+		var what := ("a round · %s (scored)" % Prices.play_text()) if Wallet.address != "" else "practice round (no wallet: on no board)"
 		_hud.show_prompt("%s  %s · %s" % [ControlsHelp.key_of("interact"), GolfSim.title_of(lane), what])
 	else:
 		_hud.hide_prompt()
@@ -241,7 +241,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	if Wallet.address == "":
 		_play(_practice_seed(), false, "practice round · no wallet · on no board", {})
 		return
-	TicketChoice.popup(self, "%s · a round" % GolfSim.title_of(lane), ("Its own ticket and board: the Dark Side's holes come from its own ticket. " if lane == GolfSim.DARK else "") + "Paid to this QING: AFFECTION.transfer, simulated from your wallet, signed once, checked in the receipt. The round is seeded by the ticket, so the room can replay it.", [
+	TicketChoice.popup(self, "%s · a round" % GolfSim.title_of(lane), ("Its own ticket and board: the Dark Side's holes come from its own ticket. " if lane == GolfSim.DARK else "") + "A ticket is a mint: AFFECTION.Upsilon from your wallet, %s; gas only, you keep your Ⓐ. Simulated, signed once, checked in the receipt. The round is seeded by the ticket, so the room can replay it." % Prices.mint_note(), [
 		{"text": "%s · one round (six holes)" % Prices.play_button(), "note": "Scored: this computer's board, and the room's once you post it.", "do": _buy},
 		{"text": "Practice (free)", "note": "Seeded here, on no board.", "do": func(): _play(_practice_seed(), false, "practice round · on no board", {})},
 	])
@@ -256,15 +256,15 @@ func _buy() -> void:
 		return
 	_paying = true
 	var item := GolfSim.code_of(lane)
-	var price := Prices.text(Prices.price(item, 1))
-	_hud.show_prompt("TICKET · approve %s to this QING in your wallet window…" % price)
+	var price := Prices.play_text()
+	_hud.show_prompt("TICKET · confirm the mint call in your wallet window (gas only)…")
 	var res: Dictionary = await ArcadePay.buy(_qing, "%s · one round (%s)" % [TicketCode.item_text(item), price], item, 1)
 	_paying = false
 	_hud.hide_prompt()
 	if not res.get("ok", false):
-		var msg := "Ticket not bought (%s): %s" % [res.get("stage", "?"), res.get("message", "cancelled")]
+		var msg := "Ticket not minted (%s): %s" % [res.get("stage", "?"), res.get("message", "cancelled")]
 		if AccessSteps.goal_for_failure(res, "fair_ticket") != "":
-			AccessSteps.popup(self, "fair_ticket", {"qing": _qing, "fee_wei": Prices.ticket_wei(item, 1), "title": "Buy a round (%s)" % price})
+			AccessSteps.popup(self, "fair_ticket", {"qing": _qing, "title": "Mint a round's ticket (%s)" % price})
 		print("[Golf] ", msg)
 		_hud.ticker(msg, Color("#ff8fa0"), 14.0)
 		return

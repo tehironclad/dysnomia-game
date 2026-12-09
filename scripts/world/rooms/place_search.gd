@@ -252,12 +252,12 @@ func fact(key: String) -> Dictionary:
 			return {"text": "The console: %d games in this town's library, each with where it stands and what it costs. Use it to browse; Go walks you there." % n,
 				"source": "GameLibrary (this game's catalogue)"}
 		"prices":
-			return {"text": "The credits counter: %s, paid to this QING and checked on chain before the run." % Prices.menu_line(),
+			return {"text": "The credits counter: %s; each %s, checked on chain before the run." % [Prices.menu_line(), Prices.mint_note()],
 				"source": "Prices (the game's one price table)"}
 		"menu":
 			var names: Array = BarTab.DRINKS.map(func(d): return String(d["name"]))
-			return {"text": "Sunny's menu: %s, %d–%d %s each, paid to this QING before the drink's own call." % [", ".join(names.slice(0, 4)) + (", …" if names.size() > 4 else ""),
-				_min_drink(), _max_drink(), Prices.SYMBOL], "source": "Prices.DRINKS + BarTab.DRINKS"}
+			return {"text": "Sunny's menu: %s; each drink is its own call, gas only (the AFFECTION ones mint into its reserve). A round for the house is %s to this QING." % [
+				", ".join(names.slice(0, 4)) + (", …" if names.size() > 4 else ""), Prices.text(Prices.ROUND)], "source": "Prices + BarTab.DRINKS"}
 		"table":
 			return _table_fact(arg)
 		"dj":
@@ -293,20 +293,6 @@ func fact(key: String) -> Dictionary:
 static func _net() -> Node:
 	var tree := Engine.get_main_loop() as SceneTree
 	return tree.root.get_node_or_null("Net") if tree else null
-
-
-static func _min_drink() -> int:
-	var m := 1 << 30
-	for v in Prices.DRINKS.values():
-		m = mini(m, int(v))
-	return m
-
-
-static func _max_drink() -> int:
-	var m := 0
-	for v in Prices.DRINKS.values():
-		m = maxi(m, int(v))
-	return m
 
 
 func _table_fact(kind: String) -> Dictionary:

@@ -707,6 +707,10 @@ Distilled from the site's audit rounds. Each was a real bug there, so each is a 
     preview, as before. Measured 2026-11-24: that two-topic filter over **the whole chain** (block 0 → head)
     answers in < 1 s when the pair has few transfers, but for a busy pair (hundreds of transfers a day) the
     node cuts the body off after ~10 s (HTTP 200, 23 bytes of JSON); scan from `FROM_BLOCK`, never block 0.
+  - **Since 2026-12-09 tickets are MINTED, not spent (§115):** a play, ride, rental, jump, round or flight is the
+    player's own `AFFECTION.Upsilon(code, false)` (`MintTicket`), gas only, 1 Ⓐ minted into AFFECTION's reserve; the
+    code carries the item, the plays and the QING's tag. What follows describes the OLDER transfer tickets, which
+    every board still verifies (`MintTicket.of` reads both kinds).
   - **Ticket strips (2026-11-25).** Measured: 1 Ⓐ ≈ 26.5 PLS on PulseX and one approval's gas ≈ 21 PLS, so a
     single play paid nearly half its cost in gas. A strip buys several plays with ONE transfer (gas once).
     - **Prices are one table:** `scripts/games/prices.gd` (`Prices`): a play 1 Ⓐ (stall, cabinet, rental, jump), a
@@ -4084,3 +4088,48 @@ of the kit so that launch day is a reading and a one-line edit, not new code. Ev
 - **Launch day, in order**: World watch reads "live" → run `tools/world_launch_smoke.gd` from a ready wallet → read every
   answer → paste the line → `tools/check.sh` → the war table's buttons switch on. Before then the live view cannot be
   seen on screen without inventing cells; it is tested by its pure parts (`tests/test_world_kit.gd`).
+
+
+## 115. Plays are minted, not spent (2026-12-09)
+
+The user's call: in-game plays should be AFFECTION's own mint calls instead of spending AFFECTION. So a ticket is now the
+player's own call of `AFFECTION.Upsilon(code, false)`, and the player keeps their Ⓐ.
+
+- **Why Upsilon** (measured 2026-12-09 with `trace_call` + `stateDiff` at block ~28,260,7xx, from `0x…dEaD`, a wallet that
+  holds nothing): every uint64 tried (0, 1001, 4.7e18, 2^63−1, 2^64−1) succeeds, uses 20,130 gas (`eth_estimateGas`
+  0xc268), and moves AFFECTION's `totalSupply` (slot 2) by exactly +1e18 plus AFFECTION's own balance slot: one Ⓐ minted
+  into AFFECTION's reserve (§1). It touches only AFFECTION and MATH. Pi() mints 3 Ⓐ but takes no argument, so it cannot say
+  what it bought; Upsilon's uint64 can. Nothing reaches the player, the QING, bars, Charge or range.
+- **The code** (`MintTicket.encode`): bits 48–63 `MAGIC` 0x5449 ("TI", version 1; the top bit stays 0), bits 16–47 the
+  QING's tag (the first 32 bits of its address), bits 8–15 plays (1 single, 2–99 a strip), bits 0–7 the item (TicketCode's:
+  fair games 1–7, any 8, rocket 9, arcade 10, golf 11, engine 12, dark lane 13, **ride 14** (new), general 0). The second
+  argument is false (the pub's Upsilon Fizz is the one that twists phi, and its seed is no ticket code).
+- **The proof** (`MintTicket.check`, pure): the receipt read from the chain has status 1, from = the signer, to = AFFECTION;
+  the transaction's input (read from the chain: `FairBoard.ticket_receipt` attaches it as `receipt["input"]` when the
+  receipt went to AFFECTION, and only when the tx's `from` matches) is Upsilon with a v1 code naming this QING's tag. The
+  mint log (Transfer(0x0 → AFFECTION)) is shown ("+1 Ⓐ into AFFECTION's reserve") and never required: AFFECTION stops
+  minting at its cap (1,111,111,111 Ⓐ; supply 505,921,071 at block 28,260,4xx) and the call still stands as the ticket. An
+  unread input is "—": the board keeps the line pending and asks again, never guesses. At purchase, `Wallet.send` has
+  already read the mined tx back and required it to equal the request, so `ArcadePay.mint` attaches the asked calldata.
+- **Both kinds verify** (`MintTicket.of`): a mint ticket by its calldata; an older ticket by AFFECTION's Transfer(signer →
+  QING) and TicketCode's amount, against the older prices (`Prices.covers`; a mint covers by definition). `FairBoard.
+  ticket_check` (room boards, golf's lanes, her engine house, `Season`, the activity feed) and `FairVerifier` (the
+  server's boards) both go through it. Seeds are unchanged: play i of a ticket is `TicketCode.seed_tx(tx, i)`.
+- **Paying**: `ArcadePay.buy(qing, label, item, plays)` = `mint` (simulate → sign → receipt → the mined call read back →
+  `MintTicket.check` → AFFECTION's own balance re-read at that block, shown as "AFFECTION's reserve now holds …") + the
+  local credit. `ArcadePay.mint` alone is a ride's ticket (used at once). `ensure_funds` (moving Ⓐ off the LAU) is no
+  longer on the play path: a play needs PLS for gas, nothing else. AccessSteps' goals `arcade`, `fair_ticket` and `rocket`
+  dropped the "Hold Ⓐ" step.
+- **What stays a payment in Ⓐ** (payments by nature): a round for the house (`Prices.ROUND` to the QING, item 20), a tip,
+  a gift, a wager, Fuel (Fornax), a venue's cover. **A drink** is now its own call and nothing before it (the five AFFECTION
+  ops mint into the reserve; the house Su is a Su); `Prices.drink(id)` is 0 for every drink but the round.
+- **What a mint can't be found by**: it leaves no Transfer to the QING, so no topic filter finds a wallet's mint tickets
+  (AFFECTION's Transfer(0x0 → AFFECTION) carries ~94 logs a block, mostly other contracts' mints). So the rocket's lamps
+  (`FairProgress`) add rule (c): single and per-game mint tickets this computer bought and proved (`ArcadePay.fair_codes`);
+  on any other computer, a posted round (rule (b)) lights the lamp. `MoveLog`'s fair round level reads the same ledger
+  (`ArcadePay.first_fair`, labelled "this computer's receipt"). Strips bought elsewhere are not rediscovered by logs.
+- **The tradeoff, said plainly**: a QING no longer earns Ⓐ from plays (the till fills from rounds for the house, tips and
+  Fuel); each play costs the player ~41k gas (21k base + ~20k) and adds 1 Ⓐ to AFFECTION's supply. `Prices.PLAY/STRIP/
+  RIDE/ROCKET/DRINKS` stay as the older tickets' prices, never to be raised.
+- Tests: `tests/test_mint_ticket.gd` (codes, calldata parsing, the proof, both kinds, the boards, rule (c), labels).
+

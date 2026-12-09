@@ -5,7 +5,7 @@ extends GamesPlace
 ## planks, the long bar under the AFFECTION ON TAP board, a backlit wall of
 ## bottles, booths, sofas on rugs, darts, neon and a crystal chandelier; Sunny
 ## (the sun-headed goat) behind the bar and the regulars (PubLife). The games
-## stay: a corner of arcade cabinets (1 Ⓐ a play, paid to this QING), the pool
+## stay: a corner of arcade cabinets (a play is a mint call, gas only), the pool
 ## table and the card table, played in this QING's room lines.
 ##
 ## The bar menu (BarMenu, at the counter): every drink is the visitor's own real
@@ -74,7 +74,7 @@ func _ready() -> void:
 	setup_player(Vector3(0, 0.1, STREET - 3.0), 0.0)
 	add_door("curtain", 3.0, 2.8, Vector3(0, 0, STREET - 0.1), Color(1.0, 0.8, 0.45))
 	setup_hud("SUNNY'S PUB · %s" % String(territory.get("name", "")).to_upper())
-	info_label.text = "The bar (%s at the counter: drinks are your own AFFECTION calls, 1–2 Ⓐ each to this QING; a round is %s), the arcade (%s), pool and Twenty-One in this room's lines (%s: the chat)." % [
+	info_label.text = "The bar (%s at the counter: each drink is your own AFFECTION call, gas only; a round for the house is %s), the arcade (%s), pool and Twenty-One in this room's lines (%s: the chat)." % [
 		ControlsHelp.key_of("bar_menu"), Prices.text(Prices.ROUND), Prices.menu_line(), ControlsHelp.key_of("chat")]
 	var spots: Array = []
 	for x in [-5.6, -4.3, -3.0, 0.9, 2.2, 3.5]:
@@ -448,7 +448,7 @@ func _talk() -> void:
 			var r := {"ok": false}
 			if head >= 0:
 				r = await ArcadePay.read_balance(qing, head)
-			_say(("Sunny: this QING holds %s (AFFECTION.balanceOf at block %d). Every play on those cabinets adds %s." % [ArcadePay.fmt(r["balance"]), head, ArcadePay.fee_text()]) if r["ok"] else "Sunny: the till won't read just now: —")
+			_say(("Sunny: this QING holds %s (AFFECTION.balanceOf at block %d). Rounds for the house fill it; the cabinets' plays mint into AFFECTION instead." % [ArcadePay.fmt(r["balance"]), head]) if r["ok"] else "Sunny: the till won't read just now: —")
 		2:
 			var live := book.matches.filter(func(m): return m["status"] == "playing").size()
 			var open := book.matches.filter(func(m): return m["status"] == "open").size()

@@ -1,18 +1,23 @@
 class_name Prices
 extends RefCounted
-## The price table: every Ⓐ price the game shows or charges, in ONE place (whole Ⓐ; AFFECTION
-## has 18 decimals). Change a number here and every label, button and transfer follows. Pure.
+## The price table: what every play, ride, run and drink takes, in ONE place. Pure.
 ##
-## Measured 2026-11-25: 1 Ⓐ ≈ 26.5 PLS on PulseX and one approval's gas ≈ 21 PLS, so a single
-## play spends nearly half its cost on gas. A strip buys STRIP_PLAYS plays with one approval.
-## What a transfer says it bought (the low wei) is TicketCode; this file is what it costs.
+## Since 2026-12-09 (LEARNINGS §115) a play is MINTED, not spent: the ticket is the player's own
+## AFFECTION.Upsilon(code, false) call (MintTicket), which mints MINTED Ⓐ into AFFECTION's own
+## reserve. The player pays gas only (≈ 41k gas: 21k base + 20,130 measured) and keeps their Ⓐ; the
+## QING receives nothing. A strip is still one call for STRIP_PLAYS plays (gas once). A drink is
+## its own AFFECTION op (BarTab), nothing before it.
 ##
-## Verification (FairBoard, ArcadePay.buy) asks covers(): the transfer paid at least today's price
-## for what its code says. Lowering a price is always safe; RAISING one would make the boards drop
-## tickets bought before the change: then keep the old price as the floor for older blocks.
+## Payments that are payments by nature stay transfers in Ⓐ: a round for the house (ROUND, to the
+## QING), a tip (TIP), a gift (GIFT_MAX), a wager (WAGER_MAX), Fuel and a venue's cover.
+##
+## The Ⓐ prices below (PLAY, STRIP, RIDE, ROCKET, DRINKS) are the OLDER tickets' (AFFECTION.transfer
+## to the QING, TicketCode in the amount): covers() still checks them, so tickets bought before the
+## switch keep verifying. Never raise one (the boards would drop older tickets).
 
 const SYMBOL := "Ⓐ"
 const UNIT_WEI := "1000000000000000000"
+const MINTED := 1         ## whole Ⓐ one ticket call mints into AFFECTION's reserve (measured, MintTicket)
 
 const PLAY := 1           ## one play: a fair stall, an arcade cabinet, a vehicle rental, a base jump
 const STRIP_PLAYS := 10   ## a ticket strip: this many plays…
@@ -23,7 +28,8 @@ const ROUND := 1          ## Sunny's round for the house
 const TIP := 1            ## a tip to a tower's builder (VenueActions)
 ## A gift (WP 15.12, Gift): at most this many whole tokens (Ⓐ or Fornax) in one; larger sums are for the wallet itself.
 const GIFT_MAX := 1000
-## Sunny's drinks, by drink id (BarTab.DRINKS): whole Ⓐ, paid to the QING before the drink's own call.
+## Sunny's drinks, by drink id (BarTab.DRINKS): whole Ⓐ the OLDER drinks paid to the QING before the drink's own
+## call. Today a drink is its own AFFECTION op and nothing else (BarTab): these stay for the older till lines only.
 const DRINKS := {"pi_shot": 1, "rho_rocks": 1, "generator_lager": 1, "alpha_sour": 2, "beta_blocker": 2,
 	"upsilon_fizz": 2, "house_su": 2}
 ## Each drink's item code in the low wei (TicketCode): the round is 20, the drinks 21….
@@ -71,36 +77,50 @@ static func ticket_wei(item: int, plays: int = 1) -> String:
 static func covers(d: Dictionary) -> bool:
 	if not d.get("ok", false):
 		return false
+	if d.get("mint", false):
+		return true  # a mint ticket costs the call itself (gas): nothing to cover
 	var need := BigInt.from_decimal(wei(price(int(d["item"]), int(d["plays"]))))
 	return BigInt.cmp(d["whole"], need) >= 0
 
 
-## Labels used wherever a price is shown.
+## Labels used wherever a price is shown. "a mint call (gas only)"
 static func play_text() -> String:
-	return text(PLAY)
+	return "a mint call (gas only)"
+
+
+## "mints 1 Ⓐ into AFFECTION's reserve"
+static func mint_note() -> String:
+	return "mints %s into AFFECTION's reserve" % text(MINTED)
+
+
+## The console's cost column: "mint · gas only"
+static func cost_short() -> String:
+	return "mint · gas only"
 
 
 static func strip_text() -> String:
-	return text(STRIP)
+	return "one mint call"
 
 
 static func play_button() -> String:
-	return "Play 1 · %s" % play_text()
+	return "Play 1 · mint %s (gas only)" % text(MINTED)
 
 
 static func strip_button() -> String:
-	return "Strip of %d · %s (gas once)" % [STRIP_PLAYS, strip_text()]
+	return "Strip of %d · one mint call (gas once)" % STRIP_PLAYS
 
 
-## "1 Ⓐ a play · strip of 10: 10 Ⓐ"
+## "a play: one mint call, gas only · strip of 10: one call"
 static func menu_line() -> String:
-	return "%s a play · strip of %d: %s" % [play_text(), STRIP_PLAYS, strip_text()]
+	return "a play: one mint call, gas only · strip of %d: one call" % STRIP_PLAYS
 
 
+## What a drink takes in Ⓐ today: the round for the house is ROUND Ⓐ to the QING; every other drink 0 (it is its
+## own AFFECTION op or Su, gas only; DRINKS are the older prices).
 static func drink(id: String) -> int:
 	if id == "house_round":
 		return ROUND
-	return int(DRINKS.get(id, 0))
+	return 0
 
 
 static func drink_wei(id: String) -> String:

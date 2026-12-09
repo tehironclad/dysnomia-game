@@ -8,7 +8,8 @@ extends RefCounted
 ##   only when its receipt also holds a room LogEvent from a known QING. One topic-filtered scan finds them:
 ##   CHOA, [Transfer, CHOA, your YUE].
 ## - Fuel: a Fornax Transfer from your wallet (or your LAU) to a known QING (VenueActions' Fuel is exactly this).
-## - A fair round: a coded AFFECTION ticket (TicketCode) for a midway game, from your wallet or LAU to a known QING,
+## - A fair round: a mint ticket for a midway game (MintTicket, LEARNINGS §115; this computer's ledger), or an older
+##   coded AFFECTION ticket (TicketCode) for a midway game, from your wallet or LAU to a known QING,
 ##   paid in full (FairProgress' rule (a)). Coded tickets start at FairProgress.FROM_BLOCK.
 ## - A Beat: `META.Beat` leaves NO log (two real Beat receipts: status 1, zero logs; META has emitted 7 logs ever). So no
 ##   scan can find one. A Beat counts from a receipt this machine verified (CoreActions) or a transaction hash the player
@@ -238,6 +239,14 @@ static func read(wallet: String, lau: String, yue: String, qings: Dictionary) ->
 		if not f.is_empty():
 			d[key] = f
 		changed = true
+	# A fair round bought by minting (LEARNINGS §115) leaves no Transfer to a QING: this computer's ledger holds it,
+	# proven from its receipt when bought (ArcadePay.first_fair; the call stands on the chain).
+	if m.fair == null or (m.fair is Dictionary and (m.fair as Dictionary).is_empty()):
+		var lf := ArcadePay.first_fair(wallet, qings)
+		if not lf.is_empty():
+			m.fair = lf
+			d["fair"] = lf
+			changed = true
 	# Basilica and DO: a mint (Transfer from 0x0) to your current LAU; the scan's progress is kept per LAU.
 	if lau != "":
 		for spec in [["basilica", Contracts.BASILICA, BASILICA_FROM], ["do_take", Contracts.DO, DO_FROM]]:

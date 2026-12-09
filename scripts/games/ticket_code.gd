@@ -1,7 +1,9 @@
 class_name TicketCode
 extends RefCounted
-## What an AFFECTION.transfer to a QING bought, written in its own amount, so the chain says it
-## (LEARNINGS §14 "Ticket strips"). Pure: no network.
+## What a ticket bought: the items, strips and seeds every ticket shares, and the OLDER tickets' amount code
+## (an AFFECTION.transfer to a QING, the item written in its own amount; LEARNINGS §14 "Ticket strips").
+## Since 2026-12-09 a ticket is minted (MintTicket, LEARNINGS §115): the same item and plays ride in the
+## call's uint64 instead. Pure: no network.
 ##
 ##   value = A Ⓐ (the price, whole Ⓐ) + c wei,  c < MAX_CODE (10,000)
 ##   c = item                  c < 100: ONE play (every ticket sold before strips; unchanged)
@@ -10,7 +12,7 @@ extends RefCounted
 ## Items: 0 general (a plain N Ⓐ: arcade credit, ride, rental, jump), 1..7 the fair's games
 ## (MidwaySim.code: striker 1 … saat 7), 8 any fair game (strips), 9 the Upsilon Rocket flight,
 ## 10 arcade cabinets (strips), 11 a round of Galactic Golf (GolfSim.CODE), 12 a run of her engine house (EngineSim.CODE),
-## 13 a round of Galactic Golf's second lane, THE DARK SIDE (GolfSim.LANE_CODES[1], WP 16.4),
+## 13 a round of Galactic Golf's second lane, THE DARK SIDE (GolfSim.LANE_CODES[1], WP 16.4), 14 a fair ride (mint tickets),
 ## 20 a round for the house,
 ## 21.. Sunny's drinks (Prices.DRINK_ITEMS).
 ##   1 Ⓐ + 3 wei       one Regolith Ring Toss ticket (the coded ticket since 2026-11-24)
@@ -30,6 +32,7 @@ const ARCADE := 10
 const GOLF := 11
 const ENGINE := 12   ## a paid run of her engine house (EngineSim.CODE, LEARNINGS §65)
 const GOLF_DARK := 13  ## a round of the arcade roof's second lane, THE DARK SIDE (WP 16.4; its own holes and board)
+const RIDE := 14  ## a fair ride (carousel, wheel, drop tower): a mint ticket's item (MintTicket, LEARNINGS §115)
 const ROUND := 20
 const MAX_CODE := 10000
 const MAX_PLAYS := 99
@@ -109,6 +112,7 @@ static func item_text(item: int) -> String:
 		GOLF_DARK: return "Galactic Golf · the Dark Side"
 		ENGINE: return "her engine house"
 		ROUND: return "a round for the house"
+		RIDE: return "a fair ride"
 	if item >= 1 and item <= 7:
 		return MidwayGame.title(FAIR_GAMES[item - 1]).capitalize()
 	if item > ROUND and item < 100:

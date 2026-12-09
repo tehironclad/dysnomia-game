@@ -632,7 +632,7 @@ func _update_signs() -> void:
 		"%d m · %d floors · from Σ Hypobar %s (YUE.Bar · block %s)" % [int(spec["roof"]), int(spec["floors"]), hypobar_text, str(block) if block >= 0 else "—"]]
 	if leader_name != "":
 		lines.append("top Hypobar here: %s" % leader_name)
-	lines.append("SKY DECK · glass lift, free · base jump %s to this QING" % Prices.play_text())
+	lines.append("SKY DECK · glass lift, free · base jump: %s" % Prices.play_text())
 	_lobby_sign.text = "\n".join(lines)
 
 
@@ -761,7 +761,7 @@ func _set_focus(z: String) -> void:
 			_hud.show_prompt("%s  Glass lift down to the lobby" % k)
 		"plank":
 			var paid := Wallet.address != "" and not _practice_ok
-			_hud.show_prompt("%s  BASE JUMP · %s" % [k, ("jump ticket %s to this QING (scored)" % ArcadePay.fee_text()) if paid else "practice jump (not recorded)"])
+			_hud.show_prompt("%s  BASE JUMP · %s" % [k, ("jump ticket: %s (scored)" % ArcadePay.fee_text()) if paid else "practice jump (not recorded)"])
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -830,7 +830,7 @@ func _jump() -> void:
 		return
 	_paying = true
 	_hud.hide_prompt()
-	_hud.ticker("Jump ticket: approve %s to this QING in your wallet…" % ArcadePay.fee_text(), DeepFieldTheme.ICE, 20.0)
+	_hud.ticker("Jump ticket: confirm the mint call in your wallet (gas only)…", DeepFieldTheme.ICE, 20.0)
 	var res: Dictionary = await ArcadePay.pay(_qing, "Sky deck · base jump")
 	_paying = false
 	if not res.get("ok", false):

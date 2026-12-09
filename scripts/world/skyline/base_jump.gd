@@ -7,7 +7,7 @@ extends Node
 ## maths is JumpPhysics (pure, tested).
 ##
 ## What counts:
-##   ticket     a sky-deck jump paid 1 Ⓐ to this QING (ArcadePay, receipt-verified): scored, kept
+##   ticket     a sky-deck jump's mint ticket (ArcadePay, MintTicket, receipt-verified): scored, kept
 ##   own tower  a jump from your own tower (bars you grew with Su here): free, scored, kept
 ##   practice   everything else: flown and shown, never recorded
 ## Scores are kept locally (user://basejump.cfg), keyed by QING and wallet.
@@ -640,7 +640,7 @@ func _show_card(s: Dictionary, has_ring: bool) -> void:
 		lines.append("%.1f m from the ring's centre · +%d" % [float(s["from_target"]), int(s["accuracy"])])
 	match source:
 		"ticket":
-			lines.append("ticket %s… verified in block %d (%s to this QING)" % [String(ticket.get("hash", "")).left(12), int(ticket.get("block", 0)), Prices.play_text()])
+			lines.append("ticket %s… verified in block %d (%s)" % [String(ticket.get("hash", "")).left(12), int(ticket.get("block", 0)), Prices.play_text()])
 		"own tower":
 			lines.append("from your own tower: its height is your Hypobar here")
 		_:

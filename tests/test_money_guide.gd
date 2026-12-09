@@ -7,11 +7,9 @@ extends TestCase
 func test_prices_come_from_the_table() -> void:
 	var G = load("res://scripts/ui/guide_panel.gd")
 	var t: String = G.money_text()
-	check(t.contains(Prices.play_text()), "a play's price")
-	check(t.contains(Prices.strip_text()), "a strip's price")
-	check(t.contains(Prices.text(Prices.ROCKET)), "the rocket's price")
-	check(t.contains(G.drink_range()), "the drinks' range")
-	eq(G.drink_range(), "1–2 Ⓐ")
+	check(t.contains(Prices.mint_note()), "a play is minted: what it mints")
+	check(t.contains("Plays are minted, not spent"), "said plainly")
+	check(t.contains(Prices.text(Prices.ROUND)), "the round for the house's price")
 
 
 func test_tiers_and_honesty() -> void:

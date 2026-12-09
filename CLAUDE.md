@@ -111,10 +111,13 @@
   board). Render a dive: `screenshot.gd -- --scene=res://scenes/places/arcade_place.tscn
   --dive=void_lanes|entropy_drift|bar_raiser|motzkin_sieve|qing_orbit|yue_courier|ssang|cart_… [--dive-phase=push|warp|inside|menu] [--classic]`.
   `sunny_pub.gd` (TehSunFlowrScioety QING), both on `GamesPlace`.
-  Prices live in ONE table, `scripts/games/prices.gd` (`Prices`: play 1 Ⓐ, strip of 10 for 10 Ⓐ, rocket 5 Ⓐ,
-  drinks 1–2 Ⓐ, wager helper); never write a price literal. Ticket strips (LEARNINGS §14): `TicketCode` writes what a
-  transfer bought into its amount (A Ⓐ + plays·100 + item wei; c < 100 = one play, the old tickets),
-  `ArcadePay.buy(qing, label, item, plays)` pays and records it, play i is seeded by SHA-256("<tx>#<i>") and room lines
+  Prices live in ONE table, `scripts/games/prices.gd` (`Prices`); never write a price literal. Plays are MINTED, not
+  spent (LEARNINGS §115): a ticket is the player's own `AFFECTION.Upsilon(code, false)` (`MintTicket`: the uint64 = magic +
+  QING tag + plays + item; gas only, 1 Ⓐ into AFFECTION's reserve; proof = receipt + the call's input, `FairBoard.
+  ticket_receipt`); older transfer tickets still verify (`MintTicket.of`). Payments by nature stay Ⓐ transfers: the round
+  for the house, tips, gifts, wagers, Fuel, cover; a drink is its own call. Ticket strips (LEARNINGS §14): `TicketCode` holds the items, strips and
+  seeds (and the older tickets' amount code: A Ⓐ + plays·100 + item wei), `ArcadePay.buy(qing, label, item, plays)` mints
+  and records it (`ArcadePay.mint`: no credit, a ride), play i is seeded by SHA-256("<tx>#<i>") and room lines
   name `tx#i`; `TicketChoice` is the stall's buy popup. Shots: `--fair=<game> --fair-phase=buy|strip`.
   Pool and Twenty-One are played seated in first person (`scripts/games/seat/`: `TableSeat`, `PoolSeat`,
   `CardSeat`, pure maths in `PoolAim`). Previews: `screenshot.gd -- --seat=pool|cards

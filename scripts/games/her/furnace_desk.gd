@@ -62,7 +62,7 @@ func _fill() -> void:
 		fact(l)
 	if ps and ps.wallet != "":
 		var ar: Dictionary = ps.holdings_read.get("affection", {})
-		fact("Your AFFECTION: %s Ⓐ in your wallet · block %d (a paid run is %s to this QING)." % [
+		fact("Your AFFECTION: %s Ⓐ in your wallet · block %d (a paid run is %s: it spends none)." % [
 			HerDesk.tokens_or_dash(ps.balance("affection", "wallet"), bool(ar.get("wallet", false))), ps.block, Prices.play_text()])
 	for l in board_lines(qa):
 		fact(l, false, accent if l.begins_with(" 1") else Color(0, 0, 0, 0))
@@ -87,7 +87,7 @@ func _fill() -> void:
 	move("RUN HER ENGINE FOR THE ROOM'S BOARD  ·  %s" % Prices.play_text(),
 		"The ticket seeds your run; her ledger keeps your controls; post it, the room replays it, and the line feeds your bars.",
 		_paid, not _buying)
-	move("BUY AFFECTION  ·  the Swap Hall's panel", "PLS → AFFECTION on PulseX: tickets, drinks and tips.", _buy_affection)
+	move("BUY AFFECTION  ·  the Swap Hall's panel", "PLS → AFFECTION on PulseX: for tips, gifts, rounds and wagers (plays are minted).", _buy_affection)
 	move("RUN HER ENGINE  ·  practice (free)",
 		"60 s against her interlocks. Nothing signed or posted; your best stays on this machine.",
 		_practice)
@@ -129,17 +129,17 @@ func _paid() -> void:
 	_buying = true
 	refill()
 	var qa := String(territory.get("address", "")).to_lower()
-	var price := Prices.text(Prices.price(TicketCode.ENGINE, 1))
-	say("Approve %s to this QING in your wallet window… (simulated first; the receipt's Transfer is checked)" % price)
+	var price := Prices.play_text()
+	say("Confirm the mint call in your wallet window… (AFFECTION.Upsilon, %s; simulated first; the receipt and the call are checked)" % Prices.mint_note())
 	var res: Dictionary = await ArcadePay.buy(qa, "Her engine house · one run (%s)" % price, TicketCode.ENGINE, 1)
 	_buying = false
 	if not is_inside_tree():
 		return
 	if not res.get("ok", false):
-		say("Ticket not bought (%s): %s" % [res.get("stage", "?"), res.get("message", "cancelled")], Color("#ffb070"))
+		say("Ticket not minted (%s): %s" % [res.get("stage", "?"), res.get("message", "cancelled")], Color("#ffb070"))
 		refill()
 		if AccessSteps.goal_for_failure(res, "fair_ticket") != "":
-			AccessSteps.popup(self, "fair_ticket", {"qing": qa, "fee_wei": Prices.ticket_wei(TicketCode.ENGINE, 1), "title": "Buy a run (%s)" % price})
+			AccessSteps.popup(self, "fair_ticket", {"qing": qa, "title": "Mint a run's ticket (%s)" % price})
 		return
 	var p := EnginePanel.new()
 	p.title = "HER ENGINE HOUSE · PAID RUN"

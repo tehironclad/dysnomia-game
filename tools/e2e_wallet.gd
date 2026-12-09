@@ -118,8 +118,9 @@ func _run() -> void:
 	var r: Dictionary = await _AP.transfer_to_qing(qing, "E2E fair ticket", fee)
 	_record("fair ticket", r.get("ok", false) and String(r.get("hash", "")) == hash, _plain(r).merged({"fee_wei": fee, "chain_before": chain_before, "chain_after": _W.chain_id}))
 
-	# 3. An arcade credit (ArcadePay.pay: transfer, verify, local credit). The local
-	#    ledger is put back afterwards (the hash is a past transfer, not a new play).
+	# 3. An arcade credit (ArcadePay.pay: a MINT ticket, AFFECTION.Upsilon(code, false), LEARNINGS §115; the
+	#    mined call read back, MintTicket.check, local credit). The local ledger is put back afterwards (the hash
+	#    is a past transaction, served by the JS side with the signed call: no mint exists on chain to point at).
 	var ledger := ConfigFile.new()
 	var had_ledger := ledger.load(_AP.LEDGER) == OK
 	if had_ledger and ledger.has_section_key("credits", "%s@%s" % [_wallet, qing]):
@@ -134,7 +135,8 @@ func _run() -> void:
 		ledger.save(_AP.LEDGER)
 	else:
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(_AP.LEDGER))
-	_record("arcade credit", r.get("ok", false) and credits_after == credits_before + 1, _plain(r).merged({"credits_before": credits_before, "credits_after": credits_after}))
+	_record("arcade credit", r.get("ok", false) and credits_after == credits_before + 1, _plain(r).merged({"credits_before": credits_before, "credits_after": credits_after,
+		"calldata": load("res://scripts/games/mint_ticket.gd").calldata(qing, 0, 1)}))
 
 	# 4. personal_sign round trip (the mock signs with a fixed signature: bytes compared on the JS side)
 	var msg := "Dysnomia wallet test (free, not a transaction)\ne2e nonce: 42 · ünïcödé ✓"
@@ -205,13 +207,13 @@ func _run() -> void:
 	r = await _AP.transfer_to_qing(qing, "E2E ticket after the window was closed", fee)
 	_record("window closed, reopened by the payment", gone and r.get("ok", false), _plain(r))
 
-	# 11. A ticket strip: one approval buys Prices.STRIP_PLAYS plays of any fair game
-	#     (Prices.STRIP Ⓐ + plays·100 + 8 wei). Then two of its plays: each seeded by
+	# 11. A ticket strip: one MINT call buys Prices.STRIP_PLAYS plays of any fair game
+	#     (MintTicket: Upsilon with FAIR_ANY × 10 and this QING's tag). Then two of its plays: each seeded by
 	#     SHA-256("<tx>#<i>"), played by MidwayAuto, its room line checked by FairBoard against
-	#     the receipt (play #10 and a second posting of #0 are refused), the plays left counted
-	#     locally and derived from the posted lines, and the rocket's rule applied.
-	#     No strip transfer exists on chain to point at, so the JS side serves --hash's real
-	#     receipt with its Transfer amount set to what the wallet signed (it says so).
+	#     the receipt + the call read back (play #10 and a second posting of #0 are refused), the plays left
+	#     counted locally and derived from the call's code and the posted lines, and the rocket's rule applied.
+	#     No mint exists on chain to point at, so the JS side serves --hash's transaction with the call the
+	#     wallet signed (it says so).
 	await _strip(qing, hash)
 
 	_finish("")
@@ -233,13 +235,14 @@ func _strip(qing: String, hash: String) -> void:
 		trimmed.save(_AP.LEDGER)
 	var r: Dictionary = await _AP.buy(qing, "E2E fair strip (any game)", TC.FAIR_ANY, PR.STRIP_PLAYS)
 	var detail := _plain(r)
-	detail["fee_wei"] = PR.ticket_wei(TC.FAIR_ANY, PR.STRIP_PLAYS)
+	var MT = load("res://scripts/games/mint_ticket.gd")
+	detail["calldata"] = MT.calldata(qing, TC.FAIR_ANY, PR.STRIP_PLAYS)
 	var ok: bool = r.get("ok", false) and String(r.get("hash", "")) == hash and int(r.get("ticket", {}).get("plays", 0)) == PR.STRIP_PLAYS
 	detail["plays_after_buy"] = _AP.credits(_wallet, qing, [TC.FAIR_ANY])
 	ok = ok and int(detail["plays_after_buy"]) == PR.STRIP_PLAYS
 	var rc: Dictionary = {}
 	if ok:
-		var rr: Dictionary = await root.get_node("Chain").get("rpc").get_receipt(hash)
+		var rr: Dictionary = await FB.ticket_receipt(hash)
 		rc = rr.get("result", {}) if rr.get("ok", false) and rr.get("result") is Dictionary else {}
 	var rows: Array = []
 	var plays: Array = []
@@ -267,11 +270,11 @@ func _strip(qing: String, hash: String) -> void:
 	var verified := deduped.filter(func(x): return x.get("verified", false)).size()
 	var left: int = _AP.credits(_wallet, qing, [TC.FAIR_ANY])
 	var posted: Array = FP.posted_indices(deduped, _wallet, hash)
-	var strips: Array = FP.strips_from_logs(rc.get("logs", []))
-	var played: Array = FP.played(FP.codes_from_logs(rc.get("logs", [])), deduped, _wallet)
+	var proof: Dictionary = MT.check(rc, _wallet, qing)  # the strip's size from the call's own code
+	var played: Array = FP.played([], deduped, _wallet)
 	detail.merge({"plays": plays, "verified_lines": verified, "refused": deduped.slice(2).map(func(x): return x.get("why", "")),
-		"plays_left_local": left, "plays_left_derived": (int(strips[0]["plays"]) - posted.size()) if not strips.is_empty() else -1,
-		"strips_in_logs": strips, "rocket_codes": played})
+		"plays_left_local": left, "plays_left_derived": (int(proof["plays"]) - posted.size()) if proof.get("ok", false) else -1,
+		"mint_proof": {"ok": proof.get("ok", false), "why": proof.get("why", ""), "plays": proof.get("plays", 0), "item": proof.get("item", -1)}, "rocket_codes": played})
 	ok = ok and plays.size() == 2 and verified == 2 and left == PR.STRIP_PLAYS - 2 and int(detail["plays_left_derived"]) == PR.STRIP_PLAYS - 2 \
 		and plays.all(func(p): return p["verified"] and int(p["replay"]) == int(p["score"])) and played == [3, 4] \
 		and String(plays[0]["seed_tx"]) == TC.seed_tx(hash, 0) and String(plays[1]["seed_tx"]) == TC.seed_tx(hash, 1)
@@ -279,7 +282,7 @@ func _strip(qing: String, hash: String) -> void:
 		ledger.save(_AP.LEDGER)
 	else:
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(_AP.LEDGER))
-	_record("fair strip: one approval, two plays replayed and verified", ok, detail)
+	_record("fair strip: one mint call, two plays replayed and verified", ok, detail)
 
 
 func _finish(error: String) -> void:

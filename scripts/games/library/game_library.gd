@@ -38,12 +38,12 @@ static var pending := {}  ## {qing, id, at}: where a Go goes once the next scene
 # ── the rows ─────────────────────────────────────────────────────────────────────────────────────────────────────────
 
 static func arcade_cost() -> String:
-	return "%s a play" % Prices.play_text()
+	return Prices.cost_short()
 
 
 static func arcade_cost_more() -> String:
-	return "%s a play to this QING, or a strip of %d for %s (one approval). The demo plays itself free." % [
-		Prices.play_text(), Prices.STRIP_PLAYS, Prices.text(Prices.STRIP)]
+	return "A play is %s: your own AFFECTION.Upsilon call, %s; a strip of %d is one call. The demo plays itself free." % [
+		Prices.play_text(), Prices.mint_note(), Prices.STRIP_PLAYS]
 
 
 ## Every row, grouped and in the library's order.
@@ -87,33 +87,32 @@ static func entries() -> Array:
 	for id in MidwayGame.GAMES:
 		var g: Dictionary = MidwayGame.GAMES[id]
 		out.append(_row("fair_" + id, title_case(String(g["title"])), "fair", String(g.get("how", "")), "ours", "", "stall:" + id,
-			"%s a play" % Prices.play_text(), "%s a play to this QING, or a strip of %d for %s. Free practice without a wallet. Scores post as room lines anyone can replay." % [
-				Prices.play_text(), Prices.STRIP_PLAYS, Prices.text(Prices.STRIP)], "fair:1", false, "its stall on the midway"))
+			Prices.cost_short(), "A play is %s (%s), or a strip of %d in one call. Free practice without a wallet. Scores post as room lines anyone can replay." % [
+				Prices.play_text(), Prices.mint_note(), Prices.STRIP_PLAYS], "fair:1", false, "its stall on the midway"))
 	for id: String in ["carousel", "wheel", "drop", "rocket"]:
 		var r: Dictionary = AttractionCatalog.ride(id)
 		var rocket: bool = id == "rocket"
-		var price := Prices.text(Prices.ROCKET if rocket else Prices.RIDE)
 		out.append(_row("ride_" + id, String(r.get("name", id)), "fair", String(r.get("blurb", "")), "ours", "", "ride:" + id,
-			price, ("%s a flight to this QING once your fair plays light its lamps; the practice flight is free. Past 0.97 c a wormhole opens." % price) if rocket
-				else ("%s a ride to this QING; free practice without a wallet." % price), "fair:%d" % int(RIDE_FAIR[id]), false, "its booth"))
+			Prices.cost_short(), ("A flight is %s once your fair plays light its lamps; the practice flight is free. Past 0.97 c a wormhole opens." % Prices.play_text()) if rocket
+				else ("A ride is %s; free practice without a wallet." % Prices.play_text()), "fair:%d" % int(RIDE_FAIR[id]), false, "its booth"))
 	# Roof and sky.
-	var round_cost := "%s a round" % Prices.play_text()
+	var round_cost := Prices.cost_short()
 	out.append(_row("golf", "Galactic Golf", "sky", "Six holes off the arcade's roof, the course a hologram out over the territory: a three-press swing under this moon's gravity.",
-		"ours", "", "roof:1", round_cost, "%s a round to this QING (its board); practice free, on no board." % Prices.play_text(), "", false, "the arcade's roof · lane 1 (the roof lift)"))
+		"ours", "", "roof:1", round_cost, "A round is %s (its board); practice free, on no board." % Prices.play_text(), "", false, "the arcade's roof · lane 1 (the roof lift)"))
 	out.append(_row("golf_dark", "Galactic Golf: THE DARK SIDE", "sky", "The roof's second lane: its own six holes, its own ticket and board.",
-		"ours", "", "roof:2", round_cost, "%s a round, its own ticket; practice free." % Prices.play_text(), "", false, "the arcade's roof · lane 2 (the roof lift)"))
+		"ours", "", "roof:2", round_cost, "A round is %s, its own ticket; practice free." % Prices.play_text(), "", false, "the arcade's roof · lane 2 (the roof lift)"))
 	out.append(_row("golf_tower", "Galactic Golf from the sky deck", "sky", "The same six holes teed off the skyline tower's deck, high over the land.",
-		"ours", "", "tower", round_cost, "%s a round to this QING; practice free." % Prices.play_text(), "tower", false, "the skyline tower's sky deck (its glass lift)"))
+		"ours", "", "tower", round_cost, "A round is %s; practice free." % Prices.play_text(), "tower", false, "the skyline tower's sky deck (its glass lift)"))
 	out.append(_row("base_jump", "Base jump", "sky", "Off the sky deck or your own tower: freefall in the territory's wind, a wingsuit to glide, a canopy to land.",
-		"ours", "", "tower", "%s a jump" % Prices.play_text(), "%s a scored jump from the sky deck; free and scored from your own tower; anything else is practice." % Prices.play_text(), "tower", false, "the skyline tower's sky deck"))
+		"ours", "", "tower", Prices.cost_short(), "A scored jump from the sky deck is %s; free and scored from your own tower; anything else is practice." % Prices.play_text(), "tower", false, "the skyline tower's sky deck"))
 	# The pad.
 	out.append(_row("vehicles", "Vehicles", "pad", "Five moon vehicles at the pad. V in and out, R to set one upright.",
-		"ours", "", "pad", "%s to rent" % Prices.play_text(), "Rent one for the session: %s to this QING. Or free, once your own record on the chain unlocks it." % Prices.play_text(), "", false, "the vehicle pad"))
+		"ours", "", "pad", Prices.cost_short(), "Rent one for the session: %s. Or free, once your own record on the chain unlocks it." % Prices.play_text(), "", false, "the vehicle pad"))
 	out.append(_row("rally", "Regolith Rally", "pad", "Drive through the arch, then every checkpoint beam round the four quarters and home. Your best drives beside you as a ghost.",
 		"ours", "", "rally", "free", "Free; nothing on chain. Your best times stay on this computer.", "", true, "the start arch past the pad"))
 	# Her games.
 	out.append(_row("engine", "Her engine house", "hers", "Maria's seven engines and her interlock table: stoke, feed, run one. A paid run writes her ledger and posts it for the room's board.",
-		"her engines · our game", "", "engine", "free", "Practice free. A scored run for the room's board: %s to this QING." % Prices.text(Prices.price(EngineSim.CODE, 1)), "", true, "the engine house, east quarter"))
+		"her engines · our game", "", "engine", "free", "Practice free. A scored run for the room's board: %s." % Prices.play_text(), "", true, "the engine house, east quarter"))
 	out.append(_row("bog", "Keep her Cedar Bog", "hers", "Her Cedar Bog Lake model run by hand: keep its plants and animals alive through a year.",
 		"her model · our game", "", "bog", "free", "Free; your best stays on this computer.", "", true, "her bog's Sun station"))
 	out.append(_row("bog_case", "Her combined case", "hers", "Her GASP IV loop on her Cedar Bog: your stocking interval and spray threshold, one model year, her measures.",

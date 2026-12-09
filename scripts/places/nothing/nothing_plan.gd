@@ -33,7 +33,7 @@ const STATIONS := [
 		"line": "Play once and your first YUE is minted: your moves stop being refused."},
 	{"id": "affection", "at": Vector2(9.0, -51.0), "name": "THE Ⓐ WELL", "verb": "SWAP",
 		"use": "swap PLS for AFFECTION (optional)",
-		"line": "Ⓐ is what the arcade, the fair, the pub and golf take: 1 Ⓐ a play, paid to the territory."},
+		"line": "Ⓐ is what you give: a round, a tip, a gift. Every play here is minted instead: your call adds Ⓐ to AFFECTION."},
 	{"id": "join", "at": Vector2(0.0, -62.0), "name": "THE GATES", "verb": "SU <number>",
 		"use": "make your first Su at a territory",
 		"line": "Pick a territory and make your first Su at it: a bar there, your tower on its skyline. Then every territory opens."},

@@ -38,7 +38,7 @@ const LEVELS := [
 	{"id": "play", "title": "Play", "call": "CHOA.Play(LAU)",
 		"plain": "Activates you and mints your first YUE, so your moves stop reverting with ZeroHoldings."},
 	{"id": "affection", "title": "Get some AFFECTION (optional)", "call": "PulseX: PLS → AFFECTION (Ⓐ)",
-		"plain": "Ⓐ is the coin the arcade, the fair, the pub and golf take: 1 Ⓐ a play, paid to the territory. The Swap Hall in every territory swaps PLS for it; so does the button below.", "optional": true},
+		"plain": "Ⓐ is the coin you give: a round for the house, a tip, a gift, a wager. Plays cost none: each is a mint call that adds Ⓐ to AFFECTION. The Swap Hall in every territory swaps PLS for it; so does the button below.", "optional": true},
 	{"id": "join", "title": "Join a QING", "call": "CHEON.Su(QING)",
 		"plain": "Pick a territory and make your first Su there: you get a bar in it, and a tower on its skyline. Then every territory opens."},
 ]

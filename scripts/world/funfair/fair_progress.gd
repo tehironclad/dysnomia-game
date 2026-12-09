@@ -9,7 +9,10 @@ extends RefCounted
 ##   (a) a ticket for that game: a single ticket or a per-game strip, AFFECTION Transfer(wallet →
 ##       QING) read by eth_getLogs with topics [Transfer, wallet, QING] from FROM_BLOCK, or
 ##   (b) a verified 🎪 room line of that game signed by the wallet (FairBoard): this is how an
-##       any-game strip's plays count, one game per posted play.
+##       any-game strip's plays count, one game per posted play, or
+##   (c) a MINT ticket for that game (LEARNINGS §115) this computer bought and proved from its receipt
+##       (ArcadePay's ledger: MintTicket.check). A mint leaves no Transfer to the QING to search for; its
+##       call stands on the chain, and once its round is posted, (b) counts it on any computer.
 ## All seven unlock the Upsilon Rocket for that wallet at that QING. Old tickets keep counting.
 ##
 ## Cached per wallet@QING in user:// with the block it was read to (past logs never change), and
@@ -198,11 +201,11 @@ static func refresh(wallet: String, qing: String) -> Dictionary:
 		return {"ok": false, "codes": c["codes"], "strips": c["strips"], "block": c["block"], "error": "the chain head could not be read"}
 	var from := maxi(FROM_BLOCK, int(c["block"]) + 1)
 	if from > head:
-		return {"ok": true, "codes": c["codes"], "strips": c["strips"], "block": int(c["block"])}
+		return {"ok": true, "codes": merge(c["codes"], ArcadePay.fair_codes(wallet, qing)), "strips": c["strips"], "block": int(c["block"])}
 	var r: Dictionary = await Chain.logs.scan(Contracts.AFFECTION, topics(wallet, qing), from, head)
 	if not r["ok"]:
 		return {"ok": false, "codes": c["codes"], "strips": c["strips"], "block": c["block"], "error": "eth_getLogs failed"}
-	var codes := merge(c["codes"], codes_from_logs(r["logs"]))
+	var codes := merge(merge(c["codes"], codes_from_logs(r["logs"])), ArcadePay.fair_codes(wallet, qing))
 	var strips := _merge_strips(c["strips"], strips_from_logs(r["logs"]))
 	_save(wallet, qing, codes, head, strips)
 	return {"ok": true, "codes": codes, "strips": strips, "block": head}

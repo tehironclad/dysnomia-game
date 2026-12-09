@@ -11,13 +11,14 @@ func set_night(n: float) -> void:
 		_fair.set_night(n)
 ## The Affection Fair in a v2 territory. Sits on its own deck (the Julia terrain is
 ## never flattened), sized by the territory's Development tier, and sells ride tickets
-## through ArcadePay: Prices.RIDE Ⓐ (the rocket: Prices.ROCKET, coded) to this territory's QING, simulated,
+## through ArcadePay as MINT tickets (LEARNINGS §115): the wallet's own AFFECTION.Upsilon(code, false), which
+## mints 1 Ⓐ into AFFECTION's reserve (gas only; the code names the ride or the rocket and this QING), simulated,
 ## signed, receipt-verified, then the ride starts. No wallet → a free preview ride
 ## that is labelled as such and records nothing. Use works at a ride's booth or
 ## anywhere near the ride; the midway stalls and the high striker are first-person 3D
 ## mini games (MidwayPlay: MidwaySim rules, the stall's MidwayStage), sold the same way:
-## one play (1 Ⓐ + the game's code in wei) or a ticket strip (ArcadePay.buy, TicketCode: 10 plays
-## for 10 Ⓐ, this game's or any game's, gas once; TicketChoice), each play seeded by its ticket. Each stall
+## one play (the game's code in the call) or a ticket strip (ArcadePay.buy, MintTicket: 10 plays in one
+## call, this game's or any game's, gas once; TicketChoice), each play seeded by its ticket. Each stall
 ## shows the room's verified board (FairBoard); the Upsilon Rocket unlocks for a wallet once
 ## the chain shows a ticket (or a verified posted round) for every game here (FairProgress; RocketLights).
 ##
@@ -290,9 +291,8 @@ func _process(_delta: float) -> void:
 	if _focus != null and _rocket_locked(_focus):
 		_hud.show_prompt("%s  UPSILON ROCKET · practice flight (free) · %s" % [ControlsHelp.key_of("interact"), _progress_line()])
 	elif _focus != null:
-		var ride_price := Prices.text(Prices.ROCKET if _focus.ride_id == "rocket" else Prices.RIDE)
 		_hud.show_prompt("%s  RIDE %s · %s" % [ControlsHelp.key_of("interact"), String(_focus.item.get("name", "Ride")).to_upper(),
-			("%s to this QING" % ride_price) if paid else "free practice (no wallet)"])
+			("a ticket: %s" % Prices.play_text()) if paid else "free practice (no wallet)"])
 	elif _focus_game != "":
 		_hud.show_prompt("%s  PLAY %s · %s" % [ControlsHelp.key_of("interact"), MidwayGame.title(_focus_game),
 			stall_price_text(_focus_game) if paid else "free practice (no wallet)"])
@@ -322,7 +322,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		# Locked: the steps to unlock it (AccessSteps), and a free practice flight, labelled
 		_hud.ticker("%s · each game's ticket at this QING (or a posted round of an any-game strip) lights a lamp by the rocket" % _progress_line(), Color("#ffd27a"), 8.0)
 		refresh_progress()
-		var steps := AccessSteps.popup(self, "rocket", {"qing": _qing, "fee_wei": Prices.ticket_wei(TicketCode.ROCKET, 1), "fair": _progress.duplicate()})
+		var steps := AccessSteps.popup(self, "rocket", {"qing": _qing, "fair": _progress.duplicate()})
 		steps.add_footer_button("Fly a free practice flight", func(): _start(ride, "PRACTICE FLIGHT · nothing paid · " + _progress_line()))
 		return
 	if Wallet.address == "":
@@ -339,36 +339,35 @@ func _unhandled_input(event: InputEvent) -> void:
 		else:
 			offer_tickets(game)
 		return
-	# A ride's ticket: a plain transfer (rides) or the rocket's coded flight (Prices.ROCKET + 9 wei).
+	# A ride's ticket: a mint call coded for the ride (TicketCode.RIDE) or the rocket's flight (TicketCode.ROCKET).
 	var rocket := ride.ride_id == "rocket"
-	var fee := Prices.ticket_wei(TicketCode.ROCKET, 1) if rocket else Prices.wei(Prices.RIDE)
-	var price := Prices.text(Prices.ROCKET if rocket else Prices.RIDE)
+	var item := TicketCode.ROCKET if rocket else TicketCode.RIDE
 	_paying = true
-	_hud.show_prompt("TICKET · approve %s to this QING in your wallet window…" % price)
-	_hud.ticker("Ticket for %s: approve %s to this QING in your wallet…" % [what, price], DeepFieldTheme.ICE, 20.0)
-	var label := "Affection Fair · %s (%s)" % [what, price]
+	_hud.show_prompt("TICKET · confirm the mint call in your wallet window (gas only)…")
+	_hud.ticker("Ticket for %s: AFFECTION.Upsilon from your wallet, %s · confirm it in your wallet…" % [what, Prices.mint_note()], DeepFieldTheme.ICE, 20.0)
+	var label := "Affection Fair · %s (%s)" % [what, Prices.play_text()]
 	var res: Dictionary
 	if rocket:
-		res = await ArcadePay.buy(_qing, label, TicketCode.ROCKET, 1)
+		res = await ArcadePay.buy(_qing, label, item, 1)
 	else:
-		res = await ArcadePay.transfer_to_qing(_qing, label, fee)
+		res = await ArcadePay.mint(_qing, label, item, 1)
 	_paying = false
 	_catch_up.call_deferred()  # a tier change waited for the wallet (the ride must not be freed mid-payment)
 	_hud.hide_prompt()
 	if not res.get("ok", false):
-		_ticket_failed(res, "rocket" if rocket else "fair_ticket", fee)
+		_ticket_failed(res, "rocket" if rocket else "fair_ticket")
 		return
 	if rocket:
 		ArcadePay.use_credit(String(res["from"]), _qing, [], String(res["hash"]))  # this flight spends the flight it bought
 	print("[Fair] ticket %s verified · block %d" % [res["hash"], int(res["block"])])
-	_start(ride, "TICKET VERIFIED · block %d" % int(res.get("block", 0)))
+	_start(ride, "TICKET MINTED · block %d" % int(res.get("block", 0)))
 
 
-func _ticket_failed(res: Dictionary, goal: String, fee: String) -> void:
-	var msg := "Ticket not bought (%s): %s" % [res.get("stage", "?"), res.get("message", "cancelled")]
+func _ticket_failed(res: Dictionary, goal: String) -> void:
+	var msg := "Ticket not minted (%s): %s" % [res.get("stage", "?"), res.get("message", "cancelled")]
 	if AccessSteps.goal_for_failure(res, goal) != "":
-		AccessSteps.popup(self, goal, {"qing": _qing, "fee_wei": fee, "fair": _progress.duplicate(),
-			"title": "Buy a ticket (%s)" % ArcadePay.fmt(BigInt.from_decimal(fee))})
+		AccessSteps.popup(self, goal, {"qing": _qing, "fair": _progress.duplicate(),
+			"title": "Mint a ticket (%s)" % Prices.play_text()})
 	print("[Fair] ", msg)
 	_hud.ticker(msg, Color("#ff8fa0"), 14.0)
 	_hud.show_prompt(msg)
@@ -389,7 +388,7 @@ func stall_price_text(game: String) -> String:
 	var n := plays_left(game)
 	if n > 0:
 		return "strip: %d play%s left · no new payment" % [n, "" if n == 1 else "s"]
-	return "%s · to this QING" % Prices.menu_line()
+	return Prices.menu_line()
 
 
 func _take_play(game: String) -> Dictionary:
@@ -405,13 +404,13 @@ func offer_tickets(game: String, emptied: bool = false) -> TicketChoice:
 	var code := MidwaySim.code(game)
 	var t := MidwayGame.title(game)
 	var head := ("YOUR STRIP IS USED UP · another one?" if emptied else "%s · buy a ticket" % t)
-	var sub := "Paid to this QING: AFFECTION.transfer, simulated from your wallet, signed once, checked in the receipt. " + \
-		"A strip is one approval (gas once); each round names its play (ticket#n), so the room can replay it and count it once."
+	var sub := "A ticket is a mint: AFFECTION.Upsilon from your wallet, %s. You pay gas only and keep your Ⓐ; the call's code names this game and this QING. " % Prices.mint_note() + \
+		"Simulated, signed once, checked in the receipt. A strip is one call (gas once); each round names its play (ticket#n), so the room can replay it and count it once."
 	if emptied:
 		sub = "%s: your strip's last play is done. " % t + sub
 	return TicketChoice.popup(self, head, sub, [
 		{"text": Prices.play_button(), "note": "One round of %s." % t.capitalize(), "do": _buy_game.bind(game, code, 1)},
-		{"text": "%s · this game" % Prices.strip_button(), "note": "%d rounds of %s, one approval." % [Prices.STRIP_PLAYS, t.capitalize()],
+		{"text": "%s · this game" % Prices.strip_button(), "note": "%d rounds of %s, one call." % [Prices.STRIP_PLAYS, t.capitalize()],
 			"do": _buy_game.bind(game, code, Prices.STRIP_PLAYS)},
 		{"text": "%s · any fair game" % Prices.strip_button(), "note": "Play them at any stall here. A posted round of each game lights its lamp by the rocket.",
 			"do": _buy_game.bind(game, TicketCode.FAIR_ANY, Prices.STRIP_PLAYS)},
@@ -422,16 +421,15 @@ func _buy_game(game: String, item: int, plays: int) -> void:
 	if _paying or _game != null:
 		return
 	_paying = true
-	var price := Prices.text(Prices.price(item, plays))
 	var what := ArcadePay.describe(item, plays)
-	_hud.show_prompt("TICKET · approve %s to this QING in your wallet window…" % price)
-	_hud.ticker("Ticket (%s): approve %s to this QING in your wallet…" % [what, price], DeepFieldTheme.ICE, 20.0)
-	var res: Dictionary = await ArcadePay.buy(_qing, "Affection Fair · %s (%s)" % [what, price], item, plays)
+	_hud.show_prompt("TICKET · confirm the mint call in your wallet window (gas only)…")
+	_hud.ticker("Ticket (%s): AFFECTION.Upsilon from your wallet, %s · confirm it in your wallet…" % [what, Prices.mint_note()], DeepFieldTheme.ICE, 20.0)
+	var res: Dictionary = await ArcadePay.buy(_qing, "Affection Fair · %s (%s)" % [what, Prices.play_text()], item, plays)
 	_paying = false
 	_catch_up.call_deferred()  # a tier change waited for the wallet (the ride must not be freed mid-payment)
 	_hud.hide_prompt()
 	if not res.get("ok", false):
-		_ticket_failed(res, "fair_ticket", Prices.ticket_wei(item, plays))
+		_ticket_failed(res, "fair_ticket")
 		return
 	print("[Fair] %s verified · %s · block %d" % [what, res["hash"], int(res["block"])])
 	var code := MidwaySim.code(game)
@@ -482,7 +480,7 @@ func _update_plaques(preview_left: int = -1) -> void:
 		var l: Label3D = _plaques[id]
 		if not is_instance_valid(l):
 			continue
-		var t := "%s A PLAY\nSTRIP OF %d: %s" % [Prices.play_text(), Prices.STRIP_PLAYS, Prices.strip_text()]
+		var t := "A PLAY: ONE MINT CALL\nGAS ONLY · MINTS %s\nSTRIP OF %d: ONE CALL" % [Prices.text(Prices.MINTED), Prices.STRIP_PLAYS]
 		var n := plays_left(id) if preview_left < 0 else preview_left
 		if n > 0:
 			t += "\nYOUR STRIP: %d PLAY%s LEFT%s" % [n, "" if n == 1 else "S", "\n(PREVIEW)" if preview_left >= 0 else ""]

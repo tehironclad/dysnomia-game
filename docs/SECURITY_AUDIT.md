@@ -170,3 +170,14 @@ believing a payment that didn't happen?
 **Checks:** `tests/test_gift.gd` (amount parsing, the plan's refusals, the line, the proof, recipient naming),
 `tools/check.sh`. Not run here: a gift on chain. The write path is the one `tools/e2e_wallet.sh` covers; a real gift
 needs a funded wallet and is on `docs/WALLET_TESTS.md`.
+
+## Mint tickets (2026-12-09, LEARNINGS §115)
+
+- A play is the wallet's own `AFFECTION.Upsilon(code, false)`: value 0, no approval, no token leaves the wallet. The
+  wallet page shows the call (`Wallet.call_summary`) and the mined transaction must equal the request, as for every write.
+- Nothing is paid to anyone, so there is no payee to take from chat, server or site text. The code names the QING by its
+  address's first 32 bits; a collision only means a ticket could be shown at another QING sharing that prefix, which costs
+  nobody anything (a mint ticket moves no value).
+- The proof never trusts a server or a site: the receipt and the transaction input are read from the chain by the machine
+  that shows the score (and by the game server's `FairVerifier`), and an unread input stays "—" (pending), never verified.
+
