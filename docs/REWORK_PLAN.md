@@ -560,6 +560,7 @@ P16 [x] 16.1 [x] 16.2 [x] 16.3 [x] 16.4   (2026-12-08; finish the loops)
 P17 [x] 17.1 [x] 17.2 [x] 17.3 [x] 17.4 [x] 17.5 [x] 17.6 [ ] 17.7 [x] 17.8 [x] 17.9 [x] 17.10   (2026-12-08; her forms, played: docs/DESIGN_HER_FORMS_2026-12-08.md)
 P18 [x] 18.1 [x] 18.2 [x] 18.3 [x] 18.4 [x] 18.5 [x] 18.6   (2026-12-09; the "Not yet"s of Phases 15–17, by what they give players)
 P19 [x] 19.1   (2026-12-09; her six lines = the six tiers, from the Whisper hearing: docs/RESEARCH_WHISPER_2026-12-09.md)
+P20 [ ] 20.1 [ ] 20.2 [ ] 20.3 [ ] 20.4 [ ] 20.5 [ ] 20.6 [ ] 20.7 [ ] 20.8 [ ] 20.9 [ ] 20.10 [ ] 20.11 [ ] 20.12   (proposed 2026-12-09; what her files still hold: docs/DESIGN_GAPS_2026-12-09.md)
 MT  [x] plays minted, not spent   (2026-12-09, the user's call; LEARNINGS §115: a ticket = the wallet's AFFECTION.Upsilon(code, false), gas only)
 ```
 
@@ -981,6 +982,46 @@ only. Nothing built is contradicted. One link is new.
   - The territory card shows the six bars with both sources and blocks.
   - The joining is hers; the drawing is ours.
 - Touch, optional: Scheuchzer's "Perkins" line ends on her restore ("… as if you never chose it", Taiji 5:31).
+
+### Phase 20 — what her files still hold (proposed 2026-12-09; docs/DESIGN_GAPS_2026-12-09.md) **[L]**
+
+Seven readers went through her notebook, TSVOS books, QFN books, Auncient files, videos and emails again for what the
+game lacks. Ranked by what each gives players; the design doc has the sources, hers vs ours, and the backlog.
+
+- **20.1 Keys to your YUE** [ ]. `CHAN.OptedIn(wallet, c)` for every contract in `Contracts` at one block ("none may
+  draw from it" or the list) + CHAN's opt-in logs for any other; **opt out only** (`OptIn(c, false)`: simulate → sign →
+  receipt → re-read), never an Allow button. The site's four-step move of a LAU to a new wallet (addOwner →
+  TransferYue → CHO.Enter → renounceOwnership), each step simulated, the irreversible ones marked, the new wallet
+  typed twice. New selectors + goldens; SECURITY_AUDIT.md gets the rule.
+- **20.2 The Wire** [ ]. One `eth_getLogs` for room lines with no address filter, chunked, kept only for emitters in
+  the registry; the front door's "TALKING NOW"; Explore and the radar's DYSNOMIA mode when no server answers. "—" on a
+  failed read, never "quiet".
+- **20.3 Her instruments, voiced** [ ]. Her Doncamatic grid (TSVOS Vol. 4:197–204) on the eight Srung-ma, a step per
+  pad, sounding only when the pad is lit; her four tube voices (TUP/TUN/DUG/DUS, her Organon); the Beat's kettle drum
+  and a cymbal on her Bessel roots, tuned to the land's detent; her Plein Jeu at the Heart on a confirmed Beat.
+- **20.4 Your bear wakes** [ ]. The paw traces its YI Lissajous on arrival with three EDO-22 notes, the motes flash
+  nearest first; an 8° tilt toward the nearest unread thing; other bears' figures on "arrive"; a pat emote. Unread
+  registers: one plain tone.
+- **20.5 Seven Colours, v2** [ ]. ASK ALLEY ABOUT (her conversation states; topics = objects + read facts with blocks);
+  the Pitchfork sorting your BarDeck; SAVE/RESTORE with a SHA-256 seal. The site's `lib/seven-colours.js` first, then
+  the port and its golden.
+- **20.6 The descent and the machine's numbers** [ ]. Eight landings under the Void's deck (VOID.Nu … SHIO.Rod, one
+  `eth_call` each, the block pinned); her reactions library's six fixed numbers as a plate; strike your Rod/Cone with
+  `SHA.React` as a call only (never sent).
+- **20.7 Seek** [ ]. `> seek <word>` over the room's history (Praxis · Poiesis · Odoiporikon, her 40 = 8 × 5 landings);
+  quote a found line (full write path) or keep it; a word book on this computer.
+- **20.8 Life by your contracts** [ ]. First her instar ladder on the wagon (wheels moult the insect, ×1.26; chrysalis
+  on `RING.Eta()`, imago on a proven Beat); then her brood (plates 28–35, a companion per contract, stage from a real
+  read, GWAT dark); her mineral cabinet's drawers.
+- **20.9 The ATLAS's own suits** [ ]. Extract her identifier grammar's duality, verb, guardian and half into
+  `fet_atlas.json`; suits = her engines, verbs as card actions, Zorse/Turtle decks.
+- **20.10 The town's post and the till** [ ]. Her 704 boxes, yours glowing for what the away card and alerts hold;
+  the QING's Withdrawal logs on the town board; Withdraw in the Venue panel only when a simulate passes.
+- **20.11 Three of you, one errand** [ ]. Three roles for a party of three (key · lock · timed route), undo isolated,
+  op names over the server; `> put cel 3 here`.
+- **20.12 Small truths** [ ]. The red foils' morphology lines and home banks (correcting `QfnAnatomy`'s header);
+  `OrganismSignature` her count or biology, said which; this land's hexagram ball lit; a Capital's planetary ring;
+  the shruti names; her Velella pad names.
 
 ## 6. Verification
 

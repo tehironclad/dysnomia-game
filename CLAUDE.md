@@ -14,6 +14,8 @@
   interactive fiction at the centre, her verbs, her bear's voice.
 - [`docs/RESEARCH_WHISPER_2026-12-09.md`](docs/RESEARCH_WHISPER_2026-12-09.md): 16 of them heard again (Whisper translations,
   `entropy-ai-pulse/sources/maria/videos/whisper-small/`; trust the slides first): her six lines = her six stages (WP 19.1).
+- [`docs/DESIGN_GAPS_2026-12-09.md`](docs/DESIGN_GAPS_2026-12-09.md): all her material read again by seven readers: what the game still
+  lacks (chain calls it never makes, gameplay, her world, design), the corrections found, the "do not" list, Phase 20.
 - [`docs/DESIGN_SPINE_2026-12-07.md`](docs/DESIGN_SPINE_2026-12-07.md): the game's spine from Maria's emails and files
   (not an open world: a town of rooms, journeys between QINGs, a deck that is your bars, her Iris/Thistle/Report Card).
 - [`docs/BUILDING.md`](docs/BUILDING.md): checks, every tool, perf budgets. `docs/WALLET_TESTS.md`: the manual
