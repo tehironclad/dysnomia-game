@@ -925,6 +925,13 @@ func _frame(view: String) -> void:
 		camera.global_position = arcade.to_global(Vector3(15.0, 5.5, 7.0))
 		camera.look_at(arcade.to_global(Vector3(0.0, 6.2, -3.5)))
 		camera.fov = 58.0
+	elif view == "roof_lift" and arcade:  # the roof lift's plaza doors from where you wait for it (WP 19.1)
+		camera.global_position = arcade.to_global(Vector3(ArcadeRoof.LIFT_X + 4.6, 1.7, ArcadeRoof.LIFT_Z + 2.4))
+		camera.look_at(arcade.to_global(Vector3(ArcadeRoof.LIFT_X, 2.2, ArcadeRoof.LIFT_Z)))
+		camera.fov = 62.0
+		if arcade_roof and arcade_roof.lift:
+			arcade_roof.lift.dwell = 1e9  # a preview: the doors stay open
+			arcade_roof.lift.call_to(0)
 	elif view == "roof_top" and arcade:  # the roof from above its front: both tees, the parapet's openings, the onlookers
 		camera.global_position = arcade.to_global(Vector3(-2.0, 14.0, 7.5))
 		camera.look_at(arcade.to_global(Vector3(1.2, 6.4, -4.2)))

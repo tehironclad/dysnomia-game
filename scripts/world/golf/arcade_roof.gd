@@ -1,8 +1,8 @@
 class_name ArcadeRoof
 extends Node3D
 ## Galactic Golf on the roof of the arcade (every territory; LEARNINGS §36 "The arcade's roof"): the
-## biggest building a QING without a skyline tower has. A roof lift on the arcade's side (Use at the
-## pad; free; LandmarkPlan's lift timing) takes you up to a parapeted roof, the tee box stands at the
+## biggest building a QING without a skyline tower has. A roof lift on the arcade's side (a LiftCar you walk into,
+## WP 19.1: call it at its doors, step in, Use; free) takes you up to a parapeted roof, the tee box stands at the
 ## roof's back edge and the hologram hole runs out from it, and the same GolfSite plays it:
 ## the same rules, the same tickets, the same "golf" room board. A QING with a tower has both. The
 ## hologram fairway runs out over the back edge at the roof's height (the plaza is the Core's plain;
@@ -21,7 +21,7 @@ const BLOCK_HALF_W := 5.5
 const BLOCK_DEPTH := 7.0
 const LIP := 0.3
 const LANE_AT := Vector3(0.0, ROOF_Y + 0.02, -5.6)   ## the tee box: the hologram runs out over the roof's back edge
-const LIFT_X := 6.6                                  ## the platform's centre, just off the +x side
+const LIFT_X := 6.9                                  ## the lift shaft's centre, just off the +x side (its posts clear the lip)
 const LIFT_Z := -3.5
 const LIFT_W := 1.6
 const PAD_REACH := 1.9
@@ -38,11 +38,9 @@ var onlookers: RoofCrowd
 var _qing := ""
 var _hud: Node
 var _player: CharacterBody3D
-var _platform: Node3D
-var _riding := false
-var _ride_t := 0.0
-var _ride_up := true
-var _focus := ""   ## "up" | "down" | ""
+var lift: LiftCar
+var _focus := ""   ## "up" | "down" | "tee0" | "tee1" | ""
+var _lift_text := ""
 
 
 func setup(qing: String, hud: Node, player: CharacterBody3D, accent: Color) -> void:
@@ -77,7 +75,7 @@ func setup(qing: String, hud: Node, player: CharacterBody3D, accent: Color) -> v
 	set_process(true)
 
 
-## The lift's foot and top (local).
+## The lift's foot and top (local): the shaft's centre at the plaza and at the roof.
 static func pad_bottom() -> Vector3:
 	return Vector3(LIFT_X, 0.0, LIFT_Z)
 
@@ -158,24 +156,19 @@ func _build(accent: Color) -> void:
 	var yaw := atan2(-(c1.z - c0.z), c1.x - c0.x)
 	FairKit.box(self, Vector3(span, 0.02, 0.05), Vector3(mid.x, ROOF_Y + 0.02, mid.z), edge, Vector3(0.0, yaw, 0.0))
 	Solid.box(self, Vector3(span, PARAPET_H + 0.3, 0.3), Vector3(mid.x, ROOF_Y + (PARAPET_H + 0.3) * 0.5, mid.z), yaw)
-	# The lift: two rails up the side, the platform (with its own floor), a pad glow at each end
-	var rail := FairKit.glow(accent.lerp(Color(0.5, 0.95, 1.0), 0.5), 2.0, 1.0)
-	for sz in [-1.0, 1.0]:
-		FairKit.box(self, Vector3(0.12, ROOF_Y + PARAPET_H + 0.6, 0.12), Vector3(LIFT_X + LIFT_W * 0.5, (ROOF_Y + PARAPET_H + 0.6) * 0.5, LIFT_Z + sz * (LIFT_W * 0.5 + 0.2)), post)
-		FairKit.box(self, Vector3(0.04, ROOF_Y + PARAPET_H + 0.6, 0.04), Vector3(LIFT_X + LIFT_W * 0.5 + 0.1, (ROOF_Y + PARAPET_H + 0.6) * 0.5, LIFT_Z + sz * (LIFT_W * 0.5 + 0.2)), rail)
-	FairKit.box(self, Vector3(LIFT_W + 0.6, 0.3, LIFT_W + 0.8), Vector3(LIFT_X, ROOF_Y + PARAPET_H + 0.75, LIFT_Z), FairKit.paint(Color(0.22, 0.23, 0.27), 0.6, 0.7))  # the head
-	_platform = Node3D.new()
-	_platform.name = "Platform"
-	_platform.position = pad_bottom()
-	add_child(_platform)
-	FairKit.box(_platform, Vector3(LIFT_W, 0.12, LIFT_W + 0.2), Vector3(0, 0.06, 0), FairKit.paint(Color(0.32, 0.33, 0.36), 0.5, 0.8))
-	FairKit.box(_platform, Vector3(0.06, 1.0, LIFT_W + 0.2), Vector3(LIFT_W * 0.5 - 0.03, 0.6, 0), rail)  # the outer handrail
-	Solid.box(_platform, Vector3(LIFT_W, 0.12, LIFT_W + 0.2), Vector3(0, 0.06, 0))
-	for p in [pad_bottom(), pad_top()]:
-		FairKit.mesh(self, FairKit.torus_mesh(LIFT_W * 0.5 + 0.25, LIFT_W * 0.5 + 0.32, 32, 4), p + Vector3(0, 0.03, 0), FairKit.glow(Color(0.5, 1.0, 0.6), 2.0, 1.0), Vector3.ZERO, false).scale = Vector3(1, 0.2, 1)
-	var sign := FairKit.label(self, "ROOF LIFT · GALACTIC GOLF · 2 LANES ↑", Vector3(LIFT_X + 0.2, 2.4, LIFT_Z), 28, Color(0.6, 1.0, 0.8) * 1.4, PI * 0.5, Color(0.0, 0.05, 0.03), 0.004)
+	# The lift: a car you walk into (LiftCar). Its local +Z points at the block (−x here): the plaza doors open outward,
+	# the roof's open onto the roof through the parapet's gap
+	lift = LiftCar.new()
+	lift.name = "RoofLift"
+	lift.position = pad_bottom()
+	lift.rotation.y = -PI * 0.5
+	lift.setup(PackedFloat32Array([0.0, ROOF_Y]), PackedStringArray(["PLAZA", "ROOF · GOLF"]), PackedInt32Array([-1, 1]),
+		Vector2(LIFT_W, LIFT_W), {"accent": accent.lerp(Color(0.5, 0.95, 1.0), 0.5), "managed": true, "top_v": 2.4})
+	add_child(lift)
+	lift.arrived.connect(_on_lift_arrived)
+	var sign := FairKit.label(self, "ROOF LIFT · GALACTIC GOLF · 2 LANES ↑", Vector3(LIFT_X + LIFT_W * 0.5 + 0.3, LiftCar.CAR_H + 0.95, LIFT_Z), 28,
+		Color(0.6, 1.0, 0.8) * 1.4, PI * 0.5, Color(0.0, 0.05, 0.03), 0.004)
 	sign.outline_size = 8
-	FairKit.omni(self, Vector3(LIFT_X, 2.6, LIFT_Z), Color(0.6, 1.0, 0.8), 1.2, 5.0, 0.5)
 	FairKit.omni(self, Vector3(0.0, ROOF_Y + 3.2, -3.5), Color(0.75, 0.85, 1.0), 1.4, 9.0, 0.4)
 
 
@@ -190,7 +183,7 @@ func tee_global() -> Vector3:
 
 ## The roof lift's foot on the ground (world): the console walks you here (WP 17.5).
 func lift_foot() -> Vector3:
-	return to_global(pad_bottom())
+	return lift.wait_point(0) if lift else to_global(pad_bottom())
 
 
 ## The tee of `lane` (0 or GolfSim.DARK).
@@ -210,30 +203,32 @@ static func pick_focus(d_up: float, d_down: float, d_tee0: float, d_tee1: float)
 	return best
 
 
-func _process(delta: float) -> void:
-	if _riding:
-		_ride_tick(delta)
-		return
+func _process(_delta: float) -> void:
 	if golf2:
 		golf.hide_dressing = golf2.is_playing()
 		golf2.hide_dressing = golf.is_playing()
 	if _player == null or _hud == null or golf == null or golf.is_playing() or golf2.is_playing() or not _player.is_physics_processing():
 		_set_focus("")
 		return
-	var pl := to_local(_player.global_position)
+	# The lift says what Use does where you stand (call it here, or pick the other floor inside); up or down is by floor
 	var d_up := INF
 	var d_down := INF
-	var at_foot := Vector2(pl.x - LIFT_X, pl.z - LIFT_Z).length()
-	if at_foot < PAD_REACH and absf(pl.y) < 2.0:
-		d_up = at_foot
-	var at_top := Vector2(pl.x - roof_step().x, pl.z - LIFT_Z).length()
-	if at_top < PAD_REACH and absf(pl.y - ROOF_Y) < 2.0:
-		d_down = at_top
+	if lift:
+		lift.bind(_hud, _player)
+		var f := lift.focus(_player.global_position)
+		if String(f["act"]) != "" and float(f["d"]) < PAD_REACH:
+			_lift_text = String(f["text"])
+			if to_local(_player.global_position).y < ROOF_Y * 0.5:
+				d_up = float(f["d"])
+			else:
+				d_down = float(f["d"])
 	_set_focus(pick_focus(d_up, d_down, golf.near_distance(_player.global_position), golf2.near_distance(_player.global_position)))
 
 
 func _set_focus(z: String) -> void:
 	if z == _focus:
+		if (z == "up" or z == "down") and _hud:
+			_hud.show_prompt(_lift_text)  # inside, the text turns from "call" to "to the roof"
 		return
 	var was := _focus
 	_focus = z
@@ -252,56 +247,24 @@ func _set_focus(z: String) -> void:
 			golf.set_near(true)
 		"tee1":
 			golf2.set_near(true)
-		"up":
-			_hud.show_prompt("%s  Roof lift · free · Galactic Golf on the arcade's roof" % ControlsHelp.key_of("interact"))
-		"down":
-			_hud.show_prompt("%s  Roof lift down to the plaza" % ControlsHelp.key_of("interact"))
+		"up", "down":
+			_hud.show_prompt(_lift_text)
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if _focus == "" or _focus.begins_with("tee") or _riding or not event.is_action_pressed("interact"):
+	if not (_focus == "up" or _focus == "down") or lift == null or not event.is_action_pressed("interact"):
 		return
 	get_viewport().set_input_as_handled()
-	_start_ride(_focus == "up")
+	if lift.rider_inside() and lift.at == 0:
+		_hud.ticker("ROOF LIFT · %d m · free" % int(ROOF_Y), DeepFieldTheme.ICE, 4.0)
+	lift.use()
 
 
-func _start_ride(up: bool) -> void:
-	_riding = true
-	_ride_t = 0.0
-	_ride_up = up
-	_set_focus("")
-	_player.set_physics_process(false)
-	_player.velocity = Vector3.ZERO
-	_hud.ticker("ROOF LIFT · %d m · free" % int(ROOF_Y), DeepFieldTheme.ICE, 4.0)
-
-
-func _ride_tick(delta: float) -> void:
-	_ride_t += delta
-	var T := LandmarkPlan.lift_duration(ROOF_Y) + 0.6  # the ride, then the step on or off
-	var ride_T := T - 0.6
-	var d := LandmarkPlan.lift_travel(minf(_ride_t, ride_T), ROOF_Y)
-	var y := d if _ride_up else ROOF_Y - d
-	_platform.position = Vector3(LIFT_X, y, LIFT_Z)
-	var on_platform := Vector3(LIFT_X, y + 0.15, LIFT_Z)
-	var pos := on_platform
-	if _ride_up and _ride_t > ride_T:
-		pos = on_platform.lerp(roof_step() + Vector3(0, 0.15, 0), clampf((_ride_t - ride_T) / 0.6, 0.0, 1.0))
-	elif not _ride_up and _ride_t < 0.6:
-		pos = (roof_step() + Vector3(0, 0.15, 0)).lerp(Vector3(LIFT_X, ROOF_Y + 0.15, LIFT_Z), clampf(_ride_t / 0.6, 0.0, 1.0))
-		_platform.position = pad_top()
-	elif not _ride_up:
-		d = LandmarkPlan.lift_travel(minf(_ride_t - 0.6, ride_T), ROOF_Y)
-		_platform.position = Vector3(LIFT_X, ROOF_Y - d, LIFT_Z)
-		pos = Vector3(LIFT_X, ROOF_Y - d + 0.15, LIFT_Z)
-	if is_instance_valid(_player):
-		_player.global_position = to_global(pos)
-	if _ride_t >= T:
-		_riding = false
-		_player.velocity = Vector3.ZERO
-		_player.set_physics_process(true)
-		_focus = "?"
-		if _ride_up:
-			var net := get_node_or_null("/root/Net")
-			if net and net.has_method("announce_place"):
-				net.announce_place("roof", _qing)  # others in this QING see onlookers gather (RoofCrowd); sent only to a server that lists "place_roof"
-			_hud.ticker("THE ARCADE'S ROOF · Galactic Golf: lane 1 ahead, THE DARK SIDE in the far corner · %s at the pad to go down" % ControlsHelp.key_of("interact"), DeepFieldTheme.ICE, 8.0)
+## The car opened at a floor: with you inside at the roof, say where you are and tell the others here (RoofCrowd).
+func _on_lift_arrived(stop: int) -> void:
+	if stop != 1 or _hud == null or not lift.rider_inside():
+		return
+	var net := get_node_or_null("/root/Net")
+	if net and net.has_method("announce_place"):
+		net.announce_place("roof", _qing)  # others in this QING see onlookers gather (RoofCrowd); sent only to a server that lists "place_roof"
+	_hud.ticker("THE ARCADE'S ROOF · Galactic Golf: lane 1 ahead, THE DARK SIDE in the far corner", DeepFieldTheme.ICE, 8.0)

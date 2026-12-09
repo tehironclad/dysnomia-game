@@ -21,7 +21,7 @@ extends SceneTree
 ##       [--near=<arcade catalog id> --near-back=<m>] (stand in front of that cabinet: its floating title shows)
 ##       [--golf=aim|swing|fly|green|hole|result|howto|wide [--golf-at=arcade|tower]] (Galactic Golf: the tower's sky deck where one stands,
 ##       else the arcade's roof; a practice round held there; --golf-lane=2: the roof's second lane, THE DARK SIDE)
-##       [--view=roof|roof_top] (the arcade's roof lift and lanes from outside; from above) [--roof-crowd=N] (PREVIEW onlookers)
+##       [--view=roof|roof_top|roof_lift] (the arcade's roof lift and lanes from outside; from above; the lift's plaza doors) [--roof-crowd=N] (PREVIEW onlookers)
 ##       [--fair=<midway game id>|rocket --fair-phase=aim|play|result|board|buy|strip] (a territory: play that fair game
 ##       in first person, a scripted practice round held mid-play or on its result screen; rocket: the
 ##       rocket's 7-light board, with --fair-codes=1,2,3 lit as a preview; buy: the stall's ticket choice;

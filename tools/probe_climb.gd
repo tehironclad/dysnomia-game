@@ -22,6 +22,11 @@ var _walkers: Array = []
 var _t := 0.0
 var _bad := 0
 var _lift: Node3D
+var _roof: Node3D
+var _roof_rider: CharacterBody3D
+var _stranger: CharacterBody3D
+var _roof_phase := "wait"
+var _roof_t := 0.0
 var _rider: CharacterBody3D
 var _phase := "call"
 var _phase_t := 0.0
@@ -85,6 +90,18 @@ func _build() -> void:
 	_rider = _walker(world, Vector3(60.0, 0.0, 10.0 + 2.2), {"kind": "rider"})["body"]
 	_lift.bind(null, _rider)
 	_lift.call_to(0)
+	# The arcade roof's arrangement: turned −90° (its +Z at −x), plaza doors on −Z, roof doors on +Z, a roof to walk out
+	# onto; and a stranger at the plaza walking at the shaft's side while the car is up (the screens must stop them)
+	_roof = LC.new()
+	_roof.setup(PackedFloat32Array([0.0, 6.4]), PackedStringArray(["PLAZA", "ROOF"]), PackedInt32Array([-1, 1]), Vector2(1.6, 1.6),
+		{"start": 1, "top_v": 2.4})
+	_roof.position = Vector3(80.0, 0.0, 10.0)
+	_roof.rotation.y = -PI * 0.5
+	world.add_child(_roof)
+	_box(world, Vector3(80.0 - 1.02 - 2.0, 6.4 - 0.2, 10.0), Vector3(4.0, 0.4, 4.0))  # the roof, its edge at the shaft
+	_roof_rider = _walker(world, Vector3(80.0 + 2.4, 0.0, 10.0), {"kind": "rider"})["body"]
+	_roof.bind(null, _roof_rider)
+	_stranger = _walker(world, Vector3(80.0, 0.0, 10.0 + 3.0), {"kind": "rider"})["body"]
 
 
 func _walker(world: Node3D, at: Vector3, info: Dictionary) -> Dictionary:
@@ -168,10 +185,11 @@ func _physics_process(delta: float) -> bool:
 				hits.append("n%s@%s" % [c.get_normal().snapped(Vector3(0.01, 0.01, 0.01)), (c.get_position() - Vector3(40, 0, 10)).snapped(Vector3(0.01, 0.01, 0.01))])
 			print("t %.2f rel %s v %s floor %s wall %s · %s" % [_t, rel.snapped(Vector3(0.01, 0.01, 0.01)), b.velocity.snapped(Vector3(0.01, 0.01, 0.01)), b.is_on_floor(), b.is_on_wall(), " ".join(hits)])
 	_lift_tick(delta)
+	_roof_tick(delta)
 	if _t >= 3.2 and not w_done_ledges:
 		w_done_ledges = true
 		_report_ledges()
-	if _phase == "done" and _t > 12.5:
+	if _phase == "done" and _roof_phase == "done" and _t > 12.5:
 		_report_rest()
 		_done = true
 		print("climb probe: %d wrong" % _bad)
@@ -213,6 +231,43 @@ func _check(ok: bool, what: String) -> void:
 	if not ok:
 		_bad += 1
 	print("%s · %s" % [what, "ok" if ok else "WRONG"])
+
+
+## The roof lift: the stranger walks at the shaft's side (the car is up); the rider calls it, walks in from the plaza
+## side (+x), rides up, walks out the other side (−x) onto the roof.
+func _roof_tick(delta: float) -> void:
+	_roof_t += delta
+	var b := _roof_rider
+	var want := Vector3.ZERO
+	var sw := Vector3(0.0, 0.0, -SPEED) if _roof_t < 2.5 else Vector3.ZERO
+	match _roof_phase:
+		"wait":
+			if _roof_t > 2.5:
+				_check(_stranger.global_position.z > 10.0 + 1.02, "roof lift · the screen kept a walker out of the shaft at the plaza (z %.2f, shaft side 11.02)"
+					% _stranger.global_position.z)
+				_roof.call_to(0)
+				_roof_phase = "call"
+		"call":
+			if int(_roof.at) == 0 and String(_roof.state) == "open":
+				_roof_phase = "in"
+		"in":
+			want = Vector3(-SPEED, 0.0, 0.0)
+			if b.global_position.x < 80.0:
+				_check(_roof.rider_inside(), "roof lift · walked in from the plaza side")
+				_roof.call_to(1)
+				_roof_phase = "up"
+		"up":
+			if int(_roof.at) == 1 and String(_roof.state) == "open":
+				_roof_phase = "out"
+				_roof_t = 0.0
+		"out":
+			want = Vector3(-SPEED, 0.0, 0.0) if b.global_position.x > 80.0 - 2.4 else Vector3.ZERO
+			if _roof_t > 3.0:
+				_check(b.global_position.x < 80.0 - 1.3 and absf(b.global_position.y - 6.4) < 0.08,
+					"roof lift · walked out onto the roof at (%.2f, %.2f)" % [b.global_position.x, b.global_position.y])
+				_roof_phase = "done"
+	_step(b, want, delta)
+	_step(_stranger, sw, delta)
 
 
 ## The lift: called down from the top; when its doors are open the rider walks in; rides to the top; back down.

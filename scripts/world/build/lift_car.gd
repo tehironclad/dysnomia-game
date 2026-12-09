@@ -31,6 +31,7 @@ var top_v := 3.0             ## cruise speed (m/s)
 var accent := Color(0.55, 0.95, 1.0)
 var frame_mat: Material
 var glass_mat: Material
+var dwell := DWELL_S         ## how long the doors stay open (a preview holds them open)
 var managed := false         ## the host decides when this lift's prompt shows (focus() + use())
 
 var car: AnimatableBody3D
@@ -99,7 +100,7 @@ func setup(p_stops: PackedFloat32Array, p_names: PackedStringArray, p_sides: Pac
 	accent = opts.get("accent", accent)
 	at = int(opts.get("start", 0))
 	managed = bool(opts.get("managed", false))
-	frame_mat = opts.get("frame_mat", FairKit.paint(Color(0.2, 0.21, 0.24), 0.35, 0.85))
+	frame_mat = opts.get("frame_mat", FairKit.paint(Color(0.3, 0.31, 0.35), 0.4, 0.6, 0.3))
 	glass_mat = opts.get("glass_mat", FairKit.glass(Color(0.75, 0.9, 1.0, 0.14)))
 	return self
 
@@ -237,7 +238,7 @@ func _door_set(host: Node3D, z: float, side: int, on_car: bool) -> Array:
 	header.position = Vector3(0.0, CAR_H + 0.1, z)
 	host.add_child(header)
 	var leaves: Array = []
-	var leaf_mat := FairKit.paint(Color(0.62, 0.64, 0.68), 0.28, 0.9)
+	var leaf_mat := FairKit.paint(Color(0.66, 0.68, 0.72), 0.36, 0.55, 0.4)  # brushed steel, half metal: a pure metal reads black under a night sky
 	var strip := FairKit.glow(accent, 1.8, 0.8)
 	for sx in [-1.0, 1.0]:
 		var leaf: Node3D
@@ -321,6 +322,31 @@ func _build_landing(i: int) -> void:
 	var sign := FairKit.label(landing, "", Vector3(0.0, CAR_H + 0.42, z + side * 0.07), 26, accent * 1.3, 0.0 if side > 0 else PI,
 		Color(0.0, 0.03, 0.04), 0.004)
 	_hall_labels.append(sign)
+	# The landing is lit: a soffit strip under the header and a warm-white lamp over where you wait, so the doors read
+	# as an entrance at night (and light whoever steps out)
+	FairKit.box(landing, Vector3(OPENING + 0.3, 0.015, 0.05), Vector3(0.0, CAR_H + 0.005, z + side * 0.09), FairKit.glow(accent.lerp(Color.WHITE, 0.55), 2.4, 1.0))
+	for sx in [-1.0, 1.0]:  # the doorway's sides: two lit hairlines up the jambs' faces
+		FairKit.box(landing, Vector3(0.015, CAR_H - 0.1, 0.02), Vector3(sx * (OPENING * 0.5 + 0.03), CAR_H * 0.5, z + side * 0.05), FairKit.glow(accent, 1.6, 0.7))
+	FairKit.omni(landing, Vector3(0.0, CAR_H + 0.1, z + side * 0.7), accent.lerp(Color(1.0, 0.95, 0.88), 0.7), 1.1, 4.5, 0.4)
+	# Screens: at every floor the shaft's other three faces are glass to above head height, so nobody on that floor
+	# can step into the shaft (under a car coming down) from the side; between floors the shaft stays open (posts, rails)
+	var hx := inner.x * 0.5 + 0.22
+	var hz := inner.y * 0.5 + 0.22
+	var sh := CAR_H + 0.3
+	for sx in [-1.0, 1.0]:
+		_screen(landing, Vector3(0.05, sh, hz * 2.0 - 0.14), Vector3(sx * hx, sh * 0.5, 0.0))
+	_screen(landing, Vector3(hx * 2.0 - 0.14, sh, 0.05), Vector3(0.0, sh * 0.5, -side * hz))
+
+
+func _screen(host: Node3D, size: Vector3, at_pos: Vector3) -> void:
+	var mi := MeshInstance3D.new()
+	mi.mesh = BevelMesh.box(size, 0.01, 1)
+	mi.material_override = glass_mat
+	mi.position = at_pos
+	host.add_child(mi)
+	var rail := FairKit.glow(accent, 1.2, 0.4)  # a lit hairline along its top, so the glass reads
+	FairKit.box(host, Vector3(maxf(size.x, 0.03), 0.02, maxf(size.z, 0.03)), at_pos + Vector3(0.0, size.y * 0.5, 0.0), rail)
+	Solid.box(host, Vector3(maxf(size.x, 0.06), size.y, maxf(size.z, 0.06)), at_pos)
 
 
 # --- Running -------------------------------------------------------------------------------------------------------
@@ -363,9 +389,9 @@ func _physics_process(delta: float) -> void:
 			if door >= 1.0:
 				_set_state("open")
 		"open":
-			if _t >= DWELL_S or (not _queue.is_empty() and _t >= 1.2):
+			if _t >= dwell or (not _queue.is_empty() and _t >= 1.2):
 				if _someone_in_doorway():
-					_t = DWELL_S * 0.5
+					_t = dwell * 0.5
 				else:
 					_set_state("closing")
 		"closing":
@@ -434,6 +460,11 @@ func landing_near(p: Vector3) -> int:
 		if absf(local.y - stops[i]) < 1.6 and Vector2(local.x, local.z - _wait_z(i)).length() < REACH:
 			return i
 	return -1
+
+
+## Where someone waits for the car at stop i (world): a host's console or tour walks you here.
+func wait_point(i: int) -> Vector3:
+	return to_global(Vector3(0.0, stops[clampi(i, 0, stops.size() - 1)], _wait_z(clampi(i, 0, stops.size() - 1))))
 
 
 ## Where someone waits for the car at stop i (local z, in front of its landing doors).
