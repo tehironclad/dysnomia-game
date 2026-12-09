@@ -16,6 +16,11 @@
   `entropy-ai-pulse/sources/maria/videos/whisper-small/`; trust the slides first): her six lines = her six stages (WP 19.1).
 - [`docs/DESIGN_GAPS_2026-12-09.md`](docs/DESIGN_GAPS_2026-12-09.md): all her material read again by seven readers: what the game still
   lacks (chain calls it never makes, gameplay, her world, design), the corrections found, the "do not" list, Phase 20.
+- [`docs/DESIGN_SEASONS_2026-12-09.md`](docs/DESIGN_SEASONS_2026-12-09.md): **the game's motive (Phase 21)**: raise a town (a Su adds its
+  Ω; tiers rise in 3-D), stoke (N Su in one signature), the season's Motivation (Hypobar gained since the season's first block),
+  fuel, crowns; measured facts (27 of 943 towns have Ω; 4 towns grew this season). Weigh new work by what it gives a player.
+- [`docs/RESEARCH_AUNCIENT_LEDGER_2026-12-09.md`](docs/RESEARCH_AUNCIENT_LEDGER_2026-12-09.md): every Auncient file of hers, one row each
+  (what it holds, what it gives, or "nothing"); her words for the bars (Hypobar = Motivation, Epibar = Skill), her four orders, corrections.
 - [`docs/DESIGN_SPINE_2026-12-07.md`](docs/DESIGN_SPINE_2026-12-07.md): the game's spine from Maria's emails and files
   (not an open world: a town of rooms, journeys between QINGs, a deck that is your bars, her Iris/Thistle/Report Card).
 - [`docs/BUILDING.md`](docs/BUILDING.md): checks, every tool, perf budgets. `docs/WALLET_TESTS.md`: the manual
