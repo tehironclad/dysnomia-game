@@ -490,7 +490,7 @@ Framing only, all marked:
 **2026-12-09, her one-line reply in the same thread (no attachment).** "The last days of CYCLADES at now Tblisi is
 recorded in Rochefoucauld from when prinz hans adam was first starring as martin luther king jr."
 - **CYCLADES** in her files is her "10-bit CYCLADES TS LETTERS" datagram fragment (5-bit CAR + 5-bit CDR), named after
-  Pouzin's French packet network of the 1970s (TS = its transport station). It stands in 32 of her notebook and Auncient
+  Pouzin's French packet network of the 1970s (TS = its transport station). It stands in 28 of her notebook, Auncient and video
   files (row "gost_magma_cobwebcc…" above). The 11-29 intake recorded "120 pins = 12 × 10-bit CYCLADES TS letters" as
   her design for a later package, and the 2026-12 handoff lists "CYCLADES letters" as out of scope.
 - **Tbilisi, Rochefoucauld, Prince Hans-Adam, Martin Luther King Jr.:** none of these stands in any of her files
