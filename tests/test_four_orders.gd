@@ -12,29 +12,42 @@ func test_a_player_with_bars_and_fomalhaute() -> void:
 		"bars": {"0xa": [_b("444789"), _b("10000000")], "0xb": [_b("125559"), _b("548503")]}, "bars_block": 28265699,
 		"fomal": _b("1500000000000000000"), "fomal_read": true, "block": 28265699}
 	var l := FourOrders.lines(f)
-	eq(l.size(), 6)
-	eq(String(l[0]), FourOrders.HEAD)
-	eq(String(l[1]), " I    Guardian      your LAU Everest92: the effort source")
-	eq(String(l[2]), " II   Skill         Σ Epibar 10,548,503 in 2 QINGs (block 28265699)")
-	eq(String(l[3]), " III  Motivation    Σ Hypobar 570,348: it raises towns")
-	eq(String(l[4]), " IV   Regimes       not deployed (GWAT, WORLD)")
-	eq(String(l[5]), FourOrders.INDENT + "a Charge would roll below 1.5 Fomalhaute (your LAU, block 28265699)")
-	eq(String(l[5]).find("a Charge"), String(l[4]).find("not deployed"), "the second line sits under the order's words")
+	eq(l, [FourOrders.HEAD,
+		" I   Guardian: your LAU Everest92:",
+		"     the effort source",
+		" II  Skill: Σ Epibar 10,548,503",
+		"     in 2 QINGs (block 28265699)",
+		" III Motivation:",
+		"     Σ Hypobar 570,348:",
+		"     it raises towns",
+		" IV  Regimes: not deployed (GWAT)",
+		"     a WORLD Charge rolls below",
+		"     your LAU's Fomalhaute: 1.5",
+		"     (block 28265699)"])
+	for x in l:
+		eq(String(x).length() <= FourOrders.WIDTH, true, "no line wraps in the card's column: " + String(x))
+		eq(String(x).find(FourOrders.NB), -1, "the no-break spaces are written out")
+
+
+func test_a_long_word_keeps_its_own_line_and_hangs() -> void:
+	eq(FourOrders.hang(" I   Guardian:", "your\u00a0LAU\u00a0Everest92-and-more: x", 34),
+		[" I   Guardian:", "     your LAU Everest92-and-more:", "     x"])
+	eq(FourOrders.hang("    ", "abcdefghijklmnopqrstuvwxyzabcdefghijklmnop", 34), ["     abcdefghijklmnopqrstuvwxyzabcdefghijklmnop"],
+		"an overlong word is never left behind an empty line")
 
 
 func test_unread_is_a_dash_and_none_is_said_plainly() -> void:
 	var u := FourOrders.lines({"lau_read": false, "bars": {}, "bars_block": -1})
-	eq(String(u[1]).ends_with("—"), true, "an unread LAU is no 'none'")
-	eq(String(u[2]).ends_with("Σ Epibar —"), true)
-	eq(String(u[3]).ends_with("Σ Hypobar —"), true, "unread bars are never 0")
-	eq(String(u[5]).ends_with("Fomalhaute on your LAU —"), true)
+	eq(u, [FourOrders.HEAD, " I   Guardian: —", " II  Skill: Σ Epibar —", " III Motivation: Σ Hypobar —",
+		" IV  Regimes: not deployed (GWAT)", "     Fomalhaute on your LAU —"], "unread is a dash, never 0 or 'none'")
 	var none := FourOrders.lines({"lau_read": true, "lau": "", "bars": {}, "bars_block": 28265699})
-	eq(String(none[1]).ends_with("none yet: the beginning forges your LAU"), true)
-	eq(String(none[2]).ends_with("Σ Epibar 0: no bars yet (a Su gives both)"), true)
-	eq(String(none[5]).ends_with("no LAU to hold Fomalhaute: a Charge needs one"), true)
+	var nt := "\n".join(none)
+	eq(nt.contains(" I   Guardian: none yet: the\n     beginning forges your LAU"), true)
+	eq(nt.contains(" II  Skill: Σ Epibar 0: no bars\n     yet (a Su gives both)"), true)
+	eq(nt.ends_with("no LAU to hold Fomalhaute: a\n     WORLD Charge needs one"), true)
 	var fz := FourOrders.lines({"lau_read": true, "lau": "0x1111111111111111111111111111111111111111", "bars": {},
 		"bars_block": 5, "fomal": PackedInt64Array(), "fomal_read": true, "block": 5})
-	eq(String(fz[5]).ends_with("0 Fomalhaute on your LAU: a Charge would be 0 (block 5)"), true)
+	eq("\n".join(fz).ends_with("     your LAU holds no Fomalhaute:\n     a WORLD Charge would be 0\n     (block 5)"), true)
 	var fu := FourOrders.lines({"lau_read": true, "lau": "0x1111111111111111111111111111111111111111", "bars": {},
 		"bars_block": 5, "fomal": PackedInt64Array(), "fomal_read": false, "block": 5})
-	eq(String(fu[5]).ends_with("Fomalhaute on your LAU — (a Charge rolls below it)"), true, "a failed read is no 0")
+	eq("\n".join(fu).ends_with("Fomalhaute on your LAU — (a\n     WORLD Charge rolls below it)"), true, "a failed read is no 0")

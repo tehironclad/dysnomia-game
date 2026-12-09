@@ -5074,7 +5074,8 @@ A HUD that points one way: the rising, the season and your crowns stay; her plat
 - **The access steps under a centred panel scroll** (`AccessSteps.embed_fitted(stack, above)`, pure `fit_height`): under
   the Su/Stoke/Beat panels (`CoreActions`), the venue's (`VenueActions`) and the border's (`BorderRing`), the steps sit
   in a scroll box held to what the window leaves under the panels over them. Before, the Stoke panel and its steps ran
-  past the bottom of a 1280×720 window.
+  past the bottom of a 1280×720 window. Embedded (not `popup_mode`), a step's button goes under its words: beside them
+  in a ~380 px panel it squeezed them to a word a line.
 - **Tests.** `tests/test_season_race.gd` `test_the_cards_season_row`; `tests/test_access_steps.gd`
   `test_embedded_steps_fit_the_window`.
 
@@ -5088,12 +5089,14 @@ What you are storing, in her words.
   - ORDER 3 MOTIVATIONS = the YUE, inertia.
   - ORDER 4 REGIMES = the GWAT, the discharge. GWAT is not deployed.
   - Her bars in her words (TSVOS Vol. 5, Plate VI): Hypobar = Motivation, Epibar = Skill.
-- **`FourOrders`** (`scripts/state/four_orders.gd`, pure) gives the identity card five or six lines under "side":
+- **`FourOrders`** (`scripts/state/four_orders.gd`, pure) gives the identity card its four orders under "side", each wrapped
+  by `hang` to `WIDTH` (34 mono characters, the front door's column) with its next lines hung under its words. A no-break
+  space (`NB`) keeps a number with its name. A Label wrapping the rows itself broke the columns (seen in a render):
   - I Guardian: your LAU by its Username (else its short address): the effort source. No LAU: "none yet: the beginning
     forges your LAU". Unread: "—".
   - II Skill: Σ Epibar over `Session.bars`, with the number of QINGs and `bars_block`.
   - III Motivation: Σ Hypobar: it raises towns (the rising, the season).
-  - IV Regimes: "not deployed (GWAT, WORLD)", and under it the one thing that would count there now: a WORLD Charge
+  - IV Regimes: "not deployed (GWAT)", and under it the one thing that would count there now: a WORLD Charge
     rolls below the Fomalhaute on your LAU (`WorldRules`: modExp(QI, MAI, Fomalhaute), 0 without it), at the player
     read's block. No LAU, 0, and unread are each said plainly; a failed balance read is "—", never 0.
   - `facts_of(ps, bars, bars_block)` takes what the card already holds; nothing new is read.

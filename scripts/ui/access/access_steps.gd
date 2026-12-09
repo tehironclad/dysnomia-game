@@ -576,8 +576,10 @@ func _rebuild_rows() -> void:
 			b.disabled = not s["current"] or _busy
 			b.custom_minimum_size = Vector2(150, 34)
 			b.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+			b.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 			b.pressed.connect(_run.bind(act))
-			row.add_child(b)
+			# Embedded under a panel (~380 px) a button beside the words squeezed them to a word a line: it goes under them.
+			(row if popup_mode else text).add_child(b)
 			if s["current"] and focus_btn == null:
 				focus_btn = b
 	if popup_mode and focus_btn != null:
