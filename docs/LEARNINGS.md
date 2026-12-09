@@ -4468,3 +4468,60 @@ The site's `lib/seven-colours.js` changed first (entropy-ai-pulse, same branch n
   --open=terminal --if-cmds="talk to alley;…;sort deck"` (it waits for the session's bars).
 - **Tests.** The game's `tests/test_seven_colours.gd` (the transcripts, each save's text, her duty, the seal) and the
   site's `api/tests/seven-colours.test.js` (12 tests).
+
+## 126. The town's post and the till (2026-12-09, WP 20.10)
+
+- **Hers** (repro proof, Appendix A1, "HOUDINI MAIL 0x0770, 704 Boxes, 768 Reg"): Mailboxes = 704, Window Registry =
+  768, Scoreboard FUs = 64, Delivered = 64, Free = 640 (11 strata), 64-byte slots. So 704 = 11 strata × 64.
+- **The wall** (`PostWall`, in the post office on the front wall, either side of the door): her 704 brass box doors in
+  two banks of 32 × 11. It is one MultiMesh for the doors and one for the keyholes. Strata are numbered at the banks'
+  outer ends. Read from inside, slots 1–32 are on the left bank (+x) and 33–64 on the right.
+  - Over the left bank: her heading and your box's lines. Over the right bank: the till.
+  - Ours: your box is your wallet mod 704 (as her Aura is a wallet mod MotzkinPrime). The test wallet's box is
+    № 630 (stratum 10, slot 55).
+  - Your box glows gold with letters and a dim lavender when read and quiet. Every other box stays dark: other
+    players' mail is theirs.
+- **The letters** (`PostBoxes.open`, pure): what the game already holds for you, each with its block.
+  - They come from the away card's entries (AwayDiff, from the chain) and the unread notes under the bell ("the bell").
+    Nothing new is read and nothing is marked read.
+  - States:
+    - unread: no wallet, or no card yet. Shown "—", never "empty".
+    - reading.
+    - first: Alerts hides a first visit's card (`first: true`, state "hidden"), but it was read: "letters start from now".
+    - quiet: "nothing new since block N".
+    - letters.
+  - Use at the banks (or `> open my box`, PlaceObjects `boxes`) opens `PostBoxPanel`. A letter's click is `Alerts.go`
+    (the room's history at the line, the QING, where to keep a gift).
+- **The till** (`Till`, pure; `TillRead`):
+  - **The event.** `QING.Withdraw(address what, uint256 amount)` (0x884edad9) moves `amount` of `what` from the QING
+    to the caller. It logs `Withdrawal(uint64 Soul, uint64 Aura, address Token, uint256 amount)` (topic
+    `0xe92387fe…4001`, nothing indexed, `Contracts.TOPIC_QING_WITHDRAWAL`, the site's keccak in `selectors.json`). The
+    Aura is the withdrawer's wallet mod MotzkinPrime, so the board names them through `SoulBook` (✓ when the Aura matches).
+  - **Read live 2026-12-09.** 173 Withdrawals from 35 QINGs, most of them in the room's own token. The largest:
+    51,520.7471 AFFECTION out of PP4000 QING (0xd11f…8457) at block 27,510,545. 48 of one QING's came through a
+    contract (0xade3c8…, selector 0x97d29eef), not a wallet.
+  - **Who may.** Simulated: its owner's Withdraw returns `0x`. Anyone else reverts
+    `OwnableUnauthorizedAccount(origin, sender, QING)`, the creator too (staff, not an owner).
+  - **What the read does.** `TillRead` makes:
+    - one eth_getLogs on the QING's address (else 2M-block slices from 22,000,000);
+    - one Multicall at the head block for each token's symbol, decimals and balanceOf(QING): the room's token, its
+      asset, Fornax, AFFECTION, and any token a withdrawal named;
+    - Withdraw(token, its whole balance) simulated from your wallet, one eth_call per token held (no batch, nothing sent).
+    - Cached a minute per QING + wallet. `Till.verdict`: true / false (with why) / null when no answer, never "no".
+- **Withdraw** (the Venue panel's "The till…", for everyone; the panel opened only for bouncers before):
+  - The rows and holdings are shown to everyone. Withdraw is offered only for the tokens whose simulate passed
+    (`Till.may_tokens`, `why_not`). The typed line goes through `Till.pick` ("all", "12.5", "all fornax") and
+    `Till.plan` (never above the balance).
+  - It is simulated again, then signed. `Till.verify` needs the QING's own Withdrawal for exactly that token and
+    amount, with your Aura, and the token's Transfer from the QING to you. Then balanceOf is read back at the receipt's
+    block.
+  - Withdraw is not one of the moves the wallet refuses (it pays its caller, never a third party).
+- **A bug found on the way (fixed).** `Chain.rpc` returns a revert as `{kind: "revert", revert: {…}}`, with the raw
+  data in `error.data`. But the Venue's Fuel, Gift and Venue writes and the wagon shop decoded `sim.data`, so a
+  refused move always said "reverted without a reason". `Abi.revert_of(r)` reads either shape (a Multicall result
+  keeps `data`).
+- **Tools.** `tools/live_till.gd [-- --qing=0x… --wallet=0x…]` (read-only: the board, each holding's verdict, the box).
+  Shots: `--scene=res://scenes/places/ledger_place.tscn --qing=0x… --session=0x… [--away-since=<block>]
+  --view=boxes|till|post_box|mybox [--post-box]`.
+- **Tests.** `tests/test_till.gd`, on `tests/golden/till.json` (PP4000's six withdrawals, its newest receipt, and the
+  two simulates as the node answered them, through `Rpc.classify`).

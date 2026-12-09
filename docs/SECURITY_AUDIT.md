@@ -217,3 +217,14 @@ needs a funded wallet and is on `docs/WALLET_TESTS.md`.
 - Who spoke uses views only (`CHO.GetAddressBySoul`, `CHO.GetUserTokenAddress`); a speaker's wallet is shown, never
   used as a payee.
 
+
+## The till (WP 20.10, 2026-12-09, LEARNINGS §126)
+
+- "Withdraw" sends only `QING.Withdraw(token, amount)` to the QING you stand in (the territory's own address, never an
+  address from chat, server or site text). It pays its caller, so the payee is always your own wallet. It is offered
+  only for a token whose `Withdraw(token, its whole balance)` simulated cleanly from your wallet at a block. The typed
+  amount is never above the balance read, and is simulated again before you sign.
+- Done only when the receipt carries the QING's own `Withdrawal` for exactly that token and amount with your wallet's
+  Aura, and the token's Transfer from the QING to your wallet. The balance is then read back at the receipt's block.
+- Everyone else sees the till read-only: its Withdrawal logs and its balances. A withdrawer's Soul is named through
+  CHO's views (`SoulBook`), shown and never used as a payee.

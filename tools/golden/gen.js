@@ -68,7 +68,7 @@ const SIGNATURES = {
     'LogEvent(string,uint64,uint64,string)', 'LogEvent(uint64,uint64,string)',
     'NewQing(address,address,uint256)', 'Transfer(address,address,uint256)',
     'Approval(address,address,uint256)', 'Deposit(address,uint256)', 'Withdrawal(address,uint256)',
-    'NewSpenderContractOptIn(address,address,address,bool)',
+    'NewSpenderContractOptIn(address,address,address,bool)', 'Withdrawal(uint64,uint64,address,uint256)',
   ],
   errors: [
     'Error(string)', 'Panic(uint256)', 'NotStarted(address)', 'ZeroHoldings(address)',

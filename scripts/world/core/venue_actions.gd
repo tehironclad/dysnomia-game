@@ -192,7 +192,7 @@ func _do_fuel(amount: PackedInt64Array, fq_before: PackedInt64Array, e: PackedIn
 	var sim: Dictionary = await Wallet.simulate(Contracts.FORNAX, data, Session.wallet)
 	if not sim.get("ok", false):
 		_busy = false
-		var rev := Abi.decode_revert(String(sim.get("data", "")))
+		var rev := Abi.revert_of(sim)
 		action.set_status("The transfer would revert: %s" % String(rev.get("message", "unknown")), Color("#ff8fa0"))
 		return
 	action.track(label)
@@ -327,7 +327,7 @@ func _check_gift(text: String, w: String, name: String, lau: String, bal: Dictio
 	if not action.is_open():
 		return
 	if not sim.get("ok", false):
-		var rev := Abi.decode_revert(String(sim.get("data", "")))
+		var rev := Abi.revert_of(sim)
 		action.set_status("The transfer would revert: %s" % String(rev.get("message", "unknown")), Color("#ff8fa0"))
 		action.set_primary("Check", true, _check_gift.bind(text, w, name, lau, bal))
 		return
@@ -386,6 +386,7 @@ func check_bouncer() -> void:
 
 func open_venue() -> void:
 	_open("VENUE · %s" % _tname())
+	action.set_secondary("The till…", true, open_till)
 	if Session.wallet == "":
 		action.set_body("A room's bouncers set its cover charge and its guest list: its staff, the wallet that created it, holders of 25 CROWS (unless the room switched CROWS off), and holders of 1/BouncerDivisor of its token.\n\nConnect a wallet to see whether you are one.")
 		return
@@ -448,6 +449,78 @@ func _apply_venue(text: String, dec: int, sym: String) -> void:
 				return ("BouncerDivisor reads %s at block %d." % [BigInt.to_decimal(BigInt.from_hex(r["values"][0])) if r["ok"] else "—", block]))
 
 
+# --- WP 20.10: the till (Till, TillRead; LEARNINGS §126) -------------------------------------------------
+
+## What the QING holds and who took what out, for everyone; Withdraw only where a simulate from your wallet passes.
+func open_till() -> void:
+	_open("THE TILL · %s" % _tname())
+	action.set_secondary("Venue…", true, open_venue)
+	action.set_body("Reading the till: this QING's Withdrawal logs, what it holds (balanceOf at one block), and whether your wallet may withdraw (a simulate from it; nothing is sent)…")
+	var asset := String(state.asset.value) if state and state.asset.has_value() else String(territory.get("asset", ""))
+	var w := Session.wallet
+	var r: Dictionary = await TillRead.read(qing, asset, w, true)
+	if not action.is_open() or Session.wallet != w:
+		return
+	_till_shown(r)
+
+
+func _till_shown(r: Dictionary) -> void:
+	action.set_body(Till.board_text(r, _tname()) + "\n\nHer contracts: QING.Withdraw(token, amount) moves it from the QING to the caller; only its owners may (CHO, the room token's owner and whom they add; its creator is staff, not an owner). Each withdrawal logs Withdrawal(Soul, Aura, Token, amount).")
+	var why := Till.why_not(r, Session.wallet)
+	if why != "":
+		action.set_status(why, Color("#ffd27a") if bool(r.get("ok", false)) else Color("#ff8fa0"))
+		return
+	var may := Till.may_tokens(r)
+	var names: Array = may.map(func(m): return "%s %s" % [TokenFormat.wei_to_tokens(BigInt.from_decimal(String(m["wei"])), Till.decimals_of(String(m["token"]), r.get("meta", {}))), m["name"]])
+	var input := action.set_input("all  ·  12.5  ·  all %s" % String(may[0]["name"]).to_lower(), "")
+	var sb := _signer_blocker()
+	action.set_status(sb if sb != "" else "A simulate from your wallet passed for: %s (block %d). Type an amount (or \"all\")%s; it is simulated again, then signed; the receipt must carry the QING's Withdrawal." % [
+		", ".join(names), int(r.get("block", -1)), "" if may.size() == 1 else " and the token's name"], Color("#64e3a8") if sb == "" else Color("#ffd27a"))
+	action.set_primary("Withdraw", sb == "", func(): _withdraw(input.text, r))
+
+
+func _withdraw(text: String, r: Dictionary) -> void:
+	var p := Till.pick(text, r)
+	if not bool(p.get("ok", false)):
+		action.set_status(String(p["error"]), Color("#ffd27a"))
+		return
+	var token := String(p["token"])
+	var bal := BigInt.zero()
+	for h in r.get("holdings", []):
+		if String(h["token"]) == token and h.get("wei") != null:
+			bal = BigInt.from_decimal(String(h["wei"]))
+	var plan := Till.plan(qing, token, String(p["text"]), Till.decimals_of(token, r.get("meta", {})), bal, String(p["name"]))
+	if not bool(plan.get("ok", false)):
+		action.set_status(String(plan["error"]), Color("#ffd27a"))
+		return
+	if _busy:
+		return
+	_busy = true
+	action.set_primary("Working…", false, Callable())
+	var data := Abi.encode_call(Till.SIG, plan["args"])
+	var sim: Dictionary = await Wallet.simulate(qing, data, Session.wallet)
+	if not sim.get("ok", false):
+		_busy = false
+		action.set_status("It would revert: %s" % String(Abi.revert_of(sim).get("message", "unknown")), Color("#ff8fa0"))
+		return
+	var label := String(plan["label"])
+	action.track(label)
+	var res: Dictionary = await Wallet.send(label, qing, data)
+	_busy = false
+	TillRead.forget(qing)
+	if not res["ok"]:
+		return
+	var v := Till.verify(res.get("receipt", {}), qing, token, String(plan["wei"]), Session.wallet)
+	var rb: Dictionary = await Chain.rpc.call_decoded(token, "balanceOf(address)", [qing], ["uint256"], "", int(res["block"]))
+	var left := TokenFormat.wei_to_tokens(BigInt.from_hex(rb["values"][0]), Till.decimals_of(token, r.get("meta", {}))) if rb.get("ok", false) else "—"
+	if bool(v["ok"]):
+		action.set_status("Withdrawn in block %d: the QING's Withdrawal is in the receipt. The till now holds %s %s (block %d)." % [res["block"], left, p["name"], res["block"]], Color("#64e3a8"))
+		hud.ticker("%s · block %d" % [label.to_upper(), res["block"]], Color("#64e3a8"))
+	else:
+		action.set_status("Mined in block %d, but %s. The till now holds %s %s." % [res["block"], v["why"], left, p["name"]], Color("#ff8fa0"))
+	state.refresh()
+
+
 func _admitted_line(block: int, lau: String) -> String:
 	var r: Dictionary = await Chain.rpc.call_decoded(qing, "Admitted(address)", [lau], ["uint256"], "", block)
 	return "Admitted(%s) reads %s at block %d." % [AccessGates.short(lau), ("true" if not BigInt.is_zero(BigInt.from_hex(r["values"][0])) else "false") if r["ok"] else "—", block]
@@ -463,7 +536,7 @@ func _venue_write(sig: String, args: Array, label: String, reread: Callable) -> 
 	var sim: Dictionary = await Wallet.simulate(qing, data, Session.wallet)
 	if not sim.get("ok", false):
 		_busy = false
-		var rev := Abi.decode_revert(String(sim.get("data", "")))
+		var rev := Abi.revert_of(sim)
 		action.set_status("It would revert: %s" % String(rev.get("message", "unknown")), Color("#ff8fa0"))
 		return
 	action.track(label)

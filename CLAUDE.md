@@ -460,6 +460,12 @@
   stops); her six ReactionsLib numbers as swatches; strike your Rod/Cone (`SHA.React` as a CALL, never sent; Theta = MotzkinPrime,
   checked by her formula; `Descent`, `DescentRead`, `DescentShaft`, `DescentPanel`). Shot `--scene=res://scenes/places/void_place.tscn
   --session=0x… --qing=0x… --descent [--descent-strike=rod|cone] --frames=420`.
+- The town's post and the till (WP 20.10, LEARNINGS §126): her 704 boxes (`PostBoxes`: 11 strata × 64, yours = wallet mod 704;
+  letters = the away card's entries + unread notes, each with its block; unread "—") on the post office's front wall (`PostWall`,
+  Use → `PostBoxPanel`); the till (`Till` pure: a QING's `Withdrawal(Soul, Aura, Token, amount)` logs, verdict/plan/pick/verify;
+  `TillRead`) over the right bank and in the Venue's "The till…": Withdraw only where `Withdraw(token, balance)` simulated from
+  your wallet passes (owners only). `Abi.revert_of(r)` reads an eth_call's revert. Check `tools/live_till.gd [-- --qing= --wallet=]`;
+  shot `--scene=res://scenes/places/ledger_place.tscn --qing=0x… --session=0x… [--away-since=N] --view=boxes|till|post_box [--post-box]`.
 - Her six lines (WP 19.1, LEARNINGS §116, `HexagramLines`): the territory's YI hexagram (Entropy mod 64) grows from the bottom,
   tier t lighting t + 1 lines (her six stages by name, `STAGES`); the Heart's rings split for a broken line (`HeartOrrery.arc_tube`),
   the card shows `HexagramGlyph`. Unread = closed rings, "—". Shot `--view=heart [--hide-ui] --qing=0x…`.

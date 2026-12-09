@@ -248,6 +248,7 @@ const TOPIC_APPROVAL := "0x8c5be1e5ebec7d5bd14f71427d1e84f3dd0314c0f7b2291e5b200
 const TOPIC_WPLS_DEPOSIT := "0xe1fffcc4923d04b559f4d29a8bfc6cda04eb5b0d3c460751c2402c5c5cc9109c"  # Deposit(address,uint256), WPLS
 const TOPIC_WPLS_WITHDRAWAL := "0x7fcf532c15f0a6db0bd6d0e038bea71d30d808c7d98cb3bf7268a95bf5081b65"  # Withdrawal(address,uint256), WPLS
 const TOPIC_OPT_IN := "0xf34394d7fea5330bacb5ff7ca59f9743f2c55d81cd9bce7aa3f4f02a45260246"  # NewSpenderContractOptIn(origin, yue, contract, allow), CHAN; nothing indexed
+const TOPIC_QING_WITHDRAWAL := "0xe92387feba3075ba4fca643e2b60d0daec63b9c4c64bfd47cf2b45e0beca4001"  # Withdrawal(Soul, Aura, Token, amount), per QING; nothing indexed (Till)
 
 const TOPICS := {
 	"LogEvent(string,uint64,uint64,string)": TOPIC_ROOM_CHAT,
@@ -258,6 +259,7 @@ const TOPICS := {
 	"Deposit(address,uint256)": TOPIC_WPLS_DEPOSIT,
 	"Withdrawal(address,uint256)": TOPIC_WPLS_WITHDRAWAL,
 	"NewSpenderContractOptIn(address,address,address,bool)": TOPIC_OPT_IN,
+	"Withdrawal(uint64,uint64,address,uint256)": TOPIC_QING_WITHDRAWAL,
 }
 
 # --- Errors: selector → [name, argument types] ----------------------------------

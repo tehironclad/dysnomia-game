@@ -177,6 +177,17 @@ static func decode(types: Array, data_hex: String) -> Array:
 
 ## Decodes revert data into {selector, name, args, message}. Unknown selectors
 ## keep name "" and the raw data in args.
+## A failed eth_call's decoded revert: Chain.rpc puts it in `revert` (kind "revert"); a Multicall result keeps the raw
+## `data`. Anything else (transport, rpc) has no reason to give.
+static func revert_of(r: Dictionary) -> Dictionary:
+	if r.get("revert") is Dictionary:
+		return r["revert"]
+	var d := String(r.get("data", ""))
+	if d.begins_with("0x") and d.length() >= 10:
+		return decode_revert(d)
+	return {"selector": "", "name": "", "args": [], "message": String(r.get("error", {}).get("message", "no answer")) if r.get("error") is Dictionary else "no answer"}
+
+
 static func decode_revert(data_hex: String) -> Dictionary:
 	var data := strip0x(data_hex).to_lower()
 	if data.length() < 8:
