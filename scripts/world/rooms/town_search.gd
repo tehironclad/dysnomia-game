@@ -133,7 +133,53 @@ func _paint_motes() -> void:
 	for i in spots.size():
 		var id := String(spots[i]["id"])
 		var on := 0.0 if seen.has(id) else 1.0
-		_mm.multimesh.set_instance_custom_data(i, Color(on, 1.0 if i == focus else 0.0, fmod(i * 0.618, 1.0), 1.0 if id in drawn else 0.0))
+		var lit := 1.0 if i == focus or _flash.has(i) else 0.0
+		_mm.multimesh.set_instance_custom_data(i, Color(on, lit, fmod(i * 0.618, 1.0), 1.0 if id in drawn else 0.0))
+
+
+# --- The echo (WP 20.4): your bear wakes and maps the room by sound; what you haven't looked at flashes nearest first --
+
+var _echo: Array = []    ## [[index, delay_s]] (BearWake.echo)
+var _echo_s := -1.0
+var _flash := {}         ## indices lit now
+
+
+## Starts the echo from `me` (Core-relative): each unread thing's mote flashes when the echo reaches it.
+func echo_from(me: Vector2, at_s: float = 0.0) -> void:
+	_echo = BearWake.echo(spots, rec["seen"], me)
+	_echo_s = at_s
+	set_process(true)
+	_echo_step()
+
+
+func _process(delta: float) -> void:
+	if _echo_s < 0.0:
+		set_process(false)
+		return
+	_echo_s += delta
+	_echo_step()
+
+
+func _echo_step() -> void:
+	var now := {}
+	var last := 0.0
+	for e in _echo:
+		var d := float(e[1])
+		last = maxf(last, d)
+		if _echo_s >= d and _echo_s < d + BearWake.FLASH_S:
+			now[int(e[0])] = true
+	if now.hash() != _flash.hash():
+		_flash = now
+		_paint_motes()
+	if _echo_s > last + BearWake.FLASH_S:
+		_echo_s = -1.0
+		_flash = {}
+		_paint_motes()
+
+
+## Pure-ish: the nearest thing you haven't looked at within BearWake.REACH_M of `me` (Core-relative), -1 none.
+func nearest_unread(me: Vector2) -> int:
+	return BearWake.nearest_unread(spots, rec["seen"], me)
 
 
 # --- Focus and the note --------------------------------------------------------------------------------------------

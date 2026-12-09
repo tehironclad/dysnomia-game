@@ -470,6 +470,7 @@ func _ready() -> void:
 		var presence := NetPresence.new()
 		_presence = presence
 		presence.name = "NetPresence"
+		presence.wake_tonic = Edo22.tonic(QfnPackage.of(territory).get("edo"))  # WP 20.4: arrivals' bears wake here
 		add_child(presence)
 		presence.setup(String(territory["address"]), player, hud)
 		presence.watch_chain(state)  # the activity feed's chain facts here (Hypobar rises, fair scores)
@@ -549,6 +550,7 @@ func _ready() -> void:
 		_arrive_from(_back_door)
 	elif view == "":
 		_first_landing()
+		_bear_wakes()
 		if not Levels.tool_run():
 			_practice_stop()
 	if view == "" and OS.get_cmdline_user_args().has("--photo"):  # tools: photo mode's frame and strip
@@ -577,6 +579,71 @@ func _practice_stop() -> void:
 		if not e.is_empty():
 			msg += " · on the road: %s (%s)" % [e["title"], ControlsHelp.key_of("journey")]
 	hud.ticker(msg, Color("#ffd27a"))
+
+
+# --- WP 20.4: your bear wakes (BearWake, BearFigure) -----------------------------------------------------------------
+
+const WAKE_AFTER_S := 2.4  ## after the warp's card has gone: the arrival settles first
+const WAKE_WAIT_S := 8.0   ## how long it waits for its registers (TardigradeBook) before the plain tone
+
+
+func _player_model() -> HumanAvatar:
+	return player.get_node_or_null("PlayerModel") as HumanAvatar if player else null
+
+
+func _me_core() -> Vector2:
+	return Vector2(player.global_position.x - core.global_position.x, player.global_position.z - core.global_position.z)
+
+
+## On arrival (a warp, not a door): your bear traces its YI figure with its three notes while the town's unread things
+## flash nearest first; unread registers: one plain tone; no LAU: nothing. Tools: --bear-wake=<s> holds it at s seconds.
+func _bear_wakes() -> void:
+	var at_s := -1.0
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--bear-wake="):
+			at_s = float(a.substr(12))
+	var args := OS.get_cmdline_args()
+	if at_s < 0.0 and (args.has("-s") or args.has("--script")):  # a tool run (Levels.tool_run, which a tool can't compile)
+		return
+	var model := _player_model()
+	if model == null or Session.wallet == "":
+		return
+	if at_s < 0.0:
+		await get_tree().create_timer(WAKE_AFTER_S).timeout
+	var waited := 0.0
+	while is_inside_tree() and waited < WAKE_WAIT_S and model.tardigrade.is_empty() \
+			and not TardigradeBook.state_of(Session.wallet) in ["none", "failed"]:
+		await get_tree().create_timer(0.5).timeout
+		waited += 0.5
+	if not is_inside_tree() or not is_instance_valid(model):
+		return
+	var plan := BearWake.plan(model.tardigrade, "ok" if not model.tardigrade.is_empty() else TardigradeBook.state_of(Session.wallet))
+	if plan.is_empty():
+		return
+	BearFigure.start(model, plan, Edo22.tonic(QfnPackage.of(territory).get("edo")), at_s)
+	if town_search:
+		town_search.echo_from(_me_core(), maxf(at_s, 0.0))
+	if at_s >= 0.0:  # tools: a still, from in front of the bear and a little to its right
+		var cam := Camera3D.new()
+		cam.name = "BearWakeCamera"
+		add_child(cam)
+		cam.global_position = model.to_global(Vector3(-0.9, 1.75, 3.0))
+		cam.look_at(model.to_global(Vector3(-0.1, 1.3, 0.5)))
+		cam.fov = 50.0
+		cam.current = true
+
+
+## Each frame: your bear tilts its head (her eight degrees) toward the nearest thing here you haven't looked at.
+func _bear_tilt() -> void:
+	var model := _player_model()
+	if model == null:
+		return
+	var i := town_search.nearest_unread(_me_core()) if town_search and not model.tardigrade.is_empty() else -1
+	if i < 0:
+		model.head_tilt = 0.0
+		return
+	var f := model.global_basis.z
+	model.head_tilt = BearWake.tilt(_me_core(), Vector2(f.x, f.z), town_search.spots[i]["at"])
 
 
 ## The first ever arrival (this machine): the tour, after the warp's card has gone.
@@ -1865,6 +1932,7 @@ func _mark_offer(delta: float) -> void:
 func _process(delta: float) -> void:
 	if is_built and view_mode == "":
 		_chain_life()
+		_bear_tilt()
 		_walk_step(delta)
 		_mark_offer(delta)
 		_library_pending(delta)

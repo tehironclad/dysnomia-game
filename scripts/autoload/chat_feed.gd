@@ -335,6 +335,12 @@ func run_verb(text: String) -> String:
 	if said == "/plate":  # WP 17.6: your printed plate, anywhere
 		PlatePanel.open_for.call_deferred(get_tree())
 		return ""
+	if said == "/pat":  # WP 20.4: a pat, on the player in front or on your own sewn heart
+		var me := get_tree().get_first_node_in_group("player")
+		var em = me.get_node_or_null("Emotes") if me else null
+		if em == null or not em.has_method("pat"):
+			return "Nobody to pat here."
+		return "You pat %s." % ("them" if String(em.call("pat")) == BearWake.PAT_BEAR else "your sewn heart")
 	if said == "/journal":  # WP 20.14: every line your contracts wrote about you, anywhere
 		JournalPanel.open_for.call_deferred(get_tree())
 		return ""

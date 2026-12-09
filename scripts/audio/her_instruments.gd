@@ -209,9 +209,16 @@ static func render(seconds: float, f: Callable) -> AudioStreamWAV:
 	var n := int(RATE * seconds)
 	var buf := PackedFloat32Array()
 	buf.resize(n)
-	var peak := 0.0
 	for i in n:
 		buf[i] = float(f.call(float(i) / RATE))
+	return wav_of(buf)
+
+
+## A buffer of samples at RATE as 16-bit, scaled to a peak of PEAK if it is louder.
+static func wav_of(buf: PackedFloat32Array) -> AudioStreamWAV:
+	var n := buf.size()
+	var peak := 0.0
+	for i in n:
 		peak = maxf(peak, absf(buf[i]))
 	var g := PEAK / peak if peak > PEAK else 1.0
 	var pcm := PackedByteArray()

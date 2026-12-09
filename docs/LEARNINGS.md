@@ -4334,3 +4334,52 @@ player's own call of `AFFECTION.Upsilon(code, false)`, and the player keeps thei
   plates. Nothing clips. Shot of a plate: `--view=srungma:k --qing=0x…`.
 - Tests: `tests/test_her_instruments.gd` (her rows, the real package's pads, the Bessel ratios, the drum's energy at its
   second mode, every voice sounds, the step clock).
+
+## 123. Your bear wakes (2026-12-09, WP 20.4)
+
+- **Hers:**
+  - On waking, her bear maps the room by sound, and it tilts its head eight degrees when curious (her video "The Teddy
+    Bear Is Mind", RESEARCH_VIDEOS #13; at 6:07 she says "a listen envelope", most likely her YI Lissajous, the first
+    stage of `LauEvolution`).
+  - Her emails: "the synthesizer projects through your LAU as a lissajous", and her "Teddy Bear 303".
+  - The bear acts out her lines but never speaks her poetry.
+- **Ours** (`BearWake` pure, `BearFigure` plays it on a `HumanAvatar`):
+  - **The figure.** The paw traces the YI figure's face once: (sin(fx θ + phase), sin(fy θ)), θ over 2π. It closes,
+    because her fx and fy are whole numbers. This equals `LauEvolution.point(des, θ, 0)` / 135, as tested. The loop lasts
+    3.6 s, on a small plane 0.28 m in front of the right shoulder, where the clip holds it. The paw reaches it by two-bone
+    IK (`BearWake.two_bone`, `HumanAvatar._reach_paw`); her short arm is 0.25 + 0.15 m.
+  - **The projection.** The same figure is drawn larger in the air before the bear, in step with the paw: a hairline in
+    her colour for the LAU, which fades after the loop.
+  - **The notes.** There are three, at θ = 0, 2π/3 and 4π/3. Each is a step of her 22 taken from one of the curve's
+    registers: R, r, d (Foundation, Channel, Dynamo) mod 22. They sound over the land's tonic two octaves up, in a 303-like
+    voice: a saw through a resonant state-variable low-pass whose cutoff falls from 2.4 kHz to 280 Hz.
+  - **Unread registers** (TardigradeBook not "ok", or a plain bear) give one plain sine at the tonic × 4, with no curve.
+    No LAU gives nothing.
+  - **The echo.** On your own arrival (a warp, not a door; 2.4 s after the card; it waits up to 8 s for the registers),
+    the town's unread things (`TownSearch`) flash nearest first. The delay is distance / 90 m/s, capped at 220 m
+    (`TownSearch.echo_from`).
+  - **The tilt.** Each frame your bear's head tilts 8° toward the side of the nearest thing you haven't looked at, within
+    36 m (`HumanAvatar.head_tilt`, eased).
+  - **Others' arrivals.** On the server's "arrive" in this QING (signed-in players only, never a re-join), that player's
+    bear plays its own figure where it stands (`NetPresence.wake_tonic`, `RemotePlayer.wake`). It waits up to 20 s for
+    their design, else the plain tone.
+- **The pat.** The wave key (`emote_wave`), facing a player within 1.9 m and 50°, pats their head instead; `/pat` pats
+  them, or your own sewn heart. Three pats of the right paw over Idle (`HumanAvatar.pat`). Others see it through two
+  anim bytes appended to `NetProto.ANIMS` ("BearPat", "BearPatHeart"), so every older index keeps its meaning. No new
+  key.
+- **The data.** Nothing is read or written: the design is TardigradeBook's, at its block.
+- **A parse chain.** `BearWake` keeps its own synthesis instead of `HerInstruments`. `HumanAvatar` uses it, and
+  `HerInstruments` reaches `RimGuardians` → `QfnBody` (the `Inspector` autoload). At a `-s` tool's parse time that chain
+  failed to compile `QfnBody`, and `boot_territory.gd` stopped building ("didn't finish building in 300 frames").
+  After a change to a class the avatar uses, run `boot_territory.gd` and compare its errors with the last commit's.
+- **The shot.** `--qing=0x… --session=0x… --bear-wake=<s> [--hide-ui]` holds the wake at s seconds, seen from in front
+  of the bear (PREVIEW).
+- **Tests.** `tests/test_bear_wake.gd`:
+  - the plan;
+  - the figure as her YI;
+  - three notes once round;
+  - the IK;
+  - the echo and the tilt;
+  - the pat and the wire;
+  - the voices (pitch, no clipping);
+  - the paw on its point and the tilt, on a real bear.

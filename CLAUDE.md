@@ -447,6 +447,11 @@
   sounding only when the pad is lit and the guardian awake (`GuardianVoices`, 3D, Music bus); her TUP/TUN/DUG/DUS voices in her
   22 over the land's detent; a Beat = her J0 kettle + J1 cymbal + the Heart's Plein Jeu (`ScoreLife`). Listen:
   `tools/her_instruments_wav.gd -- --out=<abs .wav> [--qing=0x…]`; the row on the plate: `--view=srungma:k`.
+- Your bear wakes (WP 20.4, LEARNINGS §123, `BearWake` pure + `BearFigure`): on arrival its paw traces its YI figure (her
+  LauEvolution stage 0) with three EDO-22 notes from R, r, d while the town's unread motes flash nearest first
+  (`TownSearch.echo_from`); unread registers = one plain tone; its head tilts her 8° toward the nearest unread thing
+  (`HumanAvatar.head_tilt`); others' bears wake on the server's "arrive"; the wave key facing a player pats them, `/pat`
+  (anim bytes "BearPat"/"BearPatHeart"). Shot `--qing=0x… --session=0x… --bear-wake=<s> --hide-ui`.
 - Her six lines (WP 19.1, LEARNINGS §116, `HexagramLines`): the territory's YI hexagram (Entropy mod 64) grows from the bottom,
   tier t lighting t + 1 lines (her six stages by name, `STAGES`); the Heart's rings split for a broken line (`HeartOrrery.arc_tube`),
   the card shows `HexagramGlyph`. Unread = closed rings, "—". Shot `--view=heart [--hide-ui] --qing=0x…`.
