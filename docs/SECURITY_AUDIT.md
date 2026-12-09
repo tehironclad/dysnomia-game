@@ -228,3 +228,22 @@ needs a funded wallet and is on `docs/WALLET_TESTS.md`.
   Aura, and the token's Transfer from the QING to your wallet. The balance is then read back at the receipt's block.
 - Everyone else sees the till read-only: its Withdrawal logs and its balances. A withdrawer's Soul is named through
   CHO's views (`SoulBook`), shown and never used as a payee.
+
+## Batches and the stoke (WP 21.2, 2026-12-09, LEARNINGS §134)
+
+- **`Wallet.call_refusal` now looks inside a Multicall3 batch.** Before, it checked only the outer selector, so an
+  approval hidden in an `aggregate3` would have passed. Now:
+  - A batch must be the one canonical encoding of its calls (`Multicall.decode_calls`: decoded, re-encoded and
+    compared byte for byte), so what is checked is what is signed.
+  - Every call inside it gets the same refusals as a call sent alone.
+  - A batch inside a batch is refused.
+  - The game's two batches pass: room lines (`ChatOutbox.encode_batch`) and the stoke.
+- **A stoke** (`Stoke.tx`) is Multicall3 `aggregate3` of `CHEON.Su(this QING)` N times, 1 ≤ N ≤ 25, each with
+  allowFailure false, and nothing else. Nothing in it moves a token or sets an approval.
+  - `Stoke.verify` checks every inner call: target CHEON, exactly `Su(this QING)`, allowFailure false, the count asked
+    for. It runs when the preview is built and again right before the wallet sees it.
+  - `Wallet.send`'s `tx_mismatch` then requires the mined transaction's input to equal the request byte for byte.
+- **The QING is the territory you stand in,** never an address from chat, server or site text. Multicall3 is the
+  constant `Contracts.MULTICALL3`.
+- **Done only when** the receipt is status 1 and the bars are re-read at the receipt's block. The receipt's YUE → wallet
+  transfers, emitted by your own YUE, are counted against N; a count that differs is shown, never hidden.

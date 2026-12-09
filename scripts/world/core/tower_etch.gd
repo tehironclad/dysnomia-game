@@ -27,13 +27,16 @@ const GLYPHS := {"0": 63, "1": 6, "2": 91, "3": 79, "4": 102, "5": 109, "6": 125
 static var _tx_qing := {}     ## tx hash → the QING its CHEON.Su named, "" for a reaction that is not a Su, "?" unknown
 
 
-## Pure: the QING a transaction's call names if it is CHEON.Su(address) sent straight to CHEON; "" for CHOA.Play (a
-## reaction that is no Su); "?" for anything else (a contract in between: we can't tell).
+## Pure: the QING a transaction's call names if it is CHEON.Su(address) sent straight to CHEON, or a stoke (Stoke.su_of);
+## "" for CHOA.Play (a reaction that is no Su); "?" for anything else (a contract in between: we can't tell).
 static func su_qing(to: String, input: String) -> String:
 	to = to.to_lower()
 	input = input.to_lower()
 	if to == Contracts.CHOA:
 		return ""
+	if to == Contracts.MULTICALL3.to_lower():  # a stoke (WP 21.2): N CHEON.Su(q) in one batch, checked call by call
+		var st := Stoke.su_of(to, input)
+		return String(st["qing"]) if not st.is_empty() else "?"
 	var sel := String(Contracts.SELECTORS.get("Su(address)", "0x753a0c09"))
 	if to != Contracts.CHEON or not input.begins_with(sel) or input.length() < sel.length() + 64:
 		return "" if to == Contracts.CHEON else "?"  # another CHEON call mints nothing: not a Su

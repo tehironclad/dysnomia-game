@@ -4766,3 +4766,129 @@ The site's `lib/seven-colours.js` changed first (entropy-ai-pulse, same branch n
   now expects the foils' home banks.
 - **Shots.** `--view=package --qing=<a Velella>` (the gates' pads), `--view=heart` (her 64 under the Heart; at a Capital
   the planetary ring), `--view=hud` (the card's shruti line).
+
+## 133. The next rising (2026-12-09, WP 21.1)
+
+The game's motive (docs/DESIGN_SEASONS_2026-12-09.md): raise your town. Before this, the maths existed
+(`PlayLoop.tier_goal`, `Opportunities`) but showed only as the tracker's third goal line. Today HoneyPot is 9 Su from a
+Town, and nothing said so where a player looks.
+
+- **`TownRise`** (`scripts/state/town_rise.gd`, pure, BigInt). `of(total, omega)` gives `{state, tier, next, threshold,
+  gap, omega, su, total}`:
+  - `state`: "unread" (total or Ω not read; a known gap with Ω unread is still unread), "top" (a Capital), "no_fuel"
+    (Ω = 0) or "ok".
+  - `su` = ⌈gap ÷ Ω⌉.
+  - Other functions:
+    - `su_with(r, extra)` and `fuel_for(r, su)`: the Ω that brings the rising within N Su (+k Ω costs k × Entropy wei of
+      Fornax; for WP 21.5).
+    - `crossed(before, after)`: the tier risen to, or -1 (for WP 21.3).
+    - `line` / `detail` / `sign_line` / `gives` / `compass_mark`.
+  - The chain facts behind it: a Su adds Ω = ⌊Fornax(QING) ÷ Entropy⌋ to the town's Hypobar, the same for everyone
+    (§4). Bars only grow. The total is Σ YUE.Bar(QING).Hypobar over known players, a floor. Tiers: Outpost 1,
+    Settlement 10⁴, Town 10⁶, City 10⁸, Capital 10⁹ (`Development.TIERS`).
+- **Where it shows.** Four places, all territory state, the same for every viewer:
+  - **Top of the tracker.** "▲ HoneyPot rises to a Town in 9 Su", warm gold. Pale orange when it needs fuel: "Qingston
+    needs fuel to rise to a City". Muted when unread: "…: next rising —".
+    - It is PlayLoop's "tier" goal, which `ActTracker._show_rise` lifts out of the goal list.
+    - It is never trimmed. It stays when the tracker is folded or the HUD is compact.
+    - The tooltip gives the numbers, their source, what the next tier builds (`gives`) and the tier table.
+  - **Under the Heart.** `TerritoryCore.set_rising`, two Label3D at `RISE_Y` 8.4 m. The title is `sign_title`
+    ("▲ RISES TO A TOWN IN 9 SU", 80 px): short enough to fit over the Room, and big enough that `LegibleLabels` keeps it
+    to ≈ 53 m (at 40 px it ended at 30 m). Under it, `sign_line` with its block ("555,211 Hypobar to go · Ω 63,372 a Su ·
+    block …", 26 px, read up close). The town's name is on the Room's own sign below.
+  - **On the compass.** "CORE ▲9" (`compass_mark`; "▲" alone past 999 Su, nothing at no fuel or the top). `/go core`
+    matches the place name's first word.
+  - **On the HUD card.** The TIER row uses the same maths.
+- **No second reader.** `TerritoryState` already reads Ω and the board in one Multicall at one block every ~10 s, and
+  `territory_v2._show_rising` runs on its `changed`. Other towns' risings (the season, fuel, the stuck list) come from
+  `Opportunities` in 21.4–21.5.
+- **Tests.** `tests/test_town_rise.gd`: HoneyPot 9 Su; Qingston no fuel; a Capital; Illinois Coin's fuel; Wild → an
+  Outpost; crossed; the sign and the compass. `tests/test_play_loop.gd`: the goal's line, detail, state and name.
+- **Shot.** `--qing=0x400b55bd0859954d673aba0f5e350d78d8a885ac` (HoneyPot, the player's view) and `--view=core`.
+
+## 134. Stoke (2026-12-09, WP 21.2)
+
+N Su at one QING in one signature, so a town's rising is reachable in one move: HoneyPot's 9 Su to a Town is one
+"Sign 9 Su".
+
+- **Checked on chain (2026-12-09, HoneyPot, the test wallet, eth_call/eth_estimateGas only):**
+  - A Su through Multicall3 credits tx.origin. The signer's bars grow and each Su's YUE reaction goes YUE → their wallet.
+  - In one batch each Su adds exactly Ω to Hypobar (9 in a row: 63,372 each). Epibar differs from one Su to the next.
+  - Gas: one Su sent alone ≈ 823k. Through Multicall3 ≈ 841k for the first and ≈ 457k for each one after (warm
+    storage): 5 ≈ 2.67M, 9 ≈ 4.49M, 25 ≈ 11.8M, under the block's 45M.
+- **`Stoke`** (`scripts/state/stoke.gd`, pure; `MAX` 25):
+  - `tx(qing, n)`: Multicall3 `aggregate3` of `CHEON.Su(qing)` n times, allowFailure false.
+  - `verify(to, data, qing, n)`: to Multicall3; one canonical batch; ≤ MAX calls; each one CHEON, exactly
+    `Su(qing)`, allowFailure false; the count asked for.
+  - `su_of(to, input)`: {qing, n} from a plain Su or a stoke. `TowerEtch.su_qing` uses it, so a stoke counts as a Su
+    here.
+  - `choices(rise, town, me)`: which N to offer.
+    - The rising, when it is 2…25 Su.
+    - Passing the player above you, when that is 2…25 Su.
+    - Equal N's merge ("… rises to a Town · you pass #1 here").
+    - Otherwise 5 Su, when the town is read and a Su adds something. No fuel or unread: nothing.
+  - `reactions(receipt, yue, wallet)`: the receipt's Transfer YUE → wallet emitted by your YUE, one a Su (§87).
+  - `outcome(return_data, …)`: the simulation's last Su return; one failed call means no outcome.
+- **`Multicall.decode_calls(data)`**: an aggregate3's calls, or [] unless the data is their one canonical encoding
+  (decoded, re-encoded, compared).
+- **`Wallet.call_refusal`** now checks every call inside an aggregate3 (SECURITY_AUDIT.md "Batches and the stoke"). A
+  batch that is not canonical is refused, and so is a batch inside a batch.
+- **`Moves.stoke_preview(wallet, yue, qing, n, rise)`**: Bar(qing) and the batch in one Multicall from the wallet at one
+  block. Multicall3 calls itself, and CHEON still sees tx.origin = the wallet.
+  - Lines: +Hypobar (N × Ω), +Epibar (from the simulation), +N YUE, your bars after, the town's total before → after
+    (and "rises to a Town" when `TownRise.crossed` says so), gas.
+  - Multicall3 hides the inner revert ("call failed"), so a failed stoke runs one Su's simulation to name the reason.
+- **`CoreActions.open_stoke(n)` / `_do_stoke`**:
+  - The Su panel's second button, "Stoke ×9: HoneyPot QING rises to a Town", opens it. So do `/su 9` and `/stoke 9`
+    (an alias of su; RoomVerbs keeps six verbs a place). The stoke panel's second button offers the other choice.
+  - `Stoke.verify` runs again just before `Wallet.send`. Then `tx_mismatch` on the mined transaction, the receipt's
+    YUE reactions counted against N (a different count turns the status gold, never hidden), and the bars re-read at
+    the receipt's block.
+  - It emits `su_measured` like a Su, so the celebrations, the activity feed and the journey's stamp are the same.
+- **Tests.** `tests/test_stoke.gd`: the batch, every refusal, `su_of` and the tower etching, the choices, the reactions,
+  the outcome, and the wallet's batch check.
+- **Shots.** `--view=hud --open=su|stoke --session=0x… --qing=0x…` (a preview: simulated, nothing signed).
+
+
+## 135. The rising (2026-12-09, WP 21.3)
+
+A town's history is in the chain, not only in what this computer happened to see.
+
+- **Bars only grow, so a town's total over a fixed set of players never falls.** The first block where it reached a
+  tier's line is found exactly by halving a block range: about 25 reads at past blocks from `Risings.LOW_BLOCK`
+  (17,000,000, before PulseChain's fork), fewer from the tier below's block. The block's own transactions then name
+  the Su that did it: a plain `CHEON.Su(q)` or a stoke (`Stoke.su_of`), from a known player.
+  - Checked 2026-12-09 twice, by a Python bisect and by `tools/live_risings.gd`. HoneyPot reached Outpost at block
+    26,906,059 and Settlement at block 26,913,426 (1,185 → 64,557: one Su of Ω 63,372), both by 0xb15c…9cd99 (tx
+    0xe6b0…6b76 for Settlement). 28 s for both.
+- **`Risings`** (`scripts/state/risings.gd`, pure):
+  - `mid`, `missing`, `threshold`.
+  - `su_in(txs, qing, known)`: the block's Su at this QING from known players.
+  - `record`: the first one named, others counted ("+1 in the same block"). No known player's Su gives "raiser —".
+  - `line` (the plaque) and `moment` (the banner: "HONEYPOT QING ROSE TO A TOWN" / "block … · by you").
+  - The book: `user://risings.cfg`, a section per QING. Mined history never changes, so a found rising is kept for good.
+- **`RisingRead`** (`scripts/state/rising_read.gd`):
+  - `total_at(calls, block)`: one Multicall of every known player's `YUE.Bar(q)` at that block. A YUE with no code yet
+    answers empty, which is 0: it had no bar then. A revert or a failed chunk is null, never 0.
+  - `fill(qing, total_now, head, players, book, floor_block, book_path)`: halves for each missing tier, reads
+    `eth_getBlockByNumber(full)`, keeps each rising.
+  - It stops at the first failed read and keeps nothing half-found. If the floor block was already past the line, it
+    starts again from `LOW_BLOCK`.
+- **In the town** (`territory_v2._show_rising` → `_find_risings`):
+  - The first live read of a visit fills the book in the background and draws the plaque (`TerritoryCore.set_plaque`:
+    "RISINGS" and one `Risings.line` a tier). It is a fixed sign on the wall panel right of the Room's door
+    (`PLAQUE_DEG` 54°). Raisers' chain names come from `Net.names`, and the plaque is redrawn when one resolves.
+  - A tier crossed between two live reads (`TownRise.crossed`) is the moment. The fill from the earlier read's block
+    finds its block and raiser. Then `hud.celebrate("… ROSE TO A TOWN", "block … · by you|<name>")`, the Heart's pulse
+    and cascade, and the cue "rising".
+  - If the reads fail, the banner says "between blocks A and B · raiser —": a crossing seen between two live reads is
+    itself a fact.
+  - A crossing seen while the book is still filling waits its turn (`_risings_pending`).
+  - The rebuild at the new tier was already there (`_set_development` on the live total).
+- **Not yet:** a shipped snapshot of every town's risings (the plaque is "—" for the first ≈ 30 s of a first visit). A
+  tool like `update_snapshot.gd` could write it.
+- **Tests.** `tests/test_risings.gd`: the halving (HoneyPot's block in ≤ 25 reads), missing tiers and lines, the
+  block's Su (a stoke counts, an unknown player's doesn't), the plaque line, the moment's words, the book.
+- **Check.** `tools/live_risings.gd [-- --qing=0x…]` (read-only, a throwaway book). **Shots:** `--view=plaque`,
+  `--view=rising` (the plaza facing the door), `--rising-replay` (the latest real rising's moment again, marked
+  "replay").

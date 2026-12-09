@@ -14,6 +14,9 @@ extends Node3D
 const DOOR_SHADER := preload("res://assets/shaders/door_field.gdshader")
 const PYLON_GAP := 9.0
 const ROOM_RADIUS := 6.0
+const RISE_Y := 8.4  ## the rising sign, under the Heart (at 11 m) and over the Room's crown
+const PLAQUE_DEG := 54.0  ## the risings plaque: the wall panel right of the door (the door faces +Z, 90°)
+const SEASON_DEG := 126.0  ## the season's board: the wall panel left of the door
 const WELL_RADIUS := 17.0
 const WELLS := [
 	{"key": "fornax", "label": "FORNAX", "what": "Hypobar per Su (Ω)", "color": Color("#ffb070"), "angle": 210.0},
@@ -25,6 +28,11 @@ var params: Dictionary = {}
 var territory: Dictionary = {}
 var base_y := 0.0
 var heart: HeartOrrery
+var _rise_sign: Label3D  ## WP 21.1: the town's next rising (set_rising)
+var _rise_sub: Label3D
+var _plaque: Label3D  ## WP 21.3: the town's risings (set_plaque)
+var _season_board: Label3D  ## WP 21.4: the season's race (set_season_board)
+var _pennant: Node3D  ## WP 21.4: an ended season's winner (set_pennant)
 var door_material: ShaderMaterial
 var _wells := {}  # key → {column: MeshInstance3D, label: Label3D, mat: StandardMaterial3D}
 var _t := 0.0
@@ -243,6 +251,111 @@ func _build_room(tint: Color) -> void:
 	tag.position = Vector3(0.0, 4.86, ROOM_RADIUS + 0.42)  # under the name: above it, the beacons speak
 	tag.billboard = BaseMaterial3D.BILLBOARD_DISABLED
 	room.add_child(tag)
+
+
+## The town's next rising, hung under the Heart (WP 21.1): TownRise.sign_title (80 px: LegibleLabels keeps it to ≈ 53 m)
+## and its numbers with their block (read up close). Territory state only, the same for every viewer. "" hides it.
+func set_rising(text: String, sub: String, tint: Color) -> void:
+	if _rise_sign == null:
+		_rise_sign = _label("", 80)
+		_rise_sign.name = "RisingSign"
+		_rise_sign.position = Vector3(0.0, RISE_Y, 0.0)
+		add_child(_rise_sign)
+		_rise_sub = _label("", 26)
+		_rise_sub.name = "RisingSub"
+		_rise_sub.modulate = DeepFieldTheme.MUTED
+		_rise_sub.position = Vector3(0.0, RISE_Y - 0.72, 0.0)
+		add_child(_rise_sub)
+	_rise_sign.text = "▲ " + text if text != "" else ""
+	_rise_sign.modulate = tint
+	_rise_sub.text = sub if text != "" else ""
+	_rise_sign.visible = text != ""
+	_rise_sub.visible = text != ""
+
+
+## The town's risings (WP 21.3) on a plaque on the Room's wall right of the door: a fixed sign that belongs to the building
+## (Risings.line each; the chain's history, the same for every viewer). [] shows the title and "—".
+func set_plaque(lines: Array) -> void:
+	if _plaque == null:
+		_plaque = _wall_sign("RisingsPlaque", PLAQUE_DEG)
+		_plaque.modulate = DeepFieldTheme.INK.lerp(ActTracker.RISE_COLOR, 0.35)
+	_plaque.text = "RISINGS\n" + ("\n".join(lines) if not lines.is_empty() else "—")
+
+
+## The season's board (WP 21.4) on the Room's wall left of the door, mirroring the risings plaque: SeasonRace.title and
+## board lines (the towns' Motivation this season, read at their blocks). A fixed sign; the same for every viewer.
+func set_season_board(title: String, lines: Array) -> void:
+	if _season_board == null:
+		_season_board = _wall_sign("SeasonBoard", SEASON_DEG)
+		_season_board.modulate = DeepFieldTheme.INK.lerp(DeepFieldTheme.ICE, 0.35)
+	_season_board.text = title + "\n" + ("\n".join(lines) if not lines.is_empty() else "—")
+
+
+## A small sign on the wall panel at `deg` (90° = the door), facing out, text starting at the panel's left edge.
+func _wall_sign(nm: String, deg: float) -> Label3D:
+	var l := _label("", 22)
+	l.name = nm
+	l.pixel_size = 0.006
+	l.billboard = BaseMaterial3D.BILLBOARD_DISABLED
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	l.vertical_alignment = VERTICAL_ALIGNMENT_TOP
+	var a := deg_to_rad(deg)
+	var dir := Vector3(cos(a), 0.0, sin(a))
+	# Its text runs along its own +X = (dir.z, 0, −dir.x); a left-aligned Label3D starts at its position.
+	l.position = dir * (ROOM_RADIUS + 0.12) + Vector3(0.0, 2.9, 0.0) - Vector3(dir.z, 0.0, -dir.x) * 1.5
+	l.rotation.y = atan2(dir.x, dir.z)
+	add_child(l)
+	return l
+
+
+## The pennant of an ended season's winner (WP 21.4) over the Room: a pole and a lit pennant in the rising's gold, and
+## its words ("WON season 281 · Quiet Lattice"). From the race's reads at their blocks; "" takes it down.
+func set_pennant(words: String) -> void:
+	if words == "":
+		if _pennant:
+			_pennant.queue_free()
+			_pennant = null
+		return
+	if _pennant == null:
+		_pennant = Node3D.new()
+		_pennant.name = "SeasonPennant"
+		_pennant.position = Vector3(0.0, 4.9, -ROOM_RADIUS * 0.55)
+		add_child(_pennant)
+		var pole := MeshInstance3D.new()
+		var cyl := CylinderMesh.new()
+		cyl.top_radius = 0.05
+		cyl.bottom_radius = 0.05
+		cyl.height = 4.2
+		pole.mesh = cyl
+		pole.position.y = 2.1
+		var pm := StandardMaterial3D.new()
+		pm.albedo_color = Color(0.75, 0.78, 0.85)
+		pm.metallic = 0.9
+		pm.roughness = 0.3
+		pole.material_override = pm
+		_pennant.add_child(pole)
+		var flag := MeshInstance3D.new()
+		var st := SurfaceTool.new()
+		st.begin(Mesh.PRIMITIVE_TRIANGLES)
+		for v in [Vector3(0.05, 4.1, 0.0), Vector3(0.05, 3.0, 0.0), Vector3(2.0, 3.55, 0.0)]:
+			st.add_vertex(v)
+		st.generate_normals()
+		flag.mesh = st.commit()
+		var fm := StandardMaterial3D.new()  # lit, not a flat unshaded sheet (LEARNINGS §59)
+		fm.albedo_color = ActTracker.RISE_COLOR
+		fm.emission_enabled = true
+		fm.emission = ActTracker.RISE_COLOR
+		fm.emission_energy_multiplier = 0.35
+		fm.cull_mode = BaseMaterial3D.CULL_DISABLED
+		fm.roughness = 0.6
+		flag.material_override = fm
+		_pennant.add_child(flag)
+		var l := _label("", 30)
+		l.name = "Words"
+		l.modulate = ActTracker.RISE_COLOR
+		l.position = Vector3(0.0, 4.55, 0.0)
+		_pennant.add_child(l)
+	(_pennant.get_node("Words") as Label3D).text = words
 
 
 ## Door state from the room's admission rules (WP 5.3): closed when a cover applies.

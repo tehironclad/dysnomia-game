@@ -4,11 +4,14 @@ extends PanelContainer
 ## them, the same ones the beacons mark) and the personal goals, each goal
 ## from chain reads and saying so on hover. Unread values show "—".
 ## The last line is today's challenge (DailyRun: the day's game, your tries, time left; local facts).
+## The first line, under the title, is the town's next rising (WP 21.1): what everyone here is building toward.
 
 const SHOW_ACTS := 3
 ## Plain words first: what each act gives (the calls are in the tooltip and the Guide).
 const REWARDS := "Su at a pylon: your bar here grows, +1 YUE · the Room: your words on the chain · Beat at the Heart: the land's heartbeat, yours"
 const SHOW_GOALS := 2  # the rest: the Steward at the Core, and the guide
+const RISE_COLOR := Color("#ffd27a")   # a town that a Su raises
+const FUEL_COLOR := Color("#ff9e6b")   # a town that needs fuel first (Ω = 0)
 
 var _acts: VBoxContainer
 var _goals: VBoxContainer
@@ -18,6 +21,7 @@ var _daily_t := 0.0
 var _exped: Label  ## Daily Expeditions (Expeditions; LEARNINGS §62)
 var _meet: Label  ## WP 15.2: the soonest meeting called in your rooms (Alerts.meetings_now)
 var _errand: Label  ## WP 20.11: your party's errand here (Errand.status_line)
+var _rise: Label  ## WP 21.1: the town's next rising (TownRise.line), the top line; kept when folded or compact
 var _why: Label
 var _compact := false
 var _head: Label
@@ -128,6 +132,14 @@ func _ready() -> void:
 			set_folded(not folded, true)
 			accept_event())
 	v.add_child(head)
+	_rise = Label.new()
+	_rise.name = "Rising"
+	_rise.add_theme_font_size_override("font_size", DeepFieldTheme.FS_SMALL)
+	_rise.add_theme_color_override("font_color", RISE_COLOR)
+	_rise.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_rise.mouse_filter = Control.MOUSE_FILTER_PASS
+	_rise.visible = false
+	v.add_child(_rise)
 	_meet = Label.new()
 	_meet.name = "Meeting"
 	_meet.theme_type_variation = "MonoLabel"
@@ -189,7 +201,7 @@ func _ready() -> void:
 	_exped.tooltip_text = "Daily Expeditions: three tasks a UTC day from her Specimen Book, the same for everyone (picked by the first block after 00:00 UTC). Done by going there today; days in a row are your streak."
 	v.add_child(_exped)
 	for c in v.get_children():
-		if c != head:
+		if c != head and c != _rise:  # the rising stays when folded: it is the town's goal
 			_body.append(c)
 	var cfg = get_node_or_null("/root/Config")
 	set_folded(bool(cfg.get("acts_folded")) if cfg != null else false, false)
@@ -310,6 +322,22 @@ func _show_errand() -> void:
 	_fit.call_deferred()
 
 
+## The town's next rising (WP 21.1): PlayLoop's "tier" goal, {} hides it.
+func _show_rise(g: Dictionary) -> void:
+	if _rise == null:
+		return
+	if g.is_empty():
+		_rise.text = ""
+		_rise.visible = false
+		return
+	var st := String(g.get("state", ""))
+	_rise.text = "▲ " + String(g["text"])
+	_rise.add_theme_color_override("font_color", RISE_COLOR if st == "ok" or st == "top" else (FUEL_COLOR if st == "no_fuel" else DeepFieldTheme.MUTED))
+	_rise.tooltip_text = "%s\n%s\n%sA Su here adds Ω to the town's Hypobar. Tiers: Outpost 1 · Settlement 10,000 · Town 1,000,000 · City 100,000,000 · Capital 1,000,000,000 Hypobar." % [
+		String(g.get("detail", "")), String(g.get("source", "")), String(g.get("gives", "")) + "\n" if String(g.get("gives", "")) != "" else ""]
+	_rise.visible = true
+
+
 static func _clear(box: Container) -> void:
 	for c in box.get_children():
 		c.queue_free()
@@ -318,6 +346,13 @@ static func _clear(box: Container) -> void:
 func show_loop(acts: Array, goals: Array, block: int) -> void:
 	_clear(_acts)
 	_clear(_goals)
+	goals = goals.duplicate()
+	_show_rise({})
+	for i in goals.size():
+		if String(goals[i]["key"]) == "tier":
+			_show_rise(goals[i])
+			goals.remove_at(i)
+			break
 	var n := 0
 	for a in acts:
 		if n >= SHOW_ACTS or a["kind"] == "well":

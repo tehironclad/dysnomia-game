@@ -43,6 +43,7 @@ const SEL_INCREASE_ALLOWANCE := "0x39509351"
 const SEL_SET_APPROVAL_FOR_ALL := "0xa22cb465"
 const SEL_OPT_IN := "0xfcfcea45"  ## CHAN.OptIn(address,bool): only ever sent with false (WP 20.1)
 const SEL_TRANSFER_YUE := "0x2621e0f8"  ## CHAN.TransferYue(address,address): never sent
+const SEL_AGGREGATE3 := "0x82ad56cb"  ## Multicall3.aggregate3: every call inside is checked as if sent alone (WP 21.2)
 ## The only texts sign_message signs: the game server's sign-in and the wallet test.
 ## Anything else (a login challenge for another site, an order, a permit) is refused
 ## before the wallet sees it, whoever asked for it.
@@ -361,6 +362,19 @@ static func tx_mismatch(sent: Dictionary, want: Dictionary) -> String:
 static func call_refusal(data: String) -> String:
 	var d := data.strip_edges().to_lower()
 	var sel := d.left(10)
+	if sel == SEL_AGGREGATE3:
+		# A batch (room lines, a stoke): the refusals hold for every call inside it, and its encoding must be the
+		# one canonical encoding of those calls, so what is checked is what is signed.
+		var inner := Multicall.decode_calls(d)
+		if inner.is_empty():
+			return "a malformed batch (Multicall3.aggregate3)"
+		for c in inner:
+			if String(c["data"]).left(10) == SEL_AGGREGATE3:
+				return "a batch inside a batch is never asked for"
+			var r := call_refusal(String(c["data"]))
+			if r != "":
+				return "inside a batch: " + r
+		return ""
 	if sel == SEL_SET_APPROVAL_FOR_ALL:
 		return "setApprovalForAll (it would hand over a whole collection) is never asked for"
 	if sel == SEL_TRANSFER_YUE:

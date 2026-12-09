@@ -838,6 +838,15 @@ func _frame(view: String) -> void:
 		camera.position = Vector3(0.0, core_h + 1.9, 1.6)
 		camera.look_at(Vector3(0.0, core_h + 1.7, -TerritoryCore.ROOM_RADIUS))
 		camera.fov = 62.0
+	elif view == "plaque":  # the Room's risings plaque, right of the door (WP 21.3)
+		var pd := Vector3(cos(deg_to_rad(TerritoryCore.PLAQUE_DEG)), 0.0, sin(deg_to_rad(TerritoryCore.PLAQUE_DEG)))
+		camera.position = pd * (TerritoryCore.ROOM_RADIUS + 3.6) + Vector3(0.0, core_h + 2.3, 0.0)
+		camera.look_at(pd * TerritoryCore.ROOM_RADIUS + Vector3(0.0, core_h + 2.5, 0.0))
+		camera.fov = 60.0
+	elif view == "rising":  # from the plaza, facing the Room's door: the rising sign under the Heart, the plaque (WP 21.1/21.3)
+		camera.position = Vector3(4.0, core_h + 2.0, 30.0)
+		camera.look_at(Vector3(0.0, core_h + 6.5, 0.0))
+		camera.fov = 60.0
 	elif view == "heart":  # the Heart close: its rings carry her six lines, broken or solid (WP 19.1)
 		var hp := core.heart.global_position if core.heart else Vector3(0.0, core_h + 11.0, 0.0)
 		camera.global_position = hp + Vector3(3.2, 2.4, 7.6)
@@ -1026,6 +1035,12 @@ func _frame(view: String) -> void:
 
 
 var _ticked_block := -1
+var _rise_mark := ""  ## WP 21.1: the compass's mark at the Core ("▲9"), TownRise.compass_mark
+var _rise_prev = null  ## WP 21.3: the last live total (BigInt) and its block: a tier crossed since is the moment
+var _rise_prev_block := -1
+var _risings_busy := false
+var _risings_tried := false
+var _risings_pending: Array = []
 
 
 ## Shared territory state → the world (same for every viewer).
@@ -1041,6 +1056,7 @@ func _on_state_changed() -> void:
 	core.set_well("tethys", state.tethys)
 	if state.cover_charge.has_value():
 		core.set_door_closed(not BigInt.is_zero(BigInt.coerce(state.cover_charge.value)))
+	_show_rising()
 	var reactors: int = int(state.reactors.value) if state.reactors.has_value() else 0
 	terrain.set_activity(0.85 + 0.15 * minf(1.0, reactors / 8.0), state.lit_bands())
 	if state.total_hypobar.has_value():
@@ -1257,8 +1273,109 @@ func _add_bog() -> void:
 
 
 ## The compass strip's places (world x, z): the Core and every door and building.
+## The town's next rising (WP 21.1, TownRise) from this territory's state: the sign under the Heart and the compass's
+## mark at the Core. The same for every viewer; unread shows "—", never a guess.
+func _show_rising() -> void:
+	var r := TownRise.of(BigInt.coerce(state.total_hypobar.value) if state.total_hypobar.has_value() else null,
+		BigInt.coerce(state.omega.value) if state.omega.has_value() else null)
+	var st := String(r["state"])
+	core.set_rising(TownRise.sign_title(r), TownRise.sign_line(r, state.block),
+		ActTracker.RISE_COLOR if st == "ok" or st == "top" else (ActTracker.FUEL_COLOR if st == "no_fuel" else DeepFieldTheme.MUTED))
+	var mark := TownRise.compass_mark(r)
+	if mark != _rise_mark:
+		_rise_mark = mark
+		if hud and hud.compass:
+			hud.compass.set_places(_compass_places())
+	# The risings (WP 21.3): the plaque from this computer's book (and the shipped one), filled from the chain once a
+	# visit; a tier crossed between two live reads is the moment, found to its block and celebrated.
+	if state.total_hypobar.has_value() and state.block > 0:
+		var now := BigInt.coerce(state.total_hypobar.value)
+		if _rise_prev_block > 0 and TownRise.crossed(_rise_prev, now) >= 0:
+			_find_risings(_rise_prev_block, _rise_prev, now)
+		elif not _risings_tried:
+			_find_risings(Risings.LOW_BLOCK, null, now)
+		_rise_prev = now
+		_rise_prev_block = state.block
+
+
+## Fills the town's risings from the chain (RisingRead) and redraws the plaque. `seen_from` (a total read at `floor`)
+## non-null: the town was seen to cross a tier since that read: the moment, celebrated once found (or, when the reads
+## fail, as "between blocks A and B": a crossing seen between two live reads is itself a fact).
+func _find_risings(floor_block: int, seen_from, now: PackedInt64Array) -> void:
+	if _risings_busy:
+		if seen_from != null:
+			_risings_pending = [floor_block, seen_from, now]  # a crossing while the book fills: its moment comes after
+		return
+	_risings_busy = true
+	var q := String(territory["address"]).to_lower()
+	if not _risings_tried:
+		var net := get_node_or_null("/root/Net")
+		if net and net.get("names") and net.names.has_signal("resolved"):  # a raiser's chain name arrives later
+			net.names.resolved.connect(func(_w): if is_inside_tree(): _show_plaque(Risings.load_book(q)))
+	_risings_tried = true
+	var book := Risings.load_book(q)
+	_show_plaque(book)
+	var head := state.block
+	var res: Dictionary = await RisingRead.fill(q, now, head, Players.all(), book, floor_block)
+	_risings_busy = false
+	if not is_inside_tree():
+		return
+	_show_plaque(book)
+	if seen_from == null and OS.get_cmdline_user_args().has("--rising-replay") and not book.is_empty():
+		_replay_rising(book)  # a shot: the latest real rising's moment again, marked as a replay
+	if not _risings_pending.is_empty():
+		var p: Array = _risings_pending
+		_risings_pending = []
+		_find_risings.call_deferred(p[0], p[1], p[2])
+	if seen_from == null:
+		return
+	var up := TownRise.crossed(seen_from, now)
+	var rec := {}
+	for f in res.get("found", []):
+		if int(f["tier"]) == up:
+			rec = f
+	var town := String(territory.get("name", ""))
+	if rec.is_empty():
+		hud.celebrate("%s ROSE TO %s" % [(town if town != "" else "THE TOWN").to_upper(), TownRise.a_tier(up).to_upper()],
+			"between blocks %s and %s · raiser —" % [TokenFormat.group(str(floor_block)), TokenFormat.group(str(head))], ActTracker.RISE_COLOR)
+	else:
+		var words := Risings.moment(town, rec, Session.wallet, _shown_name)
+		hud.celebrate(words[0], words[1], ActTracker.RISE_COLOR)
+	core.pulse()
+	core.cascade(1.0)
+	Cues.play(self, "rising")
+
+
+## The town's latest recorded rising, celebrated again (its real block and raiser; the line says "replay").
+func _replay_rising(book: Dictionary) -> void:
+	var tiers := book.keys()
+	tiers.sort()
+	var words := Risings.moment(String(territory.get("name", "")), book[tiers[-1]], Session.wallet, _shown_name)
+	while is_inside_tree():  # a shot can't time its frame to the read: the banner comes back every 5 s
+		hud.celebrate(words[0], words[1] + " · replay", ActTracker.RISE_COLOR)
+		core.pulse()
+		core.cascade(1.0)
+		await get_tree().create_timer(5.0).timeout
+
+
+func _shown_name(wallet: String) -> String:
+	var net := get_node_or_null("/root/Net")
+	if net and net.get("names"):
+		return String(net.names.display(wallet))
+	return NetProto.short_wallet(wallet)
+
+
+func _show_plaque(book: Dictionary) -> void:
+	var lines: Array = []
+	var tiers := book.keys()
+	tiers.sort()
+	for t in tiers:
+		lines.append(Risings.line(book[t], _shown_name))
+	core.set_plaque(lines)
+
+
 func _compass_places() -> Array:
-	var out: Array = [{"name": "CORE", "at": Vector2(core.global_position.x, core.global_position.z),
+	var out: Array = [{"name": ("CORE " + _rise_mark) if _rise_mark != "" else "CORE", "at": Vector2(core.global_position.x, core.global_position.z),
 		"far_hint": "%s post" % ControlsHelp.key_of("chat"), "far_m": LeaveMark.FAR_M}]  # WP 15.3
 	if monolith:
 		out.append({"name": "VOID", "at": Vector2(monolith.global_position.x, monolith.global_position.z)})
@@ -1725,7 +1842,10 @@ func _do_verb(verb: String, noun: String) -> String:
 		return "Still arriving: —"
 	match verb:
 		"su":
-			actions.open_su()
+			if noun.is_valid_int() and int(noun) >= 2:  # "/su 9" or "/stoke 9": nine Su in one signature (WP 21.2)
+				actions.open_stoke(mini(int(noun), Stoke.MAX))
+			else:
+				actions.open_su()
 			return ""
 		"beat":
 			actions.open_beat()
@@ -1734,7 +1854,7 @@ func _do_verb(verb: String, noun: String) -> String:
 			var want: String = {"core": "CORE", "room": "CORE", "void": "VOID", "arcade": "ARCADE", "pub": "PUB", "post": "POST",
 				"arena": "ARENA", "swap": "SWAP", "fair": "FAIR", "pad": "PAD", "tower": "TOWER"}.get(noun, noun.to_upper())
 			for p in _compass_places():
-				if String(p["name"]) == want:
+				if String(p["name"]).get_slice(" ", 0) == want:  # "CORE ▲9" is the Core (WP 21.1)
 					_walk_to(String(p["name"]), p["at"])
 					return ""
 			return "No %s in this territory." % noun

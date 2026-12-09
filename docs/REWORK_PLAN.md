@@ -561,7 +561,7 @@ P17 [x] 17.1 [x] 17.2 [x] 17.3 [x] 17.4 [x] 17.5 [x] 17.6 [ ] 17.7 [x] 17.8 [x] 
 P18 [x] 18.1 [x] 18.2 [x] 18.3 [x] 18.4 [x] 18.5 [x] 18.6   (2026-12-09; the "Not yet"s of Phases 15–17, by what they give players)
 P19 [x] 19.1   (2026-12-09; her six lines = the six tiers, from the Whisper hearing: docs/RESEARCH_WHISPER_2026-12-09.md)
 P20 [x] 20.1 [x] 20.2 [x] 20.3 [x] 20.4 [x] 20.5 [x] 20.6 [x] 20.7 [x] 20.8 [x] 20.9 [x] 20.10 [x] 20.11 [x] 20.12 [x] 20.13 [x] 20.14 [x] 20.15 [x] 20.16 [x]   (proposed 2026-12-09; what her files still hold: docs/DESIGN_GAPS_2026-12-09.md)
-P21 [ ] 21.0 [x] 21.1 [ ] 21.2 [ ] 21.3 [ ] 21.4 [ ] 21.5 [ ] 21.6 [ ] 21.7 [ ] 21.8 [ ] 21.9 [ ]   (proposed 2026-12-09; the town rises, a motive from the chain: docs/DESIGN_SEASONS_2026-12-09.md)
+P21 [ ] 21.0 [x] 21.1 [x] 21.2 [x] 21.3 [x] 21.4 [ ] 21.5 [ ] 21.6 [ ] 21.7 [ ] 21.8 [ ] 21.9 [ ]   (proposed 2026-12-09; the town rises, a motive from the chain: docs/DESIGN_SEASONS_2026-12-09.md)
 MT  [x] plays minted, not spent   (2026-12-09, the user's call; LEARNINGS §115: a ticket = the wallet's AFFECTION.Upsilon(code, false), gas only)
 ```
 
@@ -1052,11 +1052,12 @@ what it gives a player to aim for, win or lose. Order: 21.0, 21.1, 21.2, 21.3, 2
 
 - **21.0 Her corrections** [x] (2026-12-09). The msr/rsm calls labelled ours (hers: `VOID.Enter`, "CHO:Join"); her files' disagreement on
   TUP/DUS's banks recorded (her litho plate: TUP west; her Doncamatic + Srung-ma list: TUP at #244, pins 1–2, north; kept).
-- **21.1 The next rising** [ ]. `TownRise` (pure: tier, next threshold, gap, Ω, Su needed, fuel that would cut it, "no fuel")
-  + `TownRiseRead`; the Heart's sign, the HUD tracker's top line, the compass. A goal in every town.
-- **21.2 Stoke** [ ]. N `CHEON.Su(q)` in one Multicall3 transaction (allowFailure false, N ≤ 25, nothing else in it): simulate →
+- **21.1 The next rising** [x] (2026-12-09, LEARNINGS §133). `TownRise` (pure: tier, next threshold, gap, Ω, Su needed, fuel
+  that would cut it, "no fuel"); read by `TerritoryState` (no second reader); the Heart's sign, the tracker's top line, the
+  compass's "CORE ▲9". A goal in every town.
+- **21.2 Stoke** [x] (2026-12-09, LEARNINGS §134). N `CHEON.Su(q)` in one Multicall3 transaction (allowFailure false, N ≤ 25, nothing else in it): simulate →
   sign → receipt (N YUE mints to the wallet) → re-read. A goal reachable in one move.
-- **21.3 The rising** [ ]. A tier crossed after your stoke rebuilds the town in front of you; risings recorded with block and
+- **21.3 The rising** [x] (2026-12-09, LEARNINGS §135; a shipped snapshot of every town's risings is left for later). A tier crossed after your stoke rebuilds the town in front of you; risings recorded with block and
   raiser (yours from the receipt; others' by bisecting totals and the block's Su); the Core's plaque.
 - **21.4 The season** [ ]. `SeasonRace`: every town's Motivation (Hypobar gained since the season's first block, both reads at
   their blocks), your share, the neighbours' line, the pennant on an ended season's winner; the Core's board, the front door.

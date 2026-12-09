@@ -493,6 +493,16 @@
 - Small truths (WP 20.12, LEARNINGS §132): her red foils' four parts on their home gate (`QfnAnatomy.FOILS`; the site's
   `lib/qfn-anatomy.js` too), her Velella's pads by layer (`QfnAnatomy.pad`), her counts on the chip creatures, her 64 under the
   Heart (`HexagramInlay`, this land's ball lit), a Capital's planetary ring (`HeartOrrery`), her 22 shrutis on the EDO strip (`Edo22.shruti`).
+- The next rising (WP 21.1, LEARNINGS §133, `TownRise` pure): "▲ HoneyPot rises to a Town in 9 Su" = ⌈(next tier − Σ Hypobar) ÷ Ω⌉
+  from `TerritoryState`; the tracker's top line (PlayLoop's "tier" goal; never trimmed, kept folded), under the Heart
+  (`TerritoryCore.set_rising`), "CORE ▲9" on the compass; "needs fuel" at Ω 0, "—" unread. Shot `--qing=0x… [--view=heart]`.
+  Stoke (WP 21.2, LEARNINGS §134, `Stoke` pure): N ≤ 25 `CHEON.Su(q)` in one Multicall3 aggregate3 (allowFailure false, nothing
+  else; `Stoke.verify` before the wallet and again before send; `Wallet.call_refusal` checks inside every batch); the Su panel's
+  "Stoke ×9", `/su 9`; proof = the receipt's N YUE reactions + bars re-read. Shot `--view=hud --open=stoke --session=0x…`.
+  The rising (WP 21.3, LEARNINGS §135, `Risings` pure + `RisingRead`): bars only grow, so the block a town reached a tier is found by
+  halving a block range on the known players' total (~25 reads), and that block's Su names the raiser; kept in `user://risings.cfg`;
+  the Room's plaque (`set_plaque`), the moment's banner + cue "rising". Check `tools/live_risings.gd`; shots `--view=plaque|rising
+  [--rising-replay]`.
 - Her six lines (WP 19.1, LEARNINGS §116, `HexagramLines`): the territory's YI hexagram (Entropy mod 64) grows from the bottom,
   tier t lighting t + 1 lines (her six stages by name, `STAGES`); the Heart's rings split for a broken line (`HeartOrrery.arc_tube`),
   the card shows `HexagramGlyph`. Unread = closed rings, "—". Shot `--view=heart [--hide-ui] --qing=0x…`.

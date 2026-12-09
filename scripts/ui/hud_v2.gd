@@ -496,13 +496,12 @@ static func sides_fact(st: TerritoryState) -> Fact:
 static func dev_fact(st: TerritoryState) -> Fact:
 	if not st.total_hypobar.has_value():
 		return st.total_hypobar
-	var t := Development.tier_of(BigInt.coerce(st.total_hypobar.value))
-	var nxt := Development.next_threshold(t)
+	var r := TownRise.of(BigInt.coerce(st.total_hypobar.value), BigInt.coerce(st.omega.value) if st.omega.has_value() else null)
+	var t := int(r["tier"])
 	var su := ""
-	if nxt != "" and st.omega.has_value() and not BigInt.is_zero(BigInt.coerce(st.omega.value)):
-		var need := BigInt.sub(BigInt.from_decimal(nxt), BigInt.coerce(st.total_hypobar.value))
-		su = " · %s Su to %s" % [BigInt.to_decimal(Opportunities.ceil_div(need, BigInt.coerce(st.omega.value))), Development.tier_name(t + 1)]
-	elif nxt != "":
+	if String(r["state"]) == "ok":  # the same maths as the rising (WP 21.1)
+		su = " · %s to %s" % [TownRise.su_words(int(r["su"])), Development.tier_name(int(r["next"]))]
+	elif String(r["state"]) == "no_fuel":
 		su = " · Ω = 0 here: Su adds no Hypobar"
 	return Fact.floor_of("%s%s" % [Development.tier_name(t), su],
 		"tier of Σ YUE.Bar(QING).Hypobar", "known players only", st.block)
