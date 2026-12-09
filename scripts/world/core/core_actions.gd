@@ -247,13 +247,31 @@ func open_beat() -> void:
 
 ## The wagon under the Beat panel, from what Session has read (one probe, one block).
 func _show_wagon() -> void:
-	wagon_view.show_wagon(Wagon.of(Session.readiness, Session.player, Session.wallet))
+	var w := Wagon.of(Session.readiness, Session.player, Session.wallet)
+	wagon_view.show_wagon(w)
 	wagon_view.get_parent().visible = true
+	_show_insect(w)
 
 
 func _on_session_wagon() -> void:
 	if action.is_open() and wagon_view.get_parent().visible:
-		wagon_view.show_wagon(Wagon.of(Session.readiness, Session.player, Session.wallet))
+		var w := Wagon.of(Session.readiness, Session.player, Session.wallet)
+		wagon_view.show_wagon(w)
+		_show_insect(w)
+
+
+## WP 20.8: her instar ladder on the wheels (Instars). RING.Eta() is read (from your wallet, at the wagon's block) only
+## when all four wheels are sound: below that it decides nothing.
+func _show_insect(w: Dictionary) -> void:
+	var beat = Session.moves.beat if Session.moves != null else null
+	var wallet := Session.wallet
+	var b := int(w.get("block", -1))
+	var eta := InstarRead.cached(wallet, b)
+	wagon_view.show_insect(Instars.of(w, eta, beat))
+	if eta.is_empty() and wallet != "" and Wagon.count(w.get("wheels", []))["sound"] == 4:
+		eta = await InstarRead.read(wallet, b)
+		if is_inside_tree() and Session.wallet == wallet:
+			wagon_view.show_insect(Instars.of(w, eta, beat))
 
 
 ## A wheel's fix: the game's own panels, preset to the token (ReactorMoves); they keep the write rule.

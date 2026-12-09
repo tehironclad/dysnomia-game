@@ -471,6 +471,11 @@
   Odoiporikon = the climb up her 40 = 8 × 5 landings); "no line says 'X' in blocks A–B" only when all was read, else "the rest —".
   A found line is quoted into the chat bar (you post it) or kept in the pack; the word book (`WordBook`, this computer: caught,
   written at your line's receipt, carried to another QING). Shot `--qing=0x… --seek=<word> [--seek-pick=0 --seek-carry]`.
+- Life by your contracts (WP 20.8, LEARNINGS §128): her instar ladder on the wagon (`Instars` pure + `InstarRead`: a sound wheel =
+  a moult ×1.26, L5 chrysalis on `RING.Eta()` from = wallet with Iota and Chao ≠ 0, L6 imago on a Beat proven by its receipt; drawn
+  under `WagonView`), her brood #28–#35 (`Brood`: one real read per member, unread "—", #31 dark (GWAT), the crown only at six E5s)
+  and her mineral cabinet (`MineralCabinet`) on the identity card (`BroodTile`). Shots `--view=hud --open=beat --session=0x…`,
+  `--open=identity --session=0x… --scroll=N`.
 - Her six lines (WP 19.1, LEARNINGS §116, `HexagramLines`): the territory's YI hexagram (Entropy mod 64) grows from the bottom,
   tier t lighting t + 1 lines (her six stages by name, `STAGES`); the Heart's rings split for a broken line (`HeartOrrery.arc_tube`),
   the card shows `HexagramGlyph`. Unread = closed rings, "—". Shot `--view=heart [--hide-ui] --qing=0x…`.

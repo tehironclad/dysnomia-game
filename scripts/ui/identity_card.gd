@@ -22,6 +22,9 @@ var _body_row: HBoxContainer
 var _body_title: Label
 var _body_text: Label
 var _sigil_lau := ""
+var brood_view: BroodTile  ## WP 20.8: her brood #28–#35 and her mineral cabinet
+var _brood_box: VBoxContainer
+var _brood_text: Label
 var name_view: NameTurtleTile  ## WP 17.8: your LAU's Username drawn by her S# turtle (NameTurtle)
 var _name_box: VBoxContainer
 var _name_title: Label
@@ -196,6 +199,23 @@ func _init() -> void:
 	_name_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_name_box.add_child(_name_text)
 	_name_box.visible = false
+	# Your brood (WP 20.8, LEARNINGS §128): her plates #28–#35 grown by your contracts' reads, and her mineral cabinet.
+	_brood_box = VBoxContainer.new()
+	_brood_box.add_theme_constant_override("separation", 4)
+	col.add_child(_brood_box)
+	var btitle := Label.new()
+	btitle.theme_type_variation = "MonoLabel"
+	btitle.add_theme_font_size_override("font_size", DeepFieldTheme.FS_CAPTION)
+	btitle.text = "YOUR BROOD · HER PLATES #28–#35 · HER MINERAL CABINET"
+	_brood_box.add_child(btitle)
+	brood_view = BroodTile.new()
+	_brood_box.add_child(brood_view)
+	_brood_text = Label.new()
+	_brood_text.theme_type_variation = "MutedLabel"
+	_brood_text.add_theme_font_size_override("font_size", DeepFieldTheme.FS_CAPTION)
+	_brood_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_brood_box.add_child(_brood_text)
+	_brood_box.visible = false
 	var hrow := HBoxContainer.new()
 	col.add_child(hrow)
 	var hl := Label.new()
@@ -405,6 +425,7 @@ func refresh() -> void:
 		_pkg_row.visible = false
 		_body_row.visible = false
 		_name_box.visible = false
+		_brood_box.visible = false
 		_name_for = "~"
 		for k in _bodies:
 			_bodies[k]["detail"].text = "—"
@@ -437,6 +458,7 @@ func refresh() -> void:
 	_load_package(ps)
 	_load_body(ps)
 	_load_name(ps)
+	_load_brood(ps)
 	var mo = Moiety.of_bars(Session.bars, Session.bars_block)
 	var side_line := "side   —" if mo == null else "side   %s%s\n       Σ Hypobar %s vs Σ Epibar %s, block %d" % [Moiety.label(mo.side),
 		(" (" + String(Moiety.WHAT[mo.side]) + ")") if String(mo.side) != "" else "", TokenFormat.group(BigInt.to_decimal(mo.hypo)),
@@ -545,6 +567,27 @@ func _load_body(ps: PlayerState) -> void:
 
 ## Your name, drawn (WP 17.8): the Username your LAU returned at the player read's block, walked by her turtle. A
 ## LAU with no Username (or none read) draws nothing.
+## WP 20.8: her brood and cabinet from what Session has read (no reads here; each row says its source and block).
+func _load_brood(ps: PlayerState) -> void:
+	var b := Brood.of(Brood.facts_from(ps, Session.record, Session.moves, Session.bars, Session.bars_block))
+	var names := {}
+	for q in Session.bars:
+		var t: Dictionary = Registry.get_territory(String(q))
+		if not t.is_empty():
+			names[q] = String(t.get("name", ""))
+	var d := MineralCabinet.of(ps, Session.bars, Session.bars_block, names)
+	brood_view.show_brood(b, d)
+	var lines: PackedStringArray = [String(b["line"])]
+	for e in b["members"]:
+		lines.append(Brood.row_line(e))
+	lines.append("Her cabinet (Leonhard 1826 Oryktognosie, TSVOS Vol. 9):")
+	for e in d:
+		lines.append(MineralCabinet.line_of(e))
+	lines.append("Hers: the eight specimens and their stages (E0 180‰ … E5 1000‰), the four minerals. Ours: which read grows each, the thresholds, the drawings.")
+	_brood_text.text = "\n".join(lines)
+	_brood_box.visible = true
+
+
 func _load_name(ps: PlayerState) -> void:
 	_name_box.visible = ps.has_lau()
 	if not ps.has_lau():

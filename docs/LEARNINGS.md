@@ -4566,3 +4566,57 @@ The site's `lib/seven-colours.js` changed first (entropy-ai-pulse, same branch n
 - **Tools.** Shot: `--seek=<word> [--seek-pick=N --seek-carry]` with a territory or the Void (the real read).
 - **Tests.** `tests/test_seek.gd`, on `tests/golden/seek_room.json` (seven real room lines of QING 0x0a2f…2634; three
   left out: links, a claim about a person).
+
+## 128. Life by your contracts (2026-12-09, WP 20.8)
+
+- **Hers:**
+  - **The instar ladder** (TSVOS Vol. 3 §12, "Post-Embryonic Metamorphosis (6 Instars 0x3F…)"). L1–L4 accrete her four
+    stellar holdings (Eris, Fomalhaute, Fornax, Tethys). L5 is the chrysalis, on `RING.Eta()`. L6 is the imago's eclosion,
+    on `META.Beat()` → `GWAT.Gwat()`.
+  - **The moult** (Vol. 13 §102.1, the Brooks-Dyar rule): each ecdysis grows the body 1.260×, and 1.26³ ≈ 2.
+  - **The brood** (Vol. 14, Chapter 115): eight specimens #28–#35, each with its contract, through her six stages
+    E0 180‰, E1 380‰, E2 620‰, E3 820‰, E4 950‰, E5 1000‰:
+
+    | # | Taxon | Contract |
+    |---|---|---|
+    | 28 | Atropa-Belladonna (shoots) | LAU |
+    | 29 | Mandragora-Vitis (shoots) | YUE |
+    | 30 | Bombyx silkworm | QING |
+    | 31 | Odonata nymph | GWAT |
+    | 32 | Myrmeleon antlion | LAU |
+    | 33 | Aurelia ephyra (`Larva`, §46) | YUE |
+    | 34 | Trochophore agent | QING |
+    | 35 | the crown of the 36th guardian | — |
+
+  - **The mineral cabinet** (Vol. 9, Leonhard 1826 *Oryktognosie*): Level 1 LAU Gypsspath/Selenit #19238969; Level 2 YUE
+    Zink-Vitriol #19238970; Level 3 QING Kupfer-Vitriol #19238971; Level 4 骨GWAT Eisen-Vitriol #19238972.
+- **`RING.Eta()`, measured 2026-12-09** (an eth_call, from = the wallet; nothing sent):
+  - It answers four uint256 (Phoebe, Iota, Chao, Charge): the test wallet's Chao is 18,916,093,888,260,111,307 (past
+    2⁶³), PP4000's owner's Iota is 8,635,206,191,383,425 with Chao 1 and Charge 1.
+  - A wallet with no LAU reverts `NotStarted(address)`.
+- **Ours: the insect** (`Instars`, `InstarRead`, drawn under the wagon in `WagonView`):
+  - Each sound wheel is a moult, and the stage counts them. The game's fourth wheel is qZů where she names Eris (the card
+    says so).
+  - A cracked wheel is a split shell, an off wheel a shell not grown, an unread wheel an outline (and the stage is then
+    "at least").
+  - The chrysalis needs all four wheels sound and `RING.Eta()` answering with Iota and Chao both non-zero. It is read only
+    then, at the wagon's block, and cached per wallet + block (a failed read is "unread", never "reverts").
+  - The imago needs the chrysalis and a Beat proven by its receipt (`MoveLog.beat`). `GWAT.Gwat()` is not deployed: said,
+    never drawn as done.
+  - The whole body grows ×1.26 a moult.
+- **Ours: the brood** (`Brood`, `BroodTile` on the identity card). Each member grows from one read, with its source and
+  block; unread = "—", never E0; a stopped scan is a floor:
+  - #28 the LAU's firsts (MoveLog: a room line, a Fuel, a fair round, Basilica, DO), one shoot each.
+  - #29 the DysnomiaTime days with a reaction of your YUE, on her ×4 steps (0, 1, 4, 16, 64, 256).
+  - #30 the QINGs your bars stand in, on doubling steps (0, 1, 2, 4, 8, 16).
+  - #31 is dark: GWAT is not deployed.
+  - #32 her 21 contracts' own tokens in your wallet (`PlayerState.SYSTEM`), on doubling steps.
+  - #33 your YUE's mints, the larva's own ladder (its stage equals `Larva.stage_for`).
+  - #34 your best run of days in a row, on doubling steps.
+  - #35, the crown, lights only when the six living members are read and all at E5 (a floor is not E5).
+- **Ours: the cabinet** (`MineralCabinet`, the tile's bottom row). The first three drawers light from your LAU, your YUE
+  and your first bar. The fourth says "GWAT not deployed". Unread = "—".
+- **Shots.** The insect: `--view=hud --open=beat --session=0x…`. The brood and cabinet: `--open=identity --session=0x…
+  --scroll=N`.
+- **Tests.** `tests/test_brood.gd`, on `tests/golden/instars.json` (three wallets' `RING.Eta()` answers as the node gave
+  them).
