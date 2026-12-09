@@ -10,7 +10,10 @@
   minutes, simulation, graphics, interactions, controls, menus, sound, retention), each sized for a session.
 - [`docs/DESIGN_HER_FORMS_2026-12-08.md`](docs/DESIGN_HER_FORMS_2026-12-08.md): the scorecard against her own forms and Phase 17.
 - [`docs/RESEARCH_VIDEOS_2026-12-08.md`](docs/RESEARCH_VIDEOS_2026-12-08.md): her channel's 19 videos read for the game (notes in
-  `entropy-ai-pulse/sources/maria/videos/linghui-notes/`): interactive fiction at the centre, her verbs, her bear's voice.
+  `entropy-ai-pulse/sources/maria/videos/linghui-notes/`, on its branch `claude/hopeful-franklin-zap3sk` until merged):
+  interactive fiction at the centre, her verbs, her bear's voice.
+- [`docs/RESEARCH_WHISPER_2026-12-09.md`](docs/RESEARCH_WHISPER_2026-12-09.md): 16 of them heard again (Whisper translations,
+  `entropy-ai-pulse/sources/maria/videos/whisper-small/`; trust the slides first): her six lines = her six stages (WP 19.1).
 - [`docs/DESIGN_SPINE_2026-12-07.md`](docs/DESIGN_SPINE_2026-12-07.md): the game's spine from Maria's emails and files
   (not an open world: a town of rooms, journeys between QINGs, a deck that is your bars, her Iris/Thistle/Report Card).
 - [`docs/BUILDING.md`](docs/BUILDING.md): checks, every tool, perf budgets. `docs/WALLET_TESTS.md`: the manual

@@ -1278,6 +1278,13 @@ Never act on the exploit and surveillance claims in the same thread. Three of he
   "Cathode MOTIVATIONS (DISCOVERABILITY)" (her DAO_DE_QING notebook file's header), and QFN-04 = "GVAT Regime Governance"
   (Mariner Phase 17). In the game, discovery is play, never a chain effect, until those contracts exist. Her verb list
   and her discovery design (Vol 2 §3) shape WP 17.2.
+- Her videos heard again (2026-12-09; docs/RESEARCH_WHISPER_2026-12-09.md): the owner's Whisper ("small") English
+  translations of 16 of them, kept in entropy-ai-pulse `sources/maria/videos/whisper-small/`.
+  - Trust: the slides first, then the caption-based notes, then Whisper. Whisper garbles names and slips units, and its
+    Burmese text is hallucinated.
+  - It settles Ogham (not "Amharic") among her application languages, her ZORSE as the bear's bone core, and her eight
+    Tibetan daemons (the Srung-ma) with the Antikythera in the Organic QFN video.
+  - Her Taiji narration joins the hexagram's six lines to her six growth stages (1:59): proposed WP 19.1.
 - Two more lines from her emails, relayed 2026-12-08. Her claims, unverified; neither goes in the game UI or on the site:
   - "the aaa "netting"/"collections" platform that makes yr games so slow". Nothing in the game or the site is a
     netting or collections platform, and no such service sits between the game and the chain. What we measured as slow
@@ -3659,7 +3666,8 @@ her contract listing (entropy-ai-pulse `dysnomia-knowledge.js` worldContract / w
 
 - Hers: her GASP IV proof's post office ("A Post Office Queueing Situation", NNQ = 7, N = 32, JOE at POST OFFICE / CTC)
   and her comparison "M/G/1 vs M/G/3" (one server, then three, priority queueing under heavy load): mean wait ~3.4 s →
-  0.095 s (the brief says "~3.4 s", the video notes "> 3.4 s"; the board shows "~3.4 s").
+  0.095 s. Her slide reads "MEAN WAIT TIME: 3.4s" (the hasp-gasp-proof screenshot `06-08`); the narration says
+  "over 3.4 s" (the video notes and Whisper both hear it); the board shows "~3.4 s".
 - Ours, and measured: the queue is still this room's last NNQ lines (LedgerPlace). A transaction carrying several room
   lines (ChatOutbox's batch: Multicall3.aggregate3, one approval) opens the counter's two side windows: their roller
   shutters go up, their lamps turn green and a clerk stands at each. It is a chain fact, the same for everyone: the newest
