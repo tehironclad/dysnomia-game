@@ -77,6 +77,7 @@ func _ready() -> void:
 	machine = AntikytheraMachine.new()
 	add_child(machine)
 	machine.build(QfnPackage.of(Registry.get_territory(GameManager.territory_address)).get("edo"))
+	_build_descent()
 	Session.changed.connect(_wind_court)
 	_wind_court()
 	for a in OS.get_cmdline_user_args():
@@ -87,6 +88,8 @@ func _ready() -> void:
 				open_her_game.call_deferred(a.substr(6))
 	if OS.get_cmdline_user_args().has("--crank"):
 		_auto_crank.call_deferred()
+	if OS.get_cmdline_user_args().has("--descent"):  # tools: ride her descent from the deck (live reads), quickly
+		_tool_descent.call_deferred()
 	var rim: Array = []
 	for i in SpeakerEchoes.MAX:
 		var a := deg_to_rad(lerpf(225.0, 315.0, float(i) / float(SpeakerEchoes.MAX - 1)))  # clear of her crank (202°) and the Saros dial (338°)
@@ -314,6 +317,9 @@ func _process(delta: float) -> void:
 	if _riding:
 		_ride_tick(delta)
 		return
+	if _descending:
+		_descent_tick(delta)
+		return
 	if player == null or _side_open() or (chat_ctl and chat_ctl.is_open()) or _near_exit:
 		return
 	var s := _spot_at(player.global_position)
@@ -328,7 +334,7 @@ func _process(delta: float) -> void:
 			"terminal": t = "%s  use the terminal" % k
 			"crank": t = "%s  turn her Antikythera's crank: your nine numbers, one block" % k
 			"lift_down": t = "%s  lift down into her machine" % k
-			"lift_up": t = "%s  lift up to the platform" % k
+			"lift_up": t = "%s  lift up to the platform  ·  %s  on down: her eight landings" % [k, ControlsHelp.key_of("bar_menu")]
 			"lift_call": t = "%s  call the lift" % k
 			"moniac": t = "%s  work her MONIAC's valves: bring her chambers to their heads" % k
 			"court": t = "%s  her Court: wind her bears, the Judge's Beat, dance" % k
@@ -501,12 +507,200 @@ func _ride_tick(delta: float) -> void:
 				info_label.text = "Her Antikythera from below: nine wheels, her MONIAC chambers on their arbors. The plates say what turned each one."
 
 
+# --- Her descent (WP 20.6, Descent): the lift on down under the deck, eight landings, one call each ---------------------
+
+var shaft: DescentShaft
+var _desc_panel: DescentPanel
+var _descending := false
+var _desc_phase := ""       ## down | read | wait | bottom | up
+var _desc_k := -1           ## the landing the car is going to, or at
+var _desc_from := 0.0
+var _desc_to := 0.0
+var _desc_t := 0.0
+var _desc_block := -1       ## pinned when the lift sets off (-2 while asking)
+var _desc_hops: Array = []
+var _desc_yours := {}
+var _desc_fast := false     ## tools: short legs
+const DESC_PAUSE_S := 0.9
+
+
+func _build_descent() -> void:
+	shaft = DescentShaft.new()
+	add_child(shaft)
+	shaft.build(machine.lift_centre(), Edo22.tonic(QfnPackage.of(Registry.get_territory(GameManager.territory_address)).get("edo")))
+	_desc_panel = DescentPanel.new()
+	_panels.add_child(_desc_panel)
+	_desc_panel.up.connect(_descent_up)
+	_desc_panel.strike.connect(_descent_strike)
+
+
+func _start_descent() -> void:
+	_descending = true
+	_desc_hops = []
+	_desc_yours = {}
+	_desc_block = -2
+	shaft.reset()
+	PromptFade.set_text(prompt_label, "")
+	info_label.text = "Her descent: VOID.Nu() → SIU … SHIO.Rod() → SHA. One call at each landing, all at the block pinned now."
+	player.set_physics_process(false)
+	player.velocity = Vector3.ZERO
+	_desc_leg(0)
+	_desc_block = await DescentRead.head()
+
+
+func _desc_leg(k: int) -> void:
+	_desc_k = k
+	_desc_from = machine.lift.position.y
+	_desc_to = DescentShaft.landing_y(k)
+	_desc_t = 0.0
+	_desc_phase = "down"
+
+
+func _desc_car(y: float) -> void:
+	var lc := machine.lift_centre()
+	machine.lift.position = Vector3(lc.x, y, lc.z)
+	if is_instance_valid(player):
+		var at := player.global_position
+		var off := Vector2(at.x - lc.x, at.z - lc.z).limit_length(AntikytheraMachine.LIFT_PAD_R - 0.4)
+		player.global_position = Vector3(lc.x + off.x, y + 0.12, lc.z + off.y)
+
+
+func _descent_tick(delta: float) -> void:
+	_desc_t += delta
+	match _desc_phase:
+		"down", "up":
+			var h := absf(_desc_to - _desc_from)
+			var T := 0.25 if _desc_fast else LandmarkPlan.lift_duration(h)
+			var d := h * minf(_desc_t / T, 1.0) if _desc_fast else LandmarkPlan.lift_travel(minf(_desc_t, T), h)
+			_desc_car(_desc_from + signf(_desc_to - _desc_from) * d)
+			if _desc_t >= T:
+				if _desc_phase == "up":
+					_descent_done()
+				else:
+					_desc_phase = "read"
+					_desc_read_hop(_desc_k)
+		"wait":
+			_desc_car(machine.lift.position.y)
+			if _desc_t >= (0.1 if _desc_fast else DESC_PAUSE_S):
+				if _desc_k + 1 < Descent.HOPS.size():
+					_desc_leg(_desc_k + 1)
+				else:
+					_desc_bottom()
+		_:
+			_desc_car(machine.lift.position.y)
+
+
+func _desc_read_hop(k: int) -> void:
+	while _desc_block == -2 and _descending:
+		await get_tree().process_frame
+	var h := {"ok": false, "address": "", "known": null}
+	if _desc_block >= 0:
+		h = await DescentRead.hop(k, Contracts.VOID if k == 0 else String(_desc_hops[k - 1]["address"]), _desc_block)
+	if not _descending or not is_inside_tree():
+		return
+	_desc_hops.append(h)
+	shaft.show_hop(k, Descent.plaque(k, h, _desc_block), "ok" if bool(h["ok"]) else "none")
+	if not bool(h["ok"]):
+		_desc_bottom()  # the lift stops at the first hop with no answer
+		return
+	_desc_t = 0.0
+	_desc_phase = "wait"
+
+
+func _desc_bottom() -> void:
+	_desc_phase = "bottom"
+	_desc_panel.show_hops(_desc_hops, _desc_block)
+	_desc_panel.show_lights([null, null, null, null, null, null])
+	_desc_panel.show_out([])
+	_desc_panel.open()
+	if Descent.reach(_desc_hops) < Descent.HOPS.size():
+		_desc_panel.set_strikable(false, "The lift stopped at landing %d: no strings to strike." % _desc_hops.size())
+		return
+	info_label.text = "The bottom: YI's SHIO's Rod, a SHA. Her six numbers on the bar; your Rod and Cone strung either side."
+	_desc_panel.set_strikable(false, "Reading her six numbers and your LAU's Rod and Cone at block %d…" % _desc_block)
+	var ns: Array = await DescentRead.lights(_desc_block)
+	if not _descending:
+		return
+	shaft.show_lights(ns)
+	_desc_panel.show_lights(ns)
+	var ps: PlayerState = Session.player
+	var lau := String(ps.lau) if ps != null and ps.has_lau() else ""
+	_desc_yours = await DescentRead.yours(lau, Session.wallet, _desc_block)
+	if not _descending:
+		return
+	_desc_panel.set_strikable(bool(_desc_yours.get("ok", false)), String(_desc_yours.get("why", "")))
+	if bool(_desc_yours.get("ok", false)):
+		_desc_panel.show_out(["Your LAU's Rod %s and Cone %s, read at block %d. Strike one: Pi against its Channel." % [
+			Descent.short(String(_desc_yours["rod"])), Descent.short(String(_desc_yours["cone"])), _desc_block]])
+	_desc_panel.set_pi(_desc_block)
+	if _desc_fast:  # tools: --descent-strike=rod|cone strikes it once the reads are in
+		for a in OS.get_cmdline_user_args():
+			if a.begins_with("--descent-strike="):
+				_descent_strike(a.substr(17), -1)
+
+
+func _descent_strike(which: String, typed_pi: int) -> void:
+	if not bool(_desc_yours.get("ok", false)):
+		return
+	var pi := typed_pi if typed_pi > 0 else _desc_block
+	var sha := String(_desc_yours[which])
+	_desc_panel.show_out(["Striking your %s: React(%d, %d) as a call…" % [which.capitalize(), pi, Contracts.MOTZKIN_PRIME]])
+	var ans: Dictionary = await DescentRead.strike(sha, pi, Contracts.MOTZKIN_PRIME, Session.wallet, _desc_block)
+	if not _descending:
+		return
+	_desc_panel.show_out(Descent.strike_lines(which, sha, pi, Contracts.MOTZKIN_PRIME, ans, _desc_yours.get(which + "_channel"), _desc_block))
+	if bool(ans.get("ok", false)):
+		var notes := Descent.notes(int(ans["eta"]), int(ans["kappa"]))
+		var j := 0 if which == "rod" else 1
+		shaft.pluck(j, int(notes[0]))
+		await get_tree().create_timer(0.35).timeout
+		if is_inside_tree():
+			shaft.pluck(j, int(notes[1]))
+
+
+func _descent_up() -> void:
+	_desc_panel.close()
+	Input.set_mouse_mode(Input.MOUSE_MODE_CAPTURED)
+	_desc_from = machine.lift.position.y
+	_desc_to = AntikytheraMachine.DECK_Y
+	_desc_t = 0.0
+	_desc_phase = "up"
+
+
+func _descent_done() -> void:
+	_descending = false
+	_desc_phase = ""
+	machine.lift_down = true
+	if is_instance_valid(player):
+		player.velocity = Vector3.ZERO
+		player.set_physics_process(true)
+	_spot = "?"
+
+
+## --descent (tools): stand in the lift at the deck, then ride her descent quickly (the reads are live).
+func _tool_descent() -> void:
+	_desc_fast = true
+	machine.lift_down = true
+	_desc_car(AntikytheraMachine.DECK_Y)
+	_start_descent()
+
+
+## PlaceBase's search line waits while the lift rides her descent.
+func _any_open() -> bool:
+	return _descending
+
+
 func _side_open() -> bool:
 	return (_seal_panel and _seal_panel.is_open()) or (_fiction and _fiction.is_open())
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if _side_open() or _riding:
+	if _side_open() or _riding or _descending:
+		return
+	if _spot == "lift_up" and not _near_exit and event.is_action_pressed("bar_menu") and not panel_open() \
+			and not (chat_ctl and chat_ctl.is_open()):
+		get_viewport().set_input_as_handled()
+		_start_descent()
 		return
 	if _spot in ["seal", "terminal", "crank", "lift_down", "lift_up", "lift_call", "moniac", "court"] and not _near_exit and event.is_action_pressed("interact") \
 			and not panel_open() and not (chat_ctl and chat_ctl.is_open()):

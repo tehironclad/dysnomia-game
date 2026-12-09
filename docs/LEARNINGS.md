@@ -4383,3 +4383,49 @@ player's own call of `AFFECTION.Upsilon(code, false)`, and the player keeps thei
   - the pat and the wire;
   - the voices (pitch, no clipping);
   - the paw on its point and the tilt, on a real bear.
+
+## 124. The descent and the machine's numbers (2026-12-09, WP 20.6)
+
+- **Hers:**
+  - The descent: VOID.Nu() → SIU, .Psi() → YANG, .Mu() → YAU, .Tau() → ZHOU, .Upsilon() → ZHENG, .Eta() → YI,
+    .Psi() → YI's SHIO, .Rod() → its SHA (TSVOS Vol. 5:67–68; the site's `data/rings.js`, which also gives each
+    contract's line from her ring map).
+  - Her reactions library's six fixed numbers BLACK, WHITE, HYUN, SHUTTER, BRIGHTNESS, HUE. Her email of 20 Feb 2025
+    calls them "data that could be displayed in relation to any LAU token". They live in ReactionsLib
+    (`Contracts.REACTIONS_LIB`, VOID's "corereactions").
+  - `SHA.React(Pi, Theta)`: Eta = Pi^Channel mod Theta, Kappa = Pi^Theta mod Channel (the site's core.js).
+- **Ours:**
+  - The shaft under the MONIAC deck: eight landings 6 m apart (`DescentShaft`), each a plaque with the contract's name,
+    the address read, her line and "X.call() at block N".
+  - Each hop is ONE `eth_call` (a one-call Multicall), all at the block pinned when the lift sets off. The answer is
+    checked against the game's own constant where there is one (SIU … YI): "✓ the game's" or "≠ the game's". YI's
+    SHIO and its Rod have no constant. A hop with no answer (a failed read, or the zero address) shows "—", and the
+    lift stops there.
+  - At the bottom, her six numbers hang as six swatches on a bronze bar and in the panel. The colour is ours: hue =
+    n ÷ her MotzkinPrime. An unread number is grey and "—", never 0.
+  - Two strings, YOUR ROD (violet) and YOUR CONE (cyan), are your LAU's pair from `QfnReader` at the same block. Strike
+    one with Pi (the head block, or a typed number > 0) and Theta = her MotzkinPrime. The game reads React as a CALL
+    from your wallet, checks it against her formula with the Channel read beside it ("✓ her formula"; Channel unread =
+    no check claimed), and plucks both answers mod 22 as steps of her 22 on a Karplus–Strong string at the land's tonic.
+  - **Never sent.** A sent React mints 1 token to the SHA, not to you, and changes nothing you hold. The panel says so.
+- **An error found by keccak.** React's revert `0xb5067c27` is `ReactionZeroError(uint64,uint64)`. It comes with
+  Pi 0 → (0, 0), Theta 0 → (0, 1) and Theta 1 → (0, Pi). `Descent.expect` gives {} for each, and the panel says
+  "That reaction would come out 0…" (`Contracts.ERROR_HINTS`).
+- **Live (block 28263762):**
+  - Every hop answered: SIU 0x4313…937c, YANG 0xb702…e011, YAU 0x7e91…a225, ZHOU 0x5cc3…e261, ZHENG 0x24e6…3e15 and
+    YI 0x4757…1a9e, each equal to the game's; then SHIO 0xf6c5…a4d7 and SHA 0xe933…7f23.
+  - BLACK 235517540188641, WHITE 345646988975800, HYUN 95062244570773, SHUTTER 96232455666685,
+    BRIGHTNESS 162908581750132, HUE 595654151261800.
+  - React on that SHA (Channel 940542432552592) with Theta = MotzkinPrime: Pi 28263763 → Eta 730624283960558,
+    Kappa 855835866882043; Pi 12345 → Eta 195589162922465, Kappa 577948710389305. Both are her formula's. A player's
+    Rod and Cone matched it too (the shot).
+- **Keys.** B (`bar_menu`) on the deck's lift ("lift_up"): "B on down: her eight landings". The panel's "Up to the deck"
+  (or Esc) rides back. No new key. PlaceBase's search line waits during the ride (`_any_open`).
+- **The shot.** `--scene=res://scenes/places/void_place.tscn --session=0x… --qing=0x… --descent
+  [--descent-strike=rod|cone] --frames=420`: fast legs, live reads.
+- **Tests.** `tests/test_descent.gd`:
+  - her eight hops, with the live answers;
+  - a failed hop stops the lift;
+  - her six numbers;
+  - striking by her formula (the live answers, the revert, the lines);
+  - the shaft's spacing and its string's pitch.

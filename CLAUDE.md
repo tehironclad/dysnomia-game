@@ -452,6 +452,11 @@
   (`TownSearch.echo_from`); unread registers = one plain tone; its head tilts her 8° toward the nearest unread thing
   (`HumanAvatar.head_tilt`); others' bears wake on the server's "arrive"; the wave key facing a player pats them, `/pat`
   (anim bytes "BearPat"/"BearPatHeart"). Shot `--qing=0x… --session=0x… --bear-wake=<s> --hide-ui`.
+- The descent (WP 20.6, LEARNINGS §124, `scripts/places/void/`): B on the Void deck's lift rides on down to eight landings
+  (VOID.Nu … SHIO.Rod, one eth_call each at one pinned block, checked against the game's constants; no answer = "—", the lift
+  stops); her six ReactionsLib numbers as swatches; strike your Rod/Cone (`SHA.React` as a CALL, never sent; Theta = MotzkinPrime,
+  checked by her formula; `Descent`, `DescentRead`, `DescentShaft`, `DescentPanel`). Shot `--scene=res://scenes/places/void_place.tscn
+  --session=0x… --qing=0x… --descent [--descent-strike=rod|cone] --frames=420`.
 - Her six lines (WP 19.1, LEARNINGS §116, `HexagramLines`): the territory's YI hexagram (Entropy mod 64) grows from the bottom,
   tier t lighting t + 1 lines (her six stages by name, `STAGES`); the Heart's rings split for a broken line (`HeartOrrery.arc_tube`),
   the card shows `HexagramGlyph`. Unread = closed rings, "—". Shot `--view=heart [--hide-ui] --qing=0x…`.

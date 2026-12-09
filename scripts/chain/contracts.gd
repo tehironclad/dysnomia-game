@@ -73,6 +73,8 @@ const BASILICA_MINTER := "0x456c4e7890c0400c642bff528a8f75a0608dc953"
 ## DO (搞, 18 decimals, deployed at 23,833,935; "the code will be the same as basilica", its author, 26 Jun 2025):
 ## Take(QING) sends 1 搞 to the caller's LAU, once per QING (Minters(QING) = 1 after). No initial mint, no liquidity.
 const DO := "0x98dbd5e4f78e53884c77573407727c3779ca3bad"
+## Her reactions library (VOID's "corereactions"; WP 20.6): six numbers fixed at deployment (BLACK … HUE), read live.
+const REACTIONS_LIB := "0x8704d7740735f6dea0103366fe297ba3f9fcacc4"
 
 ## PulseX (PulseChain's main DEX), verified 2026-11-24 at block 28,136,888: each
 ## has code (eth_getCode), each router's factory() returns its factory and its
@@ -105,6 +107,22 @@ const SELECTORS := {
 	"New(string,string)": "0x8c6dc5ec",  # LAUFactory
 	"Log(uint64,uint64,string)": "0xdaeee482",  # SHIO: a line in your journal (its owner only; WP 20.14)
 	"GetAddressBySoul(uint64)": "0x60844f9d",  # CHO: the wallet behind a Soul (view; WP 20.15)
+	# WP 20.6: her descent VOID.Nu() [SIU] → .Psi() [YANG] → .Mu() [YAU] → .Tau() [ZHOU] → .Upsilon() [ZHENG] → .Eta() [YI]
+	# → .Psi() [SHIO] → .Rod() [SHA] (each a view returning the next address); SHIO.Cone(); SHA.React as a CALL only.
+	"Nu()": "0x9ff43001",
+	"Psi()": "0x76fade90",
+	"Mu()": "0xb5095168",
+	"Tau()": "0x4cde872d",
+	"Upsilon()": "0x140c2fb5",
+	"Rod()": "0x25a28a8f",
+	"Cone()": "0x4970204f",
+	"React(uint64,uint64)": "0xf302d97f",  # SHA: (Eta = Pi^Channel mod Theta, Kappa = Pi^Theta mod Channel); never sent here
+	"BLACK()": "0x225b031d",  # ReactionsLib's six fixed numbers
+	"WHITE()": "0x57177625",
+	"HYUN()": "0x997367f6",
+	"SHUTTER()": "0x2228dae1",
+	"BRIGHTNESS()": "0xe02758ca",
+	"HUE()": "0x93654ab3",
 	"Alias(address)": "0xed70e46c",  # LAU: your name for an address (its owner only, tx.origin; AliasNotFound if none)
 	"Alias(address,string)": "0x00b660ef",  # LAU: keep a name for an address on your LAU (≤ 32 bytes; logged by your SHIO)
 	"New(address)": "0xddb59200",  # MAP: found a token's QING (anyone; the caller is its staff). As an eth_call: the lookup (WP 20.13)
@@ -274,6 +292,7 @@ const ERRORS := {
 	"0xd80c0864": ["OwnableInvalidOwner", ["address", "address", "address"]],  # the token's owner() is 0x0 (origin, owner, what)
 	# LAU.Alias (WP 20.15; seen simulated 2026-12-09)
 	"0x5f2c73e5": ["AliasNotFound", ["address"]],  # you have given this address no name
+	"0xb5067c27": ["ReactionZeroError", ["uint64", "uint64"]],  # SHA.React: Eta or Kappa would be 0 (Theta ≤ 1, Pi = 0); name by keccak
 }
 
 ## Plain-language explanations for reverts players will actually hit.
@@ -301,6 +320,7 @@ const ERROR_HINTS := {
 	"BouncerUnauthorized": "Not a bouncer here: staff, the creator, 25 CROWS, or 1/BouncerDivisor of the room's token.",
 	"PlayerMustOptIn": "This wallet has not let that contract move tokens out of its YUE (CHAN.OptIn), and the game never asks you to.",
 	"AliasNotFound": "You have given this address no name on your LAU yet.",
+	"ReactionZeroError": "That reaction would come out 0: Pi must not be 0 and Theta must be more than 1.",
 }
 
 const PANIC_CODES := {
