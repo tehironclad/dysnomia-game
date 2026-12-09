@@ -16,7 +16,7 @@ extends CanvasLayer
 ## the help key brings the full card back (a run pauses while it is up).
 
 signal pay_pressed
-signal strip_pressed  ## buy a ticket strip (Prices.STRIP_PLAYS plays, one approval)
+signal strip_pressed  ## mint a ticket strip (Prices.STRIP_PLAYS plays, one call)
 signal start_pressed
 signal leave_pressed
 signal view_pressed

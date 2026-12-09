@@ -3,7 +3,7 @@ extends PanelContainer
 ## What to buy at a stall or cabinet: one play, or a ticket strip (one approval, gas once), with
 ## the prices from Prices. Opened over everything like AccessSteps.popup (mouse visible; Esc or
 ## Cancel closes and restores the mouse). It only chooses: the caller pays through ArcadePay.buy.
-##   TicketChoice.popup(self, "ENTROPY TOSS · buy a ticket", "why", [
+##   TicketChoice.popup(self, "ENTROPY TOSS · mint a ticket", "why", [
 ##       {"text": Prices.play_button(), "note": "…", "do": func(): _buy(…)}, …])
 
 signal closed

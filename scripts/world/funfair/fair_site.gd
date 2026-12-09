@@ -403,7 +403,7 @@ func _take_play(game: String) -> Dictionary:
 func offer_tickets(game: String, emptied: bool = false) -> TicketChoice:
 	var code := MidwaySim.code(game)
 	var t := MidwayGame.title(game)
-	var head := ("YOUR STRIP IS USED UP · another one?" if emptied else "%s · buy a ticket" % t)
+	var head := ("YOUR STRIP IS USED UP · another one?" if emptied else "%s · mint a ticket" % t)
 	var sub := "A ticket is a mint: AFFECTION.Upsilon from your wallet, %s. You pay gas only and keep your Ⓐ; the call's code names this game and this QING. " % Prices.mint_note() + \
 		"Simulated, signed once, checked in the receipt. A strip is one call (gas once); each round names its play (ticket#n), so the room can replay it and count it once."
 	if emptied:

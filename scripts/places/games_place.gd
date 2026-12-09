@@ -984,7 +984,7 @@ func _refresh_play(note: String = "") -> void:
 	dive.pay_button.disabled = _busy
 	if blocker != "":
 		dive.pay_button.text = "How to mint a play →"
-	dive.start_button.text = ("Play · %d left · %s" % [n, ControlsHelp.key_of("arcade_start")]) if n > 0 else "Play (buy a play first) · %s" % ControlsHelp.key_of("arcade_start")
+	dive.start_button.text = ("Play · %d left · %s" % [n, ControlsHelp.key_of("arcade_start")]) if n > 0 else "Play (mint a play first) · %s" % ControlsHelp.key_of("arcade_start")
 	dive.start_button.visible = _cab.playable() and not _running
 	var cant := _cab.start_blocker() if _cab.playable() else ""
 	dive.start_button.disabled = _busy or n <= 0 or cant != ""

@@ -64,7 +64,7 @@ const MOVES := [
 	{"id": "basilica", "title": "Your LAU's Basilica", "call": "Basilica.Mint()", "need": {"move": "basilica"},
 		"plain": "Every LAU may mint one ΒΑΣΙΛΙΚΗ, once: it lands in your LAU (your card's \"Basilica & DO…\")."},
 	{"id": "fair", "title": "A round at the fair", "call": "a midway ticket (Ⓐ)", "need": {"move": "fair"},
-		"plain": "Buy a ticket at one of the fair's seven stalls and play it: the first lamp toward the rocket."},
+		"plain": "Mint a ticket at one of the fair's seven stalls and play it: the first lamp toward the rocket."},
 	{"id": "streak3", "title": "Three days running", "call": "a Su (or CHOA.Play) a day", "need": {"streak": 3},
 		"plain": "A move that mints your YUE on three DysnomiaTime days in a row: a flame on your tower while it lasts."},
 	{"id": "three", "title": "Three QINGs", "call": "CHEON.Su at three QINGs", "need": {"bars": 3},
