@@ -195,6 +195,49 @@ static func _compass(v: Vector2) -> String:
 	return ["north", "north-east", "east", "south-east", "south", "south-west", "west", "north-west"][int(round(a / 45.0)) % 8]
 
 
+## The console (WP 17.5): the stalls and rides this fair stands now ({} while it builds: not known yet).
+func library_built() -> Dictionary:
+	if _building or _fair == null:
+		return {}
+	return {"stalls": _fair.game_spots.map(func(g): return String(g["id"])),
+		"rides": _fair.get_rides().map(func(r): return String(r.ride_id))}
+
+
+## The way to it from `from` (world): in through the arch and along the midway, never across the stalls' backs
+## (the walk is a straight line between these points). [] when it isn't built.
+func library_route(key: String, from: Vector3) -> Array:
+	var to := library_spot(key)
+	if to == Vector3.INF:
+		return []
+	var lf := _fair.to_local(from)
+	var lt := _fair.to_local(to)
+	var u := Funfair.U
+	var on_midway := absf(lf.dot(Funfair.V)) < Funfair.MIDWAY_HALF + 1.0 and lf.dot(u) > Funfair.ARCH_S - 3.0 and lf.dot(u) < 0.0
+	var legs: Array = []
+	if not on_midway:
+		legs.append(_fair.to_global(u * (Funfair.ARCH_S - 6.0)))  # out in front of the arch
+		legs.append(_fair.to_global(u * (Funfair.ARCH_S + 1.0)))  # through it
+	var along := clampf(lt.dot(u), Funfair.ARCH_S + 1.0, -Funfair.PLAZA_R + 1.0) if key.begins_with("stall:") else -Funfair.PLAZA_R + 1.0
+	legs.append(_fair.to_global(u * along))  # up the midway to it (a ride: to the plaza)
+	legs.append(to)
+	return legs
+
+
+## Where "stall:<game>" or "ride:<id>" is played from (world): a stall's spot, a ride's booth; INF if not built.
+func library_spot(key: String) -> Vector3:
+	if _building or _fair == null:
+		return Vector3.INF
+	if key.begins_with("stall:"):
+		for g in _fair.game_spots:
+			if String(g["id"]) == key.substr(6):
+				return _fair.to_global(g["pos"])
+	elif key.begins_with("ride:"):
+		for r in _fair.get_rides():
+			if String(r.ride_id) == key.substr(5):
+				return r.to_global(r.booth_local_position)
+	return Vector3.INF
+
+
 ## What Use would do here: the nearest ride (its booth, or anywhere near the ride
 ## itself) or midway game in reach. Checked by distance every frame, so it works
 ## however the player arrived (walking, landing, set down by a ride).

@@ -109,6 +109,7 @@ var _note_actions := ""  # WP 15.1: panel|toast, PREVIEW notes of each kind with
 var _radar := ""  ## --radar=here|dysnomia: the radar shown in that mode (WP 12.2)
 var _levels := false  ## --levels: the beginning levels panel (WP 12.1), for this --session wallet or none
 var _search := ""  ## --search=<object>[:<typed line>]: WP 17.2, stand facing a town object (its mote, prompt); a line runs her verb
+var _console := "-"  ## --console[=<group|row id|search words>]: the console (WP 17.5), over whatever scene is shown
 var _pack := ""  ## --pack[=<typed line>]: your pack (F11; WP 17.1), or a typed pack verb's result (e.g. --pack="> put 1 fornax in lau")
 var _report := false  ## --report: your report card (F9): Iris, Thistle, Report Card (real reads with --session=0x…)
 var _guide := ""  ## --guide=acts|money|cascade|notes: the territory's Guide on that page (cascade reads with --session)
@@ -224,6 +225,8 @@ func _initialize() -> void:
 			_report = true
 		elif a.begins_with("--search="):
 			_search = a.substr(9)
+		elif a == "--console" or a.begins_with("--console="):
+			_console = "" if a == "--console" else a.substr(10)
 		elif a == "--pack" or a.begins_with("--pack="):
 			_pack = "> i" if a == "--pack" else a.substr(7)
 		elif a.begins_with("--journey="):
@@ -515,6 +518,8 @@ func _run() -> void:
 			await process_frame
 	if _away or _alert_replay > 0 or _alert_panel or _levels or _radar != "" or _book != "" or _journey != "" or _report or _pack != "":
 		await _alerts_preview()
+	if _console != "-":
+		await _console_preview()
 	for i in _frames:
 		if _move != "":
 			var c := root.get_viewport().get_camera_3d()
@@ -553,6 +558,32 @@ func _moved(from: Transform3D, t: float) -> Transform3D:
 
 
 ## --hide-ui: every CanvasLayer off (some are made late, so this runs each frame).
+## --console[=x]: the console over the scene; x picks a group (its id), a row (its id) or types a search.
+func _console_preview() -> void:
+	for i in 90:
+		await process_frame
+	# The front door opens it through its GAMES door (a warp target picked there); anywhere else as the Esc menu does.
+	if current_scene and current_scene.has_method("_open_console"):
+		current_scene.call("_open_console")
+	else:
+		load("res://scripts/ui/console/console_go.gd").open(self)
+	var p = load("res://scripts/ui/console/console_panel.gd").current()
+	for i in 3:
+		await process_frame
+	var lib = load("res://scripts/games/library/game_library.gd")
+	if _console != "":
+		if not lib.group(_console).is_empty():
+			p.call("_pick_group", _console)
+		elif not lib.find(_console).is_empty():
+			p.call("_show", _console)
+		else:
+			p.get("_search").text = _console
+			p.call("_refill")
+	print("[shot] console: %d rows · showing %d" % [p.rows.size(), p.shown.size()])
+	for i in 10:
+		await process_frame
+
+
 func _hide_layers(n: Node) -> void:
 	for c in n.get_children():
 		if c is Viewport:

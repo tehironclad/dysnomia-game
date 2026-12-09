@@ -361,7 +361,7 @@ func _ready() -> void:
 	_panels.add_child(guide)
 	pause = PauseMenu.new()
 	_panels.add_child(pause)
-	pause.build(["resume", "you", "controls", "guide", "tour"] + (["photo", "photos"] if FirstHour.over() else []) + ["settings", "field", "front_door", "quit"])
+	pause.build(["resume", "games", "you", "controls", "guide", "tour"] + (["photo", "photos"] if FirstHour.over() else []) + ["settings", "field", "front_door", "quit"])
 	pause.resumed.connect(_resume)
 	pause.picked.connect(_on_pause_pick)
 	if view == "":
@@ -1588,6 +1588,8 @@ var _mark_t := 0.0                ## WP 15.3: seconds since arrival, while the "
 static var _mark_offered := {}     ## QINGs offered this session (once each)
 var _walk_name := ""   ## click-to-walk (the compass strip): the place walked to, "" = none
 var _walk_at := Vector2.ZERO
+var _walk_then := Callable()  ## what an arrival does next (the console's Go: a door, the lift), never on a stopped walk
+var _walk_near := 4.0         ## how near counts as arrived
 var _walk_t := 0.0
 const WALK_SPEED := 4.6
 const WALK_TIMEOUT_S := 90.0
@@ -1644,7 +1646,135 @@ func _do_verb(verb: String, noun: String) -> String:
 	return "Not a verb here."
 
 
-func _walk_to(place: String, at: Vector2) -> void:
+# --- The console (WP 17.5, GameLibrary): where a game stands here, and Go walks you to it ---
+
+## What the console needs from here: where you are, and what this QING stands (its tier, the fair's stalls and rides).
+func library_here() -> Dictionary:
+	var q := String(territory.get("address", "")).to_lower()
+	var f := GameLibrary.facts_for(q, dev_tier if is_built else -1, String(territory.get("name", "")))
+	if fair:
+		f.merge(fair.library_built(), true)
+	return {"here": {"territory": true, "door": "", "qing": q}, "facts": f}
+
+
+## The console's Go: walk to the row's spot here, or to its building's door and in ("" when on the way, else why not).
+func library_go(e: Dictionary) -> String:
+	if not is_built or view_mode != "" or player == null:
+		return "Still arriving: —"
+	if not _can_use_doors():
+		return "Not while driving, riding or seated: get down first."
+	var st := GameLibrary.status(e, library_here()["facts"])
+	if st["state"] == "elsewhere":
+		return String(st["why"])
+	var q := String(territory.get("address", "")).to_lower()
+	var door := String(e["door"])
+	var title := String(e["title"])
+	if door != "":
+		var at := _door_front(door)
+		if at == Vector2.INF:
+			return "No %s door in this territory." % door
+		var id := String(e["id"])
+		var in_door := func() -> void:
+			GameLibrary.hold(q, id, Time.get_ticks_msec())  # the place walks you on to it once you are in
+			if _can_use_doors():
+				_enter_door(door)
+		_walk_to(title, at, in_door, 2.0)
+		return ""
+	var sp := _library_spot(String(e["spot"]))
+	if sp.is_empty():
+		return "%s does not stand in this territory." % title
+	if sp.has("legs"):
+		_walk_legs(title, sp["legs"], float(sp["near"]))
+	else:
+		_walk_to(title, sp["at"], sp.get("then", Callable()), float(sp.get("near", 4.0)))
+	return ""
+
+
+## A walk in straight legs (world points), each ending where the next begins; the last one `near_last` m from its end.
+func _walk_legs(title: String, legs: Array, near_last: float) -> void:
+	var p: Vector3 = legs[0]
+	if legs.size() == 1:
+		_walk_to(title, Vector2(p.x, p.z), Callable(), near_last)
+		return
+	var rest := legs.slice(1)
+	_walk_to(title, Vector2(p.x, p.z), func() -> void: _walk_legs(title, rest, near_last), 1.5)
+
+
+## Just outside a building's door (world x, z), on its way out; INF when it has none.
+func _door_front(kind: String) -> Vector2:
+	var n: Node3D = {"arcade": arcade, "void": monolith, "arena": arena}.get(kind, null)
+	if n == null:
+		return Vector2.INF
+	var p := n.to_global(Vector3(0.0, 0.0, 0.3))
+	var out := n.global_transform.basis.z
+	out = Vector3(out.x, 0.0, out.z).normalized()
+	return Vector2(p.x + out.x * 3.0, p.z + out.z * 3.0)
+
+
+## A row's spot out in the territory: {at (world x, z), near (m), then}; {} when it doesn't stand here.
+func _library_spot(spot: String) -> Dictionary:
+	var c := Vector2(core.global_position.x, core.global_position.z)
+	if spot.begins_with("stall:") or spot.begins_with("ride:"):
+		var legs: Array = fair.library_route(spot, player.global_position) if fair else []
+		return {} if legs.is_empty() else {"legs": legs, "near": 1.6}
+	match spot:
+		"roof:1", "roof:2":
+			if arcade_roof == null:
+				return {}
+			var v := arcade_roof.lift_foot()
+			return {"at": Vector2(v.x, v.z), "near": 1.2}
+		"tower":
+			if landmark == null or not landmark.has_tower():
+				return {}
+			var lift := landmark.lift_foot()
+			var front := landmark.lobby_front()
+			var on_in := func() -> void: _walk_to("the glass lift", Vector2(lift.x, lift.z), Callable(), 1.4)
+			return {"at": Vector2(front.x, front.z), "near": 2.0, "then": on_in}
+		"pad":
+			return {} if garage == null else {"at": c + Vector2(garage.position.x, garage.position.z), "near": 8.0}
+		"rally":
+			return {} if rally == null else {"at": c + rally.start_at(), "near": 6.0}
+		"engine", "bog", "bog_case":
+			if her_spots:
+				for s0 in her_spots.spots:
+					if String(s0.id) == spot:
+						return {"at": s0.at, "near": clampf(float(s0.reach) - 1.0, 1.2, 4.0)}
+			return {}
+		"summits":
+			if summits == null or summits.tops.is_empty():
+				return {}
+			var here := Vector2(player.global_position.x, player.global_position.z)
+			var best: Vector2 = c + Vector2(summits.tops[0].at)
+			for t in summits.tops:
+				var a: Vector2 = c + Vector2(t.at)
+				if a.distance_to(here) < best.distance_to(here):
+					best = a
+			return {"at": best, "near": 5.0}
+	return {}
+
+
+## A Go that came here through a warp or out of a place's door: walked on once the arrival has settled.
+var _lib_settle := 0.0
+
+
+func _library_pending(delta: float) -> void:
+	if GameLibrary.pending.is_empty() or DoorSequence.active_in(self) or _walk_name != "" or not _can_use_doors() \
+			or get_tree().root.get_node_or_null("Warp") != null:
+		_lib_settle = 0.0
+		return
+	_lib_settle += delta
+	if _lib_settle < 1.2:
+		return
+	_lib_settle = 0.0
+	var e := GameLibrary.take(String(territory.get("address", "")), "", Time.get_ticks_msec())
+	if e.is_empty():
+		return
+	var why := library_go(e)
+	if why != "":
+		hud.ticker("%s: %s" % [String(e["title"]), why], DeepFieldTheme.ICE, 10.0)
+
+
+func _walk_to(place: String, at: Vector2, then: Callable = Callable(), near_m: float = 4.0) -> void:
 	if view_mode != "" or player == null or not player.has_method("auto_walk_to"):
 		return
 	_close_panels()
@@ -1652,6 +1782,8 @@ func _walk_to(place: String, at: Vector2) -> void:
 	_walk_name = place
 	_walk_at = at
 	_walk_t = 0.0
+	_walk_then = then
+	_walk_near = near_m
 	player.auto_walk_to(Vector3(at.x, player.global_position.y, at.y), WALK_SPEED)
 	var here := Vector2(player.global_position.x, player.global_position.z)
 	var far := here.distance_to(at) > LONG_TRIP_M
@@ -1661,6 +1793,7 @@ func _walk_to(place: String, at: Vector2) -> void:
 
 
 func _walk_stop() -> void:
+	_walk_then = Callable()
 	if _walk_name == "":
 		return
 	_walk_name = ""
@@ -1674,8 +1807,11 @@ func _walk_step(delta: float) -> void:
 		return
 	_walk_t += delta
 	var d := Vector2(player.global_position.x, player.global_position.z).distance_to(_walk_at)
-	if d < 4.0 or _walk_t > WALK_TIMEOUT_S or not player.is_physics_processing():
+	if d < _walk_near or _walk_t > WALK_TIMEOUT_S or not player.is_physics_processing():
+		var then := _walk_then if d < _walk_near else Callable()  # only on arriving: a stopped walk does nothing more
 		_walk_stop()
+		if then.is_valid():
+			then.call()
 
 
 ## WP 15.3: once the room's lines are read, invite your first line here (LeaveMark.offer), once a QING a session.
@@ -1703,6 +1839,7 @@ func _process(delta: float) -> void:
 		_chain_life()
 		_walk_step(delta)
 		_mark_offer(delta)
+		_library_pending(delta)
 	if not is_built or view_mode != "" or actions == null or actions.is_open() or (venue and venue.is_open()) or not _can_use_doors():
 		_near = ""  # re-offered (and re-shown) once the player is free again
 		_town_focus = -2
@@ -1901,6 +2038,9 @@ func _on_pause_pick(what: String) -> void:
 			_resume()
 		"front_door":
 			get_tree().change_scene_to_file(FRONT_DOOR)
+		"games":
+			_resume()
+			ConsoleGo.open(get_tree())
 
 
 const FRONT_DOOR := "res://scenes/ui/front_door.tscn"

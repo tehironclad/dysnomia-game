@@ -12,6 +12,7 @@ signal picked(action: String)
 const ROWS := {
 	"resume": ["Resume", "ui_cancel"],
 	"leave": ["Leave (back outside)", "interact"],
+	"games": ["Games: every game in the town", ""],
 	"controls": ["Controls", "controls_help"],
 	"guide": ["Guide: the acts and money", "guide"],
 	"settings": ["Settings", "settings"],

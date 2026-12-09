@@ -499,6 +499,12 @@
   kind "bars" (invite "Bars", op `pick`), `BarsTable` + `BarCardFace` (the overlay; `/deck` in the arcade), `DeckLine` (the
   `🃏 deck {json}` room line, checked at its block). Check `tools/live_bars.gd`; shot `--scene=res://scenes/places/arcade_place.tscn
   --session=0x… --bars=play|reveal|over|deck`.
+- The console (WP 17.5, LEARNINGS §106, `scripts/games/library/`, `scripts/ui/console/`): `GameLibrary` (pure: every game in the
+  town as a row, shelves, `status` here/elsewhere/"—" by the QING's build, `route` walk|door|inside|out|warp, the pending Go
+  `hold`/`take`, `detour` = A* round a place's colliders), `ConsolePanel` (rows are `ConsoleCart` cartridges in slots),
+  `ConsoleGo.open(tree)`; scenes answer `library_here()`/`library_go(e)` (places: `library_spot`, `library_obstacles`). Opened
+  by the Esc menu's "Games", `/games`, the front door's GAMES door (no key). A new game goes into `GameLibrary.entries()` with
+  its price from `Prices`. Check `tools/probe_console.gd`; shot `--console[=<shelf>|<id>|<words>]`.
 - Your bars are your deck (Phase 13, LEARNINGS §67): `BarDeck` (pure: a card per QING in `Session.bars`, RAVEN/EAGLE = Hypobar/Epibar
   tower floors, settled by the exact bars; Dysnomia's house deck from `DevelopmentSnapshot`) played by `BarsDuel` (cabinet "Bars Duel",
   first in Card Duels). A game that can't start says why in `ArcadeGame.start_blocker()`: Play stays off and no credit is spent.

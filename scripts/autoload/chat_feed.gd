@@ -329,6 +329,9 @@ func run_verb(text: String) -> String:
 		return String(n.call("leave_party")) if n != null and n.has_method("leave_party") else "Not online: no party."
 	if said == "/meet" or said.begins_with("/meet "):  # WP 15.2: anywhere with a room
 		return call_meeting(text)
+	if said == "/games" or said == "/console":  # WP 17.5: every game in the town, anywhere
+		ConsoleGo.open.call_deferred(get_tree())  # after the chat bar has closed (and given the keys back)
+		return ""
 	var place := verb_place if verb_handler.is_valid() else ""
 	if said == "/dj" or said.begins_with("/dj "):  # WP 15.11: the booth of the place you are in
 		var booth := String(NetJukebox.BOOTH_OF_PLACE.get(place, ""))

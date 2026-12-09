@@ -5,8 +5,8 @@ extends Control
 ## QING's specimen plate (Phase 11: her QFN-16 package, Qingdom) sits in the corner card, and
 ## who-you-are carries your package (Qingdom.player). Everything drawn is a real number.
 ##
-## Four doors, in this order: Connect wallet · Explore without a wallet · Continue to
-## my QING · The Field. Then a territory search, the Void (identity), opportunities,
+## The doors, in this order: Connect wallet · Beginning levels · Explore without a wallet · Continue to
+## my QING · Games (the console, WP 17.5: every game in the town) · The Field. Then a territory search, the Void (identity), opportunities,
 ## the guide and settings. Right: who you are (an AccessSteps path in until you can
 ## play as yourself; then your LAU, your QINGs and your YUE). Bottom: news and the
 ## status strip (chain block, QINGs, WORLD, online players when the Net server is up, this
@@ -319,6 +319,7 @@ func _build_left() -> void:
 	_left.add_child(_door("levels", "BEGINNING LEVELS", "", func(): Levels.open_beginning(get_tree())))  # a new wallet walks it
 	_left.add_child(_door("explore", "EXPLORE WITHOUT A WALLET", "", _explore))
 	_left.add_child(_door("continue", "CONTINUE TO MY QING", "", _continue))
+	_left.add_child(_door("games", "GAMES", "%d games · where each plays · what it costs" % GameLibrary.entries().size(), _open_console))
 	_left.add_child(_door("field", "THE FIELD", "%d QINGs · search · filters" % Registry.count(), func(): Travel.field(get_tree())))
 	_daily_card = DailyCard.new()
 	_daily_card.play_pressed.connect(_play_daily)
@@ -757,6 +758,14 @@ func _continue_target() -> Dictionary:
 			if String(r["creator"]) == Session.wallet:
 				return {"address": r["address"], "why": "you founded it"}
 	return {}
+
+
+## The console (WP 17.5): every game in the town; Go warps to the QING you would continue to (else Explore's) first.
+func _open_console() -> void:
+	var t := _continue_target()
+	if t.is_empty():
+		t = _explore_target()
+	ConsoleGo.open(get_tree(), String(t.get("address", "")))
 
 
 func _continue() -> void:

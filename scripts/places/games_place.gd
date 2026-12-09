@@ -123,6 +123,44 @@ func add_card_table(xf: Transform3D) -> void:
 		"act": func(): _table_act("cards")})
 
 
+## The console (WP 17.5): a cabinet (its box opened on the game), today's cabinet, a table, the cards across it.
+func library_spot(spot: String) -> Dictionary:
+	if spot == "daily" or spot.begins_with("cab:"):
+		var id := spot.substr(4)
+		for c in cabinets:
+			var cab := c as ArcadeCabinet
+			var gs := cab.games()
+			var i := cab.today_index() if spot == "daily" else -1
+			if spot != "daily":
+				for k in gs.size():
+					if String(gs[k].get("id", "")) == id:
+						i = k
+			if i >= 0:
+				return {"at": cab.play_spot(), "near": 0.45, "act": func():
+					cab.select(i)
+					_open_cabinet(cab)}
+		return {}
+	if spot == "table:pool" and pool_table:
+		return {"at": pool_table.global_transform * Vector3(1.9, 0, 0), "near": 0.9, "act": func(): _table_act("pool")}
+	if spot == "table:cards" and card_table:
+		return {"at": card_table.global_transform * Vector3(0, 0, 1.6), "near": 1.0, "act": func(): _table_act("cards")}
+	if spot == "bars" and card_table:
+		return {"at": card_table.global_transform * Vector3(0, 0, 1.6), "near": 1.0, "act": open_bars}
+	return {}
+
+
+## What the console's walk keeps off in here: the tables and the cabinets.
+func library_obstacles() -> Array:
+	var out: Array = super.library_obstacles()
+	if pool_table:
+		out.append({"at": Vector2(pool_table.global_position.x, pool_table.global_position.z), "r": 1.9})
+	if card_table:
+		out.append({"at": Vector2(card_table.global_position.x, card_table.global_position.z), "r": 1.5})
+	for c in cabinets:
+		out.append({"at": Vector2((c as Node3D).global_position.x, (c as Node3D).global_position.z), "r": 0.7})
+	return out
+
+
 ## Any other interactable (the bartender…).
 func add_spot(at: Vector3, r: float, prompt: Callable, act: Callable) -> void:
 	_spots.append({"at": at, "r": r, "prompt": prompt, "act": act})

@@ -127,7 +127,7 @@ func setup_hud(title: String) -> void:
 		steps.surface_fn = func() -> String: return "metal"  # every place has a metal floor
 	pause = PauseMenu.new()
 	_panels.add_child(pause)
-	pause.build(["resume", "leave", "controls", "settings", "front_door", "quit"])
+	pause.build(["resume", "games", "leave", "controls", "settings", "front_door", "quit"])
 	pause.resumed.connect(_pause_resume)
 	pause.picked.connect(_on_pause_pick)
 	help = ControlsHelp.new()
@@ -300,12 +300,126 @@ func _leave() -> void:
 		func(): Travel.out_door(get_tree(), kind))
 
 
+# --- The console (WP 17.5, GameLibrary): Go inside a place walks you to the game ---
+
+var _lib_walk := {}       ## {legs, act, near, t}: walking to a game's spot round the room's furniture (the console's Go)
+var _lib_settle := 0.0
+
+
+## Where you are, for the console: this place's door, and the QING whose territory it opens on.
+func library_here() -> Dictionary:
+	var q := String(GameManager.territory_address).to_lower()
+	var f := GameLibrary.facts_for(q, ConsoleGo.tier_of(q), String(GameManager.territory_name)) if q != "" else {}
+	return {"here": {"territory": false, "door": Travel.door_of_scene(scene_file_path), "qing": q}, "facts": f}
+
+
+## The console's Go here: walk to the row's spot in this place ("" on the way, else why not).
+func library_go(e: Dictionary) -> String:
+	if player == null or DoorSequence.active_in(self):
+		return "Still arriving: —"
+	var sp := library_spot(String(e["spot"]))
+	if sp.is_empty():
+		return "%s is not in this room." % String(e["title"])
+	var to: Vector3 = sp["at"]
+	var legs := GameLibrary.detour(Vector2(player.global_position.x, player.global_position.z), Vector2(to.x, to.z), library_obstacles())
+	_lib_walk = {"legs": legs, "act": sp.get("act", Callable()), "near": float(sp.get("near", 1.0)), "t": 0.0}
+	PromptFade.set_text(prompt_label, "walking to %s · any move key stops" % String(e["title"]))
+	_lib_leg()
+	return ""
+
+
+## What the walk keeps off ({a, b: Vector2 (x, z), r}, a capsule; a == b is round): every solid box or cylinder in the
+## place at body height (a long one, a wall or a partition, as its long axis), never a floor or a step. Places add theirs.
+func library_obstacles() -> Array:
+	var out: Array = []
+	var feet := player.global_position.y if player else floor_y
+	for n in find_children("*", "CollisionShape3D", true, false):
+		var cs := n as CollisionShape3D
+		if cs.disabled or not (cs.get_parent() is StaticBody3D) or cs.shape == null:
+			continue
+		var ext := Vector3.ZERO
+		if cs.shape is BoxShape3D:
+			ext = (cs.shape as BoxShape3D).size * 0.5
+		elif cs.shape is CylinderShape3D:
+			var cy := cs.shape as CylinderShape3D
+			ext = Vector3(cy.radius, cy.height * 0.5, cy.radius)
+		else:
+			continue
+		var xf := cs.global_transform
+		var half_h := absf(xf.basis.y.y) * ext.y
+		if xf.origin.y + half_h < feet + 0.3 or xf.origin.y - half_h > feet + 1.7:
+			continue  # under the feet (a floor, a step) or over the head
+		var ax := Vector2(xf.basis.x.x, xf.basis.x.z) * ext.x
+		var az := Vector2(xf.basis.z.x, xf.basis.z.z) * ext.z
+		var long := ax if ax.length() >= az.length() else az
+		var short := az if ax.length() >= az.length() else ax
+		var r := maxf(short.length(), 0.15)
+		var c := Vector2(xf.origin.x, xf.origin.z)
+		var reach := long.normalized() * maxf(long.length() - r, 0.0)
+		out.append({"a": c - reach, "b": c + reach, "r": r})
+	return out
+
+
+func _lib_leg() -> void:
+	var p: Vector2 = (_lib_walk["legs"] as Array)[0]
+	if player.has_method("auto_walk_to"):
+		player.auto_walk_to(Vector3(p.x, player.global_position.y, p.y), 2.8)
+
+
+## Out of this place's door (the console's Go to a game elsewhere).
+func library_leave() -> void:
+	_leave()
+
+
+## A row's spot here: {at: Vector3, near: m, act: Callable (on arriving)}; {} = not in this place. Places override.
+func library_spot(_spot: String) -> Dictionary:
+	return {}
+
+
+func _library_step(delta: float) -> void:
+	if player == null:
+		return
+	if not _lib_walk.is_empty():
+		_lib_walk["t"] = float(_lib_walk["t"]) + delta
+		var legs: Array = _lib_walk["legs"]
+		var flat := Vector2(player.global_position.x, player.global_position.z).distance_to(legs[0])
+		var moved := Input.is_action_pressed("move_forward") or Input.is_action_pressed("move_back") \
+			or Input.is_action_pressed("move_left") or Input.is_action_pressed("move_right")
+		var last := legs.size() == 1
+		var arrived := flat <= (float(_lib_walk["near"]) if last else 0.5)
+		if arrived and not last:
+			legs.pop_front()  # on to the next leg
+			_lib_leg()
+		elif arrived or moved or float(_lib_walk["t"]) > 14.0:
+			var act: Callable = _lib_walk["act"] if arrived else Callable()  # a stopped walk does nothing more
+			_lib_walk = {}
+			if player.has_method("auto_walk_stop"):
+				player.auto_walk_stop()
+				player.velocity = Vector3.ZERO
+			if act.is_valid():
+				act.call()
+		return
+	if GameLibrary.pending.is_empty() or DoorSequence.active_in(self):
+		_lib_settle = 0.0
+		return
+	_lib_settle += delta
+	if _lib_settle < 0.4:
+		return
+	_lib_settle = 0.0
+	var e := GameLibrary.take(String(GameManager.territory_address), Travel.door_of_scene(scene_file_path), Time.get_ticks_msec())
+	if not e.is_empty():
+		var why := library_go(e)
+		if why != "":
+			PromptFade.set_text(prompt_label, why)
+
+
 ## Places draw their board here.
 func on_lines(_lines: Array, _fresh: Array) -> void:
 	pass
 
 
 func _process(_delta: float) -> void:
+	_library_step(_delta)
 	if player == null or chat_ctl == null or chat_ctl.is_open() or DoorSequence.active_in(self):
 		return
 	var near := Vector2(player.global_position.x - exit_at.x, player.global_position.z - exit_at.z).length() < exit_radius
@@ -367,6 +481,9 @@ func _on_pause_pick(what: String) -> void:
 			_toggle_settings()
 		"front_door":
 			get_tree().change_scene_to_file("res://scenes/ui/front_door.tscn")
+		"games":
+			Input.set_mouse_mode(Input.MOUSE_MODE_CAPTURED)
+			ConsoleGo.open(get_tree())
 
 
 ## F2: the same settings as in the territory, here too.

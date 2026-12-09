@@ -570,6 +570,13 @@ func panel_open() -> bool:
 	return super.panel_open() or (_panel != null and is_instance_valid(_panel))
 
 
+## The console (WP 17.5): the stage desk, where the bracket is drawn.
+func library_spot(spot: String) -> Dictionary:
+	if spot == "desk":
+		return {"at": DESK_AT + Vector3(0, 0, 1.3), "near": 0.7, "act": open_desk}
+	return {}
+
+
 func open_desk() -> void:
 	if _panel and is_instance_valid(_panel):
 		return

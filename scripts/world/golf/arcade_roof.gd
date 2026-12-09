@@ -188,6 +188,11 @@ func tee_global() -> Vector3:
 	return golf.tee_global()
 
 
+## The roof lift's foot on the ground (world): the console walks you here (WP 17.5).
+func lift_foot() -> Vector3:
+	return to_global(pad_bottom())
+
+
 ## The tee of `lane` (0 or GolfSim.DARK).
 func site(lane: int) -> GolfSite:
 	return golf2 if lane == GolfSim.DARK else golf

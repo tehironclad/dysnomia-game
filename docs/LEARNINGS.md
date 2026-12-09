@@ -3799,3 +3799,45 @@ The Bars Duel (§67) answered it against the house; this is the same deck betwee
   blocks, nothing sent). Tests: `tests/test_bars_match.gd`.
 - Not yet: spectators of a bars game (NetWatch seats are pool and Twenty-One), a 3D card table for it.
 
+
+## 106. The console: every game in the town in one library, and Go walks you there (2026-12-09, WP 17.5)
+
+Maria's platform idea ("System0 … 46 titles", "an Open Source XBOX/Playstation/Neo-Geo platform") kept to what the town
+has: one menu of every game, where it lives in the QING you would play it in, what it costs, and a Go that walks you
+there. The cartridges in slots are from her Biomimetic video; the shelves, their colours and the walking are ours.
+- **The library** (`GameLibrary`, pure, `scripts/games/library/`): 59 rows in eight shelves (TODAY, THE ARCADE, TABLES,
+  THE AFFECTION FAIR, ROOF AND SKY, THE PAD, HER GAMES, ON HER SITE), each {id, title, group, blurb, by (ours / hers /
+  her site's), door ("" = out on the land, arcade, void, arena), spot, cost, cost_more, needs, free, where}. Rows come from
+  the catalogues themselves (`ArcadeCatalog.games()` (sprite carts stay inside their cabinet), `basins()`, `site()`,
+  `MidwayGame.GAMES`, the rides, golf's two lanes, the tower, the pad, the rally, her games, the Void's three, the arena);
+  every price comes from `Prices` (`arcade_cost`, `ROCKET`, `RIDE`, `STRIP`, `WAGER_MAX`, `price(EngineSim.CODE, 1)`).
+  Go never pays: each game asks for its ticket at its own counter.
+- **Here or elsewhere** (`status(e, facts)`, `facts_for(qing, tier, name)`): the QING's own build decides. The pub QING has
+  no hall cabinets (its arcade is Sunny's Pub); the fair's stalls and rides open by `FairSite.fair_tier` (and, in a built
+  territory, by `FairSite.library_built()`); the tower needs tier 2. An unmeasured tier is "—" (unknown), never a guess.
+  The list marks it on each cartridge's lamp: lit = here, hollow = elsewhere, a dash = unmeasured; Go is off elsewhere.
+- **Go** (`route(e, here)` → walk | door | inside | out | warp | none; `ConsoleGo`): out on the land a walk (`_walk_to`
+  with an arrival callback: `territory_v2._library_spot` → the fair through its arch and down the midway
+  (`FairSite.library_route`), the roof lift's foot, the tower's lobby then its lift, the pad, the rally arch, her desks,
+  the nearest summit); a door's game: walk to the door (`_door_front`) and in through it; from inside another place:
+  out of its door first; from the front door or the Field: a warp first (`ConsoleGo.guess_target`: the last territory,
+  else your biggest bar). A Go across a scene waits as `GameLibrary.pending` {qing, id, at} for `PENDING_MS` (2 min);
+  the next scene takes it once (`take(qing, door, now)`: a place only its own door's rows; another QING or a stale Go
+  drops it). Any move key stops a walk; a walk gives up after 14 s inside a place.
+- **Walking round the furniture** (`GameLibrary.detour`, pure): inside a place the walk plans round the room's colliders
+  (`PlaceBase.library_obstacles()`: every StaticBody3D box/cylinder at body height as a capsule, plus the pool and card
+  tables and the cabinets in `GamesPlace`): A* on a 0.25 m grid (≤ 180 cells a side; octile, no corner cutting, a
+  binary heap), then pulled straight wherever the line is clear (0.45 m off everything). An obstacle either end stands in
+  is left out (the cabinet you walk up to). No way through: straight on, and the timer stops it. The first planner
+  (side waypoints round each obstacle) ping-ponged in the pub's partition gap; the grid does not.
+- **The panel** (`ConsolePanel`, CanvasLayer 95, `ConsoleCart` rows): shelf chips + a search box, the list (each row a
+  cartridge in its slot in its shelf's colour, title, where, cost), the detail (who made it, what it is, WHERE, WHAT IT
+  COSTS, why not, Go: "Walk there" / "Out, then there" / "Warp, then walk"). ↑ ↓, Enter, Esc. No key of its own
+  (FirstHour keeps new keys): the Esc menu's "Games", `/games` (or `/console`) in the chat bar, the front door's GAMES door.
+- Check: `tools/probe_console.gd [-- --only=stall,cabinet,out]` (SUNFLOWER: walk to a fair stall and get its Use prompt;
+  from outside the pub to Entropy Drift, through the door, round the partition, the cabinet opens; from the pub to the
+  Seven Colours: out, across, into the Void, up to the terminal). Shots: `--console[=<shelf>|<row id>|<words>]` in any
+  scene (the front door, a territory, a place). Tests: `tests/test_game_library.gd` (rows, prices, the pub, the fair's
+  tiers, the tower, search, routes, the pending Go, the detour).
+- Not yet: Go to a game in another QING from inside a territory (it says "Not in this QING"; warp first), the console
+  as a cabinet in the arcade itself.

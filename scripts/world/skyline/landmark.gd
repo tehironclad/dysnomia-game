@@ -668,6 +668,15 @@ func _car_global(y: float) -> Vector3:
 	return _tower.to_global(Vector3(0, y, float(lift_info["z"])))
 
 
+## The console (WP 17.5): the glass lift's foot (world) and a spot just outside the lobby's door, facing the Core.
+func lift_foot() -> Vector3:
+	return _car_global(0.0)
+
+
+func lobby_front() -> Vector3:
+	return _tower.to_global(Vector3(0.0, 0.0, float(lift_info["z"]) + 6.5 + 2.5))
+
+
 func plank_tip() -> Vector3:
 	var b: float = plank_info["bearing"]
 	var r: float = float(plank_info["to"]) - 1.6

@@ -389,3 +389,8 @@ func _clear_ghost() -> void:
 		_ghost_node.queue_free()
 	_ghost_node = null
 	_ghost_body = null
+
+
+## The start arch, Core-relative (the console walks you there, WP 17.5).
+func start_at() -> Vector2:
+	return _start

@@ -653,6 +653,20 @@ func _build_terminal() -> void:
 		_near_terminal = false)
 
 
+## The console (WP 17.5): her terminal, her Court, the lift down to her MONIAC's deck.
+func library_spot(spot: String) -> Dictionary:
+	match spot:
+		"terminal":
+			return {"at": TERMINAL_AT + Vector3(-1.2, 0, 0), "near": 0.8, "act": _open_terminal}
+		"court":
+			return {"at": COURT_AT + Vector3(2.0, 0, 2.0), "near": 1.0, "act": func(): open_court_desk()}
+		"moniac":
+			if machine:
+				var lc := machine.lift_centre()
+				return {"at": Vector3(lc.x, 0, lc.z), "near": 1.0}
+	return {}
+
+
 func _open_terminal() -> void:
 	PromptFade.set_text(prompt_label, "")
 	player.process_mode = Node.PROCESS_MODE_DISABLED
