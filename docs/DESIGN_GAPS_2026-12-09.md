@@ -12,7 +12,7 @@ gameplay, the chain, Dysnomia and design. Seven readers went through it in paral
 | auncient | the Auncient folios, atlases and proofs (rendered where the text was thin) |
 | videos | her channel's notes (both readings: the captions and the Whisper translations) and her machine page |
 | emails | her emails, read-only; design and contract content only |
-| chain | the deployed contracts' calls the game never makes (§2) |
+| chain | every deployed contract's functions and events, against what the game and the site call (§2b) |
 
 Every "the game has nothing" below was checked by a search of `scripts/` and `docs/`. The top items' quotes were
 checked again in her files before they went in here; where a reader over-claimed, §6 says so. Hers vs ours is
@@ -61,7 +61,7 @@ All read-only unless marked. New selectors go into `Contracts.SELECTORS` and `te
 | What | Where it lives | Checked | The game today | Proposal |
 |---|---|---|---|---|
 | `CHAN.OptIn(address,bool)`, `OptedIn(address,address)` | site `data/contract-guide/identity.js:970–990`; her Vol. 2:367 | deployed (fcfcea45, d70d37e6, block 28,261,548) | a comment in `basin_pact.gd:4` | **20.1** "Keys to your YUE": who may draw from your YUE, read at one block; opt out only |
-| `CHAN.TransferYue`, `LAU.addOwner`, `renounceOwnership` | site `apps/transfer.html` (the four steps) | deployed | nothing | **20.1** move your LAU to a new wallet, each step simulated, the irreversible ones marked |
+| `CHAN.TransferYue`, `LAU.addOwner`, `renounceOwnership` | site `apps/transfer.html` (the four steps) | deployed | nothing | stays on the site (§2b: irreversible; the readers disagreed) |
 | Room lines of every QING (`TOPIC_ROOM_CHAT`, no address filter) | her email of 28 Feb 2025: "one event monitor" | — | every scan passes a room list (`alerts.gd:351,551`, `away_read.gd:200`, `chat_log.gd:139,168`) | **20.2** The Wire |
 | VOID.Nu() … SHIO.Rod(): the eight-hop descent | her Vol. 5:67–68; site `data/rings.js:52` (read live there) | site reads them | `dysnomia_rings.gd` names rings, reads no hop | **20.6** eight landings under the Void |
 | COREREACTIONSLIB `0x8704…cCc4`: BLACK, HYUN, SHUTTER, BRIGHTNESS, HUE, WHITE | her email 20 Feb 2025; site `core.js:2092` | live, fixed (BLACK 235,517,540,188,641 … same at 25.69M and 28.26M) | not in `Contracts` | **20.6** her six reactor lights in the Void |
@@ -69,7 +69,38 @@ All read-only unless marked. New selectors go into `Contracts.SELECTORS` and `te
 | QING `Withdrawal(uint64 Soul, uint64 Aura, address Token, uint256 amount)` and `QING.Withdraw` | site `abis/all.js:429`; her email 27 Feb 2025 ("you will be able to Withdraw() the cover charges") | not checked whether any QING ever emitted one | only WPLS's Withdrawal known | **20.10** the till: past withdrawals from logs on the town board; Withdraw in the Venue panel only when a simulate from the wallet passes |
 | Reads at a past block ("as of block N") | her folio 113:678 "As-Of … Rewind" | the node serves archive state (LEARNINGS) | single-block reads exist; no stepping | backlog |
 
-<!-- chain reader's findings: see §2b -->
+### 2b. From the chain reader's survey
+
+The chain reader matched every deployed contract's dispatcher against the site's ABI and the game's selectors: of 308
+functions, 77 are used by the game, 104 by the site only, 115 by nobody, and 12 are listed in `Contracts` but never
+called. All figures below are its read-only calls near block 28,261,486 (gas in PLS at that day's price, which moves).
+
+| What | Live | The game today | Proposal |
+|---|---|---|---|
+| `MAP.New(address Integrative)` (0xddb59200): found your LAU's own QING, "[token name] QING", its caller its staff | simulated OK for a LAU without one (~3.64M gas); on a LAU that has one it reverts `QingAlreadyExists(address token, address qing)` (0xc0136ba1) naming it, so an `eth_call` is a free lookup; 50 of 57 known players' LAUs have one | nothing ("a QING of your own" is a Su bar) | **20.13** "Your LAU's QING" on the identity card; "Found it" (simulate → sign → receipt → `NewQing` → registry → re-read); then `DO.Take` and the founder's venue open |
+| Your SHIO's own lines: `LogEvent(uint64,uint64,string)` emitted by `LAU.On().Shio` ("Added to Yi.Nu", "Cone Installed In Zheng Sigma", "Username set to …", "Left Play", "Alias[…] set to …", "Withdraw Of …"); `SHIO.Log(Soul, Aura, line)` (0xdaeee482, ~33k gas) | read on a sample SHIO | the topic is read only from Fomalhaute (the Void's chat) | **20.14** your journal: every line your contracts wrote about you, from the LAU's birth block, each with block and tx; "write a line" (public, said before signing) |
+| `CHO.GetAddressBySoul(uint64)` (0x60844f9d, view) | Soul → wallet resolved | speakers keyed by name and Soul; a wallet only for known players | **20.15** who spoke, exactly: tap a speaker for wallet, LAU, organism and tower; `GetUserBySoul` only ever as a call (it rewrites Entropy) |
+| Her system tokens in your wallet (YI, MATH, CHAN, CHEON, VOID…); each answers `GetMarketRate(AFFECTION)` = 1e18 and `Redeem` simulates 1 → 1 Ⓐ | across 20 players: YI 33,455, MATH 117,932, CHAN 32,279… | the pack shows nine tokens | **20.15** the pack lists them at the same block, "from her contracts"; any Redeem through the holdings panel, warning that Fornax, Fomalhaute and Tethys are wagon wheels; never worded as cashing out |
+| `LAU.Alias(address, string)` / `Alias(address)` (0xed70e46c; `AliasNotFound` 0x5f2c73e5) | ~232k gas | aliases are local only (`token_alias.gd`) | **20.15** "keep this name on my LAU" (public, simulated); the game names a token by your on-chain alias first |
+| libStrings `RandomAcronym(uint8)` (0x7dbbd60f) and `CheckAcronym(string, string)` (0x01158b0c) | as a call at a pinned block every player gets the same letters ("IJZ" at one block, "GJJ" the next); `CheckAcronym("DYS", "dancing yellow stars")` = true | nothing | **20.16** her acronym game in the room: the letters read at a named block, answers as `🔤 nym <block> <phrase>` lines, every client refereeing with her `CheckAcronym` |
+| QING `Withdrawal` logs | 173 across the QINGs (51,520 Ⓐ out of one at block 27,510,545) | not read | **20.10** (above) |
+| `QING.Chat(address LAU, string)` sent straight to the QING | ~186k gas vs ~897k through `CHOA.Chat`; no CHOA → YUE transfer, so the bars do not grow and MoveLog/Thistle would not count it | posts only through CHOA | backlog, with care: a "say it cheaper" mode that says plainly the bars won't grow; one per transaction until a simulation shows Multicall keeps the speaker |
+| `YI.React(Bao, uint64 Pi)` (0xcb4157bd) | free as a call; as a tx it mints on the SHIO, Rod and Cone | nothing | **20.6** with the strings: "ask your reactor" at the head block (Omega mod 22 on EDO-22, ours) |
+| `AFFECTION.View()` (48 words) | — | unused (a comment in `contracts.gd` says otherwise: SHA's `View()` is the one used) | backlog: the pub's dial before and after a drink, at the receipt's block |
+| `RING.Eta()` (from = wallet) | listed, never called | — | WalletDiagnosis: "why Beat fails" from its four answers; and 20.8's chrysalis |
+
+**One correction to the readers:** the site's contract guide names `OptedIn`'s first argument `Wallet`; the site's
+identity page and its intake say the YUE. Checked live: for the opt-in at block 27,566,791, `OptedIn(origin,
+contract)` is false and `OptedIn(yue, contract)` is true. It takes the YUE. Of the 126 opt-ins ever logged, 73 name
+CHEON.
+
+**Two readers disagree on moving a LAU to a new wallet.** The emails reader proposed the site's four steps
+(addOwner → TransferYue → CHO.Enter → renounceOwnership); the chain reader put `TransferYue` on its "do not" list (it
+hands a YUE away for good). The game will not do it: the site's transfer page already does, with every step simulated
+and the irreversible ones marked. 20.1 is opt-out only.
+
+**Housekeeping:** the territory snapshot is missing recent LAU QINGs ("Everest92 QING" among them): rerun
+`update_snapshot.gd`. Add `QingAlreadyExists`, `AliasNotFound` and `MinimumLength3` to `Contracts.ERRORS`.
 
 ## 3. Gameplay
 
@@ -208,6 +239,11 @@ Gathered from all seven readers; each was found in her files and is refused for 
 - Money and settlement: Hogan Bank, SSA "Saat" inheritance and reputation, Diyat, clearinghouse totals, treasury and
   FED papers, a MONIAC economy with made-up balances, her NoNukes card launch (a token-pumping goal), fines (Lex
   Oppia only as a cap a player sets for themself).
+- Calls that would hurt the player: `CHAN.TransferYue` (hands your YUE away for good), the SHA owner steps on your
+  own Rod (they can break the pair and with it Beat), `LAU.Void` (back to the Void), `YI.React` sent on someone
+  else's Bao, `GetUserBySoul`/`RandomAcronym` sent as transactions (they rewrite Entropy or mint), `CheckPalindrome`
+  (true for every input). The CHO address book's offensive entries are never shown; its operator wallets are never
+  payees.
 - Security hazards: the key-mining "power" token, PKMinter's published keys and the bounties, an "Allow" button for
   YUE opt-in (it unlocks every game token in the YUE: opt out only), sending SHA.React or the library's reacts as
   transactions, CHO.React as dice (a preview is not the mined result).
@@ -223,7 +259,7 @@ Gathered from all seven readers; each was found in her files and is refused for 
 
 | WP | Name | Area | Size | Why first |
 |---|---|---|---|---|
-| 20.1 | Keys to your YUE (and moving your LAU) | chain, security | S–M | live, unread, protects players; two readers |
+| 20.1 | Keys to your YUE | chain, security | S–M | live, unread, protects players; three readers |
 | 20.2 | The Wire | chain, social | S–M | every QING's talk from one read; Explore without a server |
 | 20.3 | Her instruments, voiced | Dysnomia, sound | M | three readers; her exact grid on the game's own guardians |
 | 20.4 | Your bear wakes | gameplay, design | M | the player's body, alive; two readers |
@@ -235,6 +271,13 @@ Gathered from all seven readers; each was found in her files and is refused for 
 | 20.10 | The town's post and the till | gameplay, chain | S–M | a place for what's waiting for you |
 | 20.11 | Three of you, one errand | gameplay, social | M | parties get something to do together |
 | 20.12 | Small truths | Dysnomia | S | corrections and her names |
+| 20.13 | Your LAU's QING | chain, gameplay | M | her own "found a territory" move; a free lookup for the rest |
+| 20.14 | Your journal | chain, Dysnomia | M | every line her contracts wrote about you |
+| 20.15 | Who spoke, what you hold, names you keep | chain | S | exact speakers, her system tokens, on-chain aliases |
+| 20.16 | Her acronym game | gameplay | M | a room game refereed by her contract |
+
+Recommended order: 20.1, 20.13, 20.2, 20.14, 20.15, 20.3, 20.4, 20.6, 20.5, 20.10, 20.7, 20.8, 20.9, 20.11, 20.16,
+20.12 alongside whichever touches the same file.
 
 Everything in §3.8, §4.5 and §5 not named above is the backlog, in the order given.
 
