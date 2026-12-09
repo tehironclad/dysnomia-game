@@ -231,6 +231,9 @@ func _ready() -> void:
 	venue.name = "Venue"
 	add_child(venue)
 	venue.setup(territory, state, hud)
+	venue.swap_opener = func(): ReactorMoves.open_swap(self, "fornax", exchanges)  # WP 21.5: short of Fornax
+	if hud.tracker:
+		hud.tracker.rise_pressed.connect(_on_rise_pressed)
 	venue.opened.connect(func(): player.process_mode = Node.PROCESS_MODE_DISABLED)
 	venue.closed.connect(func(): if view_mode == "": player.process_mode = Node.PROCESS_MODE_INHERIT)
 	await _step("monolith+actions", "The arcade…")
@@ -840,9 +843,18 @@ func _frame(view: String) -> void:
 		camera.fov = 62.0
 	elif view == "plaque":  # the Room's risings plaque, right of the door (WP 21.3)
 		var pd := Vector3(cos(deg_to_rad(TerritoryCore.PLAQUE_DEG)), 0.0, sin(deg_to_rad(TerritoryCore.PLAQUE_DEG)))
-		camera.position = pd * (TerritoryCore.ROOM_RADIUS + 3.6) + Vector3(0.0, core_h + 2.3, 0.0)
-		camera.look_at(pd * TerritoryCore.ROOM_RADIUS + Vector3(0.0, core_h + 2.5, 0.0))
+		camera.position = pd * (TerritoryCore.ROOM_RADIUS + 4.6) + Vector3(0.0, core_h + 2.0, 0.0)
+		camera.look_at(pd * TerritoryCore.ROOM_RADIUS + Vector3(0.0, core_h + 2.0, 0.0))
 		camera.fov = 60.0
+	elif view == "season":  # the Room's season board, left of the door (WP 21.4)
+		var sd := Vector3(cos(deg_to_rad(TerritoryCore.SEASON_DEG)), 0.0, sin(deg_to_rad(TerritoryCore.SEASON_DEG)))
+		camera.position = sd * (TerritoryCore.ROOM_RADIUS + 4.6) + Vector3(0.0, core_h + 2.0, 0.0)
+		camera.look_at(sd * TerritoryCore.ROOM_RADIUS + Vector3(0.0, core_h + 2.0, 0.0))
+		camera.fov = 60.0
+	elif view == "pennant":  # the ended season's winner's pennant over the Room (WP 21.4)
+		camera.position = Vector3(10.0, core_h + 6.0, 22.0)
+		camera.look_at(Vector3(0.0, core_h + 8.0, -TerritoryCore.ROOM_RADIUS))
+		camera.fov = 55.0
 	elif view == "rising":  # from the plaza, facing the Room's door: the rising sign under the Heart, the plaque (WP 21.1/21.3)
 		camera.position = Vector3(4.0, core_h + 2.0, 30.0)
 		camera.look_at(Vector3(0.0, core_h + 6.5, 0.0))
@@ -1041,6 +1053,12 @@ var _rise_prev_block := -1
 var _risings_busy := false
 var _risings_tried := false
 var _risings_pending: Array = []
+var _season_busy := false  ## WP 21.4: the season's race is being read
+var _season_at := -1.0e9  ## when it was last shown (seconds)
+var _crowns_busy := false  ## WP 21.6: your crowns' line is being drawn
+var _crowns_for := -2  ## the Session.bars_block it was drawn for
+var _crowns_at := -1.0e9
+const BOARD_NAME := 18  ## the season board's names are trimmed to this (TerritoryCore.SIGN_SIZE: ≈ 41 characters a line)
 
 
 ## Shared territory state → the world (same for every viewer).
@@ -1061,6 +1079,10 @@ func _on_state_changed() -> void:
 	terrain.set_activity(0.85 + 0.15 * minf(1.0, reactors / 8.0), state.lit_bands())
 	if state.total_hypobar.has_value():
 		columns.update_board(state.board, state.block, Session.wallet)
+		# The crown's line (WP 21.6): the runner-up here against the leader, at this town's Ω.
+		var bd: Array = state.board
+		columns.set_crown_line(Crowns.tower_line(Crowns.threat(bd[0]["hypobar"], bd[1]["hypobar"] if bd.size() > 1 else PackedInt64Array(),
+			BigInt.coerce(state.omega.value) if state.omega.has_value() else null)) if not bd.is_empty() else "")
 		_read_etch()
 		_read_pennants()
 		if view_mode.begins_with("tower_etch") or view_mode in ["tower_close", "pennants"]:
@@ -1272,7 +1294,6 @@ func _add_bog() -> void:
 			return p)
 
 
-## The compass strip's places (world x, z): the Core and every door and building.
 ## The town's next rising (WP 21.1, TownRise) from this territory's state: the sign under the Heart and the compass's
 ## mark at the Core. The same for every viewer; unread shows "—", never a guess.
 func _show_rising() -> void:
@@ -1296,6 +1317,106 @@ func _show_rising() -> void:
 			_find_risings(Risings.LOW_BLOCK, null, now)
 		_rise_prev = now
 		_rise_prev_block = state.block
+	if Time.get_ticks_msec() / 1000.0 - _season_at >= SeasonRaceRead.CACHE_S:
+		_show_season()
+	if Session.bars_block != _crowns_for or Time.get_ticks_msec() / 1000.0 - _crowns_at >= 120.0:
+		_show_crowns()
+
+
+## Your crowns across the qingdom (WP 21.6): the tracker's ♛ line, the most threatened first, from Session.crowns (your
+## bars against every known player's, at bars_block) and each town's Ω (FurnaceMap's read). Personal: your own HUD only.
+func _show_crowns() -> void:
+	if _crowns_busy or hud == null or hud.tracker == null:
+		return
+	_crowns_busy = true
+	_crowns_for = Session.bars_block
+	_crowns_at = Time.get_ticks_msec() / 1000.0
+	if Session.wallet == "" or Session.crowns.is_empty():
+		hud.tracker.set_crowns("", "")
+		_crowns_busy = false
+		return
+	await FurnaceMap.read()
+	_crowns_busy = false
+	if not is_inside_tree():
+		return
+	var omegas := {}
+	var names := {}
+	for a in Session.crowns:
+		omegas[a] = FurnaceMap.omega_at(String(a))
+		names[a] = String(Registry.get_territory(String(a)).get("name", String(a).left(10)))
+	var rws := Crowns.rows(Session.crowns, omegas, names)
+	var tip: PackedStringArray = ["Your crowns: the top Hypobar among the known players (a floor) at bars read at block %s. What a rival needs is the Su the runner-up must send to pass you, at each town's Ω (read at block %s)." % [
+		TokenFormat.group(str(Session.bars_block)), TokenFormat.group(str(FurnaceMap.cached().get("block", "—")))]]
+	for r in rws:
+		tip.append(Crowns.row_line(r))
+	hud.tracker.set_crowns(Crowns.hud_line(rws), "\n".join(tip))
+
+
+## The season's race (WP 21.4): the Core's board (the towns' Motivation this season, this town's line, your share of
+## it) and, on the town that won the season before, its pennant. Read at their blocks; the same for every viewer but
+## your own share line.
+func _show_season() -> void:
+	if _season_busy:
+		return
+	_season_busy = true
+	_season_at = Time.get_ticks_msec() / 1000.0
+	var q := String(territory["address"]).to_lower()
+	if SeasonRaceRead.cached().is_empty():
+		core.set_season_board(SeasonRace.title(maxi(state.block, 0), ""), ["reading every town…"])
+	var sides := {}  # the neighbours across the borders (BorderRing), read with this town
+	if border:
+		for side in border.sides:
+			sides[side] = String(border.sides[side]["address"]).to_lower()
+	var r: Dictionary = await SeasonRaceRead.read([q] + sides.values())
+	if not is_inside_tree():
+		_season_busy = false
+		return
+	if not bool(r.get("ok", false)):
+		_season_busy = false
+		core.set_season_board("THE SEASON", ["— (%s)" % String(r.get("error", "the towns could not be read"))])
+		return
+	var lines := SeasonRace.board(r["now"], q, 3, BOARD_NAME)
+	var here := SeasonRace.of_town(r["now"], q)
+	var yue := String(Session.player.yue) if Session.player else ""
+	if yue != "" and not here.is_empty():
+		var m: Array = await SeasonRaceRead.mine(yue, q, int(r["start"]), int(r["head"]))
+		if not is_inside_tree():
+			_season_busy = false
+			return
+		var pm := SeasonRace.share(m[0], m[1], here["gained"])
+		if pm >= 0:
+			lines.append("YOURS: %s of it" % SeasonRace.share_text(pm))
+	if not sides.is_empty():
+		var nb := SeasonRace.neighbours(r["now"], sides, BOARD_NAME)
+		nb[0] = "ACROSS THE BORDERS: " + String(nb[0]) if nb.size() == 1 else String(nb[0])
+		if nb.size() > 1:
+			lines.append("ACROSS THE BORDERS")
+		lines.append_array(nb)
+	var w := SeasonRace.winner(r["last"])
+	var last_season := Season.index(int(r["prev_start"]))
+	lines.append("LAST SEASON %d%s" % [last_season, (" · " + String(r["last_name"])) if String(r["last_name"]) != "" else ""])
+	lines.append(("  " + SeasonRace.line(w, BOARD_NAME)) if not w.is_empty() else "  no town gained")
+	lines.append("%d towns · %d players · block %s" % [(r["towns"] as Array).size(), int(r["players"]), TokenFormat.group(str(r["head"]))])
+	core.set_season_board(SeasonRace.title(int(r["head"]), String(r["name"])).replace(" · ≈ ", "\n≈ "), lines)
+	core.set_pennant(("WON season %d%s" % [last_season, (" · " + String(r["last_name"])) if String(r["last_name"]) != "" else ""])
+		if not w.is_empty() and String(w["address"]) == q else "")
+	_season_busy = false
+
+
+## WP 21.5: the tracker's rising line was clicked: stoke the town (its Su, up to Stoke.MAX), or fuel it where Ω is 0.
+func _on_rise_pressed() -> void:
+	if not is_built or actions == null or venue == null or not _can_use_doors():
+		return
+	var r := TownRise.of(BigInt.coerce(state.total_hypobar.value) if state.total_hypobar.has_value() else null,
+		BigInt.coerce(state.omega.value) if state.omega.has_value() else null)
+	match String(r["state"]):
+		"no_fuel":
+			venue.open_fuel()
+		"ok":
+			if int(r["su"]) >= 2:
+				actions.open_stoke(mini(int(r["su"]), Stoke.MAX))
+			else:
+				actions.open_su()
 
 
 ## Fills the town's risings from the chain (RisingRead) and redraws the plaque. `seen_from` (a total read at `floor`)
@@ -1374,6 +1495,7 @@ func _show_plaque(book: Dictionary) -> void:
 	core.set_plaque(lines)
 
 
+## The compass strip's places (world x, z): the Core and every door and building.
 func _compass_places() -> Array:
 	var out: Array = [{"name": ("CORE " + _rise_mark) if _rise_mark != "" else "CORE", "at": Vector2(core.global_position.x, core.global_position.z),
 		"far_hint": "%s post" % ControlsHelp.key_of("chat"), "far_m": LeaveMark.FAR_M}]  # WP 15.3
@@ -1849,6 +1971,9 @@ func _do_verb(verb: String, noun: String) -> String:
 			return ""
 		"beat":
 			actions.open_beat()
+			return ""
+		"fuel":  # WP 21.5: Fornax to the QING, offered in Su
+			venue.open_fuel()
 			return ""
 		"go":
 			var want: String = {"core": "CORE", "room": "CORE", "void": "VOID", "arcade": "ARCADE", "pub": "PUB", "post": "POST",

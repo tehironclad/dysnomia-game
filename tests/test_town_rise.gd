@@ -88,3 +88,22 @@ func test_the_sign_and_the_compass() -> void:
 	eq(TownRise.sign_line(unread, 5), "—")
 	eq(TownRise.gives(unread), "")
 	eq(TownRise.gives(TownRise.of(_b("1145311757"), _b("1"))), "", "the top gives nothing more")
+
+
+func test_closest_to_rising_and_explore_goes_there() -> void:
+	# 2026-12-09: HoneyPot 9 Su to a Town (Ω 63,372); Misteri Tal-Ferħ 7 Su to a Settlement (7,660 Hypobar, Ω 383);
+	# Qingston stuck (Ω 0); one unread.
+	var towns := [{"address": "0x01", "name": "HoneyPot QING", "total": _b("444789")},
+		{"address": "0x02", "name": "Misteri", "total": _b("7660")},
+		{"address": "0x03", "name": "Qingston", "total": _b("53167639")},
+		{"address": "0x04", "name": "Unread", "total": _b("5")}]
+	var c := TownRise.closest(towns, {"0x01": _b("63372"), "0x02": _b("383"), "0x03": PackedInt64Array()})
+	eq(c.size(), 2, "only towns a Su raises; a stuck or unread town is not close")
+	eq(String(c[0]["name"]), "Misteri")
+	eq(int(c[0]["rise"]["su"]), 7, "⌈2,340 ÷ 383⌉")
+	var all := [{"address": "0x01", "name": "HoneyPot QING"}, {"address": "0x02", "name": "Misteri"}]
+	var p := LivelyPick.pick([], all, [], 0, [{"qing": "0x01", "last_block": 9}], c)
+	eq(String(p["address"]), "0x02", "a town close to rising comes before the last talk")
+	eq(String(p["why"]), "rises to a Settlement in 7 Su")
+	var busy := LivelyPick.pick([{"room": "0x01", "players": 2}], all, [], 0, [], c)
+	eq(String(busy["address"]), "0x01", "players online still come first")

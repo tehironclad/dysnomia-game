@@ -4892,3 +4892,136 @@ A town's history is in the chain, not only in what this computer happened to see
 - **Check.** `tools/live_risings.gd [-- --qing=0x…]` (read-only, a throwaway book). **Shots:** `--view=plaque`,
   `--view=rising` (the plaza facing the door), `--rising-replay` (the latest real rising's moment again, marked
   "replay").
+
+## 136. The season (2026-12-09, WP 21.4)
+
+A town has other towns to beat, over days: the season's race, read from the chain, the same for everyone.
+
+- **A town's Motivation this season** is the Hypobar its known players gained since the season's first block (her word
+  for Hypobar, TSVOS Vol. 5 Plate VI; `Season`: 100,000 blocks). Both ends are read at their blocks over the SAME
+  players, so the gain is never a new player's whole bar. Bars only grow, so it is never negative. Nothing is awarded on
+  chain and nothing resets: the standings are read, and the words "won" and "pennant" are ours.
+  - Measured 2026-12-09 (season 282 from block 28,200,000, read at 28,265,430): RatKing +4,378,170, Zürich +406,245,
+    TehSun +51,234, Illinois Coin +52, every other town 0. Season 281 (from 28,100,000): TehSunFlowrScioety +307,404,
+    Zürich +135,415, cryptosurf +10. So TehSun flies season 281's pennant.
+- **`SeasonRace`** (`scripts/state/season_race.gd`, pure):
+  - `rows(towns, before, after)`: most gained first; rank 1… for a town that gained, 0 for none; unread rows last
+    with `gained` null (never 0).
+  - `line` ("#1 RatKing QING +4,378,170", "— Wild QING +0", "· X —"), `short_name` (the wall's board trims names to 22).
+  - `board(rows, here, n)`: the top n, then "HERE …" when this town isn't among them. `neighbours(rows, sides)`: one
+    line per border side in N, E, S, W order.
+  - `winner(rows)`, `share(mine_before, mine_after, gained)` in per mille, `share_text`, `title(head, name)` (days left
+    at ≈ 10 s a block: an estimate, said with "≈").
+- **`SeasonRaceRead`** (`scripts/state/season_race_read.gd`):
+  - Every town in `DevelopmentSnapshot.addresses()` plus the ones asked for (the town you stand in and its four
+    neighbours), each a total of `YUE.Bar(q).Hypobar` over `Players.all()` with a YUE. 30 towns × 57 players is ~1,710
+    calls a block, six Multicall3 chunks.
+  - Three blocks: the last season's first, this season's first, now. A past block's totals never change, so they are
+    kept per (block, player list) and only a town unread there is read again. Now is read again at most every
+    `CACHE_S` (300 s); `fresh()`.
+  - A town with any failed call at a block is unread there. A YUE with no code yet at that block answers empty: no
+    bar then (0).
+  - The seasons' names come from their first blocks' hashes (`Season.name_of`, kept in `Season.names`).
+  - `mine(yue, qing, start, head)`: your own bar here at both ends, for your share.
+  - The known players are a floor (`Players`): the board says "N towns · M known players".
+- **In the town** (`territory_v2._show_season`, from `_show_rising` once a visit and every `CACHE_S`):
+  - The season board (`TerritoryCore.set_season_board`): a fixed sign on the wall panel left of the Room's door
+    (`SEASON_DEG` 126°, mirroring the risings plaque). It shows the title (season, name, ≈ days left), the top five,
+    HERE, "YOURS: x% of it" (your wallet's YUE only), NEIGHBOURS, LAST SEASON's leader, and the read's block.
+  - The pennant (`TerritoryCore.set_pennant`): only on the town that led the ended season. A pole on the Room's back
+    panels, a lit pennant in the rising's gold (not a flat unshaded sheet), and "WON season 281 · <name>" at 48 px.
+- **The front door** (`_refresh_race`): THE SEASON under TALKING NOW. The title, the top three with Go (a warp), and last
+  season's leader. A failed read is "—"; none gained is "no town has gained yet this season: one Su starts it". It
+  refreshes only when `SeasonRaceRead.fresh()` is false.
+- **Not the same as WP 15.8's `SeasonBoard`**, which cuts the room boards' game rounds by season and flies pennants on
+  the winning players' towers. This race is towns, by bars.
+- **Tests.** `tests/test_season_race.gd`: the standings with the measured gains, no gain and unread, the board and HERE,
+  last season's winner, your share, the title, the neighbours and trimmed names.
+- **Shots.** `--view=season` (the board), `--view=pennant` (at TehSunFlowrScioety
+  0x2b78b345880807ac9be28c1309ab55d6fa8796de), the front door `--scroll=N` for THE SEASON.
+
+## 137. Fuel the town (2026-12-09, WP 21.5)
+
+Fuel is offered in what it buys: Su to the town's next rising.
+
+- **A small lift often buys nothing.** HoneyPot on 2026-12-09 (block 28,265,767): Entropy 16,080,655,927,884 wei, the QING
+  holds 1.01906936 Fornax, Ω 63,372, 555,211 Hypobar to a Town. +1 Ω and +5 Ω both leave it at 9 Su. One Su fewer (8)
+  needs Ω 69,402: +6,030 Ω, 0.0969… Fornax. One Su needs +491,839 Ω, 7.909… Fornax.
+  - Qingston (Ω 0, 46,832,361 to a City, Entropy 254,462,331,688,392): one stoke (25 Su) needs +1,873,295 Ω, 476.68…
+    Fornax.
+- **`FuelOffer`** (`scripts/state/fuel_offer.gd`, pure):
+  - `fornax_for(fq, E, extra)` = extra × E − (fq mod E): the exact amount (one wei less lands a Ω lower; tested).
+  - `offers(rise, fq, E)`, most Su first. At Ω 0 or past one stoke: "one stoke" (`Stoke.MAX`), then "one Su". From 2 to 25
+    Su: "one Su fewer", then "one Su". One Su away, the top, unread or no Entropy: none.
+  - `line` ("8 Su to a Town (one Su fewer): +6,030 Ω · 0.0969 Fornax · its owners can withdraw it": the owner's right on
+    the same line), `button`, `lift_line` ("+1 Ω: still 9 Su").
+  - `stuck(towns, omegas)`: towns with bars whose Ω is read 0, closest to rising first. An unread Ω is never called stuck.
+    `stuck_line`.
+- **The fuel panel** (`VenueActions.open_fuel`): Ω now, the next rising, what +1 and +5 Ω do, the offers, your Fornax, and
+  the gift-not-deposit line. Its buttons are the two offers, or else +1 / +5 Ω as before.
+  - Short of Fornax, the second button is "Buy Fornax at the Swap Hall…" (`swap_opener` → `ReactorMoves.open_swap(…,
+    "fornax", exchanges)`).
+  - After the receipt it says Ω before → after and the rising's Su before → after, then re-reads.
+  - Every write as before: simulate the transfer from the wallet → sign → receipt → `balanceOf(QING)` at its block.
+- **Ways in:** the well (Use), `/fuel` (`RoomVerbs.TYPED`: typed verbs that parse and are listed by `help` but are not on
+  the HUD's six-verb line), and a click on the tracker's ▲ line (`ActTracker.rise_pressed` →
+  `territory_v2._on_rise_pressed`). The click stokes the town (`open_stoke(min(su, 25))`, or one Su) or fuels it at Ω 0.
+- **The front door's NEEDS FUEL** (`_refresh_stuck`), under THE SEASON: the stuck towns from the development snapshot's
+  Hypobar and `FurnaceMap`'s Ω (both blocks in the tooltip), three rows with Go. Nothing is shown when no town is stuck.
+- **Tests.** `tests/test_fuel_offer.gd`: HoneyPot's lifts and offers with the exact wei, Qingston's one stoke, none when
+  one Su raises it or a read is missing, two Su away, the stuck list.
+
+## 138. The first hour points at one goal (2026-12-09, WP 21.7)
+
+After the beginning, the first thing the game asks is to raise a town.
+
+- **`TownRise.closest(towns, omegas)`** (pure): the towns a Su can raise (state "ok"), fewest Su first. A stuck town (Ω 0)
+  or an unread one is never "close". Towns come from the development snapshot's Hypobar, Ω from `FurnaceMap`'s read
+  (`front_door._snapshot_towns`).
+  - 2026-12-09: Misteri Tal-Ferħ, 7,660 Hypobar, Ω 383, is 7 Su from a Settlement. HoneyPot is 9 from a Town.
+- **Explore** (`LivelyPick.pick(…, rising)`) goes, in order:
+  - to the QING with the most players online;
+  - then to the town closest to rising ("rises to a Settlement in 7 Su");
+  - then to the last room line on chain;
+  - then to a developed town.
+  - The sky's QING no longer overrides a rising pick.
+- **NEXT** (`front_door._refresh_next`) changes once the qingdom is open (the beginning levels done). It shows "RAISE A TOWN ·
+  <name>":
+  - The town is your Continue town when a Su raises it, else the closest (`_raise_target`).
+  - The line is `TownRise.line`, then "a Su there adds Ω to the town and to your own bar there; stoke it in one signature".
+  - The next move level follows as "After that, the next level: …".
+  - "Go to <town>" warps there; "Levels…" keeps the ladder.
+  - NEXT is drawn again once FurnaceMap is read (`_next_args`). Until then, and when no town is close, it shows the
+    level ladder as before.
+- **The first landing's pylon card** names the goal without numbers: "the town and your bar here grow, and enough Su
+  raises the town (the ▲ line says how many)". It stays under 200 characters (one card, one breath).
+- The town's own top line, the tracker's ▲, was already there (WP 21.1).
+- **Tests.** `tests/test_town_rise.gd` `test_closest_to_rising_and_explore_goes_there`. The others still hold: players online
+  first, the Wire next when nothing is close (`test_wire.gd`, `test_front_door_picks.gd`).
+
+## 139. Crowns up front (2026-12-09, WP 21.6)
+
+Something to defend: each crown you hold, and the Su it would take to lose it.
+
+- **A crown** is the top Hypobar at a town among the known players (a floor). The threat is the Su the runner-up needs to
+  pass: ⌈(leader − runner-up + 1) ÷ Ω⌉ (`Opportunities.su_to_pass`), because a Su adds Ω to whoever sends it.
+  - At Ω 0 no Su passes anyone, so the crown holds until the town is fuelled.
+  - With no runner-up, the threat is a newcomer starting from 0.
+  - A failed read of anyone's bar there makes the runner-up unread ("—"), never 0.
+- **`Crowns`** (`scripts/state/crowns.gd`, pure): `threat(leader, runner, Ω)` → {ok, su} | no_fuel | unread; `tower_line`
+  ("♛ CROWN · a rival needs 2 Su"); `rows(Session.crowns, omegas, names)` (most threatened first: by Su, then Ω 0, then
+  unread); `hud_line` ("♛ Your crown at B QING: a rival needs 1 Su" / "♛ 4 crowns · nearest threat: B QING, 1 Su");
+  `row_line` (the tooltip).
+- **`Session.crowns`**: address → {mine, runner, runner_wallet}, kept by the same Multicall that finds `leading` (your bars
+  against every known player's at up to 25 of your towns, at `bars_block`).
+- **On the crowned tower** (`BarColumns.set_crown_line`, from `territory_v2` after `update_board`): the leader's tag gets the
+  `tower_line` from this town's board and Ω. It is territory state, the same for every viewer.
+- **On your HUD** (`ActTracker.set_crowns`, from `territory_v2._show_crowns`): the ♛ line under the ▲ line, kept when the
+  tracker is folded. Every crown is in the tooltip, with both blocks.
+  - It is drawn again when your bars are re-read, or every 120 s (FurnaceMap's read).
+  - A lost crown was already an alert (`Alerts`, "LEAD LOST" ticker).
+- The town's own crown goal ("You hold the crown · a rival needs N Su", PlayLoop) stays on the tracker's goals for the town
+  you stand in.
+- **Tests.** `tests/test_crowns.gd`: the threat with and without a runner-up, Ω 0 and unread, the rows' order and the HUD
+  lines.
+

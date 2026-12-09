@@ -26,6 +26,7 @@ var is_bouncer := false      ## QING.bouncer(wallet), read for the session's wal
 var bouncer_block := -1
 var _busy := false
 var _bouncer_wallet := ""
+var swap_opener: Callable  ## WP 21.5: opens the Swap Hall's panel on Fornax (set by the territory)
 
 
 func setup(q: Dictionary, p_state: TerritoryState, p_hud: HudV2) -> void:
@@ -162,21 +163,40 @@ func open_fuel() -> void:
 		action.set_body("Your Fornax balance could not be read (RPC). Try again.")
 		return
 	var mine := BigInt.from_hex(wb["values"][0])
+	# The town's next rising and what fuel buys in Su (WP 21.5, FuelOffer): a small lift often buys none.
+	var rise := TownRise.of(BigInt.coerce(state.total_hypobar.value) if state.total_hypobar.has_value() else null, omega_of(fq, e))
+	var offers := FuelOffer.offers(rise, fq, e)
 	var lines: PackedStringArray = []
-	lines.append("Ω here now: %s Hypobar per Su (Fornax held by the QING %s ÷ Entropy %s), the same for everyone." % [
+	lines.append("Ω here now: %s Hypobar per Su (the QING's %s Fornax ÷ Entropy %s), the same for everyone." % [
 		TokenFormat.group(BigInt.to_decimal(omega_of(fq, e))), TokenFormat.wei_to_tokens(fq), TokenFormat.group(BigInt.to_decimal(e))])
-	lines.append("Your wallet holds %s Fornax (block %d)." % [TokenFormat.wei_to_tokens(mine), head])
-	lines.append("")
-	lines.append("The owners of this QING can withdraw what it holds (GWAT is false on every MAP territory): fuel is a gift to the land, not a deposit.")
+	lines.append("The next rising: %s." % TownRise.line(rise, _tname()))
+	lines.append("%s · %s" % [FuelOffer.lift_line(rise, 1), FuelOffer.lift_line(rise, 5)])
+	for o in offers:
+		lines.append(FuelOffer.line(o, rise))
+	lines.append("Your wallet holds %s Fornax (block %d). Fuel is a gift to the land, not a deposit: GWAT is false on every MAP territory." % [
+		TokenFormat.wei_to_tokens(mine), head])
 	action.set_body("\n".join(lines))
 	var k1 := fuel_amount(fq, e, 1)
 	var k5 := fuel_amount(fq, e, 5)
 	var sb := _signer_blocker()
-	var can1 := sb == "" and BigInt.cmp(mine, k1) >= 0
-	var can5 := sb == "" and BigInt.cmp(mine, k5) >= 0
 	action.set_status(sb if sb != "" else ("+1 Ω costs %s Fornax · +5 Ω costs %s Fornax (exact: what lifts the floor)." % [TokenFormat.wei_to_tokens(k1), TokenFormat.wei_to_tokens(k5)]))
-	action.set_primary("Fuel +1 Ω (%s Fornax)" % TokenFormat.wei_to_tokens(k1), can1, _do_fuel.bind(k1, fq, e))
-	action.set_secondary("Fuel +5 Ω (%s Fornax)" % TokenFormat.wei_to_tokens(k5), can5, _do_fuel.bind(k5, fq, e))
+	# The buttons: the offers in Su first (most Su first); else the +1 / +5 Ω lifts. Short of Fornax: buy it at the Swap Hall.
+	var picks: Array = []
+	for o in offers:
+		picks.append([FuelOffer.button(o), o["fornax"]])
+	if picks.size() < 2:
+		picks.append(["Fuel +1 Ω (%s Fornax)" % TokenFormat.wei_to_tokens(k1), k1])
+	if picks.size() < 2:
+		picks.append(["Fuel +5 Ω (%s Fornax)" % TokenFormat.wei_to_tokens(k5), k5])
+	var can0: bool = sb == "" and BigInt.cmp(mine, picks[0][1]) >= 0
+	var can1: bool = sb == "" and BigInt.cmp(mine, picks[1][1]) >= 0
+	action.set_primary(picks[0][0], can0, _do_fuel.bind(picks[0][1], fq, e))
+	if sb == "" and not can0 and swap_opener.is_valid():
+		action.set_secondary("Buy Fornax at the Swap Hall…", true, func():
+			action.close()
+			swap_opener.call())
+	else:
+		action.set_secondary(picks[1][0], can1, _do_fuel.bind(picks[1][1], fq, e))
 	if sb != "":
 		access.update_for(sb, "identity", {"title": "Fuel %s" % _tname()})
 
@@ -203,9 +223,12 @@ func _do_fuel(amount: PackedInt64Array, fq_before: PackedInt64Array, e: PackedIn
 	var r: Dictionary = await Chain.rpc.call_decoded(Contracts.FORNAX, "balanceOf(address)", [qing], ["uint256"], "", res["block"])
 	if r["ok"]:
 		var fq := BigInt.from_hex(r["values"][0])
-		action.set_status("Confirmed in block %d. The QING holds %s Fornax now: Ω here %s → %s Hypobar per Su, for everyone." % [
+		var total = BigInt.coerce(state.total_hypobar.value) if state.total_hypobar.has_value() else null
+		var was := TownRise.of(total, omega_of(fq_before, e))
+		var now := TownRise.of(total, omega_of(fq, e))
+		action.set_status("Confirmed in block %d. The QING holds %s Fornax now: Ω here %s → %s Hypobar per Su, for everyone. The next rising: %s → %s." % [
 			res["block"], TokenFormat.wei_to_tokens(fq), TokenFormat.group(BigInt.to_decimal(omega_of(fq_before, e))),
-			TokenFormat.group(BigInt.to_decimal(omega_of(fq, e)))], Color("#64e3a8"))
+			TokenFormat.group(BigInt.to_decimal(omega_of(fq, e))), TownRise.su_words(int(was["su"])), TownRise.su_words(int(now["su"]))], Color("#64e3a8"))
 		hud.ticker("FUELLED · Ω here %s → %s · block %d" % [TokenFormat.group(BigInt.to_decimal(omega_of(fq_before, e))),
 			TokenFormat.group(BigInt.to_decimal(omega_of(fq, e))), res["block"]], Color("#ffb070"))
 		fuelled.emit(int(res["block"]))

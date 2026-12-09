@@ -45,6 +45,9 @@ var _next_plain: Label
 var _path_open := false  ## the wallet check (AccessSteps) is folded until asked for
 var _wallet_check: Button
 var _next_go: Button  ## NEXT's button: "Begin in the Nothing…" for a new wallet, the list otherwise
+var _next_raise: Button  ## WP 21.7: NEXT's "Go to <town>": the town to raise once the qingdom is open
+var _next_raise_to := ""
+var _next_args: Array = []  ## the last _refresh_next arguments (redrawn once FurnaceMap is read)
 var _panels := {}
 var _summary: VBoxContainer
 var _sum_emblem: SpecimenPlate  ## your package (Qingdom.player: your LAU's, else your wallet's)
@@ -83,7 +86,11 @@ var _weather_reading := false
 var _week_box: VBoxContainer  ## WP 16.3: the week so far, from the game server's S_INFO (WeatherWeek); hidden without it
 const WEATHER_EVERY_S := 30.0
 var _talk_box: VBoxContainer  ## WP 20.2: TALKING NOW, every QING's room lines from one log read (The Wire)
+var _race_box: VBoxContainer  ## WP 21.4: THE SEASON, the towns' Motivation since the season's first block (SeasonRace)
+var _stuck_box: VBoxContainer  ## WP 21.5: NEEDS FUEL, towns with bars at Ω 0 (FuelOffer.stuck)
 const TALK_ROWS := 4
+const SEASON_ROWS := 3  ## WP 21.4: the season's leaders shown on the front door
+const STUCK_ROWS := 3  ## WP 21.5: the towns that need fuel shown on the front door
 const WEATHER_ROWS := 2
 
 
@@ -475,6 +482,10 @@ func _build_right() -> void:
 	lv.text = "Beginning levels…"
 	lv.pressed.connect(func(): Levels.open_beginning(get_tree()))
 	_next_go = lv
+	_next_raise = Button.new()  # WP 21.7: the town to raise (shown by _refresh_next)
+	_next_raise.visible = false
+	_next_raise.pressed.connect(func(): if _next_raise_to != "": Warp.to(get_tree(), _next_raise_to))
+	nrow.add_child(_next_raise)
 	nrow.add_child(lv)
 	var wc := Button.new()
 	_wallet_check = wc
@@ -713,8 +724,10 @@ func preview_daily(which: String) -> void:
 func _explore_target() -> Dictionary:
 	var dev := FieldIndex.query(rows, "", {"min_tier": 2})
 	var wire := WireRead.cached()
-	var pick := LivelyPick.pick(Net.room_counts(), Registry.all(), dev, _explore_pick, wire.get("rows", []) if bool(wire.get("ok", false)) else [])
-	if int(pick.get("players", 0)) == 0 and not bool(pick.get("talk", false)) and not featured.is_empty():
+	var tw := _snapshot_towns()
+	var pick := LivelyPick.pick(Net.room_counts(), Registry.all(), dev, _explore_pick, wire.get("rows", []) if bool(wire.get("ok", false)) else [],
+		TownRise.closest(tw["towns"], tw["omegas"]))
+	if int(pick.get("players", 0)) == 0 and not bool(pick.get("talk", false)) and not bool(pick.get("rising", false)) and not featured.is_empty():
 		# No one online anywhere the server knows: the QING in the sky (developed when there is one).
 		pick = {"address": String(featured["address"]).to_lower(), "name": String(featured.get("name", "")), "players": 0,
 			"why": ("developed · %s" % FieldIndex.tier_text(featured_row)) if int(featured_row.get("tier", -1)) >= 2 else "a QING to walk"}
@@ -947,6 +960,14 @@ func _build_bottom() -> void:
 	_talk_box.add_theme_constant_override("separation", 2)
 	col.add_child(_talk_box)
 	_refresh_talk()
+	_race_box = VBoxContainer.new()
+	_race_box.add_theme_constant_override("separation", 2)
+	col.add_child(_race_box)
+	_refresh_race()
+	_stuck_box = VBoxContainer.new()
+	_stuck_box.add_theme_constant_override("separation", 2)
+	col.add_child(_stuck_box)
+	_refresh_stuck()
 	# News, bottom left
 	_news = _label("", "MonoLabel", DeepFieldTheme.FS_CAPTION)
 	# As wide as the doors (it ran under the globe's labels) and growing upward from the strip.
@@ -1148,6 +1169,125 @@ func _show_talk(r: Dictionary, reading: bool) -> void:
 		h.add_child(b)
 
 
+## WP 21.4: THE SEASON: the towns that gained the most Hypobar (her Motivation) since the season's first block, each read
+## at its block over the known players, and the last season's winner; a click warps there. A failed read says "—".
+func _refresh_race() -> void:
+	if _race_box == null:
+		return
+	if SeasonRaceRead.cached().is_empty():
+		_show_race({}, true)
+	var r: Dictionary = await SeasonRaceRead.read()
+	if not is_inside_tree():
+		return
+	_show_race(r, false)
+
+
+func _show_race(r: Dictionary, reading: bool) -> void:
+	for c in _race_box.get_children():
+		c.queue_free()
+	var k := _label("THE SEASON · reading every town…" if reading else (SeasonRace.title(int(r["head"]), String(r["name"]))
+		if bool(r.get("ok", false)) else "THE SEASON"), "MutedLabel", DeepFieldTheme.FS_CAPTION, false)
+	k.add_theme_color_override("font_color", ActTracker.RISE_COLOR)
+	k.tooltip_text = ("Each town's Motivation this season: the Hypobar its known players gained since the season's first block " +
+		"(seasons are %s blocks), read at that block and now. Nothing is awarded on chain and nothing resets: a Su in a town " +
+		"adds its Ω to your bar there and to the town's total. The ended season's leader flies a pennant over its Room.") % TokenFormat.group(str(Season.SEASON_BLOCKS))
+	k.mouse_filter = Control.MOUSE_FILTER_PASS
+	_race_box.add_child(k)
+	if reading:
+		return
+	if not bool(r.get("ok", false)):
+		_race_box.add_child(_label("— (%s)" % String(r.get("error", "the towns could not be read")), "MonoLabel", DeepFieldTheme.FS_CAPTION))
+		return
+	var shown := 0
+	for row in r["now"]:
+		if int(row["rank"]) <= 0 or shown >= SEASON_ROWS:
+			continue
+		shown += 1
+		_race_row(SeasonRace.line(row), String(row["address"]))
+	if shown == 0:
+		_race_box.add_child(_label("no town has gained yet this season: one Su starts it", "MonoLabel", DeepFieldTheme.FS_CAPTION))
+	var w := SeasonRace.winner(r["last"])
+	if not w.is_empty():
+		_race_row("last season: %s +%s" % [String(w["name"]), TokenFormat.group(BigInt.to_decimal(w["gained"]))], String(w["address"]))
+
+
+## WP 21.5: NEEDS FUEL: towns with bars whose QING holds too little Fornax for a Su to add anything (Ω 0), closest to rising
+## first; Go warps there and the fuel panel says what Fornax buys in Su. Hypobar from the development snapshot (its block),
+## Ω from FurnaceMap's read (its block); an unread Ω is never called stuck. Nothing shown when none is.
+func _refresh_stuck() -> void:
+	if _stuck_box == null:
+		return
+	var fm: Dictionary = await FurnaceMap.read()
+	if not is_inside_tree():
+		return
+	for c in _stuck_box.get_children():
+		c.queue_free()
+	if not bool(fm.get("ok", false)):
+		return
+	var tw := _snapshot_towns()
+	var rows := FuelOffer.stuck(tw["towns"], tw["omegas"])
+	var snap_block := int(tw["block"])
+	if not _next_args.is_empty():
+		_refresh_next.callv(_next_args)  # FurnaceMap is read: NEXT can name a town close to rising (WP 21.7)
+	if rows.is_empty():
+		return
+	var k := _label("NEEDS FUEL · %d town%s where a Su adds nothing" % [rows.size(), "" if rows.size() == 1 else "s"], "MutedLabel", DeepFieldTheme.FS_CAPTION, false)
+	k.add_theme_color_override("font_color", ActTracker.FUEL_COLOR)
+	k.tooltip_text = ("Ω = ⌊Fornax held by the QING ÷ its Entropy⌋ is what a Su adds; at 0 the town cannot rise by Su. Fornax sent to " +
+		"it (Fuel, at its well or /fuel) lifts Ω for everyone there, and its owners can withdraw it. Hypobar from the development " +
+		"snapshot%s; Ω read at block %s.") % [(" (block %s)" % TokenFormat.group(str(snap_block))) if snap_block > 0 else "",
+		TokenFormat.group(str(fm.get("block", "—")))]
+	k.mouse_filter = Control.MOUSE_FILTER_PASS
+	_stuck_box.add_child(k)
+	for row in rows.slice(0, STUCK_ROWS):
+		_race_row(FuelOffer.stuck_line(row), String(row["address"]), _stuck_box)
+
+
+## The towns with bars (development snapshot: Hypobar and its block) with Ω from FurnaceMap's last read (null unread).
+static func _snapshot_towns() -> Dictionary:
+	var towns: Array = []
+	var block := -1
+	var omegas := {}
+	for a in DevelopmentSnapshot.addresses():
+		var rec: Dictionary = DevelopmentSnapshot.lookup(a)
+		if rec.has("hypo"):
+			towns.append({"address": a, "name": String(Registry.get_territory(a).get("name", String(a).left(10))),
+				"total": BigInt.from_decimal(String(rec["hypo"]))})
+			block = maxi(block, int(rec.get("block", -1)))
+			omegas[a] = FurnaceMap.omega_at(a)
+	return {"towns": towns, "omegas": omegas, "block": block}
+
+
+## WP 21.7: the town to raise: your Continue town when a Su raises it, else the one closest to rising ({} unread).
+func _raise_target() -> Dictionary:
+	var tw := _snapshot_towns()
+	var close := TownRise.closest(tw["towns"], tw["omegas"])
+	if close.is_empty():
+		return {}
+	var mine := String(_continue_target().get("address", "")).to_lower()
+	for c in close:
+		if String(c["address"]) == mine:
+			return c
+	return close[0]
+
+
+func _race_row(text: String, addr: String, box: VBoxContainer = null) -> void:
+	var h := HBoxContainer.new()
+	h.add_theme_constant_override("separation", 8)
+	(box if box != null else _race_box).add_child(h)
+	var l := _label(text, "MonoLabel", DeepFieldTheme.FS_CAPTION, false)
+	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	l.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	l.tooltip_text = text
+	l.mouse_filter = Control.MOUSE_FILTER_PASS
+	h.add_child(l)
+	var b := Button.new()
+	b.text = "Go"
+	b.add_theme_font_size_override("font_size", DeepFieldTheme.FS_CAPTION)
+	b.pressed.connect(func(): Warp.to(get_tree(), addr))
+	h.add_child(b)
+
+
 ## WP 16.3: the week so far, the strongest of each kind across every QING, as the game server read it from each window's first
 ## block hash (Net.weather_week). Offline, or a server that doesn't keep it: nothing is shown (never a made-up week).
 func _show_week() -> void:
@@ -1202,6 +1342,33 @@ func _sync_featured() -> void:
 func _refresh_next(lf: Dictionary, lu, mv: Dictionary) -> void:
 	if _next == null:
 		return
+	_next_args = [lf, lu, mv]
+	if _next_raise:
+		_next_raise.visible = false
+	# WP 21.7: once the qingdom is open, the goal is a town: yours when a Su raises it, else the closest to rising.
+	if lu == true:
+		var rt := _raise_target()
+		if not rt.is_empty():
+			var r: Dictionary = rt["rise"]
+			var lvl := ""
+			for L in Levels.moves_ladder(mv["facts"], mv.get("have", {})):
+				if L["state"] == "current":
+					lvl = String(L["title"])
+					break
+			_next.visible = true
+			_next_title.text = "RAISE A TOWN  ·  %s" % SeasonRace.short_name(String(rt["name"]), 24).to_upper()
+			_next_plain.text = "%s. A Su there adds Ω to the town and to your own bar there; stoke it in one signature.%s" % [
+				TownRise.line(r, String(rt["name"])), ("\nAfter that, the next level: " + lvl) if lvl != "" else ""]
+			_next_plain.tooltip_text = "%s\nHypobar from the development snapshot, Ω from the latest read of every QING's Fornax." % TownRise.detail(r)
+			_next_plain.mouse_filter = Control.MOUSE_FILTER_PASS
+			_wallet_check.visible = false
+			if _next_raise:
+				_next_raise.text = "Go to %s" % SeasonRace.short_name(String(rt["name"]), 22)
+				_next_raise.visible = true
+				_next_raise_to = String(rt["address"])
+			if _next_go:
+				_next_go.text = "Levels…"
+			return
 	var step := {}
 	var where := ""
 	if lu != true:
@@ -1315,6 +1482,8 @@ func _process(delta: float) -> void:
 		_refresh_weather()
 		if not WireRead.fresh():
 			_refresh_talk()
+		if not SeasonRaceRead.fresh():
+			_refresh_race()
 	_fit_news()
 	if _globe:
 		_globe.rotation.y = _t * 0.025

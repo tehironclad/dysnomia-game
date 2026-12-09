@@ -12,6 +12,9 @@ const REWARDS := "Su at a pylon: your bar here grows, +1 YUE · the Room: your w
 const SHOW_GOALS := 2  # the rest: the Steward at the Core, and the guide
 const RISE_COLOR := Color("#ffd27a")   # a town that a Su raises
 const FUEL_COLOR := Color("#ff9e6b")   # a town that needs fuel first (Ω = 0)
+const CROWN_COLOR := Color("#f5c2e7")  # your crowns (WP 21.6)
+
+signal rise_pressed  ## WP 21.5: the rising line was clicked (the territory opens the stoke, or fuel)
 
 var _acts: VBoxContainer
 var _goals: VBoxContainer
@@ -22,6 +25,7 @@ var _exped: Label  ## Daily Expeditions (Expeditions; LEARNINGS §62)
 var _meet: Label  ## WP 15.2: the soonest meeting called in your rooms (Alerts.meetings_now)
 var _errand: Label  ## WP 20.11: your party's errand here (Errand.status_line)
 var _rise: Label  ## WP 21.1: the town's next rising (TownRise.line), the top line; kept when folded or compact
+var _crown: Label  ## WP 21.6: your crowns and the nearest threat (Crowns.hud_line); kept when folded
 var _why: Label
 var _compact := false
 var _head: Label
@@ -137,9 +141,22 @@ func _ready() -> void:
 	_rise.add_theme_font_size_override("font_size", DeepFieldTheme.FS_SMALL)
 	_rise.add_theme_color_override("font_color", RISE_COLOR)
 	_rise.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_rise.mouse_filter = Control.MOUSE_FILTER_PASS
+	_rise.mouse_filter = Control.MOUSE_FILTER_STOP  # a click raises the town: the stoke, or fuel where Ω is 0 (WP 21.5)
+	_rise.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	_rise.gui_input.connect(func(e):
+		if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT:
+			rise_pressed.emit()
+			accept_event())
 	_rise.visible = false
 	v.add_child(_rise)
+	_crown = Label.new()  # WP 21.6: your crowns across the qingdom and the nearest threat (Crowns.hud_line)
+	_crown.name = "Crowns"
+	_crown.add_theme_font_size_override("font_size", DeepFieldTheme.FS_CAPTION)
+	_crown.add_theme_color_override("font_color", CROWN_COLOR)
+	_crown.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_crown.mouse_filter = Control.MOUSE_FILTER_PASS
+	_crown.visible = false
+	v.add_child(_crown)
 	_meet = Label.new()
 	_meet.name = "Meeting"
 	_meet.theme_type_variation = "MonoLabel"
@@ -201,7 +218,7 @@ func _ready() -> void:
 	_exped.tooltip_text = "Daily Expeditions: three tasks a UTC day from her Specimen Book, the same for everyone (picked by the first block after 00:00 UTC). Done by going there today; days in a row are your streak."
 	v.add_child(_exped)
 	for c in v.get_children():
-		if c != head and c != _rise:  # the rising stays when folded: it is the town's goal
+		if c != head and c != _rise and c != _crown:  # the rising and your crowns stay when folded: the goals
 			_body.append(c)
 	var cfg = get_node_or_null("/root/Config")
 	set_folded(bool(cfg.get("acts_folded")) if cfg != null else false, false)
@@ -323,6 +340,15 @@ func _show_errand() -> void:
 
 
 ## The town's next rising (WP 21.1): PlayLoop's "tier" goal, {} hides it.
+## WP 21.6: your crowns (Crowns.hud_line) and every crown in the tooltip; "" hides it.
+func set_crowns(line: String, tip: String) -> void:
+	if _crown == null:
+		return
+	_crown.text = line
+	_crown.tooltip_text = tip
+	_crown.visible = line != ""
+
+
 func _show_rise(g: Dictionary) -> void:
 	if _rise == null:
 		return
@@ -333,8 +359,9 @@ func _show_rise(g: Dictionary) -> void:
 	var st := String(g.get("state", ""))
 	_rise.text = "▲ " + String(g["text"])
 	_rise.add_theme_color_override("font_color", RISE_COLOR if st == "ok" or st == "top" else (FUEL_COLOR if st == "no_fuel" else DeepFieldTheme.MUTED))
-	_rise.tooltip_text = "%s\n%s\n%sA Su here adds Ω to the town's Hypobar. Tiers: Outpost 1 · Settlement 10,000 · Town 1,000,000 · City 100,000,000 · Capital 1,000,000,000 Hypobar." % [
-		String(g.get("detail", "")), String(g.get("source", "")), String(g.get("gives", "")) + "\n" if String(g.get("gives", "")) != "" else ""]
+	_rise.tooltip_text = "%s\n%s\n%s" % [{"ok": "Click: stoke it (N Su in one signature).", "no_fuel": "Click: fuel it (what Fornax buys in Su)."}.get(st, ""),
+		String(g.get("detail", "")), String(g.get("source", ""))] + "\n%sA Su here adds Ω to the town's Hypobar. Tiers: Outpost 1 · Settlement 10,000 · Town 1,000,000 · City 100,000,000 · Capital 1,000,000,000 Hypobar." % [
+		String(g.get("gives", "")) + "\n" if String(g.get("gives", "")) != "" else ""]
 	_rise.visible = true
 
 

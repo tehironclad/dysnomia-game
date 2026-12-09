@@ -36,7 +36,7 @@ var _running := false
 static func steps(use_key: String, chat_key: String, field_key: String) -> Array:
 	return [
 		{"key": "pylon", "at": Vector2(-TerritoryCore.PYLON_GAP, 0.0), "title": "A PYLON",
-			"line": "%s here is Su: your reaction with this land. Your bar here grows and you get a YUE back. It needs a wallet; looking never does." % use_key},
+			"line": "%s here is Su: the town and your bar here grow, and enough Su raises the town (the ▲ line says how many). It needs a wallet; looking never does." % use_key},
 		{"key": "door", "at": Vector2(0.0, TerritoryCore.ROOM_RADIUS), "title": "THE ROOM",
 			"line": "This QING's room. Everything said in it is written on the chain, by name. %s speaks from anywhere; walk in through the door to read the wall." % chat_key},
 		{"key": "heart", "at": Vector2(0.0, 0.0), "title": "THE HEART",

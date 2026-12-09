@@ -503,6 +503,20 @@
   halving a block range on the known players' total (~25 reads), and that block's Su names the raiser; kept in `user://risings.cfg`;
   the Room's plaque (`set_plaque`), the moment's banner + cue "rising". Check `tools/live_risings.gd`; shots `--view=plaque|rising
   [--rising-replay]`.
+  The season (WP 21.4, LEARNINGS §136, `SeasonRace` pure + `SeasonRaceRead`): each town's Motivation = Hypobar its known players
+  gained since the season's first block (both ends at their blocks, the same players; unread "—"); the Core's board left of the
+  door (top 5, HERE, YOURS, NEIGHBOURS, LAST SEASON), the ended season's leader's pennant over its Room, the front door's THE
+  SEASON. Nothing awarded on chain. Shots `--view=season|pennant [--qing=0x2b78…96de]`.
+  Fuel the town (WP 21.5, LEARNINGS §137, `FuelOffer` pure): fuel offered in Su ("8 Su to a Town (one Su fewer): +6,030 Ω ·
+  0.0969 Fornax · its owners can withdraw it"; one stoke / one Su; exact wei = extra × E − Fornax mod E) on the fuel panel
+  (short of Fornax → the Swap Hall), `/fuel` (`RoomVerbs.TYPED`), a click on the tracker's ▲ line (stoke, or fuel at Ω 0), the
+  front door's NEEDS FUEL (`FuelOffer.stuck`: bars + Ω read 0). Shot `--view=hud --open=fuel --session=0x…`.
+  One goal first (WP 21.7, LEARNINGS §138): `TownRise.closest` (towns a Su raises, fewest Su first); Explore goes there after
+  players online (`LivelyPick.pick(…, rising)`); NEXT says "RAISE A TOWN · <name>" once the qingdom is open (`_raise_target`:
+  your Continue town if a Su raises it, else the closest; "Go to …").
+  Crowns (WP 21.6, LEARNINGS §139, `Crowns` pure): the Su the runner-up needs to pass the leader (⌈(lead − runner + 1) ÷ Ω⌉;
+  Ω 0 = none passes; unread "—") on the crowned tower (`BarColumns.set_crown_line`, territory state) and your crowns on the
+  tracker's ♛ line (`Session.crowns` + FurnaceMap's Ω; `ActTracker.set_crowns`).
 - Her six lines (WP 19.1, LEARNINGS §116, `HexagramLines`): the territory's YI hexagram (Entropy mod 64) grows from the bottom,
   tier t lighting t + 1 lines (her six stages by name, `STAGES`); the Heart's rings split for a broken line (`HeartOrrery.arc_tube`),
   the card shows `HexagramGlyph`. Unread = closed rings, "—". Shot `--view=heart [--hide-ui] --qing=0x…`.

@@ -17,6 +17,9 @@ const ROOM_RADIUS := 6.0
 const RISE_Y := 8.4  ## the rising sign, under the Heart (at 11 m) and over the Room's crown
 const PLAQUE_DEG := 54.0  ## the risings plaque: the wall panel right of the door (the door faces +Z, 90°)
 const SEASON_DEG := 126.0  ## the season's board: the wall panel left of the door
+const SIGN_OUT := 0.62  ## the boards stand this far out from the wall (past the panels' centre struts)
+const SIGN_TOP := 3.1  ## their top edge, above the Core's floor
+const SIGN_SIZE := Vector2(3.5, 2.1)  ## ≈ 44 characters × 13 lines of 22 px at 0.006 m a pixel
 const WELL_RADIUS := 17.0
 const WELLS := [
 	{"key": "fornax", "label": "FORNAX", "what": "Hypobar per Su (Ω)", "color": Color("#ffb070"), "angle": 210.0},
@@ -277,7 +280,7 @@ func set_rising(text: String, sub: String, tint: Color) -> void:
 ## (Risings.line each; the chain's history, the same for every viewer). [] shows the title and "—".
 func set_plaque(lines: Array) -> void:
 	if _plaque == null:
-		_plaque = _wall_sign("RisingsPlaque", PLAQUE_DEG)
+		_plaque = _wall_sign("RisingsPlaque", PLAQUE_DEG, ActTracker.RISE_COLOR)
 		_plaque.modulate = DeepFieldTheme.INK.lerp(ActTracker.RISE_COLOR, 0.35)
 	_plaque.text = "RISINGS\n" + ("\n".join(lines) if not lines.is_empty() else "—")
 
@@ -286,23 +289,47 @@ func set_plaque(lines: Array) -> void:
 ## board lines (the towns' Motivation this season, read at their blocks). A fixed sign; the same for every viewer.
 func set_season_board(title: String, lines: Array) -> void:
 	if _season_board == null:
-		_season_board = _wall_sign("SeasonBoard", SEASON_DEG)
+		_season_board = _wall_sign("SeasonRaceBoard", SEASON_DEG, DeepFieldTheme.ICE)
 		_season_board.modulate = DeepFieldTheme.INK.lerp(DeepFieldTheme.ICE, 0.35)
 	_season_board.text = title + "\n" + ("\n".join(lines) if not lines.is_empty() else "—")
 
 
-## A small sign on the wall panel at `deg` (90° = the door), facing out, text starting at the panel's left edge.
-func _wall_sign(nm: String, deg: float) -> Label3D:
+## A sign on its own board standing at the wall panel at `deg` (90° = the door), facing out: a dark lit slab (clear of
+## the panel's centre strut) with a hairline in `tint` along its top, the text starting at its left edge.
+func _wall_sign(nm: String, deg: float, tint: Color) -> Label3D:
+	var a := deg_to_rad(deg)
+	var dir := Vector3(cos(a), 0.0, sin(a))
+	var along := Vector3(dir.z, 0.0, -dir.x)  # the board's own +X
+	var board := Node3D.new()
+	board.name = nm + "Board"
+	board.position = dir * (ROOM_RADIUS + SIGN_OUT) + Vector3(0.0, SIGN_TOP - SIGN_SIZE.y * 0.5, 0.0)
+	board.rotation.y = atan2(dir.x, dir.z)
+	add_child(board)
+	var slab := MeshInstance3D.new()
+	var bm := BoxMesh.new()
+	bm.size = Vector3(SIGN_SIZE.x, SIGN_SIZE.y, 0.05)
+	slab.mesh = bm
+	var sm := StandardMaterial3D.new()  # lit, not a flat unshaded sheet (LEARNINGS §59)
+	sm.albedo_color = Color(0.035, 0.045, 0.065)
+	sm.metallic = 0.35
+	sm.roughness = 0.45
+	slab.material_override = sm
+	board.add_child(slab)
+	var line := MeshInstance3D.new()
+	var lm := BoxMesh.new()
+	lm.size = Vector3(SIGN_SIZE.x, 0.018, 0.02)
+	line.mesh = lm
+	line.material_override = CoreDressing.glow_dim(tint, 0.8)
+	line.position = Vector3(0.0, SIGN_SIZE.y * 0.5 - 0.01, 0.03)
+	board.add_child(line)
 	var l := _label("", 22)
 	l.name = nm
 	l.pixel_size = 0.006
 	l.billboard = BaseMaterial3D.BILLBOARD_DISABLED
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	l.vertical_alignment = VERTICAL_ALIGNMENT_TOP
-	var a := deg_to_rad(deg)
-	var dir := Vector3(cos(a), 0.0, sin(a))
-	# Its text runs along its own +X = (dir.z, 0, −dir.x); a left-aligned Label3D starts at its position.
-	l.position = dir * (ROOM_RADIUS + 0.12) + Vector3(0.0, 2.9, 0.0) - Vector3(dir.z, 0.0, -dir.x) * 1.5
+	# A left-aligned, top-aligned Label3D starts at its position: the board's top-left corner, inset.
+	l.position = dir * (ROOM_RADIUS + SIGN_OUT + 0.035) + Vector3(0.0, SIGN_TOP - 0.09, 0.0) - along * (SIGN_SIZE.x * 0.5 - 0.12)
 	l.rotation.y = atan2(dir.x, dir.z)
 	add_child(l)
 	return l
@@ -319,7 +346,7 @@ func set_pennant(words: String) -> void:
 	if _pennant == null:
 		_pennant = Node3D.new()
 		_pennant.name = "SeasonPennant"
-		_pennant.position = Vector3(0.0, 4.9, -ROOM_RADIUS * 0.55)
+		_pennant.position = Vector3(0.0, 4.6, -(ROOM_RADIUS + 0.4))  # on the back panels' top, clear of the Heart's sign
 		add_child(_pennant)
 		var pole := MeshInstance3D.new()
 		var cyl := CylinderMesh.new()
@@ -350,7 +377,7 @@ func set_pennant(words: String) -> void:
 		fm.roughness = 0.6
 		flag.material_override = fm
 		_pennant.add_child(flag)
-		var l := _label("", 30)
+		var l := _label("", 48)  # read from the plaza: LegibleLabels ends it ≈ 32 m away
 		l.name = "Words"
 		l.modulate = ActTracker.RISE_COLOR
 		l.position = Vector3(0.0, 4.55, 0.0)

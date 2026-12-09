@@ -157,3 +157,22 @@ static func crossed(before, after) -> int:
 	var a := Development.tier_of(BigInt.coerce(before))
 	var b := Development.tier_of(BigInt.coerce(after))
 	return b if b > a else -1
+
+
+## Pure: the towns a Su can raise, closest to rising first (WP 21.7: where Explore and NEXT point). `towns`: [{address,
+## name, total}]; `omegas`: address → Ω or null (unread: left out). [{address, name, rise}], only state "ok".
+static func closest(towns: Array, omegas: Dictionary) -> Array:
+	var out: Array = []
+	for t in towns:
+		var a := String(t["address"]).to_lower()
+		var om = omegas.get(a)
+		if om == null or t.get("total") == null:
+			continue
+		var r := of(t["total"], om)
+		if String(r["state"]) == "ok":
+			out.append({"address": a, "name": String(t.get("name", "")), "rise": r})
+	out.sort_custom(func(x, y):
+		var sx := int(x["rise"]["su"])
+		var sy := int(y["rise"]["su"])
+		return sx < sy if sx != sy else String(x["address"]) < String(y["address"]))
+	return out

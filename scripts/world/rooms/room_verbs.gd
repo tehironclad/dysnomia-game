@@ -61,11 +61,18 @@ const TABLES := {
 	],
 }
 
+## Verbs that are typed only: they parse and `help` lists them, but the HUD's line (MAX) does not.
+const TYPED := {
+	"territory": [
+		{"id": "fuel", "words": "Fornax to this QING: what it buys in Su (WP 21.5)", "key": "", "nouns": []},
+	],
+}
+
 ## Typed words that mean a verb (lower case, after the slash).
 const ALIASES := {"go": ["go", "walk", "enter", "leave", "exit", "out"], "su": ["su", "camp", "stoke"], "beat": ["beat"], "chat": ["chat", "say", "post"],
 	"journey": ["journey", "trail", "wagon"], "card": ["card", "report", "iris", "thistle"], "join": ["join"], "history": ["history"],
 	"type": ["type", "terminal"], "crank": ["crank"], "play": ["play"], "order": ["order", "drink"], "read": ["read", "book"], "draw": ["draw", "bracket", "tournament", "fight"],
-	"deck": ["deck", "decks", "bars"]}
+	"deck": ["deck", "decks", "bars"], "fuel": ["fuel", "fornax"]}
 
 
 static func table(place: String) -> Array:
@@ -94,7 +101,7 @@ static func parse(place: String, text: String) -> Dictionary:
 	var noun := String(w[1]) if w.size() > 1 else ""
 	if said in ["leave", "exit", "out"]:
 		noun = "out"
-	for v in table(place):
+	for v in table(place) + TYPED.get(place, []):
 		var id := String(v["id"])
 		if said == id or said in ALIASES.get(id, []):
 			var nouns: Array = v["nouns"]
@@ -108,5 +115,5 @@ static func parse(place: String, text: String) -> Dictionary:
 
 
 static func help(place: String) -> String:
-	var ids: Array = table(place).map(func(v): return "/" + String(v["id"]) + (" <" + "|".join(v["nouns"]) + ">" if (v["nouns"] as Array).size() > 1 else ""))
+	var ids: Array = (table(place) + TYPED.get(place, [])).map(func(v): return "/" + String(v["id"]) + (" <" + "|".join(v["nouns"]) + ">" if (v["nouns"] as Array).size() > 1 else ""))
 	return "Here: " + " ".join(ids) if not ids.is_empty() else "No verbs here."
