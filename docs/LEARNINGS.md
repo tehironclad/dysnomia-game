@@ -4297,3 +4297,40 @@ player's own call of `AFFECTION.Upsilon(code, false)`, and the player keeps thei
 - Tests: `tests/test_who_spoke.gd` (the real line, Soul → wallet + Aura, none vs unread, the card, her 21 tokens, the pack,
   the alias limits/reads/write/proof, label order).
 
+
+## 122. Her instruments, voiced (2026-12-09, WP 20.3)
+
+- **Hers** (verified in her files): her Doncamatic grid (TSVOS Vol. 4:193–204, "AuncientDoncamaticMatrix: 8 x 16 = 128"):
+  tracks 0..7 are her eight Srung-ma #244..#251, in the game's `RimGuardians` order, and the 16 steps are "16 QFN Pins".
+  Each row is kept as she wrote it, each with its tube: TUP/6L6GC (tracks 0–1), TUN/6550 (2–3), DUG/12AX7 (4–5),
+  DUS/12AU7 (6–7). Her four voices (QFN Vol. III:51645–51715, her Organon): TUP a windchest on the 16', 5-1/3' and 8'
+  foundation; TUN a siphon with a Vox Humana; DUG a germanium ring modulator (Hypobar × Epibar); DUS the Plein Jeu,
+  1V/Oct → EDO-22. Her roots (Bern 1606 specimen, line 95, "Psalm CL Nodal Roots"): J0 = 0 at 2.4048, 5.5201, 8.6537;
+  J1 = 0 at 3.8317, 7.0156, 10.1735.
+- **Ours:**
+  - A step sounds only when its pad is lit (`HerInstruments.pin_level`: the pad's level as `QfnBody` draws it). An
+    unread bank, the hollow north bank (GWAT() = 0), and a sleeping or unread guardian (`RimGuardians.wake`) are all silent.
+  - The tempo is 2 steps/s (one turn of the pads in 8 s).
+  - Each track's pitch is a step of her 22 above the land's tonic (`PITCH`: Sa, Pa, Ga, Ni, Ma, Dha, Re, Sa').
+  - The synthesis follows her words:
+    - TUP: f/2, f and 3f/2 with a chiff.
+    - TUN: pulse harmonics through two vowel formants, with tremolo.
+    - DUG: a ring modulator whose modulator is a fixed 7/22 step up.
+    - DUS: ranks 1, 2, 3, 4, 6, 8.
+  - The kettle drum uses the J0 ratios and the cymbal the J1 ratios, each with its detuned twins and noise.
+  - The Plein Jeu is two octaves up plus a fifth.
+  - Every voice is normalised to a peak of 0.85.
+  - Real package (golden case 0, QING 0xd127…e8, detent 13): guardian 7 (Dus-'khor) plays 3 of its 4 strikes, plate
+    `[...x...X...X...X]`. The plate's caps mark lit pads by level.
+- **In the world:**
+  - `GuardianVoices` (child of the Core's guardians) gives one AudioStreamPlayer3D per awake guardian at its spot
+    (Music bus, -21 dB + 3 dB a pad level, heard to 140 m). Streams render on a WorkerThreadPool task (~170 ms each);
+    headless runs skip it.
+  - `ScoreLife.setup(…, detent, heart)` now tunes to the land's EDO-22 detent. A confirmed Beat plays the kettle drum
+    with the cymbal five octaves up (-5 dB; `kick_stream` until rendered) and her Plein Jeu from the Heart (3D, -7 dB).
+  - The Srung-ma's plate adds its row: `RimGuardians.plate(k, st, package)`.
+- **Listen:** `godot --headless --path . -s res://tools/her_instruments_wav.gd -- --out=<abs .wav> [--qing=0x…] [--turns=2]`
+  plays the grid's turns at the game's gains (+6 dB for no distance), then the Beat and the Plein Jeu, and prints the
+  plates. Nothing clips. Shot of a plate: `--view=srungma:k --qing=0x…`.
+- Tests: `tests/test_her_instruments.gd` (her rows, the real package's pads, the Bessel ratios, the drum's energy at its
+  second mode, every voice sounds, the step clock).

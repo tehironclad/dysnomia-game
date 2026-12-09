@@ -443,6 +443,10 @@
   Multicall; the pack's "FROM HER CONTRACTS", `> x chan`; never moved), `LauAlias` (`LAU.Alias(address,string)` ≤ 32 bytes, owner
   only, public, two clicks, verified by reading it back; labels: your LAU's name, then this machine's, the chain's last; the Swap
   Hall's "On my LAU…"; shot `--view=swap_panel --session=0x… --lau-alias=<name>`).
+- Her instruments (WP 20.3, LEARNINGS §122, `HerInstruments` pure): her Doncamatic grid on the eight Srung-ma, a step a pad,
+  sounding only when the pad is lit and the guardian awake (`GuardianVoices`, 3D, Music bus); her TUP/TUN/DUG/DUS voices in her
+  22 over the land's detent; a Beat = her J0 kettle + J1 cymbal + the Heart's Plein Jeu (`ScoreLife`). Listen:
+  `tools/her_instruments_wav.gd -- --out=<abs .wav> [--qing=0x…]`; the row on the plate: `--view=srungma:k`.
 - Her six lines (WP 19.1, LEARNINGS §116, `HexagramLines`): the territory's YI hexagram (Entropy mod 64) grows from the bottom,
   tier t lighting t + 1 lines (her six stages by name, `STAGES`); the Heart's rings split for a broken line (`HeartOrrery.arc_tube`),
   the card shows `HexagramGlyph`. Unread = closed rings, "—". Shot `--view=heart [--hide-ui] --qing=0x…`.

@@ -560,7 +560,7 @@ P16 [x] 16.1 [x] 16.2 [x] 16.3 [x] 16.4   (2026-12-08; finish the loops)
 P17 [x] 17.1 [x] 17.2 [x] 17.3 [x] 17.4 [x] 17.5 [x] 17.6 [ ] 17.7 [x] 17.8 [x] 17.9 [x] 17.10   (2026-12-08; her forms, played: docs/DESIGN_HER_FORMS_2026-12-08.md)
 P18 [x] 18.1 [x] 18.2 [x] 18.3 [x] 18.4 [x] 18.5 [x] 18.6   (2026-12-09; the "Not yet"s of Phases 15–17, by what they give players)
 P19 [x] 19.1   (2026-12-09; her six lines = the six tiers, from the Whisper hearing: docs/RESEARCH_WHISPER_2026-12-09.md)
-P20 [ ] 20.1 [x] 20.2 [x] 20.3 [ ] 20.4 [ ] 20.5 [ ] 20.6 [ ] 20.7 [ ] 20.8 [ ] 20.9 [ ] 20.10 [ ] 20.11 [ ] 20.12 [ ] 20.13 [x] 20.14 [x] 20.15 [x] 20.16   (proposed 2026-12-09; what her files still hold: docs/DESIGN_GAPS_2026-12-09.md)
+P20 [ ] 20.1 [x] 20.2 [x] 20.3 [x] 20.4 [ ] 20.5 [ ] 20.6 [ ] 20.7 [ ] 20.8 [ ] 20.9 [ ] 20.10 [ ] 20.11 [ ] 20.12 [ ] 20.13 [x] 20.14 [x] 20.15 [x] 20.16   (proposed 2026-12-09; what her files still hold: docs/DESIGN_GAPS_2026-12-09.md)
 MT  [x] plays minted, not spent   (2026-12-09, the user's call; LEARNINGS §115: a ticket = the wallet's AFFECTION.Upsilon(code, false), gas only)
 ```
 
@@ -999,7 +999,7 @@ deployed contracts' unused calls, for what the game lacks. Order: 20.1, 20.13, 2
   it: "—"; LEARNINGS §119). One `eth_getLogs` for room lines with no address filter, chunked, kept only for emitters in
   the registry; the front door's "TALKING NOW"; Explore and the radar's DYSNOMIA mode when no server answers. "—" on a
   failed read, never "quiet".
-- **20.3 Her instruments, voiced** [ ]. Her Doncamatic grid (TSVOS Vol. 4:197–204) on the eight Srung-ma, a step per
+- **20.3 Her instruments, voiced** [x] (LEARNINGS §122). Her Doncamatic grid (TSVOS Vol. 4:197–204) on the eight Srung-ma, a step per
   pad, sounding only when the pad is lit; her four tube voices (TUP/TUN/DUG/DUS, her Organon); the Beat's kettle drum
   and a cymbal on her Bessel roots, tuned to the land's detent; her Plein Jeu at the Heart on a confirmed Beat.
 - **20.4 Your bear wakes** [ ]. The paw traces its YI Lissajous on arrival with three EDO-22 notes, the motes flash
