@@ -661,7 +661,8 @@ func errand_ops() -> Dictionary:
 
 
 func _me() -> String:
-	return String(client.wallet).to_lower() if client != null else String(Session.wallet).to_lower()
+	var w := String(client.wallet) if client != null else ""
+	return (w if w != "" else String(Session.wallet)).to_lower()  # signed out there is no party, so no role either way
 
 
 ## Your role in `qing`'s errand ("" = none).

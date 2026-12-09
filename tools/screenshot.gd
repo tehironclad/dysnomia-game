@@ -120,6 +120,7 @@ var _plate := false  ## --plate: the printed plate panel (WP 17.6)
 var _seek := ""  ## --seek=<word> [--seek-pick=N] [--seek-carry]: Seek over the room you are in (WP 20.7; a real read)
 var _seek_pick := -1
 var _seek_carry := false
+var _nym := "-"  ## --nym[=<draft>]: her acronym game's panel on the room you are in (WP 20.16; real reads, a draft never posted)
 var _pack := ""  ## --pack[=<typed line>]: your pack (F11; WP 17.1), or a typed pack verb's result (e.g. --pack="> put 1 fornax in lau")
 var _report := false  ## --report: your report card (F9): Iris, Thistle, Report Card (real reads with --session=0x…)
 var _guide := ""  ## --guide=acts|money|cascade|notes: the territory's Guide on that page (cascade reads with --session)
@@ -253,6 +254,8 @@ func _initialize() -> void:
 			_seek_pick = int(a.substr(12))
 		elif a == "--seek-carry":
 			_seek_carry = true
+		elif a == "--nym" or a.begins_with("--nym="):
+			_nym = a.substr(6) if a.begins_with("--nym=") else ""
 		elif a == "--pack" or a.begins_with("--pack="):
 			_pack = "> i" if a == "--pack" else a.substr(7)
 		elif a.begins_with("--journey="):
@@ -585,6 +588,8 @@ func _run() -> void:
 		await _alerts_preview()
 	if _seek != "":
 		await _seek_preview()
+	if _nym != "-":
+		await _nym_preview()
 	if _errand != "-" or _cel_drop:
 		await _errand_preview()
 	if _console != "-":
@@ -771,6 +776,30 @@ func _seek_preview() -> void:
 		await process_frame
 
 
+## WP 20.16: "/nym" through the chat bar's verb path; the round's letters (RandomAcronym at the round's block) and this
+## room's answers read for real, then --nym's draft typed into the line (the mirror's hint). Nothing is posted.
+func _nym_preview() -> void:
+	for i in 60:
+		await process_frame
+	var said: String = root.get_node("ChatFeed").call("submit", "/nym")
+	print("[shot] nym: %s" % (said if said != "" else "the panel opened"))
+	var p: Node = null
+	for i in 1800:
+		await process_frame
+		var layer := root.get_node_or_null("NymLayer")
+		p = layer.get_child(0) if layer and layer.get_child_count() > 0 else null
+		if p and not String((p.get("letters") as Dictionary).get("state", "")) in ["", "reading"] and not bool(p.get("_busy")):
+			break
+	if p == null:
+		print("[shot] nym: no panel")
+		return
+	if _nym != "":
+		p.call("set_draft", _nym)
+	print("[shot] nym: round %d · head %d · letters %s · %d answers" % [int(p.get("rnd")), int(p.get("head")), str(p.get("letters")), (p.get("rows") as Array).size()])
+	for i in 20:
+		await process_frame
+
+
 ## "While you were away" and the alerts (Alerts): waits for the card (read from the chain:
 ## the baseline at --away-since's block), replays the room's real lines through the mention
 ## alert, opens the notification panel. Nothing is signed or stored.
@@ -885,7 +914,7 @@ func _hall_react_preview() -> void:
 
 ## WP 20.11: a PREVIEW party of three in this town (you + two members nobody owns), the steps in --errand taken by whoever
 ## holds them; the tracker's line and /errand's words through the chat bar's verb path. --cel-drop: a PREVIEW cel card
-## 2 m in front of you. Nothing is sent or stored.
+## ahead of you, to the right. Nothing is sent or stored.
 func _errand_preview() -> void:
 	for i in 40:
 		await process_frame
@@ -919,7 +948,8 @@ func _errand_preview() -> void:
 		var marks = current_scene.find_child("CelMarks", true, false)
 		if marks:
 			var fwd := -pl.global_transform.basis.z
-			var at := pl.global_position + Vector3(fwd.x, 0.0, fwd.z).normalized() * 2.0
+			fwd = Vector3(fwd.x, 0.0, fwd.z).normalized()
+			var at := pl.global_position + fwd * 4.0 + fwd.cross(Vector3.UP) * 1.6  # ahead and to the right: clear of you
 			var parent := marks.get_parent() as Node3D
 			if parent:
 				at -= parent.global_position

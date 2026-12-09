@@ -128,6 +128,8 @@
   "OptIn(address,bool)": "0xfcfcea45",
   "OptedIn(address,address)": "0xd70d37e6",
   "TransferYue(address,address)": "0x2621e0f8",
+  "RandomAcronym(uint8)": "0x7dbbd60f",
+  "CheckAcronym(string,string)": "0x01158b0c",
   "Error(string)": "0x08c379a0",
   "Panic(uint256)": "0x4e487b71",
   "NotStarted(address)": "0x12efd467",
@@ -155,7 +157,8 @@
   "ForbiddenToken(address)": "0x1e7c09c7",
   "OwnableInvalidOwner(address,address,address)": "0xd80c0864",
   "AliasNotFound(address)": "0x5f2c73e5",
-  "ReactionZeroError(uint64,uint64)": "0xb5067c27"
+  "ReactionZeroError(uint64,uint64)": "0xb5067c27",
+  "MinimumLength3()": "0x9564899b"
  },
  "topics": {
   "LogEvent(string,uint64,uint64,string)": "0xb916a3aaef1d0f80cd78f5fca0067f557f3db4a63748929d2e5e8d0014549374",

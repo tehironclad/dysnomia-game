@@ -75,6 +75,10 @@ const BASILICA_MINTER := "0x456c4e7890c0400c642bff528a8f75a0608dc953"
 const DO := "0x98dbd5e4f78e53884c77573407727c3779ca3bad"
 ## Her reactions library (VOID's "corereactions"; WP 20.6): six numbers fixed at deployment (BLACK … HUE), read live.
 const REACTIONS_LIB := "0x8704d7740735f6dea0103366fe297ba3f9fcacc4"
+## Her libStrings (VOID.GetLibraryAddress("strings") = this, read 2026-12-09; WP 20.16, LEARNINGS §131): RandomAcronym and
+## CheckAcronym, her acronym game's letters and referee. RandomAcronym is only ever a call at a block (sent, it would move the
+## shared random sequence and mint MATH).
+const STRINGS := "0x4ab87f1dbdf6f741ed8bf481c7346103a86f1068"
 
 ## PulseX (PulseChain's main DEX), verified 2026-11-24 at block 28,136,888: each
 ## has code (eth_getCode), each router's factory() returns its factory and its
@@ -123,6 +127,8 @@ const SELECTORS := {
 	"SHUTTER()": "0x2228dae1",
 	"BRIGHTNESS()": "0xe02758ca",
 	"HUE()": "0x93654ab3",
+	"RandomAcronym(uint8)": "0x7dbbd60f",  # libStrings: 2…MaxLength − 1 capital letters; a call at a pinned block only, never sent
+	"CheckAcronym(string,string)": "0x01158b0c",  # libStrings, view: the phrase's word initials spell the acronym
 	"Alias(address)": "0xed70e46c",  # LAU: your name for an address (its owner only, tx.origin; AliasNotFound if none)
 	"Alias(address,string)": "0x00b660ef",  # LAU: keep a name for an address on your LAU (≤ 32 bytes; logged by your SHIO)
 	"New(address)": "0xddb59200",  # MAP: found a token's QING (anyone; the caller is its staff). As an eth_call: the lookup (WP 20.13)
@@ -294,6 +300,7 @@ const ERRORS := {
 	"0xd80c0864": ["OwnableInvalidOwner", ["address", "address", "address"]],  # the token's owner() is 0x0 (origin, owner, what)
 	# LAU.Alias (WP 20.15; seen simulated 2026-12-09)
 	"0x5f2c73e5": ["AliasNotFound", ["address"]],  # you have given this address no name
+	"0x9564899b": ["MinimumLength3", []],  # libStrings.RandomAcronym(MaxLength < 3)
 	"0xb5067c27": ["ReactionZeroError", ["uint64", "uint64"]],  # SHA.React: Eta or Kappa would be 0 (Theta ≤ 1, Pi = 0); name by keccak
 }
 
@@ -322,6 +329,7 @@ const ERROR_HINTS := {
 	"BouncerUnauthorized": "Not a bouncer here: staff, the creator, 25 CROWS, or 1/BouncerDivisor of the room's token.",
 	"PlayerMustOptIn": "This wallet has not let that contract move tokens out of its YUE (CHAN.OptIn), and the game never asks you to.",
 	"AliasNotFound": "You have given this address no name on your LAU yet.",
+	"MinimumLength3": "Her acronyms take a MaxLength of 3 or more (RandomAcronym).",
 	"ReactionZeroError": "That reaction would come out 0: Pi must not be 0 and Theta must be more than 1.",
 }
 

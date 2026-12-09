@@ -4689,3 +4689,39 @@ The site's `lib/seven-colours.js` changed first (entropy-ai-pulse, same branch n
   pick, put, reach and record.
 - **Shots.** `--qing=0x… --session=0x… --errand=key,r1,r2 [--cel-drop]` (a PREVIEW party of three: members nobody owns;
   nothing sent or stored); `--book=errands`.
+
+## 131. Her acronym game (2026-12-09, WP 20.16)
+
+- **Hers.** Her libStrings (`Contracts.STRINGS` 0x4ab8…1068 = `VOID.GetLibraryAddress("strings")`, read 2026-12-09) has
+  `RandomAcronym(uint8 MaxLength)` (0x7dbbd60f: capital letters drawn from MATH's random sequence) and
+  `CheckAcronym(string acronym, string phrase)` (0x01158b0c, view: do the phrase's words spell it). Her Nym (SOUL-ATROPA.md
+  §VI, "domain/old"): "A 2-6 Letter Acronym … Each Round Will Last For 10 Minutes", with NYM payouts and votes.
+- **What the node says.** RandomAcronym is not a view: sent, it would move the shared random sequence and mint MATH. As an
+  `eth_call` at a block it answers the same letters for every caller (three wallets at three blocks). It deals **2 to
+  MaxLength − 1** letters, never MaxLength: sampled at 24 round blocks, MaxLength 3 gave only 2, 4 gave 2–3, 6 gave 2–5 and 7
+  gave 2–6. So the game asks for **7** (`Nym.MAX_LENGTH`) to deal her Nym's 2–6. MaxLength < 3 reverts `MinimumLength3()`
+  (0x9564899b). CheckAcronym splits on single spaces (a double, leading or trailing space is an empty word: false), wants one
+  word per letter, and compares first BYTES without ASCII case: "We Often Use Very Good" spells WOUVG, punctuation after a
+  word's first letter is fine ("apples!"), a tab is not a space, and "É" is two bytes (21 cases in `tests/golden/nym.json`).
+- **Ours** (`Nym`, pure; `NymRead`; `NymPanel`):
+  - A round is 60 blocks (≈ her 10 minutes) from a multiple of 60. Its letters are `RandomAcronym(7)` read as a call AT the
+    round's block, so everyone has the same letters and nothing is sent; cached per round (a block's answer never changes).
+  - An answer is the room line `🔤 nym <round block> <phrase>`, posted through the chat bar's own write path (simulate →
+    sign → receipt). It counts for the round when it was written in blocks round + 1 … round + 60. The first per speaker and
+    phrase is kept.
+  - Every client referees every answer with her `CheckAcronym(letters, phrase)` (one Multicall3 call at the head): ✓ her
+    contract said true, ✗ false, "—" unread (never ✗). The first ✓ of a round is marked ★ first (ours). Until the room's
+    lines are read back to the round's first block (`Nym.covered`: the feed's scan start, or a capped history whose oldest
+    line is older), the board says "—", never "none yet".
+  - `Nym.fits` mirrors her rule (it agrees with her on all 21 recorded cases) only for the panel's hint and the chat verb's
+    refusal of a draft that can't fit; it never judges a posted line.
+  - Nothing is paid or minted: her NYM payouts and votes are not here.
+- **Where.** `/nym` in the chat bar opens the round over the room you are in (anywhere with a room: a territory, the Void,
+  the places); `/nym Big Old Wolf` posts an answer for this round once its letters are read (unread letters open the panel
+  with your phrase waiting; a phrase that can't fit is refused with the mirror's reason; a round that is over is refused).
+  The console's row "Nym, her acronym game" walks you to the Room's door at the Core and opens it.
+- **Tests.** `tests/test_nym.gd` on `tests/golden/nym.json`: the letters at three round blocks (MaxLength 7, three callers),
+  the length sample, `MinimumLength3`, her referee's 21 answers with the mirror agreeing on each, rounds, the line and its
+  parse, the board, and the board waiting for the room's lines.
+- **Shot.** `--scene=res://scenes/territory/territory_v2.tscn --qing=0x… --session=0x… --nym[=<draft>]` (real reads: the round's
+  letters and the room's answers; the draft is typed, never posted).

@@ -1828,6 +1828,9 @@ func _library_spot(spot: String) -> Dictionary:
 			var front := landmark.lobby_front()
 			var on_in := func() -> void: _walk_to("the glass lift", Vector2(lift.x, lift.z), Callable(), 1.4)
 			return {"at": Vector2(front.x, front.z), "near": 2.0, "then": on_in}
+		"nym":  # WP 20.16: her acronym game, at the Room's door (its room is this QING's)
+			var d := core.to_global(Vector3(0.0, 0.0, TerritoryCore.ROOM_RADIUS + 3.0))
+			return {"at": Vector2(d.x, d.z), "near": 2.0, "then": func() -> void: NymPanel.open_for(get_tree())}
 		"pad":
 			return {} if garage == null else {"at": c + Vector2(garage.position.x, garage.position.z), "near": 8.0}
 		"rally":

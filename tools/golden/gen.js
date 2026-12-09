@@ -63,6 +63,8 @@ const SIGNATURES = {
     'Mint()', 'Minters(address)', 'Take(address)', 'PersonalMinter()',
     // Keys to your YUE (WP 20.1)
     'OptIn(address,bool)', 'OptedIn(address,address)', 'TransferYue(address,address)',
+    // Her acronym game (WP 20.16): libStrings
+    'RandomAcronym(uint8)', 'CheckAcronym(string,string)',
   ],
   events: [
     'LogEvent(string,uint64,uint64,string)', 'LogEvent(uint64,uint64,string)',
@@ -82,7 +84,7 @@ const SIGNATURES = {
     'OnlyGameTokens(address)', 'BouncerUnauthorized(address,address,address)',
     'PlayerMustOptIn(address,address,address)',
     'QingAlreadyExists(address,address)', 'DerivativeQing(address,uint256)', 'ForbiddenToken(address)',
-    'OwnableInvalidOwner(address,address,address)', 'AliasNotFound(address)', 'ReactionZeroError(uint64,uint64)',
+    'OwnableInvalidOwner(address,address,address)', 'AliasNotFound(address)', 'ReactionZeroError(uint64,uint64)', 'MinimumLength3()',
   ],
 };
 

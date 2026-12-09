@@ -352,6 +352,13 @@ func run_verb(text: String) -> String:
 			return "No room here to seek in."
 		SeekView.open_for.call_deferred(get_tree(), sw)
 		return ""
+	if said == "/nym" or said.begins_with("/nym "):  # WP 20.16: her acronym game, in the room you are in
+		if said == "/nym":
+			if current == null:
+				return "No room here: Nym is played in a QING's room (—)."
+			NymPanel.open_for.call_deferred(get_tree())
+			return ""
+		return call_nym(text.substr(5))
 	if said == "/errand" or said.begins_with("/errand "):  # WP 20.11: your party's errand, anywhere in its town
 		return run_errand(said)
 	var cd := CelDrop.parse(text)  # WP 20.11: "> put cel 3 here", "> take cel 3": her cels put down and picked up
@@ -587,6 +594,41 @@ func call_meeting(text: String) -> String:
 	outbox.add(line, current.qing)
 	_pump()
 	return ""
+
+
+## WP 20.16: "/nym Big Old Wolf" → the room line "🔤 nym <round> Big Old Wolf" for this round (Nym), posted to the room you
+## are in through the outbox (simulate → sign → receipt). Only on letters read at the round's block; her CheckAcronym judges
+## it once mined (the panel), our mirror only says why a draft can't fit. Unread letters open the panel with the draft.
+func call_nym(phrase: String) -> String:
+	if current == null:
+		return "No room here: Nym is played in a QING's room (—)."
+	var head := Chain.head_block
+	var rnd := Nym.round_of(head)
+	if rnd <= 0:
+		return "The chain's head isn't read yet, so there is no round (—)."
+	if Nym.blocks_left(rnd, head) <= 0:
+		return "This round is over at block %d: the next one opens with its own letters." % head
+	var lt := NymRead.cached_letters(rnd)
+	if String(lt.get("state", "")) != "read":
+		_open_nym.call_deferred(phrase)  # after the chat bar has closed: the panel reads the letters, your phrase waits
+		return ""
+	var hint := Nym.hint(String(lt["letters"]), phrase)
+	if hint != "":
+		return "%s: %s." % [Nym.spaced(String(lt["letters"])), hint]
+	if phrase.length() > Nym.PHRASE_MAX:
+		return "That phrase is longer than a room line keeps (%d characters)." % Nym.PHRASE_MAX
+	var line := Nym.line_of(rnd, phrase)
+	var why := ChatDraft.reject_reason(line)
+	if why != "":
+		return why.capitalize() + "."
+	draft.remember("/nym " + phrase)
+	outbox.add(line, current.qing)
+	_pump()
+	return ""
+
+
+func _open_nym(phrase: String) -> void:
+	NymPanel.open_for(get_tree()).set_draft(phrase)
 
 
 ## The scene in play offers its room's verbs (territory_v2, the places).

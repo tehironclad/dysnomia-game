@@ -481,6 +481,10 @@
   Void), the route = four stops in 240 s); `C_PARTY_ERRAND` 82 (feature "errand", op names only, undo isolated); the tracker's gold
   line, `/errand [undo]`, a party note, the book's "◇ Errands" page. `> put cel 3 here` / `> take cel 3` (`CelDrop`, `CelMarks`;
   this computer; the free "📦 left …" SAY line offered). Shot `--qing=0x… --session=0x… --errand=key,r1,r2 [--cel-drop]`, `--book=errands`.
+- Her acronym game (WP 20.16, LEARNINGS §131): `Nym` (pure: 60-block rounds; letters = libStrings `RandomAcronym(7)` as a call AT the
+  round's block (`Contracts.STRINGS`; she deals 2…MaxLength − 1, never sent); the `🔤 nym <round> <phrase>` room line; `fits` mirrors
+  her rule for hints only), `NymRead` (letters cached per round; her `CheckAcronym` for every answer in one Multicall3), `NymPanel`.
+  `/nym` opens it, `/nym <phrase>` posts. Shot `--qing=0x… --session=0x… --nym[=<draft>]`.
 - Her six lines (WP 19.1, LEARNINGS §116, `HexagramLines`): the territory's YI hexagram (Entropy mod 64) grows from the bottom,
   tier t lighting t + 1 lines (her six stages by name, `STAGES`); the Heart's rings split for a broken line (`HeartOrrery.arc_tube`),
   the card shows `HexagramGlyph`. Unread = closed rings, "—". Shot `--view=heart [--hide-ui] --qing=0x…`.

@@ -127,6 +127,9 @@ static func entries() -> Array:
 		"hers", "void", "terminal", "free", "Free. The windows show what the chain says, \"—\" where it is unread.", "", true, "the Void · the terminal"))
 	out.append(_row("tournament", "Her bear tournament", "hers", "Up to eight bears in a bracket, settled by bar cards and the draw block's hash; the house is her Court.",
 		"her bears · our bracket", "arena", "desk", "free", "Free. The bracket posts as one room line (gas only), and anyone can replay it.", "", true, "the arena · the stage desk"))
+	out.append(_row("nym", "Nym, her acronym game", "hers", "Her libStrings deals 2–6 letters at a round's block, the same for everyone; answer with a phrase whose words spell them. Her CheckAcronym judges every answer.",
+		"hers", "", "nym", "free", "Free to play. An answer is a room line on chain (gas only); nothing is paid or minted.", "", true,
+		"the Room's door at the Core (/nym anywhere with a room)"))
 	# Her site's games (open the browser at the constant site).
 	for s in ArcadeCatalog.site():
 		out.append(_row(String(s["id"]), String(s["title"]), "site", String(s.get("blurb", "")), "hers (on her site)", "arcade", "cab:" + String(s["id"]),
