@@ -180,6 +180,12 @@ func _join() -> void:
 func _post(text: String) -> void:
 	if _busy:
 		return
+	var lead := text.strip_edges()
+	if lead.begins_with("/") or lead.begins_with(">"):  # her prompt sign: a verb, never posted (as ChatFeed.submit)
+		chat.clear_input()
+		var why := String(ChatFeed.run_verb(lead))
+		chat.set_status(why if why != "" else "Your bear answers below. (A line starting with / or > is a verb: it is never posted.)")
+		return
 	_busy = true
 	var to := ""
 	var data := ""

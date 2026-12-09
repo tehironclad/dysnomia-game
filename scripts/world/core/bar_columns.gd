@@ -39,9 +39,7 @@ func setup(tint: Color, height_at: Callable = Callable()) -> void:
 
 ## Floors for a Hypobar (1 floor ≈ every 0.7 of an order of magnitude).
 static func floors_for(hypobar: PackedInt64Array) -> int:
-	if BigInt.is_zero(hypobar):
-		return 0
-	return clampi(int(ceil(BigInt.log10(hypobar) * 1.4)), 1, 16)
+	return Development.floors_for(hypobar)
 
 
 static func height_for(hypobar: PackedInt64Array) -> float:

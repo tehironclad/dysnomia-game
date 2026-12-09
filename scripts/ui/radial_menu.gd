@@ -76,11 +76,13 @@ func open(p_place: String) -> void:
 	title = ""
 	var sc := get_tree().current_scene if is_inside_tree() else null
 	var ts = sc.get("town_search") if sc != null else null
+	if ts == null and sc != null:
+		ts = sc.get("place_search")  # WP 18.4: the things inside a place
 	if ts != null and ts.focus >= 0:
 		var her: Array = ts.ring_slots()
 		if not her.is_empty():
 			slots = her.slice(0, MAX_SLOTS - 1) + [{"id": "ui_cancel", "words": "Menu", "action": "ui_cancel", "verb": ""}]
-			title = String(TownObjects.entry(String(ts.focused()["id"]))["name"])
+			title = String(ts.focused_name()) if ts is PlaceSearch else String(TownObjects.entry(String(ts.focused()["id"]))["name"])
 	picked = -1
 	_held_s = 0.0
 	_sticky = false

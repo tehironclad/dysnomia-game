@@ -53,12 +53,35 @@ func setup(p_host: Node, territory: Dictionary, anchors: Dictionary, height_fn: 
 	finds = TownFinds.of(qing, present)
 	reload_record()
 	_build_motes()
+	var net := get_node_or_null("/root/Net")
+	if net and net.has_signal("party_changed"):
+		net.party_changed.connect(func(_pt): _paint_motes())  # WP 18.6: the party's pull
+	_share()
 
 
 func reload_record() -> void:
 	wallet = Session.wallet
 	rec = TownFinds.load_record(wallet, qing)
 	_paint_motes()
+	_share()
+
+
+## WP 18.6: tell your party (if you are in one here) which objects you have looked at and how many cels you found.
+func _share() -> void:
+	var net := get_node_or_null("/root/Net") if is_inside_tree() else null
+	if net and net.has_method("share_finds") and qing != "":
+		net.share_finds(qing, (rec["seen"] as Dictionary).keys(), (rec["found"] as Dictionary).size())
+
+
+## WP 18.6: the objects here nobody in your party has looked at (NetParty.pull); [] with no party, or until another
+## member has said what they have seen.
+func pull() -> Dictionary:
+	var net := get_node_or_null("/root/Net") if is_inside_tree() else null
+	var pt: Dictionary = net.get("party") if net and net.get("party") is Dictionary else {}
+	if pt.is_empty() or String(pt.get("qing", "")) != qing:
+		return {"ids": [], "told": 0, "of": 0}
+	var me := String(net.client.wallet) if net.get("client") != null else String(Session.wallet)
+	return NetParty.pull(pt, me, (rec["seen"] as Dictionary).keys(), present_ids())
 
 
 func present_ids() -> Array:
@@ -106,10 +129,11 @@ func _paint_motes() -> void:
 	if _mm == null:
 		return
 	var seen: Dictionary = rec["seen"]
+	var drawn: Array = pull()["ids"]
 	for i in spots.size():
 		var id := String(spots[i]["id"])
 		var on := 0.0 if seen.has(id) else 1.0
-		_mm.multimesh.set_instance_custom_data(i, Color(on, 1.0 if i == focus else 0.0, fmod(i * 0.618, 1.0), 0.0))
+		_mm.multimesh.set_instance_custom_data(i, Color(on, 1.0 if i == focus else 0.0, fmod(i * 0.618, 1.0), 1.0 if id in drawn else 0.0))
 
 
 # --- Focus and the note --------------------------------------------------------------------------------------------
@@ -257,6 +281,7 @@ func do_verb(verb: String, i: int, with_words := "") -> String:
 	if n > 0:
 		rec["found"][n] = true
 		_save()
+		_share()
 		var f: Dictionary = finds[n - 1]
 		lines.append({"text": "Found %s. %d of %d here; it's in your pack (%s)." % [String(f["name"]), (rec["found"] as Dictionary).size(),
 			finds.size(), ControlsHelp.key_of("pack")], "source": "this computer"})
@@ -283,6 +308,7 @@ func _mark_seen(id: String) -> void:
 	rec["seen"][id] = true
 	_save()
 	_paint_motes()
+	_share()
 
 
 func _save() -> void:
@@ -409,9 +435,9 @@ func fact(key: String) -> Dictionary:
 			var f: RoomFeed = ChatFeed.current
 			if f == null or not f.is_loaded():
 				return {"text": "The room's last line: — (the board not read yet).", "source": "QING room lines (LogEvent)"}
-			if f.lines.is_empty():
+			var l: Dictionary = f.last_chain_line()
+			if l.is_empty():
 				return {"text": "The room's board is quiet: no lines read.", "source": "QING room lines (LogEvent)", "block": f.head_seen}
-			var l: Dictionary = f.lines[f.lines.size() - 1]
 			return {"text": "The room's last line: “%s”." % String(l.get("text", "")).left(80), "source": "QING room lines (LogEvent)", "block": int(l.get("block", -1))}
 		"arena":
 			return {"text": "The arena: her clockwork bears play the bars here, up to eight a tournament; the house is her Court's five. Open it to play.",

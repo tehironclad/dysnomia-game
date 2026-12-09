@@ -3947,3 +3947,104 @@ queues any game in `InviteBook.GAMES`, and "bars" is one (§105). What was missi
   Before its read, or with no LAU, a bear is still her plain plush.
 - Shot: `screenshot.gd -- --scene=res://scenes/territory/territory_v2.tscn --qing=0x… --session=0x… --search="arena:> read
   the arena"`. Tests: `tests/test_town_search.gd` (`test_the_arena_stands_but_hides_no_cel`).
+
+## 111. The things inside the places (2026-12-09, WP 18.4)
+
+§99's "Not yet": her rooms you can search stood in the town only. Indoors, her verbs found nothing but look/exits/who.
+- **The catalogue** (`PlaceObjects`, `scripts/world/rooms/place_objects.gd`, pure): five places, 19 things, each
+  {id, name, nouns, EDO-22 step, verbs}. A verb is `fact:<key>` (a line, with its source and block), `act:<key>` (the
+  place's own action: the panel or seat Use opens at that thing, walked up to first) or `door:out`; every thing also
+  takes walk to and look at. Arcade: the console, the credits counter, the card and pool tables, the DJ booth. Pub: the
+  bar (talk to / use = order: Sunny's menu), the TV, the tables. Hall: the board, the cipher computer, the door. Void:
+  the terminal, the seal, the crank, her Court. Post office: JOE's window, Scheuchzer's statue, the tally wall.
+  `resolve` takes a whole name or noun first, then any word of a noun ("dj booth" → booth); "table" alone names
+  nothing (two tables: no guess). The arena has no catalogue: its stage desk is the room.
+- **In the place** (`PlaceSearch`, a child of `PlaceBase`): built on the first frame from the place's
+  `search_anchors()` ({id: Vector3, y = the mote's height}); motes (`search_mote.gdshader`, one MultiMesh) on what you
+  haven't looked at, kept per wallet and room in `user://place_search.cfg` (the Void is one room, "void/void"; tool runs
+  never write it); the focus (`TownObjects.focus` with a 4.5 m reach) sounds its EDO-22 step from the territory's
+  tonic; one line under the place's prompt: "E  look at the tally wall  ·  RMB  her verbs", or only "RMB  her verbs on
+  …" while the place's own prompt is up. The place's prompt always wins: Use looks at the focus only when the prompt is
+  empty and you are not at the door. The ring (`RadialMenu`) offers her verbs on the focus, as in the town.
+- **Answers**: `PlaceSearch.fact` asks the place first (`place_fact(key)`: the post office's queue and windows from
+  the room's lines, its tally from `TallyBook`'s span, Scheuchzer's lamps from `Ledger.last()`, this computer), then
+  its shared lines: the console (`GameLibrary`), the counter (`Prices.menu_line()`), Sunny's menu (`Prices.DRINKS` +
+  `BarTab.DRINKS`), a table's live game (the game server's tables; offline "—"), the DJ (`Net.dj`, else the house set),
+  the TV (the Telegram bridge, else dark), the board (`ChatFeed.current`), the cipher (the author's design, a puzzle),
+  her story, the seal, her wheels' teeth, her Court. A test asks every fact a verb can reach and checks each has a
+  sourced line the bear will say.
+- **Actions** (`place_act`): the tables (`GamesPlace`: walked to their seat, then the same act as Use: watch first,
+  then sit), the console (arcade), the order (pub: `walk_up_to` the bar, the menu), the cipher (hall), the terminal,
+  the seal, the crank and her Court (Void). `PlaceBase.walk_then(to, near, act, what)` is the console's Go walk
+  (`GameLibrary.detour`), now shared. Nothing signs by a verb alone: each opens the panel that asks.
+- **Typed lines**: `ChatFeed.run_verb` sends her verb to the place's `PlaceSearch` when the noun names a thing there;
+  otherwise "Nothing here answers to “x”. Here: …". `/look` in a place says "Here: <the things>." and how many you
+  haven't looked at (`PlaceBase.room_snapshot`, `RoomFacts` "things"). "> use cel 3 on …" indoors: her cels belong to
+  the town's things; none hide indoors.
+- **Two fixes found on the way**: (1) the bear's subtitle and the ring sat under `ChatHud`'s dock root, which is hidden
+  where there is no dock (the hall, the Void, the post office: `ChatFeed.FEED_SCENES`), so neither showed there; both
+  now hang off the overlay itself, and the ring opens in those places while you walk (`ChatHud._place_ring_allowed`:
+  no panel, no chat, no door under way). (2) Those places' own chat panel (`ChatController._post`) would have sent a
+  typed "/look" or "> read the board" to the wallet as a room line; a line starting with "/" or ">" now goes to
+  `ChatFeed.run_verb` and is never posted, as in the chat bar.
+- Shots: `screenshot.gd -- --scene=res://scenes/places/<place>.tscn --qing=0x… --session=0x… --search=<thing>[:<line>]`
+  (`PlaceBase.preview_search`). Tests: `tests/test_place_objects.gd`.
+- The board a place speaks of is its own (`PlaceBase.room_feed()`: its `ChatController`'s feed, else `ChatFeed.current`),
+  in `/look` (`room_snapshot()["board"]`) and in the board's facts: `ChatFeed.current` is the HUD's room, which the hall
+  does not set (the first shot had the bear call a full board "— (not read yet)").
+
+## 112. A mark the printed plate can be scanned by (2026-12-09, WP 18.5)
+
+§107's "Not yet": a page could be checked only by typing its values back in.
+- **The encoder** (`QrCode`, `scripts/qfn/qr_code.gd`, pure, ours): ISO/IEC 18004 Model 2, byte mode, versions 1–10,
+  levels L/M/Q/H (the standard's block table), Reed-Solomon over GF(256) with 0x11D, the eight masks and the
+  standard's penalty (runs N1 3, 2×2 blocks N2 3, finder-like runs N3 40, balance N4 10), the smallest version that
+  holds the bytes. `decode` is the way back: both format copies must agree, then unmask, de-interleave and check every
+  block's error correction (no correction: a mark we drew must read clean), then byte mode.
+- **Checked against others**: `node tools/golden/qr.js <dir with node_modules/qrcode and jsqr>` writes
+  `tests/golden/qr.json`, 10 cases (L/M/Q/H, versions 1–10, UTF-8 text, fixed masks) from node's `qrcode`, each read
+  back by `jsQR`; `QrCode.encode` gives the same modules for every case, and decodes every golden. The masks differ
+  only in our choice where libraries' penalty scores differ, so the goldens fix the mask and a test checks that ours
+  picks the lowest of our own scores.
+- **What it says** (`PrintedPlate.mark_text`): `dysnomia plate v1`, `chain 369`, `block <n>`, `lau <0x…>`, `seal
+  <sha256>`, a line each (160 bytes: v9 at level M). Not the whole canonical text: 37 lines with 28 numbers of up to 78
+  digits would need ~2,500 bytes, past version 30, too dense to print at a size a phone reads. With the block and the
+  LAU anyone re-reads the pair at that block, writes the text as `PrintedPlate.recipe()` says and compares the
+  SHA-256 with the seal; the page prints every value too. `parse_mark` reads it back.
+- **On the page** (`PlatePage`): beside her plate on the right, 7 px a module at 300 dpi (≈ 0.59 mm; 53 modules ≈ 3.1
+  cm, 3.6 cm with the 4-module quiet zone, white), INK on paper, whole pixels; under it "Scan: the block, the LAU and
+  the seal. Re-read the LAU at that block, write the read as below, and its SHA-256 must be the seal."
+- **Kept only if it reads**: `PlatePrint.render` samples each module's centre in the drawn image (`mark_back`, dark
+  under half grey), decodes it, and gives no page unless it says the plate's own mark text (`[Plate] the page's mark
+  did not read back`). A page from block 28,260,396 (`tools/print_plate.gd -- --wallet=… --out=<dir>`) scans with jsQR
+  whole, at half and at a third of its size.
+- A keepsake still: the mark is no key, no claim and no link; it names no server. Tests: `tests/test_qr_code.gd`,
+  `tests/test_printed_plate.gd` (the mark's text, its place on the page, a read back from pixels, a torn mark refused).
+
+## 113. The party's pull (2026-12-09, WP 18.6)
+
+§99/§76's "Not yet": a party searched the same town as strangers would, each alone.
+- **What goes over the server** (`NetParty`, SERVER.md §8f, feature "pull"): `C_PARTY_FINDS` (81) `{seen, cels}`: the
+  `TownObjects` ids you have looked at in the party's QING and the number of her cels you have found there. Never which
+  cels, which verb, or where: a party is drawn to places, the finding stays each player's own. The server keeps known ids
+  only (sorted, once each) and the count clamped to 0–12, per member, while they are in the party; `S_PARTY` members
+  carry `seen`/`cels` (`NetParty.clean` keeps them only for valid members).
+- **Sending** (`Net.share_finds(qing, seen, cels)`, from `TownSearch` on arrival, on each new look and each find): kept
+  as your latest, sent only when you are in a party in that same QING and the server's copy for you differs; on every
+  `S_PARTY` it checks again (a new member gets everyone's at once, and the echo ends it). Nothing is sent without a
+  party, and tool runs send nothing (they never join a server unless `--net-url=`).
+- **The pull** (`NetParty.pull(party, me, my_seen, present)`, pure): the objects present that nobody who has said has
+  looked at; nothing until at least one other member has said (with nobody to be drawn with, the motes are as before).
+  `TownSearch._paint_motes` puts it in the motes' custom alpha; `search_mote.gdshader` draws those warmer (gold,
+  `pull_tint`), ~1.9× brighter and breathing faster. They repaint on `Net.party_changed`.
+- **Words**: `/look` in the town adds "Your party: N things here none of you has looked at (lit gold)" (or "has looked
+  at everything here"), "(2 of 3 have said)" while someone hasn't, and "bea has looked at 6 things here and found 2
+  cels" per member (`NetParty.finds_words`; names are the chain's, as everywhere), sourced "your party (the game server)".
+- A party is still company: no find is shared, counted for anyone else or paid. Tests: `tests/test_party.gd`
+  (`test_the_party_shares_what_it_has_looked_at`, `test_look_says_the_party_pull`).
+- **Check it over a server**: `tools/server.sh --port=N`, `net_bot.gd -- --url=ws://127.0.0.1:N --qing=… --key=0x…02
+  --finds=heart,pylon:2`, then `screenshot.gd -- --net-url=ws://127.0.0.1:N --net-key=0x…01 --session=<its wallet>
+  --qing=… --search=heart:/look` (prints `[shot] party pull: {…}`). Found on the way: since WP 17.4 `net_bot.gd` did not
+  compile (`NetMatch` → `BarsMatch` → `BarDeck` → `BarColumns` → `TowerEtch` → `PlayerRecord` names the `Chain`
+  autoload); the tower-floor rule now lives in pure `Development.floors_for` (`BarColumns.floors_for` delegates), so
+  `BarDeck` no longer reaches the tower. A class a `-s` tool names must not reach an autoload by name, however deep.

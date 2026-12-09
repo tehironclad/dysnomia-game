@@ -17,10 +17,15 @@ extends RefCounted
 ## The siege (WP 14.6, `Siege`): members report their turns' tx hashes; the server keeps them with the mark (a new mark or
 ## a clear starts over) and passes them on. It checks nothing but the shape: every client reads each receipt itself.
 ##
+## The pull (WP 18.6, LEARNINGS §113): each member tells the party which of the town's objects it has looked at here
+## and how many of her cels it has found (ids from TownObjects and a count: never which cels, never where they hide).
+## A party is drawn to what none of its members has examined: those motes glow brighter (TownSearch).
+##
 ##   C_PARTY_LEAVE (client → server) [62] json {}                          "I go alone"
 ##   C_PARTY_MARK  (client → server) [63] json {di, dj} | {clear: true}    "this cell, friends" (feature "muster")
 ##   C_PARTY_TURN  (client → server) [64] json {tx}                        "my siege turn's tx" (feature "siege")
-##   S_PARTY       (server → member) [122] json {party: {id, qing, members: [{w, n}], mark?: {di, dj, by},
+##   C_PARTY_FINDS (client → server) [81] json {seen: [object id], cels}   "what I have looked at here" (feature "pull")
+##   S_PARTY       (server → member) [122] json {party: {id, qing, members: [{w, n, seen?, cels?}], mark?: {di, dj, by},
 ##                                                       turns?: [{w, tx}]}}
 ##                                                                         (members [] = no party)
 ##
@@ -29,10 +34,12 @@ extends RefCounted
 const C_PARTY_LEAVE := 62
 const C_PARTY_MARK := 63
 const C_PARTY_TURN := 64
+const C_PARTY_FINDS := 81
 const S_PARTY := 122
-## Listed in S_WELCOME "features": "party" = forms parties (C_PARTY_LEAVE), "muster" = keeps a party's mark (C_PARTY_MARK).
-const FEATURES := ["party", "muster", "siege"]
-const SIZES := {C_PARTY_LEAVE: 32, C_PARTY_MARK: 64, C_PARTY_TURN: 128}
+## Listed in S_WELCOME "features": "party" = forms parties (C_PARTY_LEAVE), "muster" = keeps a party's mark (C_PARTY_MARK),
+## "siege" passes turns on (C_PARTY_TURN), "pull" shares what members have looked at (C_PARTY_FINDS).
+const FEATURES := ["party", "muster", "siege", "pull"]
+const SIZES := {C_PARTY_LEAVE: 32, C_PARTY_MARK: 64, C_PARTY_TURN: 128, C_PARTY_FINDS: 384}
 const TURNS_MAX := 12      ## reported turns kept per siege (2 × MAX turns, with room for a few out of turn)
 const MARK_HALF := 4       ## the war table's board: 9 × 9 cells round the QING's centre (WorldRules.BOARD_HALF)
 
@@ -62,6 +69,64 @@ static func mark_msg(di: int, dj: int, clear: bool = false) -> PackedByteArray:
 ## "My siege turn": a tx hash.
 static func turn_msg(tx: String) -> PackedByteArray:
 	return NetProto.json_msg(C_PARTY_TURN, {"tx": tx})
+
+
+## "What I have looked at here": the town's object ids you have examined, and how many cels you have found.
+static func finds_msg(seen: Array, cels: int) -> PackedByteArray:
+	var f := finds_of({"seen": seen, "cels": cels})
+	return NetProto.json_msg(C_PARTY_FINDS, f if not f.is_empty() else {"seen": [], "cels": 0})
+
+
+## Pure: a finds body → {seen: [known TownObjects ids, sorted, once each], cels: 0…TownFinds.COUNT}; {} when malformed.
+static func finds_of(b) -> Dictionary:
+	if not (b is Dictionary):
+		return {}
+	var raw = b.get("seen", [])
+	var c = b.get("cels", 0)
+	if not (raw is Array) or not (c is int or c is float):
+		return {}
+	var known := TownObjects.ids()
+	var seen: Array = []
+	for id in raw:
+		var t := NetProto.str_of(id)
+		if t in known and not t in seen:
+			seen.append(t)
+	seen.sort()
+	return {"seen": seen, "cels": clampi(int(c), 0, TownFinds.COUNT)}
+
+
+## Pure (client): what draws the party: the objects here that nobody in it has looked at, from the members who said
+## what they have seen (you with `my_seen`, the others as the server passed on). {ids, told: members who said, of: the
+## party's size}; ids [] until another member has said (nobody to be drawn with), and with no party.
+static func pull(pt: Dictionary, me: String, my_seen: Array, present: Array) -> Dictionary:
+	var ms: Array = pt.get("members", [])
+	if ms.size() < 2:
+		return {"ids": [], "told": 0, "of": 0}
+	var seen := {}
+	for id in my_seen:
+		seen[String(id)] = true
+	var told := 1
+	for m in ms:
+		if String(m["w"]) == me.to_lower() or not (m as Dictionary).has("seen"):
+			continue
+		told += 1
+		for id in m["seen"]:
+			seen[String(id)] = true
+	if told < 2:
+		return {"ids": [], "told": 1, "of": ms.size()}
+	return {"ids": present.filter(func(id): return not seen.has(String(id))), "told": told, "of": ms.size()}
+
+
+## "maria has looked at 6 things here and found 2 cels": the others' finds as the server passed them on.
+static func finds_words(pt: Dictionary, me: String) -> Array:
+	var out: Array = []
+	for m in pt.get("members", []):
+		if String(m["w"]) == me.to_lower() or not (m as Dictionary).has("seen"):
+			continue
+		var n := (m["seen"] as Array).size()
+		out.append("%s has looked at %d thing%s here and found %d cel%s" % [_name_of(pt, String(m["w"])), n, "" if n == 1 else "s",
+			int(m.get("cels", 0)), "" if int(m.get("cels", 0)) == 1 else "s"])
+	return out
 
 
 ## Pure: a tx hash as 0x + 64 hex, lower case; "" when it is not one.
@@ -108,7 +173,13 @@ static func clean(b: Dictionary) -> Dictionary:
 			var w := NetProto.clean_wallet(NetProto.str_of(m.get("w", "")))
 			if w == "" or out.any(func(x): return x["w"] == w):
 				continue
-			out.append({"w": w, "n": NetProto.clean_text(NetProto.str_of(m.get("n", "")), 24)})
+			var row := {"w": w, "n": NetProto.clean_text(NetProto.str_of(m.get("n", "")), 24)}
+			if m.has("seen"):
+				var f := finds_of(m)
+				if not f.is_empty():
+					row["seen"] = f["seen"]
+					row["cels"] = f["cels"]
+			out.append(row)
 			if out.size() >= MAX:
 				break
 	var q := NetProto.clean_wallet(NetProto.str_of(p.get("qing", "")))
@@ -197,6 +268,7 @@ func leave(wallet: String, _now: float) -> Array:
 	var p: Dictionary = parties[pid]
 	(p["members"] as Array).erase(w)
 	(p["names"] as Dictionary).erase(w)
+	(p.get("finds", {}) as Dictionary).erase(w)
 	if (p["members"] as Array).size() <= 1:
 		last_members[pid] = (p["members"] as Array).duplicate()
 		for m in p["members"]:
@@ -216,8 +288,13 @@ func notice(pid: String, gone: String = "") -> Array:
 		return [to, {"party": {"id": pid, "qing": "", "members": []}}]
 	var p: Dictionary = parties[pid]
 	var ms: Array = []
+	var fs: Dictionary = p.get("finds", {})
 	for m in p["members"]:
-		ms.append({"w": m, "n": String(p["names"].get(m, ""))})
+		var row := {"w": m, "n": String(p["names"].get(m, ""))}
+		if fs.has(m):
+			row["seen"] = (fs[m]["seen"] as Array).duplicate()
+			row["cels"] = int(fs[m]["cels"])
+		ms.append(row)
 	var to2: Array = (p["members"] as Array).duplicate()
 	if gone != "":
 		to2.append(gone)  # the one who left hears they are out
@@ -258,6 +335,22 @@ func mark(wallet: String, m: Dictionary, now: float) -> Array:
 	p["mark"] = {"di": int(m["di"]), "dj": int(m["dj"]), "by": w, "at": now}
 	p.erase("turns")  # a new target: a new siege
 	return [pid]
+
+
+## `wallet` says what it has looked at here. [pid] when it changed (to tell the members), else []. Kept per member while
+## they are in the party, gone when they leave it; never stored past it.
+func finds(wallet: String, f: Dictionary, _now: float) -> Array:
+	var w := wallet.to_lower()
+	var pid: String = of.get(w, "")
+	if pid == "" or not parties.has(pid) or f.is_empty():
+		return []
+	var p: Dictionary = parties[pid]
+	if not p.has("finds"):
+		p["finds"] = {}
+	if (p["finds"] as Dictionary).get(w, {}) == f:
+		return []
+	p["finds"][w] = f
+	return [pid] if (p["members"] as Array).size() >= 2 else []
 
 
 ## `wallet` reports a siege turn's tx (only with a mark: the siege is at the mark). [pid] when kept, else [].

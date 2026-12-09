@@ -592,6 +592,12 @@ func _handle(p: Peer, msg: PackedByteArray, now: float) -> void:
 				return
 			if p.wallet != "":  # a siege turn's tx: passed on, never judged here (each client reads the receipt)
 				_party_tell(party.turn(p.wallet, NetProto.str_of(NetProto.json_body(msg).get("tx", "")), _now()))
+		NetParty.C_PARTY_FINDS:
+			if not p.b_ctrl.take(now):
+				_throttled(p, now)
+				return
+			if p.wallet != "":  # WP 18.6: object ids and a count, passed to the party; nothing kept past it
+				_party_tell(party.finds(p.wallet, NetParty.finds_of(NetProto.json_body(msg)), _now()))
 		NetJukebox.C_SONG:
 			_song(p, msg, now)
 		NetJukebox.C_DJ:

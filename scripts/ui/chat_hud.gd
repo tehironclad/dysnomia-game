@@ -26,17 +26,19 @@ func _ready() -> void:
 	bear.name = "Bear"
 	bear.bottom = 132.0  # over the prompt line, clear of the dock (set below)
 	bear.max_w = 720.0
-	_root.add_child(bear)
+	bear.theme = DeepFieldTheme.get_theme()
+	add_child(bear)  # WP 18.4: not under the dock's root, which hides where there is no feed (the hall, the Void, the post office)
 	radial = RadialMenu.new()  # one-handed play (WP 15.10): held right button or right trigger
 	radial.name = "Radial"
-	_root.add_child(radial)
+	radial.theme = DeepFieldTheme.get_theme()
+	add_child(radial)  # the same: the ring works in every place with verbs
 	# The dock: bottom-left, the HUD's chat corner (HudLayout). The bar opens
 	# under it and pushes it up; the history opens in the middle of the screen.
 	feed = ChatFeedPanel.new()
 	feed.name = "Feed"
 	_root.add_child(feed)
 	bear.clear_of = feed
-	_root.move_child(bear, -1)  # over the dock if they ever meet
+	# the bear is the overlay's child after _root: drawn over the dock if they ever meet
 	feed.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
 	feed.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	feed.offset_left = HudLayout.MARGIN
@@ -90,6 +92,17 @@ func on_scene(_s: Node) -> void:
 	_refresh()
 
 
+## A place without the dock: the ring opens only while you walk (no panel, no chat, no door under way).
+func _place_ring_allowed() -> bool:
+	var s := get_tree().current_scene
+	if s == null or not (s is PlaceBase):
+		return false
+	var pb := s as PlaceBase
+	if pb.panel_open() or pb.player == null or pb.player.process_mode == Node.PROCESS_MODE_DISABLED:
+		return false
+	return not (pb.chat_ctl != null and pb.chat_ctl.is_open()) and not DoorSequence.active_in(pb)
+
+
 func _refresh() -> void:
 	var v: bool = ChatFeed.feed_visible()
 	if _root.visible != v:
@@ -109,6 +122,11 @@ func _process(delta: float) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("radial") and not bar.is_open() and ChatFeed.verb_handler.is_valid() and not radial.visible \
+			and not _root.visible and _place_ring_allowed():
+		get_viewport().set_input_as_handled()  # WP 18.4: the ring in a place without the dock (the hall, the Void, the post office)
+		radial.open(ChatFeed.verb_place)
+		return
 	if not _root.visible or bar.is_open():
 		return
 	if event.is_action_pressed("chat_dock"):

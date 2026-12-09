@@ -16,6 +16,10 @@ const FAIL := Color("#a3283b")
 const PLATE_PX := 1240.0
 const NAME_H := 390.0
 const NAME_SCALE := 2.6
+## The mark (WP 18.5): QrCode at level M beside the plate, MARK_PX a module (7 px at 300 dpi ≈ 0.59 mm), the standard's
+## four-module quiet zone of paper round it.
+const MARK_PX := 7
+const MARK_QUIET := 4
 
 var got: Dictionary = {}               ## PlateRead.read's answer
 var _f: Dictionary = {}                ## its facts
@@ -23,6 +27,8 @@ var _d: Dictionary = {}                ## its build
 var _name: Dictionary = {}             ## NameTurtle model ({} no name)
 var _y_name := 0.0
 var _y_cols := 0.0
+var mark: Dictionary = {}              ## QrCode's matrix of PrintedPlate.mark_text ({} none)
+var mark_at := Vector2.ZERO            ## its top-left module on the page (the quiet zone is outside it)
 
 
 func _init() -> void:
@@ -40,6 +46,10 @@ func setup(p_got: Dictionary) -> void:
 	if not bool(_f.get("ok", false)):
 		queue_redraw()
 		return
+	mark = QrCode.encode_text(PrintedPlate.mark_text(_f), "M")
+	if not mark.is_empty():
+		var side := float(int(mark["size"]) * MARK_PX)
+		mark_at = Vector2(size.x - M - side - MARK_QUIET * MARK_PX + 30.0, 640.0).round()
 	var plate := SpecimenPlate.new()
 	plate.apply(_d, {"theme": "ink", "labels": true})
 	plate.position = Vector2((size.x - PLATE_PX) * 0.5, 560.0)
@@ -90,6 +100,7 @@ func _draw() -> void:
 	_text(body, Vector2(M, 425), "%s · %s laminate · %s%s" % [org, lam, cls, (" · " + st) if st != "" else ""], 52, INK, w)
 	_text(mono, Vector2(M, 487), "LAU %s   Shio %s" % [String(_f["lau"]), String(_f["shio"])], 30, MUTED, w)
 	_text(mono, Vector2(M, 529), "Rod %s   Cone %s" % [String(got["read"]["rod"]).to_lower(), String(got["read"]["cone"]).to_lower()], 30, MUTED, w)
+	_draw_mark(body)
 	# your name, drawn (or why not)
 	if _name.is_empty():
 		_text(body, Vector2(M, _y_name + 44), "Your LAU had no Username at this block: there is no name to draw.", 40, MUTED, w)
@@ -139,6 +150,23 @@ func _draw() -> void:
 
 
 ## A check's formula, short enough for its line (the first clause; Saturate's three in a word).
+## The mark beside the plate: paper for its quiet zone, a dark square a module, whole pixels; and what it says.
+func _draw_mark(body: Font) -> void:
+	if mark.is_empty():
+		return
+	var n := int(mark["size"])
+	var q := float(MARK_QUIET * MARK_PX)
+	var side := float(n * MARK_PX)
+	draw_rect(Rect2(mark_at - Vector2(q, q), Vector2(side + 2.0 * q, side + 2.0 * q)), Color.WHITE)
+	for y in n:
+		for x in n:
+			if QrCode.dark(mark, x, y):
+				draw_rect(Rect2(mark_at + Vector2(x * MARK_PX, y * MARK_PX), Vector2(MARK_PX, MARK_PX)), INK)
+	_wrap(body, Vector2(mark_at.x - q, mark_at.y + side + q + 34.0),
+		"Scan: the block, the LAU and the seal. Re-read the LAU at that block, write the read as below, and its SHA-256 must be the seal.",
+		22, MUTED, side + 2.0 * q)
+
+
 static func _formula(l: Dictionary) -> String:
 	if String(l.get("key", "")) == "saturate":
 		return "Charge, Chin, Element from the other pole"

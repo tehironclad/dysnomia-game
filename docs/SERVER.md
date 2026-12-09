@@ -609,7 +609,7 @@ lists `"party"`.
 - Left: joining another QING; `C_PARTY_LEAVE` (62) `{}` ("/alone" in the chat bar); `C_LEAVE` when none of the wallet's
   connections is in a room (the front door); offline past `NetEvents.OFFLINE_GRACE_S` (a reconnect inside the grace keeps
   it and is re-told). One member left = the party ends.
-- `S_PARTY` (122) `{party: {id, qing, members: [{w, n}]}}` goes to every member on each change, and to the one who left;
+- `S_PARTY` (122) `{party: {id, qing, members: [{w, n, seen?, cels?}]}}` goes to every member on each change, and to the one who left;
   `members: []` = no party. Clients keep only a party they are in (`NetParty.clean`: valid wallets, ≤ 3, ≥ 2) and show
   the chain's name for each wallet, never `n`.
 - Guests are never in a party. A party is company: no score, share or chain fact rides on it.
@@ -622,6 +622,13 @@ lists `"party"`.
   the server keeps up to 12 distinct hashes with the mark (a new mark or a clear drops them) and re-sends `S_PARTY` with
   `turns: [{w, tx}]`. It checks the shape only: whether a hash is a turn is decided by each client from the chain
   (`Siege.prove`: the transaction and its receipt).
+- The pull (WP 18.6, feature `"pull"`): `C_PARTY_FINDS` (81) `{seen: [object id], cels}` from a signed-in member: which
+  of the town's objects (`TownObjects` ids) the member has looked at in the party's QING, and how many of her cels it has
+  found there (a count, 0–12: never which, never where). The server keeps only known ids, once each, sorted, and the
+  count clamped (`NetParty.finds_of`), per member while they are in the party (gone when they leave it; never stored past
+  it), and re-sends `S_PARTY` with `members: [{w, n, seen, cels}]` when they change (the same finds again: nothing). Sent
+  by `Net.share_finds` only when you are in a party in that QING and the server's copy differs (no echo loop). Clients
+  light the motes nobody in the party has looked at (`NetParty.pull`) once another member has said.
 
 
 ## 8g. Spectators and the table's line (for developers)

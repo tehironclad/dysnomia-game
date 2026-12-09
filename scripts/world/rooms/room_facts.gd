@@ -11,6 +11,8 @@ extends RefCounted
 ##   players: {names: [...], online: bool} the game server's room (Net), online false = not connected
 ##   exits:   [{name, m}]                  the compass's places (territory) or the room's doors
 ##   cels:    {found, total}               TownFinds here (this computer), {} = no town
+##   things:  "the console, … and the DJ booth"  what stands in a place (PlaceObjects), "" = none
+##   party:   {unseen, told, of, words}   WP 18.6: what none of your party has looked at (the game server), {} none
 ##   unseen:  int                          objects here you haven't looked at (this computer), -1 = none}
 
 const NONE := "—"
@@ -39,9 +41,20 @@ static func look(s: Dictionary) -> Array:
 	var w: Dictionary = s.get("weather", {})
 	if not w.is_empty():
 		out.append(_l(String(w["text"]), String(w["source"]), int(w.get("block", -1))))
+	var th := String(s.get("things", ""))
+	if th != "":
+		out.append(_l("Here: %s." % th, "this room"))  # WP 18.4: the things inside a place
 	var c: Dictionary = s.get("cels", {})
 	if not c.is_empty():
 		out.append(_l("Her cels found here: %d of %d." % [int(c.get("found", 0)), int(c.get("total", TownFinds.COUNT))], "this computer"))
+	var pa: Dictionary = s.get("party", {})
+	if not pa.is_empty():  # WP 18.6: the party's pull, from what its members told the game server
+		var pu := int(pa.get("unseen", 0))
+		var told := "" if int(pa.get("told", 0)) >= int(pa.get("of", 0)) else " (%d of %d have said)" % [int(pa["told"]), int(pa["of"])]
+		out.append(_l(("Your party: %d thing%s here none of you has looked at (lit gold)%s." % [pu, "" if pu == 1 else "s", told]) if pu > 0
+			else "Your party has looked at everything here%s." % told, "your party (the game server)"))
+		for pw in pa.get("words", []):
+			out.append(_l(String(pw) + ".", "your party (the game server)"))
 	var u := int(s.get("unseen", -1))
 	if u > 0:
 		out.append(_l("%d thing%s here you haven't looked at (faintly lit)." % [u, "" if u == 1 else "s"], "this computer"))

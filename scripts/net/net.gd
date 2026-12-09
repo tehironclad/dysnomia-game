@@ -566,6 +566,35 @@ func _on_party(pt: Dictionary) -> void:
 	party = pt
 	if before != pt:
 		party_changed.emit(pt)
+	_share_finds_if_needed()
+
+
+# ── The party's pull (WP 18.6, NetParty.C_PARTY_FINDS) ─────────────────────
+
+var _my_finds := {}  ## {qing, seen, cels}: what this player has looked at in the town they are in (TownSearch)
+
+
+## TownSearch: what you have looked at in `qing`'s town (object ids) and how many cels you found there. Passed to your
+## party when you are in one there and the server doesn't have it yet; nothing is sent without a party.
+func share_finds(qing: String, seen: Array, cels: int) -> void:
+	var f := NetParty.finds_of({"seen": seen, "cels": cels})
+	if f.is_empty():
+		return
+	f["qing"] = qing.to_lower()
+	_my_finds = f
+	_share_finds_if_needed()
+
+
+func _share_finds_if_needed() -> void:
+	if party.is_empty() or _my_finds.is_empty() or client == null or not client.has_pull():
+		return
+	if String(party.get("qing", "")) != String(_my_finds["qing"]):
+		return
+	for m in party["members"]:
+		if String(m["w"]) == String(client.wallet):
+			if m.get("seen", null) == _my_finds["seen"] and int(m.get("cels", -1)) == int(_my_finds["cels"]):
+				return  # the server has it: no echo loop
+	client.send_party_finds(_my_finds["seen"], int(_my_finds["cels"]))
 
 
 ## The other members' names (yours left out), in the party's order; [] = no party.

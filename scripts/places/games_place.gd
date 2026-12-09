@@ -148,6 +148,29 @@ func library_spot(spot: String) -> Dictionary:
 	return {}
 
 
+## WP 18.4: the tables are things here (PlaceObjects); places add theirs.
+func search_anchors() -> Dictionary:
+	var a := {}
+	if card_table:
+		a["card_table"] = card_table.global_position + Vector3(0, 1.75, 0)
+	if pool_table:
+		a["pool_table"] = pool_table.global_position + Vector3(0, 1.75, 0)
+	return a
+
+
+## Her verbs that sit you down: walked up to first, then what Use does at that table.
+func place_act(key: String) -> String:
+	match key:
+		"card_table", "pool_table":
+			var sp := library_spot("table:cards" if key == "card_table" else "table:pool")
+			if sp.is_empty():
+				return "No such table in here."
+			walk_then(sp["at"], float(sp["near"]), _card_table_act if key == "card_table" else sp["act"],
+				"the card table" if key == "card_table" else "the pool table")
+			return ""
+	return super.place_act(key)
+
+
 ## What the console's walk keeps off in here: the tables and the cabinets.
 func library_obstacles() -> Array:
 	var out: Array = super.library_obstacles()

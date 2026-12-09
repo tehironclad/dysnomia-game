@@ -47,7 +47,7 @@ extends SceneTree
 ##       the point --move-pivot m ahead, crane = up by amt m still facing that point, pan = turn amt degrees.
 ##       Linear. For trailers: run with --write-movie <abs dir>/f.png --fixed-fps 30 and keep the last --frames)
 ##       [--radial[=<slot>]] (WP 15.10: the one-handed ring open over the scene, a slot pointed at; nothing is done)
-##       [--search=<object>[:<typed line>]] (WP 17.2: stand facing a town object: its mote, the prompt; "monolith:> read the monolith" runs her verb, the bear says it)
+##       [--search=<object>[:<typed line>]] (WP 17.2: stand facing a town object: its mote, the prompt; "monolith:> read the monolith" runs her verb, the bear says it; in a place (WP 18.4) its things: "tally:> read the tally")
 ##       [--hide-ui] (hide every 2D layer while the frames run: a clean picture for a trailer)
 ##       [--away-since=<block>] (with --session: the "while you were away" card, the baseline read from the chain
 ##       at that block, labelled PREVIEW; front door: the right column; a territory: the arrival card. Nothing stored)
@@ -429,7 +429,7 @@ func _run() -> void:
 			await create_timer(2.5).timeout
 	if _search != "" and current_scene and current_scene.has_method("preview_search"):
 		var t0s := Time.get_ticks_msec()
-		while not bool(current_scene.get("is_built")) and Time.get_ticks_msec() - t0s < 120000:
+		while current_scene.get("is_built") != null and not bool(current_scene.get("is_built")) and Time.get_ticks_msec() - t0s < 120000:
 			await process_frame
 		for i in 240:  # the territory's state and the room's board read first
 			await process_frame
@@ -438,8 +438,14 @@ func _run() -> void:
 			chs.hud.bear.hold = true  # the bear's line stays for the picture
 		var said: String = await current_scene.preview_search(_search.get_slice(":", 0), _search.substr(_search.get_slice(":", 0).length() + 1) if _search.contains(":") else "")
 		var ts = current_scene.get("town_search")
-		print("[shot] search: %s → %s · focus %s · cels %s" % [_search, said if said != "" else "(the bear said it)",
-			str(ts.focused()) if ts else "—", str(ts.finds.map(func(f): return "%d:%s.%s%s" % [f.n, f.obj, f.verb, (" needs %d" % f.needs) if f.needs else ""])) if ts else "—"])
+		var pss = current_scene.get("place_search")  # WP 18.4: a place's things
+		if pss:
+			print("[shot] search: %s → %s · focus %s · things %s" % [_search, said if said != "" else "(the bear said it)", pss.focused_name(), str(pss.present_ids())])
+		else:
+			print("[shot] search: %s → %s · focus %s · cels %s" % [_search, said if said != "" else "(the bear said it)",
+				str(ts.focused()) if ts else "—", str(ts.finds.map(func(f): return "%d:%s.%s%s" % [f.n, f.obj, f.verb, (" needs %d" % f.needs) if f.needs else ""])) if ts else "—"])
+			if ts and ts.has_method("pull"):
+				print("[shot] party pull: ", JSON.stringify(ts.pull()))  # WP 18.6: with --net-url and a bot in the party (net_bot --finds=)
 		for i in 20:
 			await process_frame
 	if _radial > -2:

@@ -503,6 +503,22 @@ func _unhandled_input(event: InputEvent) -> void:
 	super._unhandled_input(event)
 
 
+## WP 18.4: the things in here (PlaceObjects "pub"): the bar, the TV, the tables.
+func search_anchors() -> Dictionary:
+	var a := super.search_anchors()
+	a["bar"] = PubRoom.order_spot() + Vector3(0, 1.9, -1.2)
+	if tg_screen:
+		a["tv"] = PubRoom.TV_AT + Vector3(0.4, -1.6, 0)
+	return a
+
+
+func place_act(key: String) -> String:
+	if key == "order":
+		walk_up_to(PubRoom.order_spot(), func(): _open_menu())
+		return ""
+	return super.place_act(key)
+
+
 func _process(delta: float) -> void:
 	super._process(delta)
 	if _bubble_t > 0.0:

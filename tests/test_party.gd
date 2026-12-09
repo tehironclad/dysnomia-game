@@ -138,3 +138,47 @@ func test_mark_words() -> void:
 	eq(NetParty.mark_text(after, before, A), "the party's mark is cleared")
 	eq(NetParty.cell_words(0, 0), "the centre")
 	eq(NetParty.mark_text(before, {}, A), "", "the party ended: change_text says so")
+
+
+## WP 18.6: the party's pull. Members pass on which town objects they have looked at (ids) and how many cels they have
+## found (a count); what nobody in the party has looked at draws them.
+func test_the_party_shares_what_it_has_looked_at() -> void:
+	var bk := NetParty.new()
+	bk.join(A, "maria", Q, 0.0)
+	eq(bk.finds(A, NetParty.finds_of({"seen": ["heart"], "cels": 1}), 1.0), [], "alone: nobody to tell")
+	bk.join(B, "bea", Q, 10.0)
+	var pid: String = bk.of[A]
+	eq(bk.finds(B, NetParty.finds_of({"seen": ["pylon", "heart", "pylon", "nonsense"], "cels": 2.0}), 11.0), [pid])
+	eq(bk.finds(B, NetParty.finds_of({"seen": ["heart", "pylon"], "cels": 2}), 12.0), [], "the same again: nothing new")
+	var body: Dictionary = bk.notice(pid)[1]
+	var ms: Array = body["party"]["members"]
+	eq(ms[0], {"w": A, "n": "maria", "seen": ["heart"], "cels": 1}, "a member's finds while alone are kept for later")
+	eq(ms[1], {"w": B, "n": "bea", "seen": ["heart", "pylon"], "cels": 2}, "ids once, known ones only, sorted")
+	var pt := NetParty.clean(body)
+	eq(pt["members"][1]["seen"], ["heart", "pylon"])
+	# The pull from A's side: the objects present that neither has looked at.
+	var present := ["heart", "pylon", "monolith", "lamp"]
+	eq(NetParty.pull(pt, A, ["lamp"], present), {"ids": ["monolith"], "told": 2, "of": 2})
+	eq(NetParty.pull({}, A, [], present)["ids"], [], "no party, no pull")
+	var quiet := NetParty.clean({"party": {"id": "p9", "qing": Q, "members": [{"w": A, "n": "a"}, {"w": C, "n": "c"}]}})
+	eq(NetParty.pull(quiet, A, [], present), {"ids": [], "told": 1, "of": 2}, "until another member has said: no pull")
+	eq(NetParty.finds_words(pt, A), ["bea has looked at 2 things here and found 2 cels"])
+	# Leaving drops a member's finds; a forged count is clamped, a malformed body refused.
+	bk.join(C, "cy", Q, 15.0)
+	bk.leave(B, 20.0)
+	check(not (bk.parties[pid].get("finds", {}) as Dictionary).has(B), "gone with them")
+	check((bk.parties[pid]["finds"] as Dictionary).has(A), "the others' stay")
+	eq(NetParty.finds_of({"seen": [], "cels": 99})["cels"], TownFinds.COUNT)
+	eq(NetParty.finds_of({"seen": "heart"}), {})
+	eq(NetParty.finds_of(null), {})
+	check(NetParty.size_ok(NetParty.finds_msg(TownObjects.ids(), 12)), "every object at once fits")
+
+
+func test_look_says_the_party_pull() -> void:
+	var lines := RoomFacts.look({"place": "territory", "name": "x", "party": {"unseen": 3, "told": 2, "of": 3,
+		"words": ["bea has looked at 2 things here and found 0 cels"]}})
+	var texts: Array = lines.map(func(l): return String(l["text"]))
+	check("Your party: 3 things here none of you has looked at (lit gold) (2 of 3 have said)." in texts, str(texts))
+	check("bea has looked at 2 things here and found 0 cels." in texts, str(texts))
+	var all := RoomFacts.look({"place": "territory", "party": {"unseen": 0, "told": 2, "of": 2, "words": []}})
+	check(all.any(func(l): return String(l["text"]) == "Your party has looked at everything here."), str(all))

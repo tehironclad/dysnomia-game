@@ -9,7 +9,7 @@ extends RefCounted
 ## - **Dysnomia's deck** (the house): one card per territory measured with bars (DevelopmentSnapshot: Σ YUE.Bar(QING) over
 ##   the known players at the snapshot's block); the card's numbers are that territory's totals.
 ## The two stats are her moieties' two bars: RAVEN = Hypobar (communal), EAGLE = Epibar (personal), each played as the
-## floors of the tower it would build (BarColumns.floors_for, 1..16); the same floors are settled by the exact bars.
+## floors of the tower it would build (Development.floors_for, 1..16, as BarColumns builds); the same floors are settled by the exact bars.
 ## Nothing here invents a number: an unread deck is "—", an empty one says how to get a card (one Su).
 ##
 ## Card: {qing, name, hypo, epi (PackedInt64Array), floors: [raven, eagle], block, owner: "you" | "dysnomia", reactors}.
@@ -23,7 +23,7 @@ const HOUSE := "dysnomia"
 static func card(qing: String, name: String, hypo: PackedInt64Array, epi: PackedInt64Array, block: int, owner: String,
 		reactors: int = 1) -> Dictionary:
 	return {"qing": qing.to_lower(), "name": name if name != "" else short(qing), "hypo": hypo, "epi": epi,
-		"floors": [BarColumns.floors_for(hypo), BarColumns.floors_for(epi)], "block": block, "owner": owner, "reactors": reactors}
+		"floors": [Development.floors_for(hypo), Development.floors_for(epi)], "block": block, "owner": owner, "reactors": reactors}
 
 
 ## Your deck from Session.bars ({address: [hypobar, epibar]}, only non-zero), read at `block`. `names`: {address: name}.

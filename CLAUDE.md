@@ -471,6 +471,9 @@
   verb mask + EDO-22 step; a chain-changing verb opens its panel), `TownFinds` (her 12 cels a town, SHA-256 of the address; this
   computer), `RoomFacts` + `BearVoice` (your bear says only sourced lines, `ChatFeed.bear_say`), `TownSearch` (motes, focus,
   note, Use = look at, the ring's verbs). Shot `--search=<object>[:<line>] --session=0x…`.
+  Indoors (WP 18.4, LEARNINGS §111): `PlaceObjects` (pure: 19 things in the arcade, pub, hall, Void, post office) + `PlaceSearch`
+  (child of `PlaceBase`; places give `search_anchors()`, `place_fact(key)`, `place_act(key)`; walks via `walk_then`); the
+  place's own prompt wins Use. Shot `--scene=res://scenes/places/<place>.tscn --session=0x… --search=<thing>[:<line>]`.
 - Your name, drawn (WP 17.8, LEARNINGS §100, `scripts/qfn/`): `MfPath` (METAFONT's path, her tension 22/10), `TurtleFont`
   (ours: one stroke a glyph; a missing letter = her die mark ◇), `NameTurtle` (your LAU's Username → 2,352 equal steps,
   6 stalks × 392, kept as κ/τ + the first frame, `redraw` round trip ≈ 1e-13; `pack`/`unpack` her data.bin; "" = {}),
@@ -518,6 +521,9 @@
   eight checks, every value, the colophon; finishes only from the read), `PlatePrint` (off-screen render; `user://plates/*.png`
   + `.txt`), `PlatePanel` (identity card "Print my plate…", `/plate`). A keepsake: never money, no key, no claim. Check
   `tools/print_plate.gd [-- --lau= --out=<dir> | --check=<.txt>]`; shot `--session=0x… --plate`.
+  Its mark (WP 18.5, LEARNINGS §112): `QrCode` (ours; byte mode v1–10; `decode`; goldens `node tools/golden/qr.js <dir with
+  node_modules/qrcode+jsqr>`) of `PrintedPlate.mark_text` (format, chain, block, LAU, seal) beside the plate; `PlatePrint` keeps
+  a page only if its pixels read back (`mark_back`).
 - Your bars are your deck (Phase 13, LEARNINGS §67): `BarDeck` (pure: a card per QING in `Session.bars`, RAVEN/EAGLE = Hypobar/Epibar
   tower floors, settled by the exact bars; Dysnomia's house deck from `DevelopmentSnapshot`) played by `BarsDuel` (cabinet "Bars Duel",
   first in Card Duels). A game that can't start says why in `ArcadeGame.start_blocker()`: Play stays off and no credit is spent.
@@ -556,6 +562,8 @@
   (`Neighbours.core_arrival`; shot `--cross-from=n`). `NetParty` (C_PARTY_LEAVE 62 / S_PARTY 122, feature "party", SERVER.md
   §8f): up to 3 signed-in players arriving in a QING within 90 s (or by "Join me") share a party, formed by the server;
   shown in the dock (`ChatFeedPanel` party row), as free room lines, "🐻 " on tags; "/alone" leaves. Shot `--party=a,b`.
+  The pull (WP 18.6, LEARNINGS §113): `C_PARTY_FINDS` 81 (feature "pull": TownObjects ids looked at + a cel count, never which),
+  `Net.share_finds`, `NetParty.pull` → motes none of the party has looked at glow gold; `/look` says so.
 - Practice journeys and the first hour (Phase 13.11–13.12, LEARNINGS §77–78): `Journey.plan(…, true)` + `Journey.arrive`
   (`JourneyArrival.stamp_here` on arrival; the house's hand `practice_hand`; no Beat, no room line, never on the report card;
   shot `--journey=practice`). `FirstHour` (over at the first card, 60 min, or Settings "Show everything"; kept): F3/F6/F9/F10

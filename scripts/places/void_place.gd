@@ -688,3 +688,29 @@ func open_panel(which: String) -> void:
 ## This room's verbs (RoomVerbs, WP 13.5).
 func room_verbs() -> String:
 	return "void"
+
+
+## WP 18.4: the things in here (PlaceObjects "void"): her terminal, the seal, the crank, her Court.
+func search_anchors() -> Dictionary:
+	var a := {"terminal": TERMINAL_AT + Vector3(0, 1.75, 0), "seal": SEAL_AT + Vector3(0, 1.75, 0),
+		"court": COURT_AT + Vector3(2.0, 1.4, 2.0)}
+	if machine:
+		a["crank"] = machine.crank_at + Vector3(0, 1.3, 0)
+	return a
+
+
+func place_act(key: String) -> String:
+	match key:
+		"terminal", "court":
+			var sp := library_spot(key)
+			walk_then(sp["at"], float(sp["near"]), sp["act"], "her terminal" if key == "terminal" else "her Court")
+			return ""
+		"seal":
+			walk_then(SEAL_AT + Vector3(1.2, 0, 0), 0.6, _open_seal, "the seal")
+			return ""
+		"crank":
+			if machine == null:
+				return "Her wheels aren't built here."
+			walk_then(machine.crank_at, AntikytheraMachine.CRANK_REACH * 0.6, _crank, "the crank")
+			return ""
+	return super.place_act(key)

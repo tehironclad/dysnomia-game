@@ -115,3 +115,45 @@ func test_the_page_draws_nothing_from_a_part_read() -> void:
 	page.setup({"read": r, "facts": PrintedPlate.facts(r, "abc"), "build": QfnReactor.build(r)})
 	eq(page.get_child_count(), 2, "her plate and the name")
 	page.free()
+
+
+## WP 18.5: the mark says the format, chain, block, LAU and seal; it reads back; it stands clear of the plate, inside
+## the page's rules; a part read has none.
+func test_the_mark_reads_back_to_the_plate() -> void:
+	var r := _read()
+	var f := PrintedPlate.facts(r, NAME)
+	var t := PrintedPlate.mark_text(f)
+	eq(t, "dysnomia plate v1\nchain 369\nblock 28260000\nlau %s\nseal %s\n" % [LAU, SEAL])
+	eq(PrintedPlate.parse_mark(t), {"block": 28260000, "lau": LAU, "seal": SEAL})
+	eq(PrintedPlate.parse_mark("hello"), {})
+	eq(PrintedPlate.mark_text({"ok": false}), "")
+	var page := PlatePage.new()
+	page.setup({"read": r, "facts": f, "build": QfnReactor.build(r)})
+	var m: Dictionary = page.mark
+	eq(int(m["version"]), 9, "160 bytes at level M")
+	eq(String(QrCode.decode(m)["text"]), t)
+	var q := float(PlatePage.MARK_QUIET * PlatePage.MARK_PX)
+	var side := float(int(m["size"]) * PlatePage.MARK_PX)
+	var plate_right := (page.size.x + PlatePage.PLATE_PX) * 0.5
+	check(page.mark_at.x - q > plate_right, "clear of the plate")
+	check(page.mark_at.x + side + q < page.size.x - 84.0, "inside the page's inner rule")
+	page.setup({"facts": {"ok": false, "why": "not read yet"}, "build": {}})
+	page.free()
+
+
+## The drawn mark read back from pixels (PlatePrint.mark_back), the way the page is checked before it is kept.
+func test_a_drawn_mark_reads_back_from_pixels() -> void:
+	var t := PrintedPlate.mark_text(PrintedPlate.facts(_read(), NAME))
+	var m := QrCode.encode_text(t)
+	var n := int(m["size"])
+	var px := PlatePage.MARK_PX
+	var img := Image.create(n * px + 40, n * px + 40, false, Image.FORMAT_RGB8)
+	img.fill(Color.WHITE)
+	var at := Vector2(20, 20)
+	for y in n:
+		for x in n:
+			if QrCode.dark(m, x, y):
+				img.fill_rect(Rect2i(20 + x * px, 20 + y * px, px, px), Color(0.1, 0.14, 0.22))
+	eq(String(PlatePrint.mark_back(img, m, at)["text"]), t)
+	img.fill_rect(Rect2i(20, 20, n * px, px * 3), Color.WHITE)  # the top three rows torn away
+	check(not bool(PlatePrint.mark_back(img, m, at)["ok"]))

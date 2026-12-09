@@ -685,6 +685,17 @@ func send_party_turn(tx: String) -> bool:
 	return _send(NetParty.turn_msg(tx))
 
 
+## True when this server passes a party's finds on (S_WELCOME "pull", WP 18.6).
+func has_pull() -> bool:
+	return has_party() and features.has("pull")
+
+
+func send_party_finds(seen: Array, cels: int) -> bool:
+	if not has_pull() or wallet == "":
+		return false
+	return _send(NetParty.finds_msg(seen, cels))
+
+
 ## True when this server keeps spectators and table lines (S_WELCOME "watch", NetWatch).
 func has_watch() -> bool:
 	return is_online() and features.has("watch")

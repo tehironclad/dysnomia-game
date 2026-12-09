@@ -877,3 +877,46 @@ func _apply_view() -> void:
 ## This room's verbs (RoomVerbs, WP 13.5).
 func room_verbs() -> String:
 	return "ledger"
+
+
+## WP 18.4: the things in here (PlaceObjects "post"): JOE's window, Scheuchzer's statue, the tally wall.
+func search_anchors() -> Dictionary:
+	return {"window": Vector3(0, 1.9, COUNTER_Z + 0.7), "statue": STATUE_AT + Vector3(0, 2.4, 0), "tally": Vector3(TALLY_X - 0.7, 2.2, 0.7)}
+
+
+## Their lines, from what this room read: the queue and the windows from its lines, the lamps from your book, the tally
+## from AFFECTION's Transfer logs.
+func place_fact(key: String) -> Dictionary:
+	match key:
+		"queue":
+			var f: RoomFeed = ChatFeed.current
+			if f == null or not f.is_loaded():
+				return {"text": "JOE's window: — (this room's lines not read yet).", "source": "QING room lines (LogEvent)"}
+			var n := mini(_lines_now.size(), NNQ)
+			if n == 0:
+				return {"text": "JOE's window: nobody in the queue; no letters read.", "source": "QING room lines (LogEvent)", "block": f.head_seen}
+			return {"text": "JOE's window: %d letter%s in the queue, this room's last lines, oldest at the front (her queue is %d long)." % [n,
+				"" if n == 1 else "s", NNQ], "source": "QING room lines (LogEvent)", "block": int(_lines_now[_lines_now.size() - 1].get("block", -1))}
+		"windows":
+			var o := PostWindows.open_now(_lines_now)
+			if int(o.get("block", -1)) < 0:
+				return {"text": "The windows: one open (no letter read to open the others).", "source": "PostWindows (the room's lines)"}
+			return {"text": "The windows: %d open. The newest letter's transaction carried %d line%s; several in one opens her side windows." % [
+				int(o["windows"]), int(o["lines"]), "" if int(o["lines"]) == 1 else "s"], "source": "PostWindows (the room's lines)", "block": int(o["block"])}
+		"lamps":
+			var ledger := get_node_or_null("/root/Ledger")
+			var rec: Dictionary = ledger.last() if ledger else {}
+			if rec.is_empty():
+				return {"text": "Scheuchzer's lamps wait: no write from this computer yet.", "source": "this computer (Ledger)"}
+			return {"text": "Scheuchzer on your last write: %s" % Scheuchzer.line_of(rec), "source": "this computer (Ledger)"}
+		"tally":
+			var span: Array = _tally_head.get_meta("span", [-1, -1]) if _tally_head else [-1, -1]
+			match _tally_state:
+				"reading":
+					return {"text": "The tally wall: reading AFFECTION's Transfer logs into this QING…", "source": "AFFECTION Transfer logs"}
+				"failed":
+					return {"text": "The tally wall: — (the Transfer logs didn't read).", "source": "AFFECTION Transfer logs"}
+			return {"text": "The tally wall: %d AFFECTION payment%s into this QING in blocks %s–%s; the QING keeps the foil, the payer the stock." % [
+				_tally_rows.size(), "" if _tally_rows.size() == 1 else "s", TokenFormat.group(str(span[0])), TokenFormat.group(str(span[1]))],
+				"source": "AFFECTION Transfer logs (TallyBook)", "block": int(span[1])}
+	return {}

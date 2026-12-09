@@ -169,6 +169,24 @@ func room_verbs() -> String:
 	return "arcade"
 
 
+## WP 18.4: the things in here (PlaceObjects "arcade"): the lectern, the credits counter, the tables, the DJ booth.
+func search_anchors() -> Dictionary:
+	var a := super.search_anchors()
+	if console:
+		a["console"] = console.global_position + Vector3(0, 1.75, 0)
+	a["counter"] = Vector3(-HX + 1.0, 1.75, 6.8)
+	if rave:
+		a["booth"] = Vector3(0, 2.1, -HZ + 2.55)
+	return a
+
+
+func place_act(key: String) -> String:
+	if key == "console" and console:
+		walk_then(console.front, 0.6, func(): ConsoleGo.open(get_tree()), "the console")
+		return ""
+	return super.place_act(key)
+
+
 ## The console's walk keeps off the lectern too.
 func library_obstacles() -> Array:
 	var out: Array = super.library_obstacles()

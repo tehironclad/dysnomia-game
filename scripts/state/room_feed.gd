@@ -156,6 +156,23 @@ func _take(got: Array) -> void:
 		arrived.emit(fresh)
 
 
+## The board's own lines: those the chain carries (a free "say" line has no block, so it never counts as the board's).
+func chain_count() -> int:
+	var n := 0
+	for l in lines:
+		if ChatLines.is_chain_shaped(l):
+			n += 1
+	return n
+
+
+## The newest line the chain carries; {} when none.
+func last_chain_line() -> Dictionary:
+	for i in range(lines.size() - 1, -1, -1):
+		if ChatLines.is_chain_shaped(lines[i]):
+			return lines[i]
+	return {}
+
+
 ## A free line (no block) into this feed.
 func add_say(l: Dictionary) -> void:
 	var fresh := ChatLines.merge(lines, [l])

@@ -1461,6 +1461,11 @@ func room_snapshot() -> Dictionary:
 	if town_search:
 		s["cels"] = {"found": (town_search.rec["found"] as Dictionary).size(), "total": town_search.finds.size()}
 		s["unseen"] = town_search.unseen()
+		var pl: Dictionary = town_search.pull()  # WP 18.6: what none of your party has looked at
+		var net := get_node_or_null("/root/Net")
+		if int(pl["told"]) >= 2 and net:
+			s["party"] = {"unseen": (pl["ids"] as Array).size(), "told": int(pl["told"]), "of": int(pl["of"]),
+				"words": NetParty.finds_words(net.party, String(net.client.wallet) if net.client else String(Session.wallet))}
 	var ex: Array = []
 	var here := Vector2(player.global_position.x, player.global_position.z) if player else Vector2.ZERO
 	for p in _compass_places():

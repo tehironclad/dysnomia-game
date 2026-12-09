@@ -558,7 +558,7 @@ P14 [x] 14.1 [x] 14.2 [x] 14.3 [x] 14.4 [x] 14.5 [x] 14.6   (2026-12-08; WORLD a
 P15 [x] 15.1 [x] 15.2 [x] 15.3 [x] 15.4 [x] 15.5 [x] 15.6 [x] 15.7 [x] 15.8 [x] 15.9 [x] 15.10 [x] 15.11 [x] 15.12   (2026-12-08; the town between visits, from the ideas list)
 P16 [x] 16.1 [x] 16.2 [x] 16.3 [x] 16.4   (2026-12-08; finish the loops)
 P17 [x] 17.1 [x] 17.2 [x] 17.3 [x] 17.4 [x] 17.5 [x] 17.6 [ ] 17.7 [x] 17.8 [x] 17.9 [x] 17.10   (2026-12-08; her forms, played: docs/DESIGN_HER_FORMS_2026-12-08.md)
-P18 [x] 18.1 [x] 18.2 [x] 18.3 [ ] 18.4 [ ] 18.5 [ ] 18.6   (2026-12-09; the "Not yet"s of Phases 15–17, by what they give players)
+P18 [x] 18.1 [x] 18.2 [x] 18.3 [x] 18.4 [x] 18.5 [x] 18.6   (2026-12-09; the "Not yet"s of Phases 15–17, by what they give players)
 ```
 
 ---
@@ -943,12 +943,25 @@ The same rules: nothing invented, unread is "—", ours labelled ours.
   Landed 2026-12-09 (LEARNINGS §110): "the arena's door" (look at, read = the last tournament posted here, open = in);
   it hides no cel (`TownFinds.FIND_OBJECTS` keeps every town's 12 where they were); the arena asks `TardigradeBook` for
   everyone present on arrival and every 8 s, so a drawn bear wears its own curve from the start.
-- **18.4 Objects inside the places** [ ]. `TownObjects` stand out in the territory only. The hall, the Void, the
+- **18.4 Objects inside the places** [x]. `TownObjects` stand out in the territory only. The hall, the Void, the
   arcade, the pub and the post office get theirs, with her verb masks and notes, and `/look` in a place lists them.
-- **18.5 A mark the printed plate can be scanned by** [ ]. A QR code of the plate's canonical text on the page (her
+  Landed 2026-12-09 (LEARNINGS §111): `PlaceObjects` (19 things in five places, each a verb mask + EDO-22 step: fact /
+  act / door) and `PlaceSearch` (motes on what you haven't looked at, the focus's note, a line under the prompt, the
+  ring's verbs, typed `> read the tally`); a verb that sits you down walks you up first and does what Use does there;
+  Use looks only where the place offers nothing else; `/look` says "Here: …"; no cels indoors.
+- **18.5 A mark the printed plate can be scanned by** [x]. A QR code of the plate's canonical text on the page (her
   idea; the printed values already let anyone check it by hand). Encoded here, checked by decoding it back.
-- **18.6 The party's pull** [ ]. A party is drawn to what none of its members has found: the members' finds go over
+  Landed 2026-12-09 (LEARNINGS §112): `QrCode` (ours: byte mode, versions 1–10, L/M/Q/H, the standard's masks and
+  penalty; matches node's `qrcode` module for module on 10 goldens; `decode` checks every block's Reed-Solomon) carries
+  `PrintedPlate.mark_text` (format, chain, block, LAU, seal: the whole read would need a mark too dense to print), drawn
+  beside the plate at 7 px a module (v9-M, 3.6 cm); the page is kept only if its own pixels read back to that text.
+  An A4 page from block 28,260,396 scans with jsQR at full, half and a third of its size.
+- **18.6 The party's pull** [x]. A party is drawn to what none of its members has found: the members' finds go over
   the server (counts and object ids only), and the motes the party hasn't found glow brighter.
+  Landed 2026-12-09 (LEARNINGS §113, SERVER.md §8f): `C_PARTY_FINDS` (81, feature "pull") carries the TownObjects ids a
+  member has looked at here and a count of cels; the server keeps them per member while in the party; `NetParty.pull`
+  gives what none has looked at, lit gold (`search_mote.gdshader`, custom a) once another member has said; `/look` says
+  "Your party: N things here none of you has looked at" and what each member has seen.
 
 ## 6. Verification
 

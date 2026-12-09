@@ -33,6 +33,8 @@ extends SceneTree
 ##       [--watch]          ask for this QING's live tables every 3 s and watch the first game it sees (prints its moves)
 ##       [--queue=pool|cards]  wait in that table's line (prints its place and any offer of the seat)
 ##       [--take-offer]     on an offer, invite the first player it names (an ordinary invite)
+## The party's pull (NetParty C_PARTY_FINDS, docs/SERVER.md §8f):
+##       [--finds=heart,pylon[:cels]]  once in a party, tell it which TownObjects it has looked at (and a cel count)
 ## The daily challenge (NetDaily, docs/SERVER.md §8d):
 ##       [--daily=N]        play N scored tries of today's game on the day's real seed (the first block
 ##                          ≥ 00:00 UTC, read from the chain), each with a scripted input pattern (varied by
@@ -98,6 +100,7 @@ func _run() -> void:
 	var watch := false
 	var queue := ""
 	var take_offer := false
+	var finds := ""
 	for a in OS.get_cmdline_user_args():
 		var kv := a.trim_prefix("--").split("=", true, 1)
 		var v := kv[1] if kv.size() > 1 else ""
@@ -140,6 +143,7 @@ func _run() -> void:
 			"watch": watch = true
 			"queue": queue = v
 			"take-offer": take_offer = true
+			"finds": finds = v
 	c = load("res://scripts/net/net_client.gd").new()
 	root.add_child(c)
 	c.signer_wallet = EthSign.address_of_private(key)
@@ -216,6 +220,16 @@ func _run() -> void:
 	if queue != "":
 		await create_timer(1.0).timeout
 		print("[bot] queue %s: %s" % [queue, "sent" if c.send_watch("queue", {"room": qing, "game": queue}) else "not sent (guest, or a server without \"watch\")"])
+	if finds != "":
+		var fc := finds.split(":")
+		var told := [false]
+		c.party_changed.connect(func(pt):
+			print("[bot] party: ", JSON.stringify(pt))
+			if not told[0] and not pt.is_empty():
+				told[0] = true
+				var ids := Array(fc[0].split(",", false))
+				var cels := int(fc[1]) if fc.size() > 1 else 0
+				print("[bot] finds %s (+%d cels): %s" % [ids, cels, "sent" if c.send_party_finds(ids, cels) else "not sent (guest, or a server without \"pull\")"]))
 	var tables_at := -100000
 	var invited := invite_to == ""
 	if join_me != "":

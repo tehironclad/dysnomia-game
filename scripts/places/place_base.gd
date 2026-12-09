@@ -27,6 +27,8 @@ var _panels: CanvasLayer
 var _settings: PanelContainer
 var activity_feed: ActivityFeed  ## online players' actions (setup_hud)
 var presence: NetPresence  ## the other players here, online (_start_presence)
+var place_search: PlaceSearch  ## WP 18.4: the things in here you can search (PlaceObjects), her verbs on them
+var _search_tried := false
 
 
 ## Flat floor for the player controller's height queries.
@@ -186,20 +188,121 @@ func _do_verb(verb: String, _noun: String) -> String:
 
 ## Online: tell the players in this QING's territory that we walked in here (NetEvents.PLACES).
 func _announce_place() -> void:
-	var place := ""
-	match scene_file_path:
-		Travel.ARCADE_SCENE: place = "arcade"
-		Travel.PUB_SCENE: place = "pub"
-		Travel.HALL_SCENE: place = "hall"
-		Travel.VOID_SCENE: place = "void"
-		Travel.LEDGER_SCENE: place = "post"
-		Travel.ARENA_SCENE: place = "arena"
+	var place := place_key()
 	var q = get("qing")
 	var qing := String(q) if q is String and String(q) != "" else String(GameManager.territory_address)
 	var net := get_node_or_null("/root/Net")
 	if place != "" and net and qing != "":
 		net.announce_place(place, qing.to_lower())
 	_start_presence(place, qing)
+
+
+## Which place this is (NetEvents.PLACES, PlaceObjects): arcade, pub, hall, void, post, arena; "" otherwise.
+func place_key() -> String:
+	match scene_file_path:
+		Travel.ARCADE_SCENE: return "arcade"
+		Travel.PUB_SCENE: return "pub"
+		Travel.HALL_SCENE: return "hall"
+		Travel.VOID_SCENE: return "void"
+		Travel.LEDGER_SCENE: return "post"
+		Travel.ARENA_SCENE: return "arena"
+	return ""
+
+
+# --- The things in here (WP 18.4, PlaceObjects + PlaceSearch) -------------------------------------------------------
+
+## Where this place's things stand: {id: Vector3 (x, the mote's height, z)}. Places name theirs; {} = none.
+func search_anchors() -> Dictionary:
+	return {}
+
+
+## A thing's own line here ({text, source, block}; {} = PlaceSearch's shared facts answer).
+func place_fact(_key: String) -> Dictionary:
+	return {}
+
+
+## A thing's action here (the panel or seat Use opens at it, walked up to first): "" when on the way, else why not.
+func place_act(_key: String) -> String:
+	return "Walk up to it and press %s." % ControlsHelp.key_of("interact")
+
+
+## look / exits / who in here (ChatFeed.say_room fills the board and the doors).
+func room_snapshot() -> Dictionary:
+	var s := {"place": place_key(), "name": title_label.text if title_label else ""}
+	if place_search:
+		s["things"] = PlaceObjects.names(place_search.place, place_search.present_ids())
+		s["unseen"] = place_search.unseen()
+	var f := room_feed()
+	if f != null and f.is_loaded():  # this place's own board (the hall's, the Void's), not the HUD's current room
+		s["board"] = {"count": f.chain_count(), "last_block": int(f.last_chain_line().get("block", -1)), "head": f.head_seen}
+	return s
+
+
+## The room feed this place shows (its ChatController's), else the HUD's current room; null = none.
+func room_feed() -> RoomFeed:
+	if chat_ctl != null and chat_ctl.feed != null:
+		return chat_ctl.feed
+	return ChatFeed.current
+
+
+## Tools (--search=<thing>[:<typed line>] in a place): stand 2.4 m from the thing, on the room's side, facing it, so it
+## is in focus; a typed line then runs as the chat bar would. Nothing is written (a tool run).
+func preview_search(id: String, line: String = "") -> String:
+	for i in 30:
+		if place_search != null or _search_tried:
+			break
+		await get_tree().process_frame
+	if place_search == null or player == null:
+		return "no things in this place"
+	var i := place_search.present_ids().find(id)
+	if i < 0:
+		return "no %s here (%s)" % [id, ", ".join(place_search.present_ids())]
+	var at: Vector2 = place_search.spots[i]["at"]
+	var away := (Vector2(_spawn.x, _spawn.z) * 0.3 - at).normalized()
+	var stand := at + away * 2.4
+	player.global_position = Vector3(stand.x, floor_y + 0.1, stand.y)
+	var look := (at - stand).normalized()
+	player.rotation.y = atan2(-look.x, -look.y)
+	var rig = player.get_node_or_null("CameraRig")
+	if rig:
+		rig.set("_yaw", player.rotation.y)
+		rig.set("_pitch", -0.1)
+	for k in 8:
+		await get_tree().process_frame
+	if line != "":
+		return ChatFeed.run_verb(line)
+	return ""
+
+
+func _build_search() -> void:
+	_search_tried = true
+	var key := place_key()
+	if PlaceObjects.objects(key).is_empty() or hud_layer == null:
+		return
+	var anchors := search_anchors()
+	if anchors.is_empty():
+		return
+	var q = get("qing")
+	var qing := String(q) if q is String and String(q) != "" else String(GameManager.territory_address)
+	place_search = PlaceSearch.new()
+	add_child(place_search)
+	place_search.setup(self, key, qing, anchors)
+
+
+func _search_step() -> void:
+	if not _search_tried and player != null:
+		_build_search()
+	if place_search == null or player == null:
+		return
+	var blocked: bool = (chat_ctl != null and chat_ctl.is_open()) or panel_open() or DoorSequence.active_in(self) \
+		or player.process_mode == Node.PROCESS_MODE_DISABLED or not _lib_walk.is_empty() or (has_method("_any_open") and call("_any_open"))
+	place_search.set_line_visible(not blocked)
+	if blocked:
+		return
+	var cam := get_viewport().get_camera_3d()
+	var f := -cam.global_basis.z if cam else -player.global_basis.z
+	place_search.update_focus(Vector2(player.global_position.x, player.global_position.z), Vector2(f.x, f.z),
+		prompt_label != null and prompt_label.text != "")
 
 
 ## Online: the other players in this same place see you, and you them (NetPresence on the
@@ -320,12 +423,17 @@ func library_go(e: Dictionary) -> String:
 	var sp := library_spot(String(e["spot"]))
 	if sp.is_empty():
 		return "%s is not in this room." % String(e["title"])
-	var to: Vector3 = sp["at"]
-	var legs := GameLibrary.detour(Vector2(player.global_position.x, player.global_position.z), Vector2(to.x, to.z), library_obstacles())
-	_lib_walk = {"legs": legs, "act": sp.get("act", Callable()), "near": float(sp.get("near", 1.0)), "t": 0.0}
-	PromptFade.set_text(prompt_label, "walking to %s · any move key stops" % String(e["title"]))
-	_lib_leg()
+	walk_then(sp["at"], float(sp.get("near", 1.0)), sp.get("act", Callable()), String(e["title"]))
 	return ""
+
+
+## Walk to `to` round the room's furniture (GameLibrary.detour), then `act` on arriving; any move key stops it (and the
+## act). The console's Go and her verbs on the things here (WP 18.4) both walk this way.
+func walk_then(to: Vector3, near: float, act: Callable, what: String) -> void:
+	var legs := GameLibrary.detour(Vector2(player.global_position.x, player.global_position.z), Vector2(to.x, to.z), library_obstacles())
+	_lib_walk = {"legs": legs, "act": act, "near": near, "t": 0.0}
+	PromptFade.set_text(prompt_label, "walking to %s · any move key stops" % what)
+	_lib_leg()
 
 
 ## What the walk keeps off ({a, b: Vector2 (x, z), r}, a capsule; a == b is round): every solid box or cylinder in the
@@ -420,6 +528,7 @@ func on_lines(_lines: Array, _fresh: Array) -> void:
 
 func _process(_delta: float) -> void:
 	_library_step(_delta)
+	_search_step()
 	if player == null or chat_ctl == null or chat_ctl.is_open() or DoorSequence.active_in(self):
 		return
 	var near := Vector2(player.global_position.x - exit_at.x, player.global_position.z - exit_at.z).length() < exit_radius
@@ -440,6 +549,10 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event.is_action_pressed("interact") and _near_exit and not panel_open():
 		get_viewport().set_input_as_handled()
 		_leave()
+	elif event.is_action_pressed("interact") and place_search and place_search.focus >= 0 and not panel_open() \
+			and prompt_label != null and prompt_label.text == "":
+		get_viewport().set_input_as_handled()  # WP 18.4: nothing else here took Use: look at what you face
+		place_search.do_verb("look_at", place_search.focus)
 	elif event.is_action_pressed("controls_help") and help:
 		get_viewport().set_input_as_handled()
 		_close_settings()

@@ -173,6 +173,26 @@ static func recipe() -> String:
 		"one value a line, each line ended by a line break. The .txt saved with the page is that text; sha256sum gives the seal.") % [FORMAT, CHAIN]
 
 
+## The mark the page can be scanned by (WP 18.5, LEARNINGS §112): what a reader needs to check the plate, as text: the
+## format, the chain, the block, the LAU and the seal, a line each (UTF-8, each ended by "\n"). Not the whole read (its
+## 28 big numbers would need a mark too dense to print): with these, anyone re-reads the LAU's pair at the block, writes
+## the text as `recipe()` says and compares its SHA-256 with the seal. "" when there is no plate.
+static func mark_text(f: Dictionary) -> String:
+	if not bool(f.get("ok", false)):
+		return ""
+	return "%s\nchain %d\nblock %d\nlau %s\nseal %s\n" % [FORMAT, CHAIN, int(f["block"]), String(f["lau"]).to_lower(), String(f["seal"])]
+
+
+## A mark's text → {block, lau, seal} ({} when it is not a v1 plate's mark).
+static func parse_mark(text: String) -> Dictionary:
+	var ls := text.split("\n")
+	if ls.size() < 5 or ls[0] != FORMAT or ls[1] != "chain %d" % CHAIN:
+		return {}
+	if not (ls[2].begins_with("block ") and ls[3].begins_with("lau ") and ls[4].begins_with("seal ")):
+		return {}
+	return {"block": int(ls[2].substr(6)), "lau": ls[3].substr(4), "seal": ls[4].substr(5)}
+
+
 ## "plate_0x1234abcd_28259696": the page's file name (no extension).
 static func file_stem(f: Dictionary) -> String:
 	return "plate_%s_%d" % [String(f.get("lau", "0x")).left(10), int(f.get("block", 0))]

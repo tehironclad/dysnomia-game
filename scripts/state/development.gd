@@ -46,6 +46,15 @@ static func tier_of(hypobar_total: PackedInt64Array) -> int:
 	return t
 
 
+## Pure: the floors (0..16) of a player's skyline tower for their Hypobar here (BarColumns builds them; BarDeck's cards
+## carry them). Here, not in BarColumns, so classes the -s tools compile (BarDeck → NetMatch → net_bot) never reach the
+## tower's chain reads.
+static func floors_for(hypobar: PackedInt64Array) -> int:
+	if BigInt.is_zero(hypobar):
+		return 0
+	return clampi(int(ceil(BigInt.log10(hypobar) * 1.4)), 1, 16)
+
+
 static func tier_name(t: int) -> String:
 	return String(TIERS[clampi(t, 0, TIERS.size() - 1)]["name"])
 

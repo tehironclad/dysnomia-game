@@ -26,10 +26,32 @@ static func render(host: Node, got: Dictionary) -> Image:
 		if not is_instance_valid(vp):
 			return null
 	var img := vp.get_texture().get_image()
+	var mark: Dictionary = page.mark
+	var at: Vector2 = page.mark_at
 	vp.queue_free()
 	if img == null or img.is_empty():
 		return null
+	# WP 18.5: the page is kept only if its mark, read back from the drawn pixels, says the plate's own text.
+	var back := mark_back(img, mark, at)
+	if String(back.get("text", "")) != PrintedPlate.mark_text(got["facts"]):
+		push_error("[Plate] the page's mark did not read back: %s" % String(back.get("why", "a different text")))
+		return null
 	return img
+
+
+## The page's mark read back from its pixels (each module's centre: dark under half grey) → QrCode.decode's answer.
+static func mark_back(img: Image, mark: Dictionary, at: Vector2) -> Dictionary:
+	if mark.is_empty() or img == null:
+		return {"ok": false, "why": "no mark"}
+	var n := int(mark["size"])
+	var mods := PackedByteArray()
+	mods.resize(n * n)
+	var half := PlatePage.MARK_PX / 2
+	for y in n:
+		for x in n:
+			var c := img.get_pixel(int(at.x) + x * PlatePage.MARK_PX + half, int(at.y) + y * PlatePage.MARK_PX + half)
+			mods[y * n + x] = 1 if c.get_luminance() < 0.5 else 0
+	return QrCode.decode({"size": n, "modules": mods})
 
 
 ## Saves the page and its read: {ok, png, txt, why}. Names come from the LAU and the block only.

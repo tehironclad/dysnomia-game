@@ -337,12 +337,28 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if _near_cipher and not _near_exit and event.is_action_pressed("interact") and not panel_open() and not (chat_ctl and chat_ctl.is_open()):
 		get_viewport().set_input_as_handled()
-		PromptFade.set_text(prompt_label, "")
-		player.process_mode = Node.PROCESS_MODE_DISABLED
-		Input.set_mouse_mode(Input.MOUSE_MODE_VISIBLE)
-		_cipher.open_for(territory)
+		_open_cipher()
 		return
 	super._unhandled_input(event)
+
+
+func _open_cipher() -> void:
+	PromptFade.set_text(prompt_label, "")
+	player.process_mode = Node.PROCESS_MODE_DISABLED
+	Input.set_mouse_mode(Input.MOUSE_MODE_VISIBLE)
+	_cipher.open_for(territory)
+
+
+## WP 18.4: the things in here (PlaceObjects "hall"): the board, the cipher computer, the door.
+func search_anchors() -> Dictionary:
+	return {"board": Vector3(0, 1.9, -HALF + 1.4), "computer": CIPHER_AT + Vector3(0, 1.5, -0.5), "door": Vector3(0, 2.9, HALF - 0.5)}
+
+
+func place_act(key: String) -> String:
+	if key == "cipher":
+		walk_then(CIPHER_AT, 0.5, _open_cipher, "the cipher computer")
+		return ""
+	return super.place_act(key)
 
 
 ## This room's verbs (RoomVerbs, WP 13.5).

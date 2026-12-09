@@ -352,6 +352,9 @@ func run_verb(text: String) -> String:
 	var ts = _town_search()
 	if ts != null and String(hv.get("verb", "")) != "" and TownObjects.resolve(String(hv.get("noun", ""))) != "":
 		return String(ts.run(hv, _me_in_town()))
+	var ps = _place_search()  # WP 18.4: the things inside a place
+	if ps != null and String(hv.get("verb", "")) != "" and PlaceObjects.resolve(String(ps.place), String(hv.get("noun", ""))) != "":
+		return String(ps.run(hv))
 	if not pk.is_empty() and (pv != "" or hv.is_empty()):
 		return run_pack(pk)
 	if place == "":
@@ -362,6 +365,8 @@ func run_verb(text: String) -> String:
 			return String(pk["why"])  # a pack line it couldn't read says why in the pack's words
 		if String(hv.get("verb", "")) == "":
 			return String(hv.get("why", ""))
+		if ps != null:
+			return "Nothing here answers to “%s”. Here: %s." % [String(hv["noun"]), PlaceObjects.names(String(ps.place), ps.present_ids())]
 		return ("Nothing here answers to “%s”. In the town: %s." % [String(hv["noun"]), ", ".join(TownObjects.OBJECTS.map(func(o): return String(o["nouns"][0])))]) \
 			if ts != null else "Her verbs work on the town's things; here: look, exits, who."
 	if String(p.get("verb", "")) == "":
@@ -388,6 +393,12 @@ func _town_search():
 	return sc.get("town_search") if sc != null and verb_handler.is_valid() and sc.get("town_search") != null else null
 
 
+## WP 18.4: the place's PlaceSearch when the scene in play is a place with things in it, else null.
+func _place_search():
+	var sc := get_tree().current_scene if is_inside_tree() else null
+	return sc.get("place_search") if sc != null and sc.get("place_search") != null else null
+
+
 func _me_in_town() -> Vector2:
 	var sc := get_tree().current_scene
 	var pl = sc.get("player") if sc else null
@@ -403,10 +414,7 @@ func say_room(verb: String) -> String:
 	var sc := get_tree().current_scene if is_inside_tree() else null
 	var s: Dictionary = sc.call("room_snapshot") if sc != null and sc.has_method("room_snapshot") else {"place": verb_place}
 	if not s.has("board") and current != null and current.is_loaded():
-		var last := -1
-		if not current.lines.is_empty():
-			last = int(current.lines[current.lines.size() - 1].get("block", -1))
-		s["board"] = {"count": current.lines.size(), "last_block": last, "head": current.head_seen}
+		s["board"] = {"count": current.chain_count(), "last_block": int(current.last_chain_line().get("block", -1)), "head": current.head_seen}
 	if not s.has("exits") and String(s.get("place", "")) != "territory":
 		var ex: Array = []
 		for v in RoomVerbs.table(verb_place):
