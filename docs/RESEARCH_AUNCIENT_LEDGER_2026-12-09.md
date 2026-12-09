@@ -451,3 +451,38 @@ Framing only, all marked:
 #### Loose ends
 
 - The video id `FwHBZv8RnYA` in `notes/Video_Source_Integration.md` matches none of her 19 known videos.
+
+### Appendix E: arrivals after the ledger
+
+**2026-12-09, her email "refocusing on the interpress sample", with `auncient_hasp_gasp4_repro_proof.pdf` (8 pages).**
+
+- **The file is the earlier sample** ("the sample from 2 weeks ago", her words). Our copy,
+  `entropy-ai-pulse/sources/maria/auncient/auncient_hasp_gasp4_repro_proof.pdf` (14 pages; SHA-256 167c70f7…), is the
+  later one; the attachment's SHA-256 is 479c575b…. Same creator (`tsfi_hasp_gasp4_repro_proof`), same HASP I–III pages
+  (Glk/Glulx, the 0x96 seam ZHOU 0x09 / YAU 0x06, Monopole Omicron 0xAFB737A4 / Omega 0x3632C2102989F, 90 ABZU meridians to
+  22-EDO SHRUTI, the damped-spring turtle `vel += (−1.6·pos − 0.35·vel)·dt`), and Pritsker's GASP IV tutorial (WSC 1976
+  pp. 29–33) with Cedar Bog Lake and the Post Office.
+- **What differs, and which the game follows:**
+  - The Post Office queue. Sample: NNQ 5, BUSY_UTIL 0.000, WAIT 0.902, TISYS 4,294,967.295 (2³²−1 thousandths: an
+    overflow; a utilisation of 0 with 32 served is not possible). Later copy: NNQ 7, UTIL 0.995, WAIT 2.590, TISYS 3.323,
+    M/G/3 wait 0.095. **The game keeps the later copy's** (`LedgerPlace`'s seven in the queue, `PostWindows`' means).
+  - The sample's state event is named KROSS; the later copy calls it AKIKO4. The values are the same (STOCK 10, REPLEN 3,
+    SPRAY 2, 3 crossings, GPLOT 25 points, RKF45 54 steps).
+  - Only the sample prints a plain lake "Final t=0.97: SS1=13.119 SS2=0.336 SS3=1.018". **Not reproduced:** her printed
+    equations from her printed start give 16.187 / 0.431 / 0.581 at t = 0.97 (RK4, step 1e-4; checked 2026-12-09), and a
+    degree-13 Taylor sine without range reduction gives 17.396 / 0.448 / 0.585, so that is not the cause either. The game
+    keeps the printed equations (`Gasp4`, golden from the site's `lib/gasp4.js`).
+- **Checked against the game, and matching:** the six Cedar Bog equations (`Gasp4`); `KROSS(1,0,0.0,0.60,1,0.01)` = a
+  threshold 0.60 with tolerance 0.01, STOCK +0.30 plants every 0.10 yr, SPRAY plants × 0.90 and herbivores × 0.85
+  (`BogCase`: `HERS`, `STOCK_ADD`, `SPRAY_*`, `HER_SLIDE`).
+- **What it gives a player:** nothing new. Every part of it is already in the bog console, the Post Office and her
+  anatomy pages.
+- **Her email's direction (her project, not instructions to us; recorded as her reading):**
+  - Next steps: the first four issues of Elektuur (the Dutch electronics magazine) for a "pre-AAA platform production
+    deck"; a mechanism by which "the Eulerian barrel shifter that drives the live key/note oriented input" can turn AAA
+    "back into the original RAMAC design" (the IBM 305 RAMAC, 1956). We read this as a stance (small, early machines,
+    not AAA) and a pointer to a note input (her EDO-22 keys, `HerInstruments`). Neither names a rule or a contract. Nothing
+    to build until she says what the shifter does.
+  - "Bits & bytes are out, we won't be able to print metals or gemstones": a physical printing option is gone. The
+    game's printed plate (WP 17.6) is a PNG with its finishes drawn from the read, never a physical print, so nothing
+    changes.
