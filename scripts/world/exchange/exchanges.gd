@@ -83,7 +83,7 @@ func _on_tower_built() -> void:
 	tower.add_child(yue_floor)
 	var title := LandmarkPlan.sign_name(_landmark.spec["kind"], String(_territory.get("name", "")))
 	yue_floor.build(_landmark.spec, _landmark.lift_info, _player, _hud, _tint, title)
-	_landmark.exchange_y = yue_floor.floor_y
+	_landmark.set_exchange(yue_floor.floor_y)  # a stop of the glass lift (WP 19.1: the car is made again with it)
 	yue_floor.use_desk.connect(open_yue)
 	yue_panel.set_titles("YUE EXCHANGE · %s · %d M" % [title, int(yue_floor.floor_y)], yue_panel._sub.text)
 	if _tier >= 0:

@@ -17,6 +17,8 @@ extends Node3D
 signal jump_requested(at: Vector3, dir: Vector3, source: String, ticket: Dictionary)
 signal built
 
+const LOBBY_FLOOR := 0.1    ## the lobby's polished floor (the car's first stop is flush with it)
+const LIFT_HOLE := 2.15     ## the deck's and the lobby roof's hole round the shaft (half a side): the rails at ±2.0 pass
 const SHADER := preload("res://assets/shaders/landmark.gdshader")
 
 var spec: Dictionary = {}
@@ -42,15 +44,13 @@ var _tower: Node3D       ## rotated so +Z faces the Core
 var _ring_node: Node3D
 var _mat: ShaderMaterial
 var _mat_round: ShaderMaterial  ## the same facade on round masses (the Burj's core)
-var _car: Node3D
+var _lift: LiftCar      ## the glass lift (WP 19.1): a car you walk into; stops at the lobby, the YUE floor (if built), the deck
+var _shaft: Node3D
+var _lift_text := ""
 var _blinkers: Array = []
 var _blink_mat: StandardMaterial3D
 var _lobby_sign: Label3D
-var _focus := ""         ## lift_up | lift_down | plank | ""
-var _riding := false
-var _ride_t := 0.0
-var _ride_from := 0.0
-var _ride_to := 0.0
+var _focus := ""         ## lift | plank | ""
 var _paying := false
 var _practice_ok := false
 var _leader_wallet := ""
@@ -116,7 +116,7 @@ func set_development(tier: int, hypobar_total: PackedInt64Array, p_energy: float
 	if s.get("kind", "") == spec.get("kind", "") and s.get("floors", 0) == spec.get("floors", 0):
 		_update_signs()
 		return
-	if _riding or _paying or _player_on_site():
+	if _paying or _player_on_site():
 		_pending = {"spec": s}
 		return
 	_rebuild(s)
@@ -128,7 +128,8 @@ func _rebuild(s: Dictionary) -> void:
 		c.queue_free()
 	_tower = null
 	_ring_node = null
-	_car = null
+	_lift = null
+	_shaft = null
 	_blinkers.clear()
 	_lobby_sign = null
 	_focus = ""
@@ -266,34 +267,55 @@ func _build_lift() -> void:
 	var lz: float = lift_info["z"]
 	var h: float = spec["deck"]
 	var half: float = lift_info["half"]
-	var shaft := Node3D.new()
-	shaft.name = "LiftShaft"
-	shaft.position = Vector3(0, 0, lz)
-	_tower.add_child(shaft)
-	_box(shaft, Vector3(half * 2.0, h + 4.0, half * 2.0), Vector3(0, (h + 4.0) * 0.5, 0), _glass(0.08))
+	_shaft = Node3D.new()
+	_shaft.name = "LiftShaft"
+	_shaft.position = Vector3(0, 0, lz)
+	_tower.add_child(_shaft)
+	# The shaft's dress: glass down its two sides (the doors open front and back), lit corner rails, the machine room
+	var glass := _glass(0.08)
+	for sx in [-1.0, 1.0]:
+		_box(_shaft, Vector3(0.06, h + 4.0, half * 2.0), Vector3(sx * half, (h + 4.0) * 0.5, 0), glass)
+	_box(_shaft, Vector3(half * 2.0, h - 1.6, 0.06), Vector3(0, (h - 1.6) * 0.5, -half), glass)  # the back, up to under the deck
 	var rail := _glow(_tint, 2.2)
 	for sx in [-1.0, 1.0]:
 		for sz in [-1.0, 1.0]:
-			_box(shaft, Vector3(0.16, h + 4.0, 0.16), Vector3(sx * half, (h + 4.0) * 0.5, sz * half), rail)
-	_box(shaft, Vector3(half * 2.0 + 0.6, 2.0, half * 2.0 + 0.6), Vector3(0, h + 5.0, 0), _metal())  # machine room
-	# The glass car
-	_car = Node3D.new()
-	_car.name = "Car"
-	shaft.add_child(_car)
-	_box(_car, Vector3(3.3, 0.18, 3.3), Vector3(0, -0.09, 0), _metal(Color(0.32, 0.33, 0.36)))
-	_box(_car, Vector3(3.3, 0.12, 3.3), Vector3(0, 3.0, 0), _metal(Color(0.32, 0.33, 0.36)))
-	_box(_car, Vector3(3.2, 3.0, 3.2), Vector3(0, 1.5, 0), _glass(0.1))
-	var edge := _glow(Color("#ffd27a"), 2.0)
-	for sx in [-1.0, 1.0]:
-		for sz in [-1.0, 1.0]:
-			_box(_car, Vector3(0.08, 3.0, 0.08), Vector3(sx * 1.6, 1.5, sz * 1.6), edge)
-	var lamp := OmniLight3D.new()
-	lamp.light_color = Color("#ffe2b0")
-	lamp.light_energy = 1.4
-	lamp.omni_range = 6.0
-	lamp.position = Vector3(0, 2.6, 0)
-	_car.add_child(lamp)
-	_car.position.y = 0.12
+			_box(_shaft, Vector3(0.07, h + 4.0, 0.07), Vector3(sx * half, (h + 4.0) * 0.5, sz * half), rail)
+	_box(_shaft, Vector3(half * 2.0 + 0.6, 2.0, half * 2.0 + 0.6), Vector3(0, h + 5.0, 0), _metal())  # machine room
+	_make_lift()
+
+
+## The car and its landings for the stops known now; the YUE floor adds one (set_exchange) and the lift is made again.
+func _make_lift() -> void:
+	if _shaft == null:
+		return
+	if _lift:
+		_lift.queue_free()
+		_lift = null
+	var stops := PackedFloat32Array([LOBBY_FLOOR])
+	var names := PackedStringArray(["LOBBY"])
+	var sides := PackedInt32Array([1])
+	if exchange_y > 0.0:
+		stops.append(exchange_y)
+		names.append("YUE EXCHANGE")
+		sides.append(1)
+	stops.append(float(spec["deck"]))
+	names.append("SKY DECK")
+	sides.append(-1)  # the deck's doors face the tower's axis: the plank, the tee
+	_lift = LiftCar.new()
+	_lift.name = "GlassLift"
+	# An express: the taller the tower, the faster it cruises (a supertall's runs as fast as the fastest real ones),
+	# taking LiftCar's SAFE_ACC; a deck of 444 m is about half a minute
+	var h := float(spec["deck"])
+	_lift.setup(stops, names, sides, Vector2(3.0, 3.0), {"accent": Color("#ffd27a"), "managed": true,
+		"top_v": clampf(h / 14.0, 4.0, 24.0), "acc": LiftCar.SAFE_ACC if h > 60.0 else LiftCar.ACC_MAX, "glass_mat": _glass(0.1)})
+	_shaft.add_child(_lift)
+	_lift.arrived.connect(_on_lift_arrived)
+
+
+## The YUE Exchange's floor is a stop of the lift (exchanges.gd calls this once its pod is built).
+func set_exchange(y: float) -> void:
+	exchange_y = y
+	_make_lift()
 
 
 func _build_lobby() -> void:
@@ -319,9 +341,11 @@ func _build_lobby() -> void:
 		Solid.box(lobby, Vector3(pw, h, 0.4), Vector3(sx * (2.25 + pw * 0.5), h * 0.5, front))
 		_box(lobby, Vector3(0.18, h, 0.18), Vector3(sx * 2.25, h * 0.5, front), frame)
 		_box(lobby, Vector3(0.18, h, 0.18), Vector3(sx * w * 0.5, h * 0.5, front), frame)
-	_box(lobby, Vector3(w + 0.6, 0.5, depth + 0.6), Vector3(0, h + 0.25, cz), _metal())
+	# The roof, with the shaft rising through it
+	var hole := Rect2(-LIFT_HOLE, lz - LIFT_HOLE, LIFT_HOLE * 2.0, LIFT_HOLE * 2.0)
+	SlabCut.build(lobby, SlabCut.rect_minus_rect(Rect2(-(w + 0.6) * 0.5, cz - (depth + 0.6) * 0.5, w + 0.6, depth + 0.6), hole), h + 0.5, 0.5,
+		_metal(), "LobbyRoof")
 	_box(lobby, Vector3(w + 0.6, 0.12, 0.12), Vector3(0, h + 0.05, front + 0.3), frame)
-	Solid.box(lobby, Vector3(w, 0.5, depth), Vector3(0, h + 0.25, cz))
 	# Floor: polished stone, lit from inside
 	var floor_m := _metal(Color(0.12, 0.12, 0.14))
 	floor_m.metallic = 0.3
@@ -345,18 +369,12 @@ func _build_deck(ms: Array) -> void:
 	deck.name = "SkyDeck"
 	deck.position.y = y
 	_tower.add_child(deck)
-	var slab := MeshInstance3D.new()
-	var c := CylinderMesh.new()
-	c.top_radius = r
-	c.bottom_radius = r - 1.5
-	c.height = 1.4
-	c.radial_segments = 48
-	c.rings = 1
-	slab.mesh = c
-	slab.material_override = _metal(Color(0.14, 0.15, 0.17))
-	slab.position.y = -0.7
-	deck.add_child(slab)
-	Solid.cylinder(deck, r, 1.4, Vector3(0, -1.4, 0))
+	# The slab: a deck plate and a set-back soffit under it, the lift shaft rising through both (SlabCut)
+	var lz: float = lift_info["z"]
+	var hole := Rect2(-LIFT_HOLE, lz - LIFT_HOLE, LIFT_HOLE * 2.0, LIFT_HOLE * 2.0)
+	var deck_m := _metal(Color(0.14, 0.15, 0.17))
+	SlabCut.build(deck, SlabCut.disc_minus_rect(r, 48, hole), 0.0, 0.5, deck_m, "DeckPlate")
+	SlabCut.build(deck, SlabCut.disc_minus_rect(r - 1.0, 48, hole), -0.5, 0.9, deck_m, "DeckSoffit")
 	# Under-glow ring and the helipad markings
 	var glow := MeshInstance3D.new()
 	var t := TorusMesh.new()
@@ -670,7 +688,7 @@ func _car_global(y: float) -> Vector3:
 
 ## The console (WP 17.5): the glass lift's foot (world) and a spot just outside the lobby's door, facing the Core.
 func lift_foot() -> Vector3:
-	return _car_global(0.0)
+	return _lift.wait_point(0) if _lift else _car_global(0.0)
 
 
 func lobby_front() -> Vector3:
@@ -709,9 +727,6 @@ func _process(delta: float) -> void:
 	_t += delta
 	if not _blinkers.is_empty():
 		_blink_mat.emission_energy_multiplier = 4.0 if fmod(_t, 1.5) < 0.25 else 0.4
-	if _riding:
-		_ride_tick(delta)
-		return
 	if not _pending.is_empty() and not _paying and not _player_on_site():
 		var p: Dictionary = _pending
 		_pending = {}
@@ -724,16 +739,13 @@ func _process(delta: float) -> void:
 		return
 	var pp := _player.global_position
 	var z := ""
-	var deck: float = spec["deck"]
-	var c0 := _car_global(0.0)
-	var c1 := _car_global(deck)
-	if Vector2(pp.x - c0.x, pp.z - c0.z).length() < 2.2 and absf(pp.y - c0.y) < 2.5:
-		z = "lift_up"
-	elif Vector2(pp.x - c1.x, pp.z - c1.z).length() < 2.2 and absf(pp.y - c1.y) < 2.5:
-		z = "lift_down"
-	elif exchange_y > 0.0 and Vector2(pp.x - c0.x, pp.z - c0.z).length() < 2.2 and absf(pp.y - _car_global(exchange_y).y) < 2.0:
-		z = "lift_mid"
-	else:
+	if _lift:
+		_lift.bind(_hud, _player)
+		var f := _lift.focus(pp)
+		if String(f["act"]) != "" and float(f["d"]) < 2.2:
+			z = "lift"
+			_lift_text = String(f["text"])
+	if z == "":
 		var tip := plank_tip()
 		if Vector2(pp.x - tip.x, pp.z - tip.z).length() < 2.6 and absf(pp.y - tip.y) < 2.5:
 			z = "plank"
@@ -742,6 +754,8 @@ func _process(delta: float) -> void:
 
 func _set_focus(z: String) -> void:
 	if z == _focus:
+		if z == "lift" and _hud:
+			_hud.show_prompt(_lift_text)  # from "call" to "pick a floor" as you step in
 		return
 	_focus = z
 	if _hud == null:
@@ -750,77 +764,41 @@ func _set_focus(z: String) -> void:
 	match z:
 		"":
 			_hud.hide_prompt()
-		"lift_up":
-			if exchange_y > 0.0:
-				_hud.show_prompt("%s  Glass lift · free · first stop the YUE Exchange (%d m), then the sky deck (%d m): the plank, Galactic Golf" % [k, int(exchange_y), int(spec["deck"])])
-			else:
-				_hud.show_prompt("%s  Glass lift to the sky deck · %d m · free · the plank, Galactic Golf" % [k, int(spec["deck"])])
-		"lift_mid":
-			_hud.show_prompt("%s  Glass lift up to the sky deck (%d m)  ·  %s  down to the lobby" % [k, int(spec["deck"]), ControlsHelp.key_of("crouch_descend")])
-		"lift_down":
-			_hud.show_prompt("%s  Glass lift down to the lobby" % k)
+		"lift":
+			_hud.show_prompt(_lift_text)
 		"plank":
 			var paid := Wallet.address != "" and not _practice_ok
 			_hud.show_prompt("%s  BASE JUMP · %s" % [k, ("jump ticket: %s (scored)" % ArcadePay.fee_text()) if paid else "practice jump (not recorded)"])
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if _focus == "lift_mid" and not _riding and event.is_action_pressed("crouch_descend"):
-		get_viewport().set_input_as_handled()
-		_start_ride(exchange_y, 0.0)
-		return
-	if _focus == "" or _riding or _paying or not event.is_action_pressed("interact"):
+	if _focus == "" or _paying or not event.is_action_pressed("interact"):
 		return
 	get_viewport().set_input_as_handled()
 	match _focus:
-		"lift_up":
-			_start_ride(0.0, exchange_y if exchange_y > 0.0 else float(spec["deck"]))
-		"lift_mid":
-			_start_ride(exchange_y, float(spec["deck"]))
-		"lift_down":
-			_start_ride(float(spec["deck"]), 0.0)
+		"lift":
+			_lift.use()
 		"plank":
 			_jump()
 
 
-func _start_ride(from: float, to: float) -> void:
-	_riding = true
-	_ride_t = 0.0
-	_ride_from = from
-	_ride_to = to
-	_set_focus("")
-	_player.set_physics_process(false)
+## The car opened at a floor with you in it: where you are and what is here.
+func _on_lift_arrived(stop: int) -> void:
+	if _hud == null or _lift == null or not _lift.rider_inside() or stop == 0:
+		return
+	var y := _lift.stops[stop]
+	if exchange_y > 0.0 and is_equal_approx(y, exchange_y):
+		_hud.ticker("YUE EXCHANGE · %d m · the desk is ahead of the lift" % int(y), DeepFieldTheme.ICE, 10.0)
+	else:
+		_hud.ticker("SKY DECK · %d m · the plank is %s; the landing ring %d m %s" % [int(y), _plank_compass(), int(_ring_dist()), _ring_dir()], DeepFieldTheme.ICE, 12.0)
+
+
+## Tools and previews: the player stepped out of the car onto the deck (no ride).
+func put_on_deck() -> void:
+	if _lift == null or _player == null:
+		return
+	_player.global_position = _lift.wait_point(_lift.stops.size() - 1) + Vector3(0, 0.05, 0)
 	_player.velocity = Vector3.ZERO
-	var arm := _player.get_node_or_null("CameraRig/SpringArm3D") as SpringArm3D
-	if arm:
-		arm.spring_length = 8.0
-	_hud.ticker("GLASS LIFT · %d m in %d s · free to ride" % [int(absf(to - from)), int(ceil(LandmarkPlan.lift_duration(to - from)))], DeepFieldTheme.ICE, 6.0)
-
-
-func _ride_tick(delta: float) -> void:
-	_ride_t += delta
-	var h := absf(_ride_to - _ride_from)
-	var d := LandmarkPlan.lift_travel(_ride_t, h)
-	var y := _ride_from + d * signf(_ride_to - _ride_from)
-	_car.position.y = y + 0.12
-	if is_instance_valid(_player):
-		_player.global_position = _car_global(y + 0.15)
-	_hud.show_prompt("LIFT · %d m · %d m/s" % [int(y), int(round(absf(LandmarkPlan.lift_travel(_ride_t + 0.05, h) - LandmarkPlan.lift_travel(_ride_t - 0.05, h)) * 10.0))])
-	if _ride_t >= LandmarkPlan.lift_duration(h):
-		_riding = false
-		_hud.hide_prompt()
-		_player.velocity = Vector3.ZERO
-		_player.set_physics_process(true)
-		var arm := _player.get_node_or_null("CameraRig/SpringArm3D") as SpringArm3D
-		var rig := _player.get_node_or_null("CameraRig")
-		if arm and rig:
-			arm.spring_length = float(rig.get("follow_distance"))
-		_focus = "?"
-		if exchange_y > 0.0 and is_equal_approx(_ride_to, exchange_y):
-			_hud.ticker("YUE EXCHANGE · %d m · the desk is ahead of the lift; %s up to the sky deck, %s down" % [int(_ride_to),
-				ControlsHelp.key_of("interact"), ControlsHelp.key_of("crouch_descend")], DeepFieldTheme.ICE, 12.0)
-		elif _ride_to > 0.0:
-			_hud.ticker("SKY DECK · %d m · the plank is %s; the landing ring %d m %s" % [int(_ride_to), _plank_compass(), int(_ring_dist()), _ring_dir()], DeepFieldTheme.ICE, 12.0)
 
 
 func _jump() -> void:
@@ -894,6 +872,17 @@ func frame(view: String, camera: Camera3D) -> void:
 			camera.position = root + d * (r0 - 1.5) + sd * 0.6 + Vector3(0, 2.6, 0)
 			camera.look_at(root + d * (r0 + 320.0) + Vector3(0, -deck * 0.38, 0))
 			camera.fov = 78.0
+		"lift_lobby", "lift_deck":
+			# The glass lift (WP 19.1): its lobby doors from where you wait; its deck doors from the deck, held open
+			var lz: float = lift_info["z"]
+			var top_stop := view == "lift_deck"
+			if _lift:
+				_lift.park(_lift.stops.size() - 1 if top_stop else 0)
+			var y0 := deck if top_stop else 0.0
+			var eye := Vector3(2.4, y0 + 1.7, lz - 6.2) if top_stop else Vector3(2.6, 1.7, lz + 5.6)
+			camera.position = _tower.to_global(eye)
+			camera.look_at(_tower.to_global(Vector3(0.0, y0 + 1.5, lz)))
+			camera.fov = 66.0
 		"golf":
 			# Galactic Golf on the deck: from behind the tee, the lane and the drop beyond
 			if golf != null:

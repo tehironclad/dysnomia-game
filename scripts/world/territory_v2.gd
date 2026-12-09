@@ -936,7 +936,7 @@ func _frame(view: String) -> void:
 		camera.global_position = arcade.to_global(Vector3(-2.0, 14.0, 7.5))
 		camera.look_at(arcade.to_global(Vector3(1.2, 6.4, -4.2)))
 		camera.fov = 60.0
-	elif view in ["tower", "deck", "jump", "golf"] and landmark:
+	elif view in ["tower", "deck", "jump", "golf", "lift_lobby", "lift_deck"] and landmark:
 		_frame_landmark(view)
 	elif view == "sky":
 		camera.position = Vector3(0.0, core_h + 2.0, 0.0)

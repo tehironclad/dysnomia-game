@@ -26,6 +26,13 @@ var _roof: Node3D
 var _roof_rider: CharacterBody3D
 var _stranger: CharacterBody3D
 var _roof_phase := "wait"
+var _tower: Node3D
+var _tower_rider: CharacterBody3D
+var _deck_walker: CharacterBody3D
+var _tower_phase := "call"
+var _tower_t := 0.0
+var _tower_air := 0
+var _tower_moving := 0
 var _roof_t := 0.0
 var _rider: CharacterBody3D
 var _phase := "call"
@@ -102,6 +109,23 @@ func _build() -> void:
 	_roof_rider = _walker(world, Vector3(80.0 + 2.4, 0.0, 10.0), {"kind": "rider"})["body"]
 	_roof.bind(null, _roof_rider)
 	_stranger = _walker(world, Vector3(80.0, 0.0, 10.0 + 3.0), {"kind": "rider"})["body"]
+	# The tower's arrangement: a lobby floor 0.1 up, a mid stop, a round deck (SlabCut) the shaft rises through,
+	# the deck's doors facing the deck's centre (−Z); a walker on the deck heads for the shaft from its far side
+	var SC = load("res://scripts/world/build/slab_cut.gd")
+	_tower = LC.new()
+	_tower.setup(PackedFloat32Array([0.1, 12.0, 30.0]), PackedStringArray(["LOBBY", "MID", "DECK"]), PackedInt32Array([1, 1, -1]),
+		Vector2(3.0, 3.0), {"start": 2, "top_v": 12.0, "acc": 2.4})
+	_tower.position = Vector3(100.0, 0.0, 10.0)
+	world.add_child(_tower)
+	var deck := Node3D.new()
+	deck.position = Vector3(100.0, 30.0, 6.0)  # the deck's centre 4 m behind the shaft
+	world.add_child(deck)
+	SC.build(deck, SC.disc_minus_rect(8.0, 48, Rect2(-2.15, 4.0 - 2.15, 4.3, 4.3)), 0.0, 0.5, StandardMaterial3D.new())
+	_box(world, Vector3(100.0, 0.05, 10.0 + 3.5), Vector3(6.0, 0.1, 4.0))  # the lobby floor
+	_box(world, Vector3(100.0, 12.0 - 0.15, 10.0 + 3.6), Vector3(6.0, 0.3, 3.0))  # the mid floor
+	_tower_rider = _walker(world, Vector3(100.0, 0.1, 10.0 + 3.2), {"kind": "rider"})["body"]
+	_tower.bind(null, _tower_rider)
+	_deck_walker = _walker(world, Vector3(100.0, 30.0, 10.0 + 3.6), {"kind": "rider"})["body"]
 
 
 func _walker(world: Node3D, at: Vector3, info: Dictionary) -> Dictionary:
@@ -186,10 +210,11 @@ func _physics_process(delta: float) -> bool:
 			print("t %.2f rel %s v %s floor %s wall %s · %s" % [_t, rel.snapped(Vector3(0.01, 0.01, 0.01)), b.velocity.snapped(Vector3(0.01, 0.01, 0.01)), b.is_on_floor(), b.is_on_wall(), " ".join(hits)])
 	_lift_tick(delta)
 	_roof_tick(delta)
+	_tower_tick(delta)
 	if _t >= 3.2 and not w_done_ledges:
 		w_done_ledges = true
 		_report_ledges()
-	if _phase == "done" and _roof_phase == "done" and _t > 12.5:
+	if _phase == "done" and _roof_phase == "done" and _tower_phase == "done" and _t > 12.5:
 		_report_rest()
 		_done = true
 		print("climb probe: %d wrong" % _bad)
@@ -231,6 +256,66 @@ func _check(ok: bool, what: String) -> void:
 	if not ok:
 		_bad += 1
 	print("%s · %s" % [what, "ok" if ok else "WRONG"])
+
+
+## The tower's lift: called down to the lobby, walked into over its 0.1 m floor, ridden 29.9 m up past the mid stop,
+## walked out onto the deck through its hole; the deck walker never reaches the shaft from the far side.
+func _tower_tick(delta: float) -> void:
+	_tower_t += delta
+	var b := _tower_rider
+	var want := Vector3.ZERO
+	var dw := Vector3(0.0, 0.0, -SPEED) if _tower_t < 3.0 else Vector3.ZERO
+	match _tower_phase:
+		"call":
+			if _tower_t > 0.2 and int(_tower.at) != 0 and String(_tower.state) != "moving" and _tower._queue.is_empty():
+				_tower.call_to(0)
+			if int(_tower.at) == 0 and String(_tower.state) == "open":
+				_check(_deck_walker.global_position.z > 10.0 + 1.72 and _deck_walker.global_position.y > 29.9,
+					"tower lift · the deck's screen kept a walker out of the shaft (z %.2f, y %.2f)" % [_deck_walker.global_position.z, _deck_walker.global_position.y])
+				_tower_phase = "in"
+		"in":
+			want = Vector3(0.0, 0.0, -SPEED)
+			if b.global_position.z < 10.0:
+				_check(_tower.rider_inside() and absf(b.global_position.y - 0.1) < 0.06, "tower lift · walked in over the lobby's 0.1 m floor (y %.3f)" % b.global_position.y)
+				_tower.call_to(2)
+				_tower_phase = "up"
+				_tower_t = 0.0
+		"up":
+			if String(_tower.state) == "moving":
+				_tower_moving += 1
+				if not b.is_on_floor():
+					_tower_air += 1
+			if int(_tower.at) == 2 and String(_tower.state) == "open":
+				_check(absf(b.global_position.y - 30.0) < 0.08 and _tower_air <= 2, "tower lift · rode 29.9 m in %.1f s at 2.4 m/s² · y %.2f · off the floor %d of %d frames"
+					% [_tower_t, b.global_position.y, _tower_air, _tower_moving])
+				_tower_phase = "out"
+				_tower_t = 0.0
+		"out":
+			want = Vector3(0.0, 0.0, -SPEED) if b.global_position.z > 10.0 - 4.0 else Vector3.ZERO
+			if _tower_t > 3.5:
+				_check(b.global_position.z < 10.0 - 2.2 and absf(b.global_position.y - 30.0) < 0.08,
+					"tower lift · walked out onto the deck through its hole at (z %.2f, y %.2f)" % [b.global_position.z, b.global_position.y])
+				_tower_phase = "back"
+				_tower.call_to(2)  # hold the doors
+		"back":
+			want = Vector3(0.0, 0.0, SPEED)
+			if b.global_position.z > 10.0:
+				_tower.call_to(0)
+				_tower_phase = "down"
+				_tower_air = 0
+				_tower_moving = 0
+				_tower_t = 0.0
+		"down":
+			if String(_tower.state) == "moving":
+				_tower_moving += 1
+				if not b.is_on_floor():
+					_tower_air += 1
+			if int(_tower.at) == 0 and String(_tower.state) == "open":
+				_check(absf(b.global_position.y - 0.1) < 0.08 and _tower_air <= 2, "tower lift · rode down at 2.4 m/s² · y %.2f · off the floor %d of %d frames"
+					% [b.global_position.y, _tower_air, _tower_moving])
+				_tower_phase = "done"
+	_step(b, want, delta)
+	_step(_deck_walker, dw, delta)
 
 
 ## The roof lift: the stranger walks at the shaft's side (the car is up); the rider calls it, walks in from the plaza

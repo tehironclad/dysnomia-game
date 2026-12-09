@@ -16,6 +16,7 @@ extends Node3D
 signal arrived(stop: int)
 
 const ACC_MAX := 1.5        ## m/s², a rider's feet stay on the floor (gravity here is 3.2)
+const SAFE_ACC := 2.4       ## the most any car may take (a tall express): braking on the way up still leaves 0.8 m/s² of weight
 const DOOR_S := 1.1         ## doors open or close (s)
 const DWELL_S := 4.0        ## doors stay open (s)
 const CAR_H := 2.5          ## inside height
@@ -28,6 +29,7 @@ var names := PackedStringArray(["GROUND", "UP"])
 var sides := PackedInt32Array([1, 1])
 var inner := Vector2(2.0, 2.0)
 var top_v := 3.0             ## cruise speed (m/s)
+var acc := ACC_MAX           ## m/s² (opts "acc", never over SAFE_ACC)
 var accent := Color(0.55, 0.95, 1.0)
 var frame_mat: Material
 var glass_mat: Material
@@ -97,6 +99,7 @@ func setup(p_stops: PackedFloat32Array, p_names: PackedStringArray, p_sides: Pac
 	sides = p_sides
 	inner = p_inner
 	top_v = float(opts.get("top_v", 3.0))
+	acc = clampf(float(opts.get("acc", ACC_MAX)), 0.3, SAFE_ACC)
 	accent = opts.get("accent", accent)
 	at = int(opts.get("start", 0))
 	managed = bool(opts.get("managed", false))
@@ -351,6 +354,22 @@ func _screen(host: Node3D, size: Vector3, at_pos: Vector3) -> void:
 
 # --- Running -------------------------------------------------------------------------------------------------------
 
+## Previews: the car stands at stop `i` with its doors open and holds them (no ride).
+func park(i: int) -> void:
+	at = clampi(i, 0, stops.size() - 1)
+	_queue.clear()
+	_target = -1
+	dwell = 1e9
+	if car:
+		car.position = Vector3(0.0, stops[at], 0.0)
+	door = 1.0
+	_set_state("open")
+	_t = 0.0
+	if car:
+		_place_leaves()
+		_refresh_labels()
+
+
 ## Asks the car to stop `i` (queued if it is busy). Returns false for a bad stop.
 func call_to(i: int) -> bool:
 	if i < 0 or i >= stops.size():
@@ -403,8 +422,8 @@ func _physics_process(delta: float) -> void:
 				_set_state("closed")
 		"moving":
 			var h := stops[_target] - _from_y
-			var T := duration(h, top_v)
-			var d := travel(_t, h, top_v)
+			var T := duration(h, top_v, acc)
+			var d := travel(_t, h, top_v, acc)
 			car.position = Vector3(0.0, _from_y + signf(h) * d, 0.0)
 			if _t >= T:
 				car.position = Vector3(0.0, stops[_target], 0.0)
@@ -474,6 +493,12 @@ func _wait_z(i: int) -> float:
 
 ## What Use would do for the player at `p` and how far: {d, text, act: "pick"|"call"|""}.
 func focus(p: Vector3) -> Dictionary:
+	if rider_inside() and state == "moving" and _target >= 0:
+		# Riding: how high and how fast (no key: Use waits for the doors)
+		var h := absf(stops[_target] - _from_y)
+		var v := absf(travel(_t + 0.05, h, top_v, acc) - travel(_t - 0.05, h, top_v, acc)) * 10.0
+		return {"d": 0.0, "text": "LIFT %s %s · %d m · %d m/s" % ["▲" if stops[_target] > _from_y else "▼", names[_target],
+			int(round(car.position.y - stops[0])), int(round(v))], "act": "ride"}
 	if rider_inside():
 		var nxt := _other_stop()
 		var text := "%s  Lift · %s" % [ControlsHelp.key_of("interact"), ("to %s" % names[nxt]) if stops.size() == 2 else "pick a floor"]

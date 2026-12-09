@@ -99,6 +99,7 @@ func test_a_ride_keeps_feet_on_the_floor_and_lands_on_it() -> void:
 			t += dt
 		check(worst_a <= LiftCar.ACC_MAX * 1.05 + 0.01, "%.1f m: %.2f m/s² ≤ %.1f" % [h, worst_a, LiftCar.ACC_MAX])
 	check(LiftCar.ACC_MAX < 3.2, "slower than this moon's fall: a rider going down keeps their feet down")
+	check(LiftCar.SAFE_ACC < 3.2 * 0.8, "an express still leaves its rider most of their weight")
 
 
 func test_inside_the_car_and_its_doorway() -> void:
@@ -111,3 +112,24 @@ func test_inside_the_car_and_its_doorway() -> void:
 	check(LiftCar.in_doorway(Vector3(0.2, 0.0, -1.1), inner, -1), "just outside the −Z doors")
 	check(not LiftCar.in_doorway(Vector3(0.0, 0.0, 0.8), inner, -1), "the other face's doorway is not this one")
 	check(not LiftCar.in_doorway(Vector3(0.0, 0.0, 0.0), inner, 1), "the middle of the car is no doorway")
+
+
+## A deck with a shaft through it: the pieces cover the disc less the hole, none overlaps it, none has a hole of its own.
+func test_a_slab_is_cut_round_its_shaft() -> void:
+	var r := 12.0
+	var hole := Rect2(-2.15, 6.0 - 2.15, 4.3, 4.3)
+	var pieces := SlabCut.disc_minus_rect(r, 48, hole)
+	eq(pieces.size(), 2, "two halves, each with a notch")
+	var disc_area := 0.5 * 48.0 * r * r * sin(TAU / 48.0)
+	var total := 0.0
+	for p in pieces:
+		total += SlabCut.area(p)
+		check(not Geometry2D.decompose_polygon_in_convex(p).is_empty(), "decomposes into prisms")
+		check(not Geometry2D.is_point_in_polygon(hole.get_center(), p), "the shaft's middle is open")
+	near(total, disc_area - hole.get_area(), 1e-3)
+	var roof := SlabCut.rect_minus_rect(Rect2(-6.5, -4.0, 13.0, 10.5), Rect2(-2.15, -2.15, 4.3, 4.3))
+	var roof_area := 0.0
+	for p in roof:
+		roof_area += SlabCut.area(p)
+	near(roof_area, 13.0 * 10.5 - 4.3 * 4.3, 1e-3)
+	eq(SlabCut.disc_minus_rect(3.0, 24, Rect2(10.0, 10.0, 1.0, 1.0)).size(), 1, "a hole off the disc leaves it whole")

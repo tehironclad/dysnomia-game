@@ -60,10 +60,9 @@ func build(spec: Dictionary, lift_info: Dictionary, player: CharacterBody3D, hud
 	var glass := Landmark._glass(0.16)
 	var glow := Landmark._glow(_tint, 2.0)
 	var pink := Landmark._glow(Color("#ff8fd0"), 2.2)
-	# The slab (and an invisible sill inside the shaft, so the car's stop has a floor)
+	# The slab (the lift's own landing sill meets it at the shaft's front: WP 19.1)
 	_box(Vector3(POD_W, 0.5, POD_D), Vector3(0, -0.25, zc), metal, true)
 	_box(Vector3(POD_W - 0.4, 0.06, POD_D - 0.4), Vector3(0, 0.03, zc), dark)
-	Solid.box(self, Vector3(half * 2.0, 0.5, half * 2.0), Vector3(0, -0.25, lz))
 	_box(Vector3(POD_W + 0.2, 0.12, 0.2), Vector3(0, -0.5, z1), glow)
 	# Struts back to the tower under the slab
 	for s in [-1.0, 1.0]:

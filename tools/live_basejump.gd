@@ -32,15 +32,11 @@ func _run() -> void:
 	var player: CharacterBody3D = scene.player
 	var bj = scene.base_jump
 	print("landmark: %s · roof %d m · lift at %s · ring %s" % [lm.spec["title"], int(lm.spec["roof"]), str(lm._car_global(0.0)), str(lm.ring_global())])
-	# The glass lift: stand in the car and ride up
-	player.global_position = lm._car_global(0.2)
+	# The glass lift (a car you walk into, WP 19.1): step out onto the deck
+	lm.put_on_deck()
 	for i in 5:
 		await physics_frame
-	lm._start_ride(0.0, float(lm.spec["deck"]))
-	var t0 := Time.get_ticks_msec()
-	while lm._riding:
-		await process_frame
-	print("lift: at %.1f m above the plaza after %.1f s (wall clock) · physics back on: %s" % [player.global_position.y - lm.global_position.y, (Time.get_ticks_msec() - t0) / 1000.0, player.is_physics_processing()])
+	print("deck: at %.1f m above the plaza" % (player.global_position.y - lm.global_position.y))
 	# Walk to the plank tip, then launch (a practice jump: no wallet here)
 	player.global_position = lm.plank_tip() + Vector3(0, 0.3, 0)
 	for i in 10:
