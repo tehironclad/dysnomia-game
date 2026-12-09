@@ -4157,3 +4157,47 @@ on a ticket already held. Now:
   just bought.
 - `Wallet.read_transaction` waits ~20 s, not 8.
 Nothing is credited without its receipt; the chain, not this computer, says what a ticket was.
+
+
+## 116. Steps, stairs and lifts you stand in (2026-12-09, WP 19.1)
+
+Until now the town had no stairs, the player could not step up a kerb, and every lift was a ride: Use froze the
+player's physics and set their position each frame. Now:
+- **Stepping up** (`StepUp`, called by the player after a blocked move): a capsule (r 0.3, h 1.8, floor snap 0.4)
+  climbs any ledge up to 0.45 m by testing a lifted move, then settles; if the lifted test hits something overhead it
+  tries again at half height (a turning stair's flight above). 0.6 m and 1 m ledges stop the walker, as they should.
+  Godot's slope projection walks a 32° flight at speed·cos θ (1.86 of 2.2 m/s): the player turns
+  `floor_constant_speed` on only while standing on a made floor (`StepUp.on_built`: a collider with meta "built"), so
+  stairs, ramps and lift cars are walked at full speed and the land keeps its projection.
+- **Stairs** (`StairKit`): `plan(rise, run)` sets out a flight the joiner's way (risers ≤ 0.18 m, two risers and a tread
+  make a 0.63 m pace, treads 0.26–0.34 m, the slope always under the 35° struggle angle: 3 m is 17 risers of 0.176 m on
+  0.277 m treads, 32.5°). `straight` builds rounded treads with nosings (one MultiMesh), set-back risers, two stringers,
+  posts and a round handrail, optional lit nosings; its collider is ONE convex prism along the nosing line (`profile`),
+  so the capsule glides instead of bumping on every tread. `spiral` winds wedge treads round a newel with a helix rail,
+  each tread's collider in three slices kept off the newel (one convex hull per tread had a 49° facet that stopped the
+  walker).
+- **Rounded boxes** (`BevelMesh.box(size, r, seg)`): every face gridded, each point pulled onto the inner box plus the
+  radius along its offset, so flats stay flat and edges are exact quarter cylinders with true normals; clockwise from
+  outside (Godot's front face); box-projected UVs in metres; cached per size. The kit's pieces all use it.
+- **Lifts you stand in** (`LiftCar`): the car is an `AnimatableBody3D` moved in the physics step, so whoever stands on its
+  floor is carried (Godot's moving-platform rule); centre-opening doors on the car and at every landing (each leaf its
+  own collider; a landing's leaves run inside its jambs) open together only where the car stands and never close on
+  someone in the doorway; a call post at each landing, a floor panel in the car, the floor's name over each landing, a lit
+  soffit and lamp at each landing, glass screens on the shaft's other three faces at every floor (nobody steps in under
+  a car coming down). The ride (`duration`, `travel`, pure) accelerates at `ACC_MAX` 1.5 m/s², or up to `SAFE_ACC`
+  2.4 for a tall express: both under this moon's 3.2 m/s², so a rider's feet stay on the floor going down (measured: 0
+  frames off the floor of 424 at 2.4 m/s²). A host may run it `managed` (its `focus(p)` → {d, text, act} and `use()`
+  inside the host's own prompt rule). While riding, the prompt shows ▲/▼, the floor, the height and the speed.
+- **Slabs with a shaft through them** (`SlabCut`): a Godot cylinder collider has no holes, so a deck is cut from its
+  outline: split along a line through the hole, the hole clipped from each half (each then a simple notched polygon),
+  extruded for the eye and decomposed into convex prisms for the feet.
+- **Where they stand now**: the arcade's roof lift (turned so its plaza doors face out and its roof doors open through
+  the parapet's gap), the tower's glass lift (lobby, the YUE Exchange's floor once its pod is built: `Landmark.
+  set_exchange` makes the car again with the stop; the sky deck, through the deck and the lobby roof, both SlabCut; a
+  444 m deck is ~30 s at 24 m/s cruise) and the Void's lift to her deck (in her bronze, on the rail segment left out for
+  it). Stairs come into the buildings with 19.2.
+- Check: `tools/probe_climb.gd` (headless) walks ledges, a 25° ramp, a 3 m straight stair (full speed), a 2.8 m spiral,
+  rides a three-stop lift up and down, the roof's arrangement (in from the plaza, out onto a roof; a stranger kept out by
+  the screens) and the tower's (over a 0.1 m lobby floor, through a SlabCut deck, both ways at 2.4 m/s²): 0 wrong. Tests:
+  `tests/test_build_kit.gd`. Previews: `tools/preview_build.gd -- --out=<dir> --view=wide|stair|spiral|lift|lift_in|boxes`;
+  territory `--view=roof_lift|lift_lobby|lift_deck`; the Void `--view=lift|lift_deck`.

@@ -419,6 +419,11 @@
   port's data block from the JS when the story changes). `FictionPanel` is the terminal; windows show `read_facts()`, "—" unread.
   Shot `--scene=res://scenes/places/void_place.tscn --open=terminal --if-play=N`. Her Auncient Court (`AuncientCourt`, LEARNINGS §54):
   her five clockwork stuffed bears (her plush; a LAU's curve once read), off the Void's back-left; `--view=court`.
+- Climbing (WP 19.1, LEARNINGS §116, `scripts/world/build/`): `StepUp` (ledges ≤ 0.45 m; full speed on made floors: meta "built"),
+  `StairKit` (`plan`, `straight`, `spiral`: one convex collider a flight), `BevelMesh.box` (rounded edges: use it, not BoxMesh),
+  `LiftCar` (a car you walk into: AnimatableBody3D, doors, call posts, screens; `managed` hosts use `focus`/`use`; `park` for
+  previews), `SlabCut` (a deck with a shaft through it). The roof lift, the tower's glass lift and the Void's lift are LiftCars.
+  Check `tools/probe_climb.gd`; previews `tools/preview_build.gd -- --out=<dir> --view=…`, `--view=roof_lift|lift_lobby|lift_deck`.
 - The Ledger Quarter (LEARNINGS §55): autoload `Ledger` books every `Wallet.tx_stage` write and lights her Cardinal
   Scheuchzer's four lamps (`Scheuchzer`: simulate · sign · receipt · re-read, her threats for failures; `ScheuchzerLamps`
   overlay). Her Post Office (`LedgerFront` at (32, 0), door "ledger"; `LedgerPlace`): the room's last 7 lines queue at

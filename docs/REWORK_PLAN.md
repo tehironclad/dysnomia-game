@@ -559,7 +559,7 @@ P15 [x] 15.1 [x] 15.2 [x] 15.3 [x] 15.4 [x] 15.5 [x] 15.6 [x] 15.7 [x] 15.8 [x] 
 P16 [x] 16.1 [x] 16.2 [x] 16.3 [x] 16.4   (2026-12-08; finish the loops)
 P17 [x] 17.1 [x] 17.2 [x] 17.3 [x] 17.4 [x] 17.5 [x] 17.6 [ ] 17.7 [x] 17.8 [x] 17.9 [x] 17.10   (2026-12-08; her forms, played: docs/DESIGN_HER_FORMS_2026-12-08.md)
 P18 [x] 18.1 [x] 18.2 [x] 18.3 [x] 18.4 [x] 18.5 [x] 18.6   (2026-12-09; the "Not yet"s of Phases 15–17, by what they give players)
-P19 [ ] 19.1 [ ] 19.2 [ ] 19.3 [ ] 19.4 [ ] 19.5 [ ] 19.6 [ ] 19.7 [ ] 19.8 [ ] 19.9 [ ] 19.10   (2026-12-09; walk in, climb, play, hear, read: the author's material at full detail)
+P19 [x] 19.1 [ ] 19.2 [ ] 19.3 [ ] 19.4 [ ] 19.5 [ ] 19.6 [ ] 19.7 [ ] 19.8 [ ] 19.9 [ ] 19.10   (2026-12-09; walk in, climb, play, hear, read: the author's material at full detail)
 MT  [x] plays minted, not spent   (2026-12-09, the user's call; LEARNINGS §115: a ticket = the wallet's AFFECTION.Upsilon(code, false), gas only)
 ```
 
@@ -978,7 +978,7 @@ teddy-ballet pages define a bout (stats, a damage rule, joint hits, a legal-move
 docs/DESIGN_PHASE19_2026-12-09.md. The same rules: nothing invented on chain, unread is "—", hers labelled hers, ours
 labelled ours, never a third party's name; no melodies or texts the author didn't write.
 
-- **19.1 Steps, stairs and lifts you stand in** [ ]. The player steps up ledges to 0.45 m (a step-up test on the
+- **19.1 Steps, stairs and lifts you stand in** [x] (LEARNINGS §116). The player steps up ledges to 0.45 m (a step-up test on the
   capsule, not a jump) and walks stairs and ramps at full speed; `StairKit` builds real stairs (treads, risers,
   stringers, rails; MegaKit `Platform_Stairs_2` where it fits) with one sloped collider; lifts become platforms you
   stand in (an `AnimatableBody3D` car, doors that open at each stop, a call button per floor), not a ride that freezes
