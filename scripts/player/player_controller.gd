@@ -193,6 +193,8 @@ func _physics_process(delta: float) -> void:
 			_step_ease -= lift  # the camera and the body glide over it instead of popping
 
 	move_and_slide()
+	# On made floors (stairs, ramps, lift cars) the walk keeps its speed along the slope; the land keeps Godot's projection
+	floor_constant_speed = StepUp.on_built(self)
 	if _step_ease != 0.0:  # only while easing: nothing else is moved for it
 		_step_ease = move_toward(_step_ease, 0.0, STEP_EASE_RATE * delta)
 		var step_model := get_node_or_null("PlayerModel") as Node3D

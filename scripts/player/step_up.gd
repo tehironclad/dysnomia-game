@@ -13,8 +13,29 @@ const PROBE := 0.14        ## how far ahead to look (m), at least: a walk covers
 const FLOOR_Y := 0.7       ## a normal with y above this is a floor (≈ 45°), below it a wall or a riser
 
 
-## How far to lift `body` so its next horizontal `motion` (m, this frame) clears a step, or 0.0.
+## How far to lift `body` so its next horizontal `motion` (m, this frame) clears a step, or 0.0. Under a low ceiling (a
+## spiral's turn overhead) the full MAX_H may not fit: a stair's riser (≤ 0.18 m) is tried again with half the room.
 static func rise(body: CharacterBody3D, motion: Vector3, max_h: float = MAX_H) -> float:
+	var h := _rise(body, motion, max_h)
+	if h <= 0.0 and max_h > 0.3:
+		h = _rise(body, motion, max_h * 0.5)
+	return h
+
+
+## Pure-ish: is `body`'s floor a made one (a stair, a lift car, a slab: meta "built"), not the land?
+static func on_built(body: CharacterBody3D) -> bool:
+	for i in body.get_slide_collision_count():
+		var c := body.get_slide_collision(i)
+		if c.get_normal().y > FLOOR_Y:
+			var o := c.get_collider() as Node
+			while o != null and not (o is PhysicsBody3D):
+				o = o.get_parent()
+			if o != null and o.has_meta("built"):
+				return true
+	return false
+
+
+static func _rise(body: CharacterBody3D, motion: Vector3, max_h: float) -> float:
 	var flat := Vector3(motion.x, 0.0, motion.z)
 	if flat.length() < 0.0005:
 		return 0.0

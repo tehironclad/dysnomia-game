@@ -1,39 +1,109 @@
 extends SceneTree
-## Headless climb probe (WP 19.1): the player's capsule (r 0.3, h 1.8, floor snap 0.4, gravity 3.2) walks at 2.2 m/s
-## into ledges of several heights, stepping with StepUp as PlayerController does. Prints where each walker ended.
+## Headless climb probe (WP 19.1): the player's capsule (r 0.3, h 1.8, floor snap 0.4, gravity 3.2) walks at 2.2 m/s,
+## stepping with StepUp as PlayerController does, through:
+##   ledges of 0.1–1.0 m        up to StepUp.MAX_H walked onto; taller ones stop the walker at the face
+##   a straight StairKit flight  3.0 m climbed at walking speed (no stall, no slow-down), standing on its top
+##   a ramp of 25°               walked up
+##   a spiral StairKit stair     2.8 m round a newel, steering along its walking line
+##   a LiftCar                   called down, walked into through both door sets, ridden 9 m up and back down; the
+##                               rider stays on the car's floor the whole way (no float going down) and the doors
+##                               never close on the doorway
 ##   godot --headless --path . -s res://tools/probe_climb.gd
-## Expect: ledges up to StepUp.MAX_H are walked onto (y ≈ the ledge); taller ones stop the walker at the face.
+## Prints a line per check and "climb probe: N wrong"; exit 1 when any is wrong.
 
 const HEIGHTS := [0.1, 0.2, 0.3, 0.42, 0.6, 1.0]
 const SPEED := 2.2
-const SECONDS := 3.0
+const GRAV := 3.2
 
+var SU
+var SK
+var LC
 var _walkers: Array = []
 var _t := 0.0
-var SU
+var _bad := 0
+var _lift: Node3D
+var _rider: CharacterBody3D
+var _phase := "call"
+var _phase_t := 0.0
+var _airborne_frames := 0
+var _ride_frames := 0
+var _stair_w: Dictionary
+var _spiral_w: Dictionary
+var _done := false
 
 
 func _initialize() -> void:
 	SU = load("res://scripts/player/step_up.gd")
+	SK = load("res://scripts/world/build/stair_kit.gd")
+	LC = load("res://scripts/world/build/lift_car.gd")
+	_build.call_deferred()
+
+
+func _build() -> void:
 	var world := Node3D.new()
 	root.add_child(world)
-	_box(world, Vector3(0, -0.5, 0), Vector3(40, 1, 40))  # the ground, top at y 0
+	_box(world, Vector3(0, -0.5, 0), Vector3(200, 1, 200))  # the ground, top at y 0
 	for i in HEIGHTS.size():
 		var z := i * 3.0 - 7.5
 		var h: float = HEIGHTS[i]
-		_box(world, Vector3(6.0, h * 0.5, z), Vector3(10.0, h, 2.0))  # a ledge from x = 1 to 11
-		var b := CharacterBody3D.new()
-		var cs := CollisionShape3D.new()
-		var cap := CapsuleShape3D.new()
-		cap.radius = 0.3
-		cap.height = 1.8
-		cs.shape = cap
-		cs.position.y = 0.9
-		b.add_child(cs)
-		b.floor_snap_length = 0.4
-		world.add_child(b)
-		b.position = Vector3(-1.0, 0.0, z)
-		_walkers.append({"body": b, "h": h, "steps": 0})
+		_box(world, Vector3(6.0, h * 0.5, z), Vector3(10.0, h, 2.0))
+		_walkers.append(_walker(world, Vector3(-1.0, 0.0, z), {"kind": "ledge", "h": h, "dir": Vector3.RIGHT}))
+	# A straight flight: from x = 20 climbing toward −Z (its local −Z) up 3 m, then a landing slab
+	var stair: Node3D = SK.straight(world, 3.0, Transform3D(Basis(), Vector3(20.0, 0.0, 10.0)), {"width": 1.4})
+	var p: Dictionary = stair.get_meta("plan")
+	_box(world, Vector3(20.0, 1.5, 10.0 - float(p["run"]) - 2.0), Vector3(3.0, 3.0, 4.0))
+	_stair_w = _walker(world, Vector3(20.0, 0.0, 11.5), {"kind": "stair", "h": 3.0, "dir": Vector3.FORWARD, "plan": p})
+	_walkers.append(_stair_w)
+	print("stair plan: %d steps · riser %.3f · tread %.3f · run %.2f · %.1f°" % [p["steps"], p["riser"], p["tread"], p["run"], p["slope_deg"]])
+	# A 25° ramp
+	var ramp := StaticBody3D.new()
+	var cs := CollisionShape3D.new()
+	var bx := BoxShape3D.new()
+	bx.size = Vector3(2.0, 0.2, 8.0)
+	cs.shape = bx
+	ramp.add_child(cs)
+	world.add_child(ramp)
+	ramp.transform = Transform3D(Basis(Vector3.RIGHT, deg_to_rad(25.0)), Vector3(30.0, 8.0 * 0.5 * sin(deg_to_rad(25.0)) - 0.1, 10.0 - 4.0 * cos(deg_to_rad(25.0))))
+	_walkers.append(_walker(world, Vector3(30.0, 0.0, 11.0), {"kind": "ramp", "h": 8.0 * sin(deg_to_rad(25.0)) - 0.4, "dir": Vector3.FORWARD}))
+	# A spiral: 2.8 m over 1.2 turns round a newel at (40, 0, 10); its first tread starts at angle 0 (+X)
+	var spiral: Node3D = SK.spiral(world, 2.8, TAU * 1.2, Transform3D(Basis(), Vector3(40.0, 0.0, 10.0)), {"r_in": 0.2, "r_out": 1.3})
+	var sp: Dictionary = spiral.get_meta("plan")
+	print("spiral plan: %d steps · riser %.3f · going %.3f at the walking line" % [sp["steps"], sp["riser"], sp["tread"]])
+	var a_start := deg_to_rad(-20.0)  # just before the first tread, where the turn overhead is high enough
+	var r_walk := 0.2 + (1.3 - 0.2) * 0.66
+	_spiral_w = _walker(world, Vector3(40.0 + cos(a_start) * r_walk, 0.0, 10.0 - sin(a_start) * r_walk), {"kind": "spiral", "h": 2.8, "dir": Vector3.FORWARD,
+		"centre": Vector3(40.0, 0.0, 10.0), "r": 0.2 + (1.3 - 0.2) * 0.66})
+	_walkers.append(_spiral_w)
+	# A lift at (60, 0, 10): ground, 4.5 m, 9 m; the car starts at the top
+	_lift = LC.new()
+	_lift.setup(PackedFloat32Array([0.0, 4.5, 9.0]), PackedStringArray(["G", "1", "2"]), PackedInt32Array([1, 1, 1]), Vector2(2.0, 2.0),
+		{"start": 2, "top_v": 3.0})
+	_lift.position = Vector3(60.0, 0.0, 10.0)
+	world.add_child(_lift)
+	for y in [4.5, 9.0]:  # landings in front of the doors
+		_box(world, Vector3(60.0, y - 0.15, 10.0 + 1.0 + 0.4 + 1.5), Vector3(4.0, 0.3, 3.0))
+	_rider = _walker(world, Vector3(60.0, 0.0, 10.0 + 2.2), {"kind": "rider"})["body"]
+	_lift.bind(null, _rider)
+	_lift.call_to(0)
+
+
+func _walker(world: Node3D, at: Vector3, info: Dictionary) -> Dictionary:
+	var b := CharacterBody3D.new()
+	var cs := CollisionShape3D.new()
+	var cap := CapsuleShape3D.new()
+	cap.radius = 0.3
+	cap.height = 1.8
+	cs.shape = cap
+	cs.position.y = 0.9
+	b.add_child(cs)
+	b.floor_snap_length = 0.4
+	world.add_child(b)
+	b.position = at
+	info["body"] = b
+	info["start"] = at
+	info["lifts"] = 0
+	info["min_speed"] = INF
+	return info
 
 
 func _box(parent: Node3D, at: Vector3, size: Vector3) -> void:
@@ -47,34 +117,142 @@ func _box(parent: Node3D, at: Vector3, size: Vector3) -> void:
 	s.position = at
 
 
+func _step(b: CharacterBody3D, want: Vector3, delta: float, w: Dictionary = {}) -> void:
+	var v := b.velocity
+	v.x = want.x
+	v.z = want.z
+	if not b.is_on_floor():
+		v.y -= GRAV * delta
+	b.velocity = v
+	if b.is_on_floor():
+		var lift: float = SU.rise(b, b.velocity * delta)
+		if lift > 0.0:
+			b.global_position.y += lift + 0.005
+			if not w.is_empty():
+				w["lifts"] = int(w["lifts"]) + 1
+	b.move_and_slide()
+	b.floor_constant_speed = SU.on_built(b)  # as PlayerController does
+
+
 func _physics_process(delta: float) -> bool:
+	if _lift == null or _done:
+		return false
 	_t += delta
 	for w in _walkers:
 		var b: CharacterBody3D = w["body"]
-		var v := b.velocity
-		v.x = SPEED
-		v.z = 0.0
-		if not b.is_on_floor():
-			v.y -= 3.2 * delta
-		b.velocity = v
-		if b.is_on_floor():
-			var lift: float = SU.rise(b, b.velocity * delta)
-			if lift > 0.0:
-				b.global_position.y += lift + 0.005
-				w["steps"] += 1
-		b.move_and_slide()
-	if _t >= SECONDS:
-		var bad := 0
-		for w in _walkers:
-			var b: CharacterBody3D = w["body"]
-			var h: float = w["h"]
-			var want_up: bool = h <= SU.MAX_H
-			var up := b.global_position.y > h - 0.05 and b.global_position.x > 1.2
-			var ok := up == want_up
-			if not ok:
-				bad += 1
-			print("ledge %.2f m · x %.2f y %.3f · lifts %d · %s · %s" % [h, b.global_position.x, b.global_position.y, int(w["steps"]),
-				"on top" if up else "stopped", "ok" if ok else "WRONG"])
-		print("climb probe: %d wrong" % bad)
-		quit(1 if bad > 0 else 0)
+		var want := Vector3.ZERO
+		match String(w["kind"]):
+			"ledge":
+				want = (w["dir"] as Vector3) * SPEED if _t < 3.0 else Vector3.ZERO
+			"ramp":
+				want = (w["dir"] as Vector3) * SPEED if b.global_position.z > 3.6 else Vector3.ZERO
+			"stair":
+				want = (w["dir"] as Vector3) * SPEED if b.global_position.z > 10.0 - float(w["plan"]["run"]) - 1.0 else Vector3.ZERO
+				if _t > 0.6 and b.global_position.y > 0.3 and b.global_position.y < 2.7:
+					w["min_speed"] = minf(float(w["min_speed"]), (b.get_position_delta() / delta).length())
+			"spiral":
+				# Steer along the walking line: tangent (anticlockwise from above) plus a pull back to its radius
+				var c: Vector3 = w["centre"]
+				var rel := b.global_position - c
+				var flat := Vector2(rel.x, rel.z)
+				# The helix is (cos a, −sin a)·r: its forward tangent (−sin a, −cos a) = (rel.z, −rel.x)/r
+				var tangent := Vector3(rel.z, 0.0, -rel.x).normalized()
+				var pull := Vector3(-rel.x, 0.0, -rel.z).normalized() * (flat.length() - float(w["r"])) * 2.0
+				want = (tangent * SPEED + pull) if b.global_position.y < 2.75 and _t < 12.0 else Vector3.ZERO
+		_step(b, want, delta, w)
+		if String(w["kind"]) == "spiral" and OS.get_environment("CLIMB_DEBUG") != "" and int(_t * 60.0) % 15 == 0 and _t < 4.0:
+			var rel := b.global_position - Vector3(40.0, 0.0, 10.0)
+			var hits: PackedStringArray = []
+			for k in b.get_slide_collision_count():
+				var c := b.get_slide_collision(k)
+				hits.append("n%s@%s" % [c.get_normal().snapped(Vector3(0.01, 0.01, 0.01)), (c.get_position() - Vector3(40, 0, 10)).snapped(Vector3(0.01, 0.01, 0.01))])
+			print("t %.2f rel %s v %s floor %s wall %s · %s" % [_t, rel.snapped(Vector3(0.01, 0.01, 0.01)), b.velocity.snapped(Vector3(0.01, 0.01, 0.01)), b.is_on_floor(), b.is_on_wall(), " ".join(hits)])
+	_lift_tick(delta)
+	if _t >= 3.2 and not w_done_ledges:
+		w_done_ledges = true
+		_report_ledges()
+	if _phase == "done" and _t > 12.5:
+		_report_rest()
+		_done = true
+		print("climb probe: %d wrong" % _bad)
+		quit(1 if _bad > 0 else 0)
+	if _t > 120.0:
+		print("climb probe: timed out in the lift phase %s" % _phase)
+		quit(1)
 	return false
+
+
+var w_done_ledges := false
+
+
+func _report_ledges() -> void:
+	for w in _walkers:
+		if String(w["kind"]) != "ledge":
+			continue
+		var b: CharacterBody3D = w["body"]
+		var h: float = w["h"]
+		var want_up: bool = h <= SU.MAX_H
+		var up := b.global_position.y > h - 0.05 and b.global_position.x > 1.2
+		_check(up == want_up, "ledge %.2f m · y %.3f · lifts %d · %s" % [h, b.global_position.y, int(w["lifts"]), "on top" if up else "stopped"])
+
+
+func _report_rest() -> void:
+	for w in _walkers:
+		if String(w["kind"]) == "ramp":
+			var rb: CharacterBody3D = w["body"]
+			_check(rb.global_position.y > float(w["h"]) - 0.3, "ramp 25° · y %.2f of %.2f" % [rb.global_position.y, w["h"]])
+	var sb: CharacterBody3D = _stair_w["body"]
+	_check(sb.global_position.y > 2.95, "straight stair · y %.3f (top 3.0)" % sb.global_position.y)
+	_check(float(_stair_w["min_speed"]) > SPEED * 0.85, "straight stair · slowest %.2f m/s on the flight (walk %.1f)" % [_stair_w["min_speed"], SPEED])
+	var spb: CharacterBody3D = _spiral_w["body"]
+	_check(spb.global_position.y > 2.6, "spiral stair · y %.3f (top 2.8) · lifts %d · at %s" % [spb.global_position.y, int(_spiral_w["lifts"]),
+		(spb.global_position - Vector3(40.0, 0.0, 10.0)).snapped(Vector3(0.01, 0.01, 0.01))])
+
+
+func _check(ok: bool, what: String) -> void:
+	if not ok:
+		_bad += 1
+	print("%s · %s" % [what, "ok" if ok else "WRONG"])
+
+
+## The lift: called down from the top; when its doors are open the rider walks in; rides to the top; back down.
+func _lift_tick(delta: float) -> void:
+	_phase_t += delta
+	var b := _rider
+	var want := Vector3.ZERO
+	var local: Vector3 = _lift.car.to_local(b.global_position)
+	match _phase:
+		"call":
+			if int(_lift.at) == 0 and String(_lift.state) == "open":
+				_phase = "walk_in"
+				_phase_t = 0.0
+		"walk_in":
+			want = Vector3(0.0, 0.0, -SPEED)
+			if local.z < 0.1:
+				_phase = "board"
+				_phase_t = 0.0
+		"board":
+			_check(_lift.rider_inside(), "lift · the rider walked in through both doors (car-local %s)" % local.snapped(Vector3(0.01, 0.01, 0.01)))
+			_lift.call_to(2)
+			_phase = "up"
+			_phase_t = 0.0
+		"up", "down":
+			if String(_lift.state) == "moving":
+				_ride_frames += 1
+				if not b.is_on_floor():
+					_airborne_frames += 1
+			if int(_lift.at) == (2 if _phase == "up" else 0) and String(_lift.state) == "open":
+				var floor_y: float = _lift.global_position.y + (_lift.stops[2] if _phase == "up" else 0.0)
+				_check(absf(b.global_position.y - floor_y) < 0.08 and _lift.rider_inside(),
+					"lift · rode %s · rider y %.3f, floor %.2f · off the floor %d of %d moving frames" % [_phase, b.global_position.y, floor_y,
+						_airborne_frames, _ride_frames])
+				_check(_airborne_frames <= 2, "lift · %s: feet stayed on the car's floor" % _phase)
+				_airborne_frames = 0
+				_ride_frames = 0
+				if _phase == "up":
+					_lift.call_to(0)
+					_phase = "down"
+				else:
+					_phase = "done"
+				_phase_t = 0.0
+	_step(b, want, delta)
