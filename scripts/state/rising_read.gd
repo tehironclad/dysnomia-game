@@ -35,10 +35,10 @@ static func fill(qing: String, total_now, head: int, players: Array, book: Dicti
 	if head <= 0 or players.is_empty():
 		return {"ok": false, "found": [], "why": "no head block or no known players"}
 	var calls: Array = []
-	var known := {}
+	var known := {}  # wallet → its YUE
 	for p in players:
 		calls.append(Multicall.make_call(String(p["yue"]), "Bar(address)", [qing]))
-		known[String(p["wallet"]).to_lower()] = true
+		known[String(p["wallet"]).to_lower()] = String(p["yue"]).to_lower()
 	var found: Array = []
 	for t in want:
 		var th := Risings.threshold(int(t))
@@ -73,8 +73,26 @@ static func fill(qing: String, total_now, head: int, players: Array, book: Dicti
 		var blk: Dictionary = await Chain.rpc.request("eth_getBlockByNumber", ["0x%x" % hi, true])
 		if not blk.get("ok", false) or not (blk.get("result") is Dictionary):
 			return {"ok": false, "found": found, "why": "block %d could not be read" % hi}
-		var r := Risings.record(int(t), hi, Risings.su_in(blk["result"].get("transactions", []), qing, known))
+		var txs: Array = blk["result"].get("transactions", [])
+		var sus := Risings.su_in(txs, qing, known)
+		if sus.is_empty():
+			sus = await _relayed(txs, qing, known)
+		var r := Risings.record(int(t), hi, sus)
 		Risings.keep(qing, r, book_path)
 		book[int(t)] = r
 		found.append(r)
 	return {"ok": true, "found": found, "why": ""}
+
+
+## A Su made through a contract (Risings.relayed_candidates): each candidate's receipt, the sender's YUE reactions. A
+## receipt that can't be read names no one (the rising keeps "raiser —").
+static func _relayed(txs: Array, qing: String, known: Dictionary) -> Array:
+	var out: Array = []
+	for c in Risings.relayed_candidates(txs, qing, known, []):
+		var rc: Dictionary = await Chain.rpc.request("eth_getTransactionReceipt", [String(c["hash"])])
+		if not rc.get("ok", false) or not (rc.get("result") is Dictionary):
+			continue
+		var s := Risings.relayed(c, rc["result"], String(known.get(String(c["from"]), "")))
+		if not s.is_empty():
+			out.append(s)
+	return out

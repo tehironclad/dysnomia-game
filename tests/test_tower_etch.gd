@@ -20,6 +20,14 @@ func test_the_calldata_names_the_qing() -> void:
 	eq(TowerEtch.su_qing(Contracts.CHOA, "0x12345678"), "", "a CHOA.Play mints too, but is no Su")
 	eq(TowerEtch.su_qing("0x" + "9".repeat(40), input), "?", "through another contract: can't tell")
 	eq(TowerEtch.su_qing(Contracts.CHEON, "0xdeadbeef"), "", "another CHEON call is no Su")
+	# Through a player's own batcher (RatKing's City: 0x93c5dc5a(qing, 20)): the reaction proves a Su; the calldata naming
+	# exactly one registered QING says where. None or several stay unknown.
+	var batch := "0x93c5dc5a" + "0".repeat(24) + Q.substr(2) + "14".lpad(64, "0")
+	var reg := {Q: true, Q2: true}
+	eq(TowerEtch.su_qing("0x" + "9".repeat(40), batch, reg), Q)
+	eq(TowerEtch.su_qing("0x" + "9".repeat(40), batch + "0".repeat(24) + Q2.substr(2), reg), "?", "two QINGs named")
+	eq(TowerEtch.su_qing("0x" + "9".repeat(40), "0x12345678" + "14".lpad(64, "0"), reg), "?", "none named")
+	eq(TowerEtch.su_qing("", "0x6080" + "0".repeat(24) + Q.substr(2), reg), Q, "a constructor naming one QING")
 
 
 func test_reactions_only_count_a_yues_own_transfer_to_its_wallet() -> void:

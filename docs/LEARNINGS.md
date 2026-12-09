@@ -3301,6 +3301,8 @@ her contract listing (entropy-ai-pulse `dysnomia-knowledge.js` worldContract / w
   - `{block}`: found;
   - `{since}`: every newer reaction read, none here;
   - `{}`: a read failed, or the call went through a contract we can't decode. Nothing etched about Su; never a guess.
+  - Since 2026-12-09 (§135 "Su through a contract"): through a contract, the reaction proves a Su and the calldata naming
+    exactly one registered QING (`named_qing`) says where; none or several stay `{}`.
 - **Measured:** 11 towers at Illinois Coin in ~1.3 s. Re-read on arrival, then at most every 10 min, and after your own
   Su's re-read.
 - **The etch:** `tower.gdshader` draws lit seven-segment numerals on the −Z face (toward the Core), one floor above the
@@ -4898,6 +4900,15 @@ A town's history is in the chain, not only in what this computer happened to see
     failover (the home = the node in use before it; `reset_home()` on Settings → Apply).
   - Found by that run: a block with a contract creation (its `to` is null) broke `Risings.su_in` (`String(null)`); it is
     read with `str` now, in the game too.
+- **Su through a contract** (2026-12-09): 33 of the first 56 risings found had no raiser, because the Su was made through
+  a contract of the player's own: about ten batchers (e.g. RatKing's City, Capital and Town: `0x93c5dc5a(qing, 20)` from
+  0x530c…f95f, 20 Su and 180 logs a call), a Multicall3 larger than our stoke, and one constructor. Su reads tx.origin,
+  so the bars are the sender's. A Su's receipt never names its QING (none of its 180 logs does).
+  - `Risings.relayed_candidates` (a known player's transaction naming the QING in its calldata, when the block has no
+    direct Su) + `Risings.relayed` (its receipt holds the sender's YUE reactions, `Stoke.reactions`, one a Su; a failed
+    transaction none) → `RisingRead._relayed`. RatKing's five risings now all name 0x530c…f95f (live check 2026-12-09).
+  - The tower etch (§87) uses the same evidence: a reaction through a contract whose calldata names exactly ONE registered
+    QING (`TowerEtch.named_qing`) is a Su there; none or several stay unknown. CHOA.Play takes a LAU, never a QING.
 - **Wall signs fit their lines** (`TerritoryCore.sign_height`): the plaque's slab is as tall as its lines; the season's
   board stops at `SIGN_SIZE`.
 - **Tests.** `tests/test_risings.gd`: the halving (HoneyPot's block in ≤ 25 reads), missing tiers and lines, the

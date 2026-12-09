@@ -59,6 +59,36 @@ static func su_in(txs: Array, qing: String, known: Dictionary) -> Array:
 	return out
 
 
+## Pure: the block's other transactions that may be a Su at `qing` made through a contract (a player's own batcher, a
+## constructor, a Multicall larger than ours; 2026-12-09: 33 of 56 risings came that way): from a known player, naming the
+## QING in their calldata (a Su's logs never name it, LEARNINGS §87), and not a Su that `su_in` already found. Their
+## receipts decide (`relayed`). At most `cap`, in block order.
+static func relayed_candidates(txs: Array, qing: String, known: Dictionary, found: Array, cap: int = 8) -> Array:
+	var q := qing.to_lower().trim_prefix("0x")
+	var seen := {}
+	for f in found:
+		seen[String(f["hash"])] = true
+	var out: Array = []
+	for tx in txs:
+		if not (tx is Dictionary) or out.size() >= cap:
+			continue
+		var from := _s(tx.get("from")).to_lower()
+		var h := _s(tx.get("hash")).to_lower()
+		if not known.has(from) or seen.has(h) or _s(tx.get("input")).to_lower().find(q) < 0:
+			continue
+		out.append({"hash": h, "from": from})
+	return out
+
+
+## Pure: a candidate as a Su from its receipt: the sender's YUE reactions to them (`Stoke.reactions`, one a Su, whichever
+## contract made the call: Su reads tx.origin). {hash, from, n} or {} (none, or a failed transaction).
+static func relayed(cand: Dictionary, receipt: Dictionary, yue: String) -> Dictionary:
+	if yue == "" or String(receipt.get("status", "")) != "0x1":
+		return {}
+	var n := Stoke.reactions(receipt, yue, String(cand["from"]))
+	return {"hash": String(cand["hash"]), "from": String(cand["from"]), "n": n} if n > 0 else {}
+
+
 static func _s(v) -> String:
 	return v if v is String else ""
 

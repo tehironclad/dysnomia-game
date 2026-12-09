@@ -121,3 +121,26 @@ func test_a_contract_creation_in_the_block_is_no_error() -> void:
 	var got := Risings.su_in(txs, Q, {A: true})
 	eq(got.size(), 1)
 	eq(got[0]["from"], A)
+
+
+## A Su made through a player's own contract (2026-12-09: RatKing's City and Capital by 0x530c…'s batcher, 20 Su a
+## call): the tx names the QING in its calldata and its receipt holds the sender's YUE reactions, one a Su.
+func test_a_su_through_a_contract_names_its_raiser() -> void:
+	var yue := "0x3333333333333333333333333333333333333333"
+	var batcher := "0x3f5b4e0e8430ce5aceeee0a84a95a1df387e7b38"
+	var input := "0x93c5dc5a" + Q.substr(2).lpad(64, "0") + "14".lpad(64, "0")
+	var txs := [{"hash": "0xaa", "from": B, "to": batcher, "input": input},  # not a known player
+		{"hash": "0xbb", "from": A, "to": batcher, "input": "0x1234"},  # doesn't name the QING
+		{"hash": "0xcc", "from": A, "to": batcher, "input": input}]
+	var known := {A: yue}
+	eq(Risings.su_in(txs, Q, known), [], "no direct Su")
+	var c := Risings.relayed_candidates(txs, Q, known, [])
+	eq(c, [{"hash": "0xcc", "from": A}])
+	var pad := func(a: String) -> String: return "0x" + a.substr(2).lpad(64, "0")
+	var react := {"address": yue, "topics": [Stoke.TRANSFER, pad.call(yue), pad.call(A)], "data": "0x01"}
+	var receipt := {"status": "0x1", "logs": [react, react, react]}
+	var s := Risings.relayed(c[0], receipt, yue)
+	eq(s, {"hash": "0xcc", "from": A, "n": 3})
+	eq(Risings.record(4, 26189644, [s])["by"], A)
+	eq(Risings.relayed(c[0], {"status": "0x0", "logs": [react]}, yue), {}, "a failed tx made no Su")
+	eq(Risings.relayed(c[0], {"status": "0x1", "logs": []}, yue), {}, "no reaction, no Su")

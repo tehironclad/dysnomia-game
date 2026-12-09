@@ -41,7 +41,9 @@ func _run() -> void:
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(BOOK))
 	var path := _out if _out != "" else ProjectSettings.globalize_path(risings.SHIPPED)
 	var before: Dictionary = risings.parse_shipped(FileAccess.get_file_as_string(path) if FileAccess.file_exists(path) else "")
-	var out := {}
+	var out := {}  # every town the file already had stays (--only re-reads a few; mined history never changes)
+	for q in before:
+		out[q] = _rows(before[q])
 	var failed := {}
 	var t0 := Time.get_ticks_msec()
 	for q in towns:
@@ -66,7 +68,6 @@ func _run() -> void:
 				break
 		if why != "":
 			if before.has(q):
-				out[q] = _rows(before[q])
 				print("  %s: failed (%s): kept the %d risings already in the file" % [q, why, before[q].size()])
 			else:
 				failed[q] = why

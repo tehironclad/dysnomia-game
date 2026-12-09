@@ -29,18 +29,37 @@ static var _tx_qing := {}     ## tx hash → the QING its CHEON.Su named, "" for
 
 ## Pure: the QING a transaction's call names if it is CHEON.Su(address) sent straight to CHEON, or a stoke (Stoke.su_of);
 ## "" for CHOA.Play (a reaction that is no Su); "?" for anything else (a contract in between: we can't tell).
-static func su_qing(to: String, input: String) -> String:
+## `qings` (address → true, the registry): through a contract of the player's own (a batcher; 2026-12-09, 33 of 56 town
+## risings came that way) the reaction proves a Su and Su reads tx.origin, so the calldata naming exactly ONE registered
+## QING says where; none or several stay "?".
+static func su_qing(to: String, input: String, qings: Dictionary = {}) -> String:
 	to = to.to_lower()
 	input = input.to_lower()
 	if to == Contracts.CHOA:
 		return ""
+	var sel := String(Contracts.SELECTORS.get("Su(address)", "0x753a0c09"))
+	if to == Contracts.CHEON:
+		if not input.begins_with(sel) or input.length() < sel.length() + 64:
+			return ""  # another CHEON call mints nothing: not a Su
+		return "0x" + input.substr(sel.length() + 24, 40)
 	if to == Contracts.MULTICALL3.to_lower():  # a stoke (WP 21.2): N CHEON.Su(q) in one batch, checked call by call
 		var st := Stoke.su_of(to, input)
-		return String(st["qing"]) if not st.is_empty() else "?"
-	var sel := String(Contracts.SELECTORS.get("Su(address)", "0x753a0c09"))
-	if to != Contracts.CHEON or not input.begins_with(sel) or input.length() < sel.length() + 64:
-		return "" if to == Contracts.CHEON else "?"  # another CHEON call mints nothing: not a Su
-	return "0x" + input.substr(sel.length() + 24, 40)
+		if not st.is_empty():
+			return String(st["qing"])
+	return named_qing(input, qings)
+
+
+## Pure: the one registered QING an input names (as an ABI word: 24 zeros, then the address), or "?" for none or several.
+static func named_qing(input: String, qings: Dictionary) -> String:
+	var found := ""
+	var d := input.to_lower()
+	for q in qings:
+		var word := "000000000000000000000000" + String(q).to_lower().trim_prefix("0x")
+		if d.find(word) >= 0:
+			if found != "":
+				return "?"
+			found = String(q).to_lower()
+	return found if found != "" else "?"
 
 
 ## Pure: each wallet's reactions from the logs, newest first: {wallet: [{block, tx, index}]}. A log counts only when it
@@ -134,6 +153,9 @@ static func read(qing: String, board: Array) -> Dictionary:
 	if not r["ok"]:
 		return {"ok": false, "error": "the YUE logs could not be read"}
 	var by_wallet := reactions(r["logs"], yue_of)
+	var qings := {}
+	for t in Registry.all():
+		qings[String(t["address"]).to_lower()] = true
 	var out := {}
 	for w in yue_of:
 		var cands: Array = (by_wallet.get(w, []) as Array).slice(0, TX_PER_WALLET)
@@ -143,7 +165,8 @@ static func read(qing: String, board: Array) -> Dictionary:
 				var t: Dictionary = await Chain.rpc.request("eth_getTransactionByHash", [tx])
 				if not t.get("ok", false) or not (t.get("result") is Dictionary):
 					break  # unread: decide() stops here
-				_tx_qing[tx] = su_qing(String(t["result"].get("to", "")), String(t["result"].get("input", "")))
+				var to_v = t["result"].get("to")  # null for a contract creation
+				_tx_qing[tx] = su_qing(to_v if to_v is String else "", String(t["result"].get("input", "")), qings)
 			if _tx_qing[tx] == qing.to_lower():
 				break
 		var all_read: bool = (by_wallet.get(w, []) as Array).size() <= TX_PER_WALLET
