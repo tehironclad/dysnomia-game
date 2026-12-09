@@ -357,7 +357,7 @@ func _slabs(r: Node3D, it: Node3D) -> void:
 	var bad := PackedStringArray()
 	for l in (it.plan["levels"] as Array).slice(1):
 		var y := float(l["y"])
-		var at := Vector3(0.0, y + 1.0, -float(l["inner"]) * 0.5 + 0.5)
+		var at := Vector3(0.37, y + 1.0, -float(l["inner"]) * 0.5 + 0.5)  # off x 0: a slab is split there (SlabCut), a ray down a seam grazes both
 		var q := PhysicsRayQueryParameters3D.create(r.to_global(at), r.to_global(at - Vector3(0.0, 2.0, 0.0)))
 		var hit := space.intersect_ray(q)
 		if hit.is_empty() or absf(r.to_local(hit["position"]).y - y) > 0.02:
