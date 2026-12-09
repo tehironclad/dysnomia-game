@@ -486,3 +486,14 @@ Framing only, all marked:
   - "Bits & bytes are out, we won't be able to print metals or gemstones": a physical printing option is gone. The
     game's printed plate (WP 17.6) is a PNG with its finishes drawn from the read, never a physical print, so nothing
     changes.
+
+**2026-12-09, her one-line reply in the same thread (no attachment).** "The last days of CYCLADES at now Tblisi is
+recorded in Rochefoucauld from when prinz hans adam was first starring as martin luther king jr."
+- **CYCLADES** in her files is her "10-bit CYCLADES TS LETTERS" datagram fragment (5-bit CAR + 5-bit CDR), named after
+  Pouzin's French packet network of the 1970s (TS = its transport station). It stands in 32 of her notebook and Auncient
+  files (row "gost_magma_cobwebcc…" above). The 11-29 intake recorded "120 pins = 12 × 10-bit CYCLADES TS letters" as
+  her design for a later package, and the 2026-12 handoff lists "CYCLADES letters" as out of scope.
+- **Tbilisi, Rochefoucauld, Prince Hans-Adam, Martin Luther King Jr.:** none of these stands in any of her files
+  (searched 2026-12-09). The line names no contract, number, rule or file. We read it as her own record-keeping in her
+  associative register, not a claim to check.
+- **What it gives a player:** nothing. Nothing to build.
