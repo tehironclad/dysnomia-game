@@ -284,6 +284,7 @@ func set_plaque(lines: Array) -> void:
 		_plaque = _wall_sign("RisingsPlaque", PLAQUE_DEG, ActTracker.RISE_COLOR)
 		_plaque.modulate = DeepFieldTheme.INK.lerp(ActTracker.RISE_COLOR, 0.35)
 	_plaque.text = "RISINGS\n" + ("\n".join(lines) if not lines.is_empty() else "—")
+	_fit_sign(_plaque)
 
 
 ## The season's board (WP 21.4) on the Room's wall left of the door, mirroring the risings plaque: SeasonRace.title and
@@ -293,6 +294,7 @@ func set_season_board(title: String, lines: Array) -> void:
 		_season_board = _wall_sign("SeasonRaceBoard", SEASON_DEG, DeepFieldTheme.ICE)
 		_season_board.modulate = DeepFieldTheme.INK.lerp(DeepFieldTheme.ICE, 0.35)
 	_season_board.text = title + "\n" + ("\n".join(lines) if not lines.is_empty() else "—")
+	_fit_sign(_season_board)
 
 
 ## A sign on its own board standing at the wall panel at `deg` (90° = the door), facing out: a dark lit slab (clear of
@@ -303,13 +305,15 @@ func _wall_sign(nm: String, deg: float, tint: Color) -> Label3D:
 	var along := Vector3(dir.z, 0.0, -dir.x)  # the board's own +X
 	var board := Node3D.new()
 	board.name = nm + "Board"
-	board.position = dir * (ROOM_RADIUS + SIGN_OUT) + Vector3(0.0, SIGN_TOP - SIGN_SIZE.y * 0.5, 0.0)
+	board.position = dir * (ROOM_RADIUS + SIGN_OUT) + Vector3(0.0, SIGN_TOP, 0.0)  # its top edge; the slab hangs below
 	board.rotation.y = atan2(dir.x, dir.z)
 	add_child(board)
 	var slab := MeshInstance3D.new()
 	var bm := BoxMesh.new()
 	bm.size = Vector3(SIGN_SIZE.x, SIGN_SIZE.y, 0.05)
 	slab.mesh = bm
+	slab.name = "Slab"
+	slab.position.y = -SIGN_SIZE.y * 0.5
 	var sm := StandardMaterial3D.new()  # lit, not a flat unshaded sheet (LEARNINGS §59)
 	sm.albedo_color = Color(0.035, 0.045, 0.065)
 	sm.metallic = 0.35
@@ -321,7 +325,7 @@ func _wall_sign(nm: String, deg: float, tint: Color) -> Label3D:
 	lm.size = Vector3(SIGN_SIZE.x, 0.018, 0.02)
 	line.mesh = lm
 	line.material_override = CoreDressing.glow_dim(tint, 0.8)
-	line.position = Vector3(0.0, SIGN_SIZE.y * 0.5 - 0.01, 0.03)
+	line.position = Vector3(0.0, -0.01, 0.03)
 	board.add_child(line)
 	var l := _label("", 22)
 	l.name = nm
@@ -333,7 +337,26 @@ func _wall_sign(nm: String, deg: float, tint: Color) -> Label3D:
 	l.position = dir * (ROOM_RADIUS + SIGN_OUT + 0.035) + Vector3(0.0, SIGN_TOP - 0.09, 0.0) - along * (SIGN_SIZE.x * 0.5 - 0.12)
 	l.rotation.y = atan2(dir.x, dir.z)
 	add_child(l)
+	l.set_meta("slab", slab)
 	return l
+
+
+const SIGN_LINE := 0.18  ## one line of a wall sign's text (22 px at 0.006 m a pixel, with its spacing)
+
+
+## Pure: a wall sign's slab height for `n` lines: the text's height, its inset top and bottom, at most SIGN_SIZE.y.
+static func sign_height(n: int) -> float:
+	return clampf(0.09 + n * SIGN_LINE + 0.12, 0.5, SIGN_SIZE.y)
+
+
+## The slab under a wall sign fits its lines (a two-line plaque is no tall empty board).
+func _fit_sign(l: Label3D) -> void:
+	var slab := l.get_meta("slab", null) as MeshInstance3D
+	if slab == null:
+		return
+	var h := sign_height(l.text.count("\n") + 1)
+	(slab.mesh as BoxMesh).size.y = h
+	slab.position.y = -h * 0.5
 
 
 ## The pennant of an ended season's winner (WP 21.4) over the Room: a pole and a lit pennant in the rising's gold, and

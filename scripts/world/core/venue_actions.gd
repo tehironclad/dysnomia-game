@@ -43,7 +43,7 @@ func setup(q: Dictionary, p_state: TerritoryState, p_hud: HudV2) -> void:
 	center.add_child(stack)
 	action = ActionPanel.new()
 	stack.add_child(action)
-	access = AccessSteps.embed(stack)
+	access = AccessSteps.embed_fitted(stack, [action])
 	access.custom_minimum_size = Vector2(560, 0)
 	action.closed.connect(func():
 		access.visible = false

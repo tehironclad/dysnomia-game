@@ -501,8 +501,8 @@
   "Stoke ×9", `/su 9`; proof = the receipt's N YUE reactions + bars re-read. Shot `--view=hud --open=stoke --session=0x…`.
   The rising (WP 21.3, LEARNINGS §135, `Risings` pure + `RisingRead`): bars only grow, so the block a town reached a tier is found by
   halving a block range on the known players' total (~25 reads), and that block's Su names the raiser; kept in `user://risings.cfg`;
-  the Room's plaque (`set_plaque`), the moment's banner + cue "rising". Check `tools/live_risings.gd`; shots `--view=plaque|rising
-  [--rising-replay]`.
+  the Room's plaque (`set_plaque`), the moment's banner + cue "rising". Check `tools/live_risings.gd`; shipped `assets/data/risings.json` from
+  `tools/update_risings.gd` (an archive node); shots `--view=plaque|rising [--rising-replay]`.
   The season (WP 21.4, LEARNINGS §136, `SeasonRace` pure + `SeasonRaceRead`): each town's Motivation = Hypobar its known players
   gained since the season's first block (both ends at their blocks, the same players; unread "—"); the Core's board left of the
   door (top 5, HERE, YOURS, NEIGHBOURS, LAST SEASON), the ended season's leader's pennant over its Room, the front door's THE

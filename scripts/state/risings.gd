@@ -14,6 +14,10 @@ extends RefCounted
 
 const LOW_BLOCK := 17_000_000  ## before PulseChain's fork; every Dysnomia contract came later, so every total here is 0
 const PATH := "user://risings.cfg"
+## Every measured town's risings at a block, shipped with the game (tools/update_risings.gd), so the plaque shows a
+## town's history at once; the town's own read still fills a tier crossed since. Checked record by record (`valid`).
+const SHIPPED := "res://assets/data/risings.json"
+static var _shipped = null  # qing → {tier: rising}, loaded once
 
 
 ## Pure: the next block to read when halving (lo, hi]: total(lo) < threshold ≤ total(hi). -1 when hi is the answer.
@@ -47,11 +51,16 @@ static func su_in(txs: Array, qing: String, known: Dictionary) -> Array:
 	for tx in txs:
 		if not (tx is Dictionary):
 			continue
-		var st := Stoke.su_of(String(tx.get("to", "")), String(tx.get("input", "")))
-		var from := String(tx.get("from", "")).to_lower()
+		# A contract creation's "to" is null: no Su (str(), never String(null)).
+		var st := Stoke.su_of(_s(tx.get("to")), _s(tx.get("input")))
+		var from := _s(tx.get("from")).to_lower()
 		if not st.is_empty() and String(st["qing"]) == q and (known.is_empty() or known.has(from)):
-			out.append({"hash": String(tx.get("hash", "")).to_lower(), "from": from, "n": int(st["n"])})
+			out.append({"hash": _s(tx.get("hash")).to_lower(), "from": from, "n": int(st["n"])})
 	return out
+
+
+static func _s(v) -> String:
+	return v if v is String else ""
 
 
 ## Pure: the rising's record from the block found and its Su: {tier, block, by, tx, others}. `by` is the signer when
@@ -91,11 +100,15 @@ static func moment(town: String, r: Dictionary, me: String, name_of: Callable) -
 # --- The book (this computer; a found rising is mined history and never changes) ---------------------------------------
 
 static func load_book(qing: String, path: String = PATH) -> Dictionary:
-	var cf := ConfigFile.new()
-	if cf.load(path) != OK:
-		return {}
 	var q := qing.to_lower()
 	var out := {}
+	if path == PATH:  # the player's own book starts from the shipped one (a tool's throwaway book never does)
+		var sh: Dictionary = shipped().get(q, {})
+		for t in sh:
+			out[t] = sh[t]
+	var cf := ConfigFile.new()
+	if cf.load(path) != OK:
+		return out
 	if not cf.has_section(q):
 		return out
 	for k in cf.get_section_keys(q):
@@ -111,3 +124,48 @@ static func keep(qing: String, r: Dictionary, path: String = PATH) -> void:
 	cf.set_value(qing.to_lower(), str(int(r["tier"])), {"tier": int(r["tier"]), "block": int(r["block"]), "by": String(r["by"]),
 		"tx": String(r["tx"]), "others": int(r.get("others", 0))})
 	cf.save(path)
+
+
+## The shipped risings: qing → {tier: rising}. A file that is missing or malformed gives {} (the town reads its own).
+static func shipped(path: String = SHIPPED) -> Dictionary:
+	if _shipped != null and path == SHIPPED:
+		return _shipped
+	var out := parse_shipped(FileAccess.get_file_as_string(path) if FileAccess.file_exists(path) else "")
+	if path == SHIPPED:
+		_shipped = out
+	return out
+
+
+## Pure: the shipped file's text → qing → {tier: rising}, keeping only records that pass `valid`.
+static func parse_shipped(text: String) -> Dictionary:
+	var out := {}
+	var d = JSON.parse_string(text) if text != "" else null
+	if not (d is Dictionary) or not (d.get("towns") is Dictionary):
+		return out
+	for q in d["towns"]:
+		var rows = d["towns"][q]
+		if not (rows is Dictionary) or not String(q).to_lower().begins_with("0x") or String(q).length() != 42:
+			continue
+		var book := {}
+		for k in rows:
+			var r = rows[k]
+			if r is Dictionary and valid(r) and str(int(r["tier"])) == String(k):
+				book[int(r["tier"])] = {"tier": int(r["tier"]), "block": int(r["block"]), "by": String(r["by"]).to_lower(),
+					"tx": String(r["tx"]).to_lower(), "others": int(r.get("others", 0))}
+		if not book.is_empty():
+			out[String(q).to_lower()] = book
+	return out
+
+
+## Pure: a rising record as kept: a tier 1…5, a block past LOW_BLOCK, a raiser that is "" or an address, a tx that is
+## "" or a hash, others ≥ 0.
+static func valid(r: Dictionary) -> bool:
+	if not (r.get("tier") is float or r.get("tier") is int) or not (r.get("block") is float or r.get("block") is int):
+		return false
+	var t := int(r["tier"])
+	var by := String(r.get("by", ""))
+	var tx := String(r.get("tx", ""))
+	return t >= 1 and t < Development.TIERS.size() and int(r["block"]) > LOW_BLOCK \
+		and (by == "" or (by.begins_with("0x") and by.length() == 42 and by.substr(2).is_valid_hex_number())) \
+		and (tx == "" or (tx.begins_with("0x") and tx.length() == 66 and tx.substr(2).is_valid_hex_number())) \
+		and int(r.get("others", 0)) >= 0

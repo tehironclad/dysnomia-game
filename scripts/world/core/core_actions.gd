@@ -65,7 +65,7 @@ func setup(q: Dictionary, p_state: TerritoryState, p_core: TerritoryCore, p_hud:
 	wp.visible = false
 	stack.add_child(wp)
 	wagon_view.fix.connect(_fix_wheel)
-	access = AccessSteps.embed(stack)
+	access = AccessSteps.embed_fitted(stack, [action, wp])  # scrolls rather than running off the window
 	access.custom_minimum_size = Vector2(560, 0)
 	action.closed.connect(_on_closed)
 	action.closed.connect(func(): access.visible = false)

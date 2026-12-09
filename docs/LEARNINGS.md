@@ -4885,8 +4885,18 @@ A town's history is in the chain, not only in what this computer happened to see
     itself a fact.
   - A crossing seen while the book is still filling waits its turn (`_risings_pending`).
   - The rebuild at the new tier was already there (`_set_development` on the live total).
-- **Not yet:** a shipped snapshot of every town's risings (the plaque is "—" for the first ≈ 30 s of a first visit). A
-  tool like `update_snapshot.gd` could write it.
+- **The shipped risings** (added 2026-12-09): `tools/update_risings.gd` writes `assets/data/risings.json`, every measured
+  town's risings (DevelopmentSnapshot's towns) found the same way, with the block and the known players it was read over.
+  - `Risings.load_book(q)` starts from it (`Risings.shipped`, checked record by record by `parse_shipped`/`valid`), so the
+    plaque shows a town's history on arrival; the town's own read still fills a tier crossed since. A tool's
+    throwaway book (any other path) never starts from it.
+  - Reads at past blocks need an archive node. `rpc.pulsechain.com` keeps old state; when it answers 503 the client fails
+    over to publicnode, which refused the reads at block 17,000,000 (2026-12-09). The tool puts the endpoint back before
+    each try, tries a town 3 times 20 s apart, and keeps the rows the file already had for a town that fails.
+  - Found by that run: a block with a contract creation (its `to` is null) broke `Risings.su_in` (`String(null)`); it is
+    read with `str` now, in the game too.
+- **Wall signs fit their lines** (`TerritoryCore.sign_height`): the plaque's slab is as tall as its lines; the season's
+  board stops at `SIGN_SIZE`.
 - **Tests.** `tests/test_risings.gd`: the halving (HoneyPot's block in ≤ 25 reads), missing tiers and lines, the
   block's Su (a stoke counts, an unknown player's doesn't), the plaque line, the moment's words, the book.
 - **Check.** `tools/live_risings.gd [-- --qing=0x…]` (read-only, a throwaway book). **Shots:** `--view=plaque`,
@@ -5041,7 +5051,12 @@ A HUD that points one way: the rising, the season and your crowns stay; her plat
   same `SeasonRaceRead` as the Core's board (WP 21.4). An unread race is "—" (unavailable), never "+0".
 - What stays on the card and why: Ω a Su (what a Su gives), the Hypobar and tier (how far to the next rising), you here,
   the sides, the season. Each is something a player aims at, wins or loses.
-- **Tests.** `tests/test_season_race.gd` `test_the_cards_season_row`.
+- **The access steps under a centred panel scroll** (`AccessSteps.embed_fitted(stack, above)`, pure `fit_height`): under
+  the Su/Stoke/Beat panels (`CoreActions`), the venue's (`VenueActions`) and the border's (`BorderRing`), the steps sit
+  in a scroll box held to what the window leaves under the panels over them. Before, the Stoke panel and its steps ran
+  past the bottom of a 1280×720 window.
+- **Tests.** `tests/test_season_race.gd` `test_the_cards_season_row`; `tests/test_access_steps.gd`
+  `test_embedded_steps_fit_the_window`.
 
 ## 141. Her four orders on your card (2026-12-09, WP 21.9)
 

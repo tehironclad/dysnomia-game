@@ -81,3 +81,43 @@ func test_the_book_keeps_a_rising() -> void:
 	eq(int(book[2]["block"]), 26913426)
 	eq(book[2]["by"], A)
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(PATH))
+
+
+## The shipped risings (tools/update_risings.gd): checked record by record; a tool's own book never starts from them.
+func test_the_shipped_risings_are_checked() -> void:
+	var good := {"tier": 2, "block": 26913426, "by": "0xb15c0000000000000000000000000000009cd99a",
+		"tx": "0x" + "e6b0".repeat(16), "others": 0}
+	var text := JSON.stringify({"block": 28265430, "towns": {
+		"0x400b55bd0859954d673aba0f5e350d78d8a885ac": {"2": good,
+			"1": {"tier": 1, "block": 16000000, "by": "", "tx": "", "others": 0},  # before LOW_BLOCK: dropped
+			"3": {"tier": 4, "block": 27000000, "by": "", "tx": "", "others": 0}},  # key ≠ tier: dropped
+		"0xnot-an-address": {"1": good}}})
+	var sh := Risings.parse_shipped(text)
+	eq(sh.keys(), ["0x400b55bd0859954d673aba0f5e350d78d8a885ac"])
+	var b: Dictionary = sh["0x400b55bd0859954d673aba0f5e350d78d8a885ac"]
+	eq(b.keys(), [2])
+	eq(int(b[2]["block"]), 26913426)
+	eq(Risings.valid({"tier": 2, "block": 26913426, "by": "0xzz", "tx": "", "others": 0}), false, "a raiser is an address")
+	eq(Risings.valid({"tier": 9, "block": 26913426, "by": "", "tx": "", "others": 0}), false, "no tier past Capital")
+	eq(Risings.parse_shipped(""), {}, "no file: the town reads its own")
+	eq(Risings.parse_shipped("[1,2]"), {})
+	# A tool's throwaway book (any path but the player's) never starts from the shipped file.
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(PATH))
+	eq(Risings.load_book("0x400b55bd0859954d673aba0f5e350d78d8a885ac", PATH), {})
+
+
+## The Room's wall signs fit their lines: a two-tier plaque is a short board, a full season board stops at its size.
+func test_wall_signs_fit_their_lines() -> void:
+	eq(TerritoryCore.sign_height(3), 0.09 + 3 * TerritoryCore.SIGN_LINE + 0.12)
+	eq(TerritoryCore.sign_height(1), 0.5, "never a sliver")
+	eq(TerritoryCore.sign_height(40), TerritoryCore.SIGN_SIZE.y)
+
+
+## A block with a contract creation (its "to" is null) still names the Su in it.
+func test_a_contract_creation_in_the_block_is_no_error() -> void:
+	var su := Abi.encode_call(Moves.SU, [Q])
+	var txs := [{"hash": "0x01", "from": B, "to": null, "input": "0x6080"},
+		{"hash": "0x02", "from": A, "to": Contracts.CHEON, "input": su}]
+	var got := Risings.su_in(txs, Q, {A: true})
+	eq(got.size(), 1)
+	eq(got[0]["from"], A)
