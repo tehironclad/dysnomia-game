@@ -24,6 +24,9 @@ var facts: Dictionary = {}  ## GameLibrary.status's facts (the QING you would pl
 var group_id := ""
 var selected := ""
 var go_fn: Callable         ## Go: (entry) -> String (why not, or "")
+var elsewhere_fn: Callable  ## (entry) -> facts of another QING where it stands ({} = none known) (WP 18.1)
+var go_to_fn: Callable      ## (entry, qing) -> String: warp there, then walk
+var _alt := {}              ## the selected row's other QING, while it isn't here
 
 var _sub: Label
 var _search: LineEdit
@@ -59,6 +62,8 @@ static func open(host: Node, ctx: Dictionary) -> ConsolePanel:
 	p.here = ctx.get("here", {})
 	p.facts = ctx.get("facts", {})
 	p.go_fn = ctx.get("go", Callable())
+	p.elsewhere_fn = ctx.get("elsewhere", Callable())
+	p.go_to_fn = ctx.get("go_to", Callable())
 	center.add_child(p)
 	host.add_child(layer)
 	var prev := Input.mouse_mode
@@ -314,10 +319,16 @@ func _show(id: String) -> void:
 	_d_state.add_theme_color_override("font_color", AWAY if st["state"] == "elsewhere" else DeepFieldTheme.MUTED)
 	var r := GameLibrary.route(e, here)
 	var away: bool = st["state"] == "elsewhere"
-	_go.disabled = r["step"] == "none" or not go_fn.is_valid() or away
+	_alt = elsewhere_fn.call(e) if away and elsewhere_fn.is_valid() else {}
+	_go.disabled = (r["step"] == "none" or not go_fn.is_valid() or away) and (_alt.is_empty() or not go_to_fn.is_valid())
 	_go.text = "Not in this QING" if away else {"walk": "Walk there", "door": "Walk there", "inside": "Walk there",
 		"out": "Out, then there", "warp": "Warp, then walk", "none": "Go there"}[String(r["step"])]
-	if r["step"] == "none":
+	if not _alt.is_empty():
+		_go.text = "Warp, then walk"
+		_say.text = "It stands in %s: Go warps there, then walks you to it." % GameLibrary.elsewhere_why(_alt)
+	elif away:
+		_say.text = "No other QING known to stand it yet."
+	elif r["step"] == "none":
 		_say.text = String(r["why"])
 	elif r["step"] == "warp" and not away:
 		_say.text = "Warps to %s first." % (String(facts.get("name", "")) if String(facts.get("name", "")) != "" else "the QING")
@@ -329,7 +340,7 @@ func _go_pressed() -> void:
 	var e := GameLibrary.find(selected, rows)
 	if e.is_empty() or _go.disabled:
 		return
-	var why: String = go_fn.call(e)
+	var why: String = go_to_fn.call(e, String(_alt["qing"])) if not _alt.is_empty() else go_fn.call(e)
 	if why != "":
 		_say.text = why
 		return

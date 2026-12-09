@@ -10,6 +10,7 @@ const HX := 12.0
 const HZ := 10.0
 
 var rave: RaveHall
+var console: ConsoleKiosk  ## the library as a lectern by the door (WP 18.1)
 
 
 func _ready() -> void:
@@ -31,6 +32,11 @@ func _ready() -> void:
 	_fixtures()
 	add_pool_table(Transform3D(Basis(), Vector3(-5.6, 0, 5.4)), Color(0.12, 0.1, 0.45))
 	add_card_table(Transform3D(Basis(), Vector3(5.8, 0, 5.4)))
+	console = ConsoleKiosk.new()
+	add_child(console)
+	console.build(Transform3D(Basis(Vector3.UP, PI), Vector3(8.4, 0, HZ - 1.0)), accent)
+	add_spot(console.front, ConsoleKiosk.REACH, func(): return "browse every game in town: the console (Go walks you there)",
+		func(): ConsoleGo.open(get_tree()))
 	exit_at = Vector3(0, 0, HZ - 0.6)
 	exit_radius = 1.8
 	setup_player(Vector3(0, 0.1, HZ - 2.6), 0.0)
@@ -66,6 +72,7 @@ const VIEWS := {
 	"studio": [Vector3(7.5, 1.8, 4.5), Vector3(11.3, 1.5, 3.0)],
 	"basins": [Vector3(7.5, 1.8, -1.5), Vector3(11.3, 1.5, -3.0)],
 	"top": [Vector3(0.0, 22.0, 0.5), Vector3(0.0, 0.0, 0.0)],
+	"console": [Vector3(7.2, 1.75, 6.3), Vector3(8.4, 1.15, 9.0)],
 }
 
 
@@ -160,6 +167,14 @@ func _fixtures() -> void:
 ## This room's verbs (RoomVerbs, WP 13.5).
 func room_verbs() -> String:
 	return "arcade"
+
+
+## The console's walk keeps off the lectern too.
+func library_obstacles() -> Array:
+	var out: Array = super.library_obstacles()
+	if console:
+		out.append({"at": Vector2(console.global_position.x, console.global_position.z), "r": 0.9})
+	return out
 
 
 ## Typed verbs here: /deck opens the Bars Duel across the table (your live game, else your deck: WP 17.4).

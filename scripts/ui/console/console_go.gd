@@ -27,7 +27,62 @@ static func context(tree: SceneTree, target: String = "") -> Dictionary:
 			var reg := tree.root.get_node_or_null("Registry")
 			var nm := String(reg.get_territory(t).get("name", "")) if reg else ""
 			facts = GameLibrary.facts_for(t, tier_of(t), nm)
-	return {"here": here, "facts": facts, "go": func(e: Dictionary) -> String: return go(tree, e, here)}
+	var cands := candidates(tree)
+	var hq := String(here.get("qing", "")) if String(here.get("qing", "")) != "" else String(here.get("target", ""))
+	return {"here": here, "facts": facts, "go": func(e: Dictionary) -> String: return go(tree, e, here),
+		"elsewhere": func(e: Dictionary) -> Dictionary: return GameLibrary.elsewhere(e, hq, cands),
+		"go_to": func(e: Dictionary, qing: String) -> String: return go_to(tree, e, qing)}
+
+
+## Where a row that isn't in this QING stands instead (WP 18.1), in order: your own QINGs (biggest bar first), then
+## every measured QING, most developed first. Facts only: nothing is built or read here.
+static func candidates(tree: SceneTree) -> Array:
+	var reg := tree.root.get_node_or_null("Registry")
+	if reg == null:
+		return []
+	var out: Array = []
+	var seen := {}
+	var s := tree.root.get_node_or_null("Session")
+	if s:
+		var mine: Array = []
+		for a in s.bars:
+			mine.append([String(a).to_lower(), s.bars[a][0]])
+		mine.sort_custom(func(x, y): return BigInt.cmp(x[1], y[1]) > 0)
+		for m in mine:
+			var q := String(m[0])
+			if reg.has_territory(q) and not seen.has(q):
+				seen[q] = true
+				var f := GameLibrary.facts_for(q, tier_of(q), String(reg.get_territory(q).get("name", "")))
+				f["yours"] = true
+				out.append(f)
+	var rest: Array = []
+	for a in DevelopmentSnapshot.addresses():
+		var q := String(a).to_lower()
+		if seen.has(q) or not reg.has_territory(q):
+			continue
+		var t := tier_of(q)
+		if t >= 0:
+			rest.append([t, q])
+	rest.sort_custom(func(x, y): return x[0] > y[0] or (x[0] == y[0] and String(x[1]) < String(y[1])))
+	for r in rest:
+		out.append(GameLibrary.facts_for(r[1], r[0], String(reg.get_territory(r[1]).get("name", ""))))
+	return out
+
+
+## Go to a row in another QING: a warp there, then the territory walks you on (GameLibrary.pending). "" or why not.
+static func go_to(tree: SceneTree, e: Dictionary, qing: String) -> String:
+	var q := qing.to_lower()
+	var reg := tree.root.get_node_or_null("Registry")
+	if reg == null or not reg.has_territory(q):
+		return "That QING is not in this game's territory list."
+	var cs := tree.current_scene
+	if cs != null and cs.has_method("library_can_leave"):
+		var why := String(cs.library_can_leave())
+		if why != "":
+			return why
+	GameLibrary.hold(q, String(e["id"]), Time.get_ticks_msec())
+	Warp.to(tree, q)  # the beginning levels may show instead (Levels.gate): the Go then lapses
+	return ""
 
 
 ## Does a row's Go from `here`: "" once on the way, else why not.

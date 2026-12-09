@@ -499,12 +499,17 @@
   kind "bars" (invite "Bars", op `pick`), `BarsTable` + `BarCardFace` (the overlay; `/deck` in the arcade), `DeckLine` (the
   `🃏 deck {json}` room line, checked at its block). Check `tools/live_bars.gd`; shot `--scene=res://scenes/places/arcade_place.tscn
   --session=0x… --bars=play|reveal|over|deck`.
+  Watched (WP 18.2, LEARNINGS §109): Use at the card table watches a live Bars Duel (`GamesPlace.watch_bars`); `BarsTable`
+  as a spectator ("WATCHING", the line); shots `--bars=watch`, `--net-url=… --watch-table=bars:seated`.
 - The console (WP 17.5, LEARNINGS §106, `scripts/games/library/`, `scripts/ui/console/`): `GameLibrary` (pure: every game in the
   town as a row, shelves, `status` here/elsewhere/"—" by the QING's build, `route` walk|door|inside|out|warp, the pending Go
   `hold`/`take`, `detour` = A* round a place's colliders), `ConsolePanel` (rows are `ConsoleCart` cartridges in slots),
   `ConsoleGo.open(tree)`; scenes answer `library_here()`/`library_go(e)` (places: `library_spot`, `library_obstacles`). Opened
   by the Esc menu's "Games", `/games`, the front door's GAMES door (no key). A new game goes into `GameLibrary.entries()` with
   its price from `Prices`. Check `tools/probe_console.gd`; shot `--console[=<shelf>|<id>|<words>]`.
+  Anywhere (WP 18.1, LEARNINGS §108): a game not in this QING names one that stands it (`GameLibrary.elsewhere`,
+  `ConsoleGo.candidates`: your QINGs, then the most developed) and Go warps there (`ConsoleGo.go_to`); the fair's stalls
+  are pure (`Funfair.stalls_for(FairSite.seed_of(q), level)`); the arcade's lectern `ConsoleKiosk` opens it (`--view=console`).
 - Your printed plate (WP 17.6, LEARNINGS §107): `PlateRead` (QfnReader's pair + `LAU.Username()` at ONE block; `QfnReader.read`
   takes a block), `PrintedPlate` (pure: the read as one canonical text, numbers decimal; seal = its SHA-256; her colophon; `parse`/
   `differ`; a part read = no plate), `PlatePage` (A4 at 300 dpi: her plate in "ink", the name at `NameTurtleTile.print_scale`, the

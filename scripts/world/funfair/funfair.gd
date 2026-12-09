@@ -43,6 +43,7 @@ func set_night(n: float) -> void:
 var _npc_count := 0
 var _spare_kinds: Array = []
 var _tier := 3
+var _seed := 0
 var _npc_cap := 12
 var _hint_text := ""
 var _hint_label: Label3D
@@ -67,6 +68,7 @@ func _pace() -> void:
 
 func initialize(seed_value: int, tier: int = 3) -> void:
 	_rng.seed = seed_value
+	_seed = seed_value
 	_pace_t0 = Time.get_ticks_usec()
 	_tier = clampi(tier, 0, 3)
 	_batch.knock = {"Barrel_01": [40.0, "wood"], "Barrel_02": [40.0, "wood"]}  # barrels topple (KnockWorld)
@@ -389,13 +391,34 @@ func _fit_label(l: Label3D, max_w: float) -> void:
 
 # ─── Midway stalls ──────────────────────────────────────────────────────
 
+const STALL_KINDS := ["entropy", "waat", "regolith", "crystal", "saat", "motzkin", "pulse", "eris"]
+
+
+## The midway's stall order for a fair seed (FairSite.seed_of): its own generator, so the console (WP 18.1) knows
+## which stalls a QING's fair stands without building it. Slots 0–5 line the midway, 6–7 the games corner.
+static func stall_kinds(seed_value: int) -> Array:
+	var kinds: Array = STALL_KINDS.duplicate()
+	var rng := RandomNumberGenerator.new()
+	rng.seed = seed_value
+	for i in range(kinds.size() - 1, 0, -1):
+		var j := rng.randi_range(0, i)
+		var tmp = kinds[i]; kinds[i] = kinds[j]; kinds[j] = tmp
+	return kinds
+
+
+## The midway games (MidwayGame.GAMES) a fair of this level stands (FairSite.fair_tier): none on the survey lot, the two by the plaza at
+## the Night Market, the six of the midway, the games corner's two and the high striker from the Fairground.
+static func stalls_for(seed_value: int, fair_level: int) -> Array:
+	if fair_level <= 0:
+		return []
+	var k := stall_kinds(seed_value)
+	var out: Array = [k[4], k[5]] if fair_level == 1 else k + ["striker"]
+	return out.filter(func(id): return MidwayGame.GAMES.has(id))  # the food stalls stand too, but nobody plays them
+
+
 func _build_midway_stalls() -> void:
 	## Moon-native games and food: every stall is themed on Dysnomia lore.
-	var kinds := ["entropy", "waat", "regolith", "crystal", "saat", "motzkin", "pulse", "eris"]
-	# Deterministic shuffle per QING
-	for i in range(kinds.size() - 1, 0, -1):
-		var j := _rng.randi_range(0, i)
-		var tmp = kinds[i]; kinds[i] = kinds[j]; kinds[j] = tmp
+	var kinds := stall_kinds(_seed)  # the same order the console reads without building (stalls_for)
 	var slots := [[-29.0, -1.0], [-29.0, 1.0], [-23.6, -1.0], [-23.6, 1.0], [-18.2, -1.0], [-18.2, 1.0]]
 	var first := 4 if _tier == 1 else 0        # Night Market: just the two stalls by the plaza
 	for i in range(first, slots.size()):

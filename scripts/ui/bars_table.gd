@@ -24,6 +24,8 @@ var preview_me := 0
 var deck := {}                  ## deck mode: BarsRead.deck_of's result, {} unread
 var checks: Array = []          ## deck mode: [{line, state: reading|ok|failed, res}]
 var _seen := {}
+var _line_b: Button              ## watching: the line for the table (WP 18.2)
+var _watch_l: Label               ## watching: how many watch, your place in line
 var _cards: Array = []          ## the two BarCardFace controls (left = you, or player 1 when watching)
 var _title: Label
 var _sub: Label
@@ -140,6 +142,10 @@ func _init() -> void:
 	cr.alignment = BoxContainer.ALIGNMENT_CENTER
 	mid.add_child(cr)
 	_concede_b = _button(cr, "Concede", _concede)
+	_line_b = _button(cr, "Wait for the table", _toggle_line)  # watching (WP 18.2): play the next game here
+	_watch_l = _caption(mid, DeepFieldTheme.ICE)
+	_watch_l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_watch_l.custom_minimum_size = Vector2(430, 0)
 	_log = RichTextLabel.new()
 	_log.bbcode_enabled = true
 	_log.scroll_following = true
@@ -180,8 +186,45 @@ func bind(id: String, p_qing: String = "", p_name: String = "") -> void:
 	var inv := _invites()
 	if inv and not inv.match_changed.is_connected(_on_match):
 		inv.match_changed.connect(_on_match)
+	if inv and not inv.tables_changed.is_connected(_on_tables):
+		inv.tables_changed.connect(_on_tables)
 	_apply_mode()
 	refresh()
+
+
+func _on_tables(room: String) -> void:
+	if room == "" or room == qing:
+		refresh()
+
+
+## Watching (WP 18.2): into the line for this table, or out of it. Nothing is sent but the request.
+func _toggle_line() -> void:
+	if preview != null:
+		_wait.text = "PREVIEW: nothing is sent."
+		return
+	var inv := _invites()
+	var why: String = inv.toggle_line(qing, "bars") if inv else "No game server here."
+	if why != "":
+		_wait.text = why
+
+
+## " · 3 watching · you are 2nd in line" for this game, from the server's last table list ("" when it sent none).
+func _watch_text() -> String:
+	if preview != null:
+		return "WATCHING · PREVIEW"
+	var inv := _invites()
+	if inv == null:
+		return "WATCHING"
+	var out := "WATCHING"
+	for r in inv.tables.get(qing, []):
+		if String(r["id"]) == match_id:
+			out += " · %d watching" % int(r["watchers"])
+			if int(r.get("waiting", 0)) > 0:
+				out += " · %d in line" % int(r["waiting"])
+	var pos: int = inv.line_place(qing, "bars")
+	if pos > 0:
+		out += " · you are %s in line for the table" % NetWatch.place_text(pos)
+	return out
 
 
 ## Your deck and the room's posted decks (no match needed).
@@ -321,6 +364,8 @@ func refresh() -> void:
 		waiting = "The stake: both players confirm it, or either plays without it."
 	elif waiting == "" and g.dealt and not g.over() and me >= 0:
 		waiting = "Your pick: your card is up, theirs isn't drawn yet." if g.turn == me else "%s picks…" % names[g.turn]
+	elif waiting == "" and g.dealt and not g.over() and me < 0:
+		waiting = "%s picks: the other card is drawn by the block after." % names[g.turn]
 	elif waiting == "" and not m["seated"][1 - maxi(me, 0)] and me >= 0 and not nm.over():
 		waiting = "Waiting for %s to sit down at the table." % names[1 - me]
 	if reveal and not nm.over():  # the last round's two cards are on show: the next round waits for them
@@ -338,6 +383,17 @@ func refresh() -> void:
 		b.tooltip_text = ("Play %s: your %s here is %s" % [BarDeck.STATS[k], BarDeck.WHAT[k], BarDeck.exact_text(mine, k)]) if not mine.is_empty() else ""
 	_build_stake(nm, me)
 	_concede_b.visible = me >= 0 and not nm.over()
+	var watching := me < 0
+	_line_b.visible = watching
+	_watch_l.visible = watching
+	if watching:
+		var inv := _invites()
+		var pos: int = inv.line_place(qing, "bars") if inv and preview == null else 0
+		_line_b.text = ("Leave the line (you are %s)" % NetWatch.place_text(pos)) if pos > 0 else "Wait for the table: play next"
+		_watch_l.text = _watch_text()
+		_title.text = "BARS DUEL · WATCHING"
+	elif mode == "match":
+		_title.text = "BARS DUEL · ACROSS THE TABLE"
 	_log.text = _log_text(nm, g, names)
 
 

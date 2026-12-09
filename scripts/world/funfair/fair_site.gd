@@ -57,6 +57,11 @@ var _voyage: Node = null
 var _ground_mat: Material = null  ## the terrain's own material (colours by world XZ) so the terrace continues the land
 
 
+## The fair's seed for a QING: its address's last 12 hex digits (a short id: all of it).
+static func seed_of(qing: String) -> int:
+	return qing.hex_to_int() if qing.length() < 16 else qing.right(12).hex_to_int()
+
+
 static func fair_tier(dev_tier: int) -> int:
 	return [0, 0, 1, 2, 3, 3][clampi(dev_tier, 0, 5)]
 
@@ -149,7 +154,7 @@ func set_dev_tier(dev_tier: int) -> void:
 	add_child(_fair)
 	_fair.pace_budget_us = pace_budget_us
 	_building = true
-	await _fair.initialize(_qing.hex_to_int() if _qing.length() < 16 else _qing.right(12).hex_to_int(), t)
+	await _fair.initialize(seed_of(_qing), t)
 	_building = false
 	if not is_instance_valid(_fair):
 		return

@@ -558,6 +558,7 @@ P14 [x] 14.1 [x] 14.2 [x] 14.3 [x] 14.4 [x] 14.5 [x] 14.6   (2026-12-08; WORLD a
 P15 [x] 15.1 [x] 15.2 [x] 15.3 [x] 15.4 [x] 15.5 [x] 15.6 [x] 15.7 [x] 15.8 [x] 15.9 [x] 15.10 [x] 15.11 [x] 15.12   (2026-12-08; the town between visits, from the ideas list)
 P16 [x] 16.1 [x] 16.2 [x] 16.3 [x] 16.4   (2026-12-08; finish the loops)
 P17 [x] 17.1 [x] 17.2 [x] 17.3 [x] 17.4 [x] 17.5 [x] 17.6 [ ] 17.7 [x] 17.8 [x] 17.9 [x] 17.10   (2026-12-08; her forms, played: docs/DESIGN_HER_FORMS_2026-12-08.md)
+P18 [x] 18.1 [x] 18.2 [ ] 18.3 [ ] 18.4 [ ] 18.5 [ ] 18.6   (2026-12-09; the "Not yet"s of Phases 15–17, by what they give players)
 ```
 
 ---
@@ -921,6 +922,30 @@ mechanisms and never their names.
   anyone). It prints as one page. 17.5 shows the library as cartridges in slots (her Biomimetic video).
 - **17.7 WORLD cells** [ ]. At launch: Phase 14 is ready. Her "gravity is when you post on a gwat … which soeng you use"
   goes on the watch list (LEARNINGS §25).
+
+### Phase 18 — the "Not yet"s (2026-12-09) **[M]**
+
+What Phases 15–17 left undone, each recorded as "Not yet" in its LEARNINGS section, ranked by what it gives a player.
+The same rules: nothing invented, unread is "—", ours labelled ours.
+
+- **18.1 The console goes anywhere** [x]. A game that doesn't stand in this QING said "Not in this QING". Now the
+  console names a QING that stands it (your own QINGs first, biggest bar first, then the most developed measured
+  QINGs), and Go warps there and walks you to it. The fair's stalls differ from QING to QING: their order is now a pure
+  function of the QING (`Funfair.stall_kinds`/`stalls_for`), so the console knows them without building the fair. And
+  the console stands in the arcade as a lectern (`ConsoleKiosk`): Use opens it.
+  Landed 2026-12-09 (LEARNINGS §108).
+- **18.2 Watching a bars game** [x]. `NetWatch` seats are pool and Twenty-One. A Bars Duel across the table is a
+  NetMatch too: spectators see both cards as each block draws them, and queue for the table.
+  Landed 2026-12-09 (LEARNINGS §109): Use at the card table watches a live Bars Duel when no Twenty-One is on; its
+  table opens as a spectator's (`BarsTable`: "BARS DUEL · WATCHING", N watching, the line, "Wait for the table").
+- **18.3 The arena in the town** [ ]. A town object for the arena (`TownObjects`: her verbs at its door), and the
+  players' bears drawn from their own LAU's curve before the tournament's read lands, when `TardigradeBook` has them.
+- **18.4 Objects inside the places** [ ]. `TownObjects` stand out in the territory only. The hall, the Void, the
+  arcade, the pub and the post office get theirs, with her verb masks and notes, and `/look` in a place lists them.
+- **18.5 A mark the printed plate can be scanned by** [ ]. A QR code of the plate's canonical text on the page (her
+  idea; the printed values already let anyone check it by hand). Encoded here, checked by decoding it back.
+- **18.6 The party's pull** [ ]. A party is drawn to what none of its members has found: the members' finds go over
+  the server (counts and object ids only), and the motes the party hasn't found glow brighter.
 
 ## 6. Verification
 

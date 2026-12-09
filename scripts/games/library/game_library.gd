@@ -182,7 +182,32 @@ static func search(rows: Array, text: String, group_id: String = "") -> Array:
 ## arcade in one QING, the fair and the tower follow its Development tier (-1 = unmeasured). A territory adds what it
 ## built (`stalls`, `rides`: ids; absent = not known).
 static func facts_for(qing: String, tier: int, qing_name: String = "") -> Dictionary:
-	return {"qing": qing.to_lower(), "name": qing_name, "pub": ArcadeFront.pub_for(qing) if qing != "" else false, "tier": tier}
+	var f := {"qing": qing.to_lower(), "name": qing_name, "pub": ArcadeFront.pub_for(qing) if qing != "" else false, "tier": tier}
+	if qing != "" and tier >= 0:
+		f["stalls"] = Funfair.stalls_for(FairSite.seed_of(qing.to_lower()), FairSite.fair_tier(tier))  # pure: as it builds
+	return f
+
+
+## Another QING where a row stands (WP 18.1): the first of `candidates` (facts, in the caller's order of preference:
+## your own QINGs first, then the most developed) other than `here_qing` whose status is "here". {} = none known.
+static func elsewhere(e: Dictionary, here_qing: String, candidates: Array) -> Dictionary:
+	var hq := here_qing.to_lower()
+	for f in candidates:
+		if String(f.get("qing", "")) == "" or String(f["qing"]) == hq:
+			continue
+		if String(status(e, f)["state"]) == "here":
+			return f
+	return {}
+
+
+## Why Go would take you to `f` for this row, in plain words: "Your QING Teh Sun · Settlement".
+static func elsewhere_why(f: Dictionary) -> String:
+	var nm := String(f.get("name", ""))
+	if nm == "":
+		nm = String(f["qing"]).left(10) + "…"
+	var tier := int(f.get("tier", -1))
+	var lvl := Development.tier_name(tier) if tier >= 0 else "—"
+	return "%s%s · %s" % ["your QING " if bool(f.get("yours", false)) else "", nm, lvl]
 
 
 ## Where a row is in these facts: {state: "here" | "elsewhere" | "unknown", why, where}. Unknown never locks.
@@ -196,7 +221,8 @@ static func status(e: Dictionary, f: Dictionary) -> Dictionary:
 	var tier := int(f.get("tier", -1))
 	var out := {"state": "here", "why": "", "where": where}
 	if needs == "hall" and pub:
-		return {"state": "elsewhere", "why": "Not in Sunny's Pub: it stands in every other QING's arcade.", "where": where}
+		return {"state": "elsewhere", "why": "Not in Sunny's Pub: it stands in every other QING's arcade.",
+			"where": "the arcade · %s" % String(e["where"])}
 	if needs.begins_with("fair:"):
 		var want := int(needs.substr(5))
 		if tier < 0:
@@ -206,6 +232,8 @@ static func status(e: Dictionary, f: Dictionary) -> Dictionary:
 			return {"state": "elsewhere", "why": "Opens with %s (this QING: %s)." % [_fair_opens(want), Development.tier_name(tier)], "where": where}
 		var spot := String(e["spot"])
 		if spot.begins_with("stall:") and f.get("stalls") is Array and not (f["stalls"] as Array).has(spot.substr(6)):
+			if ft < 2 and String(f.get("qing", "")) != "" and Funfair.stalls_for(FairSite.seed_of(String(f["qing"])), 2).has(spot.substr(6)):
+				return {"state": "elsewhere", "why": "Its stall opens with %s (this QING: %s)." % [_fair_opens(2), Development.tier_name(tier)], "where": where}
 			return {"state": "elsewhere", "why": "This QING's midway has no stall for it: the stalls differ from QING to QING.", "where": where}
 		if spot.begins_with("ride:") and f.get("rides") is Array and not (f["rides"] as Array).has(spot.substr(5)):
 			return {"state": "elsewhere", "why": "This QING's fair has not built it.", "where": where}

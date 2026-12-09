@@ -86,3 +86,20 @@ func test_tables_and_the_clients_cleaning() -> void:
 		["1st", "2nd", "3rd", "11th", "22nd"])
 	eq(NetWatch.watch_words(rows[0], ["0xaaaa…aaaa", "bo · 0xbbbb…bbbb"]), "watch #n1 · 0xaaaa…aaaa vs bo · 0xbbbb…bbbb · 1 watching · 1 next",
 		"the names the game shows (the chain's), never the server's")
+
+
+func test_a_bars_duel_is_watched_like_the_others() -> void:
+	# WP 18.2: the Bars Duel across the table is a NetMatch too: listed, watched, and its table has a line.
+	var w := NetWatch.new()
+	var t := w.tables({"b1": _mr("b1", "bars"), "p1": _mr("p1", "pool")}, Q)
+	var rows: Array = t["tables"]["rows"]
+	eq(rows.map(func(r): return String(r["game"])).has("bars"), true, "a live Bars Duel is listed with the tables")
+	var c := NetWatch.clean({"tables": {"room": Q, "rows": rows}})
+	eq((c["tables"]["rows"] as Array).size(), 2, "the client keeps it")
+	eq(w.watch(7, "b1"), true, "watched")
+	eq(w.join(Q, "bars", C, "cy", 0.0)["ok"], true, "a line for the card table's Bars Duel")
+	var o := w.offer(_mr("b1", "bars", "over"), 0)
+	eq(String(o.get("to", "")), C, "when it ends, the first in line is offered the seat")
+	eq(String(o.get("game", "")), "bars")
+	var row: Dictionary = rows[0] if String(rows[0]["game"]) == "bars" else rows[1]
+	check(NetWatch.watch_words(row, ["ann", "bo"]).begins_with("watch the Bars Duel #b1 · ann vs bo"), NetWatch.watch_words(row, ["ann", "bo"]))

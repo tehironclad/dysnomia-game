@@ -3878,3 +3878,53 @@ type are ours.
   plate's block and says "the same ✓" or names the values that differ ✗ (a changed `rod.Base` was caught). Shot:
   `screenshot.gd -- --session=0x… --plate` (any scene; reads and draws, saves nothing). Tests: `tests/test_printed_plate.gd`.
 - Not yet: a QR or other machine-readable mark on the page (the values are printed; a scan is her idea, not needed to check).
+
+## 108. The console goes anywhere, and stands in the arcade (2026-12-09, WP 18.1)
+
+§106 left two "Not yet"s: a game that doesn't stand in this QING only said so, and the console had no place of its own.
+- **Where else it stands** (`GameLibrary.elsewhere(e, here_qing, candidates)`, pure): the first of the caller's
+  candidates (facts, `facts_for`) other than this QING whose `status` is "here"; {} when none is known.
+  `ConsoleGo.candidates(tree)` orders them: your own QINGs (`Session.bars`, biggest Hypobar first, marked `yours`), then
+  every QING in `DevelopmentSnapshot` that the registry knows, most developed first (unmeasured ones are left out: their
+  status would be "unknown", never a promise). `GameLibrary.elsewhere_why(f)` words it: "your QING Teh Sun · Settlement".
+- **The fair's stalls without building it**: the midway's order was a shuffle on the fair's shared generator, so only a
+  built fair knew its stalls. It is now `Funfair.stall_kinds(seed)` (its own generator on `FairSite.seed_of(qing)`, the
+  address's last 12 hex digits) and `Funfair.stalls_for(seed, fair_level)`: none on the survey lot, slots 4–5 at the
+  Night Market, the six of the midway + the games corner's two + the striker from the Fairground, games only (the food
+  stalls stand too but are not in `MidwayGame.GAMES`). `facts_for` carries them for any measured QING, and a stall that
+  this QING's games corner stands one fair level up says "Its stall opens with the Fairground". The cost: every QING's
+  midway was reshuffled once, and the props after it (crystals, crates) took new random draws. Territory state only.
+  `tools/probe_console.gd` checks that the built fair's stalls equal the pure list.
+- **Go there** (`ConsoleGo.go_to(tree, e, qing)`): `GameLibrary.hold` + `Warp.to`; the territory takes the held Go
+  once built (`_library_pending`) and walks you to the building's door and in, or to the spot. A scene can refuse the
+  warp (`library_can_leave`: the territory while you drive, ride or sit). The panel's button reads "Warp, then walk"
+  with "It stands in …: Go warps there, then walks you to it.", or "No other QING known to stand it yet."
+- **The console in the arcade** (`ConsoleKiosk`, `scripts/places/arcade/`): a lectern by the door (right of it,
+  facing in) whose slanted top is the library as cartridges in slots, one row a shelf in `ConsoleCart.LABEL`'s colour,
+  as many as the shelf holds (16 a row at most), with a marquee. Use at its front (`REACH` 1.6 m) opens the console;
+  the console's own walks keep off it (`library_obstacles`). Shot: `--scene=res://scenes/places/arcade_place.tscn
+  --view=console`. Sunny's Pub stands for the arcade in its QING and has no lectern: `/games` and the Esc menu still open it.
+- Check: `tools/probe_console.gd -- --only=stall,warp,kiosk` (warp: in Sunny's QING a hall cabinet stands elsewhere; Go
+  warps to the QING named, walks in through its arcade's door and up to the cabinet, which opens; kiosk: Use opens the
+  console). Tests: `tests/test_game_library.gd` (stalls, `elsewhere`).
+
+## 109. Watching a Bars Duel (2026-12-09, WP 18.2)
+
+§105's "Not yet": NetWatch's seats were pool and Twenty-One. The server's book needed nothing: it lists, watches and
+queues any game in `InviteBook.GAMES`, and "bars" is one (§105). What was missing was a way in and a watcher's table.
+- **The way in:** the card table's prompt and Use (`GamesPlace._card_table_words/_card_table_act`): someone's
+  Twenty-One to watch first, else someone's live Bars Duel ("watch the Bars Duel #id · A vs B · N watching · N next",
+  `NetWatch.watch_words`), else sit down as before. `watch_bars(row)` asks the server; when the record arrives
+  (`_on_net_match`) the Bars Duel's table opens on it (`open_bars`, which already served the watched game). No record in
+  `WATCH_WAIT_S` (4 s): unwatch and say "—". Closing the table unwatches.
+- **The spectator's table** (`BarsTable`, `_me` = -1): titled "BARS DUEL · WATCHING"; player 1 sits on the left;
+  no pick or concede; "<name> picks: the other card is drawn by the block after."; under it "WATCHING · N watching ·
+  N in line · you are 2nd in line for the table" (from the server's last `tables`, refreshed on `tables_changed`) and
+  one button, "Wait for the table: play next" / "Leave the line (you are 2nd)" (`Invites.toggle_line(qing, "bars")`).
+  When the game ends, the first in line is offered the seat as for the other tables (§86). A spectator sees the picker's
+  card: the other player gains nothing by it, their card is drawn by a later block and they don't pick.
+- Checked over a local server (`tools/server.sh --port=…`; `net_bot.gd` Ann `--invite=<Bo> --game=bars --stake=2
+  --play`, Bo `--accept`, Cy `--queue=bars`): the shot `screenshot.gd -- --scene=res://scenes/places/arcade_place.tscn
+  --qing=0x… --net-url=ws://127.0.0.1:N --net-key=<test key> --watch-table=bars:seated` opens the table watching, "1 watching ·
+  1 in line". A stake keeps the game live: test keys hold no bars, so without one it ends at once as no contest.
+  Preview (no server): `--bars=watch`. Tests: `tests/test_net_watch.gd` (listed, watched, queued, offered, worded).

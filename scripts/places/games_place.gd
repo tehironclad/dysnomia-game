@@ -119,8 +119,7 @@ func add_card_table(xf: Transform3D) -> void:
 	add_child(card_table)
 	card_table.transform = xf
 	card_table.build()
-	_spots.append({"at": xf.origin, "r": 2.1, "prompt": func(): return _table_words("cards", "sit at the card table: Twenty-One, first person · cards dealt by the chain"),
-		"act": func(): _table_act("cards")})
+	_spots.append({"at": xf.origin, "r": 2.1, "prompt": _card_table_words, "act": _card_table_act})
 
 
 ## The console (WP 17.5): a cabinet (its box opened on the game), today's cabinet, a table, the cards across it.
@@ -267,7 +266,10 @@ func _on_net_match(id: String) -> void:
 	if not _pending_watch.is_empty() and id == String(_pending_watch["id"]):
 		var k := String(_pending_watch["kind"])
 		_pending_watch = {}
-		_sit.call_deferred(k)  # the watched game's record is here: sit down to watch it
+		if k == "bars":
+			open_bars.call_deferred()  # the watched Bars Duel's record is here: its table opens on it (WP 18.2)
+		else:
+			_sit.call_deferred(k)  # the watched game's record is here: sit down to watch it
 	var m := Invites.match_dict(id)
 	if m.is_empty() or String(m.get("room", "")) != qing:
 		return
@@ -328,6 +330,8 @@ func open_bars() -> void:
 	add_child(bars_table)
 	bars_table.closed.connect(func():
 		bars_table = null
+		if not Invites.watched_match(qing, "bars").is_empty():
+			Invites.unwatch()  # leaving a watched game: the server stops sending its moves
 		_resume())
 	player.process_mode = Node.PROCESS_MODE_DISABLED
 	var nm := String(Registry.get_territory(qing).get("name", "")) if Registry.has_territory(qing) else ""
@@ -338,7 +342,7 @@ func open_bars() -> void:
 		bars_table.bind(String(m["id"]), qing, nm)
 
 
-## Tools (screenshot.gd): --bars=deck|play|reveal|over. PREVIEW: a match between the --session wallet (or the first known
+## Tools (screenshot.gd): --bars=deck|play|reveal|over|watch (watch: as a spectator, WP 18.2). PREVIEW: a match between the --session wallet (or the first known
 ## player) and the next known player, their real decks read at a real block, picks drawn by real later blocks; nothing is
 ## sent to a server. `deck` opens your deck (a real read).
 func preview_bars() -> void:
@@ -373,7 +377,7 @@ func preview_bars() -> void:
 	nm.give_decks(r["decks"][0], r["decks"][1])
 	nm.m["seated"] = [true, true]
 	var g: BarsMatch = nm.m["game"]
-	var picks := 3 if phase == "play" or phase == "reveal" else 40
+	var picks := 3 if phase in ["play", "reveal", "watch"] else 40
 	var n := block
 	var seq := 0
 	while not g.over() and seq < picks:
@@ -385,10 +389,10 @@ func preview_bars() -> void:
 	bars_table = BarsTable.new()
 	add_child(bars_table)
 	bars_table.preview = nm
-	bars_table.preview_me = g.turn if phase != "over" else 0
+	bars_table.preview_me = -1 if phase == "watch" else (g.turn if phase != "over" else 0)  # watch: a spectator (WP 18.2)
 	bars_table.freeze_reveal = phase == "reveal"
 	bars_table.bind("b0preview", qing, String(territory.get("name", "")))
-	if phase == "play":
+	if phase == "play" or phase == "watch":
 		bars_table._shown_rounds = g.history.size()  # the next round, not the last one's reveal
 		bars_table._reveal_until = 0
 		bars_table.refresh()
@@ -619,6 +623,38 @@ func _watchable(kind: String) -> Dictionary:
 	return Invites.watch_row(qing, kind)
 
 
+## The card table's prompt: someone's Twenty-One to watch first, else someone's Bars Duel (WP 18.2), else sit down.
+func _card_table_words() -> String:
+	if _watchable("cards").is_empty():
+		var row := _watchable("bars")
+		if not row.is_empty():
+			return NetWatch.watch_words(row, [Invites.name_of(row["players"][0]), Invites.name_of(row["players"][1])])
+	return _table_words("cards", "sit at the card table: Twenty-One, first person · cards dealt by the chain")
+
+
+func _card_table_act() -> void:
+	if _watchable("cards").is_empty():
+		var row := _watchable("bars")
+		if not row.is_empty():
+			watch_bars(row)
+			return
+	_table_act("cards")
+
+
+## Watch a Bars Duel here over the game server: its record arrives, then its table opens on it (BarsTable, watching:
+## both cards as each block draws them, and the line for the table). Nothing is sent but the request to watch.
+func watch_bars(row: Dictionary) -> void:
+	if String(Invites.watched_match(qing, "bars").get("id", "")) == String(row["id"]):
+		open_bars()
+		return
+	var why := Invites.watch(String(row["id"]))
+	if why != "":
+		PromptFade.set_text(prompt_label, why)
+		return
+	_pending_watch = {"kind": "bars", "id": String(row["id"]), "until": Time.get_ticks_msec() / 1000.0 + WATCH_WAIT_S}
+	PromptFade.set_text(prompt_label, "pulling up a chair to watch #%s…" % row["id"])
+
+
 ## Use at a table: watch its live game (the server sends the record, then you sit down) or sit as before.
 func _table_act(kind: String) -> void:
 	var row := _watchable(kind)
@@ -637,7 +673,11 @@ func _watch_tick() -> void:
 	if not _pending_watch.is_empty() and now >= float(_pending_watch["until"]):
 		var k := String(_pending_watch["kind"])
 		_pending_watch = {}
-		_sit(k)
+		if k == "bars":
+			Invites.unwatch()
+			PromptFade.set_text(prompt_label, "the game server sent no record of that Bars Duel: —")
+		else:
+			_sit(k)
 
 
 func _on_tables(room: String) -> void:
@@ -768,7 +808,7 @@ func preview_seat(kind: String, phase: String) -> void:
 ## Tools (WP 15.5): wait (≤ 20 s) for a live game over the game server at the `kind` table, stand at the table
 ## ("prompt": the watch prompt shows), or Use it ("seated": you sit down to watch). False when none came.
 func preview_watch(kind: String, phase: String) -> bool:
-	var t: Node3D = pool_table if kind == "pool" else card_table
+	var t: Node3D = pool_table if kind == "pool" else card_table  # cards and bars: the card table
 	if t == null:
 		return false
 	var t0 := Time.get_ticks_msec()
@@ -780,6 +820,12 @@ func preview_watch(kind: String, phase: String) -> bool:
 		return false
 	player.global_position = t.global_transform * (Vector3(1.9, 0.1, 0) if kind == "pool" else Vector3(0, 0.1, 1.2))
 	await get_tree().process_frame
+	if phase == "seated" and kind == "bars":  # WP 18.2: Use at the card table watches the Bars Duel
+		_card_table_act()
+		var t1 := Time.get_ticks_msec()
+		while bars_table == null and Time.get_ticks_msec() - t1 < 8000:
+			await get_tree().process_frame
+		return bars_table != null
 	if phase == "seated":
 		_table_act(kind)
 		await seat.entered

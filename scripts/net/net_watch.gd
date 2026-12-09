@@ -296,6 +296,8 @@ static func watch_words(row: Dictionary, shown: Array) -> String:
 	if row.is_empty():
 		return ""
 	var s := "watch #%s · %s vs %s" % [row["id"], shown[0], shown[1]]
+	if String(row.get("game", "")) == "bars":
+		s = "watch the Bars Duel #%s · %s vs %s" % [row["id"], shown[0], shown[1]]  # at the card table (WP 18.2)
 	if int(row.get("watchers", 0)) > 0:
 		s += " · %d watching" % int(row["watchers"])
 	if int(row.get("waiting", 0)) > 0:

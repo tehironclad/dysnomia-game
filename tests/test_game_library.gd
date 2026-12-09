@@ -86,7 +86,9 @@ func test_the_fair_follows_the_tier() -> void:
 	eq(GameLibrary.status(stall, outpost)["state"], "elsewhere")
 	check(String(GameLibrary.status(stall, outpost)["why"]).contains("Settlement"), String(GameLibrary.status(stall, outpost)["why"]))
 	var settlement := GameLibrary.facts_for(Q, 2)
-	eq(GameLibrary.status(stall, settlement)["state"], "here")
+	eq(GameLibrary.status(stall, settlement)["state"], "elsewhere", "the Night Market has no striker (WP 18.1: its stalls are known)")
+	check(String(GameLibrary.status(stall, settlement)["why"]).contains("Fairground"), String(GameLibrary.status(stall, settlement)["why"]))
+	eq(GameLibrary.status(stall, GameLibrary.facts_for(Q, 3))["state"], "here")
 	eq(GameLibrary.status(wheel, settlement)["state"], "elsewhere", "the wheel waits for the Fairground")
 	eq(GameLibrary.status(wheel, GameLibrary.facts_for(Q, 3))["state"], "here")
 	eq(GameLibrary.status(rocket, GameLibrary.facts_for(Q, 3))["state"], "elsewhere", "the rocket waits for the Grand Fair")
@@ -218,3 +220,63 @@ func test_detour_with_no_way_through_goes_straight() -> void:
 		var b := TAU * (k + 1) / 16.0
 		ring.append({"a": Vector2(cos(a), sin(a)) * 5.0, "b": Vector2(cos(b), sin(b)) * 5.0, "r": 0.3})
 	eq(GameLibrary.detour(Vector2(20, 0), Vector2.ZERO, ring), [Vector2.ZERO], "shut in: straight, the walk's timer stops it")
+
+
+# ── WP 18.1: another QING where it stands ────────────────────────────────────────────────────────────────────────────
+
+func test_fair_stalls_are_known_without_building() -> void:
+	var seed := FairSite.seed_of(Q)
+	var k := Funfair.stall_kinds(seed)
+	eq(k, Funfair.stall_kinds(seed), "the same order every time")
+	var sorted := k.duplicate(); sorted.sort()
+	var want: Array = Funfair.STALL_KINDS.duplicate(); want.sort()
+	eq(sorted, want, "a shuffle of the eight")
+	eq(Funfair.stalls_for(seed, 0), [], "the survey lot stands none")
+	var games := func(a: Array) -> Array: return a.filter(func(id): return MidwayGame.GAMES.has(id))
+	eq(Funfair.stalls_for(seed, 1), games.call([k[4], k[5]]), "the Night Market: the two by the plaza (games only)")
+	eq(Funfair.stalls_for(seed, 2), games.call(k + ["striker"]), "the Fairground: the eight's games and the striker")
+	for id in Funfair.stalls_for(seed, 3):
+		check(MidwayGame.GAMES.has(id), "%s is a game" % id)
+	check(Funfair.stalls_for(seed, 3).has("striker"))
+	var other := FairSite.seed_of("0x6d5ba1e0d77b8b1a3e8e74fa1ba8f8ce3a2e0f11")
+	check(Funfair.stall_kinds(other) != k, "QINGs differ")
+	eq(GameLibrary.facts_for(Q, 2)["stalls"], Funfair.stalls_for(seed, FairSite.fair_tier(2)), "facts carry them")
+	check(not GameLibrary.facts_for(Q, -1).has("stalls"), "unmeasured: not known")
+
+
+func test_elsewhere_picks_the_first_qing_that_stands_it() -> void:
+	var striker := GameLibrary.find("fair_striker")
+	var a := GameLibrary.facts_for("0x00000000000000000000000000000000000000a1", 2, "Low")
+	var b := GameLibrary.facts_for("0x00000000000000000000000000000000000000b2", 3, "High")
+	b["yours"] = true
+	var c := GameLibrary.facts_for("0x00000000000000000000000000000000000000c3", 4, "Higher")
+	eq(String(GameLibrary.elsewhere(striker, Q, [a, b, c]).get("qing", "")), String(b["qing"]), "first that has it, in the caller's order")
+	eq(GameLibrary.elsewhere(striker, String(b["qing"]), [a, b]), {}, "never the QING you are in")
+	eq(GameLibrary.elsewhere(striker, Q, [a]), {}, "none known")
+	var why := GameLibrary.elsewhere_why(b)
+	check(why.begins_with("your QING High · "), why)
+	check(GameLibrary.elsewhere_why(GameLibrary.facts_for(String(c["qing"]), -1)).ends_with("· —"), "unmeasured tier: —")
+	# a stall: only a QING whose shuffle put it on its midway
+	var night := Funfair.stalls_for(FairSite.seed_of(String(a["qing"])), FairSite.fair_tier(2))
+	if night.is_empty():
+		return  # both of its plaza stalls are food: nothing to go to
+	var row := GameLibrary.find("fair_" + String(night[0]))
+	eq(String(GameLibrary.elsewhere(row, Q, [a]).get("qing", "")), String(a["qing"]), "the Night Market's own stall")
+	for id in MidwayGame.GAMES:
+		if id != "striker" and not night.has(id):
+			eq(GameLibrary.elsewhere(GameLibrary.find("fair_" + id), Q, [a]), {}, "%s is not on that midway" % id)
+			break
+
+
+func test_a_hall_cabinet_in_the_pub_qing_is_in_the_arcade() -> void:
+	var cart := {}
+	for e in GameLibrary.entries():
+		if String(e["needs"]) == "hall":
+			cart = e
+			break
+	var f := GameLibrary.facts_for(Q, 3)
+	f["pub"] = true
+	var st := GameLibrary.status(cart, f)
+	eq(st["state"], "elsewhere")
+	check(String(st["where"]).begins_with("the arcade · "), "never \"Sunny's Pub · …\" for what the pub has not: %s" % st["where"])
+

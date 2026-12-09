@@ -1657,6 +1657,13 @@ func library_here() -> Dictionary:
 	return {"here": {"territory": true, "door": "", "qing": q}, "facts": f}
 
 
+## Whether the console may warp you away from here now (WP 18.1): "" yes, else why not.
+func library_can_leave() -> String:
+	if player != null and not _can_use_doors():
+		return "Not while driving, riding or seated: get down first."
+	return ""
+
+
 ## The console's Go: walk to the row's spot here, or to its building's door and in ("" when on the way, else why not).
 func library_go(e: Dictionary) -> String:
 	if not is_built or view_mode != "" or player == null:
