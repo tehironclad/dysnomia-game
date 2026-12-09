@@ -257,6 +257,7 @@ func _build_heart(tint: Color) -> void:
 	heart.position = Vector3(0.0, 11.0, 0.0)
 	add_child(heart)
 	heart.build(params, tint, DeepField.to_color(params.get("color2", "#ffb070")))
+	heart.set_hexagram(QfnPackage.of(territory).get("hexagram"))  # her six lines on its rings (WP 19.1)
 
 
 ## Development (tier from the Hypobar total, energy from the Epibar total):

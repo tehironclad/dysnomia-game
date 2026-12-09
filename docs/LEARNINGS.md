@@ -4141,3 +4141,32 @@ player's own call of `AFFECTION.Upsilon(code, false)`, and the player keeps thei
   RIDE/ROCKET/DRINKS` stay as the older tickets' prices, never to be raised.
 - Tests: `tests/test_mint_ticket.gd` (codes, calldata parsing, the proof, both kinds, the boards, rule (c), labels).
 
+
+## 116. Her six lines are her six stages (2026-12-09, WP 19.1)
+
+- **The source**: her Taiji narration, heard again in the Whisper translation (`entropy-ai-pulse/sources/maria/videos/
+  whisper-small/`, video "Taiji System Mechanics", 1:59): "the six [lines] in the Taiji's 64 hexagrams correspond exactly
+  to the six stages of the system's biological expansion". Her slides list the hexagrams and the stages but never join
+  them; the narration does (docs/RESEARCH_WHISPER_2026-12-09.md). Her six stages by name (her slide at 2:20 and, the same
+  six, her Lontara Tai Chi table in the tsfi2 notebook, `tsvos_technical_specs/LONTARA_…_TAI_CHI_BOOK.md`): Embryonic range ·
+  Ontogeny · Dual-taxon metamorphosis · Colony reef and interposer · Self-hosting quine and spores · Planetary ring and Rule
+  12 cycle (`HexagramLines.STAGES`). Her bead counts per stage (16, 256, 512, 2,048 …) are not the game's tiers and are not
+  used: only the order is (`CoreEmbryo` keeps its own 16/64/144/256).
+- **The rule** (`scripts/qfn/hexagram_lines.gd`, pure): the territory's own YI hexagram (`QfnPackage.of(q).hexagram` =
+  QING.Entropy() mod 64, her card field) grows from the bottom as it develops: tier t (`Development.TIERS`, Wild 0 …
+  Capital 5) lights t + 1 lines (`lit`); an unmeasured tier lights none ("—"), an unread Entropy has no lines. Trigrams
+  from her FET table (`QingdomLand.trigrams`: upper = # >> 3, lower = # & 7, the Fu Xi order). **Ours**: which index bit
+  is which line (bit 2 the bottom, bit 0 the top, a set bit broken: Qian 0 all solid, Kun 7 all broken, Zhen 3 solid at
+  the bottom, Gen 6 solid on top).
+- **The Heart** (`HeartOrrery`): its rings were already one per tier (`rings_for`); ring i now carries line i. A broken
+  line is a ring in two arcs (`arc_tube`, gaps at ±90°, clear of the bead; `HexagramLines.ring_arcs`), a solid line a
+  closed ring. Unread hexagram or tier → every ring closed (never a guessed line). `TerritoryCore._build_heart` feeds
+  `set_hexagram`. Arc tubes wind clockwise (Godot's front faces) with end caps.
+- **The card** (`TerritoryCard`): a row under the EDO strip, `HexagramGlyph` (six bars, lit lines in ink) + "Water over
+  Mountain · 3 of 6 lines lit"; tooltip and Inspector ("Her six lines") name the source (Entropy mod 64, founded block;
+  tier of Σ YUE.Bar(QING).Hypobar with its source) and her stage (`HexagramLines.stage`). `territory_v2._set_development`
+  passes the tier to the HUD card (`set_development`); until then "lines lit: — (development unread)".
+- Shots: `--view=heart` (close on the Heart, rings held still; `--hide-ui`), `--view=core`. RatKing
+  (0xe4169cf2…400b, #46 Water over Mountain, Capital) shows broken, broken, solid, broken, solid, broken from the inside.
+- Tests: `tests/test_hexagram_lines.gd` (all 64 against her trigram names, lit by tier, unread, card line, arcs, the
+  Heart's rings, stages); `test_ui.gd` counts the card's third Inspector entry.

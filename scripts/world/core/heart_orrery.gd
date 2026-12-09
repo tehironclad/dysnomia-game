@@ -8,6 +8,9 @@ extends Node3D
 ##   tilted by the Julia parameter c's angle plus the golden angle, carrying one
 ##   bead (a body in orbit); they turn faster with the territory's energy
 ##   (Epibar total). Same for every viewer.
+## - her six lines (WP 19.1, HexagramLines): ring k is line k of the territory's YI hexagram (Entropy mod 64), from
+##   the inside out: a solid line a closed ring, a broken line two arcs. Her Taiji: the six lines are the six stages,
+##   so the hexagram grows ring by ring with the tier. Unread hexagram or tier: closed rings, as before.
 ## - the heartbeat: a soft tick on every new block the territory is read at (the
 ##   chain's own clock), a full beat (rings flare, a shock ring spreads) when a
 ##   Beat is confirmed here, a smaller one when bars move (a Su lands).
@@ -22,6 +25,7 @@ var tint2 := Color("#ffb070")
 var params: Dictionary = {}
 var tier := -1
 var energy := 0.0
+var hexagram = null  ## her YI hexagram, 0..63 (QfnPackage "hexagram"), or null unread
 var _shell: MeshInstance3D
 var _core: MeshInstance3D
 var _core_mat: StandardMaterial3D
@@ -135,6 +139,23 @@ static func rings_for(t: int) -> int:
 	return clampi(t + 1, 1, MAX_RINGS)
 
 
+## Her YI hexagram (WP 19.1): rebuilds the rings when it changes.
+func set_hexagram(yi) -> void:
+	if yi == hexagram:
+		return
+	hexagram = yi
+	if tier != -1 or not _rings.is_empty():
+		_build_rings()
+
+
+## Whether ring i is a solid line (true) or a broken one; closed (true) when the hexagram or the tier is unread.
+static func ring_solid(yi, t: int, i: int) -> bool:
+	var ls := HexagramLines.lines(yi)
+	if ls.is_empty() or t < 0 or i >= ls.size():
+		return true
+	return bool(ls[i])
+
+
 func set_development(t: int, e: float) -> void:
 	energy = clampf(e, 0.0, 1.0)
 	if _ring_mat:
@@ -142,6 +163,11 @@ func set_development(t: int, e: float) -> void:
 	if t == tier:
 		return
 	tier = t
+	_build_rings()
+
+
+func _build_rings() -> void:
+	var t := tier
 	for r in _rings:
 		(r["node"] as Node3D).queue_free()
 	_rings.clear()
@@ -155,12 +181,16 @@ func set_development(t: int, e: float) -> void:
 		g.add_child(spin)
 		var radius := RING_R0 + RING_STEP * i
 		var ring := MeshInstance3D.new()
-		var tm := TorusMesh.new()
-		tm.inner_radius = radius - 0.035
-		tm.outer_radius = radius + 0.035
-		tm.rings = 72
-		tm.ring_segments = 6
-		ring.mesh = tm
+		if ring_solid(hexagram, t, i):
+			var tm := TorusMesh.new()
+			tm.inner_radius = radius - 0.035
+			tm.outer_radius = radius + 0.035
+			tm.rings = 72
+			tm.ring_segments = 6
+			ring.mesh = tm
+		else:
+			ring.name = "BrokenLine"
+			ring.mesh = arc_tube(radius, 0.035, HexagramLines.ring_arcs(false), 32, 6)
 		ring.material_override = _ring_mat
 		spin.add_child(ring)
 		var bead := MeshInstance3D.new()
@@ -174,6 +204,43 @@ func set_development(t: int, e: float) -> void:
 		bead.position = Vector3(radius, 0.0, 0.0)
 		spin.add_child(bead)
 		_rings.append({"node": g, "spin": spin, "speed": (0.22 + 0.06 * i) * (1.0 if i % 2 == 0 else -1.0)})
+
+
+## Arcs of a ring in the XZ plane (as TorusMesh lies), each a tube of radius r with flat end caps: a broken line.
+static func arc_tube(radius: float, r: float, arcs: Array, segs: int, sides: int) -> ArrayMesh:
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for arc in arcs:
+		var a0 := float(arc[0])
+		var a1 := float(arc[1])
+		var rows: Array = []
+		for j in segs + 1:
+			var a := lerpf(a0, a1, float(j) / segs)
+			var out := Vector3(cos(a), 0.0, sin(a))
+			var row: Array = []
+			for k in sides:
+				var phi := TAU * k / sides
+				var n := out * cos(phi) + Vector3.UP * sin(phi)
+				row.append([out * radius + n * r, n])
+			rows.append(row)
+		for j in segs:
+			for k in sides:
+				var k2 := (k + 1) % sides
+				var q := [rows[j][k], rows[j + 1][k], rows[j + 1][k2], rows[j][k2]]
+				for idx in [0, 1, 2, 0, 2, 3]:  # clockwise seen from outside: Godot's front faces
+					st.set_normal(q[idx][1])
+					st.add_vertex(q[idx][0])
+		for end in [0, segs]:  # the caps: flat, facing along the arc
+			var a := a0 if end == 0 else a1
+			var tang := Vector3(-sin(a), 0.0, cos(a)) * (-1.0 if end == 0 else 1.0)
+			var c := Vector3(cos(a), 0.0, sin(a)) * radius
+			for k in sides:
+				var k2 := (k + 1) % sides
+				var tri := [c, rows[end][k2][0], rows[end][k][0]] if end != 0 else [c, rows[end][k][0], rows[end][k2][0]]
+				for v in tri:
+					st.set_normal(tang)
+					st.add_vertex(v)
+	return st.commit()
 
 
 ## A confirmed Beat here: the full heartbeat.

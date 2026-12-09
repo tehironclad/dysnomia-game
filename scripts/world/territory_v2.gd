@@ -766,6 +766,13 @@ func _frame(view: String) -> void:
 		camera.position = Vector3(0.0, core_h + 1.9, 1.6)
 		camera.look_at(Vector3(0.0, core_h + 1.7, -TerritoryCore.ROOM_RADIUS))
 		camera.fov = 62.0
+	elif view == "heart":  # the Heart close: its rings carry her six lines, broken or solid (WP 19.1)
+		var hp := core.heart.global_position if core.heart else Vector3(0.0, core_h + 11.0, 0.0)
+		camera.global_position = hp + Vector3(3.2, 2.4, 7.6)
+		camera.look_at(hp)
+		camera.fov = 55.0
+		if core.heart:  # held still so the lines read: the spin turns the gaps away from the lens
+			core.heart.set_process(false)
 	elif view == "core":
 		camera.position = Vector3(6.0, core_h + 4.0, 34.0)
 		camera.look_at(Vector3(0.0, core_h + 8.0, 0.0))
@@ -1019,6 +1026,8 @@ func _set_development(tier: int, hypo: PackedInt64Array, energy: float, board: A
 	development.set_tier(dev_tier, energy)
 	_grow_embryo()
 	core.set_development(dev_tier, energy)  # the Heart's rings (HeartOrrery)
+	if hud and hud.card:
+		hud.card.set_development(dev_tier, dev_source)  # her six lines lit to the tier (WP 19.1)
 	var staging := _staged and not is_built  # the build's development stage: the grand fair alone was ~2.4 s
 	if fair:
 		fair.dev_facts = {"tier": tier, "total": TokenFormat.group(BigInt.to_decimal(hypo)), "block": block}

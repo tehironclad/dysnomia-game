@@ -23,9 +23,10 @@ func test_territory_card_shows_real_numbers() -> void:
 	var titles: Array = Inspector.visible_entries().map(func(e): return e["title"])
 	check(titles.has("Specimen plate"), "plate registered: %s" % str(titles))
 	check(titles.has("Territory card · Illinois Coin QING"), "card registered: %s" % str(titles))
+	check(titles.has("Her six lines"), "her six lines registered: %s" % str(titles))
 	var n_before := Inspector.visible_entries().size()
 	card.free()
-	eq(Inspector.visible_entries().size(), n_before - 2, "entries leave with their nodes")
+	eq(Inspector.visible_entries().size(), n_before - 3, "entries leave with their nodes")
 
 
 func test_unknown_territory_is_unavailable_not_zero() -> void:

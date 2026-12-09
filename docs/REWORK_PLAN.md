@@ -559,7 +559,7 @@ P15 [x] 15.1 [x] 15.2 [x] 15.3 [x] 15.4 [x] 15.5 [x] 15.6 [x] 15.7 [x] 15.8 [x] 
 P16 [x] 16.1 [x] 16.2 [x] 16.3 [x] 16.4   (2026-12-08; finish the loops)
 P17 [x] 17.1 [x] 17.2 [x] 17.3 [x] 17.4 [x] 17.5 [x] 17.6 [ ] 17.7 [x] 17.8 [x] 17.9 [x] 17.10   (2026-12-08; her forms, played: docs/DESIGN_HER_FORMS_2026-12-08.md)
 P18 [x] 18.1 [x] 18.2 [x] 18.3 [x] 18.4 [x] 18.5 [x] 18.6   (2026-12-09; the "Not yet"s of Phases 15–17, by what they give players)
-P19 [ ] 19.1   (proposed 2026-12-09; her six lines = the six tiers, from the Whisper hearing: docs/RESEARCH_WHISPER_2026-12-09.md)
+P19 [x] 19.1   (2026-12-09; her six lines = the six tiers, from the Whisper hearing: docs/RESEARCH_WHISPER_2026-12-09.md)
 MT  [x] plays minted, not spent   (2026-12-09, the user's call; LEARNINGS §115: a ticket = the wallet's AFFECTION.Upsilon(code, false), gas only)
 ```
 
@@ -970,7 +970,8 @@ The same rules: nothing invented, unread is "—", ours labelled ours.
 The owner's Whisper translations of 16 of her explainers give the first narration of the three videos we had as slides
 only. Nothing built is contradicted. One link is new.
 
-- **19.1 The hexagram grows** [ ]. Her Taiji narration (1:59): "the six [lines] in the Taiji's 64 hexagrams correspond
+- **19.1 The hexagram grows** [x] (landed 2026-12-09, LEARNINGS §116: `HexagramLines` with her six stage names, the
+  Heart's split rings, the card's `HexagramGlyph` row; shot `--view=heart`). Her Taiji narration (1:59): "the six [lines] in the Taiji's 64 hexagrams correspond
   exactly to the six stages of the system's biological expansion". The game has six tiers and every territory's YI
   hexagram (Entropy mod 64).
   - Pure `HexagramLines`: the six lines from her two trigrams (lower = lines 1–3, upper = 4–6); in her Fu Xi order,

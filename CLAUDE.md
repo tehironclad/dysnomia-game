@@ -421,6 +421,9 @@
   port's data block from the JS when the story changes). `FictionPanel` is the terminal; windows show `read_facts()`, "—" unread.
   Shot `--scene=res://scenes/places/void_place.tscn --open=terminal --if-play=N`. Her Auncient Court (`AuncientCourt`, LEARNINGS §54):
   her five clockwork stuffed bears (her plush; a LAU's curve once read), off the Void's back-left; `--view=court`.
+- Her six lines (WP 19.1, LEARNINGS §116, `HexagramLines`): the territory's YI hexagram (Entropy mod 64) grows from the bottom,
+  tier t lighting t + 1 lines (her six stages by name, `STAGES`); the Heart's rings split for a broken line (`HeartOrrery.arc_tube`),
+  the card shows `HexagramGlyph`. Unread = closed rings, "—". Shot `--view=heart [--hide-ui] --qing=0x…`.
 - The Ledger Quarter (LEARNINGS §55): autoload `Ledger` books every `Wallet.tx_stage` write and lights her Cardinal
   Scheuchzer's four lamps (`Scheuchzer`: simulate · sign · receipt · re-read, her threats for failures; `ScheuchzerLamps`
   overlay). Her Post Office (`LedgerFront` at (32, 0), door "ledger"; `LedgerPlace`): the room's last 7 lines queue at
