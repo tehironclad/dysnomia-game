@@ -97,6 +97,7 @@ const MAP_FIRST_BLOCK := 22813947
 const SELECTORS := {
 	# writes
 	"New(string,string)": "0x8c6dc5ec",  # LAUFactory
+	"New(address)": "0xddb59200",  # MAP: found a token's QING (anyone; the caller is its staff). As an eth_call: the lookup (WP 20.13)
 	"Username(string)": "0xc6bf2b65",  # LAU, owner only, ≤12 chars
 	"Enter(address)": "0x37a2e752",  # CHO
 	"Start(address,string,string)": "0x78519019",  # SEI
@@ -256,6 +257,11 @@ const ERRORS := {
 	"0xd65928ec": ["OnlyGameTokens", ["address"]],
 	"0xb6c14f53": ["BouncerUnauthorized", ["address", "address", "address"]],  # QING bouncer-only calls (origin, account, what)
 	"0xc1186d56": ["PlayerMustOptIn", ["address", "address", "address"]],  # CHAN.YueWithdraw (wallet, YUE, caller); seen simulated
+	# MAP.New (WP 20.13; each seen simulated, the site's contract guide)
+	"0xc0136ba1": ["QingAlreadyExists", ["address", "address"]],  # (token, its QING)
+	"0xeac9c52c": ["DerivativeQing", ["address", "uint256"]],  # the token is itself a QING (token, Waat)
+	"0x1e7c09c7": ["ForbiddenToken", ["address"]],
+	"0xd80c0864": ["OwnableInvalidOwner", ["address", "address", "address"]],  # the token's owner() is 0x0 (origin, owner, what)
 }
 
 ## Plain-language explanations for reverts players will actually hit.
@@ -266,6 +272,10 @@ const ERROR_HINTS := {
 	"UserNotEntered": "This wallet has no registered LAU (CHO.Enter).",
 	"NotAdmitted": "Not admitted to this room: Join first.",
 	"Forbidden": "This wallet holds WITHOUT and is banned here.",
+	"QingAlreadyExists": "This token has its QING already (token, QING): MAP makes one per token.",
+	"DerivativeQing": "The token is itself a QING: MAP makes QINGs only for other tokens.",
+	"ForbiddenToken": "The token's owner has barred it on MAP.",
+	"OwnableInvalidOwner": "The token has no owner (its owner() is the zero address), so MAP cannot make it a QING.",
 	"ERC20InsufficientBalance": "The sender doesn't hold enough of this token (balance, needed); tokens on your LAU don't count until moved to the wallet.",
 	"Panic(0x12)": "Division by zero: one of the four holdings is missing (Fomalhaute and Fornax on your LAU, some Tethys, some qZů).",
 	"Panic(0x1)": "Assertion failed (for example a WITHOUT holder on Join/Enter).",

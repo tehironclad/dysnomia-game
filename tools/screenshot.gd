@@ -65,6 +65,7 @@ var _quality := -1
 var _warp := ""
 var _session := ""
 var _open := ""
+var _lau_qing := ""  ## --lau-qing=none|blocked: the mints panel's LAU-QING section previewed in that state (WP 20.13)
 var _scroll := 0  ## --scroll=<px>: the front door's right column scrolled down (to see the lower panels)
 var _toggle := ""
 var _head := ""
@@ -264,6 +265,8 @@ func _initialize() -> void:
 			_open = a.substr(7)
 		elif a.begins_with("--scroll="):
 			_scroll = int(a.substr(9))
+		elif a.begins_with("--lau-qing="):
+			_lau_qing = a.substr(11)
 		elif a.begins_with("--warp="):
 			_warp = a.substr(7)
 		elif a.begins_with("--quality="):
@@ -325,7 +328,13 @@ func _run() -> void:
 			current_scene.venue.call("open_" + _open)  # VenueActions: fuel the land / the bouncers' panel (read-only previews)
 		elif _open == "mints" and current_scene:
 			# Basilica & DO (LEARNINGS §103): read live for --session (view only: nothing can be signed)
-			load("res://scripts/ui/lau_mints_layer.gd").open(current_scene)
+			var ml = load("res://scripts/ui/lau_mints_layer.gd").open(current_scene)
+			if _lau_qing != "":  # --lau-qing=none|blocked: WP 20.13's section as that lookup (PREVIEW; nothing sent)
+				for i in 60:
+					await process_frame
+				var ps = root.get_node("Session").player
+				ml.panel.show_lq_preview({"state": _lau_qing, "lau": String(ps.lau).to_lower() if ps else "", "qing": "",
+					"block": int(ps.block) if ps else -1, "why": "ForbiddenToken: the token's owner has barred it on MAP" if _lau_qing == "blocked" else ""})
 		elif _open == "holdings" and current_scene and current_scene.has_method("_open_you"):
 			current_scene.call("_open_you")  # the Esc menu's You, with "Where to keep it" unfolded (HoldingsPanel)
 			for i in 10:

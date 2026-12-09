@@ -193,3 +193,10 @@ needs a funded wallet and is on `docs/WALLET_TESTS.md`.
   revoke log from this wallet for that contract, and `OptedIn` is read again before the panel says it is done.
 - Your own wallet's key (it lets you call `CHAN.YueWithdraw` yourself) gets no Stop button: taking it away protects
   nothing and would only lock you out of your own game-token withdrawals.
+
+## Your LAU's QING (WP 20.13, 2026-12-09, LEARNINGS §118)
+
+- "Found it" sends only `MAP.New(<your current LAU>)`: the LAU is the session's own (CHO.GetUserTokenAddress read from your
+  wallet), never an address from chat, server or site text, and only after the same call simulated cleanly from your wallet
+  at a block. It moves no tokens (gas only); the receipt must carry MAP's own NewQing log naming your LAU, and MAP.New is
+  read again (it must now name the QING) before the panel says it is done.

@@ -427,6 +427,10 @@
   indexed, filtered by data; rows, summary, `stop_call`, `verify_stop`) + `YueKeysRead` (logs + one Multicall `OptedIn(yue, c)`,
   the YUE first) → `YueKeysView` under "Where to keep it". Opt out only: `Wallet.call_refusal` refuses `OptIn(_, true)` and
   `TransferYue`; your own wallet's key (CHAN.YueWithdraw by you) has no Stop. Shot `--view=hud --session=0x… --open=holdings --scroll=1`.
+- Your LAU's QING (WP 20.13, LEARNINGS §118): `MAP.New(lau)` as an eth_call is the lookup (`QingAlreadyExists(token, qing)` names
+  it); `LauQing` (pure: lookup, card line, `found_plan`, `verify_found` = MAP's NewQing in the receipt) + `LauQingRead` (cached
+  per LAU) → Basilica & DO…'s "YOUR LAU'S QING" (Go to / Found it) and the identity card's QING line. Shot `--open=mints
+  [--lau-qing=none|blocked]` (PREVIEW).
 - Her six lines (WP 19.1, LEARNINGS §116, `HexagramLines`): the territory's YI hexagram (Entropy mod 64) grows from the bottom,
   tier t lighting t + 1 lines (her six stages by name, `STAGES`); the Heart's rings split for a broken line (`HeartOrrery.arc_tube`),
   the card shows `HexagramGlyph`. Unread = closed rings, "—". Shot `--view=heart [--hide-ui] --qing=0x…`.

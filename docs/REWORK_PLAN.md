@@ -560,7 +560,7 @@ P16 [x] 16.1 [x] 16.2 [x] 16.3 [x] 16.4   (2026-12-08; finish the loops)
 P17 [x] 17.1 [x] 17.2 [x] 17.3 [x] 17.4 [x] 17.5 [x] 17.6 [ ] 17.7 [x] 17.8 [x] 17.9 [x] 17.10   (2026-12-08; her forms, played: docs/DESIGN_HER_FORMS_2026-12-08.md)
 P18 [x] 18.1 [x] 18.2 [x] 18.3 [x] 18.4 [x] 18.5 [x] 18.6   (2026-12-09; the "Not yet"s of Phases 15–17, by what they give players)
 P19 [x] 19.1   (2026-12-09; her six lines = the six tiers, from the Whisper hearing: docs/RESEARCH_WHISPER_2026-12-09.md)
-P20 [ ] 20.1 [x] 20.2 [ ] 20.3 [ ] 20.4 [ ] 20.5 [ ] 20.6 [ ] 20.7 [ ] 20.8 [ ] 20.9 [ ] 20.10 [ ] 20.11 [ ] 20.12 [ ] 20.13 [ ] 20.14 [ ] 20.15 [ ] 20.16   (proposed 2026-12-09; what her files still hold: docs/DESIGN_GAPS_2026-12-09.md)
+P20 [ ] 20.1 [x] 20.2 [ ] 20.3 [ ] 20.4 [ ] 20.5 [ ] 20.6 [ ] 20.7 [ ] 20.8 [ ] 20.9 [ ] 20.10 [ ] 20.11 [ ] 20.12 [ ] 20.13 [x] 20.14 [ ] 20.15 [ ] 20.16   (proposed 2026-12-09; what her files still hold: docs/DESIGN_GAPS_2026-12-09.md)
 MT  [x] plays minted, not spent   (2026-12-09, the user's call; LEARNINGS §115: a ticket = the wallet's AFFECTION.Upsilon(code, false), gas only)
 ```
 
@@ -1024,7 +1024,8 @@ deployed contracts' unused calls, for what the game lacks. Order: 20.1, 20.13, 2
 - **20.12 Small truths** [ ]. The red foils' morphology lines and home banks (correcting `QfnAnatomy`'s header);
   `OrganismSignature` her count or biology, said which; this land's hexagram ball lit; a Capital's planetary ring;
   the shruti names; her Velella pad names.
-- **20.13 Your LAU's QING** [ ]. `MAP.New(lau)` as a call reverts `QingAlreadyExists(token, qing)` when one exists: the
+- **20.13 Your LAU's QING** [x] (2026-12-09: `LauQing`, `LauQingRead`, a section in Basilica & DO… and the card's
+  QING line; LEARNINGS §118). `MAP.New(lau)` as a call reverts `QingAlreadyExists(token, qing)` when one exists: the
   identity card's line names it (block); without one, "Found it" (simulate → sign → receipt → `NewQing` → registry →
   re-read). Then `DO.Take` and the founder's venue panel open.
 - **20.14 Your journal** [ ]. Your SHIO's own `LogEvent` lines from the LAU's birth block (`LauFinder`), each with block

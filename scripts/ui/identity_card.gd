@@ -289,6 +289,32 @@ func _fill_heads(w: String, ps: PlayerState) -> void:
 
 signal holdings_toggled(open: bool)
 
+var _lq_asking := ""  ## the LAU whose MAP.New lookup is on its way (WP 20.13)
+var _lq_failed: Dictionary = {}  ## the last lookup that did not answer (shown as "—")
+
+
+## "QING   your LAU's: Name (MAP, block N)" from LauQingRead's cache; the first time, asks MAP and draws again.
+func _lau_qing_line(ps: PlayerState) -> String:
+	if not ps.has_lau():
+		return "QING   — (made over a LAU: none yet)"
+	var l := LauQingRead.cached(ps.lau)
+	if not l.is_empty():
+		return LauQing.card_line(l, String(Registry.get_territory(String(l.get("qing", ""))).get("name", "")))
+	if String(_lq_failed.get("lau", "")) == ps.lau.to_lower():
+		return LauQing.card_line(_lq_failed)  # "QING   — (why)": asked again from Basilica & DO…
+	if _lq_asking != ps.lau:
+		_lq_asking = ps.lau
+		_ask_lau_qing(ps.wallet, ps.lau)
+	return "QING   your LAU's: asking MAP…"
+
+
+func _ask_lau_qing(wallet: String, lau: String) -> void:
+	var l: Dictionary = await LauQingRead.read(wallet, lau)
+	_lq_asking = ""
+	_lq_failed = l if String(l["state"]) == "unread" else {}
+	if is_inside_tree() and visible and Session.player != null and Session.player.lau == lau:
+		refresh()
+
 
 ## Unfolds (or folds) the holdings panel under the card; `on` forces a state (tool shots).
 func toggle_holdings(on: int = -1) -> void:
@@ -387,6 +413,7 @@ func refresh() -> void:
 	var trail_line := Journey.card_line(JourneyBook.current(w), JourneyBook.past(w), ControlsHelp.key_of("journey"))
 	trail_line += "\n" + _season_line(w, ps.block)
 	trail_line += "\n" + LauMints.card_line(ps)
+	trail_line += "\n" + _lau_qing_line(ps)
 	_lines.text = "wallet %s\nLAU    %s\nYUE    %s\nSoul %s · Aura %s\n%s\n%s\n%s\n%s\nblock %d" % [
 		AccessGates.short(w), AccessGates.short(ps.lau) if ps.has_lau() else "— (none registered)", AccessGates.short(ps.yue) if ps.has_yue() else "— (not started)",
 		ps.soul if ps.soul != "" else "—", ps.aura if ps.aura != "" else DeepField.aura(w), side_line, trait_line, larva_line, trail_line, ps.block]

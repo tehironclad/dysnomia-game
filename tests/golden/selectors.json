@@ -1,6 +1,7 @@
 {
  "selectors": {
   "New(string,string)": "0x8c6dc5ec",
+  "New(address)": "0xddb59200",
   "Username(string)": "0xc6bf2b65",
   "Enter(address)": "0x37a2e752",
   "Start(address,string,string)": "0x78519019",
@@ -130,7 +131,11 @@
   "MarketRateNotFound(address)": "0x90b23441",
   "OnlyGameTokens(address)": "0xd65928ec",
   "BouncerUnauthorized(address,address,address)": "0xb6c14f53",
-  "PlayerMustOptIn(address,address,address)": "0xc1186d56"
+  "PlayerMustOptIn(address,address,address)": "0xc1186d56",
+  "QingAlreadyExists(address,address)": "0xc0136ba1",
+  "DerivativeQing(address,uint256)": "0xeac9c52c",
+  "ForbiddenToken(address)": "0x1e7c09c7",
+  "OwnableInvalidOwner(address,address,address)": "0xd80c0864"
  },
  "topics": {
   "LogEvent(string,uint64,uint64,string)": "0xb916a3aaef1d0f80cd78f5fca0067f557f3db4a63748929d2e5e8d0014549374",

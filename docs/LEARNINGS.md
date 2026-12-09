@@ -4196,3 +4196,24 @@ player's own call of `AFFECTION.Upsilon(code, false)`, and the player keeps thei
   reached before. Shot: `--view=hud --session=0x… --open=holdings --scroll=1` (scrolls to the keys once read).
 - Tests: `tests/test_yue_keys.gd` (real logs: parse, history, rows incl. before-YUE and own-wallet, summary, the stop call
   and the wallet's refusals, verify_stop, the error's words).
+
+## 118. Your LAU's QING (2026-12-09, WP 20.13)
+
+- **MAP.New(address token)** (0xddb59200, MAP 0xd3a7…dA75): anyone may call it; it makes the token's one QING ("[token
+  name] QING", symbol "q" + the token's), the caller becomes its staff, the token's `owner()` an owner, CHO an owner; Waat =
+  CHO.Luo() × the offset (so GWAT = false). The site's contract guide (`data/contract-guide/territory.js`) has the steps.
+- **A free lookup**: as an eth_call from the wallet, on a token that has a QING it reverts `QingAlreadyExists(token, qing)`
+  (0xc0136ba1), which names it; on a LAU without one it goes through (≈ 3.6M gas, nothing sent). Live, 2026-12-09: every
+  one of the 17 opt-in wallets with a LAU already has one (e.g. 0xcf3e…afec's LAU 0x9847…d7b9 → s⊕vereign QING
+  0xc0e7…e023); the gaps survey found 50 of 57 known players' LAUs with one. The other refusals now have words:
+  `DerivativeQing(token, Waat)` 0xeac9c52c (the token is a QING), `ForbiddenToken(token)` 0x1e7c09c7,
+  `OwnableInvalidOwner(origin, owner, what)` 0xd80c0864 (owner() = 0x0, e.g. CROWS).
+- **The rule** (`LauQing`, pure): `lookup` → has / none / blocked / unread. Unread is any failed read, an unknown revert, or
+  a QingAlreadyExists about another token: never "none". `found_plan` only from "none" for the same LAU. `verify_found`
+  needs MAP's own `NewQing(QING, Integrative, Waat)` log (all in data) naming this LAU in the receipt.
+- **Where**: Basilica & DO… (`LauMintsPanel`), a "YOUR LAU'S QING" section over Basilica: the QING by name + "Go to …"
+  (`Warp.to`), or "Found it" (two clicks) → simulate → sign → receipt (NewQing checked) → `Registry.catch_up()` →
+  MAP.New re-read (now naming it) → DO's rows re-read (Take for it) → `Session.refresh`. The identity card's line
+  "QING   your LAU's: … (MAP, block N)" (`LauQingRead.cached`, asked once a run per LAU; a failed ask shows "—").
+- Shots: `--view=hud --session=0x… --open=mints`; `--lau-qing=none|blocked` previews that section (marked PREVIEW).
+- Tests: `tests/test_lau_qing.gd` (the real revert, a clean call, never a guess, the receipt, the errors' words).
