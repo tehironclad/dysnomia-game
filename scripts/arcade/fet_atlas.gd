@@ -7,9 +7,18 @@ extends RefCounted
 ## trigrams, its EDO-22 step (0–21), its Work (μJ), its Rec triple and its guardian's tube.
 ## Her ATLAS also hands the cards round the 18 organisms: card n → organism (n − 1) mod 18 + 1 (a second rule of hers,
 ## separate from the badges). Pure: no nodes, no chain.
+## Her identifier grammar (WP 20.9, Vol. I "Canonical ATLAS Identifier Grammar": ATLAS_P{00..11}_{L0..L9}_{YI00..63}_{D1..D7}
+## _{DomainStem}_{LispOp}_S{0001..5790}), printed on every card, gives each its galvanic duality D1–D7, whose stem is one of
+## her seven engines (826–828 cards each), and its LISP verb (CAR 917, CDR 518, CONS 528, EVAL 940, APPLY 512, QUOTE 902,
+## LAMBDA 530, DEFUN 943); its 3AC wiring gives its half, WMQ 30 'a' (Zorse) or 32 'd' (Turtle), 2,895 each; its guardian
+## line names one of four guardians in Japanese, which go with the four tubes.
 
 const PATH := "res://assets/data/fet_atlas.json"
 const GLYPH := {"plant": "❖", "machine": "◈", "animal": "▲", "fungal": "✦"}
+## Hers: the duality's stem, D1…D7 (index 0 unused), as her identifiers print them.
+const STEMS := ["", "Perkins", "Gurney", "Armstrong", "Wheatstone", "Saxton", "Ruthven", "Jannah"]
+const VERBS := ["CAR", "CDR", "CONS", "EVAL", "APPLY", "QUOTE", "LAMBDA", "DEFUN"]
+const HALVES := {"a": "Zorse", "d": "Turtle"}  ## hers: WMQ(30 'a') and WMQ(32 'd') on the 3AC wiring
 
 static var _rows: Array = []
 static var _fields: Array = []
@@ -41,7 +50,7 @@ static func card(n: int) -> Dictionary:
 	var out := {}
 	for i in _fields.size():
 		out[_fields[i]] = row[i]
-	for k in ["n", "uc", "yi", "edo", "work"]:
+	for k in ["n", "uc", "yi", "edo", "work", "duality"]:
 		if out.get(k) != null:
 			out[k] = int(out[k])  # JSON numbers arrive as floats
 	if out.get("rec") is Array:
@@ -104,3 +113,53 @@ static func local(record: Dictionary) -> Dictionary:
 		return {}
 	var parts := yi_parts(String(card(int(cards[0])).get("yi_name", "")))
 	return {"yi": int(yi), "name": String(parts[0]).strip_edges(), "gloss": String(parts[1]).strip_edges(), "cards": cards}
+
+
+## Her engine (EngineSim.ENGINES index) for a duality: the engine whose name or formula carries the stem (Saxton, Ruthven,
+## Jannah, Wheatstone, Gurney, Armstrong, Perkins); -1 outside D1–D7.
+static func engine_of(duality: int) -> int:
+	if duality < 1 or duality > 7:
+		return -1
+	var stem: String = STEMS[duality]
+	for i in EngineSim.ENGINES.size():
+		var e: Dictionary = EngineSim.ENGINES[i]
+		if String(e["name"]).contains(stem) or String(e["formula"]).contains(stem):
+			return i
+	return -1
+
+
+## The duality of her engine i (the inverse of engine_of); 0 when none.
+static func duality_of_engine(i: int) -> int:
+	for d in range(1, 8):
+		if engine_of(d) == i:
+			return d
+	return 0
+
+
+## A land's home suit: the duality of the engine that stands in it (EngineSim.engine_for its hexagram); 0 unread.
+static func home_suit(yi) -> int:
+	if yi == null:
+		return 0
+	return duality_of_engine(EngineSim.engine_for(int(yi)))
+
+
+static var _by_half := {}
+
+
+## Her cards of a half ("a" Zorse, "d" Turtle), as card numbers in order.
+static func of_half(h: String) -> Array:
+	_load()
+	if _by_half.is_empty() and not _rows.is_empty():
+		var at := _fields.find("half")
+		for r in _rows:
+			var k := String(r[at]) if at >= 0 and r[at] != null else ""
+			if not _by_half.has(k):
+				_by_half[k] = []
+			_by_half[k].append(int(r[0]))
+	return _by_half.get(h, [])
+
+
+## "D2 Gurney" for a card (her duality and its stem), "—" when the card has none.
+static func suit_text(c: Dictionary) -> String:
+	var d := int(c.get("duality", 0)) if c.get("duality") != null else 0
+	return ("D%d %s" % [d, STEMS[d]]) if d >= 1 and d <= 7 else "—"

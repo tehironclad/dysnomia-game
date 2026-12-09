@@ -4620,3 +4620,33 @@ The site's `lib/seven-colours.js` changed first (entropy-ai-pulse, same branch n
   --scroll=N`.
 - **Tests.** `tests/test_brood.gd`, on `tests/golden/instars.json` (three wallets' `RING.Eta()` answers as the node gave
   them).
+
+## 129. The ATLAS's own suits (2026-12-09, WP 20.9)
+
+- **Hers** (The QFNs Book, Vol. I, "Canonical ATLAS Identifier Grammar":
+  `ATLAS_P{00..11}_{L0..L9}_{YI00..63}_{D1..D7}_{DomainStem}_{LispOp}_S{0001..5790}`). It is printed on every card, e.g.
+  `ATLAS_P00_L0_YI08_D2_Gurney_Vol1_CONS_S0001`. `tools/fet_atlas.py` now reads five more fields from the book (all 5,790
+  cards have all five; an identifier whose S number is not the card's own is not taken):
+  - `duality` D1–D7 and its `stem`, one stem per duality (826–828 cards each): D1 Perkins, D2 Gurney, D3 Armstrong,
+    D4 Wheatstone, D5 Saxton, D6 Ruthven, D7 Jannah. These are her seven engines (`EngineSim.ENGINES`, matched by name
+    or formula: `FetAtlas.engine_of`).
+  - `verb`, her LISP op: CAR 917, CDR 518, CONS 528, EVAL 940, APPLY 512, QUOTE 902, LAMBDA 530, DEFUN 943.
+  - `half`, from the 3AC wiring: WMQ(30 'a') Zorse or WMQ(32 'd') Turtle, 2,895 each.
+  - `guardian`, the guardian line's Japanese name. There are four, and they go with the four tubes (水位律動器 with TUP
+    6L6GC, 磁心再生機 with DUG 12AX7, 蒸気調圧弁 with TUN 6550, 憲法反射鏡 with DUS 12AU7). The 11 "FET GALVAN" tubes
+    are spread over all four.
+- **Ours: the ATLAS Duel's rules on them** (`atlas_duel.gd`):
+  - **Suits.** A card's duality is its engine. In a territory, the land's engine (`EngineSim.engine_for` its hexagram;
+    `FetAtlas.home_suit`) is the HOME suit: equal figures go to the home-suit card before the dice. Unread = no home suit.
+  - **Verbs.** Your card's verb acts when you play it:
+    - CAR reads her Rec by its first figure only (the stator), CDR by its last two (the rotor), on both cards (the wound
+      gap scales: 2 and 20);
+    - CONS pairs (a win takes two more cards and scores the round again);
+    - QUOTE freezes a lost round (no wound);
+    - EVAL, APPLY, LAMBDA and DEFUN are shown and do nothing here.
+  - **Halves.** You play her Zorse half (or your land's hexagram, as before); the ATLAS plays her Turtle half. Her Ssang
+    for two (Zorse 30 'a' vs Turtle 32 'd', Vol. I:319–335) stays in the backlog.
+  - A card's foot shows "D2 Gurney · CONS", with "HOME" on the land's suit.
+- **Tests.** `tests/test_fet_atlas.gd`: FET-0001 and FET-0002 as printed, the counts, the halves, the engines one to one,
+  and each verb's action on real cards.
+- **Shot.** `--scene=res://scenes/places/arcade_place.tscn --dive=atlas_duel --dive-phase=inside [--qing=0x…]`.
