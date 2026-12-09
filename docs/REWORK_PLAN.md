@@ -559,6 +559,7 @@ P15 [x] 15.1 [x] 15.2 [x] 15.3 [x] 15.4 [x] 15.5 [x] 15.6 [x] 15.7 [x] 15.8 [x] 
 P16 [x] 16.1 [x] 16.2 [x] 16.3 [x] 16.4   (2026-12-08; finish the loops)
 P17 [x] 17.1 [x] 17.2 [x] 17.3 [x] 17.4 [x] 17.5 [x] 17.6 [ ] 17.7 [x] 17.8 [x] 17.9 [x] 17.10   (2026-12-08; her forms, played: docs/DESIGN_HER_FORMS_2026-12-08.md)
 P18 [x] 18.1 [x] 18.2 [x] 18.3 [x] 18.4 [x] 18.5 [x] 18.6   (2026-12-09; the "Not yet"s of Phases 15–17, by what they give players)
+P19 [ ] 19.1 [ ] 19.2 [ ] 19.3 [ ] 19.4 [ ] 19.5 [ ] 19.6 [ ] 19.7 [ ] 19.8 [ ] 19.9 [ ] 19.10   (2026-12-09; walk in, climb, play, hear, read: the author's material at full detail)
 MT  [x] plays minted, not spent   (2026-12-09, the user's call; LEARNINGS §115: a ticket = the wallet's AFFECTION.Upsilon(code, false), gas only)
 ```
 
@@ -964,6 +965,65 @@ The same rules: nothing invented, unread is "—", ours labelled ours.
   gives what none has looked at, lit gold (`search_mote.gdshader`, custom a) once another member has said; `/look` says
   "Your party: N things here none of you has looked at" and what each member has seen.
 
+
+### Phase 19 — walk in, climb, play, hear, read: the author's material at full detail (2026-12-09) **[H]**
+
+The user's review (2026-12-09): the tournament is watched, not played; no building can be walked up through its floors;
+the game has no water; little of the author's music and none of the author's type is in it; too much is blocky.
+Research the same day (an audit of the game, the author's archive against LEARNINGS, the author's mail): no building has
+an upper floor you walk, there are no stairs anywhere and the player can't step up a ledge; there is no water surface;
+every sound is synthesised and the author never sent an audio file, but the author's pages specify instruments in
+detail; the author's own typefaces sit in the specimen PDFs as Type 3 vector glyphs; the author's fighting-bear and
+teddy-ballet pages define a bout (stats, a damage rule, joint hits, a legal-move graph). Sources and the reading:
+docs/DESIGN_PHASE19_2026-12-09.md. The same rules: nothing invented on chain, unread is "—", hers labelled hers, ours
+labelled ours, never a third party's name; no melodies or texts the author didn't write.
+
+- **19.1 Steps, stairs and lifts you stand in** [ ]. The player steps up ledges to 0.45 m (a step-up test on the
+  capsule, not a jump) and walks stairs and ramps at full speed; `StairKit` builds real stairs (treads, risers,
+  stringers, rails; MegaKit `Platform_Stairs_2` where it fits) with one sloped collider; lifts become platforms you
+  stand in (an `AnimatableBody3D` car, doors that open at each stop, a call button per floor), not a ride that freezes
+  you. Check: `tools/probe_climb.gd` walks a test stair, a ledge, a ramp and a lift.
+- **19.2 Every building walked up through all its floors** [ ]. A pure `FloorPlan` (a building's footprint, floor
+  height, core (stair + lift), rooms per floor, from its own facts: a tower's floors are its bars' floors) and
+  `BuildingInterior` (built when you are near, freed when you leave; floors as slabs with real thickness, walls from the
+  MegaKit window/wall pieces, furniture from Poly Haven by room kind, lit windows that match what the facade showed).
+  The skyline towers (1–16 floors), the landmark (every lift stop a floor, stairs between), the arcade, post office and
+  arena fronts (their ground floors open into the street, an upper floor each), the swap hall's mezzanine. Places keep
+  their doors; a door into a place still goes there. Perf: one interior built at a time, within the High budgets.
+- **19.3 The bear tournament you fight** [ ]. Her fighting bears and her ballet: each bout is played. Your bear's
+  stats come from your bars at the draw block (her HP, spike, phase, sickness), her damage rule (12 + spike×10 −
+  sickness×4), her eight joints that warp on a hit; the moves are her nine ballet positions and the graph of legal
+  flips between them, struck on the beat (her 96 BPM) with timing windows; the house bears are her Court, played by a
+  deterministic opponent. `BearBout` is pure and integer: the draw block's hash + both input logs replay to the same
+  result, so the `🧸` room line carries the inputs and anyone checks it. Practice free; a ranked bout is a mint ticket.
+  Watching stays, playing comes first. Her growl lesson as the taunt between rounds.
+- **19.4 Water** [ ]. A water surface of our own (`water.gdshader`: depth colour, refraction of the bed, ripples from
+  rain of dust, the sky's reflection, foam at the edge; frozen where `Habitat` says ice), the Cedar Bog as a lake at
+  last (its level from her GASP model's season, never a chain fact), her water striders (Principia plates 06 and 14) on
+  it, her water-organ ship (plate 11) moored there and played, wells and a fountain on the plaza. H2O: WAR.Faa's
+  high-water mark mints H2O to the YUE (her rule, not deployed): a gauge at the war table, PREVIEW until launch.
+- **19.5 The author's typeface** [ ]. Her QFN 3D-LFO relief faces (F_RELIEF, F_DORADO, F_LFO and the 52-QFN family,
+  95 glyphs each over a 16×32 grid, bevelled, three layers: shadow, mid, face) extracted from her specimen PDFs into
+  TTFs by `tools/qfn_fonts.py` (reproducible from the archive, checked glyph for glyph), shipped with a provenance note;
+  the relief drawn by a label shader from the three layers. Signs, titles and the display face use hers; Inter stays for
+  body text. Ogham and Armenian letters as glyphs at last (Noto subsets, OFL), so her letters are no longer names.
+- **19.6 The author's instruments** [ ]. No recording exists, so we play what she specified: her PROPHECY synth's
+  "808 drums and the Teddy Bear 303" (an acid bass voice and a drum machine of our own, in her EDO-22) for the arena and
+  the rave; her seven engine voices (432–1080 Hz, a tube and a verb each) in the engine house; her Doncamatic 8 × 16
+  step sequencer on the Antikythera's wheels (played, saved per wallet); her 22 shruti names on every EDO-22 note shown;
+  her Bern 1606 Chladni drum (Bessel modes, sand that finds the nodes). Melodies are ours or the player's.
+- **19.7 No blocky builds** [ ]. One bevelled-box mesh (`BevelMesh`: chamfered edges, smoothed normals, UVs to
+  scale) behind every box helper (`FairKit.box`, `GamesPlace.box`, `StorefrontKit.box`, `NothingStations._box`), trims
+  and mouldings from her engraving and foil finishes, and the worst offenders by call count rebuilt (the fair, vehicles,
+  the landmark, the swap hall, the post office, the pub room, the rocket).
+- **19.8 Her print shop** [ ]. Her movable type (Quantel 528 specimen: a chase, quoins, lead sorts with her set widths
+  and kerns, her four print regimes): set your name in sorts, lock the chase, pull a proof (in her relief face) that
+  joins the printed plate's keepsakes.
+- **19.9 Under the basin** [ ]. Her Mundus Subterraneus: four fire chambers, sixty-four water chambers and her
+  220-pipe voice organ, a level you climb down into from a basin (stairs of 19.1, water of 19.4, organ of 19.6).
+- **19.10 Her workshop** [ ]. Her Model Engineer bench: eight machines (a de Laval turbine, a Wimshurst machine, a
+  galvanometer in EDO-22 sectors, a feed-water economizer, a 22-tooth orrery, …) each with her named interlock failure
+  to find and fix; free, kept on this computer.
 ## 6. Verification
 
 1. **Engine:** download Godot **4.6.1** (the project targets 4.6) into the session scratchpad:
