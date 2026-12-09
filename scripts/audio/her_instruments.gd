@@ -5,7 +5,10 @@ extends RefCounted
 ## Hers (verified in her files):
 ## - Her Doncamatic grid (TSVOS Vol. 4:193–204, "AuncientDoncamaticMatrix: 8 x 16 = 128"): TRACKS 0..7 are her eight
 ##   Srung-ma #244..#251 (the game's RimGuardians, in her order), STEPS 0..15 are "16 QFN Pins"; each row as she wrote it,
-##   each with its tube: TUP/6L6GC (tracks 0–1), TUN/6550 (2–3), DUG/12AX7 (4–5), DUS/12AU7 (6–7).
+##   each with its tube: TUP/6L6GC (tracks 0–1), TUN/6550 (2–3), DUG/12AX7 (4–5), DUS/12AU7 (6–7). Her files disagree
+##   on the banks: her litho plate proof writes "Rhab1:TUP/West … Rhab4:DUS/North", while her Doncamatic names track 0
+##   "#244 Gzhi-rtsa" and her Srung-ma list stands Gzhi-rtsa at pins 1 & 2 (north). We follow the Doncamatic and the
+##   Srung-ma list (each row at its daemon's own pads), so TUP sounds from the north (LEARNINGS §122, 2026-12-09).
 ## - Her four voices (QFN Vol. III:51645–51715, the Bionika Prophecy synthesizer / Organon): TUP a high-side windchest
 ##   source on the 16', 5-1/3' and 8' foundation registers; TUN a low-side siphon with a Vox Humana filter; DUG a
 ##   germanium ring modulator (Hypobar × Epibar); DUS the Plein Jeu full organ, 1V/Oct → EDO-22.

@@ -1611,7 +1611,7 @@ and a SHIO (Rod + Cone) fills the pads exactly: 4 banks × Rod and Cone × input
 game): `entropy-ai-pulse/docs/QFN_ROOT_DESIGN.md`; the site's kernel `lib/qfn-reactor.js` (`/package`); ours
 `QfnReactor` (a port, golden-checked). P = MotzkinPrime = 953,467,954,114,363.
 
-| Bank | Side · role | Verb (her 2026-11-30 emails) | Pins: Rod in, Rod out, Cone in, Cone out | Check |
+| Bank | Side · role | Verb (hers: 2026-11-30 emails) · call (ours for rsm and msr, see below) | Pins: Rod in, Rod out, Cone in, Cone out | Check |
 |---|---|---|---|---|
 | rsm · GWAT 71,280 | north · rotor (GT) | Join · `QING.Join(LAU)` | 1–4 Signal, Channel | Tune: `Channel = Base^Signal mod P` |
 | mtr · YUE 22,528 | east · rotor (GT) | Start · `SEI.Start` | 5–8 Element, Dynamo (`SHA.Dynamo()`) | Bond: `Dynamo = Base^Signal mod Element`; Element 0 fails |
@@ -1619,6 +1619,8 @@ game): `entropy-ai-pulse/docs/QFN_ROOT_DESIGN.md`; the site's kernel `lib/qfn-re
 | msr · LAU 9,152 | west · stator (GE) | Enter · `CHO.Enter(LAU)` | 13–16 Secret, Coordinate | Polarize: `Pole = Base^Secret mod P` when Pole ≠ 0; Bond() zeroes Pole, so then Conjugate's key `Coordinate = (Base^Secret_other)^Secret_self mod P` |
 | Pin 0 · 유 | the die paddle | — | Base, Identity, Foundation | Foundation: `Foundation = Base^Identity mod P`; Form: `Base = Contour_other^Secret_self mod P` |
 | (inputs) | east + south | — | Element, Chin (+ Charge) | Saturate: with the other pole's Foundation Fo and Channel Co, `Charge = Co^Id + Fo^Sig`, `Chin = Fo^Id + Fo^Sig`, `Element = Chin + Co^Id` (each term mod P); Balance: Rod and Cone equal on Base, Element, Coordinate, Charge |
+
+**The calls on rsm and msr are ours** (corrected 2026-12-09, docs/RESEARCH_AUNCIENT_LEDGER_2026-12-09.md §2). Her folio 113 p.1: "__start/msr = VOID.Enter | _start/mrt = CHOA.Play | _main/mtr = SEI.Start | start/rsm = CHO:Join"; her email: "Enter() on the void contract", "Join() on the CHO contract". CHO has no Join, so the site intake chose `QING.Join(LAU)`; for Enter it chose `CHO.Enter(LAU)` (what binds a LAU) over her `VOID.Enter()`, whose effect is not yet read. `QfnPackage.BANKS[*].her_call` keeps hers; the package's Inspector prints both. Play and Start are hers as written.
 
 **Two states, read from Pole** (her SHA `02_sha.sol` and SHIO `Generate`, as the site's `lib/dysnomia/simulator.js` ports
 them): `Generate` runs Form, Polarize, Conjugate, Conify and Saturate (each pole with the other's Foundation and Channel),
@@ -4335,6 +4337,7 @@ player's own call of `AFFECTION.Upsilon(code, false)`, and the player keeps thei
   plates. Nothing clips. Shot of a plate: `--view=srungma:k --qing=0x…`.
 - Tests: `tests/test_her_instruments.gd` (her rows, the real package's pads, the Bessel ratios, the drum's energy at its
   second mode, every voice sounds, the step clock).
+- **Her files disagree on the banks** (2026-12-09, docs/RESEARCH_AUNCIENT_LEDGER_2026-12-09.md §2). Her litho composite plate proof: "Rhab1:TUP/West", "Rhab2:TUN/East", "Rhab3:DUG/South", "Rhab4:DUS/North"; her Taichi files make TUP LAU's (west) and DUS GWAT's (north). Her Doncamatic (Vol. 4:197) and her Srung-ma list (#244 Gzhi-rtsa at pins 1 & 2) put TUP on the north. The game follows the Doncamatic and the list; on a land with GWAT() 0 the silent voice is TUP (by her plate it would be DUS).
 
 ## 123. Your bear wakes (2026-12-09, WP 20.4)
 

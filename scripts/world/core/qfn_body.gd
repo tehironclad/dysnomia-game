@@ -493,8 +493,10 @@ func _register() -> void:
 		package.id, package.pkg.name, package.pkg.what, str(package.pkg.p), package.material, package.laminate,
 		package.balance.rotor, package.balance.stator])
 	for b in package.banks:
-		lines.append("%s %s · %s · %s %s · fed by %s: %s · pads %s" % [
-			String(b.side).to_upper(), b.proc, b.family, b.verb, b.call, b.src,
+		var her_call := String(b.get("her_call", ""))
+		lines.append("%s %s · %s · %s %s%s · fed by %s: %s · pads %s" % [
+			String(b.side).to_upper(), b.proc, b.family, b.verb, b.call,
+			(" (the call is ours; hers: %s)" % her_call) if her_call != "" else "", b.src,
 			"—" if b.value == null else str(b.value), "—" if b.levels == null else str(b.levels)])
 	var her := QfnAnatomy.line(int(package.pkg.k))
 	if her != "":

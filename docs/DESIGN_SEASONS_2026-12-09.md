@@ -75,10 +75,10 @@ deployer's nonce moves.
 
 Each WP says what it gives a player. The order is the build order.
 
-- **21.0 Her corrections** (from the ledger). Two labels and one join:
-  - the msr and rsm calls are ours (hers: `VOID.Enter`, "CHO:Join");
-  - TUP and DUS sound from her plate's banks: each Doncamatic row plays at the Srung-ma of its tube's bank.
-  - *Gives:* her own sources kept, nothing claimed for her that isn't hers.
+- **21.0 Her corrections** (from the ledger):
+  - the msr and rsm calls are labelled ours (hers: `VOID.Enter`, "CHO:Join");
+  - her files' disagreement on TUP/DUS's banks is recorded (the game keeps her Doncamatic and Srung-ma list).
+  - *Gives:* nothing claimed for her that isn't hers.
 - **21.1 The next rising.** `TownRise` (pure: total, tier, next threshold, gap, Ω, Su needed, the fuel that would cut it,
   "no fuel"; BigInt) + `TownRiseRead` (Ω and the board at one block; shared with `Opportunities`).
   - Shown on the Heart's sign, as the HUD tracker's top line, and on the compass.

@@ -60,15 +60,16 @@ docs/DESIGN_SEASONS_2026-12-09.md (Phase 21).
      and in the package's Inspector text.
    - What `VOID.Enter()` does on chain is not yet read.
    - Folio 119 p.2 contradicts itself: "LAU -> VOID.Enter()" in its title, "LAU … Calls Eta.Enter()" in its body.
-2. **Her TUP and DUS voices sound from the other banks.**
+2. **Her files disagree on which bank TUP and DUS sound from.** The game is unchanged; both readings are recorded.
    - Her litho composite plate proof (`auncient_litho_composite_plate_proof.eps` l.298–313): "Rhab1:TUP/West",
      "Rhab2:TUN/East", "Rhab3:DUG/South", "Rhab4:DUS/North". Her Taichi files agree: TUP is LAU's (west), DUS is GWAT's
      (north).
-   - The game joined her Doncamatic rows to her Srung-ma in order (row k at Srung-ma #244+k). That join was ours, and
-     it put TUP on the north pads and DUS on the west.
-   - Her Srung-ma list (#244 at pins 1–2) and her rows stay as she wrote them. Only our join changes: each row now
-     sounds at the Srung-ma of its tube's bank (WP 21.0).
-   - So on a land whose GWAT() is 0, the silent voice is DUS, her Plein Jeu, as her plate has it.
+   - Her Doncamatic (TSVOS Vol. 4:197) labels "Track 0 (#244 Gzhi-rtsa) … (TUP/6L6GC)". Her Srung-ma list (notebook
+     `kronecker_graphs…` §7) puts GZHI_RTSA at "pins 1 & 2", the north bank. So TUP on the north is hers too.
+   - Two readers called the game's pairing "ours". Checked here: it is hers, from two files.
+   - The game follows the Doncamatic and the Srung-ma list, which put a row at each daemon's own pads. It does not
+     follow the plate, a print's legend.
+   - On a land whose GWAT() is 0, the silent voice is therefore TUP. By her plate it would be DUS.
 3. **One file swaps two banks.**
    - Folio 108, `.tex` l.12: "4Stroke(msr/LAU,mrt/QING,mtr/GWAT,rsm/YUE=68)".
    - Her QFN.md and the game have mtr = YUE and rsm = GWAT.
