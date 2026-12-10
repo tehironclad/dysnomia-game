@@ -166,6 +166,7 @@ class Peer:
 	var b_daily := TokenBucket.new(NetDaily.SENDER_RATE, NetDaily.SENDER_BURST)  # C_DAILY_* (NetDaily)
 	var b_song := TokenBucket.new(NetJukebox.SENDER_RATE, NetJukebox.SENDER_BURST)  # C_SONG (NetJukebox)
 	var b_dj := TokenBucket.new(NetJukebox.DJ_RATE, NetJukebox.DJ_BURST)  # C_DJ (WP 15.11)
+	var b_ssang := TokenBucket.new(NetSsang.SENDER_RATE, NetSsang.SENDER_BURST)  # C_SSANG (WP 23.4)
 
 
 func _now() -> float:
@@ -423,7 +424,7 @@ func _poll_peer(p: Peer, now: float) -> void:
 		# current clients build the text themselves from nonce + issued and their own host.
 		_send(p, NetProto.json_msg(NetProto.S_WELCOME, {"id": p.id, "nonce": p.nonce, "issued": p.issued, "server": NetProto.login_name(server_name),
 			"v": NetProto.VERSION, "login": NetProto.login_message(server_name, p.host, p.nonce, p.issued), "voice_radius": voice_radius, "boot": boot_id,
-			"features": NetProto.FEATURES + NetBump.FEATURES + NetEvents.FEATURES + NetDaily.FEATURES + NetJukebox.FEATURES + NetParty.FEATURES + NetWatch.FEATURES + WeatherLog.FEATURES + _tg_features()}))
+			"features": NetProto.FEATURES + NetBump.FEATURES + NetEvents.FEATURES + NetDaily.FEATURES + NetJukebox.FEATURES + NetParty.FEATURES + NetWatch.FEATURES + NetSsang.FEATURES + WeatherLog.FEATURES + _tg_features()}))
 		if telegram and telegram.enabled():
 			_send(p, NetTg.history_msg(telegram.history))
 	var n := 0
@@ -608,6 +609,11 @@ func _handle(p: Peer, msg: PackedByteArray, now: float) -> void:
 			_song(p, msg, now)
 		NetJukebox.C_DJ:
 			_dj(p, msg, now)
+		NetSsang.C_SSANG:
+			if not p.b_ssang.take(now):
+				_throttled(p, now)
+				return
+			_ssang(p, NetProto.json_body(msg))
 		NetWatch.C_WATCH:
 			if not p.b_ctrl.take(now):
 				_throttled(p, now)
@@ -1400,6 +1406,26 @@ func _move(p: Peer, b: Dictionary) -> void:
 	var mv := NetProto.json_msg(NetProto.S_MOVE, {"match": mr["id"], "move": e})
 	_to_wallets(mr["players"], mv)
 	_to_watchers(mr, mv)
+
+
+## Ssang's keys (NetSsang, WP 23.4): from a player of a live "ssang" match to the other player, in order, as they came.
+## Not kept and not judged: both machines play a step only with both players' keys (SsangLockstep).
+func _ssang(p: Peer, b: Dictionary) -> void:
+	var c := NetSsang.clean(b)
+	if p.wallet == "" or c.is_empty():
+		return
+	var mr: Dictionary = matches.get(String(c["match"]), {})
+	if mr.is_empty() or String(mr["game"]) != "ssang" or mr["status"] != "live":
+		return
+	var who: int = (mr["players"] as Array).find(p.wallet)
+	if who < 0:
+		return
+	mr["last"] = _unix_ms()  # keys are play: a match being played is not idle
+	c.erase("match")
+	c["match"] = mr["id"]
+	c["by"] = who
+	stats["ssang"] = int(stats.get("ssang", 0)) + 1
+	_to_wallets([mr["players"][1 - who]], NetProto.json_msg(NetSsang.S_SSANG, c))
 
 
 ## Each machine reports what its replay says; when both agree the game is over

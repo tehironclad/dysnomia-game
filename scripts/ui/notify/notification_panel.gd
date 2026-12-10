@@ -12,7 +12,7 @@ extends CanvasLayer
 ## this computer; click a line to go there). Toasts are Alerts' (AlertOverlay), one stack.
 
 const W := 600.0
-const GAMES := ["pool", "cards", "bars"]
+const GAMES := ["pool", "cards", "bars", "ssang"]
 
 var _bell: Bell
 var _away: AwayCard
@@ -368,6 +368,7 @@ func _build_online(b: String) -> void:
 		_button(row, "Pool", func(): _invite(w, "pool"))
 		_button(row, "21", func(): _invite(w, "cards"))
 		_button(row, "Bars", func(): _invite(w, "bars")).tooltip_text = "A Bars Duel: your bars against theirs, both read at the deal block"
+		_button(row, "Ssang", func(): _invite(w, "ssang")).tooltip_text = "Ssang for two: one jets her Turtle, one keeps her Zorse's trap, then swap (for the score, no stake)"
 		_button(row, "Join me", func(): _invite(w, InviteBook.JOIN)).tooltip_text = "Ask them to come to where you are (they travel here if they accept)"
 
 
@@ -376,7 +377,7 @@ func _invite(wallet: String, game: String = "") -> void:
 		game = _game
 	elif game in GAMES:
 		_set_game(game)
-	var err := Invites.invite(wallet, game, _stake.text if game != InviteBook.JOIN else "")
+	var err := Invites.invite(wallet, game, _stake.text if game != InviteBook.JOIN and InviteBook.stakes_ok(game) else "")
 	if err != "":
 		_msg.text = err
 	elif game == InviteBook.JOIN:

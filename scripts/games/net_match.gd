@@ -13,6 +13,9 @@ extends RefCounted
 ##   bars   the Bars Duel across the table (BarsMatch, WP 17.4): the deal block's hash
 ##          and both players' decks read AT that block (BarsRead: needs_decks →
 ##          give_decks); a pick is [stat] and draws the other card from its block.
+##   ssang  her Turtle and Zorse in lockstep (WP 23.4): the keys go between the machines (NetSsang), not into the log;
+##          each machine posts "final" [points 0, points 1, steps, input digest] when its game ends. Both finals equal:
+##          the points decide (equal = a push); different, or a digest of −1 (the machines drifted apart): no result.
 ## Pure (no autoloads: the bot and the server's tests use it too): block hashes are passed in. `m` has the shape of a TableBook match, so
 ## the tables (PoolSeat, CardSeat, GamesPlace) draw it like any other game, plus
 ## {net: true, names, seated, stake_state, stake_ok, end_t, moves}.
@@ -52,7 +55,21 @@ func _init(record: Dictionary = {}) -> void:
 		"seated": [false, false], "stake_ok": [false, false], "stake_state": "proposed" if stake != "" else "none",
 		"end_t": -1, "moves": 0, "room": NetProto.str_of(record.get("room", "")), "door": NetProto.str_of(record.get("door", "arcade"))}
 	_last_move_t = NetProto.int_of(record.get("created", 0))
-	m["game"] = EightBall.new() if m["kind"] == "pool" else (BarsMatch.new() if m["kind"] == "bars" else Duel21.new())
+	if not InviteBook.stakes_ok(String(m["kind"])) and stake != "":  # a score-only game: a stake in the record is none
+		m["stake"] = BigInt.zero()
+		m["stake_text"] = ""
+		m["status"] = "playing"
+		m["stake_state"] = "none"
+	match String(m["kind"]):
+		"pool":
+			m["game"] = EightBall.new()
+		"bars":
+			m["game"] = BarsMatch.new()
+		"ssang":
+			m["game"] = null  # played on each machine (SsangNetRun); the log holds its finals
+			m["finals"] = [[], []]
+		_:
+			m["game"] = Duel21.new()
 	if m["status"] == "playing":
 		_begin(_last_move_t)
 
@@ -302,6 +319,34 @@ func apply(e: Dictionary, block: Dictionary = {}) -> Dictionary:
 			else:
 				_finish(g.winner, t, g.why)
 		return {"ok": true}
+	if m["kind"] == "ssang" and op == "final" and a.size() == 4:
+		if not (m["finals"][who] as Array).is_empty():
+			return {"ok": false, "why": "final already given"}
+		m["finals"][who] = [int(a[0]), int(a[1]), int(a[2]), int(a[3])]
+		_last_move_t = t
+		var f0: Array = m["finals"][0]
+		var f1: Array = m["finals"][1]
+		if f0.is_empty() or f1.is_empty():
+			m["events"].append("%s's game ended" % name_of(who))
+			return {"ok": true}
+		if f0 != f1 or int(f0[3]) < 0:
+			m["status"] = "over"
+			m["push"] = true
+			m["end_t"] = t
+			m["no_result"] = true
+			m["events"].append("the two machines' games drifted apart (step %d): no result" % int(f0[2]) if f0 == f1
+				else "the two machines' games ended differently: no result")
+			return {"ok": true}
+		m["ssang_pts"] = [int(f0[0]), int(f0[1])]
+		if int(f0[0]) == int(f0[1]):
+			m["status"] = "over"
+			m["push"] = true
+			m["end_t"] = t
+			m["events"].append("a draw: %d each" % int(f0[0]))
+		else:
+			var w := 0 if int(f0[0]) > int(f0[1]) else 1
+			_finish(w, t, "%d to %d" % [int(f0[w]), int(f0[1 - w])])
+		return {"ok": true}
 	if m["kind"] == "cards" and (op == "hit" or op == "stand"):
 		var d: Duel21 = m["game"]
 		var r: Dictionary
@@ -357,6 +402,8 @@ func digest() -> String:
 		state = str(Array((m["game"] as EightBall).sim.snapshot()))
 	elif m["kind"] == "bars":
 		state = str((m["game"] as BarsMatch).state())
+	elif m["kind"] == "ssang":
+		state = str(m["finals"])
 	else:
 		state = str((m["game"] as Duel21).hands)
 	return ("%s|%s|%d|%s" % [m["id"], m["status"], winner_index(), state]).sha256_text().left(32)

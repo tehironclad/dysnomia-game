@@ -114,3 +114,12 @@ func duo_stats() -> PackedStringArray:
 	if not match_.over():
 		out.append("LEG %d · P%d PILOTS · %d/%d" % [match_.leg + 1, match_.pilot() + 1, match_.catches, SsangMatch.LEVELS])
 	return out
+
+
+## The match's state as one number (SsangLockstep's check between two machines): the snapped physics, the water, the
+## level, the leg and both scores. Equal on two machines that ran the same inputs.
+func state_hash() -> int:
+	var q := func(v: float) -> int: return int(round(v * 1024.0))
+	var parts := [q.call(x), q.call(y), q.call(vx), q.call(vy), q.call(trap_y), mg, level, int(caught), open_steps,
+		match_.leg, match_.catches, match_.pts[0], match_.pts[1], int(_ending)]
+	return hash(str(parts)) & 0x7fffffff

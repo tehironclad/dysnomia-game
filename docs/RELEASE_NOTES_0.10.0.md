@@ -68,6 +68,10 @@ Every town on the moon rises through tiers as its players' Su add up. This relea
 - **Two at one keyboard:** in the arcade's Ssang cabinet, pick "Ssang for two". One player jets the Turtle (D or →), the
   other holds the Zorse's trap open (A or ←). Two legs over the same three throats, seats swapped. The pilot scores the
   water kept. The keeper scores for opening the trap late but still in time, and pays for a shut trap. The most points wins.
+- **Against a player online:** in the notification panel (N), invite a player who is online to "Ssang". Each of you plays
+  at your own computer with one key: your role's. The game waits for both players' keys before every step, so both
+  computers play the same match. If the two games ever drift apart, the match ends with no result. It's played for the
+  score; there's no stake. To leave, press Esc twice, which concedes.
 
 ## Keeping lamps
 

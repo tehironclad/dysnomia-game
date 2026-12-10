@@ -35,6 +35,7 @@ signal event(ev: Dictionary)                      # NetEvents.S_EVENT, cleaned (
 signal song_requested(wallet: String, name: String, text: String)  # NetJukebox.S_SONG, cleaned
 signal dj_state(state: Dictionary)  # NetJukebox.S_DJ, cleaned (WP 15.11)
 signal party_changed(party: Dictionary)  # NetParty.S_PARTY, cleaned; {} = no party (or not one we are in)
+signal ssang_keys(body: Dictionary)  # NetSsang.S_SSANG, cleaned: the other player's keys {match, by, from, bits, h}
 signal watch_update(body: Dictionary)  # NetWatch.S_WATCH, cleaned: tables, watching, queue, offer, error
 signal tg_line(line: Dictionary)                  # NetTg.S_TG: one Telegram line (an edit replaces its id), cleaned
 signal tg_history(lines: Array)                   # NetTg.S_TG_HISTORY: the last lines, after the welcome
@@ -496,6 +497,10 @@ func _handle(m: PackedByteArray) -> void:
 			party_changed.emit(pt)
 		NetWatch.S_WATCH:
 			watch_update.emit(NetWatch.clean(NetProto.json_body(m)))
+		NetSsang.S_SSANG:
+			var sk := NetSsang.clean(NetProto.json_body(m))
+			if sk.has("by"):
+				ssang_keys.emit(sk)
 		NetJukebox.S_DJ:
 			var dj := NetJukebox.clean_dj(NetProto.json_body(m))
 			if not dj.is_empty():
@@ -706,6 +711,13 @@ func send_party_errand(op: String, undo: bool = false) -> bool:
 	if not has_errand() or wallet == "":
 		return false
 	return _send(NetParty.errand_msg(op, undo))
+
+
+## Ssang's keys to the other player of a live "ssang" match (NetSsang; `body` = SsangLockstep.outgoing()).
+func send_ssang(match_id: String, body: Dictionary) -> bool:
+	if not is_online() or wallet == "" or not features.has("ssang"):
+		return false
+	return _send(NetSsang.msg(match_id, body))
 
 
 ## True when this server keeps spectators and table lines (S_WELCOME "watch", NetWatch).

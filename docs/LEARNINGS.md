@@ -5244,7 +5244,41 @@ her Zorse's trap answers A (30). One player works both. For two, each person at 
 - **Where:** the arcade's Ssang cabinet is now a box (`box_ssang`: Ssang, Ssang for two; `SINGLES` is empty); pick it in the
   dive menu. A run is one credit (`Prices`, as every cabinet). The dive shows the match (`duo_stats`) and both players' keys.
   The dive's stats box now wraps a long line instead of running off the screen.
-- **Not yet:** over the game server. `NetMatch` replays turn logs; Ssang is a 60 Hz action game, so two machines would need
-  the input bits per step (the run already records them for the daily replay, `ArcadeGame.recording`) with a delay.
+- **Over the game server:** WP 23.4, §146.
 - **Shot:** `--scene=res://scenes/places/arcade_place.tscn --dive=ssang_two --dive-phase=inside [--frames=400]`.
   **Tests:** `tests/test_ssang_two.gd` (the rules, a demo match, a match nobody plays).
+
+## 146. Ssang over the game server (2026-12-10, WP 23.4)
+
+Ssang for two (§145) between two machines: invite a player online to "Ssang for two" (the notification panel's Ssang
+button, or `net_bot.gd -- --invite=0x… --game=ssang`); accepting takes both to the arcade, where the match opens in an overlay
+(`SsangNetPanel`). Each player holds ONE key, their role's: as pilot it jets her Turtle (D, →, W, Space), as keeper it holds her
+Zorse's trap (A, ←, S, Space). Two legs, roles swapped, the same scoring (`SsangMatch`).
+
+- **Lockstep** (`SsangLockstep`, pure; ours): a machine reads its player's key `DELAY` (8) steps (≈ 133 ms) ahead of the step
+  it plays in and sends the bits in batches of 3 (20 messages a second). A step plays only when both players' keys for it are
+  here, so both machines feed her game the same inputs; while the other's keys are late, the game waits ("Waiting for X's
+  keys…"), it never guesses them. Steps 0…7 are "no key" for both. The pilot's key becomes IN_RIGHT, the keeper's IN_LEFT,
+  by the leg's roles; her game reads them as before.
+- **Same numbers on two machines:** her physics use `sin` and `pow`, which two maths libraries may round differently in the
+  last bit. Over the server her game runs `quantised` (`ssang.gd`): position, speed and the trap's height are snapped to a
+  1/1024 grid every step, so such a difference stays below the grid instead of growing. Each machine sends a state number
+  every 60 steps (`SsangTwo.state_hash`); two different numbers for one step = the games drifted apart: the match stops with
+  no result. Neither machine's word is taken over the other's.
+- **The keys** (`NetSsang`, `C_SSANG` 83 / `S_SSANG` 124, feature "ssang", SERVER.md §8j): the server checks the sender plays
+  that live "ssang" match, passes the keys to the other player in order, and keeps the match from going idle; it neither
+  keeps nor judges them (they are not in the match's log). Keys that come before you walk in wait in `Invites.ssang_inbox`.
+- **The end:** each machine posts the move `final` [points 1, points 2, steps, input digest] (`SsangNetRun.final_args`; the
+  digest is 16 bits of SHA-256 over both players' keys; −1 = drifted). Both finals equal → the points decide (equal = a
+  draw); different or drifted → no result (`NetMatch` "no_result"). Then C_RESULT as for every game. Esc twice (or Leave)
+  concedes.
+- **No stake:** `InviteBook` refuses a stake on Ssang ("played for the score"): the keys pass through the server unjudged,
+  so a stake would rest on less than the other games' evidence.
+- **Not yet:** watching a Ssang match (NetWatch's spectators get the log, not the keys), and a rejoin after a dropped
+  connection (the game restarts at step 0 on that machine: leave and invite again).
+- **Checks:** `tests/test_ssang_net.gd` (two machines over a lagged, jittery wire end the same: a full match, 6 catches,
+  1,236 to 1,234), the end to end over a local server: `net_bot.gd -- --accept --play` against `--invite=<wallet>
+  --game=ssang --play` (both finals [1234, 1230, 2908, …], "over", agreed). `--ssang-mute` makes a bot send no keys (a stall).
+- **Shots:** `--scene=res://scenes/places/arcade_place.tscn --ssang-net=play|wait|over` (PREVIEW: her demo plays the other
+  machine on this one, nothing sent); live: `--net-url=ws://… --net-key=<test key> --session=<its wallet> --invite=ssang` with
+  a bot inviting that wallet.

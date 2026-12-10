@@ -35,7 +35,8 @@ extends SceneTree
 ##       invite; seated: accept → the walk to the table → seated, the bot's first move replayed; play: then this
 ##       side's shot from the seat, through the server, rolling; result: accept,
 ##       confirm the stake, play to the end (this side stands), the panel over the table with the wager's
-##       chain check. Nothing is signed on chain or paid)
+##       chain check. ssang: accept the bot's Ssang for two (WP 23.4), walk in, play ~10 s of the match in
+##       its overlay (this side's key = her demo's) against the bot's machine. Nothing is signed on chain or paid)
 ##       [--tg=dock|history|bar|tv --tg-text=…] (the Telegram bridge, with --net-url of a server pointed at
 ##       tools/tg_mock.gd: wait for its Telegram lines, then the chat dock's Telegram tab, its history, the bar in
 ##       Telegram mode (needs --net-key) or the pub's TV (with --view=tv). Nothing is sent)
@@ -1226,6 +1227,20 @@ func _invite_preview() -> void:
 	while mid == "" and Time.get_ticks_msec() - t0 < 120000:
 		mid = String(inv.invites[pending].get("match", ""))
 		await process_frame
+	if _invite == "ssang":  # WP 23.4: the overlay opens after the walk in; this side's key is her demo's (a picture)
+		var pnl = null
+		while Time.get_ticks_msec() - t0 < 200000:
+			pnl = current_scene.get("ssang_panel") if current_scene else null
+			if pnl != null and is_instance_valid(pnl) and pnl.run != null:
+				pnl.auto_key = true
+				if pnl.run.ls.step > 600 or pnl.run.finished:
+					break
+			await process_frame
+		if pnl != null and is_instance_valid(pnl) and pnl.run != null:
+			print("[shot] ssang: step %d, role %s, pts %s, stalled %.1f s" % [pnl.run.ls.step, pnl.run.role(), str(pnl.run.game.match_.pts), pnl.run.stalled_s])
+		else:
+			print("[shot] ssang: no overlay")
+		return
 	# the walk through the door, then seated
 	var seat = null
 	while Time.get_ticks_msec() - t0 < 150000:

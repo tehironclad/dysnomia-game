@@ -365,6 +365,8 @@ One WebSocket **binary** message is `[type u8][body]`, little-endian. The code i
   - `S_NOTICE {code, text}`
   - The activity feed (§8c, its own message numbers like bumps; the welcome lists `"events"`): `C_PLACE` (41)
     `{place, room}`, `C_CLAIM` (42) `{claim, room}`, and `S_EVENT` (105) `{ev: {k, w, n, …}}`.
+  - Ssang's keys (§8j, its own numbers; the welcome lists `"ssang"`): `C_SSANG` (83) `{match, from, bits, h}` →
+    `S_SSANG` (124) `{match, by, from, bits, h}` to the other player of that live "ssang" match.
   - Song requests (§8e, its own numbers; the welcome lists `"jukebox"`): `C_SONG` (60) `{text, room}`, relayed to
     that QING's room as `S_SONG` (120) `{w, n, text, room, t}`.
   - The Telegram bridge (§8d, its own numbers; the welcome lists `"telegram"` only when it is configured): `C_TG` (50)
@@ -713,3 +715,19 @@ server keeps the past week of them; nobody can keep next week's, because those b
   Weather section shows it ("This week on Dysnomia, so far").
 - Checks: `tests/test_weather_week.gd`, `tools/net_selftest.gd` (the welcome feature, S_INFO end to end, the size),
   `api/tests/pulse-node.test.js`.
+
+## 8j. Ssang over the game server (for developers)
+
+WP 23.4 (LEARNINGS §146): "Ssang for two" is an ordinary invite game (`InviteBook.GAMES["ssang"]`, door "arcade", ops
+COMMON_OPS + `final`, no stake) and an ordinary match record; only its keys go round the log.
+- `C_SSANG` (83, ≤ 600 bytes) `{match, from, bits, h}`: the sender's keys for steps `from` … `from + len(bits) − 1` ("0"/"1",
+  ≤ 64 a message) and up to four `[step, number]` state checks. The server (`GameServer._ssang`) drops it unless the sender
+  is signed in and plays that match, the game is "ssang" and the match is live; then it sets the match's idle clock and
+  sends `S_SSANG` (124) `{match, by: 0|1, from, bits, h}` to the other player's connections, in the order they came. It keeps
+  nothing (`stats.ssang` counts them). Rate: `NetSsang.SENDER_RATE` 30 a second, burst 60, per connection.
+- Each machine plays a step only with both players' keys (`SsangLockstep`), and posts `C_MOVE {op: "final", a: [points 1,
+  points 2, steps, input digest]}` when its game ends; `NetMatch` decides from the two finals (equal: the points; not:
+  no result). `C_RESULT` as for every game.
+- Checks: `tests/test_ssang_net.gd`; end to end: a server, then `net_bot.gd -- --url=ws://… --key=<k2> --accept --play` and
+  `net_bot.gd -- --url=ws://… --key=<k1> --invite=<wallet of k2> --game=ssang --play` (each prints its leg changes, its
+  final and the agreed result).

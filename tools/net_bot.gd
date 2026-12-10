@@ -11,6 +11,8 @@ extends SceneTree
 ##       [--play]     play its turns: confirm the stake, sit, pool shots at the nearest ball, Twenty-One
 ##                    hits below --hit-below=15 then stands (cards read their blocks from the chain)
 ##       [--concede-after=N]  concede after N of its own game moves (0 = never)
+##                    Ssang for two (--game=ssang, WP 23.4): plays its role with her demo's keys over the lockstep
+##                    (SsangNetRun, NetSsang), posts its "final", prints both ends; [--ssang-mute] sends no keys (a stall)
 ## It replays each game with NetMatch, like the game, and reports its result to the server.
 ## Names and the activity feed (NetEvents):
 ##       [--guest]          stay a guest (no sign-in): others must see "guest"
@@ -58,6 +60,8 @@ var my_moves := 0
 var play := false
 var hit_below := 15
 var concede_after := 0
+var ssang_runs := {}  # match id → its SsangNetRun (WP 23.4)
+var ssang_mute := false
 var acting := {}
 var stake_sent := {}
 
@@ -118,6 +122,7 @@ func _run() -> void:
 			"invite-delay": invite_delay = float(v)
 			"accept": accept = true
 			"play": play = true
+			"ssang-mute": ssang_mute = true
 			"hit-below": hit_below = int(v)
 			"concede-after": concede_after = int(v)
 			"guest": guest = true
@@ -469,6 +474,8 @@ func _on_match(rec: Dictionary) -> void:
 		print("[bot] match %s: %s %s vs %s, stake '%s'" % [id, rec["game"], rec["players"][0], rec["players"][1], rec["stake"]])
 		if play and n.index_of(c.wallet) >= 0:  # a game it only watches: no moves
 			c.send_move(id, "sit")
+			if String(rec["game"]) == "ssang":
+				_play_ssang(id, n.index_of(c.wallet))
 	else:
 		var mine: Array = n.rec["log"]
 		var theirs: Array = rec.get("log", [])
@@ -511,7 +518,7 @@ func _replay(id: String) -> void:
 		if anchor >= 0:
 			blk = await bc.first_at(anchor)
 		var r := n.apply(e, blk)
-		if r["ok"] and e["op"] in ["shot", "hit", "stand", "pick", "concede"]:
+		if r["ok"] and e["op"] in ["shot", "hit", "stand", "pick", "concede", "final"]:
 			print("[bot] %s · %s" % [id, String(n.m["events"][-1]) if not n.m["events"].is_empty() else e["op"]])
 	replaying[id] = false
 	if n.over() and not reported.has(id):
@@ -585,6 +592,39 @@ func _act(id: String) -> void:
 		c.send_move(id, op)
 		print("[bot] %s: %s on %d" % [id, op, Duel21.total(d.hands[me])])
 
+
+
+## Ssang for two over the game server: this bot's machine, her demo at its key, in lockstep with the other player's.
+func _play_ssang(id: String, me: int) -> void:
+	var run = load("res://scripts/arcade/ssang_net_run.gd").new(id, me)  # by path: its game's class reads autoloads
+	ssang_runs[id] = run
+	c.ssang_keys.connect(func(b):
+		if String(b["match"]) == id:
+			run.receive(b))
+	print("[bot] %s: Ssang for two, player %d (leg 1: %s)" % [id, me + 1, run.role()])
+	var last := Time.get_ticks_usec()
+	var leg := -1
+	var told_stall := false
+	while not run.finished:
+		await process_frame
+		var n: NetMatch = nms.get(id)
+		if n != null and n.over():
+			print("[bot] %s: the match ended before this machine's game did" % id)
+			return
+		var now := Time.get_ticks_usec()
+		run.tick((now - last) / 1000000.0, run.demo_key, func(b):
+			if not ssang_mute:
+				c.send_ssang(id, b))
+		last = now
+		if int(run.game.match_.leg) != leg and not run.game.match_.over():
+			leg = int(run.game.match_.leg)
+			print("[bot] %s: leg %d, %s (step %d)" % [id, leg + 1, run.role(), run.ls.step])
+		if run.stalled() and not told_stall and run.stalled_s > 3.0:
+			told_stall = true
+			print("[bot] %s: waiting for the other machine's keys at step %d" % [id, run.ls.step])
+	var mt = run.game.match_
+	print("[bot] %s: its game ended at step %d: %s · catches %d · final %s" % [id, run.ls.step, mt.verdict(), mt.log.size(), str(run.final_args)])
+	c.send_move(id, "final", run.final_args)
 
 
 func _names() -> Node:

@@ -318,6 +318,9 @@ func seat_for_invite() -> void:
 	if kind == "bars":  # the Bars Duel across the table is played at its overlay, standing where you are
 		open_bars()
 		return
+	if kind == "ssang":  # WP 23.4: Ssang for two over the game server, at its overlay
+		open_ssang()
+		return
 	if (_pool_panel and _pool_panel.is_open()):
 		_pool_panel.close_panel()
 	if (_cards_panel and _cards_panel.is_open()):
@@ -335,6 +338,38 @@ func seat_for_invite() -> void:
 			return
 		await _stand()
 	_sit(kind)
+
+
+# --- Ssang for two over the game server (WP 23.4) ------------------------------------
+
+var ssang_panel: SsangNetPanel = null
+
+
+## Opens your live Ssang match here (Invites); nothing when there is none.
+func open_ssang() -> void:
+	if ssang_panel != null and is_instance_valid(ssang_panel):
+		return
+	var m := Invites.ssang_match(qing)
+	if m.is_empty():
+		return
+	ssang_panel = SsangNetPanel.new()
+	add_child(ssang_panel)
+	ssang_panel.closed.connect(func():
+		ssang_panel = null
+		_resume())
+	player.process_mode = Node.PROCESS_MODE_DISABLED
+	ssang_panel.bind(String(m["id"]))
+
+
+## Tools (screenshot.gd): --ssang-net=play|wait|over. PREVIEW: you and her demo on one machine, nothing sent.
+func preview_ssang() -> void:
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--ssang-net"):
+			var phase := a.get_slice("=", 1) if a.contains("=") else "play"
+			ssang_panel = SsangNetPanel.new()
+			add_child(ssang_panel)
+			player.process_mode = Node.PROCESS_MODE_DISABLED
+			ssang_panel.bind_preview(phase)
 
 
 # --- The Bars Duel across the table (WP 17.4) ----------------------------------------

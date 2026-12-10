@@ -537,6 +537,11 @@
 - Ssang for two (WP 23.3, LEARNINGS §145): `SsangMatch` (pure: two legs over the same three throats, roles swapped; pilot = water
   kept, keeper = a late but safe opening, a shut trap costs the keeper) + `ssang_two.gd` (extends `ssang.gd`, physics unchanged; D/→
   pilot, A/← keeper) in the arcade's Ssang box (`box_ssang`; `SINGLES` is empty). Shot `--dive=ssang_two --dive-phase=inside`.
+  Over the game server (WP 23.4, LEARNINGS §146, SERVER.md §8j): invite game "ssang" (no stake); `SsangLockstep` (pure: one key a
+  player a step, read 8 steps ahead, a step only with both, a state number a second = drift check) + `SsangNetRun` (her game
+  `quantised`, stepped by it; `final` = [pts, pts, steps, digest]) + `NetSsang` (C 83 / S 124, relayed, never kept) →
+  `SsangNetPanel` (`GamesPlace.open_ssang`). Bots `net_bot.gd -- --game=ssang --play`; shots `--ssang-net=play|wait|over`
+  (arcade, PREVIEW), `--invite=ssang` (live, with `--net-url`).
 - Keeping lamps (WP 23.2, LEARNINGS §144): `KeepingLamps` (pure: eight acts, each lit by the block of your last one; lit ≤ 1 day,
   warm ≤ 3, fading ≤ 7, embers; cold = read and none; "—" unread; no penalty) + `KeepingRead` (≈ 30 days of your YUE mints, CHOA
   Transfers to your YUE + their receipts, Fornax/AFFECTION from you; a Beat, the journey and the book from this computer) →

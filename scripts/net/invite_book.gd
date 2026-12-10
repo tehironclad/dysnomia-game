@@ -28,6 +28,9 @@ const GAMES := {
 	"pool": {"title": "Pool · eight-ball", "ops": ["shot"], "door": "arcade"},
 	"cards": {"title": "Twenty-One", "ops": ["hit", "stand"], "door": "arcade"},
 	"bars": {"title": "Bars Duel", "ops": ["pick"], "door": "arcade"},  # WP 17.4: your bars as your deck, BarsMatch
+	# WP 23.4: her Turtle and Zorse, one player each, in lockstep (SsangLockstep; keys over NetSsang, not the log).
+	# "final" = [points 0, points 1, steps, input digest, −1 = drifted]: each machine's end; for the score, never a stake.
+	"ssang": {"title": "Ssang for two", "ops": ["final"], "door": "arcade", "stake": false},
 }
 ## Moves every game takes: sit (I'm at the table), the stake confirmations,
 ## concede, and claim (the waiting player claims a game idle for NetMatch.IDLE_CLAIM_MS).
@@ -55,6 +58,11 @@ static func title_of(game: String) -> String:
 ## The NetEvents place a join door leads to ("" for the territory itself).
 static func join_place(door: String) -> String:
 	return String(JOIN_DOORS.get(door, ""))
+
+
+## False for a game played for the score only (no wager can be proposed on it).
+static func stakes_ok(game: String) -> bool:
+	return bool(GAMES.get(game, {}).get("stake", true))
 
 
 static func ops_for(game: String) -> Array:
@@ -104,6 +112,8 @@ func create(id: String, from: String, from_name: String, to: String, to_name: St
 			return {"ok": false, "error": "a join request has no stake"}
 	elif door != String(GAMES[game]["door"]):
 		return {"ok": false, "error": "that game is not played there"}
+	elif st != "" and not stakes_ok(game):
+		return {"ok": false, "error": "%s is played for the score, not a stake" % title_of(game)}
 	if invites.has(id):
 		return {"ok": false, "error": "duplicate id"}
 	var open := 0

@@ -563,7 +563,7 @@ P19 [x] 19.1   (2026-12-09; her six lines = the six tiers, from the Whisper hear
 P20 [x] 20.1 [x] 20.2 [x] 20.3 [x] 20.4 [x] 20.5 [x] 20.6 [x] 20.7 [x] 20.8 [x] 20.9 [x] 20.10 [x] 20.11 [x] 20.12 [x] 20.13 [x] 20.14 [x] 20.15 [x] 20.16 [x]   (proposed 2026-12-09; what her files still hold: docs/DESIGN_GAPS_2026-12-09.md)
 P21 [ ] 21.0 [x] 21.1 [x] 21.2 [x] 21.3 [x] 21.4 [x] 21.5 [x] 21.6 [x] 21.7 [x] 21.8 [x] 21.9 [x]   (proposed 2026-12-09; the town rises, a motive from the chain: docs/DESIGN_SEASONS_2026-12-09.md)
 P22 [x] 22.1 [x] 22.2 [x] 22.3 [x] 22.4 [x] 22.5 [x]   (2026-12-10; one screen, one goal: the owner asked for fewer menus and a clear goal)
-P23 [ ] 23.1 [x] 23.2 [x] 23.3 [x] 23.4 [ ]   (2026-12-10; gameplay from her files, ranked by what it gives a player)
+P23 [ ] 23.1 [x] 23.2 [x] 23.3 [x] 23.4 [x] 23.5 [ ]   (2026-12-10; gameplay from her files, ranked by what it gives a player)
 MT  [x] plays minted, not spent   (2026-12-09, the user's call; LEARNINGS §115: a ticket = the wallet's AFFECTION.Upsilon(code, false), gas only)
 ```
 
@@ -1109,9 +1109,12 @@ Ranked by what each gives a player to aim for, win or lose (the motive-first rul
   NOW line for a lamp you lit that is fading. *Gives:* a reason to come back, and something to look after.
 - **23.3 Ssang for two** [x] hot-seat (her Zorse 30 'a' vs Turtle 32 'd'; LEARNINGS §145): two at one keyboard, one key each;
   two legs over the same three throats, roles swapped; the pilot scores the water kept, the keeper a late but safe
-  opening, a shut trap costs the keeper (`SsangMatch`, `ssang_two.gd`, the Ssang box). Over the game server is still to do:
-  an action game needs the input bits per step, not NetMatch's turn log. *Gives:* a game against a person.
-- **23.4 The rest, when sourced** [ ]: her Cedar Bog's 999 days, the six thinkers' toys, a dichotomous key in the
+  opening, a shut trap costs the keeper (`SsangMatch`, `ssang_two.gd`, the Ssang box). *Gives:* a game against a person.
+- **23.4 Ssang over the game server** [x] (LEARNINGS §146): invite a player online; each at their own machine holds one key;
+  lockstep with an 8-step input delay (`SsangLockstep`, keys over `NetSsang` C 83 / S 124), her physics snapped to a grid so
+  two machines agree, a state number each second (drift = no result), both machines' `final` moves decide; no stake.
+  `SsangNetPanel` at the arcade. *Gives:* the same game against a person who isn't in the room.
+- **23.5 The rest, when sourced** [ ]: her Cedar Bog's 999 days, the six thinkers' toys, a dichotomous key in the
   Specimen Book, growl lessons, a breeding table as a keepsake. "A stop of the day from her 81" waits until its source
   is found again: the gaps doc names no file for it.
 

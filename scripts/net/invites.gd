@@ -20,6 +20,7 @@ signal notes_changed
 signal note_added(note: Dictionary)
 signal match_changed(id: String)
 signal online_changed
+signal ssang_keys(id: String)  ## the other player's Ssang keys came for match `id` (WP 23.4): ssang_take(id)
 signal tables_changed(room: String)  ## NetWatch: a QING's live tables, or your place in a line, changed
 
 const AUTO_TAKE_S := 120     # a game opened this recently takes both players to the table
@@ -30,6 +31,8 @@ const MAX_NOTES := 200
 var notes: Array = []        # newest last: {n, kind, text, at, read, ref, game}
 var invites := {}            # id → the invite as the server last sent it
 var matches := {}            # id → NetMatch
+var ssang_inbox := {}        # match id → [NetSsang bodies] not taken yet
+const SSANG_INBOX_MAX := 4000
 var online: Array = []       # rows from S_ONLINE
 var online_state := ""       # "" | "loading" | "ok" | an error
 var pending_seat := {}       # {match, kind, room}: sit down at this table on arrival
@@ -82,6 +85,7 @@ func _bind() -> void:
 	c.match_update.connect(_on_match)
 	c.match_move.connect(_on_move)
 	c.watch_update.connect(_on_watch)
+	c.ssang_keys.connect(_on_ssang_keys)
 	c.online_list.connect(_on_online)
 	c.refused.connect(_on_refused)
 	c.status_changed.connect(_on_status)
@@ -93,6 +97,38 @@ func _bind() -> void:
 		c.signer_wallet = EthSign.address_of_private(_test_key)
 		var key := _test_key
 		c.signer = func(message: String) -> String: return EthSign.sign_personal(message, key)
+
+
+# --- Ssang's keys (WP 23.4) ---------------------------------------------------------------------
+
+## The other player's keys wait here until the game's overlay takes them (they may come before you walk in).
+func _on_ssang_keys(body: Dictionary) -> void:
+	var id := String(body["match"])
+	if not matches.has(id):
+		return
+	var q: Array = ssang_inbox.get(id, [])
+	if q.size() < SSANG_INBOX_MAX:
+		q.append(body)
+	ssang_inbox[id] = q
+	ssang_keys.emit(id)
+
+
+## The keys waiting for match `id` (taken: the caller feeds them to its SsangNetRun).
+func ssang_take(id: String) -> Array:
+	var q: Array = ssang_inbox.get(id, [])
+	ssang_inbox.erase(id)
+	return q
+
+
+## Your keys to the other player (SsangNetRun's sender).
+func ssang_send(id: String, body: Dictionary) -> bool:
+	var c := _client()
+	return c != null and c.send_ssang(id, body)
+
+
+## Your live Ssang match here, or {} (the arcade opens its overlay on it).
+func ssang_match(qing: String) -> Dictionary:
+	return table_match(qing, "ssang", me())
 
 
 func _on_refused(what: String, err: String) -> void:
@@ -311,6 +347,10 @@ func invite(wallet: String, game: String, stake_text: String) -> String:
 	var st := InviteBook.clean_stake(stake_text)
 	if st == "!":
 		return "The stake is a number of Ⓐ, like 5 or 0.25 (or empty for none)."
+	if st != "" and not InviteBook.stakes_ok(game):
+		return "%s is played for the score, not a stake: clear the stake to invite." % InviteBook.title_of(game)
+	if game == "ssang" and not _client().features.has("ssang"):
+		return "This game server doesn't play Ssang for two yet."
 	var room := String(get_node("/root/GameManager").territory_address).to_lower()
 	if NetProto.clean_room(room) == "":
 		return "Go to a territory first: the game is played at its %s." % ("arcade" if InviteBook.GAMES[game]["door"] == "arcade" else "table")
