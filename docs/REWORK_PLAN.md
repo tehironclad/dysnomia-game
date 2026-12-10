@@ -562,6 +562,7 @@ P18 [x] 18.1 [x] 18.2 [x] 18.3 [x] 18.4 [x] 18.5 [x] 18.6   (2026-12-09; the "No
 P19 [x] 19.1   (2026-12-09; her six lines = the six tiers, from the Whisper hearing: docs/RESEARCH_WHISPER_2026-12-09.md)
 P20 [x] 20.1 [x] 20.2 [x] 20.3 [x] 20.4 [x] 20.5 [x] 20.6 [x] 20.7 [x] 20.8 [x] 20.9 [x] 20.10 [x] 20.11 [x] 20.12 [x] 20.13 [x] 20.14 [x] 20.15 [x] 20.16 [x]   (proposed 2026-12-09; what her files still hold: docs/DESIGN_GAPS_2026-12-09.md)
 P21 [ ] 21.0 [x] 21.1 [x] 21.2 [x] 21.3 [x] 21.4 [x] 21.5 [x] 21.6 [x] 21.7 [x] 21.8 [x] 21.9 [x]   (proposed 2026-12-09; the town rises, a motive from the chain: docs/DESIGN_SEASONS_2026-12-09.md)
+P22 [x] 22.1 [x] 22.2 [x] 22.3 [x] 22.4 [x] 22.5 [x]   (2026-12-10; one screen, one goal: the owner asked for fewer menus and a clear goal)
 MT  [x] plays minted, not spent   (2026-12-09, the user's call; LEARNINGS §115: a ticket = the wallet's AFFECTION.Upsilon(code, false), gas only)
 ```
 
@@ -1069,6 +1070,24 @@ what it gives a player to aim for, win or lose. Order: 21.0, 21.1, 21.2, 21.3, 2
   deleted); the card gains the SEASON row beside the rising and the crowns.
 - **21.9 Her four orders on the card** [x] (2026-12-09, LEARNINGS §141). Guardian (LAU), Skill (Epibar), Motivation (Hypobar), Regimes (WORLD, not
   deployed; a Charge rolls below the Fomalhaute on your LAU).
+
+### Phase 22 — one screen, one goal (2026-12-10) **[M]**
+
+The owner: "We need to cleanup the menus and the controls making everything easier to use, to many menus makes it hard to see
+where a clear goal or instruction is … also keep building in the files and gaming structure to the game". Nothing is taken
+away: every panel and key stays, but each screen leads with one thing to do. LEARNINGS §142.
+
+- **22.1 NOW** [x]. `NowLine` (pure) picks the one goal (a meeting, the party's errand, the town's rising, the first doable act,
+  fuel, today's challenge). The tracker folds to that single NOW line. The territory card shows three rows (tier, season, you);
+  the rest is behind "all the numbers". The HUD shows four keys (use, talk, map, menu), and the chat dock three lines.
+- **22.2 One menu hub** [x]. Esc opens seven rows (Resume · Play · You ▸ · Map · Help ▸ · Settings · Leave ▸) with pages. The
+  panels that had only a key are rows (KEYED: the same action, sent once the menu closes). The sub line leads with NOW.
+- **22.3 Controls, basics first** [x]. `ControlsHelp.GROUPS` and `BASIC_WORDS`: the basics in plain words, then every key grouped.
+- **22.4 The path** [x]. `PlayPath` (pure): the 24 levels as six chapters (Become someone, Your first Su, A regular, Raise a town,
+  Hold a crown, First on Dysnomia). It is shown in the Levels panel (the current chapter open), on the front door's door and NEXT,
+  and as the menu's PATH line.
+- **22.5 One sign at a time** [x]. The ticker shows one line at a time on a glass backing. The rising sign and the pennant's words
+  fade inside 22 m of the Core (the NOW line says it there). The front door's seven small buttons are now three: Settings, More ▾, Quit.
 
 ## 6. Verification
 

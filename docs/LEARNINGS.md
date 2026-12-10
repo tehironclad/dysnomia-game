@@ -5111,3 +5111,51 @@ What you are storing, in her words.
   - `facts_of(ps, bars, bars_block)` takes what the card already holds; nothing new is read.
 - Nothing here is a reward or a rank. It names the four places your play is stored and what each does.
 - **Tests.** `tests/test_four_orders.gd`: a player with bars and Fomalhaute, and the unread / none / zero lines.
+
+
+## 142. One screen, one goal (2026-12-10, Phase 22)
+
+The owner asked for fewer menus and a clear goal. Nothing was removed; each screen now leads with one thing to do.
+
+- **NOW** (`NowLine.pick`, pure). The order is: a meeting, then the party's errand, then the town's rising (when a Su makes
+  it), then the first doable act, then fuel (only when nothing here is doable), then today's challenge. An unread rising is
+  no goal. The tracker folds to that line ("NOW · F7 for more"); clicking it stokes or fuels where the line says so, else it
+  unfolds the tracker. `Config` folds saved HUDs once (`display/clear_v` = 1).
+- **The card** (`HudV2.card_rows`) shows `dev`, `season` and `you`. The Ω per Su, Hypobar and sides rows sit behind "▸ all the
+  numbers" (kept in `user://hud.cfg` `[card] numbers_open`). Compact shows `dev` alone. The place's verbs line moved to the
+  menu's sub line (`HudV2.verbs_text`).
+- **The keys** (`HudV2.key_hints`) are use, talk, map and menu. The chat dock shows `ChatFeedPanel.ROWS` = 3 lines.
+- **The Esc menu** (`PauseMenu`) has `HUB` (seven rows) and `GROUPS` (You, Help, Leave). A page with one offered row shows that
+  row on the hub. `KEYED` rows send their key's action after the menu closes, and wait in the first hour like the key
+  (`FirstHour.allows`). `sub_line(now, verbs, path)` gives NOW, then PATH, then the verbs, then "Esc resumes." Shot:
+  `--toggle=pause[:you|help|exit]`.
+- **Controls** (`ControlsHelp.GROUPS`, `BASIC_WORDS`, `grouped`) open on THE BASICS in one column; "Every key ▸" shows every
+  action exactly once, grouped. A new action goes into one group (a test checks).
+- **The path** (`PlayPath`, `scripts/state/play_path.gd`, pure) groups the levels into six chapters:
+  - The chapters and their steps:
+    - Become someone: connect, gas, forge, name, bind.
+    - Your first Su: wake, play, affection (optional), join.
+    - A regular: room, second, fair, basilica, streak3.
+    - Raise a town: three, fuel, journey.
+    - Hold a crown: lead, beat, do, week.
+    - First on Dysnomia: ten, first, war (WORLD is not deployed: "ready" only).
+  - A step is done exactly when its level is (`Levels.facts_now` / `moves_now`); nothing new is counted.
+  - The chapter you are in is the first one not done. Its next step is its first required step the chain says is not done.
+    A chapter whose remaining steps are all unread is "checking", with no next step claimed.
+  - Steps done out of order count in their own chapter.
+  - Where it shows:
+    - The Levels panel: the head reads "CHAPTER k OF 6 · TITLE"; the current chapter is open with its goal; the others are
+      one line each with "d of t".
+    - The front door: the levels door, and NEXT's "after that".
+    - The Esc menu's PATH line.
+    - The look-only tour line.
+- **One sign at a time**:
+  - `HudV2.ticker` queues lines and shows one on a glass backing, without repeats. `TICK_WAIT` (4) lines may wait; a line
+    holds for its ttl, cut to `TICK_SHARE` (6 s) once another waits (`tick_hold`).
+  - `TerritoryCore.RISE_NEAR_M` (22 m): inside it the rising sign and the pennant's words fade (`visibility_range_begin`).
+    At the Core they hung behind the HUD's top band, where NOW already says the same. `LegibleLabels` sets only
+    `visibility_range_end`.
+  - The front door's small row is Settings, More ▾ (`MORE`: identity in the Void, Opportunities, Guide, Money, Your look)
+    and Quit.
+- **Tests:** `tests/test_clear_screen.gd` and `tests/test_play_path.gd`.
+

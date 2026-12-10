@@ -394,7 +394,7 @@
   the QING with most players online by `Net.room_counts()`, else developed), `LookPicker` (front door "look",
   `--open=look`; visitors' look under the key `visitor`), `Emotes` (5–8; anim byte over the server). Keep the first
   minutes free of numbers and jargon; every new act gets its plain-words line.
-- Esc menu (`PauseMenu`; territory and places), gamepad bindings in `project.godot` (`ControlsHelp.pad_of`), the
+- Esc menu (`PauseMenu`; territory and places; the hub and pages: Phase 22 above), gamepad bindings in `project.godot` (`ControlsHelp.pad_of`), the
   compass strip (`CompassStrip`, HudLayout "compass"; `territory_v2._compass_places()` lists the places: add a new
   building there). Shots: `--view=hud` (compass), `--toggle=pause`.
 - Beginning levels (Phase 12, LEARNINGS §39): `Levels` (`scripts/state/levels.gd`, pure: the nine-level ladder (PLS for gas and
@@ -521,6 +521,14 @@
   `user://hud.cfg`; shots `--card-plate`); the card's SEASON row (`HudV2.season_fact`). Her four orders (WP 21.9, LEARNINGS
   §141, `FourOrders` pure): Guardian = your LAU, Skill = Σ Epibar, Motivation = Σ Hypobar, Regimes = not deployed (a WORLD
   Charge rolls below the Fomalhaute on your LAU) on the identity card. Shot `--open=identity --session=0x…`.
+- One screen, one goal (Phase 22, LEARNINGS §142; the owner: fewer menus, a clear goal). Each screen leads with ONE thing:
+  the HUD's NOW line (`NowLine.pick`: meeting > errand > rising > first doable act > fuel > daily; the tracker folds to it),
+  a three-row card (`HudV2.card_rows`; "all the numbers" folds the rest), four keys, a 3-line dock, the ticker one line at a
+  time (`HudV2.ticker` queue). Esc is a seven-row hub with pages (`PauseMenu.HUB`/`GROUPS`; a panel with only a key is a
+  `KEYED` row); its sub line is NOW, then PATH. Controls open on the basics (`ControlsHelp.GROUPS`: a new action goes in one
+  group). The path (`PlayPath`, pure): the 24 levels as six chapters, on the Levels panel, the front door and the menu. A new
+  panel goes behind a menu row or a page, never a new corner of the HUD; a new goal goes into `NowLine`, never a second line.
+  Shots `--toggle=pause[:you|help|exit]`, `--levels --session=0x…`.
 - Her six lines (WP 19.1, LEARNINGS §116, `HexagramLines`): the territory's YI hexagram (Entropy mod 64) grows from the bottom,
   tier t lighting t + 1 lines (her six stages by name, `STAGES`); the Heart's rings split for a broken line (`HeartOrrery.arc_tube`),
   the card shows `HexagramGlyph`. Unread = closed rings, "—". Shot `--view=heart [--hide-ui] --qing=0x…`.

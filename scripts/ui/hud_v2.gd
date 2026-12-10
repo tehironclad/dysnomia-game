@@ -112,13 +112,7 @@ func _refresh_tour() -> void:
 		_tour.visible = false
 		ticker_box.offset_top = HudLayout.TICKER_TOP
 		return
-	var pr := Levels.progress(f)
-	var next_t := ""
-	for L in Levels.ladder(f):
-		if L["state"] == "current":
-			next_t = String(L["title"])
-			break
-	_tour.text = "LOOK-ONLY TOUR · beginning levels %d of %d%s · %s levels" % [pr[0], pr[1], (" · next: " + next_t) if next_t != "" else "", ControlsHelp.key_of("levels")]
+	_tour.text = "LOOK-ONLY TOUR · %s · %s your path" % [PlayPath.line(PlayPath.of(f, {})), ControlsHelp.key_of("levels")]
 	_tour.visible = true
 	ticker_box.offset_top = HudLayout.TICKER_TOP + 26
 
@@ -579,28 +573,89 @@ static func dev_fact(st: TerritoryState) -> Fact:
 		"tier of Σ YUE.Bar(QING).Hypobar", "known players only", st.block)
 
 
-## A phenomenon line (each carries its block), top-centre under the wallet
-## chip. Fades after `ttl` seconds; the newest TICKER_ROWS stay.
+## A phenomenon line (each carries its block), top-centre under the wallet chip.
+## WP 22.5 (2026-12-10, "one sign at a time"): ONE line shows; the others wait their turn (at most TICK_WAIT of them,
+## the oldest waiting dropped, a line already shown or waiting never twice). A line holds for `ttl`, cut to
+## TICK_SHARE seconds once another is waiting. It sits on a glass backing so the world's own signs never read through it.
+const TICK_SHARE := 6.0
+const TICK_WAIT := 4
+var _tick_queue: Array = []   ## [[text, color, ttl]]
+var _tick_on: Label = null
+var _tick_tw: Tween = null
+var _tick_at := 0
+
+
 func ticker(text: String, color: Color = DeepFieldTheme.ICE, ttl: float = 24.0) -> void:
+	if _tick_on != null and is_instance_valid(_tick_on) and _tick_on.text == text:
+		return
+	for q in _tick_queue:
+		if String(q[0]) == text:
+			return
+	_tick_queue.append([text, color, ttl])
+	while _tick_queue.size() > TICK_WAIT:
+		_tick_queue.pop_front()
+	if _tick_on == null or not is_instance_valid(_tick_on):
+		_tick_next()
+	else:
+		var shown := (Time.get_ticks_msec() - _tick_at) / 1000.0
+		if shown >= TICK_SHARE:
+			_tick_cut()
+		elif is_inside_tree():
+			get_tree().create_timer(TICK_SHARE - shown).timeout.connect(_tick_cut)
+
+
+## Pure: how long a line holds: its ttl, or its share when another waits.
+static func tick_hold(ttl: float, waiting: int) -> float:
+	return minf(ttl, TICK_SHARE) if waiting > 0 else ttl
+
+
+func _tick_next() -> void:
+	_tick_on = null
+	if _tick_queue.is_empty() or ticker_box == null:
+		return
+	var q: Array = _tick_queue.pop_front()
 	var l := Label.new()
 	l.theme_type_variation = "MonoLabel"
-	l.add_theme_color_override("font_color", color)
+	l.add_theme_color_override("font_color", q[1])
 	l.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.9))
 	l.add_theme_constant_override("outline_size", 6)
+	l.add_theme_stylebox_override("normal", DeepFieldTheme.backing_style(0.72))
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	l.custom_minimum_size = Vector2(HudLayout.TICKER_W, 0)
-	l.text = text
+	l.text = String(q[0])
+	for c in ticker_box.get_children():
+		c.free()
 	ticker_box.add_child(l)
-	ticker_box.move_child(l, 0)
-	while ticker_box.get_child_count() > HudLayout.TICKER_ROWS:
-		ticker_box.get_child(ticker_box.get_child_count() - 1).free()
+	_tick_on = l
+	_tick_at = Time.get_ticks_msec()
 	l.modulate.a = 0.0
-	var tw := l.create_tween()
-	tw.tween_property(l, "modulate:a", 1.0, 0.4)
-	tw.tween_interval(ttl)
-	tw.tween_property(l, "modulate:a", 0.0, 2.0)
-	tw.tween_callback(l.queue_free)
+	_tick_tw = l.create_tween()
+	_tick_tw.tween_property(l, "modulate:a", 1.0, 0.3)
+	_tick_tw.tween_interval(tick_hold(float(q[2]), _tick_queue.size()))
+	_tick_tw.tween_property(l, "modulate:a", 0.0, 0.8)
+	_tick_tw.tween_callback(_tick_done.bind(l))
+
+
+func _tick_done(l: Label) -> void:
+	if is_instance_valid(l):
+		l.queue_free()
+	if l == _tick_on:
+		_tick_next()
+
+
+## Another line waits and this one has had its share: fade it now.
+func _tick_cut() -> void:
+	if _tick_queue.is_empty() or _tick_on == null or not is_instance_valid(_tick_on):
+		return
+	if (Time.get_ticks_msec() - _tick_at) / 1000.0 < TICK_SHARE - 0.05:
+		return
+	if _tick_tw != null and _tick_tw.is_valid():
+		_tick_tw.kill()
+	var l := _tick_on
+	_tick_tw = l.create_tween()
+	_tick_tw.tween_property(l, "modulate:a", 0.0, 0.6)
+	_tick_tw.tween_callback(_tick_done.bind(l))
 
 
 ## Prompts from every place share one look: "<key>  what it does" puts the key

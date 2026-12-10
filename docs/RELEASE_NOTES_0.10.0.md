@@ -44,6 +44,19 @@ Every town on the moon rises through tiers as its players' Su add up. This relea
 - **Alerts you can act on:** meetings, leaving a mark, rooms that react, towers you can read, tracks in the dust,
   the season's best rounds, the week's weather, the DJ booth, one-handed play, and the dark side lane for golf.
 
+## Easier to see what to do
+
+- **One goal on screen:** the HUD's NOW line names the one thing to do here (stoke the town, the next act, fuel, today's
+  challenge). F7 shows the rest.
+- **A quieter screen:** the territory card shows three rows (the rest is behind "all the numbers"), four keys sit in
+  the corner, and the chat dock shows three lines. News shows one line at a time.
+- **One short Esc menu:** seven rows, with pages for You, Help and Leave. Panels that only had a key are rows there,
+  and the top of the menu says NOW and your PATH.
+- **Your path:** the 24 levels are six chapters (Become someone, Your first Su, A regular, Raise a town, Hold a crown,
+  First on Dysnomia). The levels panel, the front door and the menu show the chapter you are in and its next step.
+- **Controls:** the controls card opens on the basics in plain words; "Every key" shows them all, grouped.
+- **Front door:** three small buttons (Settings, More ▾, Quit) instead of seven.
+
 ## Changed
 
 - **Plays are minted, not spent:** an arcade or fair ticket is now your own `AFFECTION.Upsilon` call. You pay gas

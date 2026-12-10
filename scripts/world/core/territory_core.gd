@@ -15,6 +15,7 @@ const DOOR_SHADER := preload("res://assets/shaders/door_field.gdshader")
 const PYLON_GAP := 9.0
 const ROOM_RADIUS := 6.0
 const RISE_Y := 8.4  ## the rising sign, under the Heart (at 11 m) and over the Room's crown
+const RISE_NEAR_M := 22.0  ## closer than this the rising sign fades (WP 22.5): the HUD's NOW line says it there
 const PLAQUE_DEG := 54.0  ## the risings plaque: the wall panel right of the door (the door faces +Z, 90°)
 const SEASON_DEG := 126.0  ## the season's board: the wall panel left of the door
 const PENNANT_DEG := 18.0  ## the last season's winner's pennant: on the rim past the plaque, seen from the plaza
@@ -270,6 +271,12 @@ func set_rising(text: String, sub: String, tint: Color) -> void:
 		_rise_sub.modulate = DeepFieldTheme.MUTED
 		_rise_sub.position = Vector3(0.0, RISE_Y - 0.72, 0.0)
 		add_child(_rise_sub)
+		# WP 22.5 ("one sign at a time"): read from the plaza's edge; at the Core itself the sign hangs overhead behind
+		# the HUD's top band, where the NOW line already says it, so it fades out inside RISE_NEAR_M.
+		for l in [_rise_sign, _rise_sub]:
+			l.visibility_range_begin = RISE_NEAR_M
+			l.visibility_range_begin_margin = 4.0
+			l.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
 	_rise_sign.text = "▲ " + text if text != "" else ""
 	_rise_sign.modulate = tint
 	_rise_sub.text = sub if text != "" else ""
@@ -407,6 +414,9 @@ func set_pennant(words: String) -> void:
 		l.name = "Words"
 		l.modulate = ActTracker.RISE_COLOR
 		l.position = Vector3(1.0, 4.55, 0.0)  # over the flag, which flies outward: clear of the Heart's rings
+		l.visibility_range_begin = RISE_NEAR_M  # WP 22.5: overhead at the Core it crowds the HUD's top; the flag stays
+		l.visibility_range_begin_margin = 4.0
+		l.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
 		_pennant.add_child(l)
 	(_pennant.get_node("Words") as Label3D).text = words
 

@@ -16,6 +16,9 @@ extends Control
 ## left, Play → DailyPlay; Board → the full board on the right, DailyBoard).
 ## Keyboard: the arrow keys move between the doors, Enter opens one.
 
+## The front door's More ▾ (WP 22.5): [label, open_panel key].
+const MORE := [["Your identity (the Void)", "void"], ["Opportunities: where a Su counts most", "opps"], ["Guide: the acts", "guide"],
+	["Money: where it goes", "money"], ["Your look", "look"]]
 const SETTINGS := preload("res://scripts/ui/settings_menu.gd")
 const RIGHT_W := 680  # the right column (who you are, the sky card): the access steps wrap less
 const SKY := preload("res://assets/shaders/deep_field_sky.gdshader")
@@ -358,14 +361,29 @@ func _build_left() -> void:
 	var more := HBoxContainer.new()
 	more.add_theme_constant_override("separation", 8)
 	_left.add_child(more)
-	for m in [["The Void · identity", func(): open_panel("void")], ["Opportunities", func(): open_panel("opps")],
-			["Guide", func(): open_panel("guide")], ["Money", func(): open_panel("money")], ["Your look", func(): open_panel("look")],
-			["Settings", _toggle_settings], ["Quit", func(): get_tree().quit()]]:
-		var b := Button.new()
-		b.text = m[0]
-		b.custom_minimum_size = Vector2(0, 38)
-		b.pressed.connect(m[1])
-		more.add_child(b)
+	# WP 22.5 (2026-12-10, "to many menus"): three buttons, not seven: Settings, More ▾ (the panels that are reading,
+	# not doing), Quit. The doors above are the things to do.
+	var st := Button.new()
+	st.text = "Settings"
+	st.custom_minimum_size = Vector2(0, 38)
+	st.pressed.connect(_toggle_settings)
+	more.add_child(st)
+	var mb := MenuButton.new()
+	mb.text = "More ▾"
+	mb.flat = false
+	mb.custom_minimum_size = Vector2(0, 38)
+	mb.tooltip_text = "Your identity in the Void, where a Su counts most, the guide, money, your look"
+	var pm := mb.get_popup()
+	pm.add_theme_font_size_override("font_size", DeepFieldTheme.FS_BODY)
+	for i in MORE.size():
+		pm.add_item(String(MORE[i][0]), i)
+	pm.id_pressed.connect(func(i: int): open_panel(String(MORE[i][1])))
+	more.add_child(mb)
+	var q := Button.new()
+	q.text = "Quit"
+	q.custom_minimum_size = Vector2(0, 38)
+	q.pressed.connect(func(): get_tree().quit())
+	more.add_child(q)
 	_status = _label("", "MonoLabel", DeepFieldTheme.FS_CAPTION)
 	_status.custom_minimum_size = Vector2(600, 0)
 	_status.add_theme_color_override("font_color", DeepFieldTheme.ICE)

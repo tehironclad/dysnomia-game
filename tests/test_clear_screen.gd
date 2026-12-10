@@ -82,3 +82,18 @@ func test_controls_open_on_the_basics() -> void:
 	for g in all:
 		n += (g[1] as Array).size()
 	eq(n, ControlsHelp.rows().size() - 1, "every key: all of them (the Click row folded into Mouse)")
+
+
+func test_one_ticker_line_at_a_time() -> void:
+	eq(HudV2.tick_hold(60.0, 0), 60.0, "alone: its whole time")
+	eq(HudV2.tick_hold(60.0, 2), HudV2.TICK_SHARE, "another waiting: its share")
+	eq(HudV2.tick_hold(3.0, 2), 3.0, "a short line keeps its own time")
+	check(HudLayout.TICKER_ROWS <= 2, "one line, two rows when it wraps")
+
+
+func test_front_door_small_row_is_three_buttons() -> void:
+	var fd: Script = load("res://scripts/ui/front_door.gd")
+	var more: Array = fd.get_script_constant_map()["MORE"]
+	eq(more.size(), 5, "five reading panels under More")
+	for m in more:
+		check(String(m[1]) in ["void", "opps", "guide", "money", "look"], "%s opens a panel" % m[1])
