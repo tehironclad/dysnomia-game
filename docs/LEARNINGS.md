@@ -2063,8 +2063,8 @@ merged.
   stands: eight cabinets for every entry, each in exactly one (`tests/test_arcade_boxes.gd`). Boxes (kind "box":
   {id, title, blurb, games}): Void Runners (Entropy Drift, Void Lanes, Qing Orbit, YUE Courier), Number Games (Bar
   Raiser, Motzkin Sieve, Pact Forge), Card Duels (Folklore Duel, ATLAS Duel), Folklore 6502 (her cartridges), Her
-  Eight Basins, On the Site (her six site games), Her Studios (her eight apps); Ssang keeps a cabinet of its own
-  (`SINGLES`). Which games go together is ours (`GAME_BOXES`). Four a side wall, 3 m apart; the pub stands the three
+  Eight Basins, On the Site (her six site games), Her Studios (her eight apps); Ssang kept a cabinet of its own
+  (`SINGLES`) until WP 23.3 made it the box "Ssang" (alone, or for two; §145). Which games go together is ours (`GAME_BOXES`). Four a side wall, 3 m apart; the pub stands the three
   game boxes (`ArcadeCatalog.pub()`).
 - `ArcadeCabinet` holds a box: the marquee says the box, `entry` is the pick (`select(i)`: its attract on the screen,
   its name on the bezel), `today_index()`/`has_today()` (the ★ TODAY badge if today's challenge is inside; diving in
@@ -5224,3 +5224,27 @@ bar, token or level moves. It gives a player something to look after and a reaso
   PREVIEW). **Tests:** `tests/test_keeping_lamps.gd`.
 - Measured 2026-12-10 for the test wallet at block 28,273,515: Su, room line and fair round all embers (≈ 12 days),
   fuel and motto cold since block 28,014,315, Beat "—".
+
+## 145. Ssang for two (2026-12-10, WP 23.3)
+
+Her Ssang (`ssang.gd`, her Joseon steam poem, vol. I pp. 5–7) has two halves on two keys: her Turtle answers D (32) and
+her Zorse's trap answers A (30). One player works both. For two, each person at one keyboard takes one key: the pilot D
+(or →, W, fire), the keeper A (or ←, S). Her physics are unchanged (`ssang_two.gd` extends `ssang.gd`).
+
+- **The match** (`SsangMatch`, pure; ours, since her poem has one catch and no score): two legs over the SAME three throats
+  (levels 1–3 from the run's seed), roles swapped for the second, so each player pilots the same course once.
+  - Pilot: the water kept on each catch (mg ÷ 1,000, as the one-player game).
+  - Keeper: `KEEP_MAX` (250) less `KEEP_PER_S` (100) a second the trap was held open this level, never under `KEEP_MIN`
+    (20); counted in fixed steps, so a replay gives the same points. The open trap draws the Turtle in and calms it, so the
+    pilot wants it open early and the keeper late: partners in a catch, rivals over the match.
+  - A shut trap as the Turtle arrives is the keeper's fault: `SHUT_COST` (50) off the keeper, the water off the pilot.
+  - A leg ends at its third catch or when the water is spent (spent water ends the leg, not the match). The most points
+    wins; equal is a draw (the demo, playing both legs the same way, draws 1,197 each). The board keeps the pair's points,
+    never under 0.
+- **Where:** the arcade's Ssang cabinet is now a box (`box_ssang`: Ssang, Ssang for two; `SINGLES` is empty); pick it in the
+  dive menu. A run is one credit (`Prices`, as every cabinet). The dive shows the match (`duo_stats`) and both players' keys.
+  The dive's stats box now wraps a long line instead of running off the screen.
+- **Not yet:** over the game server. `NetMatch` replays turn logs; Ssang is a 60 Hz action game, so two machines would need
+  the input bits per step (the run already records them for the daily replay, `ArcadeGame.recording`) with a delay.
+- **Shot:** `--scene=res://scenes/places/arcade_place.tscn --dive=ssang_two --dive-phase=inside [--frames=400]`.
+  **Tests:** `tests/test_ssang_two.gd` (the rules, a demo match, a match nobody plays).

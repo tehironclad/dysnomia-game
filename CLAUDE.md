@@ -534,6 +534,9 @@
   each weighed at its own line's block; ✝ the fallen with their blocks; unread = "partial", never a guess) + `MottoRead` (logs,
   SoulBook, `TournamentRead.bars_at`; weights kept in `user://mottos.cfg`) → over the Room's door (`TerritoryCore.set_motto`),
   `/motto` (`MottoPanel`; `ChatFeed.post_line`), the NOW line when yours is losing. Shots `--motto[=preview|sign]`.
+- Ssang for two (WP 23.3, LEARNINGS §145): `SsangMatch` (pure: two legs over the same three throats, roles swapped; pilot = water
+  kept, keeper = a late but safe opening, a shut trap costs the keeper) + `ssang_two.gd` (extends `ssang.gd`, physics unchanged; D/→
+  pilot, A/← keeper) in the arcade's Ssang box (`box_ssang`; `SINGLES` is empty). Shot `--dive=ssang_two --dive-phase=inside`.
 - Keeping lamps (WP 23.2, LEARNINGS §144): `KeepingLamps` (pure: eight acts, each lit by the block of your last one; lit ≤ 1 day,
   warm ≤ 3, fading ≤ 7, embers; cold = read and none; "—" unread; no penalty) + `KeepingRead` (≈ 30 days of your YUE mints, CHOA
   Transfers to your YUE + their receipts, Fornax/AFFECTION from you; a Beat, the journey and the book from this computer) →

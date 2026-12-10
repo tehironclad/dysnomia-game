@@ -84,6 +84,12 @@ const GAMES := [
 		"script": "res://scripts/arcade/ssang.gd",
 		"world": "res://scripts/arcade/dive/ssang_world.gd",
 	},
+	{
+		"id": "ssang_two", "title": "Ssang for two",
+		"blurb": "Two at one keyboard: one jets the Turtle (D), one keeps the Zorse's trap (A). Swap seats; the most points wins.",
+		"script": "res://scripts/arcade/ssang_two.gd",
+		"world": "res://scripts/arcade/dive/ssang_world.gd",
+	},
 ]
 
 
@@ -230,9 +236,11 @@ const GAME_BOXES := [
 		"ids": ["bar_raiser", "motzkin_sieve", "pact_forge"]},
 	{"id": "box_cards", "title": "Card Duels", "blurb": "Pick a figure, beat the house: your own bars, the NoNukes folklore deck or her FET ATLAS.",
 		"ids": ["bars_duel", "folklore_duel", "atlas_duel"]},
+	{"id": "box_ssang", "title": "Ssang", "blurb": "Her Joseon steam poem: jet the Turtle, open the Zorse's trap. Alone, or two at one keyboard.",
+		"ids": ["ssang", "ssang_two"]},
 ]
-## Games that keep a cabinet of their own.
-const SINGLES := ["ssang"]
+## Games that keep a cabinet of their own (WP 23.3: Ssang's became a box, alone or for two).
+const SINGLES := []
 
 
 ## A box entry: {id, kind "box", title, blurb, games: [entries]} (games in the given order; ids not found are skipped).

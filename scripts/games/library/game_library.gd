@@ -66,6 +66,7 @@ static func entries() -> Array:
 		var by := "ours"
 		match id:
 			"ssang": by = "hers"
+			"ssang_two": by = "her keys · our match for two"
 			"atlas_duel": by = "her cards · our game"
 			"bars_duel": by = "your bars · our game"
 		if cart:

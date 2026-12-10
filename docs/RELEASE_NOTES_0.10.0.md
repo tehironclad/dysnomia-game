@@ -63,6 +63,12 @@ Every town on the moon rises through tiers as its players' Su add up. This relea
   takes over only with more backers and more of their Hypobar here (each counted at the block of their own line), so
   stoke first, then back it. The mottos that fell are kept with the blocks they stood between. `/motto` shows them all.
 
+## Ssang for two
+
+- **Two at one keyboard:** in the arcade's Ssang cabinet, pick "Ssang for two". One player jets the Turtle (D or →), the
+  other holds the Zorse's trap open (A or ←). Two legs over the same three throats, seats swapped. The pilot scores the
+  water kept. The keeper scores for opening the trap late but still in time, and pays for a shut trap. The most points wins.
+
 ## Keeping lamps
 
 - **Eight lamps to look after:** a Su, a room line, a Beat, fuel, a fair round, a journey stop, a motto line and a find

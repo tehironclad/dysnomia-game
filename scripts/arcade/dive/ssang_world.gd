@@ -22,11 +22,15 @@ var _drops: MultiMesh
 
 
 func controls_list() -> Array:
+	if game != null and game.has_method("duo_stats"):  # WP 23.3: two players, one key each
+		return [["%s / →" % ControlsHelp.key_of("move_right"), "pilot jets the Turtle"], ["%s / ←" % ControlsHelp.key_of("move_left"), "keeper holds the trap"]]
 	return [["%s / %s" % [ControlsHelp.key_of("move_right"), ControlsHelp.key_of("jump")], "jet"],
 		[ControlsHelp.key_of("move_left"), "hold: open the trap"]]
 
 
 func controls_hint() -> String:
+	if game != null and game.has_method("duo_stats"):
+		return "pilot: %s or → jets · keeper: hold %s or ← to open the trap" % [ControlsHelp.key_of("move_right"), ControlsHelp.key_of("move_left")]
 	return "%s or %s jet · hold %s: open the trap" % [ControlsHelp.key_of("move_right"), ControlsHelp.key_of("jump"), ControlsHelp.key_of("move_left")]
 
 
@@ -207,6 +211,10 @@ func hud() -> Dictionary:
 	var g = game
 	var out := {"no_lives": true, "stats": PackedStringArray(["LEVEL %d" % g.level, "WATER %s mg" % g._thousands(g.mg), "MACH %.2f" % g.mach()]),
 		"bars": [["WATER", float(g.mg) / float(g.MG0), ICE if g.mg == g.MG0 else GOLD]]}
+	if g.has_method("duo_stats"):  # WP 23.3: Ssang for two
+		var st: PackedStringArray = g.duo_stats()
+		st.append_array(out["stats"])
+		out["stats"] = st
 	if g.msg_t > 0.0:
 		out["center"] = g.msg
 		out["center_color"] = GOLD if g.caught else INK
