@@ -497,3 +497,14 @@ recorded in Rochefoucauld from when prinz hans adam was first starring as martin
   (searched 2026-12-09). The line names no contract, number, rule or file. We read it as her own record-keeping in her
   associative register, not a claim to check.
 - **What it gives a player:** nothing. Nothing to build.
+
+**2026-12-09, the HASP/GASP IV proof sent again (the same PDF as the copy in `sources/maria/auncient`).** Two of its
+printed numbers are wrong; nothing from this printout is imported:
+- Its post office table prints utilisation 0.000 with 32 of 32 served, and a mean time in system of 4294967.295 =
+  (2³² − 1) ÷ 1000, an unsigned underflow. The site's `lib/postoffice.js` figures (NNQ max 7, N = 32, utilisation 0.995)
+  stand, and so do the game's (`PostWindows`, LEARNINGS §102). Its Cedar Bog matches Pritsker 1976 and `gasp4.js`.
+- Its Glulx packet prints magic 0x474C554C, which spells "GLUL"; a real Glulx file begins 0x476C756C, "Glul". The site's
+  notebook intake had listed her number as checked; corrected there 2026-12-10, and noted on /auncient#hasp.
+- The site's glossary now has CYCLADES, Interpress (her proof's "INTERPRESS-3.0 MASTER" footer), IBM 305 RAMAC, Elektuur
+  and HASP, each as an off-chain entry giving what the real system was, with a source, and then how she uses the name.
+- **What it gives a player:** nothing. Nothing to build.
