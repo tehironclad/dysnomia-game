@@ -60,6 +60,9 @@ func test_menu_sub_line_leads_with_now() -> void:
 	check(s.begins_with("NOW: ▲ HoneyPot rises to a Town in 9 Su · click: stoke it"), s)
 	check(s.contains("HERE · su E") and s.ends_with("Esc resumes."), s)
 	eq(PauseMenu.sub_line("", ""), "Esc resumes.", "nothing read: no goal claimed")
+	var w := PauseMenu.sub_line("▲ HoneyPot rises", "", "Chapter 3 of 6 · A regular · next: Say something in a room")
+	eq(w, "NOW: ▲ HoneyPot rises\nPATH: Chapter 3 of 6 · A regular · next: Say something in a room\nEsc resumes.", "the near goal, then the long one")
+	eq(PauseMenu.sub_line("", "", "—"), "Esc resumes.", "an unread path claims nothing")
 
 
 func test_controls_open_on_the_basics() -> void:

@@ -24,7 +24,7 @@ const ROWS := {
 	"tour": ["Show me around (the first landing)", ""],
 	"you": ["Your card: identity, holdings, your look", ""],
 	"pack": ["Your pack: what you hold", "pack"],
-	"levels": ["Levels: your path so far", "levels"],
+	"levels": ["Your path: six chapters, every level", "levels"],
 	"journey": ["Your journey: QING to QING", "journey"],
 	"report": ["Your report card", "report_card"],
 	"book": ["Her Specimen Book: what you found", "specimen_book"],
@@ -170,10 +170,13 @@ func _add_row(id: String, label: String, action: String) -> void:
 
 
 ## WP 22.2: the sub line: the one thing to do now (the HUD's NOW line), then the place's verbs, then how to resume.
-static func sub_line(now: String, verbs: String) -> String:
+## WP 22.4: then the path's line (PlayPath.line: the chapter you are in and its next step), the long goal under the near one.
+static func sub_line(now: String, verbs: String, path: String = "") -> String:
 	var parts: PackedStringArray = []
 	if now.strip_edges() != "":
 		parts.append("NOW: " + now.strip_edges().replace("\n", " · "))
+	if path.strip_edges() != "" and path != "—":
+		parts.append("PATH: " + path.strip_edges())
 	if verbs.strip_edges() != "":
 		parts.append(verbs.strip_edges())
 	parts.append("Esc resumes.")

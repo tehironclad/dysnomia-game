@@ -2358,7 +2358,8 @@ func _close_panels(keep: Control = null) -> bool:
 
 func _open_pause() -> void:
 	_walk_stop()
-	pause.open(String(territory.get("name", "")), PauseMenu.sub_line(hud.tracker.now_text() if hud and hud.tracker else "", hud.verbs_text if hud else ""))
+	pause.open(String(territory.get("name", "")), PauseMenu.sub_line(hud.tracker.now_text() if hud and hud.tracker else "", hud.verbs_text if hud else "",
+		PlayPath.line(PlayPath.now()) if Session.wallet != "" else ""))
 	player.process_mode = Node.PROCESS_MODE_DISABLED
 
 

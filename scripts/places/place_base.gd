@@ -575,7 +575,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			pause.close()
 			_pause_resume()
 		else:
-			pause.open(GameManager.territory_name, "Esc resumes.")
+			pause.open(GameManager.territory_name, PauseMenu.sub_line("", "", PlayPath.line(PlayPath.now()) if Session.wallet != "" else ""))
 			player.process_mode = Node.PROCESS_MODE_DISABLED
 
 

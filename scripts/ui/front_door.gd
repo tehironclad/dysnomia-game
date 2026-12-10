@@ -605,20 +605,19 @@ func _refresh_identity() -> void:
 	# The beginning levels (Levels): until they are done, Explore is a look-only tour of one territory.
 	var lf := Levels.facts_now()
 	var lu = Levels.unlocked(lf)
-	var lp := Levels.progress(lf)
 	var next_t := ""
 	for L in Levels.ladder(lf):
 		if L["state"] == "current":
 			next_t = String(L["title"])
 			break
 	var mv := Levels.moves_now()
-	var next_m := ""
-	for L in Levels.moves_ladder(mv["facts"]):
-		if L["state"] == "current":
-			next_m = String(L["title"])
-			break
-	_btn["levels"].text = "   " + ("LEVEL %d OF %d" % [Levels.level_of(lf, mv["facts"]), lp[1] + Levels.MOVES.size()] if lu == true else "BEGINNING LEVELS · %d OF %d" % [lp[0], lp[1]])
-	_set_sub("levels", (("the qingdom is open · next: " + next_m) if next_m != "" else "the qingdom is open") if lu == true else (("next: " + next_t) if next_t != "" else "checking your identity on chain…"))
+	# WP 22.4: the door names the chapter you are in (PlayPath), and its next step.
+	var path := PlayPath.of(lf, mv["facts"])
+	var ci := int(path["current"])
+	var pn: Dictionary = path["next"]
+	_btn["levels"].text = "   " + (("CHAPTER %d OF %d · %s" % [ci + 1, path["chapters"].size(), String(path["chapters"][ci]["title"]).to_upper()]) if ci >= 0 else "YOUR PATH · EVERY CHAPTER DONE")
+	_set_sub("levels", (("next: " + String(pn["title"])) if not pn.is_empty() else ("next: " + next_t if next_t != "" else "checking your identity on chain…")) if lu != true or not pn.is_empty() \
+		else "the qingdom is open")
 	_style_door(_btn["levels"], lu == false)
 	if lu == false:
 		_set_sub("explore", ("look-only tour · %s" % String(lively.get("name", "—"))) if not lively.is_empty() else "look-only tour")
@@ -1355,15 +1354,12 @@ func _refresh_next(lf: Dictionary, lu, mv: Dictionary) -> void:
 		var rt := _raise_target()
 		if not rt.is_empty():
 			var r: Dictionary = rt["rise"]
-			var lvl := ""
-			for L in Levels.moves_ladder(mv["facts"], mv.get("have", {})):
-				if L["state"] == "current":
-					lvl = String(L["title"])
-					break
+			var pn: Dictionary = PlayPath.of(lf, mv["facts"])["next"]
+			var lvl := ("chapter %d, %s" % [int(pn["chapter"]), String(pn["title"])]) if not pn.is_empty() else ""
 			_next.visible = true
 			_next_title.text = "RAISE A TOWN  ·  %s" % SeasonRace.short_name(String(rt["name"]), 24).to_upper()
 			_next_plain.text = "%s. A Su there adds Ω to the town and to your own bar there; stoke it in one signature.%s" % [
-				TownRise.line(r, String(rt["name"])), ("\nAfter that, the next level: " + lvl) if lvl != "" else ""]
+				TownRise.line(r, String(rt["name"])), ("\nAfter that, your path: " + lvl) if lvl != "" else ""]
 			_next_plain.tooltip_text = "%s\nHypobar from the development snapshot, Ω from the latest read of every QING's Fornax." % TownRise.detail(r)
 			_next_plain.mouse_filter = Control.MOUSE_FILTER_PASS
 			_wallet_check.visible = false
@@ -1372,23 +1368,12 @@ func _refresh_next(lf: Dictionary, lu, mv: Dictionary) -> void:
 				_next_raise.visible = true
 				_next_raise_to = String(rt["address"])
 			if _next_go:
-				_next_go.text = "Levels…"
+				_next_go.text = "Your path…"
 			return
-	var step := {}
-	var where := ""
-	if lu != true:
-		for L in Levels.ladder(lf):
-			if L["state"] == "current":
-				step = L
-				break
-		var pr := Levels.progress(lf)
-		where = "beginning levels %d of %d done" % [pr[0], pr[1]]
-	else:
-		for L in Levels.moves_ladder(mv["facts"], mv.get("have", {})):
-			if L["state"] == "current":
-				step = L
-				break
-		where = "Level %d" % int(step.get("n", 0)) if not step.is_empty() else ""
+	# WP 22.4: the next step on the path (PlayPath: the chapter you are in, its first step not done).
+	var path := PlayPath.of(lf, mv["facts"])
+	var step: Dictionary = path["next"]
+	var where := ("chapter %d of %d · %s" % [int(step["chapter"]), path["chapters"].size(), String(step["chapter_title"])]) if not step.is_empty() else ""
 	_next.visible = not step.is_empty()
 	if step.is_empty():
 		return
