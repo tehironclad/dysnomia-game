@@ -1,0 +1,40 @@
+class_name NowLine
+extends RefCounted
+## WP 22.1 (2026-12-10, the owner: "to many menus makes it hard to see where a clear goal or instruction is"):
+## the ONE thing to do now, picked from what the tracker already holds. The HUD shows this line alone until
+## the player unfolds the tracker (F7 or a click); everything else stays one step away, never deleted.
+##
+## Order, most pressing first:
+##   1. a meeting that is on now or soon (it has a time; missing it is the only loss here),
+##   2. your party's errand (two other players are waiting on you),
+##   3. the town's next rising, when a Su raises it (the game's motive, Phase 21),
+##   4. the top act you can do here (Su, the Room, a Beat…),
+##   5. the town's rising when it needs fuel first,
+##   6. today's challenge.
+## Nothing to show = {} (the tracker then says it is reading). Pure: no reads, no nodes.
+
+const KINDS := ["meeting", "errand", "rise", "act", "fuel", "daily"]
+
+
+## `c`: {meeting: String, errand: String, rise: Dictionary (PlayLoop's "tier" goal, {} unread), acts: Array
+## (PlayLoop's acts, ranked), daily: String}. Returns {kind, text, sub} or {}.
+static func pick(c: Dictionary) -> Dictionary:
+	var meet := String(c.get("meeting", "")).strip_edges()
+	if meet != "":
+		return {"kind": "meeting", "text": meet, "sub": ""}
+	var errand := String(c.get("errand", "")).strip_edges()
+	if errand != "":
+		return {"kind": "errand", "text": errand, "sub": ""}
+	var rise: Dictionary = c.get("rise", {})
+	var st := String(rise.get("state", ""))
+	if st == "ok":
+		return {"kind": "rise", "text": "▲ " + String(rise.get("text", "")), "sub": "click: stoke it (N Su in one signature)"}
+	for a in c.get("acts", []):
+		if bool(a.get("doable", false)) and String(a.get("kind", "")) != "well":
+			return {"kind": "act", "text": String(a.get("title", "")), "sub": String(a.get("detail", ""))}
+	if st == "no_fuel":
+		return {"kind": "fuel", "text": "▲ " + String(rise.get("text", "")), "sub": "click: fuel it (what Fornax buys in Su)"}
+	var daily := String(c.get("daily", "")).strip_edges()
+	if daily != "":
+		return {"kind": "daily", "text": daily, "sub": ""}
+	return {}

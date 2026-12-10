@@ -458,6 +458,10 @@ func _run() -> void:
 	if _toggle == "money" and current_scene and current_scene.get("guide") != null:
 		current_scene.get("guide").cycle()  # the acts
 		current_scene.get("guide").cycle()  # → Money
+	elif _toggle.begins_with("pause") and current_scene and current_scene.has_method("_open_pause"):
+		current_scene._open_pause()  # the host's own sub line (WP 22.2: the NOW line); --toggle=pause:you shows a page
+		if _toggle.contains(":"):
+			current_scene.get("pause").show_page(_toggle.get_slice(":", 1))
 	elif _toggle != "" and current_scene and current_scene.get(_toggle) != null:
 		current_scene.get(_toggle).toggle()
 	if _dive != "":

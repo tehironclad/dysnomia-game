@@ -35,6 +35,27 @@ var _tint := DeepFieldTheme.ICE
 
 
 const COMPACT_HIDDEN := ["epi", "reactors", "door"]
+## WP 22.1 (2026-12-10, the owner: "to many menus"): the card shows three rows (the tier with the Su to the next, the
+## season, you here); the other numbers fold behind one line, open or shut kept in user://hud.cfg. Still read, still sourced.
+const CARD_FIRST := ["dev", "season", "you"]
+var numbers_open := false
+var _numbers_fold: Label
+var verbs_text := ""  ## this room's verbs (RoomVerbs.line): off the HUD since WP 22.1, kept for the menu and the radial
+
+
+## Pure: which card rows show. `open`: every number; `compact`: the compact HUD's first facts only.
+static func card_rows(open: bool, compact: bool) -> Array:
+	var all := ["omega", "hypo", "epi", "reactors", "door", "dev", "season", "you", "sides"]
+	var out: Array = []
+	for k in all:
+		if k in COMPACT_HIDDEN:
+			continue
+		if compact:
+			if k in COMPACT_KEEP:
+				out.append(k)
+		elif open or k in CARD_FIRST:
+			out.append(k)
+	return out
 
 
 func _ready() -> void:
@@ -133,18 +154,21 @@ func _unhandled_input(event: InputEvent) -> void:
 		PackPanel.open(get_tree().root)
 
 
-## Settings: a compact HUD keeps the card's first facts, the compass and the acts.
-const COMPACT_KEEP := ["omega", "hypo"]
+## Settings: a compact HUD keeps the card's first fact (the tier and the Su to the next), the compass and the acts.
+const COMPACT_KEEP := ["dev"]
 
 
 func _apply_compact() -> void:
 	var on: bool = Config.compact_hud or OS.get_cmdline_user_args().has("--compact")  # tools: --compact
+	var rows := card_rows(numbers_open, on)
 	for k in _facts:
-		var shown: bool = (not k in COMPACT_HIDDEN) and (not on or k in COMPACT_KEEP)
+		var shown: bool = k in rows
 		(_facts[k] as Control).visible = shown
 		(_fact_labels[k] as Control).visible = shown
 	if _how:
 		_how.visible = not on
+	if _numbers_fold:
+		_numbers_fold.text = "▾ fewer numbers" if numbers_open else "▸ all the numbers (Ω per Su, Hypobar, sides)"
 	if activity:
 		activity.visible = not on
 	if tracker and tracker.has_method("set_compact"):
@@ -178,7 +202,7 @@ func _build_where() -> void:
 			["reactors", "REACTORS"], ["door", "COVER CHARGE"], ["dev", "TIER"], ["season", "SEASON"], ["you", "YOU HERE"], ["sides", "SIDES HERE"]]:
 		# Less clutter: Epibar, reactors and the cover live in the Inspector (H) and
 		# the act tracker; the facts are still read and kept current.
-		var shown: bool = not row[0] in COMPACT_HIDDEN
+		var shown: bool = row[0] in card_rows(false, false)
 		var l := Label.new()
 		l.visible = shown
 		l.theme_type_variation = "MutedLabel"
@@ -196,6 +220,19 @@ func _build_where() -> void:
 		grid.add_child(f)
 		_facts[row[0]] = f
 		_fact_labels[row[0]] = l
+	_numbers_fold = Label.new()  # WP 22.1: the rest of the numbers, one click away
+	_numbers_fold.theme_type_variation = "MutedLabel"
+	_numbers_fold.add_theme_font_size_override("font_size", DeepFieldTheme.FS_CAPTION)
+	_numbers_fold.mouse_filter = Control.MOUSE_FILTER_STOP
+	_numbers_fold.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	_numbers_fold.text = "▸ all the numbers (Ω per Su, Hypobar, sides)"
+	_numbers_fold.gui_input.connect(func(e):
+		if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT:
+			set_numbers_open(not numbers_open)
+			_numbers_fold.accept_event())
+	col.add_child(_numbers_fold)
+	var nc := ConfigFile.new()
+	numbers_open = nc.load(TerritoryCard.FOLD_PATH) == OK and bool(nc.get_value("card", "numbers_open", false))
 	# Every number above has a source: the H chip beside them says so (IDEAS §1).
 	var how := HBoxContainer.new()
 	_how = how
@@ -368,18 +405,32 @@ func _build_keys() -> void:
 	add_child(notes)
 
 
-## This room's verbs over the key row (RoomVerbs.line), and how to type them.
+## This room's verbs (RoomVerbs.line), and how to type them. WP 22.1: no longer drawn over the key row (the menu's
+## HERE page and the radial carry them); `verbs` stays, hidden, for tools that read it.
 func set_verbs(place: String) -> void:
+	var l := RoomVerbs.line(place, Callable(ControlsHelp, "key_of"))
+	verbs_text = (l + "   ·   or /verb in the chat bar") if l != "" else ""
 	if verbs:
-		var l := RoomVerbs.line(place, Callable(ControlsHelp, "key_of"))
-		verbs.text = (l + "   ·   or /verb in the chat bar") if l != "" else ""
+		verbs.text = verbs_text
+		verbs.visible = false
 
 
-## [[key, words]] of the HUD's key row (bound keys, read from the InputMap).
+## WP 22.1: open or fold the card's other numbers (kept on this computer).
+func set_numbers_open(on: bool, save: bool = true) -> void:
+	numbers_open = on
+	_apply_compact()
+	if save:
+		var cfg := ConfigFile.new()
+		cfg.load(TerritoryCard.FOLD_PATH)
+		cfg.set_value("card", "numbers_open", on)
+		cfg.save(TerritoryCard.FOLD_PATH)
+
+
+## [[key, words]] of the HUD's key row (bound keys, read from the InputMap). WP 22.1: four, the ones a player needs
+## to get anywhere; the rest (how it is drawn, controls, settings…) are in the menu, which names each key.
 static func key_hints() -> Array:
-	return [[ControlsHelp.key_of("interact"), "use"], [ControlsHelp.key_of("inspect"), "how is this drawn"],
-		[ControlsHelp.key_of("open_field"), "the Field"], [ControlsHelp.key_of("controls_help"), "controls"],
-		[ControlsHelp.key_of("settings"), "settings"]]
+	return [[ControlsHelp.key_of("interact"), "use"], [ControlsHelp.key_of("chat"), "talk"],
+		[ControlsHelp.key_of("open_field"), "map"], [PauseMenu._key_for("ui_cancel"), "menu"]]
 
 
 ## Who you are, as the chain says (a visitor until a wallet is connected).

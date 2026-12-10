@@ -15,7 +15,7 @@ extends PanelContainer
 ##   scrollable history (hover a line for its block, tx and source).
 ## Loading, empty, unavailable and quiet are four different states, each said.
 
-const ROWS := 5
+const ROWS := 3  # WP 22.1: three lines on the HUD (Y: the whole history)
 const WIDTH := 540.0  # HudLayout.DOCK_W
 const GREET_S := 22.0  # how long the arrival greeting heads the dock
 const FRESH_S := 45.0  # a new line stays bright this long, then settles

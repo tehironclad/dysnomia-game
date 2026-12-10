@@ -371,7 +371,8 @@ func _ready() -> void:
 	_panels.add_child(guide)
 	pause = PauseMenu.new()
 	_panels.add_child(pause)
-	pause.build(["resume", "games", "you", "controls", "guide", "tour"] + (["photo", "photos"] if FirstHour.over() else []) + ["settings", "field", "front_door", "quit"])
+	pause.build(["resume", "games", "you", "pack", "levels", "journey", "report", "book", "opps", "notes", "controls", "guide", "tour",
+		"inspect"] + (["photo", "photos"] if FirstHour.over() else []) + ["settings", "field", "front_door", "quit"])
 	pause.resumed.connect(_resume)
 	pause.picked.connect(_on_pause_pick)
 	if view == "":
@@ -2357,7 +2358,7 @@ func _close_panels(keep: Control = null) -> bool:
 
 func _open_pause() -> void:
 	_walk_stop()
-	pause.open(String(territory.get("name", "")), "Esc resumes. Click a place on the compass strip (top) to walk there. %s" % (weather.describe() if weather else ""))
+	pause.open(String(territory.get("name", "")), PauseMenu.sub_line(hud.tracker.now_text() if hud and hud.tracker else "", hud.verbs_text if hud else ""))
 	player.process_mode = Node.PROCESS_MODE_DISABLED
 
 

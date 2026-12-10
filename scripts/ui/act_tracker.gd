@@ -25,7 +25,11 @@ var _exped: Label  ## Daily Expeditions (Expeditions; LEARNINGS §62)
 var _meet: Label  ## WP 15.2: the soonest meeting called in your rooms (Alerts.meetings_now)
 var _errand: Label  ## WP 20.11: your party's errand here (Errand.status_line)
 var _rise: Label  ## WP 21.1: the town's next rising (TownRise.line), the top line; kept when folded or compact
-var _crown: Label  ## WP 21.6: your crowns and the nearest threat (Crowns.hud_line); kept when folded
+var _crown: Label  ## WP 21.6: your crowns and the nearest threat (Crowns.hud_line); shown unfolded
+var _now: Label  ## WP 22.1: the ONE thing to do now (NowLine.pick); the only line while folded
+var _now_pick: Dictionary = {}
+var _rise_goal: Dictionary = {}  ## the last "tier" goal (for NowLine)
+var _last_acts: Array = []  ## the last ranked acts (for NowLine)
 var _why: Label
 var _compact := false
 var _head: Label
@@ -112,7 +116,7 @@ func _title() -> void:
 	if _head == null:
 		return
 	var k := ControlsHelp.key_of("act_tracker")
-	_head.text = ("WHAT TO DO HERE  ▸  %s" % k) if folded else ("WHAT TO DO HERE  ▾  %s%s" % [k, ("  +%d" % trimmed) if trimmed > 0 else ""])
+	_head.text = ("NOW  ·  %s for more" % k) if folded else ("WHAT TO DO HERE  ▾  %s%s" % [k, ("  +%d" % trimmed) if trimmed > 0 else ""])
 	_head.tooltip_text = ("%d line%s left out to fit above the radar: a taller window, the radar off (%s) or the compact HUD shows the rest" % [trimmed,
 		"" if trimmed == 1 else "s", ControlsHelp.key_of("radar")]) if trimmed > 0 and not folded else _head.tooltip_text
 
@@ -149,6 +153,23 @@ func _ready() -> void:
 			accept_event())
 	_rise.visible = false
 	v.add_child(_rise)
+	_now = Label.new()  # WP 22.1: one line, the one thing to do (NowLine)
+	_now.name = "Now"
+	_now.add_theme_font_size_override("font_size", DeepFieldTheme.FS_SMALL)
+	_now.add_theme_color_override("font_color", DeepFieldTheme.INK)
+	_now.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_now.mouse_filter = Control.MOUSE_FILTER_STOP
+	_now.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	_now.gui_input.connect(func(e):
+		if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT:
+			var kind := String(_now_pick.get("kind", ""))
+			if kind == "rise" or kind == "fuel":
+				rise_pressed.emit()
+			else:
+				set_folded(false, true)
+			accept_event())
+	_now.visible = false
+	v.add_child(_now)
 	_crown = Label.new()  # WP 21.6: your crowns across the qingdom and the nearest threat (Crowns.hud_line)
 	_crown.name = "Crowns"
 	_crown.add_theme_font_size_override("font_size", DeepFieldTheme.FS_CAPTION)
@@ -218,10 +239,10 @@ func _ready() -> void:
 	_exped.tooltip_text = "Daily Expeditions: three tasks a UTC day from her Specimen Book, the same for everyone (picked by the first block after 00:00 UTC). Done by going there today; days in a row are your streak."
 	v.add_child(_exped)
 	for c in v.get_children():
-		if c != head and c != _rise and c != _crown:  # the rising and your crowns stay when folded: the goals
+		if c != head and c != _rise and c != _crown and c != _now:  # these follow the fold themselves (_show_fold)
 			_body.append(c)
 	var cfg = get_node_or_null("/root/Config")
-	set_folded(bool(cfg.get("acts_folded")) if cfg != null else false, false)
+	set_folded(bool(cfg.get("acts_folded")) if cfg != null else true, false)
 	_show_daily()
 
 
@@ -236,6 +257,7 @@ func set_folded(on: bool, remember: bool = false) -> void:
 			var sep := _goals.get_parent().get_child(_goals.get_index() - 1)
 			if sep:
 				sep.visible = false
+	_show_fold()
 	var k := ControlsHelp.key_of("act_tracker")
 	if not on:
 		_fit()
@@ -246,6 +268,38 @@ func set_folded(on: bool, remember: bool = false) -> void:
 		if cfg != null:
 			cfg.set("acts_folded", on)
 			cfg.call("save_settings")
+
+
+## WP 22.1: folded = the title and the NOW line alone; unfolded = the rising and your crowns as before, no NOW line.
+func _show_fold() -> void:
+	if _now == null:
+		return
+	_now.visible = folded
+	_rise.visible = not folded and _rise.text != ""
+	_crown.visible = not folded and _crown.text != ""
+
+
+## WP 22.2: the NOW line's words (for the menu's sub line); "" before anything is read.
+func now_text() -> String:
+	return String(_now_pick.get("text", ""))
+
+
+## WP 22.1: re-picks the NOW line from what the tracker holds.
+func _refresh_now() -> void:
+	if _now == null:
+		return
+	_now_pick = NowLine.pick({"meeting": _meet.text if _meet else "", "errand": _errand.text if _errand else "",
+		"rise": _rise_goal, "acts": _last_acts, "daily": _daily.text if _daily else ""})
+	if _now_pick.is_empty():
+		_now.text = "reading this territory…"
+		_now.tooltip_text = ""
+	else:
+		var sub := String(_now_pick.get("sub", ""))
+		_now.text = String(_now_pick["text"]) + (("\n" + sub) if sub != "" else "")
+		_now.tooltip_text = _rise.tooltip_text if String(_now_pick["kind"]) in ["rise", "fuel"] else "Click or %s: everything to do here" % ControlsHelp.key_of("act_tracker")
+	var kind := String(_now_pick.get("kind", ""))
+	_now.add_theme_color_override("font_color", RISE_COLOR if kind == "rise" else (FUEL_COLOR if kind == "fuel" else DeepFieldTheme.INK))
+	_show_fold()
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -277,6 +331,7 @@ func _show_daily() -> void:
 	_show_expeditions()
 	_show_meeting()
 	_show_errand()
+	_refresh_now()
 
 
 ## "◆ EXPEDITIONS 1/3 · next: Find her Chironex · streak 4 · F6"
@@ -346,7 +401,7 @@ func set_crowns(line: String, tip: String) -> void:
 		return
 	_crown.text = line
 	_crown.tooltip_text = tip
-	_crown.visible = line != ""
+	_crown.visible = line != "" and not folded
 
 
 func _show_rise(g: Dictionary) -> void:
@@ -362,7 +417,7 @@ func _show_rise(g: Dictionary) -> void:
 	_rise.tooltip_text = "%s\n%s\n%s" % [{"ok": "Click: stoke it (N Su in one signature).", "no_fuel": "Click: fuel it (what Fornax buys in Su)."}.get(st, ""),
 		String(g.get("detail", "")), String(g.get("source", ""))] + "\n%sA Su here adds Ω to the town's Hypobar. Tiers: Outpost 1 · Settlement 10,000 · Town 1,000,000 · City 100,000,000 · Capital 1,000,000,000 Hypobar." % [
 		String(g.get("gives", "")) + "\n" if String(g.get("gives", "")) != "" else ""]
-	_rise.visible = true
+	_rise.visible = not folded
 
 
 static func _clear(box: Container) -> void:
@@ -375,8 +430,11 @@ func show_loop(acts: Array, goals: Array, block: int) -> void:
 	_clear(_goals)
 	goals = goals.duplicate()
 	_show_rise({})
+	_rise_goal = {}
+	_last_acts = acts
 	for i in goals.size():
 		if String(goals[i]["key"]) == "tier":
+			_rise_goal = goals[i]
 			_show_rise(goals[i])
 			goals.remove_at(i)
 			break
@@ -428,4 +486,5 @@ func show_loop(acts: Array, goals: Array, block: int) -> void:
 	var more := goals.size() - SHOW_GOALS
 	_foot.text = ("block %s" % TokenFormat.group(str(block)) if block > 0 else "block —") + " · ◆ marks the spot · " + \
 		("%d more goal%s with the Steward at the Core" % [more, "" if more == 1 else "s"] if more > 0 else "the Steward at the Core knows more")
+	_refresh_now()
 	_fit.call_deferred()
