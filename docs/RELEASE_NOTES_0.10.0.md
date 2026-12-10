@@ -1,0 +1,68 @@
+# Dysnomia 0.10.0: raise a town
+
+Draft notes for the release after 0.9.9 (2026-12-07). Paste them into the GitHub release once it is built; the
+workflow's own line (download link, commit, "a community project") stays under them.
+
+## Something to play for
+
+Every town on the moon rises through tiers as its players' Su add up. This release makes that the game's goal.
+
+- **The next rising.** Each town shows how many Su it needs to reach its next tier: on your tracker's top line,
+  under the Heart and on the compass. A town with no fuel says so.
+- **Stoke.** Up to 25 Su in one signature, from the Su panel or by typing `/su 9`. Afterwards the game reads your
+  bars from the chain again to show what each Su did.
+- **Fuel.** Fuel is offered in Su ("8 Su to a Town, one Su fewer"), and it says plainly that the town's owners
+  can withdraw it. If you're short of Fornax, the panel sends you to the Swap Hall. The front door lists the towns that
+  need fuel.
+- **The season.** Each 100,000 blocks (about two weeks) is a season, named from its first block. A board by the
+  Core's door ranks towns by how much their players grew this season. The last season's leader flies a pennant,
+  and the front door and the site (enterdysnomia.com/territories) show the same race. Nothing is awarded on the
+  chain: the board is the game's own frame around what the chain records.
+- **Risings.** When a town reaches a new tier, its Room's plaque records the block and the player whose Su did it.
+  Every measured town's history ships with the game.
+- **Crowns.** The tower with the crown shows how many Su the runner-up needs to pass it. Your own crowns are on
+  your tracker.
+- **One goal first.** NEXT on the front door says "RAISE A TOWN" and names the closest town a Su would raise.
+  Explore takes you there when nobody is online.
+
+## New things to do
+
+- **Your pack:** type verbs into the chat bar (`> i`, `> put 5 fornax in lau`). Typing a verb only opens the
+  panel; nothing is signed until you sign it there.
+- **Rooms you can search:** look at, open and use the things in the town and inside its places. Your bear tells
+  you only what the chain or the game records.
+- **The bear arena, Bars Duel between two players, and spectators** at the tables.
+- **The console:** every game in the town in one library, with a Go button that takes you there, even to another
+  QING.
+- **Your printed plate:** one page of your LAU's specimen with a seal and a QR mark, saved to your computer.
+- **Seek, the word book, the journal, the post office's boxes and the till, the descent under the Void, three of
+  you on one errand, the acronym game, the Seven Colours v2, your bear waking.**
+- **Gifts:** give a gift to a tower's owner, and see gifts you received on the away card.
+- **Fix your wagon**, then see who holds keys to your YUE and opt out of any of them (opting out is the only change
+  offered).
+- **Basilica and DO:** your LAU's one mint each, and your LAU's QING (go to it, or found it).
+- **Alerts you can act on:** meetings, leaving a mark, rooms that react, towers you can read, tracks in the dust,
+  the season's best rounds, the week's weather, the DJ booth, one-handed play, and the dark side lane for golf.
+
+## Changed
+
+- **Plays are minted, not spent:** an arcade or fair ticket is now your own `AFFECTION.Upsilon` call. You pay gas
+  only, and 1 Ⓐ goes into AFFECTION's reserve. Older tickets still verify.
+- **Text size:** text is never smaller than the minimum size in popups, the pub, notifications, tables or dive
+  scores.
+- **Her plate's forms:** on the territory card they now fold behind "▸ her plate".
+- **The identity card:** it shows her four orders (Guardian, Skill, Motivation, Regimes), each with its source.
+
+## Still the same rules
+
+Every number names its source and block, and an unread value shows "—". Every write is simulated, signed, checked
+against its receipt and read back. WORLD, WAR, GWAT, VITUS and H2O are not deployed: the war table is a preview.
+
+## Before tagging (owner)
+
+- [ ] The manual wallet checklist (`docs/WALLET_TESTS.md`), with a real wallet, including a **Stoke ×2** and a
+      **Fuel +1** on a cheap town.
+- [ ] Merge the branch to `master`, then tag `v0.10.0` (or run `release.yml` with "publish" ticked).
+- [ ] After publishing, start 0.9.9 and check that the update notice names 0.10.0.
+- [ ] Season 282 (Keen Cycle) ends at block 28,300,000, about 13 Dec 2026. Shipping before then lets players see the
+      race's first ending.
