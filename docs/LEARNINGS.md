@@ -5159,3 +5159,38 @@ The owner asked for fewer menus and a clear goal. Nothing was removed; each scre
     and Quit.
 - **Tests:** `tests/test_clear_screen.gd` and `tests/test_play_path.gd`.
 
+
+## 143. A town's motto (2026-12-10, WP 23.1)
+
+Her mechanism (DESIGN_GAPS §3.8): a standing word is replaced only by one that beats it on two measures at once, and the
+one replaced is kept with the blocks it stood between. None of her ruling names or texts are used (the "do not" list).
+
+- **Lines.** Room lines, posted through CHOA.Chat like any line (simulate → sign → receipt → re-read):
+  - `📜 motto <words>`: proposes words (clean, single spaces, at most `Motto.WORDS_MAX` = 60 characters) and backs them.
+  - `📜 aye <tx>`: backs the motto posted in that transaction. Only the first motto in a transaction counts.
+- **Who backs what.** One Soul backs one motto: the one in its latest 📜 line. A room line carries its speaker's Soul;
+  `PlayerState.soul` (LAU.Saat(1)) is your own.
+- **Weights.** A line's weight is its speaker's `YUE.Bar(this QING)` Hypobar at the block of that line
+  (`TournamentRead.bars_at`; Soul → wallet by `SoulBook`, Aura checked). A block's state never changes, so the past never
+  moves. Weights are kept per line in `user://mottos.cfg` (`MottoRead`; tool runs keep nothing).
+- **The replay** (`Motto.replay`, pure). Lines from `Motto.FROM_BLOCK` (28,272,000) on, in block and log order:
+  - The first motto stands.
+  - After each 📜 line, a motto with strictly more backers AND strictly more summed weight replaces the standing one at
+    that line's block. A tie on either keeps the old one. If several qualify: most backers, then most weight, then
+    earliest.
+  - A comparison whose backer count would pass but whose weight is unread stops the replay there: "partial", with the
+    last decided motto and "later lines —".
+  - `needs(r, tx)` gives what a motto lacks (backers, Hypobar); `goal_for(r, soul)` gives your NOW line.
+- **Reading.** One windowed `eth_getLogs` of the room's lines from FROM_BLOCK to the head (`Chain.logs.scan`, no batches).
+  At most `LINES_MAX` (80) new weights per read.
+- **Where it shows:**
+  - Over the Room's door under its name (`TerritoryCore.set_motto`, read from the plaza; territory state).
+  - The `/motto` panel (`MottoPanel`: the standing motto, every motto with its measures and needs, ✝ the fallen with their
+    blocks, "Post my motto", "Back it"). `/motto <words>` posts directly. `ChatFeed.post_line` posts any line the game
+    wrote, through the outbox.
+  - The NOW line (`NowLine` kind "motto", after a rising a Su makes, before the acts; a click opens the panel).
+  - A 📜 line posted in this room reads it again at once (`ChatFeed.posted`).
+- **Nothing is paid or minted.** Shots: `--motto` (real read), `--motto=preview` (a made-up room, labelled PREVIEW: panel
+  and sign), `--motto=sign --view=core --hide-ui`.
+- **Tests:** `tests/test_motto.gd`.
+

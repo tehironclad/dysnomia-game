@@ -120,6 +120,7 @@ var _plate := false  ## --plate: the printed plate panel (WP 17.6)
 var _seek := ""  ## --seek=<word> [--seek-pick=N] [--seek-carry]: Seek over the room you are in (WP 20.7; a real read)
 var _seek_pick := -1
 var _seek_carry := false
+var _motto := "-"  ## --motto[=preview|sign]: the town's motto (WP 23.1): its panel on a real read, or a PREVIEW read (panel + sign; sign only)
 var _nym := "-"  ## --nym[=<draft>]: her acronym game's panel on the room you are in (WP 20.16; real reads, a draft never posted)
 var _pack := ""  ## --pack[=<typed line>]: your pack (F11; WP 17.1), or a typed pack verb's result (e.g. --pack="> put 1 fornax in lau")
 var _report := false  ## --report: your report card (F9): Iris, Thistle, Report Card (real reads with --session=0x…)
@@ -254,6 +255,8 @@ func _initialize() -> void:
 			_seek_pick = int(a.substr(12))
 		elif a == "--seek-carry":
 			_seek_carry = true
+		elif a == "--motto" or a.begins_with("--motto="):
+			_motto = a.substr(8) if a.begins_with("--motto=") else ""
 		elif a == "--nym" or a.begins_with("--nym="):
 			_nym = a.substr(6) if a.begins_with("--nym=") else ""
 		elif a == "--pack" or a.begins_with("--pack="):
@@ -594,6 +597,8 @@ func _run() -> void:
 		await _seek_preview()
 	if _nym != "-":
 		await _nym_preview()
+	if _motto != "-":
+		await _motto_preview()
 	if _errand != "-" or _cel_drop:
 		await _errand_preview()
 	if _console != "-":
@@ -776,6 +781,65 @@ func _seek_preview() -> void:
 			v.call("_start_carry")
 			for i in int(seek.CARRY_S * 60.0) + 40:
 				await process_frame
+	for i in 20:
+		await process_frame
+
+
+## WP 23.1: the town's motto. "" = "/motto" through the chat bar's verb path and a real read of this room's 📜 lines;
+## "preview" = a made-up room (labelled PREVIEW) run through Motto.replay: the sign over the Room's door and the panel;
+## "sign" = that sign alone. Nothing is posted.
+func _motto_preview() -> void:
+	for i in 60:
+		await process_frame
+	var M: Script = load("res://scripts/state/motto.gd")
+	if _motto == "":
+		var said: String = root.get_node("ChatFeed").call("submit", "/motto")
+		print("[shot] motto: %s" % (said if said != "" else "the panel opened"))
+		for i in 1800:
+			await process_frame
+			var layer := root.get_node_or_null("MottoLayer")
+			var p: Node = layer.get_child(0) if layer and layer.get_child_count() > 0 else null
+			if p and not (p.get("read") as Dictionary).is_empty() and not bool(p.get("_busy")):
+				print("[shot] motto: %s" % str((p.get("read") as Dictionary).get("result", {}).get("standing", {})))
+				break
+		for i in 20:
+			await process_frame
+		return
+	var B := int(M.get("FROM_BLOCK"))
+	var tx := func(n: int) -> String: return "0x" + ("%064x" % (0xa11ce000 + n))
+	var lines := [
+		{"tx": tx.call(1), "block": B + 1200, "log_index": 0, "soul": "11", "name": "Sunny", "text": "📜 motto we keep the lamps lit"},
+		{"tx": tx.call(2), "block": B + 1800, "log_index": 0, "soul": "12", "name": "Everest92", "text": "📜 aye " + tx.call(1)},
+		{"tx": tx.call(3), "block": B + 2400, "log_index": 0, "soul": "13", "name": "PulsePunk", "text": "📜 motto every Su a brick"},
+		{"tx": tx.call(4), "block": B + 2600, "log_index": 0, "soul": "14", "name": "Striker", "text": "📜 aye " + tx.call(3)},
+		{"tx": tx.call(5), "block": B + 3100, "log_index": 0, "soul": "15", "name": "Entropy", "text": "📜 aye " + tx.call(3)},
+		{"tx": tx.call(6), "block": B + 3900, "log_index": 0, "soul": "16", "name": "RatKing", "text": "📜 motto the bog remembers"},
+	]
+	var hy := {"11": 4200, "12": 900, "13": 2100, "14": 2600, "15": 700, "16": 300}
+	var w := {}
+	for l in lines:
+		w[M.call("key_of", l)] = BigInt.from_int(int(hy[l["soul"]]))
+	var r: Dictionary = M.call("replay", lines, w)
+	var read := {"ok": true, "head": B + 4000, "lines": lines, "result": r}
+	var t: Array = M.call("sign_text", r, true)
+	var core = current_scene.get("core") if current_scene else null
+	for i in 1200:  # the live read first (it would hang its own sign over this one), then hold it off
+		if current_scene == null or not bool(current_scene.get("_motto_busy")):
+			break
+		await process_frame
+	if current_scene:
+		current_scene.set("_motto_busy", true)
+	if core and core.has_method("set_motto"):
+		core.call("set_motto", String(t[0]), String(t[1]) + " · PREVIEW")
+	print("[shot] motto PREVIEW: %s · %s" % [t[0], t[1]])
+	if _motto == "preview":
+		var layer := CanvasLayer.new()
+		layer.layer = 96
+		layer.name = "MottoLayer"
+		var p: Control = load("res://scripts/ui/motto_panel.gd").new()
+		layer.add_child(p)
+		root.add_child(layer)
+		p.call("show_state", String(current_scene.get("territory").get("name", "—")) if current_scene and current_scene.get("territory") is Dictionary else "—", read, "13")
 	for i in 20:
 		await process_frame
 

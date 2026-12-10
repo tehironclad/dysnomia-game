@@ -541,6 +541,7 @@ func _ready() -> void:
 	hud.compass.place_clicked.connect(_walk_to)
 	hud.set_verbs("territory")
 	ChatFeed.set_verbs("territory", _do_verb)
+	ChatFeed.posted.connect(_on_motto_posted)  # WP 23.1: a 📜 line posted here reads the motto again
 	_add_plaza_life()
 	# Day and night (the block clock): the towers' windows, the fair's lights and the aurora follow.
 	sky.night_changed.connect(_on_night)
@@ -1057,6 +1058,8 @@ var _risings_busy := false
 var _risings_tried := false
 var _risings_pending: Array = []
 var _season_busy := false  ## WP 21.4: the season's race is being read
+var _motto_at := -1.0e9  ## WP 23.1: when the town's motto was last read (seconds)
+var _motto_busy := false
 var _season_at := -1.0e9  ## when it was last shown (seconds)
 var _crowns_busy := false  ## WP 21.6: your crowns' line is being drawn
 var _crowns_for := -2  ## the Session.bars_block it was drawn for
@@ -1322,6 +1325,8 @@ func _show_rising() -> void:
 		_rise_prev_block = state.block
 	if Time.get_ticks_msec() / 1000.0 - _season_at >= SeasonRaceRead.CACHE_S:
 		_show_season()
+	if Time.get_ticks_msec() / 1000.0 - _motto_at >= MottoRead.CACHE_S:
+		_show_motto()
 	if Session.bars_block != _crowns_for or Time.get_ticks_msec() / 1000.0 - _crowns_at >= 120.0:
 		_show_crowns()
 
@@ -1353,6 +1358,33 @@ func _show_crowns() -> void:
 	for r in rws:
 		tip.append(Crowns.row_line(r))
 	hud.tracker.set_crowns(Crowns.hud_line(rws), "\n".join(tip))
+
+
+## The town's motto (WP 23.1): read from the room's own 📜 lines (MottoRead), hung over the Room's door. A 📜 line
+## posted here reads it again at once (ChatFeed.posted).
+func _show_motto(force := false) -> void:
+	if _motto_busy or core == null:
+		return
+	_motto_busy = true
+	_motto_at = Time.get_ticks_msec() / 1000.0
+	var q := String(territory["address"]).to_lower()
+	var r: Dictionary = await MottoRead.read(q, force)
+	_motto_busy = false
+	if not is_inside_tree() or core == null:
+		return
+	var t := Motto.sign_text(r.get("result", {}), bool(r.get("ok", false)))
+	core.set_motto(String(t[0]), String(t[1]))
+	if hud and hud.tracker:
+		var ps: PlayerState = Session.player
+		hud.tracker.set_motto_goal(Motto.goal_for(r.get("result", {}), ps.soul if ps != null and ps.ok else ""))
+
+
+func _on_motto_posted(lines: Array, _res: Dictionary) -> void:
+	for l in lines:
+		if String(l.get("qing", "")).to_lower() == String(territory.get("address", "")).to_lower() \
+				and not Motto.parse(String(l.get("text", ""))).is_empty():
+			_show_motto(true)
+			return
 
 
 ## The season's race (WP 21.4): the Core's board (the towns' Motivation this season, this town's line, your share of

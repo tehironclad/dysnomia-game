@@ -165,6 +165,8 @@ func _ready() -> void:
 			var kind := String(_now_pick.get("kind", ""))
 			if kind == "rise" or kind == "fuel":
 				rise_pressed.emit()
+			elif kind == "motto":
+				MottoPanel.open_for(get_tree())
 			else:
 				set_folded(false, true)
 			accept_event())
@@ -285,11 +287,21 @@ func now_text() -> String:
 
 
 ## WP 22.1: re-picks the NOW line from what the tracker holds.
+## WP 23.1: your motto here is not the one standing: what it needs, in a line ("" = none). Set by the territory.
+var motto_goal := ""
+
+
+func set_motto_goal(t: String) -> void:
+	if t != motto_goal:
+		motto_goal = t
+		_refresh_now()
+
+
 func _refresh_now() -> void:
 	if _now == null:
 		return
 	_now_pick = NowLine.pick({"meeting": _meet.text if _meet else "", "errand": _errand.text if _errand else "",
-		"rise": _rise_goal, "acts": _last_acts, "daily": _daily.text if _daily else ""})
+		"rise": _rise_goal, "motto": motto_goal, "acts": _last_acts, "daily": _daily.text if _daily else ""})
 	if _now_pick.is_empty():
 		_now.text = "reading this territory…"
 		_now.tooltip_text = ""

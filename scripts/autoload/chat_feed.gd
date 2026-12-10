@@ -329,6 +329,16 @@ func run_verb(text: String) -> String:
 		return String(n.call("leave_party")) if n != null and n.has_method("leave_party") else "Not online: no party."
 	if said == "/meet" or said.begins_with("/meet "):  # WP 15.2: anywhere with a room
 		return call_meeting(text)
+	if said == "/motto" or said.begins_with("/motto "):  # WP 23.1: the town's motto, in the room you are in
+		var mw := Motto.clean(text.substr(6))
+		if mw == "":
+			if current == null or current.mode == "void":
+				return "No town's room here: a motto belongs to a QING's room (—)."
+			MottoPanel.open_for.call_deferred(get_tree())
+			return ""
+		if current == null or current.mode == "void":
+			return "No town's room here: a motto belongs to a QING's room (—)."
+		return post_line(Motto.line_for(mw), text)
 	if said == "/games" or said == "/console":  # WP 17.5: every game in the town, anywhere
 		ConsoleGo.open.call_deferred(get_tree())  # after the chat bar has closed (and given the keys back)
 		return ""
@@ -575,6 +585,20 @@ func run_pack(pk: Dictionary) -> String:
 		note += " ONE WAY: a YUE gives nothing back; Move asks twice."
 	var layer: HoldingsLayer = ReactorMoves.open_holdings(get_tree().root, key)
 	layer.panel.preset(key, int(pk["dir"]), amt, note)
+	return ""
+
+
+## A line the game wrote for you (a motto, an aye), posted to the room you are in through the outbox (simulate → sign →
+## receipt → re-read), whatever the bar's mode. `typed` is what to remember in the bar's history. "" or why not.
+func post_line(line: String, typed := "") -> String:
+	if current == null:
+		return "No room here: —"
+	var why := ChatDraft.reject_reason(line)
+	if why != "":
+		return why.capitalize() + "."
+	draft.remember(typed if typed != "" else line)
+	outbox.add(line, current.qing)
+	_pump()
 	return ""
 
 

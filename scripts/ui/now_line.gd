@@ -8,16 +8,17 @@ extends RefCounted
 ##   1. a meeting that is on now or soon (it has a time; missing it is the only loss here),
 ##   2. your party's errand (two other players are waiting on you),
 ##   3. the town's next rising, when a Su raises it (the game's motive, Phase 21),
+##   3b. your motto here, when another stands and what yours needs is read (WP 23.1),
 ##   4. the top act you can do here (Su, the Room, a Beat…),
 ##   5. the town's rising when it needs fuel first,
 ##   6. today's challenge.
 ## Nothing to show = {} (the tracker then says it is reading). Pure: no reads, no nodes.
 
-const KINDS := ["meeting", "errand", "rise", "act", "fuel", "daily"]
+const KINDS := ["meeting", "errand", "rise", "motto", "act", "fuel", "daily"]
 
 
 ## `c`: {meeting: String, errand: String, rise: Dictionary (PlayLoop's "tier" goal, {} unread), acts: Array
-## (PlayLoop's acts, ranked), daily: String}. Returns {kind, text, sub} or {}.
+## (PlayLoop's acts, ranked), motto: String (Motto's "what yours needs" line, "" none), daily: String}. Returns {kind, text, sub} or {}.
 static func pick(c: Dictionary) -> Dictionary:
 	var meet := String(c.get("meeting", "")).strip_edges()
 	if meet != "":
@@ -29,6 +30,9 @@ static func pick(c: Dictionary) -> Dictionary:
 	var st := String(rise.get("state", ""))
 	if st == "ok":
 		return {"kind": "rise", "text": "▲ " + String(rise.get("text", "")), "sub": "click: stoke it (N Su in one signature)"}
+	var motto := String(c.get("motto", "")).strip_edges()
+	if motto != "":
+		return {"kind": "motto", "text": motto, "sub": "click: the town's motto (/motto)"}
 	for a in c.get("acts", []):
 		if bool(a.get("doable", false)) and String(a.get("kind", "")) != "well":
 			return {"kind": "act", "text": String(a.get("title", "")), "sub": String(a.get("detail", ""))}

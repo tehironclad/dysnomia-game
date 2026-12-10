@@ -36,6 +36,8 @@ var heart: HeartOrrery
 var _rise_sign: Label3D  ## WP 21.1: the town's next rising (set_rising)
 var _rise_sub: Label3D
 var _plaque: Label3D  ## WP 21.3: the town's risings (set_plaque)
+var _motto: Label3D  ## WP 23.1: the town's standing motto over the door (set_motto)
+var _motto_sub: Label3D
 var _season_board: Label3D  ## WP 21.4: the season's race (set_season_board)
 var _pennant: Node3D  ## WP 21.4: an ended season's winner (set_pennant)
 var door_material: ShaderMaterial
@@ -282,6 +284,32 @@ func set_rising(text: String, sub: String, tint: Color) -> void:
 	_rise_sub.text = sub if text != "" else ""
 	_rise_sign.visible = text != ""
 	_rise_sub.visible = text != ""
+
+
+## The town's motto (WP 23.1, Motto) over the Room's door, under its name: the standing words in quotes and who stands
+## behind them since which block. Read from the room's own lines (the same for every viewer). "" takes it down; "—"
+## says the read failed.
+func set_motto(words: String, sub: String) -> void:
+	if _motto == null:
+		_motto = _label("", 40)
+		_motto.name = "Motto"
+		_motto.position = Vector3(0.0, 3.55, ROOM_RADIUS + 0.45)
+		_motto.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM  # a second line grows up, toward the name, never onto the door
+		_motto.billboard = BaseMaterial3D.BILLBOARD_DISABLED
+		_motto.modulate = DeepFieldTheme.INK.lerp(ActTracker.RISE_COLOR, 0.55)
+		_motto.width = 900.0
+		_motto.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		add_child(_motto)
+		_motto_sub = _label("", 22)
+		_motto_sub.name = "MottoBy"
+		_motto_sub.position = Vector3(0.0, 3.3, ROOM_RADIUS + 0.45)
+		_motto_sub.billboard = BaseMaterial3D.BILLBOARD_DISABLED
+		_motto_sub.modulate = DeepFieldTheme.MUTED
+		add_child(_motto_sub)
+	_motto.text = words
+	_motto_sub.text = sub if words != "" else ""
+	_motto.visible = words != ""
+	_motto_sub.visible = words != ""
 
 
 ## The town's risings (WP 21.3) on a plaque on the Room's wall right of the door: a fixed sign that belongs to the building

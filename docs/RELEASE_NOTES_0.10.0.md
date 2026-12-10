@@ -57,6 +57,12 @@ Every town on the moon rises through tiers as its players' Su add up. This relea
 - **Controls:** the controls card opens on the basics in plain words; "Every key" shows them all, grouped.
 - **Front door:** three small buttons (Settings, More ▾, Quit) instead of seven.
 
+## A town's motto
+
+- **Your words over a town:** post `/motto <words>` in a town's room. The first motto stands over the Room's door. Another
+  takes over only with more backers and more of their Hypobar here (each counted at the block of their own line), so
+  stoke first, then back it. The mottos that fell are kept with the blocks they stood between. `/motto` shows them all.
+
 ## Changed
 
 - **Plays are minted, not spent:** an arcade or fair ticket is now your own `AFFECTION.Upsilon` call. You pay gas

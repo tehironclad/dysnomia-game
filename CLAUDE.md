@@ -529,6 +529,11 @@
   group). The path (`PlayPath`, pure): the 24 levels as six chapters, on the Levels panel, the front door and the menu. A new
   panel goes behind a menu row or a page, never a new corner of the HUD; a new goal goes into `NowLine`, never a second line.
   Shots `--toggle=pause[:you|help|exit]`, `--levels --session=0x…`.
+- A town's motto (WP 23.1, LEARNINGS §143; Phase 23 = gameplay from her files, ranked by motive): `Motto` (pure: `📜 motto <words>` /
+  `📜 aye <tx>` room lines from `FROM_BLOCK`; one Soul one motto; replaced only on MORE backers AND MORE of their Hypobar here,
+  each weighed at its own line's block; ✝ the fallen with their blocks; unread = "partial", never a guess) + `MottoRead` (logs,
+  SoulBook, `TournamentRead.bars_at`; weights kept in `user://mottos.cfg`) → over the Room's door (`TerritoryCore.set_motto`),
+  `/motto` (`MottoPanel`; `ChatFeed.post_line`), the NOW line when yours is losing. Shots `--motto[=preview|sign]`.
 - Her six lines (WP 19.1, LEARNINGS §116, `HexagramLines`): the territory's YI hexagram (Entropy mod 64) grows from the bottom,
   tier t lighting t + 1 lines (her six stages by name, `STAGES`); the Heart's rings split for a broken line (`HeartOrrery.arc_tube`),
   the card shows `HexagramGlyph`. Unread = closed rings, "—". Shot `--view=heart [--hide-ui] --qing=0x…`.
