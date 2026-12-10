@@ -563,7 +563,7 @@ P19 [x] 19.1   (2026-12-09; her six lines = the six tiers, from the Whisper hear
 P20 [x] 20.1 [x] 20.2 [x] 20.3 [x] 20.4 [x] 20.5 [x] 20.6 [x] 20.7 [x] 20.8 [x] 20.9 [x] 20.10 [x] 20.11 [x] 20.12 [x] 20.13 [x] 20.14 [x] 20.15 [x] 20.16 [x]   (proposed 2026-12-09; what her files still hold: docs/DESIGN_GAPS_2026-12-09.md)
 P21 [ ] 21.0 [x] 21.1 [x] 21.2 [x] 21.3 [x] 21.4 [x] 21.5 [x] 21.6 [x] 21.7 [x] 21.8 [x] 21.9 [x]   (proposed 2026-12-09; the town rises, a motive from the chain: docs/DESIGN_SEASONS_2026-12-09.md)
 P22 [x] 22.1 [x] 22.2 [x] 22.3 [x] 22.4 [x] 22.5 [x]   (2026-12-10; one screen, one goal: the owner asked for fewer menus and a clear goal)
-P23 [ ] 23.1 [x] 23.2 [ ] 23.3 [ ] 23.4 [ ]   (2026-12-10; gameplay from her files, ranked by what it gives a player)
+P23 [ ] 23.1 [x] 23.2 [x] 23.3 [ ] 23.4 [ ]   (2026-12-10; gameplay from her files, ranked by what it gives a player)
 MT  [x] plays minted, not spent   (2026-12-09, the user's call; LEARNINGS §115: a ticket = the wallet's AFFECTION.Upsilon(code, false), gas only)
 ```
 
@@ -1101,10 +1101,12 @@ Ranked by what each gives a player to aim for, win or lose (the motive-first rul
   backer's own line. The lines are room lines (`📜 motto <words>`, `📜 aye <tx>`). It shows over the Room's door, in
   `/motto` (`MottoPanel`), and on the NOW line when yours is losing. *Gives:* your words over a town; people to rally;
   a reason to stoke before you back; something to lose.
-- **23.2 Keeping lamps** [ ] (her eight care registers): eight acts (Su, a room line, a Beat, fuel, a fair round, a
-  journey stop, a motto line, a Specimen Book find), each lamp lit by the block of your last one and fading over days.
-  No penalty. Last-act blocks come from logs (the YUE mints, room lines, Transfer logs); a Beat only from a receipt read
-  here. *Gives:* a reason to come back, and something to look after.
+- **23.2 Keeping lamps** [x] (her eight care registers; LEARNINGS §144): eight acts (Su, a room line, a Beat, fuel, a fair
+  round, a journey stop, a motto line, a Specimen Book find), each lamp lit by the block of your last one and fading over
+  days (lit, warm, fading, embers; cold = none read; "—" unread). No penalty. Last-act blocks come from logs (the YUE
+  mints, room lines, Transfer logs); a Beat only from a receipt read here; the journey and the book from this computer.
+  `KeepingLamps` (pure) + `KeepingRead` → `/lamps` (`KeepingPanel`), the identity card, the Esc menu's You page, and the
+  NOW line for a lamp you lit that is fading. *Gives:* a reason to come back, and something to look after.
 - **23.3 Ssang for two** [ ] (her Zorse 30 'a' vs Turtle 32 'd'): hot-seat first, then over the game server (NetMatch).
   *Gives:* a game against a person.
 - **23.4 The rest, when sourced** [ ]: her Cedar Bog's 999 days, the six thinkers' toys, a dichotomous key in the

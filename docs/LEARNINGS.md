@@ -5194,3 +5194,33 @@ one replaced is kept with the blocks it stood between. None of her ruling names 
   and sign), `--motto=sign --view=core --hide-ui`.
 - **Tests:** `tests/test_motto.gd`.
 
+
+## 144. Keeping lamps (2026-12-10, WP 23.2)
+
+Her JTAG creatures have eight care registers, kept by tending (RESEARCH_AUNCIENT_LEDGER: the Coriolis/Leibniz/JTAG lore;
+DESIGN_GAPS §3.8). Here: eight acts, each lamp lit by the block of YOUR last one. Nothing is lost when a lamp fades: no
+bar, token or level moves. It gives a player something to look after and a reason to come back.
+
+- **The eight and their sources** (`KeepingLamps.ACTS`; read by `KeepingRead` over the last `WINDOW` ≈ 30 days):
+  - Su: your YUE's mints to you (Transfer YUE → wallet). A CHOA.Play also mints one, and the lamp says so.
+  - Room line: CHOA's Transfer to your YUE, proven by a room LogEvent from a known QING in its receipt (the newest
+    `CHECKS` = 6 receipts).
+  - Beat: only a receipt read on this computer (`MoveLog.add_beat` now also keeps `beat_last`). A Beat leaves no log,
+    so none found is "—", never cold.
+  - Fuel: a Fornax Transfer from your wallet or LAU to a QING (`MoveLog.transfer_to_qing(…, newest = true)`).
+  - Fair round: an AFFECTION ticket Transfer to a QING, or a minted ticket's receipt kept on this computer
+    (`ArcadePay.first_fair(…, newest = true)`), the newer of the two.
+  - Journey stop: this computer's `JourneyBook` (each stop a Su's receipt; practice journeys never count).
+  - Motto line: a 📜 line of yours among the room lines read above, and in this town's `MottoRead` cache (by your Soul).
+  - Specimen find: this computer's `SpecimenBook` (the head block when found).
+- **States** (`state_of`, ages in blocks, `DAY` = 8,640 ≈ a day of 10 s blocks, always said with "≈"): lit ≤ 1 day,
+  warm ≤ 3, fading ≤ 7, embers after; cold = read and none (`{"none_since": N}`: "none since block N"; or
+  `{"none_here": true}`: "none on this computer"); unread = "—". `glow_of` is for drawing only.
+- **Where it shows:** `/lamps` anywhere (`KeepingPanel`: eight drawn lamps, each with its block, ≈ age, what lights it
+  again; the source in its tooltip), the identity card's "Lamps…", the Esc menu's You page. The NOW line (kind "lamp",
+  after fuel and before the daily) names only a lamp you lit that is fading: never an act you never made, never embers.
+  The territory reads it every `LAMPS_S` (600 s). Read-only; nothing is kept on disk.
+- **Shots:** `--lamps` (with `--session=`: a real read through "/lamps"), `--lamps=preview` (made-up blocks, labelled
+  PREVIEW). **Tests:** `tests/test_keeping_lamps.gd`.
+- Measured 2026-12-10 for the test wallet at block 28,273,515: Su, room line and fair round all embers (≈ 12 days),
+  fuel and motto cold since block 28,014,315, Beat "—".

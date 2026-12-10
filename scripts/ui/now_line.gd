@@ -11,14 +11,16 @@ extends RefCounted
 ##   3b. your motto here, when another stands and what yours needs is read (WP 23.1),
 ##   4. the top act you can do here (Su, the Room, a Beat…),
 ##   5. the town's rising when it needs fuel first,
+##   5b. a keeping lamp you lit that is fading (WP 23.2: nothing is lost, so it waits behind everything that is),
 ##   6. today's challenge.
 ## Nothing to show = {} (the tracker then says it is reading). Pure: no reads, no nodes.
 
-const KINDS := ["meeting", "errand", "rise", "motto", "act", "fuel", "daily"]
+const KINDS := ["meeting", "errand", "rise", "motto", "act", "fuel", "lamp", "daily"]
 
 
 ## `c`: {meeting: String, errand: String, rise: Dictionary (PlayLoop's "tier" goal, {} unread), acts: Array
-## (PlayLoop's acts, ranked), motto: String (Motto's "what yours needs" line, "" none), daily: String}. Returns {kind, text, sub} or {}.
+## (PlayLoop's acts, ranked), motto: String (Motto's "what yours needs" line, "" none), lamp: String (KeepingLamps.goal_for),
+## daily: String}. Returns {kind, text, sub} or {}.
 static func pick(c: Dictionary) -> Dictionary:
 	var meet := String(c.get("meeting", "")).strip_edges()
 	if meet != "":
@@ -38,6 +40,9 @@ static func pick(c: Dictionary) -> Dictionary:
 			return {"kind": "act", "text": String(a.get("title", "")), "sub": String(a.get("detail", ""))}
 	if st == "no_fuel":
 		return {"kind": "fuel", "text": "▲ " + String(rise.get("text", "")), "sub": "click: fuel it (what Fornax buys in Su)"}
+	var lamp := String(c.get("lamp", "")).strip_edges()
+	if lamp != "":
+		return {"kind": "lamp", "text": lamp, "sub": "click: your keeping lamps (/lamps)"}
 	var daily := String(c.get("daily", "")).strip_edges()
 	if daily != "":
 		return {"kind": "daily", "text": daily, "sub": ""}

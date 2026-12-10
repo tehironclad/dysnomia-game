@@ -167,6 +167,8 @@ func _ready() -> void:
 				rise_pressed.emit()
 			elif kind == "motto":
 				MottoPanel.open_for(get_tree())
+			elif kind == "lamp":
+				KeepingPanel.open_for(get_tree())
 			else:
 				set_folded(false, true)
 			accept_event())
@@ -297,11 +299,21 @@ func set_motto_goal(t: String) -> void:
 		_refresh_now()
 
 
+## WP 23.2: a keeping lamp of yours that is fading (KeepingLamps.goal_for, "" = none). Set by the territory.
+var lamp_goal := ""
+
+
+func set_lamp_goal(t: String) -> void:
+	if t != lamp_goal:
+		lamp_goal = t
+		_refresh_now()
+
+
 func _refresh_now() -> void:
 	if _now == null:
 		return
 	_now_pick = NowLine.pick({"meeting": _meet.text if _meet else "", "errand": _errand.text if _errand else "",
-		"rise": _rise_goal, "motto": motto_goal, "acts": _last_acts, "daily": _daily.text if _daily else ""})
+		"rise": _rise_goal, "motto": motto_goal, "lamp": lamp_goal, "acts": _last_acts, "daily": _daily.text if _daily else ""})
 	if _now_pick.is_empty():
 		_now.text = "reading this territory…"
 		_now.tooltip_text = ""

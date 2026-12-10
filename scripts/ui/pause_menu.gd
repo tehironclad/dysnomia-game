@@ -26,6 +26,7 @@ const ROWS := {
 	"pack": ["Your pack: what you hold", "pack"],
 	"levels": ["Your path: six chapters, every level", "levels"],
 	"journey": ["Your journey: QING to QING", "journey"],
+	"lamps": ["Your keeping lamps: eight acts, tended", ""],
 	"report": ["Your report card", "report_card"],
 	"book": ["Her Specimen Book: what you found", "specimen_book"],
 	"opps": ["Opportunities: where a Su counts most", "opportunities"],
@@ -41,7 +42,7 @@ const KEYED := {"pack": "pack", "levels": "levels", "journey": "journey", "repor
 	"opps": "opportunities", "inspect": "inspect", "notes": "notifications"}
 ## The hub's pages: a page row shows on the hub when the host offers at least one of its rows (exactly one: that row itself).
 const GROUPS := {
-	"you": ["You ▸  your card, pack, path, journey, book", ["you", "pack", "levels", "journey", "report", "book", "opps", "notes", "photo", "photos"]],
+	"you": ["You ▸  your card, pack, path, journey, book", ["you", "pack", "levels", "lamps", "journey", "report", "book", "opps", "notes", "photo", "photos"]],
 	"help": ["Help ▸  controls, the guide, a tour", ["controls", "guide", "tour", "inspect"]],
 	"exit": ["Leave ▸  front door, quit", ["leave", "front_door", "quit"]],
 }

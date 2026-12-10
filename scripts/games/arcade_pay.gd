@@ -108,7 +108,7 @@ static func mint(qing: String, label: String, item: int, plays: int = 1) -> Dict
 ## The fair tickets in this computer's ledger for `wallet` at any of `qings` (address → anything): the oldest
 ## as {tx, block, qing, item, source}; {} when none. Each was proven from its receipt when bought (MintTicket);
 ## the call stands on the chain for anyone to read (MoveLog: a mint leaves no Transfer to search for).
-static func first_fair(wallet: String, qings: Dictionary) -> Dictionary:
+static func first_fair(wallet: String, qings: Dictionary, newest: bool = false) -> Dictionary:
 	var best := {}
 	if wallet == "":
 		return best
@@ -123,7 +123,8 @@ static func first_fair(wallet: String, qings: Dictionary) -> Dictionary:
 		for e in c.get_value("credits", k, []):
 			if not TicketCode.is_fair(_item(e)):
 				continue
-			if best.is_empty() or int(e.get("block", 0)) < int(best["block"]):
+			var b := int(e.get("block", 0))
+			if best.is_empty() or (b > int(best["block"]) if newest else b < int(best["block"])):
 				best = {"tx": String(e["tx"]), "block": int(e.get("block", 0)), "qing": q, "item": _item(e), "source": "this computer's receipt"}
 	return best
 

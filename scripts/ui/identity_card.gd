@@ -49,6 +49,7 @@ var _keep: Button
 var _holdings: HoldingsPanel  ## "Where to keep it": unfolds below (LEARNINGS §35)
 var _mints: Button  ## Basilica & DO (LEARNINGS §103): its own overlay
 var _journal: Button  ## WP 20.14: your journal (JournalPanel)
+var _lamps: Button  ## WP 23.2: your keeping lamps (KeepingPanel)
 const BODY_KINDS := ["male", "female"]
 
 
@@ -281,6 +282,13 @@ func _init() -> void:
 	_journal.visible = false
 	_journal.pressed.connect(func(): JournalPanel.open_for(get_tree()))
 	keep_row.add_child(_journal)
+	_lamps = Button.new()
+	_lamps.text = "Lamps…"
+	_lamps.tooltip_text = "Your keeping lamps: eight acts, each lit by the block of your last one, fading over days. Nothing is lost. /lamps anywhere."
+	_lamps.custom_minimum_size = Vector2(100, 32)
+	_lamps.visible = false
+	_lamps.pressed.connect(func(): KeepingPanel.open_for(get_tree()))
+	keep_row.add_child(_lamps)
 	_holdings = HoldingsPanel.new()
 	_holdings.visible = false
 	col.add_child(_holdings)
@@ -438,6 +446,7 @@ func refresh() -> void:
 		_keep.visible = false
 		_mints.visible = false
 		_journal.visible = false
+		_lamps.visible = false
 		_holdings.visible = false
 		return
 	emblem.visible = true
@@ -446,6 +455,7 @@ func refresh() -> void:
 	_mints.visible = true
 	var ps: PlayerState = Session.player
 	_journal.visible = ps != null and ps.has_lau()
+	_lamps.visible = true
 	_show_emblem(w, ps)
 	if ps == null:
 		_name.text = "READING…"

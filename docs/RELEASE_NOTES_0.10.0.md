@@ -63,6 +63,13 @@ Every town on the moon rises through tiers as its players' Su add up. This relea
   takes over only with more backers and more of their Hypobar here (each counted at the block of their own line), so
   stoke first, then back it. The mottos that fell are kept with the blocks they stood between. `/motto` shows them all.
 
+## Keeping lamps
+
+- **Eight lamps to look after:** a Su, a room line, a Beat, fuel, a fair round, a journey stop, a motto line and a find
+  for her Specimen Book. Each lamp is lit by the block of your last one. It burns for a day, stays warm for three, and
+  fades to embers by seven. A fading lamp costs you nothing. Open them with `/lamps`, from your card, or from the Esc
+  menu's You page. The NOW line tells you when one you lit is fading.
+
 ## Changed
 
 - **Plays are minted, not spent:** an arcade or fair ticket is now your own `AFFECTION.Upsilon` call. You pay gas

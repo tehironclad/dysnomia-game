@@ -534,6 +534,10 @@
   each weighed at its own line's block; ✝ the fallen with their blocks; unread = "partial", never a guess) + `MottoRead` (logs,
   SoulBook, `TournamentRead.bars_at`; weights kept in `user://mottos.cfg`) → over the Room's door (`TerritoryCore.set_motto`),
   `/motto` (`MottoPanel`; `ChatFeed.post_line`), the NOW line when yours is losing. Shots `--motto[=preview|sign]`.
+- Keeping lamps (WP 23.2, LEARNINGS §144): `KeepingLamps` (pure: eight acts, each lit by the block of your last one; lit ≤ 1 day,
+  warm ≤ 3, fading ≤ 7, embers; cold = read and none; "—" unread; no penalty) + `KeepingRead` (≈ 30 days of your YUE mints, CHOA
+  Transfers to your YUE + their receipts, Fornax/AFFECTION from you; a Beat, the journey and the book from this computer) →
+  `/lamps` (`KeepingPanel`), the card's "Lamps…", the Esc You page, NOW kind "lamp". Shots `--lamps[=preview]`.
 - Her six lines (WP 19.1, LEARNINGS §116, `HexagramLines`): the territory's YI hexagram (Entropy mod 64) grows from the bottom,
   tier t lighting t + 1 lines (her six stages by name, `STAGES`); the Heart's rings split for a broken line (`HeartOrrery.arc_tube`),
   the card shows `HexagramGlyph`. Unread = closed rings, "—". Shot `--view=heart [--hide-ui] --qing=0x…`.

@@ -59,8 +59,8 @@ static func _found(lg: Dictionary, qing: String) -> Dictionary:
 
 
 ## Pure: the oldest Transfer in `logs` emitted by `token` to a known QING (`qings`: address → anything), with value > 0;
-## for AFFECTION only a full-price coded midway ticket. {} when none.
-static func transfer_to_qing(logs: Array, token: String, qings: Dictionary, fair_only: bool = false) -> Dictionary:
+## for AFFECTION only a full-price coded midway ticket. {} when none. `newest`: the latest instead (KeepingLamps).
+static func transfer_to_qing(logs: Array, token: String, qings: Dictionary, fair_only: bool = false, newest: bool = false) -> Dictionary:
 	var best := {}
 	for lg in logs:
 		if String(lg.get("address", "")).to_lower() != token.to_lower():
@@ -80,7 +80,7 @@ static func transfer_to_qing(logs: Array, token: String, qings: Dictionary, fair
 			if not d["ok"] or not TicketCode.is_fair(int(d["item"])) or not Prices.covers(d):
 				continue
 			f["item"] = int(d["item"])
-		if best.is_empty() or int(f["block"]) < int(best["block"]):
+		if best.is_empty() or (int(f["block"]) > int(best["block"]) if newest else int(f["block"]) < int(best["block"])):
 			best = f
 	return best
 
@@ -175,8 +175,15 @@ static func add_beat(wallet: String, tx: String, block: int) -> void:
 	if wallet == "" or tx == "":
 		return
 	var d := cached(wallet)
+	var changed := false
 	if not (d.get("beat") is Dictionary):
 		d["beat"] = {"tx": tx.to_lower(), "block": block}
+		changed = true
+	var last = d.get("beat_last")  # the newest one too: its lamp (KeepingLamps)
+	if not (last is Dictionary) or block > int(last.get("block", -1)):
+		d["beat_last"] = {"tx": tx.to_lower(), "block": block}
+		changed = true
+	if changed:
 		_keep(wallet, d)
 
 

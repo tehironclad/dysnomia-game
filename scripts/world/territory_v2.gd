@@ -371,7 +371,7 @@ func _ready() -> void:
 	_panels.add_child(guide)
 	pause = PauseMenu.new()
 	_panels.add_child(pause)
-	pause.build(["resume", "games", "you", "pack", "levels", "journey", "report", "book", "opps", "notes", "controls", "guide", "tour",
+	pause.build(["resume", "games", "you", "pack", "levels", "lamps", "journey", "report", "book", "opps", "notes", "controls", "guide", "tour",
 		"inspect"] + (["photo", "photos"] if FirstHour.over() else []) + ["settings", "field", "front_door", "quit"])
 	pause.resumed.connect(_resume)
 	pause.picked.connect(_on_pause_pick)
@@ -1060,6 +1060,9 @@ var _risings_pending: Array = []
 var _season_busy := false  ## WP 21.4: the season's race is being read
 var _motto_at := -1.0e9  ## WP 23.1: when the town's motto was last read (seconds)
 var _motto_busy := false
+const LAMPS_S := 600.0  ## WP 23.2: your keeping lamps are read again this often (they change over days)
+var _lamps_at := -1.0e9
+var _lamps_busy := false
 var _season_at := -1.0e9  ## when it was last shown (seconds)
 var _crowns_busy := false  ## WP 21.6: your crowns' line is being drawn
 var _crowns_for := -2  ## the Session.bars_block it was drawn for
@@ -1327,6 +1330,8 @@ func _show_rising() -> void:
 		_show_season()
 	if Time.get_ticks_msec() / 1000.0 - _motto_at >= MottoRead.CACHE_S:
 		_show_motto()
+	if Session.wallet != "" and Time.get_ticks_msec() / 1000.0 - _lamps_at >= LAMPS_S:
+		_show_lamps()
 	if Session.bars_block != _crowns_for or Time.get_ticks_msec() / 1000.0 - _crowns_at >= 120.0:
 		_show_crowns()
 
@@ -1377,6 +1382,18 @@ func _show_motto(force := false) -> void:
 	if hud and hud.tracker:
 		var ps: PlayerState = Session.player
 		hud.tracker.set_motto_goal(Motto.goal_for(r.get("result", {}), ps.soul if ps != null and ps.ok else ""))
+
+
+## Your keeping lamps (WP 23.2): read now and then (KeepingRead), a fading one on the NOW line. Personal: your HUD only.
+func _show_lamps() -> void:
+	if _lamps_busy:
+		return
+	_lamps_busy = true
+	_lamps_at = Time.get_ticks_msec() / 1000.0
+	var r: Dictionary = await KeepingRead.read(String(territory["address"]).to_lower())
+	_lamps_busy = false
+	if is_inside_tree() and hud and hud.tracker and bool(r.get("ok", false)):
+		hud.tracker.set_lamp_goal(KeepingLamps.goal_for(r["lamps"]))
 
 
 func _on_motto_posted(lines: Array, _res: Dictionary) -> void:
@@ -2418,6 +2435,9 @@ func _on_pause_pick(what: String) -> void:
 			_start_tour()
 		"you":
 			_open_you()
+		"lamps":
+			_resume()
+			KeepingPanel.open_for(get_tree())
 		"photo":
 			_resume()
 			_toggle_photo()

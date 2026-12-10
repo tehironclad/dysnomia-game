@@ -120,6 +120,7 @@ var _plate := false  ## --plate: the printed plate panel (WP 17.6)
 var _seek := ""  ## --seek=<word> [--seek-pick=N] [--seek-carry]: Seek over the room you are in (WP 20.7; a real read)
 var _seek_pick := -1
 var _seek_carry := false
+var _lamps := "-"  ## --lamps[=preview]: your keeping lamps (WP 23.2): "/lamps" on a real read, or a PREVIEW read
 var _motto := "-"  ## --motto[=preview|sign]: the town's motto (WP 23.1): its panel on a real read, or a PREVIEW read (panel + sign; sign only)
 var _nym := "-"  ## --nym[=<draft>]: her acronym game's panel on the room you are in (WP 20.16; real reads, a draft never posted)
 var _pack := ""  ## --pack[=<typed line>]: your pack (F11; WP 17.1), or a typed pack verb's result (e.g. --pack="> put 1 fornax in lau")
@@ -255,6 +256,8 @@ func _initialize() -> void:
 			_seek_pick = int(a.substr(12))
 		elif a == "--seek-carry":
 			_seek_carry = true
+		elif a == "--lamps" or a.begins_with("--lamps="):
+			_lamps = a.substr(8) if a.begins_with("--lamps=") else ""
 		elif a == "--motto" or a.begins_with("--motto="):
 			_motto = a.substr(8) if a.begins_with("--motto=") else ""
 		elif a == "--nym" or a.begins_with("--nym="):
@@ -599,6 +602,8 @@ func _run() -> void:
 		await _nym_preview()
 	if _motto != "-":
 		await _motto_preview()
+	if _lamps != "-":
+		await _lamps_preview()
 	if _errand != "-" or _cel_drop:
 		await _errand_preview()
 	if _console != "-":
@@ -840,6 +845,44 @@ func _motto_preview() -> void:
 		layer.add_child(p)
 		root.add_child(layer)
 		p.call("show_state", String(current_scene.get("territory").get("name", "—")) if current_scene and current_scene.get("territory") is Dictionary else "—", read, "13")
+	for i in 20:
+		await process_frame
+
+
+## WP 23.2: your keeping lamps. "" = "/lamps" through the chat bar's verb path and a real read (with --session=);
+## "preview" = made-up blocks (labelled PREVIEW), one lamp in each state. Nothing is posted.
+func _lamps_preview() -> void:
+	for i in 60:
+		await process_frame
+	var K: Script = load("res://scripts/state/keeping_lamps.gd")
+	if _lamps == "":
+		var said: String = root.get_node("ChatFeed").call("submit", "/lamps")
+		print("[shot] lamps: %s" % (said if said != "" else "the panel opened"))
+		for i in 3600:
+			await process_frame
+			var layer := root.get_node_or_null("KeepingLayer")
+			var p: Node = layer.get_child(0) if layer and layer.get_child_count() > 0 else null
+			if p and not (p.get("read") as Dictionary).is_empty():
+				print("[shot] lamps: %s" % K.call("line", (p.get("read") as Dictionary).get("lamps", {})))
+				for l in (p.get("read") as Dictionary).get("lamps", {}).get("lamps", []):
+					print("[shot]   %s: %s · %s" % [l["id"], l["state"], l["text"]])
+				break
+		for i in 20:
+			await process_frame
+		return
+	var D := int(K.get("DAY"))
+	var H := 26000000
+	var lasts := {"su": {"block": H - 400, "tx": "0x01"}, "room": {"block": H - D * 2}, "beat": {"block": H - D * 5},
+		"fuel": {"none_since": H - int(K.get("WINDOW"))}, "fair": {"block": H - D * 12}, "journey": {"none_here": true},
+		"motto": {"block": H - D * 4}}
+	var layer := CanvasLayer.new()
+	layer.layer = 96
+	layer.name = "KeepingLayer"
+	var p: Control = load("res://scripts/ui/keeping_panel.gd").new()
+	layer.add_child(p)
+	root.add_child(layer)
+	p.call("show_state", {"ok": true, "head": H, "lasts": lasts, "lamps": K.call("of", lasts, H)})
+	print("[shot] lamps PREVIEW: %s" % K.call("line", K.call("of", lasts, H)))
 	for i in 20:
 		await process_frame
 
