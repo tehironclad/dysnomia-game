@@ -1,10 +1,9 @@
 {
-	"block": 28266148,
+	"block": 28269846,
 	"failed": {
-		"0xa5add4f8d0c60fd82e779e1c0505caef21df3452": "read at block 26424873 failed",
-		"0xb0ba7d36b7f0505879179ece7401f24eb653c6e1": "read at block 27408191 failed"
+
 	},
-	"players": 57,
+	"players": 58,
 	"source": "RisingRead: the first block where Σ YUE.Bar(QING) over the known players reached each tier (halving), and that block's Su",
 	"towns": {
 		"0x1299bbac80f7038c19c20843f80608bd80c14a74": {
@@ -74,17 +73,17 @@
 			},
 			"3": {
 				"block": 26152344,
-				"by": "",
+				"by": "0xb900a201a508ac479192be0ce3ec428beb256343",
 				"others": 0,
 				"tier": 3,
-				"tx": ""
+				"tx": "0xeef12b77547c0b99b3d6b6b15ae02b7f7d6d11bec4e7b0d0c062b66e648062c1"
 			},
 			"4": {
 				"block": 26225755,
-				"by": "",
+				"by": "0xb900a201a508ac479192be0ce3ec428beb256343",
 				"others": 0,
 				"tier": 4,
-				"tx": ""
+				"tx": "0x549960293a2b724cd1adce7bee202b6c6615ccd2850bb8c237fe11bd306fa2a5"
 			}
 		},
 		"0x2d013f27781672705869a1695f53f99a4d800b66": {
@@ -140,10 +139,10 @@
 		"0x7b10d6133b0a66a49a0f1c0902e9693633b9d294": {
 			"1": {
 				"block": 26217396,
-				"by": "",
+				"by": "0xb900a201a508ac479192be0ce3ec428beb256343",
 				"others": 0,
 				"tier": 1,
-				"tx": ""
+				"tx": "0x24c961c1407656e05c55a5e9f1be9c642c7959f8327ec916acc2c7ec43377495"
 			}
 		},
 		"0x8105962336bc3c7e7b662d41b3a20411c7cf7481": {
@@ -201,6 +200,29 @@
 				"tx": "0x1348e37fbd526abff643f5ee7af76ac7493f3f901688f1d325fa345346e39612"
 			}
 		},
+		"0xa5add4f8d0c60fd82e779e1c0505caef21df3452": {
+			"1": {
+				"block": 26424873,
+				"by": "0xcec3cdcbaad459b2b7bee596ea70a5300e5aa834",
+				"others": 0,
+				"tier": 1,
+				"tx": "0x58f0b37cd13160e85cd5759b10fb609e1dfe9d64fc8df385fa49cedb93b80cb4"
+			},
+			"2": {
+				"block": 26424873,
+				"by": "0xcec3cdcbaad459b2b7bee596ea70a5300e5aa834",
+				"others": 0,
+				"tier": 2,
+				"tx": "0x58f0b37cd13160e85cd5759b10fb609e1dfe9d64fc8df385fa49cedb93b80cb4"
+			},
+			"3": {
+				"block": 26424890,
+				"by": "0xcec3cdcbaad459b2b7bee596ea70a5300e5aa834",
+				"others": 0,
+				"tier": 3,
+				"tx": "0x7618e3556eb68e42e954554163263206a7ac37c1d57834ea79596fc99670950c"
+			}
+		},
 		"0xae97e10b24d855c998d71beeeabae27b61e953b4": {
 			"1": {
 				"block": 26327420,
@@ -229,6 +251,36 @@
 				"others": 0,
 				"tier": 4,
 				"tx": "0x0b968b43cdf8fdea9ccf142e8e342b6e5c6331f87ccd4dcfd3a6ad334efc020b"
+			}
+		},
+		"0xb0ba7d36b7f0505879179ece7401f24eb653c6e1": {
+			"1": {
+				"block": 23740595,
+				"by": "",
+				"others": 0,
+				"tier": 1,
+				"tx": ""
+			},
+			"2": {
+				"block": 25205591,
+				"by": "",
+				"others": 0,
+				"tier": 2,
+				"tx": ""
+			},
+			"3": {
+				"block": 27408192,
+				"by": "0xde4f369ef04ddfffc0e18da261d971ff0d8d1f69",
+				"others": 0,
+				"tier": 3,
+				"tx": "0xf292fda2ecbcd002de78092804768079a0164db212fbf21f81e9364ec3546391"
+			},
+			"4": {
+				"block": 27421783,
+				"by": "0xde4f369ef04ddfffc0e18da261d971ff0d8d1f69",
+				"others": 0,
+				"tier": 4,
+				"tx": "0x874ab0d6f65c625510fecf844bf65844099298eeffc6dde630ab186c97b87d80"
 			}
 		},
 		"0xb7ecdb308a92cf9837e677cc07da51b649a19fd6": {

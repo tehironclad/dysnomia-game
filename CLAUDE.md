@@ -714,6 +714,8 @@
   QING · The Field), news + status strip, and on the right ONE scrolling column (`_right_scroll`, width by `_layout()`,
   never under the strip): who you are (top 3 QING chips + "+N"), NEXT (the levels' current step, `_refresh_next`; the wallet
   check folded behind a button), the sky's QING + weather. Panels take the column's place. `open_panel(void|identity|guide|opps)`; shot `--open=`.
+  On a short window the doors' column folds its lede, gap and kicker, then a smaller title, until its last row of buttons
+  clears the strip (`_fit_left`).
 - LAU picker: `LauFinder` (every LAU a wallet owns: address-less OwnershipUpdate logs, each proven by Saat(2) = wallet %
   Motzkin; switching = `CHO.Enter(lau)`, re-read via GetUserTokenAddress at the receipt block) + `LauPicker` (front door →
   "Switch LAU…", `--open=laus`). Read-only check: `tools/live_laus.gd [-- --wallet=0x…]`.

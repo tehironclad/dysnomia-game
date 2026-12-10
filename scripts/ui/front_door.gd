@@ -66,6 +66,7 @@ var _opps: OpportunitiesPanel
 var _settings: PanelContainer
 var _back: Button
 var _left: VBoxContainer
+var _folds: Array = []  ## kicker, lede, gap, title: folded in turn on a short window (_fit_left)
 var _t := 0.0
 var _head_timer := 0.0
 var _lead_news := ""
@@ -324,6 +325,7 @@ func _build_left() -> void:
 	var gap := Control.new()
 	gap.custom_minimum_size = Vector2(0, 10)
 	_left.add_child(gap)
+	_folds = [lede, gap, kicker, title]
 	_left.add_child(_door("wallet", "CONNECT WALLET", "MetaMask, Rabby… · a small window", _toggle_wallet))
 	_left.add_child(_door("levels", "BEGINNING LEVELS", "", func(): Levels.open_beginning(get_tree())))  # a new wallet walks it
 	_left.add_child(_door("explore", "EXPLORE WITHOUT A WALLET", "", _explore))
@@ -378,6 +380,7 @@ func _primary_button() -> Button:
 func _set_status(t: String) -> void:
 	_status.text = t
 	_status.visible = t != ""  # an empty line would still take a row from the news
+	_fit_left()
 
 
 # --- Right: who you are -------------------------------------------------------------
@@ -1410,10 +1413,32 @@ func _layout() -> void:
 	_right_scroll.offset_right = -margin
 	_right_scroll.offset_top = 92.0
 	_right_scroll.offset_bottom = -112.0  # above the status strip
+	_fit_left()
 	_right.custom_minimum_size = Vector2(w - 14.0, 0)  # room for the scroll bar
 	for c in [_path, _daily_board, _look]:
 		if c != null:
 			c.custom_minimum_size = Vector2(w - 14.0, 0)
+
+
+## The doors' column ends above the status strip (its top is STRIP_TOP over the bottom). On a short window (720 px)
+## it folds, in turn, the lede, the gap and the kicker, then sets the title smaller, until the last row of buttons fits.
+const STRIP_TOP := 106.0
+const TITLE_PX := 104
+const TITLE_SHORT_PX := 64
+
+
+func _fit_left() -> void:
+	if _left == null or _folds.size() < 4 or size.y <= 0.0:
+		return
+	var room := size.y - STRIP_TOP - _left.position.y
+	var title: Label = _folds[3]
+	for k in 5:  # k = how many steps are folded
+		for i in 3:
+			_folds[i].visible = i >= k
+		title.add_theme_font_size_override("font_size", TITLE_SHORT_PX if k >= 4 else TITLE_PX)
+		if _left.get_combined_minimum_size().y <= room:
+			break
+	_left.reset_size()  # a Control never shrinks to a smaller minimum by itself
 
 
 ## "While you were away" (Alerts): reading → the card → hidden once dismissed. The sky's
