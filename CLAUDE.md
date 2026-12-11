@@ -574,6 +574,14 @@
   your match here → `SsangNetPanel.new(true)` (rig mode: a strip, `staged(game)` → `SsangRig.show_game`), else a live match here →
   watch, else practice alone; the keeper's station: two at one keyboard). Her spots "ssang_rig", "ssang_rig_duo"; compass "SSANG";
   console row "ssang_rig". Shots `--view=ssang_rig [--rig[=duo|net]]` (PREVIEW: the demo's hands); `--view=plaza_top` for sites.
+  The Dust Arena (WP 26.2, LEARNINGS §153): `DustFloor` (a platform east of the Void's deck, 24 × 12.8 m = her 600 × 320 units
+  at 4 cm, over a bridge through rail gap `BRIDGE_GAP`; her grid as a floor shader in the child's hue; the dust in one MultiMesh;
+  attractor rings; the lectern `LECTERN_AT`; the pillar with the child's line, sigil and bear via `BreederPanel.draw_bear/draw_sigil`)
+  + `DustPlay` (picker of two Void-board lines → TableSeat over the floor; W/S/A/D steer the attractor through `DnaArena.drive`
+  (one byte a step: AY_PLUS/AY_MINUS/AX_MINUS/AX_PLUS/HOLD), your bear walks with it; keep/post as the breeder). DnaArena also has
+  `split` (two attractors), `limit`/`BELL` (two players: the larger colour at 90 s) and `quantised` (snapped numbers, Bhaskara's
+  sine). Never `ChatInputGuard.suspend()` in a game played with the move keys (it lifts them). Shot `--scene=res://scenes/places/
+  void_place.tscn --dust[=pick|fight|over]`; the Void from above: `--view=top`.
 - Keeping lamps (WP 23.2, LEARNINGS §144): `KeepingLamps` (pure: eight acts, each lit by the block of your last one; lit ≤ 1 day,
   warm ≤ 3, fading ≤ 7, embers; cold = read and none; "—" unread; no penalty) + `KeepingRead` (≈ 30 days of your YUE mints, CHOA
   Transfers to your YUE + their receipts, Fornax/AFFECTION from you; a Beat, the journey and the book from this computer) →

@@ -5473,3 +5473,31 @@ games people play in them". Phase 26 (REWORK_PLAN) moves each 2-D card into the 
   [--rig[=duo|net]]`; `net` = SsangNetPanel.bind_preview, the demo as the other machine, nothing sent). A live match over a
   real game server has not been played on the rig here (the same lockstep code as the card; only `_start` differs).
 
+## 153. The Dust Arena (2026-12-11, WP 26.2)
+
+The breeder's dust battle (§151) as a floor in the Void, the second of Phase 26's games moved out of a card.
+
+- **Where:** a platform east of the Void's deck (`DustFloor.CENTRE` (21, 0, 0) in the place's frame; the deck is r 9 m round
+  the origin), its top at the deck's level, over a 5.4 m bridge through a gap in the deck's rail (`VoidPlace.BRIDGE_GAP` = [0],
+  east). Her arena's 600 × 320 units at 4 cm: 24 m across (z, her x, left to right seen from the deck) and 12.8 m deep (x, her
+  y, away from the deck). Found from the Void seen from above (`--view=top`). Bodies to stand on and a low rail, open at the
+  bridge. The lectern stands on the deck by the bridge (`LECTERN_AT`); the pillar beyond the far side shows the child (its
+  line; her sigil and her bear drawn into a SubViewport by `BreederPanel.draw_sigil/draw_bear`, now static).
+- **Her mouse, made keys (ours):** `DnaArena.drive(who, bits)` moves an attractor 3 units a step for each of W/S/A/D (AY_PLUS
+  away from the camera, AY_MINUS, AX_MINUS, AX_PLUS) and HOLD (Use held) is her held button (pull 0.22). One byte a step, so
+  a battle is replayable from its bytes and two machines can run one in lockstep (26.2b). The camera settles behind the deck's
+  edge, 15 m up (TableSeat); your bear is placed on your attractor and walks (`update_movement`, facing its way). Alone it is
+  her rule: one attractor pulls both colours; the demo's hands (tools) chase the thicker enemy dust and pull every 1.5 s.
+- **For two (ours, ready for 26.2b):** `split` = each colour pulled by its own player's attractor (mx2/my2/held2); without a
+  bell two careful players never meet, so `limit` = `BELL` (5,400 steps, 90 s): then the colour with more dust wins, level is a
+  draw (the even child, her Breed). `quantised`: every number snapped to 1/1024 after each step and her swirl's sine replaced
+  by Bhaskara's (+ − × ÷ only, within 0.0025 of sine; sqrt is exact in IEEE), so two machines agree.
+- **Learnt:** `ChatInputGuard.suspend()` lifts the gameplay actions (it is for typing): a game played with the move keys must not
+  call it, or its keys read as unbound ("—" on the strip) and never press. `Node3D.show()` is the engine's: the floor's draw is
+  `draw_arena`.
+- **Where else:** the Court desk's entry "THE DUST ARENA" walks you to the lectern; the console's row "The Dust Arena" (spot
+  "breeder" or "dust" → the lectern). `/breed` in a town still opens the breeder's card (no floor stands there).
+- **Checked:** `tests/test_dna_breeder.gd` (steering, the floor's edge, two quantised machines replaying the same bytes to the
+  same end, the bell, the sine's error). Shots: `--scene=res://scenes/places/void_place.tscn --dust[=pick|fight|over]` over the
+  board's real lines.
+

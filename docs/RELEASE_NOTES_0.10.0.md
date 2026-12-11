@@ -77,6 +77,13 @@ Every town on the moon rises through tiers as its players' Su add up. This relea
   someone else's live match here, you watch; otherwise practise alone. At the keeper's station, two players share one
   keyboard. When nobody plays, the demo runs it. The banner says when a match is live here.
 
+## The Dust Arena
+
+- **The breeder's battle as a floor in the Void**, over a bridge east of the deck. At the lectern, pick two lines of the
+  Void's board; then walk the attractor yourself (W A S D, hold E to pull harder) and your bear walks with it. Where you
+  lead the dust, it fights; when one colour is gone, the child (a line cut from both parents' words) rises on the pillar
+  with its bear and sigil. Keep it on this computer or post it on the board.
+
 ## The DNA breeder
 
 - **Breed two lines of a room** (at the Court in the Void, or `/breed` in any room): Maria's own breeder. Pick two lines

@@ -1173,7 +1173,7 @@ state); the card stays only where nothing in 3-D stands yet. Ordered by how many
   Use: your live online match here is played on the rig (SsangNetPanel's lockstep and result, its card shrunk to a
   strip); someone else's live match here is watched on it; else practice alone or two at one keyboard. *Gives:* a
   match people see from the plaza, and a reason to stop and watch.
-- **26.2 The dust arena** [ ]: the breeder's battle as a round floor in the Void: you walk on it and your body is the
+- **26.2 The dust arena** [~] (LEARNINGS §153; alone: done; two players online: next): the breeder's battle as a round floor in the Void: you walk on it and your body is the
   attractor; two players each steer their own colour (ours: the original has one attractor), over the game server in
   lockstep; the child's line rises on a pillar. *Gives:* a two-player game of positions anyone can learn in seconds.
 - **26.3 The engine house, inside** [ ]: the furnace, the valves and the gauges as things you work with Use; two hands

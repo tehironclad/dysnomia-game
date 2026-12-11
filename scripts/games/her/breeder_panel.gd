@@ -523,6 +523,15 @@ static func _wrap(s: String, n: int) -> Array:
 
 ## Her drawPhenotypeBear on a 120-unit canvas.
 func _draw_bear(c: Control) -> void:
+	draw_bear(c, dna)
+
+
+func _draw_sigil(c: Control) -> void:
+	draw_sigil(c, dna, _t)
+
+
+## The bear on a 120-unit square (also the Dust Arena's pillar, WP 26.2).
+static func draw_bear(c: Control, dna: PackedByteArray) -> void:
 	c.draw_rect(Rect2(Vector2.ZERO, c.size), Color(0, 0, 0, 0.5))
 	if dna.size() != DnaBreeder.LEN:
 		return
@@ -566,7 +575,8 @@ static func _ellipse(c: Control, at: Vector2, r: Vector2, col: Color) -> void:
 
 
 ## Her generateEmblem (her 100-unit box, drawn at 1.2).
-func _draw_sigil(c: Control) -> void:
+## The sigil on a 120-unit square, spinning with `t` seconds (also the Dust Arena's pillar).
+static func draw_sigil(c: Control, dna: PackedByteArray, _t: float) -> void:
 	c.draw_circle(Vector2(60, 60), 60, Color(0, 0, 0, 0.5))
 	if dna.size() != DnaBreeder.LEN:
 		return

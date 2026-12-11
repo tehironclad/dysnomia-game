@@ -99,3 +99,38 @@ func test_litter_and_seed() -> void:
 	eq(LitterBook.id_of(e), "0xaa:2|0xbb:0|12|A")
 	check(not LitterBook.keep("0xabc", e), "tool runs keep nothing")
 	eq(DnaBreeder.say_line("hi"), "🧬 hi")
+
+
+func test_steered_attractors() -> void:
+	var a := DnaBreeder.dna_of(A)
+	var b := DnaBreeder.dna_of(B)
+	var ar := DnaArena.new(a, b, SEED)
+	ar.drive(0, DnaArena.AX_PLUS | DnaArena.AY_PLUS | DnaArena.HOLD)
+	eq([ar.mx, ar.my, ar.held], [303.0, 163.0, true], "one step of D + W, held")
+	for i in 200:
+		ar.drive(0, DnaArena.AX_MINUS)
+	eq(ar.mx, 0.0, "kept on the floor")
+	# Two players, quantised: the same bytes give the same battle on two machines.
+	var runs: Array = []
+	for k in 2:
+		var q := DnaArena.new(a, b, SEED)
+		q.split = true
+		q.quantised = true
+		q.mx = 150.0
+		q.mx2 = 450.0
+		q.limit = 900
+		var n := 0
+		while n < 20000 and not q.step():
+			q.drive(0, DnaArena.AX_PLUS if n % 3 else 0)
+			q.drive(1, DnaArena.AX_MINUS | (DnaArena.HOLD if n % 7 == 0 else 0))
+			n += 1
+		runs.append([q.winner, q.steps, q.state_hash()])
+	eq(runs[0], runs[1], "replayable")
+	check(runs[0][0] in ["A", "B", "draw"] and int(runs[0][1]) <= 900, "it ends, by the bell at the latest")
+	var qs := DnaArena.new(a, b, SEED)
+	qs.quantised = true
+	var worst := 0.0
+	for i in 2000:
+		var x := i * 0.01 - 3.0
+		worst = maxf(worst, absf(qs._sin(x) - sin(x)))
+	check(worst < 0.0025, "Bhaskara's sine within 0.0025 (%f)" % worst)

@@ -126,8 +126,8 @@ static func entries() -> Array:
 		"the machine · our game", "void", "moniac", "free", "Free; nothing posted.", "", true, "the Void · the deck under the Antikythera (the lift)"))
 	out.append(_row("court", "Court's dance", "hers", "Five clockwork stuffed bears: wind them, hear the Judge's Beat, dance.",
 		"Maria's", "void", "court", "free", "Free. The singers are wound by your real Beat holdings, read from the chain.", "", true, "the Void · the Auncient Court"))
-	out.append(_row("breeder", "DNA breeder", "hers", "Two lines said in a room are the parents: fight for one in the dust arena, and the child (a story from both lines' words) gets the bear and the sigil. Life mode too.",
-		"Maria's", "void", "breeder", "free", "Free; nothing on chain unless you post the child as your line. A child stays on this computer (/breed in any room).", "", true, "the Void · the Auncient Court"))
+	out.append(_row("breeder", "The Dust Arena", "hers", "Two lines said on the Void's board are the parents: walk the attractor on the floor and fight for one; the child (a line from both parents' words) gets the bear and the sigil. /breed in a town opens the card.",
+		"Maria's", "void", "breeder", "free", "Free; nothing on chain unless you post the child as your line. A child stays on this computer.", "", true, "the Void · the floor east of the deck, over the bridge"))
 	out.append(_row("growl", "Growl Teacher", "hers", "Nine growl lessons at the Court: hear each target, tune a growl with the sliders until the match reaches 92 %. Your bear can growl what it learns.",
 		"Maria's", "void", "growl", "free", "Free; nothing on chain. A pass stays on this computer (/growl anywhere).", "", true, "the Void · the Auncient Court"))
 	out.append(_row("seven_colours", "The Seven Colours", "hers", "Parser story at the Void's terminal: type where to go and what to do.",

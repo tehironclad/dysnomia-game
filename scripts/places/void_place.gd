@@ -41,6 +41,7 @@ var _ride_down := true
 var _ride_carry := false   ## the player rides (false: the lift comes to them empty)
 var _head_t := 0.0
 const LIFT_GAP := [14, 15]  ## the rail segments left out at her machine's lift (160°)
+const BRIDGE_GAP := [0]     ## WP 26.2: the rail segment left out at the bridge to the Dust Arena (east, 0°)
 
 
 func _ready() -> void:
@@ -67,6 +68,7 @@ func _ready() -> void:
 	setup_chat("void", {})
 	_build_seal()
 	_build_terminal()
+	_build_dust()
 	court = AuncientCourt.new()
 	court.name = "Court"
 	court.position = COURT_AT
@@ -86,6 +88,9 @@ func _ready() -> void:
 				open_court_desk.call_deferred()
 			else:
 				open_her_game.call_deferred(a.substr(6))
+	for a in OS.get_cmdline_user_args():
+		if Levels.tool_run() and a.begins_with("--dust"):  # WP 26.2 stills: --dust[=pick|fight|over] (the demo's hands, PREVIEW)
+			_tool_dust.call_deferred(a.get_slice("=", 1) if a.contains("=") else "pick")
 	if OS.get_cmdline_user_args().has("--crank"):
 		_auto_crank.call_deferred()
 	if OS.get_cmdline_user_args().has("--descent"):  # tools: ride her descent from the deck (live reads), quickly
@@ -102,6 +107,7 @@ func _ready() -> void:
 
 ## Fixed views for tools/screenshot.gd: --view=court.
 const VIEWS := {"court": [Vector3(-3.4, 2.4, -3.6), Vector3(-9.6, 1.6, -11.0)],
+	"top": [Vector3(0.0, 60.0, 0.01), Vector3(0.0, 0.0, 0.0)],
 	"antikythera": [Vector3(1.5, -3.6, 8.5), Vector3(-1.0, -2.9, -3.0)],
 	"antikythera_deck": [Vector3(-9.0, -3.4, 5.5), Vector3(-3.5, -3.0, -3.5)],
 	"antikythera_top": [Vector3(0.0, 4.2, 6.5), Vector3(0.0, -2.4, -2.5)],
@@ -337,7 +343,8 @@ func _process(delta: float) -> void:
 			"lift_up": t = "%s  lift up to the platform  ·  %s  on down: the eight landings" % [k, ControlsHelp.key_of("bar_menu")]
 			"lift_call": t = "%s  call the lift" % k
 			"moniac": t = "%s  work the MONIAC's valves: bring the chambers to their heads" % k
-			"court": t = "%s  the Court: wind the bears, the Judge's Beat, dance, growl lessons, the breeder" % k
+			"court": t = "%s  the Court: wind the bears, the Judge's Beat, dance, growl lessons" % k
+			"dust": t = "%s  the Dust Arena: pick two lines of the board, then fight for one on the floor" % k
 		PromptFade.set_text(prompt_label, t)
 
 
@@ -355,7 +362,7 @@ func open_court_desk() -> CourtDesk:
 	_desk.waat = String(q.get("waat", "")) if String(q.get("waat", "")) != "" else BigInt.to_decimal(BigInt.from_hex(Contracts.PHOBOS_WAAT))
 	_desk.open_dance = func(): open_her_game("court")
 	_desk.open_growl = func(): open_growl()
-	_desk.open_breeder = func(): open_breeder()
+	_desk.open_breeder = func(): walk_then(DustFloor.LECTERN_AT, 1.2, func(): open_dust(), "the Dust Arena")  # WP 26.2: the breeder stands on the floor
 	_desk.hold = _hold_until
 	get_tree().root.add_child(_desk)
 	PromptFade.set_text(prompt_label, "")
@@ -390,6 +397,44 @@ func open_growl() -> GrowlPanel:
 	var g := GrowlPanel.open_for(get_tree())
 	_hold_until(g.closed)
 	return g
+
+
+## The Dust Arena (WP 26.2): the breeder's battle on a floor east of the deck; the lectern by the bridge opens it.
+var dust_floor: DustFloor
+var _dust: DustPlay
+
+
+func _build_dust() -> void:
+	dust_floor = DustFloor.new()
+	add_child(dust_floor)
+	dust_floor.build(Color("#67e8f9"))
+
+
+func _tool_dust(phase: String) -> void:
+	var t0 := Time.get_ticks_msec()
+	while Time.get_ticks_msec() - t0 < 150000:  # the board's lines are read first (the parents)
+		var f := room_feed()
+		if f and f.lines.filter(func(l): return ChatLines.is_chain_shaped(l)).size() >= 2:
+			break
+		await get_tree().process_frame
+	var d := open_dust(true)
+	await get_tree().process_frame
+	match phase:
+		"fight": d.preview_fight(240)
+		"over": d.preview_fight(30000)
+
+
+func open_dust(still := false) -> DustPlay:
+	if _dust != null and is_instance_valid(_dust):
+		return _dust
+	PromptFade.set_text(prompt_label, "")
+	_dust = DustPlay.new()
+	_dust.place = self
+	_dust.floor3 = dust_floor
+	_dust.preview = still
+	get_tree().root.add_child(_dust)
+	_hold_until(_dust.closed)
+	return _dust
 
 
 ## Her DNA breeder (WP 25.2): the parents are the Void board's own lines (her breeder bound its child to Room 10, the Void).
@@ -448,6 +493,8 @@ func _spot_at(p: Vector3) -> String:
 			return "crank"
 		if xz.distance_to(Vector2(COURT_AT.x, COURT_AT.z)) < 5.5:
 			return "court"
+		if dust_floor and xz.distance_to(Vector2(DustFloor.LECTERN_AT.x, DustFloor.LECTERN_AT.z)) < DustFloor.LECTERN_REACH:
+			return "dust"
 	if machine:
 		var lc := machine.lift_centre()
 		var d := xz.distance_to(Vector2(lc.x, lc.z))
@@ -724,7 +771,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		_start_descent()
 		return
-	if _spot in ["seal", "terminal", "crank", "lift_down", "lift_up", "lift_call", "moniac", "court"] and not _near_exit and event.is_action_pressed("interact") \
+	if _spot in ["seal", "terminal", "crank", "lift_down", "lift_up", "lift_call", "moniac", "court", "dust"] and not _near_exit and event.is_action_pressed("interact") \
 			and not panel_open() and not (chat_ctl and chat_ctl.is_open()):
 		get_viewport().set_input_as_handled()
 		match _spot:
@@ -736,6 +783,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			"lift_call": _start_ride(not machine.lift_down, false)
 			"moniac": open_her_game(_spot)
 			"court": open_court_desk()
+			"dust": open_dust()
 		return
 	super._unhandled_input(event)
 
@@ -813,8 +861,8 @@ func _collisions() -> void:
 	body.add_child(cs)
 	# A low invisible rail so you don't walk off by accident (you can still jump).
 	for i in 32:
-		if i in LIFT_GAP:
-			continue  # the way onto her machine's lift
+		if i in LIFT_GAP or i in BRIDGE_GAP:
+			continue  # the way onto her machine's lift; the bridge to the Dust Arena
 		var a := TAU * i / 32.0
 		var w := CollisionShape3D.new()
 		var b := BoxShape3D.new()
@@ -878,8 +926,8 @@ func library_spot(spot: String) -> Dictionary:
 			return {"at": COURT_AT + Vector3(2.0, 0, 2.0), "near": 1.0, "act": func(): open_court_desk()}
 		"growl":
 			return {"at": COURT_AT + Vector3(2.0, 0, 2.0), "near": 1.0, "act": func(): open_growl()}
-		"breeder":
-			return {"at": COURT_AT + Vector3(2.0, 0, 2.0), "near": 1.0, "act": func(): open_breeder()}
+		"breeder", "dust":
+			return {"at": DustFloor.LECTERN_AT, "near": 1.2, "act": func(): open_dust()}
 		"moniac":
 			if machine:
 				var lc := machine.lift_centre()

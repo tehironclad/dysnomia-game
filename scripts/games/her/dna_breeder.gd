@@ -82,7 +82,7 @@ static func child(text_a: String, text_b: String, seed: int, winner: String = ""
 	var b := dna_of(text_b)
 	var bias := 0.5
 	var dseed := seed if seed != 0 else SEED_DNA
-	if winner != "":
+	if winner == "A" or winner == "B":
 		bias = WIN_BIAS if winner == "A" else 1.0 - WIN_BIAS
 		dseed = SEED_DNA
 	return {"dna": crossover(a, b, dseed, bias), "text": story(text_a, text_b, seed, bias), "bias": bias, "winner": winner}

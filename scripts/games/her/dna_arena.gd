@@ -19,6 +19,14 @@ const PULL_HELD := 0.22
 const SWIRL := 0.12
 const DAMP := 0.96
 const GROW := 0.4
+## WP 26.2 (ours): the attractor steered by keys, one byte a step: its bits move it STEER units, HOLD pulls harder.
+const AY_PLUS := 1     ## away from the camera (W)
+const AY_MINUS := 2    ## toward it (S)
+const AX_MINUS := 4    ## left (A)
+const AX_PLUS := 8     ## right (D)
+const HOLD := 16       ## pull harder (her mouse button held)
+const STEER := 3.0     ## units a step (60 a second: 7.2 m/s on the Void's floor, at 4 cm a unit)
+const GRID := 1.0 / 1024.0  ## quantised: every number snapped to it after each step (two machines, one battle)
 
 var dust: Array = []          ## {x, y, vx, vy, size, speed, team (0 A / 1 B), hue, strength}
 var steps := 0
@@ -31,6 +39,13 @@ var kills: Array = []         ## this step's fights: {x, y, team (the loser's)}
 var mx := DnaBreeder.W * 0.5  ## her mouseX/mouseY start (300, 160)
 var my := DnaBreeder.H * 0.5
 var held := false
+var split := false            ## WP 26.2, ours: two players, each team pulled by its own player's attractor (mx2, my2)
+var mx2 := DnaBreeder.W * 0.5
+var my2 := DnaBreeder.H * 0.5
+var held2 := false
+var limit := 0                ## steps until the bell (0 = none, as hers); two players: BELL. Then the larger colour wins, level = "draw"
+const BELL := 5400            ## 90 s at 60 steps a second
+var quantised := false        ## two machines in lockstep: snapped numbers and a sine made of + − × ÷ only
 var _rng := 0
 
 
@@ -74,7 +89,6 @@ func step() -> bool:
 	steps += 1
 	var ca := 0
 	var cb := 0
-	var force := PULL_HELD if held else PULL
 	var i := dust.size() - 1
 	while i >= 0:
 		if i >= dust.size():
@@ -85,13 +99,15 @@ func step() -> bool:
 			ca += 1
 		else:
 			cb += 1
-		var dx: float = mx - p["x"]
-		var dy: float = my - p["y"]
+		var two: bool = split and p["team"] == 1
+		var force := PULL_HELD if (held2 if two else held) else PULL
+		var dx: float = (mx2 if two else mx) - p["x"]
+		var dy: float = (my2 if two else my) - p["y"]
 		var dist := sqrt(dx * dx + dy * dy)
 		if dist == 0.0:
 			dist = 1.0
-		p["vx"] += (dx / dist) * force + sin(p["y"] * 0.05 + t) * SWIRL
-		p["vy"] += (dy / dist) * force + cos(p["x"] * 0.05 + t) * SWIRL
+		p["vx"] += (dx / dist) * force + _sin(p["y"] * 0.05 + t) * SWIRL
+		p["vy"] += (dy / dist) * force + _cos(p["x"] * 0.05 + t) * SWIRL
 		p["vx"] *= DAMP
 		p["vy"] *= DAMP
 		p["x"] += p["vx"] * p["speed"]
@@ -123,6 +139,10 @@ func step() -> bool:
 						break
 			j -= 1
 		i -= 1
+	if quantised:
+		for d in dust:
+			for k in ["x", "y", "vx", "vy", "size", "hue"]:
+				d[k] = snappedf(d[k], GRID)
 	count_a = ca
 	count_b = cb
 	bias_a = float(ca) / float(maxi(1, ca + cb))
@@ -130,7 +150,50 @@ func step() -> bool:
 		over = true
 		winner = "A" if ca > 0 else "B"
 		return true
+	if limit > 0 and steps >= limit and not over:
+		over = true
+		winner = "A" if ca > cb else ("B" if cb > ca else "draw")
+		return true
 	return false
+
+
+## WP 26.2: a player's byte for this step moves their attractor (0 = player A / alone, 1 = player B).
+func drive(who: int, bits: int) -> void:
+	var dx := (STEER if bits & AX_PLUS else 0.0) - (STEER if bits & AX_MINUS else 0.0)
+	var dy := (STEER if bits & AY_PLUS else 0.0) - (STEER if bits & AY_MINUS else 0.0)
+	if who == 1:
+		mx2 = clampf(mx2 + dx, 0.0, DnaBreeder.W)
+		my2 = clampf(my2 + dy, 0.0, DnaBreeder.H)
+		held2 = bits & HOLD != 0
+	else:
+		mx = clampf(mx + dx, 0.0, DnaBreeder.W)
+		my = clampf(my + dy, 0.0, DnaBreeder.H)
+		held = bits & HOLD != 0
+
+
+## A number for the battle's state (two machines compare it: SsangLockstep's check).
+func state_hash() -> int:
+	var h := 2166136261
+	for d in dust:
+		for k in ["x", "y", "size"]:
+			h = ((h ^ int(roundf(float(d[k]) * 1024.0))) * 16777619) & 0x7fffffff
+	return (h ^ steps) & 0x7fffffff
+
+
+## Her swirl's sine; quantised, Bhaskara's (+ − × ÷ only, the same on every machine; within 0.002 of sine).
+func _sin(x: float) -> float:
+	if not quantised:
+		return sin(x)
+	var a := fposmod(x, TAU)
+	var sgn := 1.0
+	if a > PI:
+		a -= PI
+		sgn = -1.0
+	return sgn * 16.0 * a * (PI - a) / (5.0 * PI * PI - 4.0 * a * (PI - a))
+
+
+func _cos(x: float) -> float:
+	return cos(x) if not quantised else _sin(x + PI * 0.5)
 
 
 ## Where the dust stands (for her Life mode's seeding).

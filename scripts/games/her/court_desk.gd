@@ -84,7 +84,7 @@ func _fill() -> void:
 			"Passed: " + GrowlBook.line(GrowlBook.passed(Session.wallet)) + "." if not GrowlBook.passed(Session.wallet).is_empty() else "A pass is kept here and your bear can growl it."), _growl)
 	if open_breeder.is_valid():
 		var n := LitterBook.load_for(Session.wallet).size()
-		move("BREED TWO LINES  ·  free  ·  the DNA breeder", "Two lines said on the Void's board are the parents; fight for one in the dust arena; the child gets the bear and the sigil. %s" % (
+		move("THE DUST ARENA  ·  free  ·  the DNA breeder", "Two lines said on the Void's board are the parents; fight for one on the floor east of the deck; the child gets the bear and the sigil. %s" % (
 			("Your litter: %d (this computer)." % n) if n > 0 else "Keep a child here, or post it as your line."), _breeder)
 	if open_dance.is_valid():
 		move("DANCE WITH THEM  ·  free", "The four singers' lanes to the Judge's beat; wound bears sing twice as loud (double points). Nothing is signed.", _dance)
