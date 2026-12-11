@@ -372,6 +372,11 @@ func run_verb(text: String) -> String:
 			return ""
 		_growl(gid)
 		return ""
+	if said == "/breed":  # WP 25.2: her DNA breeder over the lines of the room you are in
+		var sc := get_tree().current_scene
+		var rf: RoomFeed = sc.call("room_feed") if sc and sc.has_method("room_feed") else current
+		BreederPanel.open_for.call_deferred(get_tree(), rf)
+		return ""
 	if said == "/drive":  # WP 24.1: who is raising this town toward its next tier (the territory's last read)
 		var sc := get_tree().current_scene
 		if sc == null or not sc.has_method("drive_lines"):

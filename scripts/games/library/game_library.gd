@@ -124,6 +124,8 @@ static func entries() -> Array:
 		"her machine · our game", "void", "moniac", "free", "Free; nothing posted.", "", true, "the Void · the deck under her Antikythera (the lift)"))
 	out.append(_row("court", "Her Court's dance", "hers", "Her five clockwork stuffed bears: wind them, hear the Judge's Beat, dance.",
 		"hers", "void", "court", "free", "Free. Her singers are wound by your real Beat holdings, read from the chain.", "", true, "the Void · her Auncient Court"))
+	out.append(_row("breeder", "Her DNA breeder", "hers", "Two lines said in a room are the parents: fight for one in her dust arena, and the child (a story from both lines' words) gets her bear and her sigil. Her Life mode too.",
+		"hers", "void", "breeder", "free", "Free; nothing on chain unless you post the child as your line. A child stays on this computer (/breed in any room).", "", true, "the Void · her Auncient Court"))
 	out.append(_row("growl", "Her Growl Teacher", "hers", "Her nine growl lessons at her Court: hear each target, tune a growl with her sliders until her match reaches 92 %. Your bear can growl what it learns.",
 		"hers", "void", "growl", "free", "Free; nothing on chain. A pass stays on this computer (/growl anywhere).", "", true, "the Void · her Auncient Court"))
 	out.append(_row("seven_colours", "The Seven Colours", "hers", "Her parser story at the Void's terminal: type where to go and what to do.",

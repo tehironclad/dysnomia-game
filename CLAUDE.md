@@ -559,6 +559,12 @@
   (her synth chain sample by sample, 22,050 Hz) → `GrowlPanel` (her Court's desk, `/growl`, console row "growl"); passes in
   `GrowlBook` (`user://growls.cfg`), `/growl <lesson>` = your bear growls it. Listen `tools/growl_wav.gd -- --out=<abs .wav>`;
   shot `--scene=res://scenes/places/void_place.tscn --growl=<lesson>[:match]`.
+- Her breeder (WP 25.2, LEARNINGS §151): `DnaBreeder` (pure: a text's first 32 UTF-8 bytes = its DNA, her LCG crossover and word
+  crossover cut at 250 UTF-16 units, traits, bear, sigil, Life B3/S23 60 × 32 and its DNA) + `DnaArena` (her dust battle, 60 steps a
+  second, starting places from her LCG over the seed; the survivor's parent 85 %, DNA seed 999) → `BreederPanel` (parents = two
+  chain lines of the room: the Void's board at her Court, else `ChatFeed.current` via `/breed`; seed = the later line's block;
+  `LitterBook` `user://litter.cfg`; "🧬 …" posted by you: the chat bar, or the Void board via `post_to`). Shot
+  `--scene=res://scenes/places/void_place.tscn --breed=start|battle|over|life[:A|B]`.
 - Keeping lamps (WP 23.2, LEARNINGS §144): `KeepingLamps` (pure: eight acts, each lit by the block of your last one; lit ≤ 1 day,
   warm ≤ 3, fading ≤ 7, embers; cold = read and none; "—" unread; no penalty) + `KeepingRead` (≈ 30 days of your YUE mints, CHOA
   Transfers to your YUE + their receipts, Fornax/AFFECTION from you; a Beat, the journey and the book from this computer) →

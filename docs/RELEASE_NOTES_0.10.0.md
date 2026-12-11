@@ -70,6 +70,14 @@ Every town on the moon rises through tiers as its players' Su add up. This relea
   reaches 92 %. How you move the sliders changes the growl, as on her page: twist fast and it agitates. A lesson you pass
   is kept on this computer, and your bear can growl it: `/growl purr`.
 
+## Her DNA breeder
+
+- **Breed two lines of a room** (at her Court in the Void, or `/breed` in any room): Maria's own breeder. Pick two lines
+  people said; their first 32 bytes are their DNA. Her dust battle decides which one the child takes after: steer the
+  attractor (hold the mouse button to pull harder) until one colour is gone. The child is a line cut from both parents'
+  words, with her bear and her sigil drawn from its DNA. Her Life mode turns the dust into cells you can paint. Keep a
+  child on this computer, or post it as your own line ("🧬 …").
+
 ## Raising a town together
 
 - **See who is raising a town:** each town now shows who has added to it since it reached its current tier: under the

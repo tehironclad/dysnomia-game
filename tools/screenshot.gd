@@ -35,7 +35,7 @@ extends SceneTree
 ##       invite; seated: accept → the walk to the table → seated, the bot's first move replayed; play: then this
 ##       side's shot from the seat, through the server, rolling; result: accept,
 ##       confirm the stake, play to the end (this side stands), the panel over the table with the wager's
-##       chain check. [--growl[=<lesson>[:match]]] (her Growl Teacher, PREVIEW; WP 25.1). [--watch-ssang] (with --net-url: watch the first live Ssang match here; WP 23.6). [--ssang-ladder] (with --net-url: the Ssang ladder panel, read live; WP 23.5). ssang: accept the bot's Ssang for two (WP 23.4), walk in, play ~10 s of the match in
+##       chain check. [--growl[=<lesson>[:match]]] (her Growl Teacher, PREVIEW; WP 25.1). [--breed[=start|battle|over|life][:A|B]] (her DNA breeder over the place's room lines, waits ≤ 150 s for two, else labelled PREVIEW texts; nothing kept; WP 25.2). [--watch-ssang] (with --net-url: watch the first live Ssang match here; WP 23.6). [--ssang-ladder] (with --net-url: the Ssang ladder panel, read live; WP 23.5). ssang: accept the bot's Ssang for two (WP 23.4), walk in, play ~10 s of the match in
 ##       its overlay (this side's key = her demo's) against the bot's machine. Nothing is signed on chain or paid)
 ##       [--tg=dock|history|bar|tv --tg-text=…] (the Telegram bridge, with --net-url of a server pointed at
 ##       tools/tg_mock.gd: wait for its Telegram lines, then the chat dock's Telegram tab, its history, the bar in
@@ -99,6 +99,7 @@ var _field_filter: Array = []
 var _access := ""
 var _access_fee := ""
 var _invite := ""  # panel | seated | result
+var _breed := ""  # --breed[=start|battle|over|life][:A|B]: her DNA breeder (WP 25.2), PREVIEW: nothing kept, no sound
 var _growl := ""  # --growl[=<lesson>[:match]]: her Growl Teacher (WP 25.1), PREVIEW: nothing kept, no sound
 var _watch_ssang := false  # --watch-ssang: watch the first live Ssang match here (WP 23.6; with --net-url)
 var _ladder := false  # --ssang-ladder: the Ssang ladder panel, read live from --net-url (WP 23.5)
@@ -228,6 +229,8 @@ func _initialize() -> void:
 			_ladder = true
 		elif a == "--watch-ssang":
 			_watch_ssang = true
+		elif a == "--breed" or a.begins_with("--breed="):
+			_breed = a.substr(8) if a.begins_with("--breed=") else "over"
 		elif a == "--growl" or a.begins_with("--growl="):
 			_growl = a.substr(8) if a.begins_with("--growl=") else "purr"
 		elif a.begins_with("--daily="):
@@ -587,6 +590,35 @@ func _run() -> void:
 			gp.p = t
 			gp._set_controls()
 			gp._after_move()
+		for i in 10:
+			await process_frame
+	if _breed != "":  # WP 25.2: her DNA breeder over this place's room lines (PREVIEW: nothing kept, no sound)
+		var bparts := _breed.split(":")
+		var rf = null
+		var tb := Time.get_ticks_msec()
+		while Time.get_ticks_msec() - tb < 150000:
+			var sc = current_scene
+			rf = sc.call("room_feed") if sc and sc.has_method("room_feed") else root.get_node("ChatFeed").current
+			if rf == null:
+				await process_frame
+				continue
+			var n := 0
+			for l in rf.lines:
+				if int(l.get("block", -1)) > 0 and String(l.get("source", "chain")) != "say":
+					n += 1
+			if n >= 2:
+				break
+			await process_frame
+		var bp = load("res://scripts/games/her/breeder_panel.gd").open_for(self, rf, true)
+		for i in 6:
+			await process_frame
+		match bparts[0]:
+			"battle":
+				bp.preview_run(60, bparts[1] if bparts.size() > 1 else "A")
+			"over":
+				bp.preview_run(20000, bparts[1] if bparts.size() > 1 else "A")
+			"life":
+				bp.preview_life(6)
 		for i in 10:
 			await process_frame
 	if _watch_ssang:  # WP 23.6: the first live Ssang match here, watched (the server's catch-up, then the live keys)

@@ -337,7 +337,7 @@ func _process(delta: float) -> void:
 			"lift_up": t = "%s  lift up to the platform  ·  %s  on down: her eight landings" % [k, ControlsHelp.key_of("bar_menu")]
 			"lift_call": t = "%s  call the lift" % k
 			"moniac": t = "%s  work her MONIAC's valves: bring her chambers to their heads" % k
-			"court": t = "%s  her Court: wind her bears, the Judge's Beat, dance, growl lessons" % k
+			"court": t = "%s  her Court: wind her bears, the Judge's Beat, dance, growl lessons, her breeder" % k
 		PromptFade.set_text(prompt_label, t)
 
 
@@ -355,6 +355,7 @@ func open_court_desk() -> CourtDesk:
 	_desk.waat = String(q.get("waat", "")) if String(q.get("waat", "")) != "" else BigInt.to_decimal(BigInt.from_hex(Contracts.PHOBOS_WAAT))
 	_desk.open_dance = func(): open_her_game("court")
 	_desk.open_growl = func(): open_growl()
+	_desk.open_breeder = func(): open_breeder()
 	_desk.hold = _hold_until
 	get_tree().root.add_child(_desk)
 	PromptFade.set_text(prompt_label, "")
@@ -389,6 +390,18 @@ func open_growl() -> GrowlPanel:
 	var g := GrowlPanel.open_for(get_tree())
 	_hold_until(g.closed)
 	return g
+
+
+## Her DNA breeder (WP 25.2): the parents are the Void board's own lines (her breeder bound its child to Room 10, the Void).
+func open_breeder() -> BreederPanel:
+	PromptFade.set_text(prompt_label, "")
+	var b := BreederPanel.open_for(get_tree(), room_feed())
+	b.post_to = func(line: String):  # the Void's own board (LAU.Chat): its panel opens with the child drafted; you send it
+		if chat_ctl:
+			chat_ctl.open()
+			chat_ctl.chat.prefill(line)
+	_hold_until(b.closed)
+	return b
 
 
 func open_her_game(which: String) -> HerGamePanel:
@@ -865,6 +878,8 @@ func library_spot(spot: String) -> Dictionary:
 			return {"at": COURT_AT + Vector3(2.0, 0, 2.0), "near": 1.0, "act": func(): open_court_desk()}
 		"growl":
 			return {"at": COURT_AT + Vector3(2.0, 0, 2.0), "near": 1.0, "act": func(): open_growl()}
+		"breeder":
+			return {"at": COURT_AT + Vector3(2.0, 0, 2.0), "near": 1.0, "act": func(): open_breeder()}
 		"moniac":
 			if machine:
 				var lc := machine.lift_centre()

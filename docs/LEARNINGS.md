@@ -5394,3 +5394,52 @@ the site's copy `apps/growl-teacher.html` is the same logic, and its save step i
 - **Checks:** `tests/test_growl_lessons.gd` (her numbers, her score and quirks, her start, her accumulators, her sound
   finite and in range). Listen: `godot --headless --path . -s res://tools/growl_wav.gd -- --out=<abs .wav> [--lesson=purr]`
   (each target, then its growl). Shot: `--scene=res://scenes/places/void_place.tscn --growl=<lesson>[:match]` (PREVIEW).
+
+## 151. Her DNA breeder (2026-12-11, WP 25.2)
+
+Her `atropa/frontend/dna_breeder.html` ("ATROPA DNA ARENA · Functional Story Genotype & Crossover Sandbox"), read whole.
+Her parents are two of her rooms (10 Void … 19 Cheon) whose descriptions came from `getRoomDna` on a Z-Machine contract at a
+hard-coded address on `http://127.0.0.1:8545` (her own computer; not deployed); without it her page used "Placeholder Room
+Description for Room N." Her child went back with `bindRoomDna(10, …)` (Room 10, the Void).
+
+- **Hers, ported as her code has it** (`DnaBreeder` pure, `DnaArena` the battle):
+  - a parent's DNA (l.713–728): `toUtf8Bytes(text.padEnd(32, '\0')).slice(0, 32)`; padEnd counts UTF-16 units, each NUL
+    one byte;
+  - her crossover (l.731–741): state = (state × 1664525 + 1013904223) mod 2^32, roll = (state mod 100) ÷ 100, byte i from
+    A when roll < bias; her Breed uses the seed (`|| 999`) at bias 0.5;
+  - her story (l.743–767): the texts split on single spaces, word i of each (cycled), A's when the roll is under the bias,
+    empty words skipped, joined, `substring(0, 250)` (UTF-16 units; we never cut a surrogate pair in half); seed `|| 12345`;
+  - her HUD (l.800–815): hue ⌊d0/255 × 360⌋, grid 12 + ⌊d4/255 × 20⌋ by ⌊grid × 0.66⌋, speed 0.5 + d8/255 × 2.5,
+    frequency 10 + ⌊d12/255 × 80⌋ Hz;
+  - her bear (l.837–941): fur hsl(hue, 80 %, 40 %), inner ear and snout from d4's hue, ears 0.8 + (d8 mod 5) × 0.1, nose
+    0.7 + (d10 mod 6) × 0.1, head 45 + d18 mod 10, mouth (d14/255 − 0.5) × 15, the mechanical line when d28 is even;
+  - her sigil (l.943–1012): 3 + d8 mod 6 axes, 1 + d10 mod 3 dashed rings (dash (d16+i mod 8) + 2), radii 12 + d12 mod 12
+    and 32 + d14 mod 16, core d24 mod 4 (circle, diamond, cross, triangle), spinning and pulsing;
+  - her battle (l.1015–1321): each team 40 + (parent byte 16 mod 30) motes, size 2.5 + byte 20 mod 4, speed 0.8 +
+    (byte 8 mod 5) × 0.3, strength 1 + byte 24 mod 5 (from the PARENTS' DNA); pull 0.06 toward the mouse (0.22 held), swirl
+    ± 0.12, damping 0.96, bounce; motes of different teams closer than their sizes + 1 fight, power = speed × size ×
+    strength, the stronger takes the other and grows 0.4 (a tie goes to the other); A's share is the story's bias while it
+    runs; when one team is gone the child takes 85 % (or 15 %) with her DNA seed 999;
+  - her Life (l.1069–1131, 1323–1355): B3/S23 on 60 × 32 seeded from the dust, a 180 ms tick, her brush (the cell, below,
+    right), the DNA byte i = grid bits i·8…i·8 + 7 XOR live × (i + 1), the story's bias = the living share × 3.
+  - **Her quirks, said:** her loop's splices shift indices (a mote that won is processed twice; a mote that lost may
+    remove another one), kept; where her loop could read past the end after two wins in one frame (her page then throws
+    and stops animating) we skip that index. Her "cosmic stasis" glider is written into the grid she then replaces, so it
+    never lands: kept (only the log line). Her eyes were handed `var(--neon-cyan)`/`var(--neon-magenta)`, which a canvas
+    cannot read (and `--neon-cyan` is not in her style.css), so her page drew them in the fur's colour: we draw what she
+    meant (cyan #00f2fe when byte 12 > 128, else magenta #ff007f). Her hex box shows the child TEXT's bytes; ours the DNA.
+- **Ours:** the parents are two chain lines of the room you are in (`ChatLines.is_chain_shaped`; the Void's own board at her
+  Court, as her child went to Room 10; elsewhere the town's room via `/breed`); the seed is the later line's block (hers a
+  typed number, default 738291), so the same two lines always breed the same; the motes' starting places come from her LCG
+  over the seed (hers Math.random) and the swirl's clock is the arena's own (steps ÷ 60; hers the wall clock): the same
+  hands give the same battle. With the attractor left alone a battle lasts ≈ 7–10 s, held ≈ 1.5 s; the stronger dust usually
+  wins, you set the pace and where they meet. A child is kept on this computer (`LitterBook`, `user://litter.cfg`, ≤ 40 per
+  wallet, never in tool runs) or posted by you as "🧬 <child>" (the chat bar's own path; in the Void the board's panel opens
+  with it drafted, `ChatPanel.prefill`). Her synth (DAC, ADSR) and her Z-Machine terminal are not ported (they play her
+  contract's `[PLAY:…]` replies). Free; nothing is signed unless you post it.
+- **Where:** her Court's desk ("BREED TWO LINES"), `/breed` in any room, the console's "Her DNA breeder" (door Void, spot
+  "breeder").
+- **Checks:** `tests/test_dna_breeder.gd`: every expected value is her own JavaScript run in Node on the same texts (DNA,
+  crossover at 0.5 / 0.85 / 0.15, stories, the 250 cut, traits, bear, sigil, a glider's Life DNA); the arena ends and is
+  replayable. Shot: `--scene=res://scenes/places/void_place.tscn --breed=start|battle|over|life[:A|B]` (the Void board's real
+  lines; labelled PREVIEW texts only if none are read in 150 s).

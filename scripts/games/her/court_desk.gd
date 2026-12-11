@@ -14,6 +14,7 @@ var court: AuncientCourt
 var waat := ""            ## the Waat Beat is sent for (decimal): this territory's, else Phobos's
 var open_dance: Callable  ## the free dance (BearPanel)
 var open_growl: Callable  ## her Growl Teacher (WP 25.1, GrowlPanel)
+var open_breeder: Callable  ## her DNA breeder (WP 25.2, BreederPanel)
 var hold: Callable        ## func(closed: Signal): the place pauses its player until an overlay this opens is closed
 var _preview: Dictionary = {}
 var _busy := false
@@ -81,6 +82,10 @@ func _fill() -> void:
 	if open_growl.is_valid():
 		move("GROWL LESSONS  ·  free  ·  her Growl Teacher", "Her nine lessons: hear each target, tune your growl until her match reaches 92 %%. %s" % (
 			"Passed: " + GrowlBook.line(GrowlBook.passed(Session.wallet)) + "." if not GrowlBook.passed(Session.wallet).is_empty() else "A pass is kept here and your bear can growl it."), _growl)
+	if open_breeder.is_valid():
+		var n := LitterBook.load_for(Session.wallet).size()
+		move("BREED TWO LINES  ·  free  ·  her DNA breeder", "Two lines said on the Void's board are the parents; fight for one in her dust arena; the child gets her bear and her sigil. %s" % (
+			("Your litter: %d (this computer)." % n) if n > 0 else "Keep a child here, or post it as your line."), _breeder)
 	if open_dance.is_valid():
 		move("DANCE WITH THEM  ·  free", "Her four singers' lanes to the Judge's beat; wound bears sing twice as loud (double points). Nothing is signed.", _dance)
 
@@ -178,6 +183,11 @@ func _place(key: String) -> void:
 func _growl() -> void:
 	close()
 	open_growl.call()
+
+
+func _breeder() -> void:
+	close()
+	open_breeder.call()
 
 
 func _dance() -> void:
