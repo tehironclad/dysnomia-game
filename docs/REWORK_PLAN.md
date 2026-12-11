@@ -564,6 +564,7 @@ P20 [x] 20.1 [x] 20.2 [x] 20.3 [x] 20.4 [x] 20.5 [x] 20.6 [x] 20.7 [x] 20.8 [x] 
 P21 [ ] 21.0 [x] 21.1 [x] 21.2 [x] 21.3 [x] 21.4 [x] 21.5 [x] 21.6 [x] 21.7 [x] 21.8 [x] 21.9 [x]   (proposed 2026-12-09; the town rises, a motive from the chain: docs/DESIGN_SEASONS_2026-12-09.md)
 P22 [x] 22.1 [x] 22.2 [x] 22.3 [x] 22.4 [x] 22.5 [x]   (2026-12-10; one screen, one goal: the owner asked for fewer menus and a clear goal)
 P23 [ ] 23.1 [x] 23.2 [x] 23.3 [x] 23.4 [x] 23.5 [x] 23.6 [x] 23.7 [ ]   (2026-12-10; gameplay from her files, ranked by what it gives a player)
+P24 [ ] 24.1 [x]   (2026-12-11; raising a town together: the town motive with company)
 MT  [x] plays minted, not spent   (2026-12-09, the user's call; LEARNINGS §115: a ticket = the wallet's AFFECTION.Upsilon(code, false), gas only)
 ```
 
@@ -1125,6 +1126,19 @@ Ranked by what each gives a player to aim for, win or lose (the motive-first rul
 - **23.7 The rest, when sourced** [ ]: her Cedar Bog's 999 days, the six thinkers' toys, a dichotomous key in the
   Specimen Book, growl lessons, a breeding table as a keepsake. "A stop of the day from her 81" waits until its source
   is found again: the gaps doc names no file for it.
+
+### Phase 24 — raising a town together (2026-12-11) **[M]**
+
+Phase 21 gave every town a goal (the next rising) and a move (stoke). Measured 2026-12-11 (block 28,278,343): HoneyPot was
+still 9 Su from a Town two days on, and every rising so far was one or two wallets' work. Phase 24 makes the goal shared:
+whose Su is in a town's climb, and the credit for it.
+
+- **24.1 The drive** [x] (LEARNINGS §149): since the block a town reached its current tier, each known player's Hypobar
+  added there (read at both blocks: `TownDrive` pure + `TownDriveRead`). Under the Heart's rising sign ("3 raising it since
+  block N"), on the Room's plaque under its risings (THE DRIVE TO A TOWN · %, each helper's share as room allows), on the ▲
+  and NOW lines ("· you and 2 others", "· be the first"), in the rising's moment ("by A · with B and C"), and `/drive`.
+  Measured: Zürich has 13 raising it toward a Capital, Noumenon 2, HoneyPot 1; ppFREEBIES, PP4000 and Gibson none.
+  *Gives:* company in a town's climb, and credit for your Su even when another's crosses the line.
 
 ## 6. Verification
 

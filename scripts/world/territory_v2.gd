@@ -1056,6 +1056,10 @@ var _rise_prev = null  ## WP 21.3: the last live total (BigInt) and its block: a
 var _rise_prev_block := -1
 var _risings_busy := false
 var _risings_tried := false
+var _drive := {}           ## WP 24.1: the drive toward the next tier (TownDrive), the last read
+var _drive_at := -1.0e9
+var _drive_busy := false
+const DRIVE_S := 60.0
 var _risings_pending: Array = []
 var _season_busy := false  ## WP 21.4: the season's race is being read
 var _motto_at := -1.0e9  ## WP 23.1: when the town's motto was last read (seconds)
@@ -1309,8 +1313,8 @@ func _show_rising() -> void:
 	var r := TownRise.of(BigInt.coerce(state.total_hypobar.value) if state.total_hypobar.has_value() else null,
 		BigInt.coerce(state.omega.value) if state.omega.has_value() else null)
 	var st := String(r["state"])
-	core.set_rising(TownRise.sign_title(r), TownRise.sign_line(r, state.block),
-		ActTracker.RISE_COLOR if st == "ok" or st == "top" else (ActTracker.FUEL_COLOR if st == "no_fuel" else DeepFieldTheme.MUTED))
+	_rising_sign(r)
+	_read_drive()
 	var mark := TownRise.compass_mark(r)
 	if mark != _rise_mark:
 		_rise_mark = mark
@@ -1488,6 +1492,7 @@ func _find_risings(floor_block: int, seen_from, now: PackedInt64Array) -> void:
 		if net and net.get("names") and net.names.has_signal("resolved"):  # a raiser's chain name arrives later
 			net.names.resolved.connect(func(_w): if is_inside_tree(): _show_plaque(Risings.load_book(q)))
 	_risings_tried = true
+	var drive_before := _drive  # the drive as read before this crossing: its helpers share the rising (WP 24.1)
 	var book := Risings.load_book(q)
 	_show_plaque(book)
 	var head := state.block
@@ -1496,6 +1501,8 @@ func _find_risings(floor_block: int, seen_from, now: PackedInt64Array) -> void:
 	if not is_inside_tree():
 		return
 	_show_plaque(book)
+	if seen_from == null:
+		_read_drive(true)  # the book now has the current tier's rising: the drive's first block is known
 	if seen_from == null and OS.get_cmdline_user_args().has("--rising-replay") and not book.is_empty():
 		_replay_rising(book)  # a shot: the latest real rising's moment again, marked as a replay
 	if not _risings_pending.is_empty():
@@ -1515,10 +1522,49 @@ func _find_risings(floor_block: int, seen_from, now: PackedInt64Array) -> void:
 			"between blocks %s and %s · raiser —" % [TokenFormat.group(str(floor_block)), TokenFormat.group(str(head))], ActTracker.RISE_COLOR)
 	else:
 		var words := Risings.moment(town, rec, Session.wallet, _shown_name)
-		hud.celebrate(words[0], words[1], ActTracker.RISE_COLOR)
+		var helpers := TownDrive.helpers_line(drive_before, String(rec.get("by", "")), _shown_name, Session.wallet)
+		hud.celebrate(words[0], words[1] + (" · " + helpers if helpers != "" else ""), ActTracker.RISE_COLOR)
+	_read_drive(true)  # a new tier: a new drive, from this rising's block
 	core.pulse()
 	core.cascade(1.0)
 	Cues.play(self, "rising")
+
+
+## The sign under the Heart: the next rising and, under its numbers, the drive (WP 24.1: "3 raising it since block N").
+func _rising_sign(r: Dictionary) -> void:
+	var st := String(r["state"])
+	var dl := TownDrive.sign_line(_drive)
+	core.set_rising(TownRise.sign_title(r), TownRise.sign_line(r, state.block) + ("\n" + dl if dl != "" else ""),
+		ActTracker.RISE_COLOR if st == "ok" or st == "top" else (ActTracker.FUEL_COLOR if st == "no_fuel" else DeepFieldTheme.MUTED))
+
+
+## The drive (WP 24.1, TownDriveRead): every known player's Hypobar here since the town reached its tier, read at most
+## once a DRIVE_S (or `force`, after the risings book changed). The sign, the plaque and the ▲/NOW lines show it.
+func _read_drive(force: bool = false) -> void:
+	if _drive_busy or not state.total_hypobar.has_value() or state.block <= 0:
+		return
+	var now_s := Time.get_ticks_msec() / 1000.0
+	if not force and now_s - _drive_at < DRIVE_S:
+		return
+	_drive_busy = true
+	_drive_at = now_s
+	var q := String(territory["address"]).to_lower()
+	var r := TownRise.of(BigInt.coerce(state.total_hypobar.value), BigInt.coerce(state.omega.value) if state.omega.has_value() else null)
+	var d: Dictionary = await TownDriveRead.read(q, r, Risings.load_book(q), state.block)
+	_drive_busy = false
+	if not is_inside_tree():
+		return
+	_drive = d
+	_rising_sign(r)
+	_show_plaque(Risings.load_book(q))
+	if hud and hud.tracker:
+		hud.tracker.set_drive(TownDrive.now_suffix(d, Session.wallet), "\n".join(TownDrive.board(d, _shown_name, Session.wallet)))
+
+
+## Pure-ish: the drive's board as text, for `/drive` ("—" lines when unread).
+func drive_lines() -> Array:
+	var b := TownDrive.board(_drive, _shown_name, Session.wallet)
+	return b if not b.is_empty() else ["The drive here: — (%s)" % ("a Capital: the top" if String(_drive.get("state", "")) == "top" else "not read yet")]
 
 
 ## The town's latest recorded rising, celebrated again (its real block and raiser; the line says "replay").
@@ -1546,6 +1592,12 @@ func _show_plaque(book: Dictionary) -> void:
 	tiers.sort()
 	for t in tiers:
 		lines.append(Risings.line(book[t], _shown_name))
+	# WP 24.1: who is raising it now, under its past, in the room the plaque has left (the title is its first line; the
+	# drive's two header lines and a "+N more" line take theirs). The whole board is /drive's and the ▲ line's tooltip.
+	var room := TerritoryCore.SIGN_LINES - 1 - lines.size() - 3
+	var drive := TownDrive.board(_drive, _shown_name, Session.wallet, room)
+	if not drive.is_empty() and room >= 1:
+		lines += drive
 	core.set_plaque(lines)
 
 

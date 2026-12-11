@@ -29,6 +29,8 @@ var _crown: Label  ## WP 21.6: your crowns and the nearest threat (Crowns.hud_li
 var _now: Label  ## WP 22.1: the ONE thing to do now (NowLine.pick); the only line while folded
 var _now_pick: Dictionary = {}
 var _rise_goal: Dictionary = {}  ## the last "tier" goal (for NowLine)
+var drive_suffix := ""  ## WP 24.1: the drive's company on the rising line (TownDrive.now_suffix: " · you and 2 others")
+var drive_tip := ""     ## its board, for the tooltip
 var _last_acts: Array = []  ## the last ranked acts (for NowLine)
 var _why: Label
 var _compact := false
@@ -303,6 +305,25 @@ func set_motto_goal(t: String) -> void:
 var lamp_goal := ""
 
 
+## WP 24.1: who is raising this town with you (TownDrive), on the ▲ line and the NOW line.
+func set_drive(suffix: String, tip: String) -> void:
+	if suffix == drive_suffix and tip == drive_tip:
+		return
+	drive_suffix = suffix
+	drive_tip = tip
+	_show_rise(_rise_goal)
+	_refresh_now()
+
+
+## The rising goal with the drive's company on its words (NowLine reads this).
+func _rise_with_drive() -> Dictionary:
+	if _rise_goal.is_empty() or drive_suffix == "":
+		return _rise_goal
+	var g := _rise_goal.duplicate()
+	g["text"] = String(g.get("text", "")) + drive_suffix
+	return g
+
+
 func set_lamp_goal(t: String) -> void:
 	if t != lamp_goal:
 		lamp_goal = t
@@ -313,7 +334,7 @@ func _refresh_now() -> void:
 	if _now == null:
 		return
 	_now_pick = NowLine.pick({"meeting": _meet.text if _meet else "", "errand": _errand.text if _errand else "",
-		"rise": _rise_goal, "motto": motto_goal, "lamp": lamp_goal, "acts": _last_acts, "daily": _daily.text if _daily else ""})
+		"rise": _rise_with_drive(), "motto": motto_goal, "lamp": lamp_goal, "acts": _last_acts, "daily": _daily.text if _daily else ""})
 	if _now_pick.is_empty():
 		_now.text = "reading this territory…"
 		_now.tooltip_text = ""
@@ -436,11 +457,11 @@ func _show_rise(g: Dictionary) -> void:
 		_rise.visible = false
 		return
 	var st := String(g.get("state", ""))
-	_rise.text = "▲ " + String(g["text"])
+	_rise.text = "▲ " + String(g["text"]) + drive_suffix
 	_rise.add_theme_color_override("font_color", RISE_COLOR if st == "ok" or st == "top" else (FUEL_COLOR if st == "no_fuel" else DeepFieldTheme.MUTED))
 	_rise.tooltip_text = "%s\n%s\n%s" % [{"ok": "Click: stoke it (N Su in one signature).", "no_fuel": "Click: fuel it (what Fornax buys in Su)."}.get(st, ""),
 		String(g.get("detail", "")), String(g.get("source", ""))] + "\n%sA Su here adds Ω to the town's Hypobar. Tiers: Outpost 1 · Settlement 10,000 · Town 1,000,000 · City 100,000,000 · Capital 1,000,000,000 Hypobar." % [
-		String(g.get("gives", "")) + "\n" if String(g.get("gives", "")) != "" else ""]
+		String(g.get("gives", "")) + "\n" if String(g.get("gives", "")) != "" else ""] + ("\n\n" + drive_tip if drive_tip != "" else "")
 	_rise.visible = not folded
 
 

@@ -5336,3 +5336,28 @@ A Ssang match over the game server (§146) can be watched by anyone in its QING,
 - **Checks:** `tests/test_ssang_net.gd` (a spectator joining half way, fed the server's catch-up, ends on the players' exact
   points and step with no drift; the server's store keeps keys only in order); end to end: two `net_bot.gd` playing and a third
   `--watch` joining late. Shot: `screenshot.gd -- --net-url=… --qing=<the match's QING> --watch-ssang`.
+
+## 149. The drive: raising a town together (2026-12-11, WP 24.1)
+
+A town's next rising (§133) is ⌈gap ÷ Ω⌉ Su away and any Su there counts toward it, whoever signs it. The drive shows
+that work as shared.
+
+- **The rule** (`TownDrive`, pure; ours): from the block the town reached its CURRENT tier (its rising, §135; Wild: from
+  `Risings.LOW_BLOCK`), each known player's Hypobar there now less theirs at that block. Bars only grow, so it is never
+  negative. The helpers are the players who added anything, most first, each with their share of the drive. Progress is
+  the town's total between this tier's line and the next (‰). A town's rising names its raiser (§135) and now also the
+  helpers of the drive before it ("by A · with B and C"), from the drive as read before the crossing.
+- **The read** (`TownDriveRead`): every known player's `YUE.Bar(qing)` at the start block and at the head, one Multicall3
+  call each. A YUE with no code at the start block had no bar then (0). A failed or reverted call leaves the drive unread
+  ("—"), never 0. The start block's bars are mined history (kept for the session); the head's are kept 60 s. No start
+  block (the current tier's rising not found yet) = unread: the territory reads it again once its risings book fills.
+- **Shown:** under the Heart's rising sign ("3 raising it since block 26,913,426", or "nobody has added to it since …: be
+  the first"), on the Room's plaque under its risings ("THE DRIVE TO A TOWN · 43 %", "since block N:", then as many helpers
+  as the plaque has room for (`TerritoryCore.SIGN_LINES`, 10 with its title) as "+Hypobar (share)", a small share "<1 %",
+  then "+N more"), on the HUD's ▲ line and the NOW line ("· you and 2 others", "· 3 raising
+  it", "· be the first"; the board in the ▲ line's tooltip), and in the chat bar's `/drive`.
+- **Measured 2026-12-11** (block 28,278,363, 58 known players, `tools/live_drive.gd`): Zürich 13 helpers toward a Capital
+  (20 % of the way); TehSunFlowrScioety 3 (6 %); Noumenon 2 toward a Town (30 %); HoneyPot 1 (43 %, 9 Su to go);
+  ppFREEBIES, PP4000 and Gibson none since block 28,026,611. Each read took about 1.1 s (two Multicall3 calls).
+- **Checks:** `tests/test_town_drive.gd`; `godot --headless --path . -s res://tools/live_drive.gd [-- --qing=0x…]`
+  (read-only; its risings book is a throwaway file, never the player's own). Shot: `--qing=0x… --view=plaque`.

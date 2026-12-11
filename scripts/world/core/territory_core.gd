@@ -377,6 +377,7 @@ func _wall_sign(nm: String, deg: float, tint: Color) -> Label3D:
 
 
 const SIGN_LINE := 0.18  ## one line of a wall sign's text (22 px at 0.006 m a pixel, with its spacing)
+const SIGN_LINES := 10   ## the lines a wall sign's slab holds (sign_height reaches SIGN_SIZE.y), its title included
 
 
 ## Pure: a wall sign's slab height for `n` lines: the text's height, its inset top and bottom, at most SIGN_SIZE.y.

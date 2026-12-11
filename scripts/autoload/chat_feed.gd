@@ -357,6 +357,11 @@ func run_verb(text: String) -> String:
 		if em == null or not em.has_method("pat"):
 			return "Nobody to pat here."
 		return "You pat %s." % ("them" if String(em.call("pat")) == BearWake.PAT_BEAR else "your sewn heart")
+	if said == "/drive":  # WP 24.1: who is raising this town toward its next tier (the territory's last read)
+		var sc := get_tree().current_scene
+		if sc == null or not sc.has_method("drive_lines"):
+			return "The drive is a town's: go to a territory (it shows under the Heart and on the Room's plaque)."
+		return "\n".join(sc.drive_lines())
 	if said == "/watch":  # WP 23.6: watch a Ssang match being played in this QING now (the first you don't play)
 		var here := String(GameManager.territory_address).to_lower()
 		var rows := SsangLadderPanel.live_rows(Invites.tables.get(here, []), Invites.me()) if here != "" else []

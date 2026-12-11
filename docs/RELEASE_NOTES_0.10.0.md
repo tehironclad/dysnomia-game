@@ -63,6 +63,13 @@ Every town on the moon rises through tiers as its players' Su add up. This relea
   takes over only with more backers and more of their Hypobar here (each counted at the block of their own line), so
   stoke first, then back it. The mottos that fell are kept with the blocks they stood between. `/motto` shows them all.
 
+## Raising a town together
+
+- **See who is raising a town:** each town now shows who has added to it since it reached its current tier: under the
+  Heart ("3 raising it since block …"), on the Room's plaque (each helper's share and how far along the town is), and on
+  your goal line ("you and 2 others", or "be the first"). Type `/drive` to see it in the chat bar. When a town rises, the
+  moment names the player whose Su crossed the line and everyone who helped before it.
+
 ## Ssang for two
 
 - **Two at one keyboard:** in the arcade's Ssang cabinet, pick "Ssang for two". One player jets the Turtle (D or →), the

@@ -550,6 +550,10 @@
   Watching (WP 23.6, LEARNINGS §148): the server keeps a live match's keys (`NetSsang.keep`/`catch_up`) and relays them to NetWatch's
   watchers; `SsangNetRun(id, -1)` replays both (fast catch-up, `watch_drift`); `/watch`, the ladder panel's PLAYING NOW HERE →
   `SsangNetPanel.watch_in`. Bot `--watch`; shot `--watch-ssang` (with `--net-url`).
+- The drive (WP 24.1, LEARNINGS §149; Phase 24 = raising a town together): `TownDrive` (pure: since the block the town reached its
+  current tier (`TownDrive.start_of`, the risings book), each known player's Hypobar added there; helpers, shares, ‰ of the way;
+  unread "—") + `TownDriveRead` (YUE.Bar at the start block and the head) → the Heart's sign, the plaque (`_show_plaque`), the
+  ▲/NOW lines (`ActTracker.set_drive`), the rising's moment ("with …", `helpers_line`), `/drive`. Check `tools/live_drive.gd`.
 - Keeping lamps (WP 23.2, LEARNINGS §144): `KeepingLamps` (pure: eight acts, each lit by the block of your last one; lit ≤ 1 day,
   warm ≤ 3, fading ≤ 7, embers; cold = read and none; "—" unread; no penalty) + `KeepingRead` (≈ 30 days of your YUE mints, CHOA
   Transfers to your YUE + their receipts, Fornax/AFFECTION from you; a Beat, the journey and the book from this computer) →
