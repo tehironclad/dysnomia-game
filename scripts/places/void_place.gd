@@ -337,7 +337,7 @@ func _process(delta: float) -> void:
 			"lift_up": t = "%s  lift up to the platform  ·  %s  on down: her eight landings" % [k, ControlsHelp.key_of("bar_menu")]
 			"lift_call": t = "%s  call the lift" % k
 			"moniac": t = "%s  work her MONIAC's valves: bring her chambers to their heads" % k
-			"court": t = "%s  her Court: wind her bears, the Judge's Beat, dance" % k
+			"court": t = "%s  her Court: wind her bears, the Judge's Beat, dance, growl lessons" % k
 		PromptFade.set_text(prompt_label, t)
 
 
@@ -354,6 +354,7 @@ func open_court_desk() -> CourtDesk:
 	_desk.court = court
 	_desk.waat = String(q.get("waat", "")) if String(q.get("waat", "")) != "" else BigInt.to_decimal(BigInt.from_hex(Contracts.PHOBOS_WAAT))
 	_desk.open_dance = func(): open_her_game("court")
+	_desk.open_growl = func(): open_growl()
 	_desk.hold = _hold_until
 	get_tree().root.add_child(_desk)
 	PromptFade.set_text(prompt_label, "")
@@ -382,6 +383,14 @@ func _wind_court() -> void:
 
 
 ## Her MONIAC (on the deck) or her clockwork bears (the Court): a HerGamePanel over the place (LEARNINGS §64).
+## Her Growl Teacher at her Court (WP 25.1); the player waits while it is open.
+func open_growl() -> GrowlPanel:
+	PromptFade.set_text(prompt_label, "")
+	var g := GrowlPanel.open_for(get_tree())
+	_hold_until(g.closed)
+	return g
+
+
 func open_her_game(which: String) -> HerGamePanel:
 	if _her != null and is_instance_valid(_her):
 		return _her
@@ -854,6 +863,8 @@ func library_spot(spot: String) -> Dictionary:
 			return {"at": TERMINAL_AT + Vector3(-1.2, 0, 0), "near": 0.8, "act": _open_terminal}
 		"court":
 			return {"at": COURT_AT + Vector3(2.0, 0, 2.0), "near": 1.0, "act": func(): open_court_desk()}
+		"growl":
+			return {"at": COURT_AT + Vector3(2.0, 0, 2.0), "near": 1.0, "act": func(): open_growl()}
 		"moniac":
 			if machine:
 				var lc := machine.lift_centre()

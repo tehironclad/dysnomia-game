@@ -565,6 +565,7 @@ P21 [ ] 21.0 [x] 21.1 [x] 21.2 [x] 21.3 [x] 21.4 [x] 21.5 [x] 21.6 [x] 21.7 [x] 
 P22 [x] 22.1 [x] 22.2 [x] 22.3 [x] 22.4 [x] 22.5 [x]   (2026-12-10; one screen, one goal: the owner asked for fewer menus and a clear goal)
 P23 [ ] 23.1 [x] 23.2 [x] 23.3 [x] 23.4 [x] 23.5 [x] 23.6 [x] 23.7 [ ]   (2026-12-10; gameplay from her files, ranked by what it gives a player)
 P24 [ ] 24.1 [x]   (2026-12-11; raising a town together: the town motive with company)
+P25 [ ] 25.1 [x] 25.2 [ ]   (2026-12-11; her tools, played: the owner asked to shift towards hers)
 MT  [x] plays minted, not spent   (2026-12-09, the user's call; LEARNINGS §115: a ticket = the wallet's AFFECTION.Upsilon(code, false), gas only)
 ```
 
@@ -1139,6 +1140,20 @@ whose Su is in a town's climb, and the credit for it.
   and NOW lines ("· you and 2 others", "· be the first"), in the rising's moment ("by A · with B and C"), and `/drive`.
   Measured: Zürich has 13 raising it toward a Capital, Noumenon 2, HoneyPot 1; ppFREEBIES, PP4000 and Gibson none.
   *Gives:* company in a town's climb, and credit for your Su even when another's crosses the line.
+
+### Phase 25 — her tools, played (2026-12-11) **[M]**
+
+The owner asked whether the town motive came from her files (it does not: ours, on the chain's facts) and said "Shift
+towards hers". Phase 25 builds from her own tools and files, still saying what each gives a player.
+
+- **25.1 Her Growl Teacher** [x] (LEARNINGS §150): her nine lessons, her sliders, her synth chain, her match and its 92 %
+  pass, her accumulators and echolocution (`GrowlLessons`, `GrowlVoice`); at her Court and `/growl`. Ours: a pass kept on
+  this computer and your bear growls it (`/growl <lesson>`). *Gives:* a skill to learn by ear, and a voice for your bear.
+- **25.2 Her breeder** [ ]: her `dna_breeder.html`: her seeded byte crossover of two parents' 32 bytes, her traits (hue,
+  grid, speed, the bear's ears/nose/eyes, her sigil), her particle battle (two teams, the stronger survives) steered by the
+  player, the winner's share deciding the child. Ours: the parents are two real bears, the seed a named block hash (her
+  page used unseeded Math.random), a keepsake on this computer, never a token.
+- Later, each sourced: her Cedar Bog over 999 days (her eight keyframes, four stages), her Kircher ship (specimen 11).
 
 ## 6. Verification
 

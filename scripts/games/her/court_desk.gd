@@ -13,6 +13,7 @@ signal beat_done(block: int)
 var court: AuncientCourt
 var waat := ""            ## the Waat Beat is sent for (decimal): this territory's, else Phobos's
 var open_dance: Callable  ## the free dance (BearPanel)
+var open_growl: Callable  ## her Growl Teacher (WP 25.1, GrowlPanel)
 var hold: Callable        ## func(closed: Signal): the place pauses its player until an overlay this opens is closed
 var _preview: Dictionary = {}
 var _busy := false
@@ -77,6 +78,9 @@ func _fill() -> void:
 	move("THE JUDGE'S BEAT  ·  META.Beat",
 		"Simulated from your wallet first (Dione, Charge, Deimos, your range Yeo); you sign; the receipt is read. Beat reacts at Phobos: your bars there grow." if ready
 			else "Wind all four singers first: Beat reverts (0x12) while a holding is missing.", _beat, ready and not _busy)
+	if open_growl.is_valid():
+		move("GROWL LESSONS  ·  free  ·  her Growl Teacher", "Her nine lessons: hear each target, tune your growl until her match reaches 92 %%. %s" % (
+			"Passed: " + GrowlBook.line(GrowlBook.passed(Session.wallet)) + "." if not GrowlBook.passed(Session.wallet).is_empty() else "A pass is kept here and your bear can growl it."), _growl)
 	if open_dance.is_valid():
 		move("DANCE WITH THEM  ·  free", "Her four singers' lanes to the Judge's beat; wound bears sing twice as loud (double points). Nothing is signed.", _dance)
 
@@ -169,6 +173,11 @@ func _place(key: String) -> void:
 	var l := ReactorMoves.open_holdings(host, key)
 	if hold.is_valid():
 		hold.call(l.closed)
+
+
+func _growl() -> void:
+	close()
+	open_growl.call()
 
 
 func _dance() -> void:

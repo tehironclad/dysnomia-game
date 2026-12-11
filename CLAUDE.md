@@ -554,6 +554,11 @@
   current tier (`TownDrive.start_of`, the risings book), each known player's Hypobar added there; helpers, shares, ‰ of the way;
   unread "—") + `TownDriveRead` (YUE.Bar at the start block and the head) → the Heart's sign, the plaque (`_show_plaque`), the
   ▲/NOW lines (`ActTracker.set_drive`), the rising's moment ("with …", `helpers_line`), `/drive`. Check `tools/live_drive.gd`.
+- Her Growl Teacher (WP 25.1, LEARNINGS §150; Phase 25 = her tools, played: the owner asked to shift towards hers):
+  `GrowlLessons` (pure: her 9 lessons, sliders, match ≥ 92 % passes, start offsets, accumulators, echolocution) + `GrowlVoice`
+  (her synth chain sample by sample, 22,050 Hz) → `GrowlPanel` (her Court's desk, `/growl`, console row "growl"); passes in
+  `GrowlBook` (`user://growls.cfg`), `/growl <lesson>` = your bear growls it. Listen `tools/growl_wav.gd -- --out=<abs .wav>`;
+  shot `--scene=res://scenes/places/void_place.tscn --growl=<lesson>[:match]`.
 - Keeping lamps (WP 23.2, LEARNINGS §144): `KeepingLamps` (pure: eight acts, each lit by the block of your last one; lit ≤ 1 day,
   warm ≤ 3, fading ≤ 7, embers; cold = read and none; "—" unread; no penalty) + `KeepingRead` (≈ 30 days of your YUE mints, CHOA
   Transfers to your YUE + their receipts, Fornax/AFFECTION from you; a Beat, the journey and the book from this computer) →

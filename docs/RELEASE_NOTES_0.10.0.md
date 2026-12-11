@@ -63,6 +63,13 @@ Every town on the moon rises through tiers as its players' Su add up. This relea
   takes over only with more backers and more of their Hypobar here (each counted at the block of their own line), so
   stoke first, then back it. The mottos that fell are kept with the blocks they stood between. `/motto` shows them all.
 
+## Her Growl Teacher
+
+- **Nine growl lessons at her Court** (in the Void, or `/growl` anywhere): Maria's own Growl Teacher. Hear each lesson's
+  target growl, then tune yours with her sliders (pitch, the LFO's rate and depth, the filter, the shape) until her match
+  reaches 92 %. How you move the sliders changes the growl, as on her page: twist fast and it agitates. A lesson you pass
+  is kept on this computer, and your bear can growl it: `/growl purr`.
+
 ## Raising a town together
 
 - **See who is raising a town:** each town now shows who has added to it since it reached its current tier: under the

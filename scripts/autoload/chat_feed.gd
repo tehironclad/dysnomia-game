@@ -319,6 +319,14 @@ func submit(text: String) -> String:
 
 ## A typed verb ("/su", "/go void"): the room's own table (RoomVerbs). "" when done (the bar closes), else why not. The
 ## panels everyone has (journey, card, history) open here; the rest go to the scene's handler. Nothing is posted.
+func _growl(id: String) -> void:
+	var why: String = await GrowlPanel.growl_once(get_tree(), id)
+	if why != "":
+		bear_say([why])
+	else:
+		bear_say(["(your bear growls %s, as you tuned it)" % GrowlLessons.LESSONS[GrowlLessons.index_of(id)]["title"]])
+
+
 func _watch_first(id: String) -> void:
 	var why: String = await SsangNetPanel.watch_in(get_tree(), id)
 	if why != "":
@@ -357,6 +365,13 @@ func run_verb(text: String) -> String:
 		if em == null or not em.has_method("pat"):
 			return "Nobody to pat here."
 		return "You pat %s." % ("them" if String(em.call("pat")) == BearWake.PAT_BEAR else "your sewn heart")
+	if said == "/growl" or said.begins_with("/growl "):  # WP 25.1: her Growl Teacher, or your bear growls a lesson you passed
+		var gid := text.strip_edges().substr(6).strip_edges().to_lower()
+		if gid == "":
+			GrowlPanel.open_for.call_deferred(get_tree())
+			return ""
+		_growl(gid)
+		return ""
 	if said == "/drive":  # WP 24.1: who is raising this town toward its next tier (the territory's last read)
 		var sc := get_tree().current_scene
 		if sc == null or not sc.has_method("drive_lines"):

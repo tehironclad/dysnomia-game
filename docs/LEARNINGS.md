@@ -5361,3 +5361,36 @@ that work as shared.
   ppFREEBIES, PP4000 and Gibson none since block 28,026,611. Each read took about 1.1 s (two Multicall3 calls).
 - **Checks:** `tests/test_town_drive.gd`; `godot --headless --path . -s res://tools/live_drive.gd [-- --qing=0x…]`
   (read-only; its risings book is a throwaway file, never the player's own). Shot: `--qing=0x… --view=plaque`.
+
+## 150. Her Growl Teacher (2026-12-11, WP 25.1; Phase 25 = her tools, played)
+
+On 2026-12-11 the owner, told that the town motive (Phases 21, 24) is ours and not in her files, asked to "shift towards
+hers". Phase 25 plays her own tools. The first is her Growl Teacher (entropy-ai-pulse `atropa/frontend/growl_teacher.html`;
+the site's copy `apps/growl-teacher.html` is the same logic, and its save step is a silent no-op on the deployed site).
+
+- **Hers, ported as her code has it** (`GrowlLessons` pure, `GrowlVoice` the sound):
+  - her nine lessons and their numbers (her `LESSONS`, l.480–562: Purr 55/8/12/140/triangle, SCSI 66/4/15/200/sine,
+    Snarl 88/14/25/400/saw, ZMM 110/10/30/350/triangle, Decapitation 35/22/45/90/saw, Cow 42/1.5/40/120/saw, Crow
+    85/14/35/280/saw, Verlet 70/6/10/150/triangle, VM Core 130/18/20/480/sine: pitch / LFO rate / depth / cutoff / shape);
+  - her sliders (l.384–437; whole hertz, shear in tenths) and her lesson start (l.1138–1156: the target moved by ± 10 Hz
+    pitch, ± 2 rate, ± 3 depth, ± 50 cutoff, the shape one off, zener 10 ± 3);
+  - her match (l.1080–1100): |Δpitch|/100 + |Δrate|/15 + |Δdepth|/30 + |Δcutoff|/400 + (wrong shape 0.4), over 5;
+    round((1 − error) × 100); **92 % passes**;
+  - her three accumulators (l.973–1011): Agitation from how fast the sliders move, Pleasure from the match, Repetition
+    from resting on a note or hitting the pitch, each 0.95 old + 0.05 new; they jitter the pitch, drive her shapers,
+    sharpen her formants and cut her delay's feedback; her echolocution (l.1217–1272), quality (1.5 Pl + Rp) ÷ (1 + 2 Ag);
+  - her sound's chain (l.808–912, 564–660): FM carrier → lowpass → two formant band-passes (cutoff and 2.2 × cutoff) → her
+    RTL diode, tunnel diode and zener curves → her wavefolder sin(xπk), her BBD delay (0.08 s, 1,200 Hz, feedback),
+    a sub-octave sine, her shimmer, her micro-clicks; her target voice (l.1158–1205) is only the oscillator, its LFO and
+    the lowpass, as on her page.
+  - **Her quirks kept and said:** a perfect match with the wrong shape scores exactly 92 and passes; the Cow's 1.5 Hz rate
+    is below her rate slider's 2 Hz (it still passes from 2 Hz); zener, shear and repulsion never change the score.
+- **Ours:** the render (22,050 Hz, sample by sample: her Web Audio biquads as the RBJ formulas, her shaper tables as their
+  formulas on the clamped sample); a pass kept on this computer (`GrowlBook`, `user://growls.cfg` per wallet; her page kept
+  it for the visit and logged it to a VM the site doesn't have) with the sliders you passed with; and **your bear growls
+  what it learnt**: `/growl <lesson>` plays your own tuned growl (this computer only).
+- **Where:** her Court in the Void (the desk's "GROWL LESSONS", the Court's prompt), `/growl` anywhere, the console's row
+  "Her Growl Teacher" (door Void, spot "growl"). Free; nothing signed, posted or sent.
+- **Checks:** `tests/test_growl_lessons.gd` (her numbers, her score and quirks, her start, her accumulators, her sound
+  finite and in range). Listen: `godot --headless --path . -s res://tools/growl_wav.gd -- --out=<abs .wav> [--lesson=purr]`
+  (each target, then its growl). Shot: `--scene=res://scenes/places/void_place.tscn --growl=<lesson>[:match]` (PREVIEW).
