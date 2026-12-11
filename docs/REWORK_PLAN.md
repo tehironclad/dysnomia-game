@@ -566,7 +566,7 @@ P22 [x] 22.1 [x] 22.2 [x] 22.3 [x] 22.4 [x] 22.5 [x]   (2026-12-10; one screen, 
 P23 [ ] 23.1 [x] 23.2 [x] 23.3 [x] 23.4 [x] 23.5 [x] 23.6 [x] 23.7 [ ]   (2026-12-10; gameplay from her files, ranked by what it gives a player)
 P24 [ ] 24.1 [x]   (2026-12-11; raising a town together: the town motive with company)
 P25 [ ] 25.1 [x] 25.2 [x]   (2026-12-11; her tools, played: the owner asked to shift towards hers)
-P26 [ ] 26.1 [x] 26.2 [ ] 26.3 [ ] 26.4 [ ] 26.5 [ ] 26.6 [ ] 26.7 [ ] 26.8 [ ] 26.9 [ ]   (2026-12-11; the panel games become places people play together: the owner's call)
+P26 [ ] 26.1 [x] 26.2 [x] 26.3 [ ] 26.4 [ ] 26.5 [ ] 26.6 [ ] 26.7 [ ] 26.8 [ ] 26.9 [ ]   (2026-12-11; the panel games become places people play together: the owner's call)
 MT  [x] plays minted, not spent   (2026-12-09, the user's call; LEARNINGS §115: a ticket = the wallet's AFFECTION.Upsilon(code, false), gas only)
 ```
 
@@ -1173,7 +1173,7 @@ state); the card stays only where nothing in 3-D stands yet. Ordered by how many
   Use: your live online match here is played on the rig (SsangNetPanel's lockstep and result, its card shrunk to a
   strip); someone else's live match here is watched on it; else practice alone or two at one keyboard. *Gives:* a
   match people see from the plaza, and a reason to stop and watch.
-- **26.2 The dust arena** [~] (LEARNINGS §153; alone: done; two players online: next): the breeder's battle as a round floor in the Void: you walk on it and your body is the
+- **26.2 The dust arena** [x] (LEARNINGS §153, §154; alone and for two over the game server): the breeder's battle as a round floor in the Void: you walk on it and your body is the
   attractor; two players each steer their own colour (ours: the original has one attractor), over the game server in
   lockstep; the child's line rises on a pillar. *Gives:* a two-player game of positions anyone can learn in seconds.
 - **26.3 The engine house, inside** [ ]: the furnace, the valves and the gauges as things you work with Use; two hands

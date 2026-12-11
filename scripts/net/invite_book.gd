@@ -32,6 +32,11 @@ const GAMES := {
 	# "final" = [points 0, points 1, steps, input digest, −1 = drifted]: each machine's end; for the score, never a stake.
 	# "season" = [season index, block mod 100,000]: the first block at or after the match opened (the ladder, WP 23.5).
 	"ssang": {"title": "Ssang for two", "ops": ["final", "season"], "door": "arcade", "stake": false},
+	# WP 26.2: the Dust Arena on the Void's floor, each player's attractor pulling their own colour, in lockstep (keys over
+	# NetSsang). "parents" = [block mod 100,000, log index] × 2: the two board lines player 0 picked (once).
+	# The first block ≥ 2 s after "parents" decides who plays cyan (NetMatch.hash_anchor).
+	# "final" = [winning player 0 / 1 / 2 draw, steps, input digest (−1 = drifted), parents digest]: each machine's end; no stake.
+	"dust": {"title": "Dust Arena for two", "ops": ["final", "parents"], "door": "void", "stake": false},
 }
 ## Moves every game takes: sit (I'm at the table), the stake confirmations,
 ## concede, and claim (the waiting player claims a game idle for NetMatch.IDLE_CLAIM_MS).

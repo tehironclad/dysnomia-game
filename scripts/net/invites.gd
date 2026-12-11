@@ -179,6 +179,11 @@ func ssang_match(qing: String) -> Dictionary:
 	return table_match(qing, "ssang", me())
 
 
+## Your live Dust Arena match here, or {} (WP 26.2: the Void's lectern plays it on the floor).
+func dust_match(qing: String) -> Dictionary:
+	return table_match(qing, "dust", me())
+
+
 func _on_refused(what: String, err: String) -> void:
 	_note("refused", "The server refused that %s: %s" % [what, err], "", "", false)
 	if what == "move" and err == NO_SUCH_GAME and _last_move_match != "":
@@ -399,6 +404,8 @@ func invite(wallet: String, game: String, stake_text: String) -> String:
 		return "%s is played for the score, not a stake: clear the stake to invite." % InviteBook.title_of(game)
 	if game == "ssang" and not _client().features.has("ssang"):
 		return "This game server doesn't play Ssang for two yet."
+	if game == "dust" and not _client().features.has("dust"):
+		return "This game server doesn't play the Dust Arena for two yet."
 	var room := String(get_node("/root/GameManager").territory_address).to_lower()
 	if NetProto.clean_room(room) == "":
 		return "Go to a territory first: the game is played at its %s." % ("arcade" if InviteBook.GAMES[game]["door"] == "arcade" else "table")
@@ -1011,6 +1018,10 @@ func go_to_table(id: String) -> void:
 	var cs := tree.current_scene
 	if cs is GamesPlace and String(cs.qing) == room:
 		cs.seat_for_invite()
+		return
+	if kind == "dust" and cs and cs.has_method("open_dust") and String(get_node("/root/GameManager").territory_address).to_lower() == room:
+		pending_seat = {}
+		cs.call("walk_to_dust")  # already in this QING's Void: to the lectern
 		return
 	var reg := get_node("/root/Registry")
 	if not reg.has_territory(room):

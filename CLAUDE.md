@@ -581,7 +581,13 @@
   (one byte a step: AY_PLUS/AY_MINUS/AX_MINUS/AX_PLUS/HOLD), your bear walks with it; keep/post as the breeder). DnaArena also has
   `split` (two attractors), `limit`/`BELL` (two players: the larger colour at 90 s) and `quantised` (snapped numbers, Bhaskara's
   sine). Never `ChatInputGuard.suspend()` in a game played with the move keys (it lifts them). Shot `--scene=res://scenes/places/
-  void_place.tscn --dust[=pick|fight|over]`; the Void from above: `--view=top`.
+  void_place.tscn --dust[=pick|fight|over|net|net_over]`; the Void from above: `--view=top`.
+  For two over the game server (LEARNINGS §154): invite game "dust" (door "void", no stake; the notification panel's "Dust"),
+  `DustNetRun` (`split` + `quantised` + the bell, stepped by `SsangLockstep`, whose keys are now 0…31 = one of `DIGITS`;
+  relayed by NetSsang for `NetSsang.GAMES`), NetMatch "parents" (player 0 names two Void lines by block mod 100,000 + log
+  index; hash-anchored: the first block ≥ 2 s after it decides `cyan`) and "final" [winning player, steps, input digest,
+  parents digest]. Arriving for a match opens the arena (`walk_to_dust`). Bot `net_bot.gd -- --invite=0x… --game=dust --play`;
+  live shot `screenshot.gd -- --net-url=… --net-key=<test key> --session=<its wallet> --invite=dust`.
 - Keeping lamps (WP 23.2, LEARNINGS §144): `KeepingLamps` (pure: eight acts, each lit by the block of your last one; lit ≤ 1 day,
   warm ≤ 3, fading ≤ 7, embers; cold = read and none; "—" unread; no penalty) + `KeepingRead` (≈ 30 days of your YUE mints, CHOA
   Transfers to your YUE + their receipts, Fornax/AFFECTION from you; a Beat, the journey and the book from this computer) →

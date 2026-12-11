@@ -1312,6 +1312,24 @@ func _invite_preview() -> void:
 	while mid == "" and Time.get_ticks_msec() - t0 < 120000:
 		mid = String(inv.invites[pending].get("match", ""))
 		await process_frame
+	if _invite == "dust":  # WP 26.2: through the Void's door, the walk to the lectern, then the battle (the demo's keys here)
+		var dp = null
+		while Time.get_ticks_msec() - t0 < 240000:
+			dp = current_scene.get("_dust") if current_scene else null
+			if dp != null and is_instance_valid(dp):
+				dp.auto_key = true
+				if dp.run != null and dp.run.finished and dp.get("_final_sent"):
+					var m2: Dictionary = inv.match_dict(mid)
+					if String(m2.get("status", "")) == "over":
+						break
+			await process_frame
+		if dp != null and is_instance_valid(dp) and dp.run != null:
+			var m3: Dictionary = inv.match_dict(mid)
+			print("[shot] dust: step %d, me %d, winner %s, final %s, match %s %s" % [dp.run.ls.step, dp.me, dp.run.arena.winner, str(dp.run.final_args),
+				String(m3.get("status", "")), str(m3.get("events", []).slice(-2))])
+		else:
+			print("[shot] dust: no battle")
+		return
 	if _invite == "ssang":  # WP 23.4: the overlay opens after the walk in; this side's key is her demo's (a picture)
 		var pnl = null
 		while Time.get_ticks_msec() - t0 < 200000:

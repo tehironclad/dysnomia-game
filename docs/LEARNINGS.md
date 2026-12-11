@@ -5501,3 +5501,29 @@ The breeder's dust battle (§151) as a floor in the Void, the second of Phase 26
   same end, the bell, the sine's error). Shots: `--scene=res://scenes/places/void_place.tscn --dust[=pick|fight|over]` over the
   board's real lines.
 
+## 154. The Dust Arena for two (2026-12-11, WP 26.2b)
+
+- **Keys a step:** `SsangLockstep` carries a number 0…31 a step (one character of `DIGITS`, "0"…"9", "a"…"v"); Ssang's keys
+  are still "0"/"1", so nothing about Ssang changed (its old test's junk "2" is a valid key now: junk is "w"). The server's
+  `NetSsang.clean` accepts the same characters and relays keys for `NetSsang.GAMES` = ssang, dust; feature "dust".
+- **The match** (`InviteBook.GAMES["dust"]`: door "void", no stake; `NetMatch` kind "dust"): player 0 names the parents
+  ("parents" = [block mod 100,000, log index] × 2: the moves' numbers must stay within ±100,000, so a tx hash can't be sent;
+  each machine finds the lines in its own read of the Void's board, `DustNetRun.find_line`). That move is hash-anchored:
+  the first block ≥ 2 s after it decides who plays cyan (its hash's last digit's parity; `m.cyan`, `m.sides_block`), so the
+  one who names the lines can't give themselves the stronger parent. Each machine plays `DustNetRun` (DnaArena `split`,
+  `quantised`, `limit` = BELL; the cyan player's keys walk attractor 0) and posts "final" [winning PLAYER 0/1 or 2 a draw,
+  steps, input digest (−1 = drifted), parents digest]; equal finals decide, different ones (other lines read, a drift) give
+  no result. Then both machines send their result as for every game (the server marks it agreed).
+- **The client:** the notification panel's "Dust" (and its games row); accepting takes both through the Void's door
+  (`Invites.go_to_table` → `Travel.through_door("void")`; the client's `clean_invite` now admits door "void"), and arriving
+  (or being there already) opens the arena (`VoidPlace.walk_to_dust`, after the walk in). Player 0 names the lines at the
+  picker; both then fight with their own ring (your bear walks with it; the other player's ring is drawn where the
+  lockstep puts it). A match never waits on one player's card: the how-to counts down 6 s and the lockstep keeps stepping
+  (your keys read as none while it shows). Esc in a live match concedes. The result card says the match record's verdict.
+- **Checked live** (a local server, `net_bot.gd --invite=… --game=dust --play` and `screenshot.gd --invite=dust`): the invite
+  went through the Void's door, the bot named the two newest board lines, block 28,282,563's hash put the bot on cyan, both
+  machines ended at step 213 with the same final [0, 213, 9876, 56359], and the server recorded the match over, agreed.
+  `tests/test_dust_net.gd`: five bits through the lockstep and the relay, two machines one battle over a wire, the sides by
+  the block, the parents and finals deciding (or not). `tools/net_selftest.gd`: 190 checks pass.
+- **Not yet:** spectators (NetWatch) for Dust matches, and a ladder.
+

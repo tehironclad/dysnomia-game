@@ -6,7 +6,7 @@ extends SceneTree
 ##   godot --headless --path . -s res://tools/net_bot.gd -- --url=ws://127.0.0.1:8787
 ##       [--qing=0x…] [--name=Bob] [--head=fox] [--say="…"] [--seconds=60] [--key=0x…]
 ## Games (invites, docs/SERVER.md §8b):
-##       [--invite=0x<wallet> --game=pool|cards|bars --stake=2 --invite-delay=S]  invite that wallet once it is online
+##       [--invite=0x<wallet> --game=pool|cards|bars|ssang|dust --stake=2 --invite-delay=S]  invite that wallet once it is online
 ##       [--accept]   accept the first invite it gets
 ##       [--play]     play its turns: confirm the stake, sit, pool shots at the nearest ball, Twenty-One
 ##                    hits below --hit-below=15 then stands (cards read their blocks from the chain)
@@ -304,7 +304,7 @@ func _run() -> void:
 		if not invited and Time.get_ticks_msec() - t0 > invite_delay * 1000.0:
 			if online[0]:
 				invited = true
-				c.invite(invite_to, game, stake, qing)
+				c.invite(invite_to, game, stake, qing, String(InviteBook.GAMES.get(game, {}).get("door", "arcade")))
 				print("[bot] invited %s to %s%s" % [invite_to, game, (" stake " + stake) if stake != "" else ""])
 			elif Time.get_ticks_msec() - asked_at > 2000:
 				asked_at = Time.get_ticks_msec()
@@ -487,6 +487,8 @@ func _on_match(rec: Dictionary) -> void:
 			c.send_move(id, "sit")
 			if String(rec["game"]) == "ssang":
 				_play_ssang(id, n.index_of(c.wallet))
+			elif String(rec["game"]) == "dust":
+				_play_dust(id, n.index_of(c.wallet))
 		elif n.index_of(c.wallet) < 0 and String(rec["game"]) == "ssang":
 			_watch_ssang(id)  # WP 23.6: a Ssang match it watches: replay both players' keys from step 0
 	else:
@@ -701,6 +703,52 @@ func _play_ssang(id: String, me: int) -> void:
 	if ladder_print:
 		await create_timer(3.0).timeout  # both results in: the server has put it on the ladder
 		await _print_ladder()
+
+
+## WP 26.2: the Dust Arena for two. As player 0 it names the parents: the two newest lines of the Void's board (read from
+## the chain); either way it finds the named lines in its own read and plays DustNetRun with the demo's hands.
+func _play_dust(id: String, me: int) -> void:
+	var head: int = await root.get_node("Chain").refresh_head()
+	var h: Dictionary = await load("res://scripts/state/chat_log.gd").void_history(head, 100)
+	var lines: Array = h.get("lines", [])
+	if lines.size() < 2:
+		print("[bot] %s: the Void's board can't be read here: —" % id)
+		return
+	var Run = load("res://scripts/games/her/dust_net_run.gd")
+	if me == 0:
+		var args: Array = Run.parents_args(lines[-1], lines[-2])
+		c.send_move(id, "parents", args)
+		print("[bot] %s: named the parents %s" % [id, str(args)])
+	var n: NetMatch = nms.get(id)
+	while n != null and int(n.m.get("cyan", -1)) < 0 and not n.over():  # the parents and the block that sets the sides
+		await process_frame
+	if n == null or n.over():
+		return
+	var pa: Array = n.m["parents"]
+	var la: Dictionary = Run.find_line(lines, int(pa[0]), int(pa[1]))
+	var lb: Dictionary = Run.find_line(lines, int(pa[2]), int(pa[3]))
+	if la.is_empty() or lb.is_empty():
+		print("[bot] %s: the named lines aren't in its read: —" % id)
+		return
+	var seed := maxi(int(la["block"]), int(lb["block"]))
+	var run = Run.new(id, me, String(la["text"]), String(lb["text"]), seed, int(n.m["cyan"]))
+	c.ssang_keys.connect(func(b):
+		if String(b["match"]) == id:
+			run.receive(b))
+	print("[bot] %s: the Dust Arena for two, player %d (%s), parents '%s' × '%s', seed %d" % [id, me + 1, "cyan" if run.team == 0 else "magenta",
+		String(la["text"]).left(30), String(lb["text"]).left(30), seed])
+	var last := Time.get_ticks_usec()
+	while not run.finished:
+		await process_frame
+		if n.over():
+			print("[bot] %s: the match ended before this machine's battle did" % id)
+			return
+		var now := Time.get_ticks_usec()
+		run.tick((now - last) / 1000000.0, run.demo_bits, func(b): c.send_ssang(id, b))
+		last = now
+	print("[bot] %s: its battle ended at step %d: %s · cyan %d · magenta %d · final %s" % [id, run.ls.step, run.arena.winner,
+		run.arena.count_a, run.arena.count_b, str(run.final_args)])
+	c.send_move(id, "final", run.final_args)
 
 
 func _names() -> Node:

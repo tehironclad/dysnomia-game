@@ -583,7 +583,7 @@ static func clean_invite(d) -> Dictionary:
 	var room := NetProto.clean_room(NetProto.str_of(d.get("room", "")))
 	if id == "" or id.length() > 16 or not NetProto.is_hex(id) or from == "" or to == "" or not InviteBook.game_ok(game):
 		return {}
-	if not InviteBook.STATES.has(state) or room == "" or not (door in ["", "room", "arcade"]):
+	if not InviteBook.STATES.has(state) or room == "" or not (door in ["", "room", "arcade", "void"]):
 		return {}
 	var stake := InviteBook.clean_stake(NetProto.str_of(d.get("stake", "")))
 	var mid := NetProto.str_of(d.get("match", ""))

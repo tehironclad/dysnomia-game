@@ -19,7 +19,7 @@ func test_lockstep_waits_for_both() -> void:
 	eq(a.pair(), [1, 1])
 	eq(a.input_for(0), ArcadeGame.IN_RIGHT | ArcadeGame.IN_LEFT, "pilot jets, keeper opens")
 	check(not a.incoming(1, 100, "1"), "a gap is refused")
-	check(not a.incoming(1, 9, "2"), "junk is refused")
+	check(not a.incoming(1, 9, "w"), "junk is refused (a key is 0…31: one of SsangLockstep.DIGITS)")
 	check(not a.incoming(0, 0, "0"), "my own keys don't come from outside")
 	check(a.incoming(1, 8, "10"), "an overlap only adds what is new")
 	eq(a.bits[1].size(), 10)

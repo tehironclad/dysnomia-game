@@ -1432,7 +1432,7 @@ func _ssang(p: Peer, b: Dictionary) -> void:
 	if p.wallet == "" or c.is_empty():
 		return
 	var mr: Dictionary = matches.get(String(c["match"]), {})
-	if mr.is_empty() or String(mr["game"]) != "ssang" or mr["status"] != "live":
+	if mr.is_empty() or not String(mr["game"]) in NetSsang.GAMES or mr["status"] != "live":
 		return
 	var who: int = (mr["players"] as Array).find(p.wallet)
 	if who < 0:

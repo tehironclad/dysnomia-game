@@ -13,6 +13,10 @@ extends RefCounted
 ##   bars   the Bars Duel across the table (BarsMatch, WP 17.4): the deal block's hash
 ##          and both players' decks read AT that block (BarsRead: needs_decks →
 ##          give_decks); a pick is [stat] and draws the other card from its block.
+##   dust   the Dust Arena on the Void's floor (WP 26.2): player 0 names the parents ("parents" [block mod 100,000, log
+##          index] × 2: two Void board lines), and the first block ≥ 2 s after that move decides who plays cyan (its hash's
+##          last digit's parity: unknowable when the lines are named); both machines play DnaArena in lockstep (keys over
+##          NetSsang); each posts "final" [winning player 0/1, 2 draw, steps, input digest, parents digest]. Equal finals decide.
 ##   ssang  her Turtle and Zorse in lockstep (WP 23.4): the keys go between the machines (NetSsang), not into the log;
 ##          each machine posts "final" [points 0, points 1, steps, input digest] when its game ends. Both finals equal:
 ##          the points decide (equal = a push); different, or a digest of −1 (the machines drifted apart): no result.
@@ -70,6 +74,11 @@ func _init(record: Dictionary = {}) -> void:
 			m["finals"] = [[], []]
 			m["seasons"] = [[], []]
 			m["season"] = -1  # the ladder's season (WP 23.5): both machines read the same block, or -1
+		"dust":
+			m["game"] = null  # played on each machine (DustNetRun); the log holds the parents and the finals
+			m["finals"] = [[], []]
+			m["parents"] = []  # [a block mod 100,000, a log index, b block mod 100,000, b log index], from player 0
+			m["cyan"] = -1     # the player who plays cyan (parent A): the parents' block hash decides, never the namer
 		_:
 			m["game"] = Duel21.new()
 	if m["status"] == "playing":
@@ -220,6 +229,10 @@ func give_decks(deck0: Array, deck1: Array) -> bool:
 
 ## The unix second whose first block draws a card for log entry `e`, or -1 if it draws none.
 func hash_anchor(e: Dictionary) -> int:
+	if m["kind"] == "dust":  # WP 26.2: the parents' block decides who plays cyan (unknowable when they are named)
+		if NetProto.str_of(e.get("op", "")) != "parents" or NetProto.int_of(e.get("by", -1)) != 0 or not (m["parents"] as Array).is_empty():
+			return -1
+		return anchor_of(NetProto.int_of(e.get("t", 0)))
 	if m["kind"] == "bars":
 		var b: BarsMatch = m["game"]
 		var by := NetProto.int_of(e.get("by", -1))
@@ -334,6 +347,45 @@ func apply(e: Dictionary, block: Dictionary = {}) -> Dictionary:
 			else:
 				m["events"].append("the two machines read different seasons: this match counts on no ladder")
 		return {"ok": true}
+	if m["kind"] == "dust" and op == "parents" and a.size() == 4:
+		if who != 0:
+			return {"ok": false, "why": "player 0 names the parents"}
+		if not (m["parents"] as Array).is_empty():
+			return {"ok": false, "why": "parents already named"}
+		var hh := NetProto.str_of(block.get("hash", ""))
+		if hash_anchor(e) < 0 or not (hh.begins_with("0x") and hh.length() == 66):
+			return {"ok": false, "why": "no block for the sides"}
+		m["parents"] = [int(a[0]), int(a[1]), int(a[2]), int(a[3])]
+		m["cyan"] = ("0123456789abcdef".find(hh.right(1).to_lower())) % 2
+		m["sides_block"] = NetProto.int_of(block.get("number", -1))
+		_last_move_t = t
+		m["events"].append("%s named the parents; block %d's hash: %s plays cyan" % [name_of(who), int(m["sides_block"]), name_of(int(m["cyan"]))])
+		return {"ok": true}
+	if m["kind"] == "dust" and op == "final" and a.size() == 4:
+		if not (m["finals"][who] as Array).is_empty():
+			return {"ok": false, "why": "final already given"}
+		m["finals"][who] = [int(a[0]), int(a[1]), int(a[2]), int(a[3])]
+		_last_move_t = t
+		var g0: Array = m["finals"][0]
+		var g1: Array = m["finals"][1]
+		if g0.is_empty() or g1.is_empty():
+			m["events"].append("%s's battle ended" % name_of(who))
+			return {"ok": true}
+		if g0 != g1 or int(g0[2]) < 0:
+			m["status"] = "over"
+			m["push"] = true
+			m["end_t"] = t
+			m["no_result"] = true
+			m["events"].append("the two machines' battles ended differently: no result")
+			return {"ok": true}
+		if int(g0[0]) == 2:
+			m["status"] = "over"
+			m["push"] = true
+			m["end_t"] = t
+			m["events"].append("a draw at the bell")
+		else:
+			_finish(int(g0[0]), t, "%s survived" % ("cyan" if int(g0[0]) == int(m.get("cyan", 0)) else "magenta"))
+		return {"ok": true}
 	if m["kind"] == "ssang" and op == "final" and a.size() == 4:
 		if not (m["finals"][who] as Array).is_empty():
 			return {"ok": false, "why": "final already given"}
@@ -417,7 +469,7 @@ func digest() -> String:
 		state = str(Array((m["game"] as EightBall).sim.snapshot()))
 	elif m["kind"] == "bars":
 		state = str((m["game"] as BarsMatch).state())
-	elif m["kind"] == "ssang":
+	elif m["kind"] == "ssang" or m["kind"] == "dust":
 		state = str(m["finals"])
 	else:
 		state = str((m["game"] as Duel21).hands)

@@ -91,6 +91,8 @@ func _ready() -> void:
 	for a in OS.get_cmdline_user_args():
 		if Levels.tool_run() and a.begins_with("--dust"):  # WP 26.2 stills: --dust[=pick|fight|over] (the demo's hands, PREVIEW)
 			_tool_dust.call_deferred(a.get_slice("=", 1) if a.contains("=") else "pick")
+	if Invites.take_seat(String(GameManager.territory_address)) == "dust":  # WP 26.2: arrived for a Dust Arena match
+		walk_to_dust.call_deferred()
 	if OS.get_cmdline_user_args().has("--crank"):
 		_auto_crank.call_deferred()
 	if OS.get_cmdline_user_args().has("--descent"):  # tools: ride her descent from the deck (live reads), quickly
@@ -410,6 +412,15 @@ func _build_dust() -> void:
 	dust_floor.build(Color("#67e8f9"))
 
 
+## A Dust Arena match accepted (Invites.go_to_table): to the lectern, then the arena opens on your match.
+func walk_to_dust() -> void:
+	await get_tree().create_timer(1.6).timeout  # the walk in through the door first
+	if not is_inside_tree():
+		return
+	print("[Dust] your match: the arena opens")
+	open_dust()
+
+
 func _tool_dust(phase: String) -> void:
 	var t0 := Time.get_ticks_msec()
 	while Time.get_ticks_msec() - t0 < 150000:  # the board's lines are read first (the parents)
@@ -420,8 +431,10 @@ func _tool_dust(phase: String) -> void:
 	var d := open_dust(true)
 	await get_tree().process_frame
 	match phase:
-		"fight": d.preview_fight(240)
+		"fight": d.preview_fight(70)
 		"over": d.preview_fight(30000)
+		"net": d.preview_net(300)
+		"net_over": d.preview_net(20000)
 
 
 func open_dust(still := false) -> DustPlay:

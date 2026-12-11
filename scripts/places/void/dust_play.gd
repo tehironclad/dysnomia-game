@@ -6,6 +6,9 @@ extends CanvasLayer
 ## Use to pull harder; your bear walks with it. Alone it is her rule: one attractor pulls both colours, and you choose
 ## which dust meets which. When one colour is gone the child takes 85 % after the survivor: its line rises on the pillar
 ## with her bear and her sigil. Keep it (this computer: LitterBook) or post it on the Void's board as your line. Free.
+## For two (WP 26.2b): a live "dust" match here (Invites.dust_match) is played instead: player 0 names the parents at the
+## lectern (the "parents" move), both machines play DnaArena in lockstep (DustNetRun; each colour its own player's
+## attractor, the bell at 90 s), and both post their "final"; the match record says who won.
 
 signal closed(score: int)
 
@@ -15,6 +18,7 @@ const KEYS := {"move_forward": DnaArena.AY_PLUS, "move_back": DnaArena.AY_MINUS,
 var place: Node3D                ## the Void (PlaceBase): its player, room feed and board
 var floor3: DustFloor
 var preview := false             ## tools' stills: the demo's hands, nothing kept, no sound
+var auto_key := false            ## tools in a live match (screenshot.gd --invite=dust): this side's keys are the demo's
 var lines: Array = []
 var ia := 0
 var ib := 1
@@ -37,8 +41,18 @@ var _result_l: Label
 var _keep_b: Button
 var _post_b: Button
 var _fight_b: Button
+var _again_b: Button
+var _other_b: Button
 var _prev_pos := Vector3.ZERO
 var _leaving := false
+var match_id := ""               ## a match over the game server ("" = alone)
+var me := -1                     ## 0 cyan / 1 magenta in the match
+var run: DustNetRun
+var _final_sent := false
+var _named := false
+var _other: DustNetRun           ## tools' net preview: the other machine, her demo's hands, here
+var _wire: Array = []
+var _frame := 0
 
 
 func _ready() -> void:
@@ -52,7 +66,16 @@ func _ready() -> void:
 	var feed: RoomFeed = place.call("room_feed") if place.has_method("room_feed") else null
 	if feed and not feed.lines_changed.is_connected(_on_lines):
 		feed.lines_changed.connect(_on_lines)
+	var m := Invites.dust_match(String(GameManager.territory_address))
+	if not m.is_empty():
+		match_id = String(m["id"])
+		me = (m.get("players", []) as Array).find(Invites.me())
+		Invites.sat_down(match_id)
+		if not Invites.match_changed.is_connected(_on_match):
+			Invites.match_changed.connect(_on_match)
 	_pick()
+	if match_id != "":
+		_on_match(match_id)  # the parents may be named already
 	Input.set_mouse_mode(Input.MOUSE_MODE_VISIBLE)
 
 
@@ -121,10 +144,10 @@ func _build_result() -> void:
 	v.add_child(row)
 	_keep_b = GrowlPanel._button(row, "Keep it (this computer)", keep)
 	_post_b = GrowlPanel._button(row, "Post it on the board…", post)
-	GrowlPanel._button(row, "Again", func():
+	_again_b = GrowlPanel._button(row, "Again", func():
 		_result.visible = false
 		_begin())
-	GrowlPanel._button(row, "Other lines", func():
+	_other_b = GrowlPanel._button(row, "Other lines", func():
 		_result.visible = false
 		_back_to_picker())
 	GrowlPanel._button(row, "Leave", stand_up)
@@ -149,6 +172,8 @@ func _on_lines(_ls: Array) -> void:
 	_gather()
 	if had < 2 and lines.size() >= 2:
 		_pick()
+	if match_id != "" and run == null:
+		_on_match(match_id)  # the named lines may have just been read
 
 
 func _step(which: String, d: int) -> void:
@@ -179,7 +204,10 @@ func _pick() -> void:
 	_pb.text = "“%s” · block %d" % [DnaBreeder.cut16(String(b["text"]), 64), int(b["block"])]
 	_fight_b.disabled = ia == ib
 	_pick_status.text = "Both the same line: pick another." if ia == ib else \
-		"Seed: block %d (the later line). The child takes 85 %% after the colour that survives." % seed
+		"Seed: block %d (the later line). The child takes 85 %% after the colour that survives. For two: invite a player online (%s → Dust)." % [
+			seed, ControlsHelp.key_of("notifications")]
+	if match_id != "":
+		_net_picker()
 	dna = DnaBreeder.child(a["text"], b["text"], seed)["dna"]
 	floor3.draw_arena(null, dna)
 	floor3.set_child("pick two lines, then fight")
@@ -187,8 +215,64 @@ func _pick() -> void:
 
 # --- The fight -----------------------------------------------------------------------------------
 
+## A match: player 0 names the parents here; player 1 waits for them (the log's "parents" move).
+func _net_picker() -> void:
+	var m := Invites.match_dict(match_id)
+	var them := Invites.display(String(m["players"][1 - me])) if not m.is_empty() and me >= 0 else "—"
+	_fight_b.text = "Name these parents and start" if me == 0 else "Waiting…"
+	_fight_b.disabled = me != 0 or ia == ib or _named or a.is_empty()
+	_pick_status.text = ("YOUR MATCH vs %s · you name the two lines (A cyan, B magenta); the next block's hash decides who plays which." % them) if me == 0 \
+		else ("YOUR MATCH vs %s · %s names the two lines; the next block's hash decides who plays which colour." % [them, them])
+
+
+func _on_match(id: String) -> void:
+	if id != match_id or run != null:
+		return
+	var m := Invites.match_dict(id)
+	if m.is_empty() or (m.get("parents", []) as Array).is_empty() or int(m.get("cyan", -1)) < 0:
+		return
+	var pa: Array = m["parents"]
+	print("[Dust] #%s: the parents named %s; %d board lines read here" % [id, str(pa), lines.size()])
+	var la := DustNetRun.find_line(lines, int(pa[0]), int(pa[1]))
+	var lb := DustNetRun.find_line(lines, int(pa[2]), int(pa[3]))
+	if la.is_empty() or lb.is_empty():
+		_pick_status.text = "The two lines named aren't in this computer's read of the board yet: —"
+		return
+	a = DnaBreeder.parent_of(la)
+	b = DnaBreeder.parent_of(lb)
+	seed = DnaBreeder.seed_of(a, b)
+	run = DustNetRun.new(match_id, me, a["text"], b["text"], seed, int(m["cyan"]))
+	arena = run.arena
+	print("[Dust] #%s: playing as %s (block %d's hash), seed %d" % [match_id, "cyan" if run.team == 0 else "magenta", int(m.get("sides_block", -1)), seed])
+	_start_seat("LIVE MATCH #%s · you are %s (block %d's hash decided) · your keys go to the other machine and theirs come here." % [
+		match_id, "CYAN" if run.team == 0 else "MAGENTA", int(m.get("sides_block", -1))])
+
+
+func _start_seat(badge: String) -> void:
+	_picker.visible = false
+	var c := DnaBreeder.child(a["text"], b["text"], seed)
+	dna = c["dna"]
+	child_text = c["text"]
+	winner = ""
+	_prev_pos = _avatar_at()
+	seat.title.text = "THE DUST ARENA · FOR TWO"
+	seat.enter(place.global_transform * DustFloor.view_local(), 58.0, null, [place.get("hud_layer")] if place.get("hud_layer") else [])
+	seat.howto.setup(howto_spec())
+	if not preview and not auto_key:
+		seat.howto.open_card(GameHowto.Mode.COUNTDOWN, 6.0)  # a match never waits on one player's card
+	seat.set_controls(controls())
+	seat.set_badge(badge, true)
+
+
 func fight() -> void:
 	if a.is_empty() or ia == ib:
+		return
+	if match_id != "":
+		if me == 0 and not _named:
+			_named = true
+			Invites.send_move(match_id, "parents", DustNetRun.parents_args(lines[ia], lines[ib]))
+			_fight_b.disabled = true
+			_pick_status.text = "Named: waiting for the game server's log…"
 		return
 	_picker.visible = false
 	var v := place.global_transform * DustFloor.view_local()
@@ -215,6 +299,13 @@ func _begin() -> void:
 
 
 func howto_spec() -> Dictionary:
+	if match_id != "" or run != null:
+		return {"title": "The Dust Arena for two", "tag": "the Void", "rules": PackedStringArray([
+			"You are %s. Your ring pulls only YOUR colour's dust; the other player's ring pulls theirs." % ("CYAN (parent A)" if run == null or run.team == 0 else "MAGENTA (parent B)"),
+			"Two motes that touch fight: speed × size × strength; the stronger takes the other and grows. Lead yours into theirs where you are stronger.",
+			"One colour gone wins. At 90 s the bell: the colour with more dust wins; level is a draw. The child takes 85 % after the winner.",
+			"Both machines play the same battle from both players' keys; both post their end, and only an end both agree on counts. No stake."]),
+			"controls": controls(), "accent": TableSeat.ICE, "verb": "fight", "esc": "concede and leave"}
 	return {"title": "The Dust Arena", "tag": "the Void", "rules": PackedStringArray([
 		"Cyan dust is parent A's, magenta is parent B's. Your attractor (the ring you walk) pulls ALL the dust: where they meet, they fight.",
 		"Two motes that touch fight: speed × size × strength; the stronger takes the other and grows. A tie goes to the other.",
@@ -230,6 +321,10 @@ func controls() -> Array:
 
 ## Your byte for this step: the keys held (or, in a tool's still, the demo's hands: toward the thicker enemy dust).
 func _bits() -> int:
+	if run != null and seat.howto.is_card_open() and not auto_key:
+		return 0
+	if auto_key and run != null:
+		return run.demo_bits()
 	if preview:
 		return _demo_bits()
 	var out := 0
@@ -267,6 +362,9 @@ func _demo_bits() -> int:
 
 
 func _process(delta: float) -> void:
+	if run != null:
+		_net_process(delta)
+		return
 	if arena == null or not seat.is_active():
 		return
 	if seat.howto.is_card_open():
@@ -279,6 +377,86 @@ func _process(delta: float) -> void:
 		tick()
 	_acc = minf(_acc, 0.1)
 	_place_avatar(delta)
+
+
+func _net_process(delta: float) -> void:
+	if preview:
+		_preview_frame()
+	else:
+		for body in Invites.ssang_take(match_id):
+			run.receive(body)
+		run.tick(delta, _bits, func(bd): Invites.ssang_send(match_id, bd))  # the lockstep never pauses: keys are none while the card shows
+	floor3.draw_arena(arena, dna)
+	if not arena.over:
+		child_text = DnaBreeder.story(a["text"], b["text"], seed, arena.bias_a)
+		floor3.set_child(child_text)
+	floor3.set_hud("CYAN %d %%  ·  MAGENTA %d %%  ·  %d s" % [roundi(arena.bias_a * 100.0), 100 - roundi(arena.bias_a * 100.0),
+		maxi(0, (DnaArena.BELL - arena.steps) / 60)])
+	seat.stats.text = "cyan %d · magenta %d\nstep %d%s" % [arena.count_a, arena.count_b, arena.steps, "\nwaiting for the other machine…" if run.stalled() else ""]
+	_place_avatar(delta)
+	if run.finished and not _final_sent:
+		_final_sent = true
+		if not preview:
+			Invites.send_move(match_id, "final", run.final_args)
+		_ended()
+	if _final_sent and _result.visible:
+		var v := _net_verdict()
+		if v != "":
+			_result_l.text = "%s\n“%s”\n%s" % [v, child_text, DnaBreeder.traits_line(dna)]
+
+
+## What the match record says (both machines' finals), or "" while the other's end hasn't come.
+func _net_verdict() -> String:
+	if preview:
+		return "PREVIEW: %s" % ("cyan survived" if arena.winner == "A" else ("magenta survived" if arena.winner == "B" else "a draw at the bell"))
+	var m := Invites.match_dict(match_id)
+	if m.is_empty() or String(m.get("status", "")) != "over":
+		return "Your battle ended. Waiting for the other machine's end…"
+	if m.get("no_result", false):
+		return "No result: the two machines' battles ended differently."
+	if m.get("push", false):
+		return "A draw."
+	return "You won." if String(m.get("winner", "")) == Invites.me() else "%s won." % Invites.display(String(m.get("winner", "")))
+
+
+## Tools: both machines on this one, over a pretend wire four frames long; her demo's hands for both (nothing sent).
+func _preview_frame() -> void:
+	_frame += 1
+	for pr in [[run, 1], [_other, 0]]:
+		var r: DustNetRun = pr[0]
+		var to: int = pr[1]
+		r.tick(1.0 / 60.0, r.demo_bits, func(bd):
+			var body: Dictionary = bd.duplicate()
+			body["match"] = match_id
+			body["by"] = 1 - to
+			_wire.append([_frame + 4, to, body]))
+	var keep: Array = []
+	for w in _wire:
+		if int(w[0]) <= _frame:
+			(run if int(w[1]) == 0 else _other).receive(w[2])
+		else:
+			keep.append(w)
+	_wire = keep
+
+
+## Tools (--dust=net[:steps]): a match against the demo on this machine, PREVIEW.
+func preview_net(steps: int) -> void:
+	if lines.size() < 2:
+		return
+	match_id = "d0preview"
+	me = 0
+	a = DnaBreeder.parent_of(lines[0])
+	b = DnaBreeder.parent_of(lines[1])
+	seed = DnaBreeder.seed_of(a, b)
+	run = DustNetRun.new(match_id, 0, a["text"], b["text"], seed)
+	_other = DustNetRun.new(match_id, 1, a["text"], b["text"], seed)
+	arena = run.arena
+	_start_seat("LIVE MATCH · PREVIEW: the other machine is the demo on this computer; nothing is sent.")
+	for i in steps:
+		_preview_frame()
+		if run.finished:
+			break
+	_net_process(0.0)
 
 
 ## One step of the battle (tools call it directly).
@@ -302,11 +480,15 @@ func _ended() -> void:
 	child_text = c["text"]
 	floor3.draw_arena(arena, dna)
 	floor3.set_child(child_text, "🔥 ")
-	floor3.set_hud("%s SURVIVED" % ("CYAN" if winner == "A" else "MAGENTA"))
-	seat.call_out("%s SURVIVED" % ("CYAN (A)" if winner == "A" else "MAGENTA (B)"), DnaBreeder.CYAN if winner == "A" else DnaBreeder.MAGENTA, 3.0)
-	_result_l.text = "The child, 85 %% after parent %s:\n“%s”\n%s" % [winner, child_text, DnaBreeder.traits_line(dna)]
+	var said := {"A": "CYAN SURVIVED", "B": "MAGENTA SURVIVED"}.get(winner, "THE BELL: A DRAW") as String
+	floor3.set_hud(said)
+	seat.call_out(said, DnaBreeder.CYAN if winner == "A" else (DnaBreeder.MAGENTA if winner == "B" else TableSeat.GOLD), 3.0)
+	_result_l.text = ("The child, 85 %% after parent %s:\n“%s”\n%s" % [winner, child_text, DnaBreeder.traits_line(dna)]) if winner in ["A", "B"] \
+		else "A draw at the bell: the even child.\n“%s”\n%s" % [child_text, DnaBreeder.traits_line(dna)]
 	_keep_b.disabled = preview
 	_post_b.disabled = preview
+	_again_b.visible = run == null  # a match is played once
+	_other_b.visible = run == null
 	_result.visible = true
 	Input.set_mouse_mode(Input.MOUSE_MODE_VISIBLE)
 
@@ -321,7 +503,8 @@ func _place_avatar(delta: float) -> void:
 	var pl: Node3D = place.get("player")
 	if pl == null or arena == null:
 		return
-	var to := place.global_transform * (floor3.position + DustFloor.to_local3(arena.mx, arena.my))
+	var mine := arena.split and run != null and run.team == 1
+	var to := place.global_transform * (floor3.position + DustFloor.to_local3(arena.mx2 if mine else arena.mx, arena.my2 if mine else arena.my))
 	to.y = pl.global_position.y
 	pl.global_position = to
 	var vel := (to - _prev_pos) / maxf(delta, 0.001) if delta > 0.0 else Vector3.ZERO
@@ -370,7 +553,11 @@ func _back_to_picker() -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("ui_cancel"):
 		get_viewport().set_input_as_handled()
-		if arena != null and not arena.over:
+		if run != null:
+			if not run.finished and not preview:
+				Invites.send_move(match_id, "concede")  # leaving a live match concedes it
+			stand_up()
+		elif arena != null and not arena.over:
 			_back_to_picker()
 		else:
 			stand_up()
@@ -392,6 +579,8 @@ func stand_up() -> void:
 	var feed: RoomFeed = place.call("room_feed") if place and place.has_method("room_feed") else null
 	if feed and feed.lines_changed.is_connected(_on_lines):
 		feed.lines_changed.disconnect(_on_lines)
+	if Invites.match_changed.is_connected(_on_match):
+		Invites.match_changed.disconnect(_on_match)
 	closed.emit(0)
 	queue_free()
 

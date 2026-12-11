@@ -16,6 +16,9 @@ const BATCH := 3         ## steps a message (20 a second)
 const CHECK := 60        ## a state number every second
 const MAX_BITS := 64     ## bits in one message
 const KEEP_HASHES := 40  ## checks kept for comparing
+## WP 26.2: a step's key is a number 0…31, one character of DIGITS (Ssang's 0/1 are "0"/"1", as before); the Dust
+## Arena sends its five bits (DnaArena.drive) the same way.
+const DIGITS := "0123456789abcdefghijklmnopqrstuv"
 
 var me := -1             ## 0 / 1 (the record's players), -1 = only watching
 var bits := [PackedByteArray(), PackedByteArray()]
@@ -40,9 +43,9 @@ func want_local() -> bool:
 	return me >= 0 and bits[me].size() < step + DELAY
 
 
-func add_local(down: bool) -> void:
+func add_local(down) -> void:
 	if me >= 0:
-		bits[me].append(1 if down else 0)
+		bits[me].append(clampi(int(down), 0, 31) if down is int else (1 if down else 0))
 
 
 ## The next message to send ({from, bits, h}), or {} while fewer than BATCH bits wait (`flush`: whatever waits).
@@ -57,7 +60,7 @@ func outgoing(flush: bool = false) -> Dictionary:
 	n = mini(n, MAX_BITS)
 	var s := ""
 	for i in n:
-		s += "1" if bits[me][_sent + i] else "0"
+		s += DIGITS[int(bits[me][_sent + i])]
 	var out := {"from": _sent, "bits": s, "h": _hash_out.duplicate()}
 	_sent += n
 	_hash_out.clear()
@@ -69,14 +72,14 @@ func incoming(who: int, from: int, s: String, h: Array = []) -> bool:
 	if who != 0 and who != 1 or who == me or s.length() > MAX_BITS:
 		return false
 	for ch in s:
-		if ch != "0" and ch != "1":
+		if DIGITS.find(ch) < 0:
 			return false
 	var have: int = bits[who].size()
 	if from > have or from < 0:
 		return false  # a gap: the relay keeps order, so this is not a message of this match's
 	for i in s.length():
 		if from + i >= have:
-			bits[who].append(1 if s[i] == "1" else 0)
+			bits[who].append(DIGITS.find(s[i]))
 	for e in h:
 		if e is Array and e.size() == 2 and (e[0] is int or e[0] is float) and (e[1] is int or e[1] is float):
 			var st := int(e[0])

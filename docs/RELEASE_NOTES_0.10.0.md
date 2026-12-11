@@ -83,6 +83,10 @@ Every town on the moon rises through tiers as its players' Su add up. This relea
   Void's board; then walk the attractor yourself (W A S D, hold E to pull harder) and your bear walks with it. Where you
   lead the dust, it fights; when one colour is gone, the child (a line cut from both parents' words) rises on the pillar
   with its bear and sigil. Keep it on this computer or post it on the board.
+- **For two, over the game server:** invite a player online (N → Dust). You arrive in the Void together; one of you names
+  the two lines, then the next block decides who plays cyan and who magenta (nobody can choose it). Each of you walks a
+  ring that pulls only your own colour's dust: lead yours into theirs where you're stronger. One colour gone wins; at
+  90 s the bell rings and the bigger colour wins. Both machines play the same battle and must agree on the end.
 
 ## The DNA breeder
 
