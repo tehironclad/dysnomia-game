@@ -17,9 +17,9 @@ func _init() -> void:
 func set_detent(d) -> void:
 	detent = d
 	visible = d != null
-	tooltip_text = "" if d == null else ("EDO-22 detent %d of 22 = QING.Waat() mod 22 (her card field). " +
-		"The strip is her folio 193 lookup table, 22 steps from paper to copper; the plateau's contour lines take this step. " +
-		"Her shruti at this detent: %s (her Vol. 6 §39.1, Tivra at 0 … Kshobhini at 21).") % [int(d), Edo22.shruti(d)]
+	tooltip_text = "" if d == null else ("EDO-22 detent %d of 22 = QING.Waat() mod 22 (the card field). " +
+		"The strip is the folio 193 lookup table, 22 steps from paper to copper; the plateau's contour lines take this step. " +
+		"Shruti at this detent: %s (Vol. 6 §39.1, Tivra at 0 … Kshobhini at 21).") % [int(d), Edo22.shruti(d)]
 	queue_redraw()
 
 
@@ -35,7 +35,7 @@ func _draw() -> void:
 	var fs := DeepFieldTheme.FS_CAPTION
 	var t := ""
 	var tw := 0.0
-	for c in ["EDO-22 · %d · her shruti %s" % [k, Edo22.shruti(k)], "%d · her shruti %s" % [k, Edo22.shruti(k)], Edo22.shruti(k)]:
+	for c in ["EDO-22 · %d · the shruti %s" % [k, Edo22.shruti(k)], "%d · the shruti %s" % [k, Edo22.shruti(k)], Edo22.shruti(k)]:
 		t = c  # the longest wording that fits the card (the tooltip has it all)
 		tw = f.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
 		if tw <= size.x:

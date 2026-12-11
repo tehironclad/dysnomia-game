@@ -45,7 +45,7 @@ func test_her_referee_and_our_mirror_agree() -> void:
 	eq(n, 21)
 	eq(Nym.verdict_of({}), null, "unread is never false")
 	eq(Nym.hint("QLA", "quiet little apples"), "")
-	eq(Nym.hint("QLA", "quiet  little apples"), "single spaces only, none at the ends (her rule)")
+	eq(Nym.hint("QLA", "quiet  little apples"), "single spaces only, none at the ends (the rule)")
 	eq(Nym.hint("QLA", "quiet little"), "2 words for 3 letters")
 	eq(Nym.hint("QLA", "quiet big apples"), "the first letters don't spell QLA")
 	eq(Nym.hint("QLA", ""), "one word for each of Q · L · A")

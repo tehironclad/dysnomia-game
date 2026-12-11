@@ -118,7 +118,7 @@ func _init() -> void:
 	x.focus_mode = Control.FOCUS_NONE
 	x.pressed.connect(close)
 	top.add_child(x)
-	_label(col, "Your LAU's specimen plate on one page to print (A4, 300 dpi): her plate of your reactor pair, your name drawn by her turtle, her eight checks, every value read, and her colophon with a seal. It is unique because your QFNs are.", DeepFieldTheme.INK, DeepFieldTheme.FS_BODY)
+	_label(col, "Your LAU's specimen plate on one page to print (A4, 300 dpi): the plate of your reactor pair, your name drawn by the turtle, the eight checks, every value read, and the colophon with a seal. It is unique because your QFNs are.", DeepFieldTheme.INK, DeepFieldTheme.FS_BODY)
 	_status = _label(col, "—", GOLD, DeepFieldTheme.FS_SMALL)
 	_what = _label(col, "", DeepFieldTheme.INK, DeepFieldTheme.FS_SMALL)
 	_seal = _label(col, "", DeepFieldTheme.ICE, DeepFieldTheme.FS_SMALL)

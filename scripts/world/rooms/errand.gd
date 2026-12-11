@@ -187,7 +187,7 @@ static func role_words(p: Dictionary, role: String) -> String:
 			return "THE KEY: find cel %d of this town where it hides (a verb on one of the town's things; held before counts when you do it again)" % int(p["key_cel"])
 		"lock":
 			var lk: Dictionary = p["lock"]
-			return "THE LOCK: %s, once the key is in (her verb there: “> %s %s”, or hold %s)" % [lock_words(p),
+			return "THE LOCK: %s, once the key is in (the verb there: “> %s %s”, or hold %s)" % [lock_words(p),
 				HerVerbs.words(String(lk["verb"])).to_lower(), String(PlaceObjects.entry(String(lk["place"]), String(lk["id"])).get("nouns", ["it"])[0]),
 				_radial_key()]
 		"route":

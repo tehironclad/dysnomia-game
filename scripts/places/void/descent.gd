@@ -163,13 +163,13 @@ static func strike_lines(which: String, sha: String, pi: int, theta: int, ans: D
 	var head := "%s  %s  ·  React(Pi %d, Theta %d) as a call at block %s" % [which.to_upper(), short(sha), pi, theta, str(block) if block >= 0 else "—"]
 	if not bool(ans.get("ok", false)):
 		return [head, "— %s" % String(ans.get("why", "not read"))]
-	var out := [head, "Eta %d  ·  Kappa %d  ·  notes %s of her 22" % [ans["eta"], ans["kappa"], notes(ans["eta"], ans["kappa"])]]
+	var out := [head, "Eta %d  ·  Kappa %d  ·  notes %s of the 22" % [ans["eta"], ans["kappa"], notes(ans["eta"], ans["kappa"])]]
 	if channel == null:
-		out.append("her formula: — (the Channel was not read)")
+		out.append("the formula: — (the Channel was not read)")
 	else:
 		var e := expect(pi, theta, int(channel))
 		var same := not e.is_empty() and int(e["eta"]) == int(ans["eta"]) and int(e["kappa"]) == int(ans["kappa"])
-		out.append(("✓ her formula: Pi^Channel mod Theta, Pi^Theta mod Channel (Channel %d)" if same
-			else "≠ her formula with Channel %d: the chain's answer is shown") % int(channel))
+		out.append(("✓ the formula: Pi^Channel mod Theta, Pi^Theta mod Channel (Channel %d)" if same
+			else "≠ the formula with Channel %d: the chain's answer is shown") % int(channel))
 	out.append("Never sent: a sent React mints 1 token to the SHA, not to you.")
 	return out

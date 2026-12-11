@@ -41,7 +41,7 @@ func test_unread_gives_nothing() -> void:
 	eq(HexagramLines.lines(null), [], "null Entropy")
 	eq(HexagramLines.lines(64), [], "out of range")
 	eq(HexagramLines.of(null, 3), {}, "of(null)")
-	eq(HexagramLines.line({}, true), "her six lines: —", "the card says —")
+	eq(HexagramLines.line({}, true), "the six lines: —", "the card says —")
 
 
 func test_card_line() -> void:

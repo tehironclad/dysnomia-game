@@ -182,7 +182,7 @@ func test_put_a_cel_down_and_take_it_up() -> void:
 	eq(CelDrop.parse("> take cel 3"), {"op": "take", "n": 3})
 	eq(CelDrop.parse("/pick up cel 5"), {"op": "take", "n": 5})
 	eq(CelDrop.parse("/take cel"), {"op": "take", "n": 0}, "the nearest")
-	eq(CelDrop.parse("/put cel 13 here")["why"], "Her cels are numbered 1 to 12.")
+	eq(CelDrop.parse("/put cel 13 here")["why"], "The cels are numbered 1 to 12.")
 	eq(CelDrop.parse("> put 5 fornax in lau"), {}, "the pack's move, not a cel")
 	eq(CelDrop.parse("/take fornax from lau"), {})
 	eq(CelDrop.parse("/look"), {})

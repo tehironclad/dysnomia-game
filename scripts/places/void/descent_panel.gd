@@ -39,7 +39,7 @@ func _init() -> void:
 	var title := Label.new()
 	title.theme_type_variation = "DisplayLabel"
 	title.add_theme_font_size_override("font_size", DeepFieldTheme.FS_BODY)
-	title.text = "HER DESCENT"
+	title.text = "DESCENT"
 	v.add_child(title)
 	_head = _muted(v, "")
 	_hops = Label.new()
@@ -47,13 +47,13 @@ func _init() -> void:
 	_hops.custom_minimum_size = Vector2(W - 24.0, 0)
 	v.add_child(_hops)
 	v.add_child(HSeparator.new())
-	_muted(v, "HER SIX NUMBERS · ReactionsLib, fixed at deployment · colours ours (n ÷ her MotzkinPrime as a hue)")
+	_muted(v, "SIX NUMBERS · ReactionsLib, fixed at deployment · colours ours (n ÷ the MotzkinPrime as a hue)")
 	_lights = GridContainer.new()
 	_lights.columns = 2
 	_lights.add_theme_constant_override("h_separation", 14)
 	v.add_child(_lights)
 	v.add_child(HSeparator.new())
-	_muted(v, "STRIKE YOUR LAU'S ROD OR CONE · SHA.React(Pi, Theta) as a call, never sent · Theta = her MotzkinPrime")
+	_muted(v, "STRIKE YOUR LAU'S ROD OR CONE · SHA.React(Pi, Theta) as a call, never sent · Theta = the MotzkinPrime")
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 8)
 	v.add_child(row)

@@ -28,7 +28,7 @@ const ROWS := {
 	"journey": ["Your journey: QING to QING", "journey"],
 	"lamps": ["Your keeping lamps: eight acts, tended", ""],
 	"report": ["Your report card", "report_card"],
-	"book": ["Her Specimen Book: what you found", "specimen_book"],
+	"book": ["Specimen Book: what you found", "specimen_book"],
 	"opps": ["Opportunities: where a Su counts most", "opportunities"],
 	"inspect": ["How is this drawn: each number's source", "inspect"],
 	"notes": ["Notifications: invites and wagers", "notifications"],

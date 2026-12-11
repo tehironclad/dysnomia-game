@@ -535,7 +535,7 @@ func _tag(c: Dictionary, i: int) -> void:
 
 func _draw_spool(want: Array) -> void:
 	var f: RoomFeed = chat_ctl.feed if chat_ctl else null
-	var t := "THE SPOOL · this room's last %d letters (hers: NNQ = 7), front first\n\n" % NNQ
+	var t := "THE SPOOL · this room's last %d letters (Maria's: NNQ = 7), front first\n\n" % NNQ
 	if want.is_empty():
 		if f == null or not f.is_loaded():
 			t += "Reading this room's lines from its own logs…"
@@ -1031,13 +1031,13 @@ func place_fact(key: String) -> Dictionary:
 			var n := mini(_lines_now.size(), NNQ)
 			if n == 0:
 				return {"text": "JOE's window: nobody in the queue; no letters read.", "source": "QING room lines (LogEvent)", "block": f.head_seen}
-			return {"text": "JOE's window: %d letter%s in the queue, this room's last lines, oldest at the front (her queue is %d long)." % [n,
+			return {"text": "JOE's window: %d letter%s in the queue, this room's last lines, oldest at the front (the queue is %d long)." % [n,
 				"" if n == 1 else "s", NNQ], "source": "QING room lines (LogEvent)", "block": int(_lines_now[_lines_now.size() - 1].get("block", -1))}
 		"windows":
 			var o := PostWindows.open_now(_lines_now)
 			if int(o.get("block", -1)) < 0:
 				return {"text": "The windows: one open (no letter read to open the others).", "source": "PostWindows (the room's lines)"}
-			return {"text": "The windows: %d open. The newest letter's transaction carried %d line%s; several in one opens her side windows." % [
+			return {"text": "The windows: %d open. The newest letter's transaction carried %d line%s; several in one opens the side windows." % [
 				int(o["windows"]), int(o["lines"]), "" if int(o["lines"]) == 1 else "s"], "source": "PostWindows (the room's lines)", "block": int(o["block"])}
 		"lamps":
 			var ledger := get_node_or_null("/root/Ledger")
@@ -1058,8 +1058,8 @@ func place_fact(key: String) -> Dictionary:
 		"boxes":
 			var src := "PostBoxes (the away card, the bell)"
 			if int(_box.get("block", -1)) >= 0:
-				return {"text": "Her 704 boxes. " + PostBoxes.status_line(_box) + ".", "source": src, "block": int(_box["block"])}
-			return {"text": "Her 704 boxes. " + PostBoxes.status_line(_box) + ".", "source": src}
+				return {"text": "704 boxes. " + PostBoxes.status_line(_box) + ".", "source": src, "block": int(_box["block"])}
+			return {"text": "704 boxes. " + PostBoxes.status_line(_box) + ".", "source": src}
 		"till":
 			if _till.is_empty():
 				return {"text": "The till: reading the QING's Withdrawal logs…", "source": "QING Withdrawal logs"}

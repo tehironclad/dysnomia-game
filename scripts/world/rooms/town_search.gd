@@ -206,7 +206,7 @@ func prompt_text() -> String:
 	if s.is_empty():
 		return ""
 	var o := TownObjects.entry(String(s["id"]))
-	return "%s  look at %s  ·  %s  her verbs" % [ControlsHelp.key_of("interact"), String(o["name"]), ControlsHelp.key_of("radial")]
+	return "%s  look at %s  ·  %s  the verbs" % [ControlsHelp.key_of("interact"), String(o["name"]), ControlsHelp.key_of("radial")]
 
 
 ## The ring's slots for the focus (RadialMenu extra slots): her verbs on it, as typed lines.
@@ -508,11 +508,11 @@ func fact(key: String) -> Dictionary:
 			var org: Array = k["organism"]
 			var line := ("The Steward wears this land's package, %s: %s." if head == "steward" else "The monolith's die is %s's: %s, %s.")
 			return {"text": (line % [String(k["id"]), String(org[0])]) if head == "steward" else (line % [String(k["id"]), String(org[0]), String(org[1])]),
-				"source": "QING.Entropy() → her organism (QfnPackage)", "block": rb}
+				"source": "QING.Entropy() → the organism (QfnPackage)", "block": rb}
 		"organism_class":
 			if t.get("entropy") == null:
-				return {"text": "Her class: — (the QING's entropy not read).", "source": "QING.Entropy()"}
-			return {"text": "Her class for it: %s." % OrganismClass.line_for(t), "source": "QING.Entropy() → OrganismClass", "block": rb}
+				return {"text": "Class: — (the QING's entropy not read).", "source": "QING.Entropy()"}
+			return {"text": "Class for it: %s." % OrganismClass.line_for(t), "source": "QING.Entropy() → OrganismClass", "block": rb}
 		"banner":
 			var d := TownDress.of(t)
 			if d.is_empty():
@@ -538,8 +538,8 @@ func fact(key: String) -> Dictionary:
 			if fid == "":
 				return {"text": "The %s stele: — (its number not read)." % side, "source": "Qingdom.of(QING)"}
 			var q := Qingdom.quarter(Qingdom.of(t), side)
-			return {"text": "The %s stele: her %s, %s (%s)." % [side, String(SpecimenBook.entry(fid).get("name", fid)), String(q.get("kingdom", "")),
-				"her pair" if String(q.get("by", "")) == "pair" else "by its number"], "source": "Qingdom.of(QING): the %s number" % side, "block": rb}
+			return {"text": "The %s stele: the %s, %s (%s)." % [side, String(SpecimenBook.entry(fid).get("name", fid)), String(q.get("kingdom", "")),
+				"the pair" if String(q.get("by", "")) == "pair" else "by its number"], "source": "Qingdom.of(QING): the %s number" % side, "block": rb}
 		"embryo":
 			var e = host.get("embryo")
 			if e == null:
@@ -560,8 +560,8 @@ func fact(key: String) -> Dictionary:
 				return {"text": "The room's board is quiet: no lines read.", "source": "QING room lines (LogEvent)", "block": f.head_seen}
 			return {"text": "The room's last line: “%s”." % String(l.get("text", "")).left(80), "source": "QING room lines (LogEvent)", "block": int(l.get("block", -1))}
 		"arena":
-			return {"text": "The arena: her clockwork bears play the bars here, up to eight a tournament; the house is her Court's five. Open it to play.",
-				"source": "her Court (AuncientCourt.BEARS); the bracket is ours (BearTournament)"}
+			return {"text": "The arena: the clockwork bears play the bars here, up to eight a tournament; the house is the Court's five. Open it to play.",
+				"source": "the Court (AuncientCourt.BEARS); the bracket is ours (BearTournament)"}
 		"tournament":
 			var tf: RoomFeed = ChatFeed.current
 			if tf == null or not tf.is_loaded():
@@ -585,8 +585,8 @@ func fact(key: String) -> Dictionary:
 			if sm == null or k2 >= (sm.tops as Array).size():
 				return {}
 			var top: Dictionary = sm.tops[k2]
-			return {"text": "The cairn on the %s range: her trigram %s." % [String(top.get("wedge", "")), String(top["trigram"]).replace(":", " ")],
-				"source": "her YI hexagram (QING.Entropy() mod 64, the FET table)", "block": rb}
+			return {"text": "The cairn on the %s range: the trigram %s." % [String(top.get("wedge", "")), String(top["trigram"]).replace(":", " ")],
+				"source": "the YI hexagram (QING.Entropy() mod 64, the FET table)", "block": rb}
 	return {}
 
 

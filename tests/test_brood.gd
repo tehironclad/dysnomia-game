@@ -51,7 +51,7 @@ func test_her_ladder() -> void:
 	eq(two["floor"], false)
 	eq((two["shells"] as Array).map(func(s): return s["shell"]), ["moulted", "split", "moulted", "bare"])
 	eq((two["shells"] as Array).map(func(s): return s["hers"]), ["Fomalhaute", "Fornax", "Tethys", "Eris"], "she names Eris where the game has qZů")
-	check(String(two["line"]).begins_with("Your insect: L2 · ×1.59 (2 moults at her 1.26)"), two["line"])
+	check(String(two["line"]).begins_with("Your insect: L2 · ×1.59 (2 moults at the 1.26)"), two["line"])
 	check(String(two["line"]).contains("split shell: Fornax"), two["line"])
 	var grey := Instars.of(_wagon(["sound", "grey", "sound", "sound"]), {}, null)
 	eq([grey["stage"], grey["floor"]], [3, true])

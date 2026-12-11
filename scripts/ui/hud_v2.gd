@@ -534,7 +534,7 @@ static func sides_fact(st: TerritoryState) -> Fact:
 	if st.board.is_empty():
 		return Fact.floor_of("nobody on the board yet", "YUE.Bar(QING)", "known players only", st.block)
 	var txt := "■ Raven %d · ◆ Eagle %d%s" % [t.raven, t.eagle, (" · even %d" % t.even) if t.even > 0 else ""]
-	return Fact.floor_of(txt, "YUE.Bar(QING): Hypobar vs Epibar", "her moieties: more Hypobar = ■ communal, more Epibar = ◆ personal; known players only", st.block)
+	return Fact.floor_of(txt, "YUE.Bar(QING): Hypobar vs Epibar", "the moieties: more Hypobar = ■ communal, more Epibar = ◆ personal; known players only", st.block)
 
 
 ## The territory's development tier, from its Hypobar total (a floor).

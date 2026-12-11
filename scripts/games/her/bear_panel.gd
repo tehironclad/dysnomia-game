@@ -22,10 +22,10 @@ func view_size() -> Vector2:
 
 
 func howto_spec() -> Dictionary:
-	return {"title": "Her clockwork bears", "tag": "her Auncient Court dances", "accent": accent,
-		"rules": ["Her five clockwork bears: the Judge keeps the beat, the Witnesses and the Jurors sing at her pitches.",
+	return {"title": "Clockwork bears", "tag": "the Auncient Court dances", "accent": accent,
+		"rules": ["Five clockwork bears: the Judge keeps the beat, the Witnesses and the Jurors sing at the pitches.",
 			"Strike each bear's note as it reaches the line: right on it is PERFECT, near it GOOD. Combos multiply.",
-			"The tempo is this territory's: her EDO-22 detent sets it."],
+			"The tempo is this territory's: the EDO-22 detent sets it."],
 		"controls": [[ControlsHelp.key_of("move_left"), "Juror 1"], [ControlsHelp.key_of("move_back"), "Witness A"],
 			[ControlsHelp.key_of("move_forward"), "Witness B"], [ControlsHelp.key_of("move_right"), "Juror 2"],
 			[ControlsHelp.key_of("ui_cancel"), "leave"]],
@@ -49,7 +49,7 @@ func _setup() -> void:
 		add_child(_player)
 		_player.play()
 		_gen = _player.get_stream_playback()
-	status.text = "%d beats a minute (her EDO-22 detent %s)" % [int(sim.bpm), str(edo) if edo != null else "—"]
+	status.text = "%d beats a minute (the EDO-22 detent %s)" % [int(sim.bpm), str(edo) if edo != null else "—"]
 
 
 func _process(delta: float) -> void:
@@ -67,7 +67,7 @@ func _process(delta: float) -> void:
 		_flash[i] = maxf(0.0, _flash[i] - delta * 4.0)
 	status.text = "%s · combo %d · %s" % [_judge_text, sim.combo, TokenFormat.group(str(sim.score()))]
 	if sim.done(song_t):
-		finish(sim.score(), "Her bears danced: %d perfect, %d good, %d missed, best combo %d." % [sim.counts.perfect, sim.counts.good,
+		finish(sim.score(), "The bears danced: %d perfect, %d good, %d missed, best combo %d." % [sim.counts.perfect, sim.counts.good,
 			sim.counts.miss, sim.best_combo])
 	view.queue_redraw()
 

@@ -46,7 +46,7 @@ static func look(s: Dictionary) -> Array:
 		out.append(_l("Here: %s." % th, "this room"))  # WP 18.4: the things inside a place
 	var c: Dictionary = s.get("cels", {})
 	if not c.is_empty():
-		out.append(_l("Her cels found here: %d of %d." % [int(c.get("found", 0)), int(c.get("total", TownFinds.COUNT))], "this computer"))
+		out.append(_l("Cels found here: %d of %d." % [int(c.get("found", 0)), int(c.get("total", TownFinds.COUNT))], "this computer"))
 	var pa: Dictionary = s.get("party", {})
 	if not pa.is_empty():  # WP 18.6: the party's pull, from what its members told the game server
 		var pu := int(pa.get("unseen", 0))

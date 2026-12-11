@@ -68,7 +68,7 @@ func build(q: Dictionary, core: Node3D, rel_h: Callable, road: Callable) -> void
 	# The door (facing +z in its frame), glowing from the firebox, and her engine's name over it.
 	NothingStations._box(self, Vector3(3.2, 4.2, 0.2), Vector3(0, 2.1, 5.55), NothingStations.glow(Color(1.0, 0.55, 0.2), 0.7))
 	var sign := Label3D.new()
-	sign.text = "HER ENGINE HOUSE"
+	sign.text = "ENGINE HOUSE"
 	sign.font = DeepFieldTheme.display_font()
 	sign.font_size = 56
 	sign.pixel_size = 0.011
@@ -95,7 +95,7 @@ func build(q: Dictionary, core: Node3D, rel_h: Callable, road: Callable) -> void
 	add_child(lamp)
 	_lamp = lamp
 	_gauge = Label3D.new()  # her furnace's heat: Ω here, as read (territory state: the same for everyone)
-	_gauge.text = "HER FURNACE\nΩ —\na stoke"
+	_gauge.text = "FURNACE\nΩ —\na stoke"
 	_gauge.font = DeepFieldTheme.mono_font()
 	_gauge.font_size = 34
 	_gauge.pixel_size = 0.006
@@ -127,10 +127,10 @@ func set_omega(f: Fact) -> void:
 	if _gauge == null:
 		return
 	if f == null or not f.has_value():
-		_gauge.text = "HER FURNACE\nΩ —\na stoke"
+		_gauge.text = "FURNACE\nΩ —\na stoke"
 		return
 	var om := BigInt.coerce(f.value)
-	_gauge.text = "HER FURNACE\nΩ %s\na stoke\nblock %s" % [TokenFormat.group(BigInt.to_decimal(om)), TokenFormat.group(str(f.block))]
+	_gauge.text = "FURNACE\nΩ %s\na stoke\nblock %s" % [TokenFormat.group(BigInt.to_decimal(om)), TokenFormat.group(str(f.block))]
 	_smoke.amount_ratio = heat_of(om)
 	var m := _mouth.material_override as StandardMaterial3D if _mouth else null
 	if m:  # unshaded: its colour is its brightness

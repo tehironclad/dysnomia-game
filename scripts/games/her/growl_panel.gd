@@ -77,7 +77,7 @@ func _ready() -> void:
 	var head := HBoxContainer.new()
 	v0.add_child(head)
 	var t := Label.new()
-	t.text = "HER GROWL TEACHER · THE AUNCIENT COURT"
+	t.text = "GROWL TEACHER · THE AUNCIENT COURT"
 	t.theme_type_variation = "DisplayLabel"
 	t.add_theme_font_size_override("font_size", DeepFieldTheme.FS_TITLE)
 	t.add_theme_color_override("font_color", ACCENT)
@@ -165,7 +165,7 @@ func _ready() -> void:
 	_status.custom_minimum_size = Vector2(1040, 0)
 	var foot := _label(v0, DeepFieldTheme.FS_CAPTION, DeepFieldTheme.MUTED)
 	foot.custom_minimum_size = Vector2(1040, 0)
-	foot.text = "Hers (growl_teacher.html): the nine lessons and their numbers, the sliders, the sound's chain, the match and its 92 % " \
+	foot.text = "From Maria's growl_teacher.html: the nine lessons and their numbers, the sliders, the sound's chain, the match and its 92 % " \
 		+ "pass, the three accumulators and the echolocution. Ours: a pass is kept on this computer, and your bear growls it (/growl <lesson>). Free; nothing on chain."
 	_player = AudioStreamPlayer.new()
 	var gen := AudioStreamGenerator.new()
@@ -263,7 +263,7 @@ func _toggle_growl() -> void:
 func _hear() -> void:
 	voice.start_target(lesson)
 	_play_b.text = "Activate growl"
-	_status.text = "Hearing the target for %s… (her target voice: the oscillator, its LFO and the lowpass only)" % GrowlLessons.LESSONS[lesson]["title"]
+	_status.text = "Hearing the target for %s… (the target voice: the oscillator, its LFO and the lowpass only)" % GrowlLessons.LESSONS[lesson]["title"]
 
 
 func _echo() -> void:
@@ -324,10 +324,10 @@ func _draw_bars(c: Control) -> void:
 static func growl_once(tree: SceneTree, id: String) -> String:
 	var i := GrowlLessons.index_of(id)
 	if i < 0:
-		return "No lesson called '%s'. Her lessons: %s." % [id, ", ".join(GrowlLessons.LESSONS.map(func(l): return l["id"]))]
+		return "No lesson called '%s'. Lessons: %s." % [id, ", ".join(GrowlLessons.LESSONS.map(func(l): return l["id"]))]
 	var done: Dictionary = GrowlBook.passed(Session.wallet).get(id, {})
 	if done.is_empty():
-		return "Your bear hasn't learnt %s yet: pass it at her Growl Teacher (/growl, or her Court in the Void)." % GrowlLessons.LESSONS[i]["title"]
+		return "Your bear hasn't learnt %s yet: pass it at the Growl Teacher (/growl, or the Court in the Void)." % GrowlLessons.LESSONS[i]["title"]
 	var node := AudioStreamPlayer.new()
 	var gen := AudioStreamGenerator.new()
 	gen.mix_rate = GrowlVoice.RATE

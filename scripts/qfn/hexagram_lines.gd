@@ -68,7 +68,7 @@ static func trigram_word(t: String) -> String:
 ## The card's line: "Mountain over Water · 3 of 6 lines lit"; the hexagram unread: "—".
 static func line(h: Dictionary, tier_known: bool) -> String:
 	if h.is_empty():
-		return "her six lines: —"
+		return "the six lines: —"
 	var head := "%s over %s" % [trigram_word(h["upper"]), trigram_word(h["lower"])]
 	if not tier_known:
 		return "%s · lines lit: — (development unread)" % head

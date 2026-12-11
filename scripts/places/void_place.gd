@@ -332,12 +332,12 @@ func _process(delta: float) -> void:
 		match s:
 			"seal": t = "%s  read the seal" % k
 			"terminal": t = "%s  use the terminal" % k
-			"crank": t = "%s  turn her Antikythera's crank: your nine numbers, one block" % k
-			"lift_down": t = "%s  lift down into her machine" % k
-			"lift_up": t = "%s  lift up to the platform  ·  %s  on down: her eight landings" % [k, ControlsHelp.key_of("bar_menu")]
+			"crank": t = "%s  turn the Antikythera's crank: your nine numbers, one block" % k
+			"lift_down": t = "%s  lift down into the machine" % k
+			"lift_up": t = "%s  lift up to the platform  ·  %s  on down: the eight landings" % [k, ControlsHelp.key_of("bar_menu")]
 			"lift_call": t = "%s  call the lift" % k
-			"moniac": t = "%s  work her MONIAC's valves: bring her chambers to their heads" % k
-			"court": t = "%s  her Court: wind her bears, the Judge's Beat, dance, growl lessons, her breeder" % k
+			"moniac": t = "%s  work the MONIAC's valves: bring the chambers to their heads" % k
+			"court": t = "%s  the Court: wind the bears, the Judge's Beat, dance, growl lessons, the breeder" % k
 		PromptFade.set_text(prompt_label, t)
 
 
@@ -411,14 +411,14 @@ func open_her_game(which: String) -> HerGamePanel:
 	var addr := String(q.get("address", "")).to_lower()
 	if which == "moniac":
 		var m := MoniacPanel.new()
-		m.title = "HER MONIAC"
+		m.title = "MONIAC"
 		m.accent = Color("#5fd3ff")
 		m.seed = (addr + str(Time.get_ticks_msec())).hash()
 		m.best_key = addr
 		_her = m
 	else:
 		var b := BearPanel.new()
-		b.title = "HER CLOCKWORK BEARS"
+		b.title = "CLOCKWORK BEARS"
 		b.accent = Color("#ef4444")
 		b.edo = QfnPackage.of(q).get("edo") if not q.is_empty() else null
 		b.seed = (addr + DailyChallenge.day_of(int(Time.get_unix_time_from_system()))).hash()  # one song a day here
@@ -526,7 +526,7 @@ func _ride_tick(delta: float) -> void:
 			player.velocity = Vector3.ZERO
 			player.set_physics_process(true)
 			if _ride_down:
-				info_label.text = "Her Antikythera from below: nine wheels, her MONIAC chambers on their arbors. The plates say what turned each one."
+				info_label.text = "The Antikythera from below: nine wheels, the MONIAC chambers on their arbors. The plates say what turned each one."
 
 
 # --- Her descent (WP 20.6, Descent): the lift on down under the deck, eight landings, one call each ---------------------
@@ -563,7 +563,7 @@ func _start_descent() -> void:
 	_desc_block = -2
 	shaft.reset()
 	PromptFade.set_text(prompt_label, "")
-	info_label.text = "Her descent: VOID.Nu() → SIU … SHIO.Rod() → SHA. One call at each landing, all at the block pinned now."
+	info_label.text = "Descent: VOID.Nu() → SIU … SHIO.Rod() → SHA. One call at each landing, all at the block pinned now."
 	player.set_physics_process(false)
 	player.velocity = Vector3.ZERO
 	_desc_leg(0)
@@ -638,8 +638,8 @@ func _desc_bottom() -> void:
 	if Descent.reach(_desc_hops) < Descent.HOPS.size():
 		_desc_panel.set_strikable(false, "The lift stopped at landing %d: no strings to strike." % _desc_hops.size())
 		return
-	info_label.text = "The bottom: YI's SHIO's Rod, a SHA. Her six numbers on the bar; your Rod and Cone strung either side."
-	_desc_panel.set_strikable(false, "Reading her six numbers and your LAU's Rod and Cone at block %d…" % _desc_block)
+	info_label.text = "The bottom: YI's SHIO's Rod, a SHA. The six numbers on the bar; your Rod and Cone strung either side."
+	_desc_panel.set_strikable(false, "Reading the six numbers and your LAU's Rod and Cone at block %d…" % _desc_block)
 	var ns: Array = await DescentRead.lights(_desc_block)
 	if not _descending:
 		return
@@ -926,14 +926,14 @@ func place_act(key: String) -> String:
 	match key:
 		"terminal", "court":
 			var sp := library_spot(key)
-			walk_then(sp["at"], float(sp["near"]), sp["act"], "her terminal" if key == "terminal" else "her Court")
+			walk_then(sp["at"], float(sp["near"]), sp["act"], "the terminal" if key == "terminal" else "the Court")
 			return ""
 		"seal":
 			walk_then(SEAL_AT + Vector3(1.2, 0, 0), 0.6, _open_seal, "the seal")
 			return ""
 		"crank":
 			if machine == null:
-				return "Her wheels aren't built here."
+				return "The wheels aren't built here."
 			walk_then(machine.crank_at, AntikytheraMachine.CRANK_REACH * 0.6, _crank, "the crank")
 			return ""
 	return super.place_act(key)

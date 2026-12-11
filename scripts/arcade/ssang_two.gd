@@ -20,8 +20,8 @@ func blurb() -> String:
 
 
 func controls() -> Array:
-	return [[ControlsHelp.key_of("move_right") + " / →", "pilot: jet the Turtle (her key 32). You score the water kept"],
-		[ControlsHelp.key_of("move_left") + " / ←", "keeper: hold the trap open (her key 30). Open late but in time; shut costs %d" % SsangMatch.SHUT_COST]]
+	return [[ControlsHelp.key_of("move_right") + " / →", "pilot: jet the Turtle (the key 32). You score the water kept"],
+		[ControlsHelp.key_of("move_left") + " / ←", "keeper: hold the trap open (the key 30). Open late but in time; shut costs %d" % SsangMatch.SHUT_COST]]
 
 
 func _reset() -> void:

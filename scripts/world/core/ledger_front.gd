@@ -78,7 +78,7 @@ func _build_booth() -> void:
 	sign.position = Vector3(0.0, h + 0.85, 0.06)
 	_built.add_child(sign)
 	var sub := Label3D.new()
-	sub.text = "THE LEDGER · her booth · the office is built with this QING's first bars"
+	sub.text = "THE LEDGER · the booth · the office is built with this QING's first bars"
 	sub.font = DeepFieldTheme.mono_font()
 	sub.font_size = 30
 	sub.pixel_size = 0.0046

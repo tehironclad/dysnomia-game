@@ -18,7 +18,7 @@ signal stroke_done(k: int, text: String)
 signal loop_closed
 
 const GUARDIANS := [
-	{"stroke": "Gzhi", "wylie": "GZHI_RTSA_SRUNG_MA", "jp": "Sue", "gloss": "Set · Seat", "receiver": "Basics Receiver: the root Base and her 2,150 mg seed", "tesla": "the ground"},
+	{"stroke": "Gzhi", "wylie": "GZHI_RTSA_SRUNG_MA", "jp": "Sue", "gloss": "Set · Seat", "receiver": "Basics Receiver: the root Base and the 2,150 mg seed", "tesla": "the ground"},
 	{"stroke": "Skor", "wylie": "CHU_TSHAD_SRUNG_MA", "jp": "Mawa", "gloss": "Turn · Orbit", "receiver": "Catchment Basin Receiver", "tesla": "Tesla Rotary Spark-Weir"},
 	{"stroke": "Bkag", "wylie": "RLANGS_SHUGS_SRUNG_MA", "jp": "Tome", "gloss": "Latch · Detent", "receiver": "Meniscus Latch Receiver", "tesla": "Tesla Valvular Conduit Diode"},
 	{"stroke": "Gcud", "wylie": "RTSA_THIG_SRUNG_MA", "jp": "Yori", "gloss": "Ply · Braid", "receiver": "24-Disk Bladeless ReBAR Receiver", "tesla": "Tesla bladeless turbine"},

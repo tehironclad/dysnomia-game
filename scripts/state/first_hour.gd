@@ -12,7 +12,7 @@ extends RefCounted
 
 const MINUTES := 60
 const FILE := "user://first_hour.cfg"
-const HIDDEN := {"toggle_debug": "The performance overlay", "specimen_book": "Her Specimen Book", "report_card": "Your report card",
+const HIDDEN := {"toggle_debug": "The performance overlay", "specimen_book": "Specimen Book", "report_card": "Your report card",
 	"pack": "Your pack", "photo_mode": "Photo mode"}
 const STEPS := ["the Nothing", "a town", "one Su", "your first card", "a first journey"]
 

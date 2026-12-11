@@ -88,7 +88,7 @@ static func line_of(ins: Dictionary) -> String:
 		return String(ins.get("line", "Your insect: —"))
 	var at := " · block %s" % TokenFormat.group(str(int(ins["block"]))) if int(ins["block"]) >= 0 else ""
 	var head := "Your insect: %s%s" % ["at least " if bool(ins["floor"]) else "", NAMES[stage]]
-	var grown := " · ×%.2f (%d moult%s at her 1.26)" % [pow(RATIO, mini(stage, 4)), mini(stage, 4), "" if mini(stage, 4) == 1 else "s"] if stage > 0 else ""
+	var grown := " · ×%.2f (%d moult%s at the 1.26)" % [pow(RATIO, mini(stage, 4)), mini(stage, 4), "" if mini(stage, 4) == 1 else "s"] if stage > 0 else ""
 	var why := ""
 	var eta: Dictionary = ins.get("eta", {})
 	if stage == 4:
@@ -104,7 +104,7 @@ static func line_of(ins: Dictionary) -> String:
 	elif stage == 5:
 		why = " · RING.Eta() answers (Iota and Chao non-zero); the imago waits for a Beat proven by its receipt"
 	elif stage == 6:
-		why = " · eclosed: your Beat %s… proven by its receipt; her GWAT.Gwat() is not deployed" % String(ins["imago_tx"]).left(10)
+		why = " · eclosed: your Beat %s… proven by its receipt; the GWAT.Gwat() is not deployed" % String(ins["imago_tx"]).left(10)
 	else:
 		var split: Array = (ins["shells"] as Array).filter(func(s): return String(s["state"]) == "cracked").map(func(s): return String(s["name"]))
 		if not split.is_empty():

@@ -92,7 +92,7 @@ func _init() -> void:
 	var sh := Label.new()
 	sh.theme_type_variation = "MutedLabel"
 	sh.add_theme_font_size_override("font_size", DeepFieldTheme.FS_CAPTION)
-	sh.text = "FROM HER CONTRACTS · on your wallet, the same block · shown, not moved"
+	sh.text = "FROM CONTRACTS · on your wallet, the same block · shown, not moved"
 	left.add_child(sh)
 	_system = _text(left, "—", Color("#c9d3e3"), 600)
 	_system.add_theme_font_size_override("font_size", DeepFieldTheme.FS_SMALL)
@@ -181,10 +181,10 @@ func refresh() -> void:
 		else:
 			_cell("" if r["movable"] else "shown", Color("#6f7787"), false)
 	_system.text = Pack.system_line(ps) if w != "" else "—"
-	_system.tooltip_text = "Each of her CHATLOG and Dysnomia contracts is a token too (symbol() and name() as the chain gives them); players hold them on their wallet. x <symbol> in the chat bar says one."
+	_system.tooltip_text = "Each of the CHATLOG and Dysnomia contracts is a token too (symbol() and name() as the chain gives them); players hold them on their wallet. x <symbol> in the chat bar says one."
 	var finds := Pack.local(Pack.read_finds(w))
 	if finds.is_empty():
-		_text(_play, "Nothing yet. Her basins (a paid run over the mark), her Specimen Book (walk her land; %s) and the fair's prizes keep here." % ControlsHelp.key_of("specimen_book"),
+		_text(_play, "Nothing yet. Basins (a paid run over the mark), the Specimen Book (walk the land; %s) and the fair's prizes keep here." % ControlsHelp.key_of("specimen_book"),
 			Color("#9aa3b5"), 420)
 	for it in finds:
 		_text(_play, String(it["name"]), Color("#f2f4f8"), 420)

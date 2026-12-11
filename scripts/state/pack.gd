@@ -107,7 +107,7 @@ static func local(finds: Dictionary) -> Array:
 		var r: Dictionary = basins[b]
 		var info: Dictionary = BasinGame.BASINS[int(b)] if int(b) >= 0 and int(b) < BasinGame.BASINS.size() else {}
 		out.append({"key": "basin_%d" % int(b), "name": "Item #%d · %s" % [int(r.get("item", 225 + int(b))), String(info.get("name", "basin %d" % int(b)))],
-			"what": "Her basin %s (%s) cleared on a paid run, score %d" % [String(info.get("name", "?")), String(info.get("test", "?")), int(r.get("score", 0))],
+			"what": "Basin %s (%s) cleared on a paid run, score %d" % [String(info.get("name", "?")), String(info.get("test", "?")), int(r.get("score", 0))],
 			"where": THIS_COMPUTER, "block": int(r.get("block", -1)), "tx": String(r.get("tx", ""))})
 	var book: Dictionary = finds.get("book", {})
 	if not book.is_empty():
@@ -115,7 +115,7 @@ static func local(finds: Dictionary) -> Array:
 			var pr := SpecimenBook.page_progress(book, page)
 			if int(pr[0]) > 0:
 				out.append({"key": "book_" + page, "name": "%s · %d of %d" % [String(SpecimenBook.PAGE_TITLES.get(page, page)), int(pr[0]), int(pr[1])],
-					"what": "Found walking her land: %s" % ", ".join(_found_names(book, page)), "where": THIS_COMPUTER, "block": _last_block(book, page), "tx": ""})
+					"what": "Found walking the land: %s" % ", ".join(_found_names(book, page)), "where": THIS_COMPUTER, "block": _last_block(book, page), "tx": ""})
 		var met := 0
 		for id in book:
 			if String(id).begins_with("meteorite:"):
@@ -141,7 +141,7 @@ static func local(finds: Dictionary) -> Array:
 		for cel in cs:
 			var e := CelDrop.is_left(left, q, int(cel["n"]))
 			said.append(String(cel["name"]) + ("" if e.is_empty() else " (put down in %s)" % CelDrop.where_words(e)))
-		out.append({"key": "cels_" + q, "name": "Her cels · %s · %d of %d" % [town if town != "" else NetProto.short_wallet(q), cs.size(), TownFinds.COUNT],
+		out.append({"key": "cels_" + q, "name": "Cels · %s · %d of %d" % [town if town != "" else NetProto.short_wallet(q), cs.size(), TownFinds.COUNT],
 			"what": "Found searching the town: %s" % ", ".join(said), "where": THIS_COMPUTER, "block": -1, "tx": ""})
 	var count := {}
 	var prizes: Dictionary = finds.get("prizes", {})
@@ -205,9 +205,9 @@ static func examine(word: String, ps: PlayerState, local_items: Array) -> String
 		for r in system(ps):
 			if String(r["sym"]) == system_key(word):
 				if int(r["block"]) < 0:
-					return "%s (%s, her contract %s): — (not read%s). Her contract's own token: shown, not moved here." % [
+					return "%s (%s, the contract %s): — (not read%s). The contract's own token: shown, not moved here." % [
 						r["sym"], r["name"], AccessGates.short(String(r["address"])), ": connect a wallet" if ps == null else ""]
-				return "%s (%s, her contract %s): %s on your wallet, read at block %d with the rest (one Multicall). Her contract's own token: shown, not moved here." % [
+				return "%s (%s, the contract %s): %s on your wallet, read at block %d with the rest (one Multicall). The contract's own token: shown, not moved here." % [
 					r["sym"], r["name"], AccessGates.short(String(r["address"])), r["wallet"], int(r["block"])]
 	if k == "":
 		return "No “%s” in your pack. %s" % [word, contents_line(ps, local_items)]

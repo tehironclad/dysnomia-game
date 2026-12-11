@@ -113,7 +113,7 @@ func _init() -> void:
 	_button(side, "The ladder…", func(): SsangLadderPanel.open_for(get_tree()))  # WP 23.5: this season's ratings
 	_foot = _caption(v, DeepFieldTheme.MUTED)
 	_foot.custom_minimum_size = Vector2(SCREEN.x + 334, 0)
-	_foot.text = "Her keys: D jets the Turtle (her 32), A opens the Zorse's trap (her 30). Here you hold ONE key: your role's. " \
+	_foot.text = "Keys: D jets the Turtle (the 32), A opens the Zorse's trap (the 30). Here you hold ONE key: your role's. " \
 		+ "Your key reaches the other machine and theirs reaches yours; a step plays only with both (never a guess). " \
 		+ "Two legs, roles swapped. Nothing on chain; no stake."
 	Input.set_mouse_mode(Input.MOUSE_MODE_VISIBLE)
@@ -176,7 +176,7 @@ func bind_preview(phase: String) -> void:
 	match_id = "s0preview"
 	_start(0)
 	_other = SsangNetRun.new(match_id, 1)
-	_sub.text = "#%s · PREVIEW: her demo plays the other machine here; nothing is sent" % match_id
+	_sub.text = "#%s · PREVIEW: the demo plays the other machine here; nothing is sent" % match_id
 	if phase == "over":
 		var guard := 0
 		while not (run.finished and _other.finished) and guard < 40000:
@@ -267,7 +267,7 @@ func _on_match(id: String) -> void:
 
 func _name(i: int) -> String:
 	if preview != "":
-		return ["You", "Her demo"][i]
+		return ["You", "Demo"][i]
 	var m := Invites.match_dict(match_id)
 	return Invites.display(m["players"][i]) if not m.is_empty() else SsangMatch.NAMES[i]
 
@@ -283,9 +283,9 @@ func _show() -> void:
 	elif mt.over() or run.finished:
 		_you.text = "THE MATCH IS OVER"
 	elif role == "pilot":
-		_you.text = "LEG %d · YOU PILOT\nhold %s: her Turtle jets" % [mt.leg + 1, ControlsHelp.key_of("move_right")]
+		_you.text = "LEG %d · YOU PILOT\nhold %s: the Turtle jets" % [mt.leg + 1, ControlsHelp.key_of("move_right")]
 	else:
-		_you.text = "LEG %d · YOU KEEP THE TRAP\nhold %s: her Zorse's trap opens (late but in time)" % [mt.leg + 1, ControlsHelp.key_of("move_left")]
+		_you.text = "LEG %d · YOU KEEP THE TRAP\nhold %s: the Zorse's trap opens (late but in time)" % [mt.leg + 1, ControlsHelp.key_of("move_left")]
 	var lines: Array = []
 	for i in 2:
 		var tag := " (you)" if i == run.me else ""

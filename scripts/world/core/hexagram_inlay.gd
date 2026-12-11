@@ -34,9 +34,9 @@ static func at(c: Vector2i) -> Vector2:
 static func words(yi) -> String:
 	var c := cell_of(yi)
 	if c.x < 0:
-		return "Her 64: this land's hexagram is unread (—), so no ball is lit."
+		return "64: this land's hexagram is unread (—), so no ball is lit."
 	var tg := QingdomLand.trigrams(int(yi))
-	return "Her 64: #%d, %s over %s, lit (row %d of the upper trigrams, column %d of the lower)." % [int(yi),
+	return "64: #%d, %s over %s, lit (row %d of the upper trigrams, column %d of the lower)." % [int(yi),
 		HexagramLines.trigram_word(String(tg["upper"])), HexagramLines.trigram_word(String(tg["lower"])), c.y + 1, c.x + 1]
 
 
@@ -93,7 +93,7 @@ func build(pkg: Dictionary, tint: Color) -> void:
 		add_child(one)
 	var l := Label3D.new()
 	l.name = "Label"
-	l.text = ("HER 64 · #%d" % int(yi)) if lit.x >= 0 else "HER 64 · —"
+	l.text = ("THE 64 · #%d" % int(yi)) if lit.x >= 0 else "THE 64 · —"
 	l.font = DeepFieldTheme.mono_font()
 	l.font_size = 28
 	l.pixel_size = 0.006
@@ -104,4 +104,4 @@ func build(pkg: Dictionary, tint: Color) -> void:
 	l.position = Vector3(0.0, 0.04, N * PITCH * 0.5 + 0.32)
 	NearLabel.near(l, 14.0)
 	add_child(l)
-	Inspector.register(self, "Her 64", words(yi) + " Hers: the 64 micro-balls, one a YI hexagram (her Vol. I), and the trigrams' order. Ours: the layout (a row per upper trigram, a column per lower), the place under the Heart and the look.")
+	Inspector.register(self, "64", words(yi) + " From Maria's work: the 64 micro-balls, one a YI hexagram (Vol. I), and the trigrams' order. Ours: the layout (a row per upper trigram, a column per lower), the place under the Heart and the look.")

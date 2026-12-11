@@ -65,7 +65,7 @@ static func pad(k: int, family: String) -> String:
 static func at(k: int, side: String) -> String:
 	if FOILS.has(k):  # a red foil: its four parts on its home bank only
 		var f: Dictionary = FOILS[k]
-		return "%s (her home bank, %s)" % [f["parts"], f["latin"]] if side == String(f["home"]) else ""
+		return "%s (the home bank, %s)" % [f["parts"], f["latin"]] if side == String(f["home"]) else ""
 	return String(ANATOMY.get(k, {}).get(side, ""))
 
 
@@ -73,17 +73,17 @@ static func at(k: int, side: String) -> String:
 static func line(k: int) -> String:
 	if FOILS.has(k):
 		var f: Dictionary = FOILS[k]
-		return "Her %s, a red foil: %s, home bank %s (%s); her Basel atlas gives no bank-by-bank anatomy for it." % [
+		return "%s, a red foil: %s, home bank %s (%s); Basel atlas gives no bank-by-bank anatomy for it." % [
 			f["name"], f["parts"], String(f["home"]).capitalize(), f["latin"]]
 	if not ANATOMY.has(k):
 		return ""
 	var a: Dictionary = ANATOMY[k]
-	var s := "Her %s, bank by bank: north %s · east %s · south %s · west %s" % [a["name"], a["north"], a["east"], a["south"], a["west"]]
+	var s := "%s, bank by bank: north %s · east %s · south %s · west %s" % [a["name"], a["north"], a["east"], a["south"], a["west"]]
 	if String(a["slug"]) != "":
 		s += " · the slug %s" % a["slug"]
 	if String(a["note"]) != "":
 		s += " (%s)" % a["note"]
 	if k == 1:
-		s += " Her four nacre pads: west (LAU) %s, south (QING) %s, east (YUE) %s, north (GWAT) %s (paired by layer: ours)" % [
+		s += " The four nacre pads: west (LAU) %s, south (QING) %s, east (YUE) %s, north (GWAT) %s (paired by layer: ours)" % [
 			PADS["LAU"], PADS["QING"], PADS["YUE"], PADS["GWAT"]]
 	return s + "."

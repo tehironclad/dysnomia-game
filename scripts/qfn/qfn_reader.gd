@@ -106,7 +106,7 @@ static func lanes_line(d: Dictionary) -> String:
 	for l in d.lanes:
 		var st := QfnReactor.step_of(String(l.key), String(l.name))   # her SHA step, where its name differs
 		parts.append("%s %s%s" % ["✓" if l.ok == true else ("✗" if l.ok == false else "·"), l.name,
-			(" (her %s)" % st) if st != "" and not String(l.name).contains(st) else ""])
+			(" (the %s)" % st) if st != "" and not String(l.name).contains(st) else ""])
 	return "%s   (%d / %d, block %d)" % ["  ".join(parts), d.passed, d.lanes.size(), int(d.block)]
 
 

@@ -28,8 +28,8 @@ const TABLES := {
 	],
 	"void": [
 		{"id": "chat", "words": "a line to the Void (on chain)", "key": "chat", "nouns": []},
-		{"id": "type", "words": "her terminal: the Seven Colours", "key": "interact", "nouns": []},
-		{"id": "crank", "words": "her Antikythera's crank", "key": "interact", "nouns": []},
+		{"id": "type", "words": "the terminal: the Seven Colours", "key": "interact", "nouns": []},
+		{"id": "crank", "words": "the Antikythera's crank", "key": "interact", "nouns": []},
 		{"id": "go", "words": "go out", "key": "", "nouns": ["out"]},
 		{"id": "card", "words": "your report card", "key": "report_card", "nouns": []},
 	],
@@ -54,7 +54,7 @@ const TABLES := {
 		{"id": "card", "words": "your report card", "key": "report_card", "nouns": []},
 	],
 	"arena": [
-		{"id": "draw", "words": "her bracket at the stage desk (draw, play, post, replay)", "key": "interact", "nouns": []},
+		{"id": "draw", "words": "the bracket at the stage desk (draw, play, post, replay)", "key": "interact", "nouns": []},
 		{"id": "chat", "words": "a line in this room (on chain)", "key": "chat", "nouns": []},
 		{"id": "go", "words": "go out", "key": "", "nouns": ["out"]},
 		{"id": "card", "words": "your report card", "key": "report_card", "nouns": []},

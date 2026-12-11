@@ -163,7 +163,7 @@ func title() -> String:
 
 
 func blurb() -> String:
-	return "Your Zorse half or this land's hexagram, against her Turtle half."
+	return "Your Zorse half or this land's hexagram, against the Turtle half."
 
 
 func deck_size() -> int:
@@ -236,13 +236,13 @@ func card_ink(i: int) -> Color:
 
 func footer_line() -> String:
 	if not local.is_empty():
-		return "your hand: hexagram #%02d %s · %d cards · home suit %s · the ATLAS: her Turtle half" % [local["yi"], local["name"],
+		return "your hand: hexagram #%02d %s · %d cards · home suit %s · the ATLAS: the Turtle half" % [local["yi"], local["name"],
 			(local["cards"] as Array).size(), ("D%d %s" % [home, FetAtlas.STEMS[home]]) if home > 0 else "—"]
-	return "you: her Zorse half · the ATLAS: her Turtle half · CAR CDR CONS QUOTE act"
+	return "you: the Zorse half · the ATLAS: the Turtle half · CAR CDR CONS QUOTE act"
 
 
 func dealer_line() -> String:
 	if not local.is_empty():
-		return "Your hand: this land's hexagram #%02d %s · %d of her cards · home suit %s · the ATLAS plays her Turtle half (2,895)" % [
+		return "Your hand: this land's hexagram #%02d %s · %d of the cards · home suit %s · the ATLAS plays the Turtle half (2,895)" % [
 			local["yi"], local["name"], (local["cards"] as Array).size(), ("D%d %s" % [home, FetAtlas.STEMS[home]]) if home > 0 else "—"]
-	return "Her FET ATLAS · 5,790 cards · you her Zorse half, the ATLAS her Turtle half · her figures, our rules"
+	return "FET ATLAS · 5,790 cards · you the Zorse half, the ATLAS the Turtle half · the figures, our rules"

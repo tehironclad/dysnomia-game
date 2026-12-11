@@ -59,7 +59,7 @@ func _build_ring() -> void:
 	_built.add_child(door)
 	StorefrontKit.sign_box(_built, Vector2(4.8, 0.7), Vector3(0.0, 3.55, -0.3), AMBER)
 	_sign("TOURNAMENT · STAGE A", 0.0052, Vector3(0.0, 3.55, 0.06), 96, true)
-	_sign("HER BEAR ARENA · the hall is built with this QING's first bars", 0.0036, Vector3(0.0, 2.45, 0.08), 30, false)
+	_sign("BEAR ARENA · the hall is built with this QING's first bars", 0.0036, Vector3(0.0, 2.45, 0.08), 30, false)
 	CampKit.lantern(_built, Vector3(-2.4, 0.0, 0.6), 2.2, true)
 	CampKit.lantern(_built, Vector3(2.4, 0.0, 0.6), 2.2, false)
 	TownBanners.blade(_built, Vector3(-1.8, 2.0, 0.1), _dress, _tint)
@@ -89,7 +89,7 @@ func _build_hall() -> void:
 		StorefrontKit.sconce(_built, Vector3(sx * 4.75, 3.65, 0.0), Color(1.0, 0.86, 0.66))
 	StorefrontKit.sign_box(_built, Vector2(7.8, 1.05), Vector3(0.0, 4.95, 0.0), AMBER)
 	_sign("TOURNAMENT · STAGE A", 0.0075, Vector3(0.0, 4.95, 0.26), 96, true)
-	_sign("HER BEAR ARENA · eight bears, one bracket, settled by the bars here", 0.006, Vector3(0.0, 4.1, 0.08), 30, false)
+	_sign("BEAR ARENA · eight bears, one bracket, settled by the bars here", 0.006, Vector3(0.0, 4.1, 0.08), 30, false)
 	StorefrontKit.roof_gear(_built, Vector3(4.0, 0.0, 2.0), Vector3(-2.6, 6.6, -6.0), 0xbea2)
 	# The forecourt's little ring, to the door's right: her arena, told from the plaza.
 	_ring(_built, Vector3(6.6, 0.0, 2.4), 2.4, 0.7)

@@ -24,15 +24,15 @@ func view_size() -> Vector2:
 
 
 func howto_spec() -> Dictionary:
-	return {"title": "Her combined case", "tag": "her GASP IV loop, on her Cedar Bog", "accent": accent,
-		"rules": ["Her loop: performance measures → system description → design alternatives → assessment, and round again.",
-			"Her Cedar Bog Lake runs on the real engine (RKF45, GASP IV's step rule). Two events are yours: a time event, STOCK (+0.30 to the plants every DT years), and a state event, SPRAY (plants × 0.90, herbivores × 0.85 when the herbivores rise through your threshold; KROSS finds the crossing by bisection).",
-			"Read the measures and her GPLOT trace, then revise. The aim is ours: hold the herbivores within ±0.10 of her balance (0.64) for as much of the year as you can; each SPRAY costs 10."],
+	return {"title": "Combined case", "tag": "the GASP IV loop, on the Cedar Bog", "accent": accent,
+		"rules": ["Loop: performance measures → system description → design alternatives → assessment, and round again.",
+			"Cedar Bog Lake runs on the real engine (RKF45, GASP IV's step rule). Two events are yours: a time event, STOCK (+0.30 to the plants every DT years), and a state event, SPRAY (plants × 0.90, herbivores × 0.85 when the herbivores rise through your threshold; KROSS finds the crossing by bisection).",
+			"Read the measures and the GPLOT trace, then revise. The aim is ours: hold the herbivores within ±0.10 of the balance (0.64) for as much of the year as you can; each SPRAY costs 10."],
 		"controls": [[ControlsHelp.key_of("move_forward") + " " + ControlsHelp.key_of("move_back"), "pick the event"],
 			[ControlsHelp.key_of("move_left") + " " + ControlsHelp.key_of("move_right"), "change it"],
-			[ControlsHelp.key_of("jump"), "run the year"], [ControlsHelp.key_of("interact"), "her case"],
+			[ControlsHelp.key_of("jump"), "run the year"], [ControlsHelp.key_of("interact"), "the case"],
 			[ControlsHelp.key_of("ui_cancel"), "leave"]],
-		"verb": "run her case"}
+		"verb": "run the case"}
 
 
 func _setup() -> void:
@@ -44,7 +44,7 @@ func _setup() -> void:
 	result = {}
 	stage = 0
 	prog = 0.0
-	status.text = "Her case first: %s. %s runs it." % [BogCase.label(alt), ControlsHelp.key_of("jump")]
+	status.text = "The case first: %s. %s runs it." % [BogCase.label(alt), ControlsHelp.key_of("jump")]
 
 
 func _begin() -> void:
@@ -81,7 +81,7 @@ func _done() -> void:
 			best_line = " · best %d" % was
 	var lines: Array = []
 	for t in tried:
-		lines.append("%s%s → %d" % ["her case: " if t["hers"] else "", t["label"], int(t["score"])])
+		lines.append("%s%s → %d" % ["the case: " if t["hers"] else "", t["label"], int(t["score"])])
 	status.text = "Tried: " + "  |  ".join(lines) + best_line
 
 
@@ -107,7 +107,7 @@ func _input_game(event: InputEvent) -> void:
 	elif event.is_action_pressed("interact"):
 		alt = BogCase.HERS.duplicate()
 		stage = 2
-		status.text = "Her case again: %s." % BogCase.label(alt)
+		status.text = "The case again: %s." % BogCase.label(alt)
 	elif event.is_action_pressed("jump"):
 		if stage != 1:
 			_run()
@@ -237,12 +237,12 @@ func _draw_measures(c: Control, r: Rect2) -> void:
 ## The assessment (ours) and her slide's counts for comparison.
 func _draw_assessment(c: Control, r: Rect2) -> void:
 	if result.is_empty() or prog < 1.0:
-		text(c, r.position + Vector2(8, 24), "ASSESSMENT (ours): herbivores within ±0.10 of her balance 0.64, less 10 a SPRAY", Color(1, 1, 1, 0.55))
+		text(c, r.position + Vector2(8, 24), "ASSESSMENT (ours): herbivores within ±0.10 of the balance 0.64, less 10 a SPRAY", Color(1, 1, 1, 0.55))
 	else:
 		var m: Dictionary = result["measures"]
 		var her := int(hers.get("score", 0))
-		text(c, r.position + Vector2(8, 24), "ASSESSMENT (ours): herbivores at her balance ±0.10 for %d%% of the year − %d × 10 = %d   (her case %d)" % [
+		text(c, r.position + Vector2(8, 24), "ASSESSMENT (ours): herbivores at the balance ±0.10 for %d%% of the year − %d × 10 = %d   (the case %d)" % [
 			int(round(100.0 * float(m["in_band"]))), int(m["SPRAY"]), int(result["score"]), her], accent)
 	var hs: Dictionary = BogCase.HER_SLIDE
-	text(c, r.position + Vector2(8, 52), "Her proof's panel 9 showed STOCK %d · REPLEN %d · SPRAY %d · KROSS %d · GPLOT %d · RKF45 %d" % [
+	text(c, r.position + Vector2(8, 52), "The proof's panel 9 showed STOCK %d · REPLEN %d · SPRAY %d · KROSS %d · GPLOT %d · RKF45 %d" % [
 		int(hs["STOCK"]), int(hs["REPLEN"]), int(hs["SPRAY"]), int(hs["KROSS"]), int(hs["GPLOT_PTS"]), int(hs["RKF45_STEPS"])], Color(1, 1, 1, 0.45))

@@ -115,7 +115,7 @@ static func hint(letters: String, phrase: String) -> String:
 	if phrase.strip_edges() == "":
 		return "one word for each of %s" % " · ".join(letters.split(""))
 	if phrase != phrase.strip_edges() or phrase.contains("  "):
-		return "single spaces only, none at the ends (her rule)"
+		return "single spaces only, none at the ends (the rule)"
 	var n := phrase.split(" ", true).size()
 	if n != letters.length():
 		return "%d word%s for %d letters" % [n, "" if n == 1 else "s", letters.length()]

@@ -63,19 +63,19 @@ Every town on the moon rises through tiers as its players' Su add up. This relea
   takes over only with more backers and more of their Hypobar here (each counted at the block of their own line), so
   stoke first, then back it. The mottos that fell are kept with the blocks they stood between. `/motto` shows them all.
 
-## Her Growl Teacher
+## The Growl Teacher
 
-- **Nine growl lessons at her Court** (in the Void, or `/growl` anywhere): Maria's own Growl Teacher. Hear each lesson's
-  target growl, then tune yours with her sliders (pitch, the LFO's rate and depth, the filter, the shape) until her match
-  reaches 92 %. How you move the sliders changes the growl, as on her page: twist fast and it agitates. A lesson you pass
+- **Nine growl lessons at the Court** (in the Void, or `/growl` anywhere): Maria's own Growl Teacher. Hear each lesson's
+  target growl, then tune yours with the sliders (pitch, the LFO's rate and depth, the filter, the shape) until the match
+  reaches 92 %. How you move the sliders changes the growl, as on Maria's page: twist fast and it agitates. A lesson you pass
   is kept on this computer, and your bear can growl it: `/growl purr`.
 
-## Her DNA breeder
+## The DNA breeder
 
-- **Breed two lines of a room** (at her Court in the Void, or `/breed` in any room): Maria's own breeder. Pick two lines
-  people said; their first 32 bytes are their DNA. Her dust battle decides which one the child takes after: steer the
+- **Breed two lines of a room** (at the Court in the Void, or `/breed` in any room): Maria's own breeder. Pick two lines
+  people said; their first 32 bytes are their DNA. A dust battle decides which one the child takes after: steer the
   attractor (hold the mouse button to pull harder) until one colour is gone. The child is a line cut from both parents'
-  words, with her bear and her sigil drawn from its DNA. Her Life mode turns the dust into cells you can paint. Keep a
+  words, with a bear and a sigil drawn from its DNA. Life mode turns the dust into cells you can paint. Keep a
   child on this computer, or post it as your own line ("🧬 …").
 
 ## Raising a town together
@@ -105,7 +105,7 @@ Every town on the moon rises through tiers as its players' Su add up. This relea
 ## Keeping lamps
 
 - **Eight lamps to look after:** a Su, a room line, a Beat, fuel, a fair round, a journey stop, a motto line and a find
-  for her Specimen Book. Each lamp is lit by the block of your last one. It burns for a day, stays warm for three, and
+  for the Specimen Book. Each lamp is lit by the block of your last one. It burns for a day, stays warm for three, and
   fades to embers by seven. A fading lamp costs you nothing. Open them with `/lamps`, from your card, or from the Esc
   menu's You page. The NOW line tells you when one you lit is fading.
 
@@ -115,8 +115,8 @@ Every town on the moon rises through tiers as its players' Su add up. This relea
   only, and 1 Ⓐ goes into AFFECTION's reserve. Older tickets still verify.
 - **Text size:** text is never smaller than the minimum size in popups, the pub, notifications, tables or dive
   scores.
-- **Her plate's forms:** on the territory card they now fold behind "▸ her plate".
-- **The identity card:** it shows her four orders (Guardian, Skill, Motivation, Regimes), each with its source.
+- **The plate's forms:** on the territory card they now fold behind "▸ the plate".
+- **The identity card:** it shows the four orders (Guardian, Skill, Motivation, Regimes), each with its source.
 
 ## Still the same rules
 

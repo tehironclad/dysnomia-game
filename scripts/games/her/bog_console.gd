@@ -64,7 +64,7 @@ func build(at: Vector3, face: Vector3) -> void:
 	glow.position = screen.position + Vector3(0, 0.1, 0.5)
 	add_child(glow)
 	var lab := Label3D.new()
-	lab.text = "HER GASP IV · COMBINED CASE"
+	lab.text = "GASP IV · COMBINED CASE"
 	lab.font_size = 34
 	lab.pixel_size = 0.004
 	lab.outline_size = 8

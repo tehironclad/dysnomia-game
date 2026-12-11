@@ -488,7 +488,7 @@ func open_till() -> void:
 
 
 func _till_shown(r: Dictionary) -> void:
-	action.set_body(Till.board_text(r, _tname()) + "\n\nHer contracts: QING.Withdraw(token, amount) moves it from the QING to the caller; only its owners may (CHO, the room token's owner and whom they add; its creator is staff, not an owner). Each withdrawal logs Withdrawal(Soul, Aura, Token, amount).")
+	action.set_body(Till.board_text(r, _tname()) + "\n\nContracts: QING.Withdraw(token, amount) moves it from the QING to the caller; only its owners may (CHO, the room token's owner and whom they add; its creator is staff, not an owner). Each withdrawal logs Withdrawal(Soul, Aura, Token, amount).")
 	var why := Till.why_not(r, Session.wallet)
 	if why != "":
 		action.set_status(why, Color("#ffd27a") if bool(r.get("ok", false)) else Color("#ff8fa0"))

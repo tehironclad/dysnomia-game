@@ -102,7 +102,7 @@ func _init() -> void:
 	foot.add_theme_font_size_override("font_size", DeepFieldTheme.FS_CAPTION)
 	foot.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	foot.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	foot.text = "Hers: eight care registers, kept by tending. Ours: the eight acts and the days (≈, from blocks). A lamp " \
+	foot.text = "From Maria's work: eight care registers, kept by tending. Ours: the eight acts and the days (≈, from blocks). A lamp " \
 		+ "fading takes nothing from you: no bar, token or level moves."
 	bar.add_child(foot)
 	var again := Button.new()

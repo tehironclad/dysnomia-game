@@ -378,7 +378,7 @@ func _build_online(b: String) -> void:
 		_button(row, "Pool", func(): _invite(w, "pool"))
 		_button(row, "21", func(): _invite(w, "cards"))
 		_button(row, "Bars", func(): _invite(w, "bars")).tooltip_text = "A Bars Duel: your bars against theirs, both read at the deal block"
-		_button(row, "Ssang", func(): _invite(w, "ssang")).tooltip_text = "Ssang for two: one jets her Turtle, one keeps her Zorse's trap, then swap (for the score, no stake)"
+		_button(row, "Ssang", func(): _invite(w, "ssang")).tooltip_text = "Ssang for two: one jets the Turtle, one keeps the Zorse's trap, then swap (for the score, no stake)"
 		_button(row, "Join me", func(): _invite(w, InviteBook.JOIN)).tooltip_text = "Ask them to come to where you are (they travel here if they accept)"
 
 

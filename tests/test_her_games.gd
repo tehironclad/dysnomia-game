@@ -179,7 +179,7 @@ func test_engine_ticket() -> void:
 	var rc2 := rc.duplicate(true)
 	rc2["logs"][0]["data"] = "0x" + BigInt.to_hex(BigInt.from_decimal(Prices.ticket_wei(TicketCode.GOLF, 1)))
 	check(not FairBoard.ticket_check(rc2, signer, qing, "engine")["ok"], "a golf ticket is not a run")
-	eq(TicketCode.item_text(TicketCode.ENGINE), "her engine house")
+	eq(TicketCode.item_text(TicketCode.ENGINE), "the engine house")
 	eq(EngineSim.CODE, TicketCode.ENGINE)
 
 

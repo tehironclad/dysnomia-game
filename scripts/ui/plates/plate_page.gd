@@ -105,11 +105,11 @@ func _draw() -> void:
 	if _name.is_empty():
 		_text(body, Vector2(M, _y_name + 44), "Your LAU had no Username at this block: there is no name to draw.", 40, MUTED, w)
 	else:
-		_text(body, Vector2(M, _y_name + NAME_H + 44), "Your name, drawn by her S# turtle: METAFONT paths, tension 22/10, no shear; 2,352 vertices in 6 stalks × 392, redrawn from κ/τ.", 30, MUTED, w)
+		_text(body, Vector2(M, _y_name + NAME_H + 44), "Your name, drawn by the S# turtle: METAFONT paths, tension 22/10, no shear; 2,352 vertices in 6 stalks × 392, redrawn from κ/τ.", 30, MUTED, w)
 	# her eight checks · the read
 	var y := _y_cols
 	var col := 860.0
-	_text(mono, Vector2(M, y), "HER EIGHT CHECKS", 34, INK, col)
+	_text(mono, Vector2(M, y), "EIGHT CHECKS", 34, INK, col)
 	_text(mono, Vector2(M + col + 60, y), "THE READ · BLOCK %s" % TokenFormat.group(str(int(_f["block"]))), 34, INK, w - col - 60)
 	draw_line(Vector2(M, y + 16), Vector2(M + col, y + 16), INK, 2.0)
 	draw_line(Vector2(M + col + 60, y + 16), Vector2(M + w, y + 16), INK, 2.0)
@@ -119,7 +119,7 @@ func _draw() -> void:
 		var mark := "✓" if ok == true else ("✗" if ok == false else "·")
 		_text(body, Vector2(M, ly), mark, 40, PASS if ok == true else (FAIL if ok == false else MUTED), 50)
 		var step := QfnReactor.step_of(String(l.key), String(l.name))
-		_text(body, Vector2(M + 52, ly), String(l.name) + ((" (her %s)" % step) if step != "" and not String(l.name).contains(step) else ""), 36, INK, col - 52)
+		_text(body, Vector2(M + 52, ly), String(l.name) + ((" (the %s)" % step) if step != "" and not String(l.name).contains(step) else ""), 36, INK, col - 52)
 		_text(mono, Vector2(M + 52, ly + 33), _formula(l), 23, MUTED, col - 52)
 		ly += 72
 	# the read: field · Rod · Cone, then the Barn and the Username's bytes
@@ -146,7 +146,7 @@ func _draw() -> void:
 	_centred(mono, cy + 56, "Seal (ours): sha256 %s" % String(_f["seal"]), 30, INK)
 	_centred(disp, cy + 136, lines[3], 60, INK)
 	_centred(body, cy + 196, PrintedPlate.KEEPSAKE, 30, INK)
-	_wrap(body, Vector2(M, cy + 240), PrintedPlate.recipe() + " Her plate (lib/qfn.js), her pin map and checks, her name turtle and her colophon; the seal, the page and its type are ours.", 22, MUTED, w)
+	_wrap(body, Vector2(M, cy + 240), PrintedPlate.recipe() + " The plate (lib/qfn.js), the pin map and checks, the name turtle and the colophon; the seal, the page and its type are ours.", 22, MUTED, w)
 
 
 ## A check's formula, short enough for its line (the first clause; Saturate's three in a word).

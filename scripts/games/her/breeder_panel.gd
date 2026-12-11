@@ -95,7 +95,7 @@ func _ready() -> void:
 	var head := HBoxContainer.new()
 	v0.add_child(head)
 	var t := Label.new()
-	t.text = "HER DNA BREEDER · TWO LINES OF THIS ROOM, ONE CHILD"
+	t.text = "DNA BREEDER · TWO LINES OF THIS ROOM, ONE CHILD"
 	t.theme_type_variation = "DisplayLabel"
 	t.add_theme_font_size_override("font_size", DeepFieldTheme.FS_TITLE)
 	t.add_theme_color_override("font_color", ACCENT)
@@ -160,9 +160,9 @@ func _ready() -> void:
 	_status.custom_minimum_size = Vector2(1060, 0)
 	var foot := GrowlPanel._label(v0, DeepFieldTheme.FS_CAPTION, DeepFieldTheme.MUTED)
 	foot.custom_minimum_size = Vector2(1060, 0)
-	foot.text = "Hers (dna_breeder.html): DNA = a text's first 32 bytes, her crossover and word mixing, the traits, the bear and the sigil, " \
-		+ "the dust battle and its 85 % to the survivor, Life. Ours: the parents are real lines of this room (hers were her rooms' texts on a contract " \
-		+ "that only ran on her computer), the seed is the later line's block, a child is kept on this computer or posted by you."
+	foot.text = "From Maria's dna_breeder.html: DNA = a text's first 32 bytes, the crossover and word mixing, the traits, the bear and the sigil, " \
+		+ "the dust battle and its 85 % to the survivor, Life. Ours: the parents are real lines of this room (Maria's were her rooms' texts on a contract " \
+		+ "that only ran on her own computer), the seed is the later line's block, a child is kept on this computer or posted by you."
 	_player = AudioStreamPlayer.new()
 	var gen := AudioStreamGenerator.new()
 	gen.mix_rate = 22050
@@ -258,7 +258,7 @@ func _pick() -> void:
 	dna = c["dna"]
 	child_text = c["text"]
 	_show_child("")
-	_status.text = "Her Breed mixes them evenly. Press Breed to fight for one of them: steer the dust over the arena, hold the button to pull harder." \
+	_status.text = "Breed mixes them evenly. Press Breed to fight for one of them: steer the dust over the arena, hold the button to pull harder." \
 		if ia != ib else "Both parents are the same line: pick another with ◀ ▶."
 	_buttons()
 	_redraw()
@@ -301,7 +301,7 @@ func toggle_life() -> void:
 		grid = DnaBreeder.life_seed(arena.points() if arena else [])
 		_life_b.text = "👾 Life mode: ON"
 		_log("CONWAY'S GAME OF LIFE ACTIVE. SEEDING GRID.")
-		_status.text = "Her Life mode: the dust became cells. Paint with the mouse; the child's DNA is the living grid's."
+		_status.text = "Life mode: the dust became cells. Paint with the mouse; the child's DNA is the living grid's."
 	else:
 		_life_b.text = "👾 Life mode"
 		_log("LIFE MODE PAUSED. RETURNING TO PHYSICS DUST.")
@@ -479,7 +479,7 @@ func _draw_arena() -> void:
 					c.draw_rect(Rect2(col * cw, r * chh, cw - 1, chh - 1), Color(1, 0.84, 0, 0.75))
 		return
 	if arena == null:
-		HerGamePanel.text(c, Vector2(16, c.size.y * 0.5), "Pick two lines, then Breed: her dust fights here.", DeepFieldTheme.MUTED, DeepFieldTheme.FS_SMALL)
+		HerGamePanel.text(c, Vector2(16, c.size.y * 0.5), "Pick two lines, then Breed: the dust fights here.", DeepFieldTheme.MUTED, DeepFieldTheme.FS_SMALL)
 		return
 	var hue := float(DnaBreeder.traits(dna)["hue"])
 	var ring := Color("#ffd700") if arena.held else DnaBreeder.hsl(hue, 0.9, 0.5)

@@ -113,7 +113,7 @@ func _init() -> void:
 	foot.add_theme_font_size_override("font_size", DeepFieldTheme.FS_CAPTION)
 	foot.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	foot.custom_minimum_size = Vector2(W - 40, 0)
-	foot.text = "Hers: Praxis · Poiesis · Odoiporikon (37 + 29 + 41 = 107 ns), the Gypsrosen's 64 petals, 40 stations = 8 taxons × 5 classes (her root prompt). Ours: the read, the drawing, the quote and the word book (this computer)."
+	foot.text = "From Maria's work: Praxis · Poiesis · Odoiporikon (37 + 29 + 41 = 107 ns), the Gypsrosen's 64 petals, 40 stations = 8 taxons × 5 classes (the root prompt). Ours: the read, the drawing, the quote and the word book (this computer)."
 	v.add_child(foot)
 	_refresh()
 

@@ -17,8 +17,8 @@ const QUARTER_FROM_M := 130.0  ## where a quarter's segment chain begins (Qingdo
 const GUARDIAN_REACH_M := 10.0
 const METEORITE_REACH_M := 4.5
 const PAGES := ["organisms", "forms", "srungma", "summits"]
-const PAGE_TITLES := {"organisms": "Her organisms", "forms": "Her segments & machines", "srungma": "Her Srung-ma",
-	"summits": "Her trigrams' summits", "meteorites": "Meteorites"}
+const PAGE_TITLES := {"organisms": "Organisms", "forms": "Segments & machines", "srungma": "Srung-ma",
+	"summits": "Trigrams' summits", "meteorites": "Meteorites"}
 
 static var path := FILE  ## tests point this elsewhere
 
@@ -42,7 +42,7 @@ static func catalogue() -> Array:
 	for tri in QingdomLand.TRIGRAMS:  # her eight trigrams' summits (Summits): stand on the top of one of its ranges
 		out.append({"id": "summit:" + String(tri), "page": "summits", "name": "%s summit" % String(tri).get_slice(":", 1),
 			"what": String(QingdomLand.RANGE_RELIEF[tri]), "color": Color("#ffe6a8"), "rare": tri == "Gen:Mountain",
-			"note": "her trigram %s, from her FET cards' table" % tri})
+			"note": "the trigram %s, from the FET cards' table" % tri})
 	return out
 
 

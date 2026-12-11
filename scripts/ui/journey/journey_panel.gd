@@ -150,9 +150,9 @@ func _plan() -> void:
 		return
 	var yi := Journey.yi_of(rec)
 	var tri := QingdomLand.trigrams(yi if yi >= 0 else null)
-	_line(_body, "FROM %s · her hexagram here: %s" % [_nm(here), ("upper %s, lower %s" % [String(tri["upper"]).split(":")[1],
+	_line(_body, "FROM %s · the hexagram here: %s" % [_nm(here), ("upper %s, lower %s" % [String(tri["upper"]).split(":")[1],
 		String(tri["lower"]).split(":")[1]]) if not tri.is_empty() else "—"], Color("#ffd27a"))
-	_muted(_body, "Routes (ours) along her trigrams: each next stop's lower trigram is the last stop's upper, the most developed first.")
+	_muted(_body, "Routes (ours) along the trigrams: each next stop's lower trigram is the last stop's upper, the most developed first.")
 	var routes := Journey.suggest({"address": here, "name": _nm(here), "yi": yi}, _rows(), 4, 3)
 	if routes.is_empty():
 		_line(_body, "No route: this land's hexagram is unread (—).", Color("#9aa3b5"))

@@ -155,7 +155,7 @@ func _init() -> void:
 	# Your printed plate (WP 17.6, LEARNINGS §107): this package as one page to print, read again at one block.
 	var print_btn := Button.new()
 	print_btn.text = "Print my plate…"
-	print_btn.tooltip_text = "Your LAU's specimen plate on one page (PNG, A4 at 300 dpi), with her colophon and a seal anyone can recompute. A keepsake: never money, no key, no claim."
+	print_btn.tooltip_text = "Your LAU's specimen plate on one page (PNG, A4 at 300 dpi), with the colophon and a seal anyone can recompute. A keepsake: never money, no key, no claim."
 	print_btn.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	print_btn.pressed.connect(func(): PlatePanel.open(get_tree().root, _pkg_lau, _pkg_wallet))
 	pcol.add_child(print_btn)
@@ -207,7 +207,7 @@ func _init() -> void:
 	var btitle := Label.new()
 	btitle.theme_type_variation = "MonoLabel"
 	btitle.add_theme_font_size_override("font_size", DeepFieldTheme.FS_CAPTION)
-	btitle.text = "YOUR BROOD · HER PLATES #28–#35 · HER MINERAL CABINET"
+	btitle.text = "YOUR BROOD · PLATES #28–#35 · MINERAL CABINET"
 	_brood_box.add_child(btitle)
 	brood_view = BroodTile.new()
 	_brood_box.add_child(brood_view)
@@ -591,10 +591,10 @@ func _load_brood(ps: PlayerState) -> void:
 	var lines: PackedStringArray = [String(b["line"])]
 	for e in b["members"]:
 		lines.append(Brood.row_line(e))
-	lines.append("Her cabinet (Leonhard 1826 Oryktognosie, TSVOS Vol. 9):")
+	lines.append("Cabinet (Leonhard 1826 Oryktognosie, TSVOS Vol. 9):")
 	for e in d:
 		lines.append(MineralCabinet.line_of(e))
-	lines.append("Hers: the eight specimens and their stages (E0 180‰ … E5 1000‰), the four minerals. Ours: which read grows each, the thresholds, the drawings.")
+	lines.append("From Maria's work: the eight specimens and their stages (E0 180‰ … E5 1000‰), the four minerals. Ours: which read grows each, the thresholds, the drawings.")
 	_brood_text.text = "\n".join(lines)
 	_brood_box.visible = true
 
@@ -619,10 +619,10 @@ func show_name(m: Dictionary, why: String = "—") -> void:
 		_name_title.text = "YOUR NAME, DRAWN · —"
 		_name_text.text = why
 		return
-	_name_title.text = "YOUR NAME, DRAWN · her S# turtle plate"
+	_name_title.text = "YOUR NAME, DRAWN · the S# turtle plate"
 	_name_text.text = "“%s”: your LAU's Username, block %s · METAFONT paths, tension 22/10, no shear · 2,352 vertices in 6 stalks × 392, kept as κ/τ + the first frame and drawn from them%s" % [
 		String(m["text"]), TokenFormat.group(str(int(m["block"]))),
-		(" · %d not in the turtle's font: her die mark ◇" % int(m["missing"])) if int(m["missing"]) > 0 else ""]
+		(" · %d not in the turtle's font: the die mark ◇" % int(m["missing"])) if int(m["missing"]) > 0 else ""]
 
 
 ## Shows a design (or {} with the book's state: reading / failed / none).
@@ -635,7 +635,7 @@ func show_body(des: Dictionary, state: String = "") -> void:
 		return
 	body_view.apply(des)
 	_body_title.text = "YOUR BODY · your teddy bear, grown from your LAU's curve"
-	_body_text.text = "R %d · r %d · d %d · block %d\nHer timeline: a YI from your registers becomes your LAU's curve, then your bear: her plush, the curve stitched on its back, your Shio in its sewn heart." % [
+	_body_text.text = "R %d · r %d · d %d · block %d\nTimeline: a YI from your registers becomes your LAU's curve, then your bear: the plush, the curve stitched on its back, your Shio in its sewn heart." % [
 		int(des["R"]), int(des["r"]), int(des["d"]), int(des.get("block", -1))]
 	_body_title.add_theme_color_override("font_color", des.get("color", Color.WHITE))
 
@@ -646,7 +646,7 @@ func show_package(d: Dictionary, note: String = "") -> void:
 	if d.is_empty() or not bool(d.get("measured", false)):
 		_pkg_title.text = "YOUR PACKAGE · —"
 		_pkg_lanes.text = note if note != "" else "—"
-		package_view.tooltip_text = "Your LAU's reactor pair as her QFN-16 package: — (%s)" % (note if note != "" else "not read yet")
+		package_view.tooltip_text = "Your LAU's reactor pair as the QFN-16 package: — (%s)" % (note if note != "" else "not read yet")
 		return
 	var lam := {"gold": "gold", "platinum": "platinum", "copper": "copper-rose"}[String(d.material)] as String
 	var organism: String = ("%s %s" % [d.id, d.pkg.name]) if int(d.pkg.k) else "ORIGO, the bare die"
@@ -655,12 +655,12 @@ func show_package(d: Dictionary, note: String = "") -> void:
 	_pkg_title.add_theme_color_override("font_color", QfnPackage.FOIL[String(d.material)][1])
 	_pkg_lanes.text = QfnReader.lanes_line(d) + (("\n" + note) if note != "" else "")
 	package_view.tooltip_text = ("Your LAU's Shio %s, its Rod and Cone (SHIO.Rho()), both SHA.View()s and Dynamo()s read at block %d, " +
-		"laid on her QFN-16 pin map (QFN.md §5.1): north Signal · Channel, east Element · Dynamo, south Chin · Monopole, " +
+		"laid on the QFN-16 pin map (QFN.md §5.1): north Signal · Channel, east Element · Dynamo, south Chin · Monopole, " +
 		"west Secret · Coordinate (Rod in, Rod out, Cone in, Cone out); Pin 0 Base · Identity · Foundation.\n" +
 		"Each check is redone here in exact integer maths, P = 953,467,954,114,363. A pad lights by its number's two low bits.\n" +
-		"The organism is the first of her 18 primes dividing (LAU address mod P), as the site draws it; the laminate is gold when " +
-		"the rotor pads (north + east) outshine the stator (south + west), else copper-rose. Drawn as her specimen plate (lib/qfn.js " +
-		"svg(), ported: SpecimenPlate). The pin map and the plate are hers; the organism rule, the pad lighting and the laminate rule " +
+		"The organism is the first of the 18 primes dividing (LAU address mod P), as the site draws it; the laminate is gold when " +
+		"the rotor pads (north + east) outshine the stator (south + west), else copper-rose. Drawn as the specimen plate (lib/qfn.js " +
+		"svg(), ported: SpecimenPlate). The pin map and the plate are Maria's; the organism rule, the pad lighting and the laminate rule " +
 		"are the site's; the kingdom sigils on the banks are ours.") % [
 		String(d.shio), int(d.block)]
 

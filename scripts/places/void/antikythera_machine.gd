@@ -378,7 +378,7 @@ func _crank(bronze: Material, dark: Material) -> void:
 	_status.position = Vector3(HUB_C.x, 1.85, HUB_C.y)
 	_status.width = 760.0
 	_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_status.text = "HER ANTIKYTHERA · nine wheels under the glass\nturn the crank: your nine numbers, one block"
+	_status.text = "ANTIKYTHERA · nine wheels under the glass\nturn the crank: your nine numbers, one block"
 	add_child(_status)
 
 
@@ -462,7 +462,7 @@ func _lift() -> void:
 	cs.position.y = -0.07
 	lift.add_child(cs)
 	var lab := Label3D.new()
-	lab.text = "LIFT · down into her machine"
+	lab.text = "LIFT · down into the machine"
 	lab.font = DeepFieldTheme.mono_font()
 	lab.font_size = 28
 	lab.pixel_size = 0.0038

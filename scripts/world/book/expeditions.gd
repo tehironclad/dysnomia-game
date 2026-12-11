@@ -13,9 +13,9 @@ const FILE := "user://expeditions.cfg"
 const TASKS := 3
 const SUMMITS_FROM := "2026-12-07"  ## days from here may ask for one of her trigrams' summits (earlier days kept as they were)
 ## Titles for a streak of days in a row (the most you have held, not just the current run).
-const STREAK_TITLES := [[3, "Field hand"], [7, "Collector"], [14, "Naturalist"], [30, "Her apprentice"]]
+const STREAK_TITLES := [[3, "Field hand"], [7, "Collector"], [14, "Naturalist"], [30, "Apprentice"]]
 ## Titles for her book's finished pages.
-const PAGE_TITLES := {"organisms": "Keeper of her organisms", "forms": "Surveyor of her quarters", "srungma": "Friend of the Srung-ma", "summits": "Climber of her trigrams"}
+const PAGE_TITLES := {"organisms": "Keeper of the organisms", "forms": "Surveyor of the quarters", "srungma": "Friend of the Srung-ma", "summits": "Climber of the trigrams"}
 
 static var path := FILE
 
@@ -30,22 +30,22 @@ static func for_day(day: String, block_hash: String) -> Array:
 	var out: Array = []
 	var k: int = pick.call(0, 19)
 	var org := SpecimenBook.entry("org:%d" % k)
-	out.append({"id": org.id, "kind": "organism", "title": "Find her %s" % org.name, "what": String(org.what),
+	out.append({"id": org.id, "kind": "organism", "title": "Find the %s" % org.name, "what": String(org.what),
 		"how": "arrive in a territory of it"})
 	var forms: Array = Qingdom.SEGMENTS + Qingdom.MACHINES
 	var f: Dictionary = forms[pick.call(1, forms.size())]
 	var fe := SpecimenBook.entry("form:" + String(f.id))
-	out.append({"id": fe.id, "kind": "form", "title": "Walk out to her %s" % fe.name, "what": String(fe.what),
+	out.append({"id": fe.id, "kind": "form", "title": "Walk out to the %s" % fe.name, "what": String(fe.what),
 		"how": "walk out into a quarter shaped by it (past %d m)" % int(SpecimenBook.QUARTER_FROM_M)})
 	if day >= SUMMITS_FROM and pick.call(2, 3) == 2:  # her trigrams' summits (Summits), from the day they stood
 		var tri: String = QingdomLand.TRIGRAMS[pick.call(4, 8)]
 		var se := SpecimenBook.entry("summit:" + tri)
-		out.append({"id": se.id, "kind": "summit", "title": "Climb her %s" % se.name, "what": String(se.what),
+		out.append({"id": se.id, "kind": "summit", "title": "Climb the %s" % se.name, "what": String(se.what),
 			"how": "stand on the top of a %s range (a territory whose YI hexagram holds %s)" % [tri.get_slice(":", 1), tri]})
 	elif (pick.call(2, 3) if day >= SUMMITS_FROM else pick.call(2, 2)) == 0:
 		var can := SpecimenBook.findable_guardians()
 		var g: Dictionary = RimGuardians.GUARDIANS[can[pick.call(3, can.size())]]
-		out.append({"id": "srungma:" + String(g.stroke), "kind": "srungma", "title": "Stand by her Srung-ma %s" % g.stroke,
+		out.append({"id": "srungma:" + String(g.stroke), "kind": "srungma", "title": "Stand by the Srung-ma %s" % g.stroke,
 			"what": String(g.receiver), "how": "stand by it where it is awake, on the package rim"})
 	else:
 		out.append({"id": "rally", "kind": "rally", "title": "Finish a Regolith Rally", "what": "any territory, any vehicle",

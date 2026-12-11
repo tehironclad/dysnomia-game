@@ -72,7 +72,7 @@ func _init() -> void:
 	_input.gui_input.connect(_on_input_key)
 	row.add_child(_input)
 	var foot := Label.new()
-	foot.text = "Enter sends · Up recalls · Esc steps away · SAVE keeps your moves on this computer, sealed · the story is ours, its shape hers (her seven colours, Alley, her pitchfork, her Rings I–V)"
+	foot.text = "Enter sends · Up recalls · Esc steps away · SAVE keeps your moves on this computer, sealed · the story is ours, its shape Maria's (the seven colours, Alley, the pitchfork, the Rings I–V)"
 	foot.add_theme_font_size_override("font_size", DeepFieldTheme.FS_CAPTION)
 	foot.add_theme_color_override("font_color", DeepFieldTheme.MUTED)
 	foot.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART

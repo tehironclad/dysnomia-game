@@ -85,7 +85,7 @@ static func motions_for(kept: Dictionary) -> Array:
 func motion() -> void:
 	var learned := motions_for(BasinRecord.kept(Session.wallet))
 	if learned.is_empty():
-		get_tree().call_group("hud", "show_prompt", "%s  her motions: clear a basin at the arcade to learn one" % ControlsHelp.key_of("emote_motion"))
+		get_tree().call_group("hud", "show_prompt", "%s  the motions: clear a basin at the arcade to learn one" % ControlsHelp.key_of("emote_motion"))
 		return
 	_motion_i = (_motion_i + 1) % learned.size()
 	var m: Dictionary = learned[_motion_i]

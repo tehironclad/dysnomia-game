@@ -101,7 +101,7 @@ const PROMPTS := {
 	"arcade": "go into the arcade: cabinets, pool and cards",
 	"pub": "go into Sunny's Pub: the bar, the arcade, pool and cards",
 	"ledger": "go into the Post Office: the room's letters, Scheuchzer's lamps, the tally",
-	"arena": "go into the arena: her bear tournament, settled by the bars here",
+	"arena": "go into the arena: the bear tournament, settled by the bars here",
 	"fuel": "Fuel: Fornax to this QING raises Ω per Su for everyone",
 	"tip": "Tip 1 Ⓐ to this tower's builder",
 }
@@ -172,7 +172,7 @@ func _ready() -> void:
 	core.add_child(guardians)
 	guardians.build(territory, func(x, z): return terrain.get_height_at(core.global_position.x + x, core.global_position.z + z) - terrain.heightfield.core_height)
 	guardians.stroke_done.connect(func(_k, text): hud.ticker(text, Color("#c9b6ff"), 9.0))
-	guardians.loop_closed.connect(func(): hud.ticker("THE LOOP IS CLOSED · Gzhi → Skor → Bkag → Gcud → Khyil → Gul → Phye → Khor: her eight Srung-ma, all visited", Color("#ffd36b"), 12.0))
+	guardians.loop_closed.connect(func(): hud.ticker("THE LOOP IS CLOSED · Gzhi → Skor → Bkag → Gcud → Khyil → Gul → Phye → Khor: the eight Srung-ma, all visited", Color("#ffd36b"), 12.0))
 	await _step("core", "Reading the territory…")
 	state = TerritoryState.new()
 	state.name = "State"
@@ -438,7 +438,7 @@ func _ready() -> void:
 	add_child(her_spots)
 	her_spots.setup(hud if view == "" else null, player)
 	# Her furnace (LEARNINGS §65): the door's desk: stoke (Su), feed (Fuel), your flywheel (Fornax on your LAU), practice.
-	her_spots.add("engine", engine_house.door, 7.0, "her furnace: stoke it, feed it, run her %s" % String(EngineSim.ENGINES[engine_house.engine_i].name),
+	her_spots.add("engine", engine_house.door, 7.0, "the furnace: stoke it, feed it, run the %s" % String(EngineSim.ENGINES[engine_house.engine_i].name),
 		func():
 			var d := FurnaceDesk.new()
 			d.territory = territory
@@ -452,7 +452,7 @@ func _ready() -> void:
 	her_spots.add("engine_practice", engine_house.door, 0.0, "",
 		func():
 			var p := EnginePanel.new()
-			p.title = "HER ENGINE HOUSE"
+			p.title = "ENGINE HOUSE"
 			p.accent = Color("#ffb347")
 			p.engine_i = engine_house.engine_i
 			p.seed = (String(territory["address"]) + str(Time.get_ticks_msec())).hash()
@@ -1285,9 +1285,9 @@ func _add_bog() -> void:
 	add_child(bog)
 	bog.setup(String(territory["address"]), func(x, z): return terrain.get_height_at(x, z), avoid, func(): return Chain.head_block)
 	if her_spots and bog.patches.has("e"):  # her Sun station: keep her bog yourself (BogKeeper)
-		her_spots.add("bog", bog.patches["e"], 8.0, "keep her Cedar Bog (her model, by hand)", func():
+		her_spots.add("bog", bog.patches["e"], 8.0, "keep the Cedar Bog (the model, by hand)", func():
 			var p := BogPanel.new()
-			p.title = "HER CEDAR BOG"
+			p.title = "CEDAR BOG"
 			p.accent = Color("#10b981")
 			p.seed = (String(territory["address"]) + str(Time.get_ticks_msec())).hash()
 			p.best_key = String(territory["address"]).to_lower()
@@ -1299,9 +1299,9 @@ func _add_bog() -> void:
 		bog_console = BogConsole.new()
 		add_child(bog_console)
 		bog_console.build(Vector3(at.x, terrain.get_height_at(at.x, at.y), at.y), Vector3(0.0, 0.0, 0.0) + Vector3(core.global_position.x, 0.0, core.global_position.z))
-		her_spots.add("bog_case", at, 3.0, "run her combined case (her GASP IV loop)", func():
+		her_spots.add("bog_case", at, 3.0, "run the combined case (the GASP IV loop)", func():
 			var p := BogCasePanel.new()
-			p.title = "HER COMBINED CASE · GASP IV"
+			p.title = "COMBINED CASE · GASP IV"
 			p.accent = Color("#67e8f9")
 			p.best_key = String(territory["address"]).to_lower()
 			return p)

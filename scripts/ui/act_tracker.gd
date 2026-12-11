@@ -242,7 +242,7 @@ func _ready() -> void:
 	_exped.add_theme_color_override("font_color", Color("#ffd36b"))
 	_exped.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_exped.mouse_filter = Control.MOUSE_FILTER_PASS
-	_exped.tooltip_text = "Daily Expeditions: three tasks a UTC day from her Specimen Book, the same for everyone (picked by the first block after 00:00 UTC). Done by going there today; days in a row are your streak."
+	_exped.tooltip_text = "Daily Expeditions: three tasks a UTC day from the Specimen Book, the same for everyone (picked by the first block after 00:00 UTC). Done by going there today; days in a row are your streak."
 	v.add_child(_exped)
 	for c in v.get_children():
 		if c != head and c != _rise and c != _crown and c != _now:  # these follow the fold themselves (_show_fold)

@@ -41,6 +41,9 @@
 - **Site API** (an optional accelerator only): `https://enterdysnomia.com` (`Contracts.DEFAULT_SITE_API`;
   `systm0.vercel.app` redirects there). `entropy-dysnomia.vercel.app` and the Supabase project are gone.
 - **Territory visuals depend only on territory state**, never on the viewer.
+- **No "Her …" in what players read** (the owner, 2026-12-11: "unnecessary"): name things plainly ("the Court", "Growl
+  Teacher", "DNA BREEDER"); where a caption says where something comes from, it says "From Maria's <file or work>:". Code
+  names (HerGamePanel, HerVerbs…) and the internal docs keep their words.
 
 **Verify:**
 - Godot 4.6.1 is not installed. Download it into the scratchpad:

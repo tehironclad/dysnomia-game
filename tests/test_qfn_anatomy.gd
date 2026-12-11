@@ -13,4 +13,4 @@ func test_stock_organisms_have_four_sides() -> void:
 	for k in [15, 16, 17]:
 		eq(QfnAnatomy.at(k, "north"), "", "her red foil %d: not its home bank" % k)
 	check(QfnAnatomy.at(18, "north").begins_with("4 ciliated balancers"), "Mnemiopsis's home bank is North ACTIO")
-	check(QfnAnatomy.line(1).begins_with("Her Velella, bank by bank: north aerated steam intake"), QfnAnatomy.line(1))
+	check(QfnAnatomy.line(1).begins_with("Velella, bank by bank: north aerated steam intake"), QfnAnatomy.line(1))

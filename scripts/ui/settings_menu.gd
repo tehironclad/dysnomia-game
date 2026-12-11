@@ -118,7 +118,7 @@ func _ready() -> void:
 	_weather = _check(grid, "Weather from the chain (dust storms, meteor showers)")
 	_weather.tooltip_text = "Block hashes roll the weather, the same for everyone at a territory (H names the block). Off: the sky stays clear."
 	_people = _check(grid, "Characters as people (not chip creatures)")
-	_people.tooltip_text = "Off (the default): everyone is her QFN mascot, drawn from their own package. On: people in outfits with creature heads. Takes effect as characters are next made (a new place or trip)."
+	_people.tooltip_text = "Off (the default): everyone is the QFN mascot, drawn from their own package. On: people in outfits with creature heads. Takes effect as characters are next made (a new place or trip)."
 	grid = _grid(_page("Audio & music"))
 	_master = _slider(grid, "Master volume", 0.0, 1.0, 0.05)
 	_music = _slider(grid, "Music (territory score)", 0.0, 1.0, 0.05)

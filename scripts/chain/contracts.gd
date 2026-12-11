@@ -329,7 +329,7 @@ const ERROR_HINTS := {
 	"BouncerUnauthorized": "Not a bouncer here: staff, the creator, 25 CROWS, or 1/BouncerDivisor of the room's token.",
 	"PlayerMustOptIn": "This wallet has not let that contract move tokens out of its YUE (CHAN.OptIn), and the game never asks you to.",
 	"AliasNotFound": "You have given this address no name on your LAU yet.",
-	"MinimumLength3": "Her acronyms take a MaxLength of 3 or more (RandomAcronym).",
+	"MinimumLength3": "Acronyms take a MaxLength of 3 or more (RandomAcronym).",
 	"ReactionZeroError": "That reaction would come out 0: Pi must not be 0 and Theta must be more than 1.",
 }
 

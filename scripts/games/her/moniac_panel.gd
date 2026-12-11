@@ -9,10 +9,10 @@ var sel := 0
 
 
 func howto_spec() -> Dictionary:
-	return {"title": "Her MONIAC", "tag": "the chambers under her Antikythera", "accent": accent,
-		"rules": ["All the water starts in her Income Reservoir Y. Bring every chamber to her head (the bright mark): Y 600 mm, C 450, S 150, I 150, G 100, T 100.",
-			"Four valves: the savings rate and the tax rate out of Y, her interest throttle from S into I, the spending tap from T into G. C, I and G flow back into Y.",
-			"Shocks come (a run on savings, a tax cut, a spree): hold her balance through them. Score: the seconds every chamber is within 12 % of her head."],
+	return {"title": "MONIAC", "tag": "the chambers under the Antikythera", "accent": accent,
+		"rules": ["All the water starts in the Income Reservoir Y. Bring every chamber to the head (the bright mark): Y 600 mm, C 450, S 150, I 150, G 100, T 100.",
+			"Four valves: the savings rate and the tax rate out of Y, the interest throttle from S into I, the spending tap from T into G. C, I and G flow back into Y.",
+			"Shocks come (a run on savings, a tax cut, a spree): hold the balance through them. Score: the seconds every chamber is within 12 % of the head."],
 		"controls": [[ControlsHelp.key_of("move_left") + " " + ControlsHelp.key_of("move_right"), "pick a valve"],
 			[ControlsHelp.key_of("move_forward") + " " + ControlsHelp.key_of("move_back"), "open / close it"], [ControlsHelp.key_of("ui_cancel"), "leave"]],
 		"verb": "open the header"}
@@ -47,10 +47,10 @@ func _input_game(event: InputEvent) -> void:
 
 func _tick() -> void:
 	sim.step()
-	status.text = "%d s left · held at her balance %d s%s%s" % [(MoniacPuzzle.TICKS - sim.t) / 10, sim.held / 10,
+	status.text = "%d s left · held at the balance %d s%s%s" % [(MoniacPuzzle.TICKS - sim.t) / 10, sim.held / 10,
 		" · BALANCED" if sim.balanced() else "", (" · " + sim.last_shock) if sim.last_shock != "" else ""]
 	if sim.done():
-		finish(sim.score(), "Her MONIAC held its balance for %d s of 120." % (sim.held / 10))
+		finish(sim.score(), "The MONIAC held its balance for %d s of 120." % (sim.held / 10))
 
 
 func _draw_view(c: Control) -> void:
@@ -68,7 +68,7 @@ func _draw_view(c: Control) -> void:
 		text(c, Vector2(x, 322), k, accent, 22, HORIZONTAL_ALIGNMENT_CENTER, 90)
 		text(c, Vector2(x - 22, 346), "%d / %d" % [int(sim.lv[k]), int(head)], Color.WHITE, DeepFieldTheme.FS_MIN, HORIZONTAL_ALIGNMENT_CENTER, 134)
 		x += 135.0
-	text(c, Vector2(40, 22), "Each chamber's head in mm, against her mark", Color(0.7, 0.75, 0.85))
+	text(c, Vector2(40, 22), "Each chamber's head in mm, against the mark", Color(0.7, 0.75, 0.85))
 	var vx := 30.0
 	for i in 4:
 		var on := i == sel

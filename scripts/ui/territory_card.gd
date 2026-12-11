@@ -58,7 +58,7 @@ func _init() -> void:
 	_fold.add_theme_font_size_override("font_size", DeepFieldTheme.FS_CAPTION)
 	_fold.mouse_filter = Control.MOUSE_FILTER_STOP
 	_fold.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	_fold.tooltip_text = "Her plate's forms for this land: its habitat, the QFN package, the four quarters, the EDO-22 detent and her six lines. Click to open or fold."
+	_fold.tooltip_text = "The plate's forms for this land: its habitat, the QFN package, the four quarters, the EDO-22 detent and the six lines. Click to open or fold."
 	_fold.gui_input.connect(func(e):
 		if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT:
 			set_exhibits_open(not exhibits_open)
@@ -109,7 +109,7 @@ func _init() -> void:
 func set_exhibits_open(on: bool, save: bool = true) -> void:
 	exhibits_open = on
 	_exhibit_box.visible = on
-	_fold.text = ("▾ her plate" if on else "▸ her plate: land, package, six lines")
+	_fold.text = ("▾ the plate" if on else "▸ the plate: land, package, six lines")
 	if save:
 		var cfg := ConfigFile.new()
 		cfg.load(FOLD_PATH)
@@ -148,15 +148,15 @@ func _refresh_hexagram() -> void:
 		return
 	var known := _dev_tier >= 0
 	_hex_label.text = HexagramLines.line(hx, known)
-	var tip := ("Her YI hexagram #%d = QING.Entropy() mod 64 (her card field; registry, founded block %d): %s over %s, " +
-		"lines from the bottom, her trigrams in her FET table's order. Lit: %s. Her Taiji: the six lines are the six " +
-		"stages of growth, so tier t lights t + 1 lines (Wild 1 … Capital 6). Her stage here: %s (her names: %s). Which " +
+	var tip := ("YI hexagram #%d = QING.Entropy() mod 64 (the card field; registry, founded block %d): %s over %s, " +
+		"lines from the bottom, the trigrams in the FET table's order. Lit: %s. Taiji: the six lines are the six " +
+		"stages of growth, so tier t lights t + 1 lines (Wild 1 … Capital 6). Stage here: %s (the names: %s). Which " +
 		"bit is which line is ours (the Fu Xi order: Qian all solid, Kun all broken). The Heart's rings carry the same lines.") % [
 		int(hx["yi"]), _founded, String(hx["upper"]).replace(":", " "), String(hx["lower"]).replace(":", " "),
 		("%d of 6 (%s, tier of Σ YUE.Bar(QING).Hypobar, %s)" % [int(hx["lit"]), Development.tier_name(_dev_tier), _dev_source]) if known else "— (development not read yet)",
 		HexagramLines.stage(_dev_tier), " · ".join(HexagramLines.STAGES)]
 	_hex_row.tooltip_text = tip
-	Inspector.register(_hex_row, "Her six lines", tip)
+	Inspector.register(_hex_row, "Six lines", tip)
 
 
 ## The HUD's card: the picture, name and rarity only; the Entropy and map rows
@@ -215,6 +215,6 @@ func show_territory(address: String) -> bool:
 	else:
 		_coords.set_fact(Fact.unavailable("HECKE.Compliment(Waat)", "not resolved yet"))
 	Inspector.register(self, "Territory card · %s" % q.get("name", _address),
-		"Plate: %s\nQuarters: %s\nClass: %s, her class for its organism (14 stock, 4 red foil, or ORIGO the bare die; OrganismClass, the site's lib/organism-class.js). No rank: territories rank by development.\nPackage: %s (organism: the first of her 18 tally-stick primes dividing Entropy; laminate from the pads' rotor/stator balance)\nEDO-22: %s (her folio 193 table; the detent is Waat mod 22)\nEntropy: %s (QING.Entropy(), fixed at founding; registry, founded block %d)\nMap: %s (HECKE.Compliment(Waat), projected; display only)\n%s" % [
+		"Plate: %s\nQuarters: %s\nClass: %s, the class for its organism (14 stock, 4 red foil, or ORIGO the bare die; OrganismClass, the site's lib/organism-class.js). No rank: territories rank by development.\nPackage: %s (organism: the first of the 18 tally-stick primes dividing Entropy; laminate from the pads' rotor/stator balance)\nEDO-22: %s (the folio 193 table; the detent is Waat mod 22)\nEntropy: %s (QING.Entropy(), fixed at founding; registry, founded block %d)\nMap: %s (HECKE.Compliment(Waat), projected; display only)\n%s" % [
 			why, _quarters.text, _rarity.text, _package.text, ("detent %d of 22" % int(pkg.edo)) if pkg.edo != null else "—", String(q["entropy"]), int(q["block"]), _coords.text, Habitat.explain(hb)])
 	return true

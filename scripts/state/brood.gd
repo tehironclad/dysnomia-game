@@ -32,7 +32,7 @@ const MEMBERS := [
 		"what": "GWAT is not deployed: no stage can be read"},
 	{"n": 32, "code": "LARVA-32", "taxon": "Myrmeleon-Chrysopa vorax", "class": "ANIMATRONIC LARVA", "contract": "LAU",
 		"common": "antlion", "measure": "her_tokens", "steps": "doubling",
-		"what": "her contracts' own tokens in your wallet (of 21: what fell into its pit)"},
+		"what": "the contracts' own tokens in your wallet (of 21: what fell into its pit)"},
 	{"n": 33, "code": "LARVA-33", "taxon": "Aurelia-Ephyra strobilata", "class": "ANIMATRONIC LARVA", "contract": "YUE",
 		"common": "ephyra (your larva)", "measure": "mints", "steps": "fourfold",
 		"what": "your YUE's mints (every Su and Play), read from the logs"},
@@ -134,7 +134,7 @@ static func of(f: Dictionary) -> Dictionary:
 		if int(e["stage"]) >= 0 and not bool(e["dark"]) and int(e["n"]) != 35:
 			alive += 1
 	return {"members": out, "crown": crown, "alive": alive,
-		"line": "Your brood: %d of her 6 living specimens read%s" % [alive, " · the crown is yours" if crown else ""]}
+		"line": "Your brood: %d of the 6 living specimens read%s" % [alive, " · the crown is yours" if crown else ""]}
 
 
 ## The facts from what Session has read (no reads here). `ps` a PlayerState, `rec` a PlayerRecord, `moves` a MoveLog.
@@ -187,6 +187,6 @@ static func _unit(e: Dictionary) -> String:
 		"days": return "day" if c == 1 else "days"
 		"streak": return "in a row"
 		"bars": return "QING" if c == 1 else "QINGs"
-		"her_tokens": return "of her 21 tokens"
+		"her_tokens": return "of the 21 tokens"
 		"mints": return "mint" if c == 1 else "mints"
 	return ""

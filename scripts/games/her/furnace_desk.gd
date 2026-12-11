@@ -22,7 +22,7 @@ var _board_asked := false
 
 
 func _init() -> void:
-	title = "HER FURNACE"
+	title = "FURNACE"
 	accent = Color("#ff9a3c")
 
 
@@ -47,7 +47,7 @@ func _on_change() -> void:
 
 func _fill() -> void:
 	var e: Dictionary = EngineSim.ENGINES[house.engine_i] if house else EngineSim.ENGINES[0]
-	fact("Her %s (%s) · %s" % [e.name, e.material, e.formula], true, accent)
+	fact("%s (%s) · %s" % [e.name, e.material, e.formula], true, accent)
 	fact(omega_line(state))
 	var ps: PlayerState = Session.player
 	var qa := String(territory.get("address", "")).to_lower()
@@ -69,10 +69,10 @@ func _fill() -> void:
 	if not _board_asked and FairBoard.state_of(qa).is_empty():
 		_board_asked = true
 		_read_board(qa)
-	move("STOKE HER FURNACE  ·  Su here",
+	move("STOKE FURNACE  ·  Su here",
 		"+Ω Hypobar, Epibar from your flywheel, +1 YUE. Simulated first; you sign; the bars re-read.",
 		_stoke)
-	move("FEED HER FURNACE  ·  Fuel",
+	move("FEED FURNACE  ·  Fuel",
 		"Fornax to this QING: +1 or +5 Ω on every stoke here, for everyone. Its owners can withdraw it.",
 		_feed, venue != null)
 	move("BUY FORNAX  ·  the Swap Hall's panel",
@@ -84,20 +84,20 @@ func _fill() -> void:
 		("%s Fornax wallet → LAU: only Fornax on your LAU feeds your Epibar." % TokenFormat.wei_to_tokens(w_fx)) if can_place
 			else ("No Fornax in your wallet to move: buy some first." if ps and ps.has_lau() else "Needs a LAU of your own (the beginning levels)."),
 		_place, can_place)
-	move("RUN HER ENGINE FOR THE ROOM'S BOARD  ·  %s" % Prices.play_text(),
-		"The ticket seeds your run; her ledger keeps your controls; post it, the room replays it, and the line feeds your bars.",
+	move("RUN ENGINE FOR THE ROOM'S BOARD  ·  %s" % Prices.play_text(),
+		"The ticket seeds your run; the ledger keeps your controls; post it, the room replays it, and the line feeds your bars.",
 		_paid, not _buying)
 	move("BUY AFFECTION  ·  the Swap Hall's panel", "PLS → AFFECTION on PulseX: for tips, gifts, rounds and wagers (plays are minted).", _buy_affection)
-	move("RUN HER ENGINE  ·  practice (free)",
-		"60 s against her interlocks. Nothing signed or posted; your best stays on this machine.",
+	move("RUN ENGINE  ·  practice (free)",
+		"60 s against the interlocks. Nothing signed or posted; your best stays on this machine.",
 		_practice)
 
 
 ## Pure-ish: the furnace's Ω line from TerritoryState (its block), "—" when unread.
 static func omega_line(st: TerritoryState) -> String:
 	if st == null or not st.omega.has_value():
-		return "Her furnace here: Ω — Hypobar a stoke (Fornax held by this QING ÷ its Entropy, the same for everyone)."
-	return "Her furnace here: Ω %s Hypobar a stoke (Fornax held by this QING ÷ its Entropy, the same for everyone) · block %d." % [
+		return "Furnace here: Ω — Hypobar a stoke (Fornax held by this QING ÷ its Entropy, the same for everyone)."
+	return "Furnace here: Ω %s Hypobar a stoke (Fornax held by this QING ÷ its Entropy, the same for everyone) · block %d." % [
 		TokenFormat.group(BigInt.to_decimal(BigInt.coerce(st.omega.value))), st.omega.block]
 
 
@@ -105,13 +105,13 @@ static func omega_line(st: TerritoryState) -> String:
 static func board_lines(qa: String) -> PackedStringArray:
 	var st := FairBoard.state_of(qa)
 	if st.is_empty():
-		return PackedStringArray(["Her engine house's board here: reading the room's lines…"])
+		return PackedStringArray(["The engine house's board here: reading the room's lines…"])
 	if not st.get("ok", false) and st.get("rows", []).is_empty():
-		return PackedStringArray(["Her engine house's board here: — (the room's lines could not be read)."])
+		return PackedStringArray(["The engine house's board here: — (the room's lines could not be read)."])
 	var b := FairBoard.compile(st.get("rows", []), "engine")
 	if (b["top"] as Array).is_empty():
-		return PackedStringArray(["Her engine house's board here: no verified runs yet. The first paid run posted leads it."])
-	var out := PackedStringArray(["Her engine house's board here (mJ, each run replayed from its ticket):"])
+		return PackedStringArray(["The engine house's board here: no verified runs yet. The first paid run posted leads it."])
+	var out := PackedStringArray(["The engine house's board here (mJ, each run replayed from its ticket):"])
 	for l in FairBoard.lines(b["top"], 3):
 		out.append(l)
 	return out
@@ -131,7 +131,7 @@ func _paid() -> void:
 	var qa := String(territory.get("address", "")).to_lower()
 	var price := Prices.play_text()
 	say("Confirm the mint call in your wallet window… (AFFECTION.Upsilon, %s; simulated first; the receipt and the call are checked)" % Prices.mint_note())
-	var res: Dictionary = await ArcadePay.buy(qa, "Her engine house · one run (%s)" % price, TicketCode.ENGINE, 1)
+	var res: Dictionary = await ArcadePay.buy(qa, "Engine house · one run (%s)" % price, TicketCode.ENGINE, 1)
 	_buying = false
 	if not is_inside_tree():
 		return
@@ -142,7 +142,7 @@ func _paid() -> void:
 			AccessSteps.popup(self, "fair_ticket", {"qing": qa, "title": "Mint a run's ticket (%s)" % price})
 		return
 	var p := EnginePanel.new()
-	p.title = "HER ENGINE HOUSE · PAID RUN"
+	p.title = "ENGINE HOUSE · PAID RUN"
 	p.accent = Color("#ffb347")
 	p.engine_i = house.engine_i if house else 0
 	p.seed = MidwayGame.seed_from_tx(String(res["hash"]))

@@ -68,7 +68,7 @@ func build(p: Dictionary, q: Dictionary, ground_y: float) -> void:
 		_build_well(w)
 	var kq := Qingdom.of(q)
 	Inspector.register(self, "The Core",
-		("Rod plate: %s\nCone plate (ours, from her parts): the die of %s as she describes it (%s), on her paper proof, with the four " +
+		("Rod plate: %s\nCone plate (ours, from the parts): the die of %s as Maria describes it (%s), on the paper proof, with the four " +
 		"quarters' forms (Qingdom: %s).\nPylon height from log10(Entropy) = %.2f; %d-sided (the Deep Field arm count, kept for the " +
 		"pylons' shape).\nWells: Fornax, Eris and Tethys held by this QING (balanceOf(QING)); '—' until read.") % [
 			SpecimenPlate.how(kq, "This territory", "QING.Entropy() = %s" % String(q.get("entropy", "—"))), SpecimenPlate.short_line(kq),

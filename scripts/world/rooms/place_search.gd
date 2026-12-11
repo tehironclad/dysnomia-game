@@ -143,8 +143,8 @@ func line_text(place_prompt_up: bool) -> String:
 	if nm == "":
 		return ""
 	if place_prompt_up:
-		return "%s  her verbs on %s" % [ControlsHelp.key_of("radial"), nm]
-	return "%s  look at %s  ·  %s  her verbs" % [ControlsHelp.key_of("interact"), nm, ControlsHelp.key_of("radial")]
+		return "%s  the verbs on %s" % [ControlsHelp.key_of("radial"), nm]
+	return "%s  look at %s  ·  %s  the verbs" % [ControlsHelp.key_of("interact"), nm, ControlsHelp.key_of("radial")]
 
 
 func set_line_visible(on: bool) -> void:
@@ -193,7 +193,7 @@ func run(hv: Dictionary) -> String:
 	if id == "" or i < 0:
 		return "Nothing here answers to “%s”. Here: %s." % [String(hv.get("noun", "")), PlaceObjects.names(place, present_ids())]
 	if String(hv.get("with", "")) != "":
-		return "Her cels belong to the town's things: nothing in here takes one."
+		return "The cels belong to the town's things: nothing in here takes one."
 	return do_verb(String(hv.get("verb", "")), i)
 
 
@@ -304,16 +304,16 @@ func fact(key: String) -> Dictionary:
 			return {"text": "The door back to %s." % (String(GameManager.territory_name) if String(GameManager.territory_name) != "" else "the territory"),
 				"source": "this room's doors"}
 		"story":
-			return {"text": "Her Seven Colours: a parser story at the terminal (the site's /void plays the same one). Its windows show only what was read.",
-				"source": "her story (SevenColours)"}
+			return {"text": "Seven Colours: a parser story at the terminal (the site's /void plays the same one). Its windows show only what was read.",
+				"source": "the story (SevenColours)"}
 		"seal":
 			return {"text": "The seal: nine symbols round an ouroboros. Press three in, and it opens or jams.", "source": "the seal (nothing read or written)"}
 		"wheels":
-			return {"text": "Her nine wheels, lettered by name: 224, 28, 36, 56, 51, 19, 223, 60 and 22 teeth. The crank turns each to its number of the cascade, mod its teeth.",
-				"source": "her TSVOS V5 (Antikythera)"}
+			return {"text": "Nine wheels, lettered by name: 224, 28, 36, 56, 51, 19, 223, 60 and 22 teeth. The crank turns each to its number of the cascade, mod its teeth.",
+				"source": "TSVOS V5 (Antikythera)"}
 		"court":
-			return {"text": "Her Court: five clockwork stuffed bears. Their singers are Beat's four holdings; the Judge is a real Beat.",
-				"source": "her Court (AuncientCourt, ReactorMoves.SINGERS)"}
+			return {"text": "Court: five clockwork stuffed bears. Their singers are Beat's four holdings; the Judge is a real Beat.",
+				"source": "the Court (AuncientCourt, ReactorMoves.SINGERS)"}
 	return {}
 
 

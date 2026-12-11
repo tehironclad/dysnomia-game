@@ -100,7 +100,7 @@ func _init() -> void:
 	var cap := Label.new()
 	cap.theme_type_variation = "MutedLabel"
 	cap.add_theme_font_size_override("font_size", DeepFieldTheme.FS_CAPTION)
-	cap.text = "THIS ROUND'S ANSWERS · judged by her CheckAcronym"
+	cap.text = "THIS ROUND'S ANSWERS · judged by the CheckAcronym"
 	v.add_child(cap)
 	var sc := ScrollContainer.new()
 	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -123,7 +123,7 @@ func _init() -> void:
 	foot.add_theme_font_size_override("font_size", DeepFieldTheme.FS_CAPTION)
 	foot.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	foot.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	foot.text = "Hers: libStrings' RandomAcronym and CheckAcronym; her Nym's 2–6 letters and 10-minute rounds. Ours: a round is %d blocks, answers are room lines, the first ✓ is marked; no NYM is paid and there are no votes." % Nym.ROUND_BLOCKS
+	foot.text = "From Maria's work: libStrings' RandomAcronym and CheckAcronym; the Nym's 2–6 letters and 10-minute rounds. Ours: a round is %d blocks, answers are room lines, the first ✓ is marked; no NYM is paid and there are no votes." % Nym.ROUND_BLOCKS
 	bar.add_child(foot)
 	var close_b := Button.new()
 	close_b.text = "Close (%s)" % ControlsHelp.key_of("ui_cancel")
@@ -243,35 +243,35 @@ func _fill() -> void:
 		l.add_theme_color_override("font_color", GREEN if mark == "✓" else (RED if mark == "✗" else DeepFieldTheme.MUTED))
 		l.text = "%s %s%s · %s · block %s%s" % [mark, "★ first · " if bool(r["first"]) else "", String(r["who"]), String(r["phrase"]),
 			TokenFormat.group(str(int(r["block"]))), ("  " + NetProto.short_wallet(String(r["tx"]))) if String(r["tx"]) != "" else ""]
-		l.tooltip_text = "Her CheckAcronym(\"%s\", phrase): %s. Line block %d, tx %s." % [String(letters.get("letters", "—")),
+		l.tooltip_text = "CheckAcronym(\"%s\", phrase): %s. Line block %d, tx %s." % [String(letters.get("letters", "—")),
 			{"✓": "true", "✗": "false"}.get(mark, "— (unread)"), int(r["block"]), String(r["tx"]) if String(r["tx"]) != "" else "—"]
 		l.mouse_filter = Control.MOUSE_FILTER_PASS
 		_list.add_child(l)
 
 
 func _refresh() -> void:
-	_head.text = "NYM · HER ACRONYM GAME · %s%s" % [room_name if room_name != "" else "—", " · PREVIEW" if preview else ""]
+	_head.text = "NYM · ACRONYM GAME · %s%s" % [room_name if room_name != "" else "—", " · PREVIEW" if preview else ""]
 	var st := String(letters.get("state", ""))
 	var lt := String(letters.get("letters", ""))
 	_letters.text = Nym.spaced(lt) if st == "read" else ("…" if st == "reading" or st == "" else "—")
 	var left := Nym.blocks_left(rnd, head)
 	match st:
 		"read":
-			_info.text = "Read at block %s: RandomAcronym(%d) on her libStrings, as a call (nothing sent); the same letters for everyone · %s" % [
+			_info.text = "Read at block %s: RandomAcronym(%d) on the libStrings, as a call (nothing sent); the same letters for everyone · %s" % [
 				TokenFormat.group(str(rnd)), Nym.MAX_LENGTH, ("≈ %d min left (%d blocks)" % [maxi(1, left * 10 / 60), left]) if left > 0 else "the round is over: the next letters at block %s" % TokenFormat.group(str(rnd + Nym.ROUND_BLOCKS))]
 		"reverts":
-			_info.text = "Her libStrings refused at block %s (%s): no letters this round (—)." % [TokenFormat.group(str(rnd)), String(letters.get("why", "—"))]
+			_info.text = "libStrings refused at block %s (%s): no letters this round (—)." % [TokenFormat.group(str(rnd)), String(letters.get("why", "—"))]
 		"unread":
 			_info.text = "The round's letters could not be read (—): the node didn't answer. They are read again in a moment."
 		_:
-			_info.text = "Reading the round's letters from her libStrings…"
+			_info.text = "Reading the round's letters from the libStrings…"
 	var why := Nym.hint(lt if st == "read" else "", _edit.text)
-	_hint.text = ("fits her rule (our preview: her CheckAcronym judges the posted line)" if why == "" else why)
+	_hint.text = ("fits the rule (our preview: the CheckAcronym judges the posted line)" if why == "" else why)
 	_hint.add_theme_color_override("font_color", GREEN if why == "" else DeepFieldTheme.MUTED)
 	_post.disabled = why != "" or left <= 0 or ChatFeed.current == null or preview
 	var mine := rows.filter(func(r): return String(r["mark"]) == "✓").size()
 	var count := str(rows.size()) if covered or preview or not rows.is_empty() else "—"
-	_status.text = "%s answer%s this round · %d fit her rule%s" % [count, "" if rows.size() == 1 else "s", mine,
+	_status.text = "%s answer%s this round · %d fit the rule%s" % [count, "" if rows.size() == 1 else "s", mine,
 		(" · the round ends in %d block%s: a line mined after it doesn't count" % [left, "" if left == 1 else "s"]) if left > 0 and left <= 3 else ""]
 
 

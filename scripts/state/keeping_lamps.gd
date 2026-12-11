@@ -32,7 +32,7 @@ const ACTS := [
 	["fair", "Fair round", "play a round at the Affection Fair", "a ticket: AFFECTION to a QING, or a minted ticket's receipt", "chain"],
 	["journey", "Journey stop", "stamp a stop on a journey (/journey)", "this computer's journey book (each stop a Su's receipt)", "this computer"],
 	["motto", "Motto line", "post or back a town's motto (/motto)", "a 📜 room line of yours, in the room lines read", "chain"],
-	["book", "Specimen find", "find something for her Specimen Book", "this computer's Specimen Book", "this computer"],
+	["book", "Specimen find", "find something for the Specimen Book", "this computer's Specimen Book", "this computer"],
 ]
 const STATES := ["lit", "warm", "fading", "embers", "cold", "unread"]
 

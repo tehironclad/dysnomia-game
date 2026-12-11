@@ -117,7 +117,7 @@ static func result_line(state: Dictionary) -> String:
 		return "searched blocks %s–%s: %s%s" % [a, b, said, tail]
 	if not bool(state["done"]):
 		return "seeking… blocks %s–%s read: %s" % [a, b, said]
-	return "%s in blocks %s–%s%s" % [said, a, b, (" (the first %d on her petals)" % PETALS) if int(state["more"]) > 0 else ""]
+	return "%s in blocks %s–%s%s" % [said, a, b, (" (the first %d on the petals)" % PETALS) if int(state["more"]) > 0 else ""]
 
 
 ## Petal k of her 64 (0 = the newest line found): its angle round the rose.

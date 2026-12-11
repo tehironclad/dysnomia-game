@@ -122,7 +122,7 @@ func _init() -> void:
 	foot.add_theme_font_size_override("font_size", DeepFieldTheme.FS_CAPTION)
 	foot.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	foot.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	foot.text = "Hers: a standing word replaced only on two measures at once, and the replaced one kept with its blocks. Ours: the " \
+	foot.text = "From Maria's work: a standing word replaced only on two measures at once, and the replaced one kept with its blocks. Ours: the " \
 		+ "measures (backers, their Hypobar here), the 📜 lines. Nothing is paid or minted; it lives in this room's lines."
 	bar.add_child(foot)
 	var close_b := Button.new()

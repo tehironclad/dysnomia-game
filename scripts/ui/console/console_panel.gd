@@ -362,7 +362,7 @@ func _chip(parent: Node, id: String, label: String) -> void:
 
 ## "THE AFFECTION FAIR" → "FAIR" for the chip row (the list's headers keep the whole title).
 static func _short_group(t: String) -> String:
-	return {"THE ARCADE": "ARCADE", "THE AFFECTION FAIR": "FAIR", "ROOF AND SKY": "SKY", "THE PAD": "PAD", "ON HER SITE": "SITE"}.get(t, t)
+	return {"THE ARCADE": "ARCADE", "THE AFFECTION FAIR": "FAIR", "ROOF AND SKY": "SKY", "THE PAD": "PAD", "ON SITE": "SITE"}.get(t, t)
 
 
 func _caption(parent: Node, t: String) -> Label:

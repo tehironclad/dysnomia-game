@@ -85,7 +85,7 @@ func _init() -> void:
 	sub.theme_type_variation = "MutedLabel"
 	sub.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	sub.custom_minimum_size = Vector2(900, 0)
-	sub.text = "Walk her land to fill it: arriving finds a territory's organism, the far land of a quarter its segment or machine, an awake Srung-ma on the package rim its receiver, a crater after a meteor shower its meteorite. Your book is yours, kept on this machine."
+	sub.text = "Walk the land to fill it: arriving finds a territory's organism, the far land of a quarter its segment or machine, an awake Srung-ma on the package rim its receiver, a crater after a meteor shower its meteorite. Your book is yours, kept on this machine."
 	box.add_child(sub)
 	_tabs = HBoxContainer.new()
 	_tabs.add_theme_constant_override("separation", 6)
@@ -164,7 +164,7 @@ func _owner() -> String:
 func refresh() -> void:
 	_found = SpecimenBook.found(_owner())
 	var pr := SpecimenBook.progress(_found)
-	_head.text = "HER SPECIMEN BOOK · %d OF %d%s" % [pr[0], pr[1], (" · %d METEORITE%s" % [pr[2], "" if pr[2] == 1 else "S"]) if pr[2] > 0 else ""]
+	_head.text = "SPECIMEN BOOK · %d OF %d%s" % [pr[0], pr[1], (" · %d METEORITE%s" % [pr[2], "" if pr[2] == 1 else "S"]) if pr[2] > 0 else ""]
 	for c in _tabs.get_children():
 		c.queue_free()
 	var ex := Expeditions.today(_owner())
@@ -432,7 +432,7 @@ func _meteorite_page() -> void:
 func _errand_page(errands: Array) -> void:
 	var t := Label.new()
 	t.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	t.text = "Three of you, one errand: in a party of three, one finds the key (a cel of the town), one opens the lock (a thing indoors, once the key is in), one walks the route (four stops in %d minutes). Each undo takes back only your own step (her \"undo isolated\"). The steps are your party's word over the game server, never a chain fact; this page is this computer's." % (Errand.ROUTE_S / 60)
+	t.text = "Three of you, one errand: in a party of three, one finds the key (a cel of the town), one opens the lock (a thing indoors, once the key is in), one walks the route (four stops in %d minutes). Each undo takes back only your own step (the \"undo isolated\"). The steps are your party's word over the game server, never a chain fact; this page is this computer's." % (Errand.ROUTE_S / 60)
 	_grid.add_child(t)
 	if errands.is_empty():
 		var n := Label.new()

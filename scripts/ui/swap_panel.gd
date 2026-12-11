@@ -204,7 +204,7 @@ func _on_change() -> void:
 		var addr := String(board["tokens"][_sel]["address"])
 		var art = Qingdom.contract(addr)
 		_plate.apply(art)
-		_plate_line.text = "Its package: %s · %s\n(the token's address mod P picks her organism, as the site's /mirror draws a contract; the kingdoms on the banks are ours)" % [
+		_plate_line.text = "Its package: %s · %s\n(the token's address mod P picks the organism, as the site's /mirror draws a contract; the kingdoms on the banks are ours)" % [
 			SpecimenPlate.short_line(art), SpecimenPlate.quarters_line(art)]
 		_plate.tooltip_text = SpecimenPlate.how(art, "The token %s" % addr, "its address mod P")
 	if _alias:

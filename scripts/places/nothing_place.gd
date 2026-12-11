@@ -368,7 +368,7 @@ func _start_evolution(des: Dictionary) -> void:
 	_evolving.position = Vector3(0, 1.3, 0)
 	player.add_child(_evolving)
 	_evolving.play(des, 12.0)
-	_say("Your LAU's registers draw a YI, it becomes your LAU's curve, and the curve becomes you (her timeline, read at block %d)." %
+	_say("Your LAU's registers draw a YI, it becomes your LAU's curve, and the curve becomes you (the timeline, read at block %d)." %
 		int(des.get("block", -1)))
 	_evolving.finished.connect(func():
 		_evolved = true
@@ -379,7 +379,7 @@ func _start_evolution(des: Dictionary) -> void:
 			model.visible = true
 			model.scale = Vector3.ONE * 0.2
 			create_tween().tween_property(model, "scale", Vector3.ONE, 0.7).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-		_say("Your bear, grown from your LAU's curve (R %d, r %d, d %d): her plush, your Shio in its sewn heart. That is how everyone will see you." % [
+		_say("Your bear, grown from your LAU's curve (R %d, r %d, d %d): the plush, your Shio in its sewn heart. That is how everyone will see you." % [
 			int(des["R"]), int(des["r"]), int(des["d"])]))
 
 

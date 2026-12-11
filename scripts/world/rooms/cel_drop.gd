@@ -46,7 +46,7 @@ static func parse(text: String) -> Dictionary:
 		return {"op": op, "n": 0} if op == "take" else {"op": "put", "n": 0, "why": "Put which cel? “> put cel 3 here”."}
 	var n := int(String(rest[1])) if String(rest[1]).is_valid_int() else 0
 	if n < 1 or n > TownFinds.COUNT:
-		return {"op": op, "n": 0, "why": "Her cels are numbered 1 to %d." % TownFinds.COUNT}
+		return {"op": op, "n": 0, "why": "The cels are numbered 1 to %d." % TownFinds.COUNT}
 	return {"op": op, "n": n}
 
 

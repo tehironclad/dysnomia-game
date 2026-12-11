@@ -32,7 +32,7 @@ func _init() -> void:
 	_list.add_theme_constant_override("separation", 6)
 	sc.add_child(_list)
 	add_child(HSeparator.new())
-	_muted("Hers: HOUDINI MAIL 0x0770, 704 boxes in 11 strata of 64, 768 registered, 64/704 delivered (her repro proof, "
+	_muted("From Maria's work: HOUDINI MAIL 0x0770, 704 boxes in 11 strata of 64, 768 registered, 64/704 delivered (the repro proof, "
 		+ "Appendix A1). Ours: your box is your wallet mod 704; its letters are the away card's (read from the chain, each "
 		+ "with its block) and the unread notes under the bell. Other players' boxes stay dark: their mail is theirs.")
 

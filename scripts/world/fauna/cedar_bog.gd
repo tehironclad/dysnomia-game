@@ -55,5 +55,5 @@ static func describe(lake: Dictionary) -> String:
 	if lake.is_empty():
 		return "CEDAR BOG LAKE\nher GASP IV model · —"
 	var y: Array = lake["y"]
-	return "CEDAR BOG LAKE · her GASP IV model (Pritsker)\nseason %d · %.2f yr in · block %d\nsun %.1f · plants %.2f · herbivores %.3f\ncarnivores %.3f · organic %.1f · ooze %.1f cal/cm²" % [
+	return "CEDAR BOG LAKE · the GASP IV model (Pritsker)\nseason %d · %.2f yr in · block %d\nsun %.1f · plants %.2f · herbivores %.3f\ncarnivores %.3f · organic %.1f · ooze %.1f cal/cm²" % [
 		lake["season"], lake["t"], lake["block"], lake["sun"], y[0], y[1], y[2], y[3], y[4]]

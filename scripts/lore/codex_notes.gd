@@ -11,7 +11,7 @@ const NOTES := [
 		"text": "A 40-signer test token whose 40 keys its author published. A public demo, never a store of value: the game never offers it in a trade, a wager or a card.",
 		"source": "name() and symbol() read 2026-12-01"},
 	{"title": "Time Stamp (TS)", "address": Contracts.TIME_STAMP, "tag": "live",
-		"text": "Deployed 2026-01-22 per the author. owner() is 0x7a20…3414, the address her addresses.sol names atropa (it owns MATH too). Its supply is 15,511 TS, and 15,511 is a Motzkin prime.",
+		"text": "Deployed 2026-01-22 per the author. owner() is 0x7a20…3414, the address the addresses.sol names atropa (it owns MATH too). Its supply is 15,511 TS, and 15,511 is a Motzkin prime.",
 		"source": "eth_getCode, owner(), totalSupply() read at block 28,200,708 (2026-12-01); an AI-reported owner 0x217d… was wrong"},
 ]
 

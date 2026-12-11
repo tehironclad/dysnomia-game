@@ -84,7 +84,7 @@ func test_striking_by_her_formula() -> void:
 	var ans := Descent.parse_react(r)
 	eq(ans, {"ok": true, "eta": 730624283960558, "kappa": 855835866882043})
 	var lines := Descent.strike_lines("rod", SHA, 28263763, P, ans, CHANNEL, 28263763)
-	check(String(lines[2]).begins_with("✓ her formula"), lines[2])
+	check(String(lines[2]).begins_with("✓ the formula"), lines[2])
 	check(String(lines[-1]).contains("Never sent"), "says it was never sent")
 	eq(Descent.notes(730624283960558, 855835866882043), [730624283960558 % 22, 855835866882043 % 22])
 	var rv := Descent.parse_react({"ok": false, "kind": "revert", "revert": {"name": "ReactionZeroError"}})

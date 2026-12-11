@@ -7,7 +7,7 @@ extends RefCounted
 ## Pure: four lines from reads the card already holds. Unread is "—", never 0. Nothing here is a reward or a rank:
 ## each line says what the order holds of yours now and what it does in play.
 
-const HEAD := "orders (her TaiChi bond graphs)"
+const HEAD := "orders (the TaiChi bond graphs)"
 const ROWS := [
 	["I", "Guardian"],
 	["II", "Skill"],

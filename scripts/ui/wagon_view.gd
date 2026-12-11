@@ -73,7 +73,7 @@ func show_insect(ins: Dictionary) -> void:
 	_bug.visible = on
 	_bug_line.visible = not ins.is_empty()
 	_bug_line.text = String(ins.get("line", ""))
-	_bug_line.tooltip_text = "Hers (TSVOS Vol. 3 §12): L1–L4 accrete her four holdings (Eris, Fomalhaute, Fornax, Tethys; the game's fourth wheel is qZů), L5 the chrysalis on RING.Eta(), L6 the imago on META.Beat(). Her moult: ×1.26 a stage (Vol. 13 §102.1). The insect is ours."
+	_bug_line.tooltip_text = "From Maria's TSVOS Vol. 3 §12: L1–L4 accrete the four holdings (Eris, Fomalhaute, Fornax, Tethys; the game's fourth wheel is qZů), L5 the chrysalis on RING.Eta(), L6 the imago on META.Beat(). Moult: ×1.26 a stage (Vol. 13 §102.1). The insect is ours."
 	_bug_line.add_theme_color_override("font_color", Color("#7dffb0") if int(ins.get("stage", -1)) >= 5 else DeepFieldTheme.MUTED)
 	_bug.queue_redraw()
 

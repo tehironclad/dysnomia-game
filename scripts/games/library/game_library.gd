@@ -23,8 +23,8 @@ const GROUPS := [
 	{"id": "fair", "title": "THE AFFECTION FAIR", "blurb": "Midway stalls and rides, out on the land."},
 	{"id": "sky", "title": "ROOF AND SKY", "blurb": "Golf off a roof, a jump off the tower."},
 	{"id": "pad", "title": "THE PAD", "blurb": "Vehicles and the rally round the territory."},
-	{"id": "hers", "title": "HER GAMES", "blurb": "Maria's engines, models, story and bears, played by hand."},
-	{"id": "site", "title": "ON HER SITE", "blurb": "Her ported games on enterdysnomia.com: a cabinet opens your browser."},
+	{"id": "hers", "title": "GAMES", "blurb": "Maria's engines, models, story and bears, played by hand."},
+	{"id": "site", "title": "ON SITE", "blurb": "Ported games on enterdysnomia.com: a cabinet opens your browser."},
 ]
 
 ## The fair's levels (FairSite.fair_tier of the Development tier), and the rides each brings (Funfair._build_rides).
@@ -66,16 +66,16 @@ static func entries() -> Array:
 		var by := "ours"
 		match id:
 			"ssang": by = "hers"
-			"ssang_two": by = "her keys · our match for two"
-			"atlas_duel": by = "her cards · our game"
+			"ssang_two": by = "the keys · our match for two"
+			"atlas_duel": by = "the cards · our game"
 			"bars_duel": by = "your bars · our game"
 		if cart:
-			by = "hers (her cartridge)"
+			by = "Maria's (the cartridge)"
 		out.append(_row(id, String(g["title"]), "arcade", String(g.get("blurb", "")), by, "arcade", "cab:" + id,
 			arcade_cost(), arcade_cost_more(), "hall" if cart else "", false, "%s cabinet" % cab))
 	for b in ArcadeCatalog.basins():
-		out.append(_row(String(b["id"]), String(b["title"]), "arcade", String(b.get("blurb", "")), "hers (her TAXON experiment)",
-			"arcade", "cab:" + String(b["id"]), arcade_cost(), arcade_cost_more() + " A paid run over the mark keeps her item and basin.", "hall", false, "Her Eight Basins cabinet"))
+		out.append(_row(String(b["id"]), String(b["title"]), "arcade", String(b.get("blurb", "")), "Maria's (the TAXON experiment)",
+			"arcade", "cab:" + String(b["id"]), arcade_cost(), arcade_cost_more() + " A paid run over the mark keeps the item and basin.", "hall", false, "Eight Basins cabinet"))
 	# Tables (first person, practice free; a wager is the players' own, honour-bound).
 	var wager := "Free. A wager is the players' own, honour-bound and checked by Transfer logs (up to %s)." % Prices.text(Prices.WAGER_MAX)
 	out.append(_row("pool", "Eight-ball pool", "tables", "Sit at the table in first person: aim, set the power, strike. Integer physics, the same shot on every machine.",
@@ -112,32 +112,32 @@ static func entries() -> Array:
 	out.append(_row("rally", "Regolith Rally", "pad", "Drive through the arch, then every checkpoint beam round the four quarters and home. Your best drives beside you as a ghost.",
 		"ours", "", "rally", "free", "Free; nothing on chain. Your best times stay on this computer.", "", true, "the start arch past the pad"))
 	# Her games.
-	out.append(_row("engine", "Her engine house", "hers", "Maria's seven engines and her interlock table: stoke, feed, run one. A paid run writes her ledger and posts it for the room's board.",
-		"her engines · our game", "", "engine", "free", "Practice free. A scored run for the room's board: %s." % Prices.play_text(), "", true, "the engine house, east quarter"))
-	out.append(_row("bog", "Keep her Cedar Bog", "hers", "Her Cedar Bog Lake model run by hand: keep its plants and animals alive through a year.",
-		"her model · our game", "", "bog", "free", "Free; your best stays on this computer.", "", true, "her bog's Sun station"))
-	out.append(_row("bog_case", "Her combined case", "hers", "Her GASP IV loop on her Cedar Bog: your stocking interval and spray threshold, one model year, her measures.",
-		"her model · our aim", "", "bog_case", "free", "Free; your best stays on this computer.", "", true, "the lectern at her bog's Sun station"))
-	out.append(_row("summits", "Her trigrams' summits", "hers", "Climb to the cairn on each range's top: her trigrams, raised from this QING's own hexagram. A page of her Specimen Book.",
-		"hers", "", "summits", "free", "Free: a walk. What you find goes in her Specimen Book on this computer.", "", true, "the ranges' tops"))
-	out.append(_row("moniac", "Her MONIAC by hand", "hers", "Under the Void's glass: work her MONIAC's valves until her chambers stand at their heads.",
-		"her machine · our game", "void", "moniac", "free", "Free; nothing posted.", "", true, "the Void · the deck under her Antikythera (the lift)"))
-	out.append(_row("court", "Her Court's dance", "hers", "Her five clockwork stuffed bears: wind them, hear the Judge's Beat, dance.",
-		"hers", "void", "court", "free", "Free. Her singers are wound by your real Beat holdings, read from the chain.", "", true, "the Void · her Auncient Court"))
-	out.append(_row("breeder", "Her DNA breeder", "hers", "Two lines said in a room are the parents: fight for one in her dust arena, and the child (a story from both lines' words) gets her bear and her sigil. Her Life mode too.",
-		"hers", "void", "breeder", "free", "Free; nothing on chain unless you post the child as your line. A child stays on this computer (/breed in any room).", "", true, "the Void · her Auncient Court"))
-	out.append(_row("growl", "Her Growl Teacher", "hers", "Her nine growl lessons at her Court: hear each target, tune a growl with her sliders until her match reaches 92 %. Your bear can growl what it learns.",
-		"hers", "void", "growl", "free", "Free; nothing on chain. A pass stays on this computer (/growl anywhere).", "", true, "the Void · her Auncient Court"))
-	out.append(_row("seven_colours", "The Seven Colours", "hers", "Her parser story at the Void's terminal: type where to go and what to do.",
+	out.append(_row("engine", "Engine house", "hers", "Maria's seven engines and the interlock table: stoke, feed, run one. A paid run writes the ledger and posts it for the room's board.",
+		"the engines · our game", "", "engine", "free", "Practice free. A scored run for the room's board: %s." % Prices.play_text(), "", true, "the engine house, east quarter"))
+	out.append(_row("bog", "Keep the Cedar Bog", "hers", "Cedar Bog Lake model run by hand: keep its plants and animals alive through a year.",
+		"the model · our game", "", "bog", "free", "Free; your best stays on this computer.", "", true, "the bog's Sun station"))
+	out.append(_row("bog_case", "Combined case", "hers", "GASP IV loop on the Cedar Bog: your stocking interval and spray threshold, one model year, the measures.",
+		"the model · our aim", "", "bog_case", "free", "Free; your best stays on this computer.", "", true, "the lectern at the bog's Sun station"))
+	out.append(_row("summits", "Trigrams' summits", "hers", "Climb to the cairn on each range's top: the trigrams, raised from this QING's own hexagram. A page of the Specimen Book.",
+		"hers", "", "summits", "free", "Free: a walk. What you find goes in the Specimen Book on this computer.", "", true, "the ranges' tops"))
+	out.append(_row("moniac", "MONIAC by hand", "hers", "Under the Void's glass: work the MONIAC's valves until the chambers stand at their heads.",
+		"the machine · our game", "void", "moniac", "free", "Free; nothing posted.", "", true, "the Void · the deck under the Antikythera (the lift)"))
+	out.append(_row("court", "Court's dance", "hers", "Five clockwork stuffed bears: wind them, hear the Judge's Beat, dance.",
+		"hers", "void", "court", "free", "Free. The singers are wound by your real Beat holdings, read from the chain.", "", true, "the Void · the Auncient Court"))
+	out.append(_row("breeder", "DNA breeder", "hers", "Two lines said in a room are the parents: fight for one in the dust arena, and the child (a story from both lines' words) gets the bear and the sigil. Life mode too.",
+		"hers", "void", "breeder", "free", "Free; nothing on chain unless you post the child as your line. A child stays on this computer (/breed in any room).", "", true, "the Void · the Auncient Court"))
+	out.append(_row("growl", "Growl Teacher", "hers", "Nine growl lessons at the Court: hear each target, tune a growl with the sliders until the match reaches 92 %. Your bear can growl what it learns.",
+		"hers", "void", "growl", "free", "Free; nothing on chain. A pass stays on this computer (/growl anywhere).", "", true, "the Void · the Auncient Court"))
+	out.append(_row("seven_colours", "The Seven Colours", "hers", "Parser story at the Void's terminal: type where to go and what to do.",
 		"hers", "void", "terminal", "free", "Free. The windows show what the chain says, \"—\" where it is unread.", "", true, "the Void · the terminal"))
-	out.append(_row("tournament", "Her bear tournament", "hers", "Up to eight bears in a bracket, settled by bar cards and the draw block's hash; the house is her Court.",
-		"her bears · our bracket", "arena", "desk", "free", "Free. The bracket posts as one room line (gas only), and anyone can replay it.", "", true, "the arena · the stage desk"))
-	out.append(_row("nym", "Nym, her acronym game", "hers", "Her libStrings deals 2–6 letters at a round's block, the same for everyone; answer with a phrase whose words spell them. Her CheckAcronym judges every answer.",
+	out.append(_row("tournament", "Bear tournament", "hers", "Up to eight bears in a bracket, settled by bar cards and the draw block's hash; the house is the Court.",
+		"the bears · our bracket", "arena", "desk", "free", "Free. The bracket posts as one room line (gas only), and anyone can replay it.", "", true, "the arena · the stage desk"))
+	out.append(_row("nym", "Nym, the acronym game", "hers", "libStrings deals 2–6 letters at a round's block, the same for everyone; answer with a phrase whose words spell them. CheckAcronym judges every answer.",
 		"hers", "", "nym", "free", "Free to play. An answer is a room line on chain (gas only); nothing is paid or minted.", "", true,
 		"the Room's door at the Core (/nym anywhere with a room)"))
 	# Her site's games (open the browser at the constant site).
 	for s in ArcadeCatalog.site():
-		out.append(_row(String(s["id"]), String(s["title"]), "site", String(s.get("blurb", "")), "hers (on her site)", "arcade", "cab:" + String(s["id"]),
+		out.append(_row(String(s["id"]), String(s["title"]), "site", String(s.get("blurb", "")), "Maria's (on the site)", "arcade", "cab:" + String(s["id"]),
 			"free", "Free: the cabinet opens %s in your browser." % ArcadeCatalog.SITE_BASE.trim_prefix("https://"), "hall", true, "On the Site cabinet"))
 	return out
 
