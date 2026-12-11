@@ -68,6 +68,8 @@ func _init(record: Dictionary = {}) -> void:
 		"ssang":
 			m["game"] = null  # played on each machine (SsangNetRun); the log holds its finals
 			m["finals"] = [[], []]
+			m["seasons"] = [[], []]
+			m["season"] = -1  # the ladder's season (WP 23.5): both machines read the same block, or -1
 		_:
 			m["game"] = Duel21.new()
 	if m["status"] == "playing":
@@ -318,6 +320,19 @@ func apply(e: Dictionary, block: Dictionary = {}) -> Dictionary:
 				m["events"].append("push: " + g.why)
 			else:
 				_finish(g.winner, t, g.why)
+		return {"ok": true}
+	if m["kind"] == "ssang" and op == "season" and a.size() == 2:
+		if not (m["seasons"][who] as Array).is_empty():
+			return {"ok": false, "why": "season already given"}
+		m["seasons"][who] = [int(a[0]), int(a[1])]
+		var s0: Array = m["seasons"][0]
+		var s1: Array = m["seasons"][1]
+		if not s0.is_empty() and not s1.is_empty():
+			if s0 == s1 and int(s0[0]) >= 0:
+				m["season"] = int(s0[0])
+				m["events"].append("season %d (block …%05d)" % [int(s0[0]), int(s0[1])])
+			else:
+				m["events"].append("the two machines read different seasons: this match counts on no ladder")
 		return {"ok": true}
 	if m["kind"] == "ssang" and op == "final" and a.size() == 4:
 		if not (m["finals"][who] as Array).is_empty():

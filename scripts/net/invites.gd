@@ -52,6 +52,7 @@ var _check_at := {}
 var _checking := {}
 var _ended_note := {}
 var _result_sent := {}
+var _season_sent := {}  # Ssang matches whose season this machine posted (WP 23.5)
 var _taken := {}
 var _sat := {}
 var _bound := false
@@ -99,7 +100,54 @@ func _bind() -> void:
 		c.signer = func(message: String) -> String: return EthSign.sign_personal(message, key)
 
 
-# --- Ssang's keys (WP 23.4) ---------------------------------------------------------------------
+# --- Ssang's keys (WP 23.4) and its season (WP 23.5) ----------------------------------------------
+
+## Reads the first block at or after the match opened and posts its season (the ladder's; SsangLadder). Once per
+## match; never when this machine's season move is already in the log; nothing when the block can't be read ("—").
+func _post_season(id: String) -> void:
+	var nm: NetMatch = matches.get(id)
+	if nm == null or _season_sent.has(id):
+		return
+	var mine := nm.index_of(me())
+	for e in nm.rec["log"]:
+		if NetProto.int_of(e.get("by", -1)) == mine and NetProto.str_of(e.get("op", "")) == "season":
+			_season_sent[id] = true
+			return
+	_season_sent[id] = true
+	var b: Dictionary = await BlockClock.first_at(NetMatch.anchor_of(NetProto.int_of(nm.rec.get("created", 0))))
+	if not b.get("ok", false):
+		nm.m["season_note"] = "the season's block can't be read: —"
+		match_changed.emit(id)
+		return
+	nm.m["season_block"] = NetProto.int_of(b.get("number", -1))
+	send_move(id, "season", SsangLadder.season_args(int(nm.m["season_block"])))
+	match_changed.emit(id)
+
+
+## This season's Ssang ladder (and the last one's champion) from the game server: {ok, season, rows, you, …, last} or
+## {ok: false, error}. `season` < 0 = the season of the head block.
+func ladder(season: int = -1) -> Dictionary:
+	var net := get_node_or_null("/root/Net")
+	if net == null or not net.is_online():
+		return {"ok": false, "error": "offline: the ladder is kept by the game server"}
+	if not net.client.features.has("ladder"):
+		return {"ok": false, "error": "this game server keeps no Ssang ladder"}
+	if season < 0:
+		var head: int = await Chain.refresh_head()
+		if head < 0:
+			return {"ok": false, "error": "the head block can't be read: —"}
+		season = Season.index(head)
+	var raw: Dictionary = await net.top("ssang:%d" % season, 10)
+	if not raw.get("ok", false):
+		return {"ok": false, "error": NetProto.str_of(raw.get("error", "—"))}
+	var r := SsangLadder.clean_answer(raw)
+	r["ok"] = true
+	r["season"] = season
+	var last: Dictionary = await net.top("ssang:%d" % (season - 1), 1) if season > 0 else {}
+	var lrows: Array = SsangLadder.clean_answer(last)["rows"] if last.get("ok", false) else []
+	r["last"] = lrows[0] if not lrows.is_empty() and int(lrows[0]["rank"]) == 1 else {}
+	r["last_season"] = season - 1
+	return r
 
 ## The other player's keys wait here until the game's overlay takes them (they may come before you walk in).
 func _on_ssang_keys(body: Dictionary) -> void:
@@ -598,6 +646,8 @@ func _on_match(rec: Dictionary) -> void:
 		nm.m["agreed"] = true
 	match_changed.emit(id)
 	_replay(id)
+	if nm.m["kind"] == "ssang" and st == "live" and nm.index_of(me()) >= 0:
+		_post_season(id)
 	if fresh and st == "live" and nm.index_of(me()) >= 0:
 		var age := Time.get_unix_time_from_system() * 1000.0 - NetProto.num_of(rec.get("created", 0))
 		if age < AUTO_TAKE_S * 1000.0 and not _taken.has(id):

@@ -542,6 +542,10 @@
   `quantised`, stepped by it; `final` = [pts, pts, steps, digest]) + `NetSsang` (C 83 / S 124, relayed, never kept) →
   `SsangNetPanel` (`GamesPlace.open_ssang`). Bots `net_bot.gd -- --game=ssang --play`; shots `--ssang-net=play|wait|over`
   (arcade, PREVIEW), `--invite=ssang` (live, with `--net-url`).
+  The ladder (WP 23.5, LEARNINGS §147, SERVER.md §8k): `SsangLadder` (pure: `outcome` = both `season` moves equal (the first
+  block ≥ the match's opening, `Invites._post_season`) + equal finals or a concession; Elo from 1,000, ranked after 3, a pair's
+  first 5 a season) kept by the game server (`ssang_ladder.json`, C_LB_TOP "ssang:<season>", feature "ladder", event `ladder`)
+  → `SsangLadderPanel` (`/ladder`, the overlay, the notification panel). Bots `--ladder`, `--ladder-only`; shot `--ssang-ladder`.
 - Keeping lamps (WP 23.2, LEARNINGS §144): `KeepingLamps` (pure: eight acts, each lit by the block of your last one; lit ≤ 1 day,
   warm ≤ 3, fading ≤ 7, embers; cold = read and none; "—" unread; no penalty) + `KeepingRead` (≈ 30 days of your YUE mints, CHOA
   Transfers to your YUE + their receipts, Fornax/AFFECTION from you; a Beat, the journey and the book from this computer) →

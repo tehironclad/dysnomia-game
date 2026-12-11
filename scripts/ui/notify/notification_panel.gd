@@ -264,7 +264,17 @@ func _build_panel(root: Control) -> void:
 	col.add_child(_away)
 	_refresh_away()
 	col.add_child(HSeparator.new())
-	_label(col, "INVITE A PLAYER ONLINE", "DisplayLabel", 13, DeepFieldTheme.ICE)
+	var inv_head := HBoxContainer.new()
+	col.add_child(inv_head)
+	var inv_l := _label(inv_head, "INVITE A PLAYER ONLINE", "DisplayLabel", 13, DeepFieldTheme.ICE)
+	inv_l.custom_minimum_size = Vector2.ZERO
+	inv_l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var lad := Button.new()  # WP 23.5: the season's Ssang ladder (the game server's)
+	lad.text = "Ssang ladder…"
+	lad.focus_mode = Control.FOCUS_NONE
+	lad.add_theme_font_size_override("font_size", DeepFieldTheme.FS_CAPTION)
+	lad.pressed.connect(func(): SsangLadderPanel.open_for(get_tree()))
+	inv_head.add_child(lad)
 	var row := HFlowContainer.new()  # the games, the stake and Refresh wrap inside the panel
 	row.add_theme_constant_override("h_separation", 6)
 	row.add_theme_constant_override("v_separation", 6)

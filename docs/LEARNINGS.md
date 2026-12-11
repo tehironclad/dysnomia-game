@@ -5282,3 +5282,30 @@ Zorse's trap (A, ←, S, Space). Two legs, roles swapped, the same scoring (`Ssa
 - **Shots:** `--scene=res://scenes/places/arcade_place.tscn --ssang-net=play|wait|over` (PREVIEW: her demo plays the other
   machine on this one, nothing sent); live: `--net-url=ws://… --net-key=<test key> --session=<its wallet> --invite=ssang` with
   a bot inviting that wallet.
+
+## 147. The Ssang ladder (2026-12-11, WP 23.5)
+
+Ssang for two over the game server (§146) now has a ladder each season: a rating to climb against other players and a
+champion when the season ends. The rules are ours (`SsangLadder`, pure); the game server keeps it.
+
+- **The season of a match:** `Season.index` of the first block at or after the match opened (`NetMatch.anchor_of`, the
+  cards' deal rule). Each machine reads that block (`Invites._post_season`, `BlockClock.first_at`) and posts the move
+  `season` [index, block mod 100,000]. The match counts only when both posted the same; a machine that can't read the
+  block posts nothing and the match counts on no ladder ("—", never a guess).
+- **What counts** (`SsangLadder.outcome`, run by the server on a result both machines agreed on, C_RESULT): both `final`
+  moves equal with no drift (the points decide; equal = a draw), or a concession. No result, a dispute or an abandoned
+  game counts for nobody; nor does an agreed winner that isn't the log's.
+- **The rating:** Elo, everyone starting a season at 1,000, K = 32, zero-sum (`delta`): beating a stronger player is worth
+  more; a draw lifts the lower rating. Ranked after 3 matches in the season; ties by wins, then the earlier last match.
+  Only a pair's first 5 matches a season move ratings (later ones still count as played): farming a friend runs dry.
+- **The champion:** a season's first ranked row once it has ended (the client knows the head: `Invites.ladder` reads this
+  season and the last one's champion). The server's event `ladder` ("X went top of the Ssang ladder (season 282): rating
+  1,048") when the season's #1 changes, in the activity feed.
+- **Kept:** `<data>/ssang_ladder.json` (the last 12 seasons, written when a match is added and every 10 s). Read with
+  `C_LB_TOP {board: "ssang:<season>"}` → `S_LB {rows, you, players, ranked, min}` (feature "ladder"; SERVER.md §8k);
+  every client cleans the answer (`SsangLadder.clean_answer`). Names are the chain's (`Invites.display`).
+- **Where:** `/ladder` (`SsangLadderPanel`), the Ssang overlay's "The ladder…" and its season line, the notification panel's
+  "Ssang ladder…". Nothing is on chain, paid or awarded: it is the server's count of matches both machines agreed on.
+- **Checks:** `tests/test_ssang_ladder.gd`; end to end: a server and `net_bot.gd` pairs (`--accept --play` against
+  `--invite=<wallet> --game=ssang --play --ladder`), three matches, then the board; `net_bot.gd -- --ladder-only` prints it.
+  Shot: `screenshot.gd -- --net-url=ws://… --net-key=<test key> --session=<its wallet> --ssang-ladder`.

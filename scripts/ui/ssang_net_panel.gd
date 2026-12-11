@@ -107,6 +107,7 @@ func _init() -> void:
 	_verdict.add_theme_color_override("font_color", Color("#ffe3a3"))
 	side.add_child(_verdict)
 	_concede_b = _button(side, "Concede", _concede)
+	_button(side, "The ladder…", func(): SsangLadderPanel.open_for(get_tree()))  # WP 23.5: this season's ratings
 	_foot = _caption(v, DeepFieldTheme.MUTED)
 	_foot.custom_minimum_size = Vector2(SCREEN.x + 334, 0)
 	_foot.text = "Her keys: D jets the Turtle (her 32), A opens the Zorse's trap (her 30). Here you hold ONE key: your role's. " \
@@ -212,7 +213,14 @@ func _on_match(id: String) -> void:
 	var m := Invites.match_dict(id)
 	if m.is_empty():
 		return
-	_sub.text = "#%s · %s vs %s · over the game server" % [id, Invites.display(m["players"][0]), Invites.display(m["players"][1])]
+	var season := "season: reading its block…"  # WP 23.5: the ladder's season, as both machines read it
+	if int(m.get("season", -1)) >= 0:
+		season = "for the ladder: %s" % Season.label_known(int(m["season"]) * Season.SEASON_BLOCKS)
+	elif String(m.get("season_note", "")) != "":
+		season = String(m["season_note"]) + " (this match counts on no ladder)"
+	elif (m.get("seasons", [[], []]) as Array).all(func(x): return not (x as Array).is_empty()):
+		season = "the two machines read different seasons: this match counts on no ladder"
+	_sub.text = "#%s · %s vs %s · %s" % [id, Invites.display(m["players"][0]), Invites.display(m["players"][1]), season]
 
 
 func _name(i: int) -> String:

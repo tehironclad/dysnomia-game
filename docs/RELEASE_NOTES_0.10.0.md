@@ -72,6 +72,11 @@ Every town on the moon rises through tiers as its players' Su add up. This relea
   at your own computer with one key: your role's. The game waits for both players' keys before every step, so both
   computers play the same match. If the two games ever drift apart, the match ends with no result. It's played for the
   score; there's no stake. To leave, press Esc twice, which concedes.
+- **A ladder each season:** every match played online counts toward that season's Ssang ladder if both computers agree
+  on the result, or if someone concedes. Everyone starts the season at a rating of 1,000. Beating a stronger player
+  gains you more. You're ranked once you've played 3 matches. Whoever is #1 when the season ends is its champion. Open
+  it with `/ladder`, from the Ssang screen, or from the notification panel. Only your first 5 matches against the same
+  player in a season change your ratings.
 
 ## Keeping lamps
 

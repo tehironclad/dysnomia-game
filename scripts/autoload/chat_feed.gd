@@ -351,6 +351,9 @@ func run_verb(text: String) -> String:
 		if em == null or not em.has_method("pat"):
 			return "Nobody to pat here."
 		return "You pat %s." % ("them" if String(em.call("pat")) == BearWake.PAT_BEAR else "your sewn heart")
+	if said == "/ladder":  # WP 23.5: this season's Ssang ladder (the game server's), anywhere
+		SsangLadderPanel.open_for.call_deferred(get_tree())
+		return ""
 	if said == "/lamps" or said == "/lamp":  # WP 23.2: your keeping lamps, anywhere
 		KeepingPanel.open_for.call_deferred(get_tree())
 		return ""

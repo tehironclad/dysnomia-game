@@ -12,7 +12,9 @@ extends SceneTree
 ##                    hits below --hit-below=15 then stands (cards read their blocks from the chain)
 ##       [--concede-after=N]  concede after N of its own game moves (0 = never)
 ##                    Ssang for two (--game=ssang, WP 23.4): plays its role with her demo's keys over the lockstep
-##                    (SsangNetRun, NetSsang), posts its "final", prints both ends; [--ssang-mute] sends no keys (a stall)
+##                    (SsangNetRun, NetSsang), posts its "final", prints both ends; [--ssang-mute] sends no keys (a stall);
+##                    it posts the match's season (the first block at or after it opened, WP 23.5) and, with
+##                    [--ladder], prints that season's Ssang ladder after each match ([--ladder-only]: print it and stop)
 ## It replays each game with NetMatch, like the game, and reports its result to the server.
 ## Names and the activity feed (NetEvents):
 ##       [--guest]          stay a guest (no sign-in): others must see "guest"
@@ -62,6 +64,8 @@ var hit_below := 15
 var concede_after := 0
 var ssang_runs := {}  # match id → its SsangNetRun (WP 23.4)
 var ssang_mute := false
+var ladder_print := false
+var ladder_only := false
 var acting := {}
 var stake_sent := {}
 
@@ -123,6 +127,8 @@ func _run() -> void:
 			"accept": accept = true
 			"play": play = true
 			"ssang-mute": ssang_mute = true
+			"ladder": ladder_print = true
+			"ladder-only": ladder_only = true
 			"hit-below": hit_below = int(v)
 			"concede-after": concede_after = int(v)
 			"guest": guest = true
@@ -175,6 +181,10 @@ func _run() -> void:
 			await process_frame
 		print("[bot] signed in as ", c.wallet)
 	c.join(qing, {"name": nm if not guest else "", "head": head, "acc": [], "body": "male"})
+	if ladder_only:
+		await _print_ladder()
+		quit()
+		return
 	if daily > 0:
 		await _daily(daily, key)
 	if after_peer:
@@ -594,6 +604,40 @@ func _act(id: String) -> void:
 
 
 
+## The match's season: the first block at or after it opened (as the game's Invites._post_season), posted as a move.
+func _post_season(id: String) -> void:
+	var n: NetMatch = nms.get(id)
+	if n == null:
+		return
+	var b: Dictionary = await load("res://scripts/net/block_clock.gd").first_at(NetMatch.anchor_of(int(n.rec.get("created", 0))))
+	if not b.get("ok", false):
+		print("[bot] %s: the season's block can't be read: — (no ladder for this match)" % id)
+		return
+	var blk := int(b["number"])
+	var args: Array = load("res://scripts/net/ssang_ladder.gd").season_args(blk)
+	c.send_move(id, "season", args)
+	print("[bot] %s: season %d (block %d)" % [id, args[0], blk])
+
+
+## Prints this season's Ssang ladder (C_LB_TOP "ssang:<season>"): the head block's season.
+func _print_ladder() -> void:
+	var head: Dictionary = await load("res://scripts/net/block_clock.gd").first_at(int(Time.get_unix_time_from_system()) - 30)
+	if not head.get("ok", false):
+		print("[bot] ladder: the head can't be read: —")
+		return
+	var season := int(head["number"]) / 100000
+	var r: Dictionary = await c.lb_top("ssang:%d" % season, 10)
+	if not r.get("ok", false):
+		print("[bot] ladder season %d: %s" % [season, r.get("error", "—")])
+		return
+	print("[bot] ladder season %d: %d players, %d ranked (after %d matches)" % [season, int(r.get("players", 0)), int(r.get("ranked", 0)), int(r.get("min", 0))])
+	for row in r.get("rows", []):
+		print("[bot]   %s %s · %d · %d–%d–%d (%d)" % [("%d." % int(row["rank"])) if int(row["rank"]) > 0 else "—", String(row["wallet"]),
+			int(row["rating"]), int(row["w"]), int(row["d"]), int(row["l"]), int(row["matches"])])
+	if r.get("you") is Dictionary and not (r["you"] as Dictionary).is_empty():
+		print("[bot]   you: rank %d, rating %d" % [int(r["you"]["rank"]), int(r["you"]["rating"])])
+
+
 ## Ssang for two over the game server: this bot's machine, her demo at its key, in lockstep with the other player's.
 func _play_ssang(id: String, me: int) -> void:
 	var run = load("res://scripts/arcade/ssang_net_run.gd").new(id, me)  # by path: its game's class reads autoloads
@@ -602,6 +646,7 @@ func _play_ssang(id: String, me: int) -> void:
 		if String(b["match"]) == id:
 			run.receive(b))
 	print("[bot] %s: Ssang for two, player %d (leg 1: %s)" % [id, me + 1, run.role()])
+	_post_season(id)
 	var last := Time.get_ticks_usec()
 	var leg := -1
 	var told_stall := false
@@ -625,6 +670,9 @@ func _play_ssang(id: String, me: int) -> void:
 	var mt = run.game.match_
 	print("[bot] %s: its game ended at step %d: %s · catches %d · final %s" % [id, run.ls.step, mt.verdict(), mt.log.size(), str(run.final_args)])
 	c.send_move(id, "final", run.final_args)
+	if ladder_print:
+		await create_timer(3.0).timeout  # both results in: the server has put it on the ladder
+		await _print_ladder()
 
 
 func _names() -> Node:

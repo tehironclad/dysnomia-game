@@ -78,6 +78,7 @@ var public_hosts: PackedStringArray = []
 var proxy_ip_param := ""
 
 var lb: Leaderboards
+var ladder: SsangLadder        # the Ssang ladder (WP 23.5): each season's ratings from agreed matches
 var daily: DailyServer         # the daily challenge (NetDaily): attempts, replays, its boards
 var weather: WeatherLog        # the week's weather, so far (WP 16.3): window hashes read from the chain, 7 days kept
 var weather_on := false        # server_main turns it on (a test server never reads the chain)
@@ -183,6 +184,7 @@ func start() -> bool:
 	lb.add_verifier("*fair:*", FairVerifier.verify)
 	lb.add_verifier("daily:*", DailyServer.refuse_plain)
 	daily = DailyServer.new(self, data_dir.path_join("daily.json"))
+	ladder = SsangLadder.new(data_dir.path_join("ssang_ladder.json"))
 	weather = WeatherLog.new(self, data_dir.path_join("weather_week.json"), weather_on)
 	_load_tokens()
 	_start_telegram()
@@ -210,6 +212,8 @@ func stop() -> void:
 	_tcp.stop()
 	if daily:
 		daily.stop()
+	if ladder:
+		ladder.save()
 	if weather:
 		weather.save()
 	if telegram:
@@ -302,6 +306,8 @@ func _process(delta: float) -> void:
 	if now - _save_at > 10.0:
 		_save_at = now
 		lb.save()
+		if ladder:
+			ladder.save()
 		_expire_tokens()
 		if _tokens_dirty:
 			_save_tokens()
@@ -562,6 +568,14 @@ func _handle(p: Peer, msg: PackedByteArray, now: float) -> void:
 				return
 			var b := NetProto.json_body(msg)
 			var board := Leaderboards.clean_board(NetProto.str_of(b.get("board", "")))
+			if SsangLadder.season_of_board(board) >= 0 and ladder:  # "ssang:<season>": the Ssang ladder (WP 23.5)
+				var lad := ladder.board(SsangLadder.season_of_board(board), NetProto.int_of(b.get("n", 10)), p.wallet)
+				lad["req"] = NetProto.int_of(b.get("req", 0))
+				lad["ok"] = true
+				lad["board"] = board
+				lad["error"] = ""
+				_send(p, NetProto.json_msg(NetProto.S_LB, lad))
+				return
 			if SeasonBoard.server_board(board) != {}:  # "<qing>/season:<game>": read from the room's lines (WP 15.8)
 				_season_top(p, NetProto.int_of(b.get("req", 0)), board, NetProto.int_of(b.get("n", 10)))
 				return
@@ -1462,6 +1476,24 @@ func _result(p: Peer, b: Dictionary) -> void:
 		var w0: int = 0 if wi == 2 else wi
 		_event({"k": "result", "w": pl[w0], "n": mr["names"][w0], "w2": pl[1 - w0], "n2": mr["names"][1 - w0], "game": mr["game"],
 			"stake": mr["stake"] if wi != 2 else "", "room": mr["room"], "push": wi == 2}, "signed")
+		if String(mr["game"]) == "ssang" and ladder:
+			_ladder_add(mr)
+
+
+## A Ssang match both machines agreed on goes on its season's ladder (SsangLadder.outcome says whether it counts).
+func _ladder_add(mr: Dictionary) -> void:
+	var o := SsangLadder.outcome(mr)
+	if not o["ok"]:
+		log_line("ladder: match %s not counted: %s" % [mr["id"], o["why"]])
+		return
+	var season := int(o["season"])
+	var top_before: Dictionary = ladder.champion(season)
+	var r := ladder.add(season, mr["players"], mr["names"], int(o["winner"]), _unix_ms())
+	ladder.save()
+	log_line("ladder: match %s season %d winner %d rated %s d %d" % [mr["id"], season, int(o["winner"]), str(r["rated"]), int(r["d"])])
+	var top: Dictionary = ladder.champion(season)
+	if not top.is_empty() and String(top["wallet"]) != String(top_before.get("wallet", "")):
+		_event({"k": "ladder", "w": top["wallet"], "n": top["name"], "board": "ssang:%d" % season, "score": int(top["rating"])}, "signed")
 
 
 ## Once a second: expire invites, abandon idle games, forget old ones.
@@ -1565,7 +1597,7 @@ func _event(ev: Dictionary, scope: String, room: String = "", except_id: int = -
 		_ev_wallet[subject] = b
 	# Games, results, records and joins have their own limits (invites, moves, scores): the
 	# per-subject bucket is for comings and goings, which a player could otherwise repeat.
-	var chatty := not String(ev.get("k", "")) in ["match", "result", "record", "join", "daily_record"]
+	var chatty := not String(ev.get("k", "")) in ["match", "result", "record", "join", "daily_record", "ladder"]
 	if not _ev_server.take(now) or (chatty and not b.take(now)):
 		stats["events_dropped"] = int(stats.get("events_dropped", 0)) + 1
 		return false

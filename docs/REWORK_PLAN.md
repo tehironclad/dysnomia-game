@@ -563,7 +563,7 @@ P19 [x] 19.1   (2026-12-09; her six lines = the six tiers, from the Whisper hear
 P20 [x] 20.1 [x] 20.2 [x] 20.3 [x] 20.4 [x] 20.5 [x] 20.6 [x] 20.7 [x] 20.8 [x] 20.9 [x] 20.10 [x] 20.11 [x] 20.12 [x] 20.13 [x] 20.14 [x] 20.15 [x] 20.16 [x]   (proposed 2026-12-09; what her files still hold: docs/DESIGN_GAPS_2026-12-09.md)
 P21 [ ] 21.0 [x] 21.1 [x] 21.2 [x] 21.3 [x] 21.4 [x] 21.5 [x] 21.6 [x] 21.7 [x] 21.8 [x] 21.9 [x]   (proposed 2026-12-09; the town rises, a motive from the chain: docs/DESIGN_SEASONS_2026-12-09.md)
 P22 [x] 22.1 [x] 22.2 [x] 22.3 [x] 22.4 [x] 22.5 [x]   (2026-12-10; one screen, one goal: the owner asked for fewer menus and a clear goal)
-P23 [ ] 23.1 [x] 23.2 [x] 23.3 [x] 23.4 [x] 23.5 [ ]   (2026-12-10; gameplay from her files, ranked by what it gives a player)
+P23 [ ] 23.1 [x] 23.2 [x] 23.3 [x] 23.4 [x] 23.5 [x] 23.6 [ ]   (2026-12-10; gameplay from her files, ranked by what it gives a player)
 MT  [x] plays minted, not spent   (2026-12-09, the user's call; LEARNINGS §115: a ticket = the wallet's AFFECTION.Upsilon(code, false), gas only)
 ```
 
@@ -1114,7 +1114,12 @@ Ranked by what each gives a player to aim for, win or lose (the motive-first rul
   lockstep with an 8-step input delay (`SsangLockstep`, keys over `NetSsang` C 83 / S 124), her physics snapped to a grid so
   two machines agree, a state number each second (drift = no result), both machines' `final` moves decide; no stake.
   `SsangNetPanel` at the arcade. *Gives:* the same game against a person who isn't in the room.
-- **23.5 The rest, when sourced** [ ]: her Cedar Bog's 999 days, the six thinkers' toys, a dichotomous key in the
+- **23.5 The Ssang ladder** [x] (LEARNINGS §147): each season's ratings for Ssang played online (Elo from 1,000, ranked
+  after 3 matches, a pair's first 5 a season count), kept by the game server from matches both machines agreed on (or a
+  concession); the season = the first block at or after the match opened, posted by both machines. `/ladder`, the overlay,
+  the notification panel; a feed line for a new #1; the champion when the season ends. *Gives:* a ladder to climb against
+  people, and a title each season.
+- **23.6 The rest, when sourced** [ ]: her Cedar Bog's 999 days, the six thinkers' toys, a dichotomous key in the
   Specimen Book, growl lessons, a breeding table as a keepsake. "A stop of the day from her 81" waits until its source
   is found again: the gaps doc names no file for it.
 

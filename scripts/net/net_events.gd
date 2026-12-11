@@ -34,7 +34,7 @@ const ROOF_FEATURE := "place_roof"
 const SIZES := {C_PLACE: 160, C_CLAIM: 160}
 
 ## What the server sends.
-const SERVER_KINDS := ["online", "offline", "arrive", "guest", "place", "match", "join", "result", "record", "claim", "daily_record"]
+const SERVER_KINDS := ["online", "offline", "arrive", "guest", "place", "match", "join", "result", "record", "claim", "daily_record", "ladder"]
 ## What a machine adds from its own chain reads (shown to that player only).
 const LOCAL_KINDS := ["fair", "hypobar", "paid", "rocket", "invite", "song", "gift"]  # gift: a receipt read here (Gift.proof)  # song: a request relayed to this room (NetJukebox)
 ## Places a player can say they walked into (PlaceBase kinds) and how a line names them.
@@ -240,6 +240,9 @@ static func format(ev: Dictionary, ctx: Dictionary = {}) -> String:
 		"daily_record":  # NetDaily: a replayed run took #1 on today's board
 			return "%s took #1 in the daily challenge (%s): %s%s" % [a, DailyChallenge.title_of(String(ev.get("game", ""))),
 				grouped(int(ev.get("score", 0))), " ✓ replayed" if ev.get("verified", false) else ""]
+		"ladder":  # WP 23.5: a new #1 on this season's Ssang ladder (matches both machines agreed on)
+			return "%s went top of the Ssang ladder (season %d): rating %s" % [a, maxi(0, SsangLadder.season_of_board(String(ev.get("board", "")))),
+				grouped(int(ev.get("score", 0)))]
 		"fair":
 			return "%s posted %s at %s" % [a, grouped(int(ev.get("score", 0))), game.call(String(ev.get("game", "")))]
 		"song":  # NetJukebox: a request to this room; words only (Settings · Music keeps the last few)
@@ -284,7 +287,7 @@ static func color_of(k: String) -> Color:
 			return Color("#ffd27a")
 		"gift":
 			return Color("#64e3a8")
-		"record", "fair", "daily_record":
+		"record", "fair", "daily_record", "ladder":
 			return Color("#ff9be6")
 		"claim", "rocket":
 			return Color("#ffb46b")

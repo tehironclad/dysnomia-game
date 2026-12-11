@@ -35,7 +35,7 @@ extends SceneTree
 ##       invite; seated: accept → the walk to the table → seated, the bot's first move replayed; play: then this
 ##       side's shot from the seat, through the server, rolling; result: accept,
 ##       confirm the stake, play to the end (this side stands), the panel over the table with the wager's
-##       chain check. ssang: accept the bot's Ssang for two (WP 23.4), walk in, play ~10 s of the match in
+##       chain check. [--ssang-ladder] (with --net-url: the Ssang ladder panel, read live; WP 23.5). ssang: accept the bot's Ssang for two (WP 23.4), walk in, play ~10 s of the match in
 ##       its overlay (this side's key = her demo's) against the bot's machine. Nothing is signed on chain or paid)
 ##       [--tg=dock|history|bar|tv --tg-text=…] (the Telegram bridge, with --net-url of a server pointed at
 ##       tools/tg_mock.gd: wait for its Telegram lines, then the chat dock's Telegram tab, its history, the bar in
@@ -99,6 +99,7 @@ var _field_filter: Array = []
 var _access := ""
 var _access_fee := ""
 var _invite := ""  # panel | seated | result
+var _ladder := false  # --ssang-ladder: the Ssang ladder panel, read live from --net-url (WP 23.5)
 var _activity := 0  # wait for this many activity feed lines (online play: --net-url + bots)
 var _update := ""  # the front door: preview the update notice for this version
 var _move := ""  # dolly | orbit | crane | pan: a camera move over the last --frames frames
@@ -221,6 +222,8 @@ func _initialize() -> void:
 			_activity = int(a.substr(11))
 		elif a.begins_with("--invite="):
 			_invite = a.substr(9)
+		elif a == "--ssang-ladder":
+			_ladder = true
 		elif a.begins_with("--daily="):
 			_daily = a.substr(8)
 			if _daily == "play":
@@ -566,6 +569,17 @@ func _run() -> void:
 			await process_frame
 	if _invite != "":
 		await _invite_preview()
+	if _ladder:  # WP 23.5: the ladder, read from the game server (online first, then the read)
+		var net = root.get_node("Net")
+		var tl := Time.get_ticks_msec()
+		while Time.get_ticks_msec() - tl < 60000 and not (net.is_online() and net.signed_wallet() != ""):
+			await process_frame
+		var lp = load("res://scripts/ui/ssang_ladder_panel.gd").open_for(self)
+		while Time.get_ticks_msec() - tl < 90000 and lp.state.is_empty():
+			await process_frame
+		print("[shot] ladder: ", JSON.stringify(lp.state).left(400))
+		for i in 20:
+			await process_frame
 	if _activity > 0:
 		await _activity_preview()
 	if _daily != "":

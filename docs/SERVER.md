@@ -731,3 +731,16 @@ COMMON_OPS + `final`, no stake) and an ordinary match record; only its keys go r
 - Checks: `tests/test_ssang_net.gd`; end to end: a server, then `net_bot.gd -- --url=ws://… --key=<k2> --accept --play` and
   `net_bot.gd -- --url=ws://… --key=<k1> --invite=<wallet of k2> --game=ssang --play` (each prints its leg changes, its
   final and the agreed result).
+
+## 8k. The Ssang ladder (for developers)
+
+WP 23.5 (LEARNINGS §147): the server keeps each season's Ssang ratings (`SsangLadder`, `<data>/ssang_ladder.json`, the
+last 12 seasons). The welcome lists `"ladder"`.
+- **In:** when a "ssang" match's result is agreed (C_RESULT from both), `GameServer._ladder_add` runs `SsangLadder.outcome`
+  over its log: both machines' `season` moves equal ([index, block mod 100,000], the first block at or after the match
+  opened), and both `final` moves equal without drift, or a concession. Anything else is logged ("ladder: match … not
+  counted: …") and changes nothing. A new #1 sends the event `ladder` {w, n, board: "ssang:<season>", score: rating}.
+- **Out:** `C_LB_TOP {req, board: "ssang:<season>", n}` → `S_LB {req, ok, board, season, rows: [{rank (0 = unranked),
+  wallet, name, rating, w, d, l, matches}], you (the asker's row, or {}), players, ranked, min}`. Guests may ask.
+- **Rules:** Elo from 1,000, K 32, zero-sum; ranked after 3 matches; only a pair's first 5 matches a season move ratings.
+- Checks: `tests/test_ssang_ladder.gd`; `net_bot.gd -- --url=… --key=… --ladder-only` prints this season's board.

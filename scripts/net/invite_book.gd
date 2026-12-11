@@ -30,7 +30,8 @@ const GAMES := {
 	"bars": {"title": "Bars Duel", "ops": ["pick"], "door": "arcade"},  # WP 17.4: your bars as your deck, BarsMatch
 	# WP 23.4: her Turtle and Zorse, one player each, in lockstep (SsangLockstep; keys over NetSsang, not the log).
 	# "final" = [points 0, points 1, steps, input digest, −1 = drifted]: each machine's end; for the score, never a stake.
-	"ssang": {"title": "Ssang for two", "ops": ["final"], "door": "arcade", "stake": false},
+	# "season" = [season index, block mod 100,000]: the first block at or after the match opened (the ladder, WP 23.5).
+	"ssang": {"title": "Ssang for two", "ops": ["final", "season"], "door": "arcade", "stake": false},
 }
 ## Moves every game takes: sit (I'm at the table), the stake confirmations,
 ## concede, and claim (the waiting player claims a game idle for NetMatch.IDLE_CLAIM_MS).
