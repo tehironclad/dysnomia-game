@@ -24,6 +24,8 @@ var drift := -1          ## the first checked step where the two numbers differe
 var hashes := [{}, {}]   ## step → number, each player's machine
 var _sent := DELAY       ## the first of my steps not sent yet
 var _hash_out: Array = []  ## [step, number] of mine not sent yet
+var own := {}            ## watching (me = -1): step → this machine's number, compared with the players'
+var watch_drift := -1    ## watching: the first checked step where this machine's game differs from the players'; -1 = none
 
 
 func _init(player: int = -1) -> void:
@@ -81,6 +83,8 @@ func incoming(who: int, from: int, s: String, h: Array = []) -> bool:
 			if st > 0 and st % CHECK == 0:
 				hashes[who][st] = int(e[1])
 				_compare(st)
+				if me < 0:
+					_compare_own(st)
 	return true
 
 
@@ -119,10 +123,27 @@ func advanced(state: int) -> void:
 		hashes[me][step] = state
 		_hash_out.append([step, state])
 		_compare(step)
+	else:
+		own[step] = state
+		_compare_own(step)
+	for k in own.keys():
+		if int(k) < step - CHECK * KEEP_HASHES:
+			own.erase(k)
 	for i in 2:
 		for k in (hashes[i] as Dictionary).keys():
 			if int(k) < step - CHECK * KEEP_HASHES:
 				(hashes[i] as Dictionary).erase(k)
+
+
+## Watching: this machine's number against either player's for the same step (they agree with each other, or `drift`).
+func _compare_own(st: int) -> void:
+	if not own.has(st):
+		return
+	for i in 2:
+		if hashes[i].has(st) and int(hashes[i][st]) != int(own[st]):
+			if watch_drift < 0 or st < watch_drift:
+				watch_drift = st
+			return
 
 
 func _compare(st: int) -> void:

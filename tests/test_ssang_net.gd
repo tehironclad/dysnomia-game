@@ -164,3 +164,70 @@ func test_alone_it_waits() -> void:
 		n += String(b["bits"]).length()
 	eq(n, SsangLockstep.DELAY, "its own keys, DELAY ahead, all sent")
 	r.game.free()
+
+
+## WP 23.6: a spectator who comes in at frame `join_at` gets the server's kept keys (NetSsang.keep / catch_up), then the
+## live ones; its machine replays both players' keys and must end exactly where the players do.
+func test_a_late_spectator_sees_the_same_match() -> void:
+	var id := "m3"
+	var runs := [SsangNetRun.new(id, 0), SsangNetRun.new(id, 1)]
+	var watcher: SsangNetRun = null
+	var store := {}
+	var wire: Array = []  # [deliver_at, to (0, 1, or 2 = the watcher), body]
+	var last_at := [0, 0, 0]
+	var join_at := 1500
+	var f := 0
+	while f < 30000 and not (runs[0].finished and runs[1].finished and watcher != null and watcher.finished):
+		f += 1
+		for i in 2:
+			var r: SsangNetRun = runs[i]
+			r.tick(1.0 / 60.0, r.demo_key, func(body):
+				var b: Dictionary = body.duplicate()
+				b["match"] = id
+				b["by"] = i
+				NetSsang.keep(store, id, i, int(b["from"]), String(b["bits"]))  # the server keeps it…
+				for to in [1 - i, 2]:  # …and passes it on, to the other player and (once there) to the watcher
+					if to == 2 and watcher == null:
+						continue
+					last_at[to] = maxi(int(last_at[to]), f + 5)
+					wire.append([last_at[to], to, b]))
+		if f == join_at:
+			watcher = SsangNetRun.new(id, -1)
+			var caught := 0
+			for m in NetSsang.catch_up(store, id):
+				var body := NetSsang.clean(NetProto.json_body(m))
+				check(watcher.receive(body), "the catch-up follows on")
+				caught += String(body["bits"]).length()
+			check(caught > 2 * 1000, "the watcher got both players' keys so far (%d)" % caught)
+		if watcher != null:
+			watcher.tick(1.0 / 60.0, func(): return false, func(_b): check(false, "a watcher sends nothing"))
+		var keep: Array = []
+		for w in wire:
+			if int(w[0]) <= f:
+				var to := int(w[1])
+				check((watcher if to == 2 else runs[to] as SsangNetRun).receive(w[2]), "in order")
+			else:
+				keep.append(w)
+		wire = keep
+	check(watcher != null and watcher.finished, "the spectator saw the end (%d frames)" % f)
+	eq(watcher.game.match_.pts, runs[0].game.match_.pts, "the same points as the players")
+	eq(watcher.ls.step, runs[0].ls.step, "the same last step")
+	eq(watcher.ls.watch_drift, -1, "its game never differed from the players'")
+	check(not watcher.catching_up(), "caught up")
+	for r in runs + [watcher]:
+		(r as SsangNetRun).game.free()
+
+
+func test_the_server_keeps_keys_in_order() -> void:
+	var store := {}
+	var d := SsangLockstep.DELAY
+	var none := "0".repeat(d)
+	NetSsang.keep(store, "x", 0, d, "0101")
+	NetSsang.keep(store, "x", 0, d + 2, "0111")  # an overlap adds only what is new
+	NetSsang.keep(store, "x", 0, d + 9, "1")     # a gap keeps nothing
+	NetSsang.keep(store, "x", 1, d, "1")
+	eq(store["x"], [none + "010111", none + "1"], "the first DELAY steps are no key, as every machine has them")
+	var msgs := NetSsang.catch_up(store, "x")
+	eq(msgs.size(), 2)
+	eq(NetSsang.clean(NetProto.json_body(msgs[0])), {"match": "x", "from": 0, "bits": none + "010111", "h": [], "by": 0})
+	eq(NetSsang.catch_up(store, "none"), [])

@@ -16,6 +16,8 @@ var _sum: Label
 var _rows: RichTextLabel
 var _last: Label
 var _status: Label
+var _live: VBoxContainer
+var _here := ""
 
 
 static func open_for(tree: SceneTree) -> SsangLadderPanel:
@@ -71,6 +73,9 @@ func _init() -> void:
 	_rows.add_theme_font_size_override("bold_font_size", DeepFieldTheme.FS_BODY)
 	v.add_child(_rows)
 	_last = _label(v, DeepFieldTheme.FS_SMALL, DeepFieldTheme.ICE)
+	_live = VBoxContainer.new()  # WP 23.6: Ssang matches being played in this QING now, each with Watch
+	_live.add_theme_constant_override("separation", 4)
+	v.add_child(_live)
 	_status = _label(v, DeepFieldTheme.FS_CAPTION, DeepFieldTheme.MUTED)
 	var bar := HBoxContainer.new()
 	bar.add_theme_constant_override("separation", 8)
@@ -109,6 +114,50 @@ func begin() -> void:
 	_refresh()
 	if not preview:
 		_read()
+		var gm := get_node_or_null("/root/GameManager")
+		_here = String(gm.territory_address).to_lower() if gm else ""
+		if _here != "":
+			Invites.tables_changed.connect(func(room): if room == _here: _refresh_live())
+			Invites.ask_tables(_here)
+	_refresh_live()
+
+
+## The live Ssang matches here that you don't play (NetWatch's tables): "A vs B · leg …" + Watch.
+static func live_rows(rows: Array, me: String) -> Array:
+	return rows.filter(func(r): return String(r.get("game", "")) == "ssang" and not (r.get("players", []) as Array).has(me))
+
+
+func _refresh_live() -> void:
+	for c in _live.get_children():
+		c.queue_free()
+	if preview or _here == "":
+		return
+	var rows := live_rows(Invites.tables.get(_here, []), Invites.me())
+	var head := _label(_live, DeepFieldTheme.FS_SMALL, Color("#ffe3a3"))
+	head.text = "PLAYING NOW HERE: %s" % ("nobody (invite a player online with N)" if rows.is_empty() else str(rows.size()))
+	for r in rows.slice(0, 4):
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 8)
+		_live.add_child(row)
+		var l := _label(row, DeepFieldTheme.FS_SMALL, DeepFieldTheme.ICE)
+		l.custom_minimum_size = Vector2.ZERO
+		l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		var pl: Array = r.get("players", ["", ""])
+		l.text = "#%s · %s vs %s · %d watching" % [r["id"], _name(String(pl[0])), _name(String(pl[1])), int(r.get("watchers", 0))]
+		var b := Button.new()
+		b.text = "Watch"
+		b.focus_mode = Control.FOCUS_NONE
+		var id := String(r["id"])
+		b.pressed.connect(func(): _watch(id))
+		row.add_child(b)
+
+
+func _watch(id: String) -> void:
+	var tree := get_tree()
+	close()
+	var why: String = await SsangNetPanel.watch_in(tree, id)
+	if why != "":
+		Invites.add_note("refused", "Couldn't watch #%s: %s" % [id, why], id)  # under the bell (N)
 
 
 ## Tools (PREVIEW): draw this answer as it is, nothing read.

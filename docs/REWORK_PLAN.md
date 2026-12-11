@@ -563,7 +563,7 @@ P19 [x] 19.1   (2026-12-09; her six lines = the six tiers, from the Whisper hear
 P20 [x] 20.1 [x] 20.2 [x] 20.3 [x] 20.4 [x] 20.5 [x] 20.6 [x] 20.7 [x] 20.8 [x] 20.9 [x] 20.10 [x] 20.11 [x] 20.12 [x] 20.13 [x] 20.14 [x] 20.15 [x] 20.16 [x]   (proposed 2026-12-09; what her files still hold: docs/DESIGN_GAPS_2026-12-09.md)
 P21 [ ] 21.0 [x] 21.1 [x] 21.2 [x] 21.3 [x] 21.4 [x] 21.5 [x] 21.6 [x] 21.7 [x] 21.8 [x] 21.9 [x]   (proposed 2026-12-09; the town rises, a motive from the chain: docs/DESIGN_SEASONS_2026-12-09.md)
 P22 [x] 22.1 [x] 22.2 [x] 22.3 [x] 22.4 [x] 22.5 [x]   (2026-12-10; one screen, one goal: the owner asked for fewer menus and a clear goal)
-P23 [ ] 23.1 [x] 23.2 [x] 23.3 [x] 23.4 [x] 23.5 [x] 23.6 [ ]   (2026-12-10; gameplay from her files, ranked by what it gives a player)
+P23 [ ] 23.1 [x] 23.2 [x] 23.3 [x] 23.4 [x] 23.5 [x] 23.6 [x] 23.7 [ ]   (2026-12-10; gameplay from her files, ranked by what it gives a player)
 MT  [x] plays minted, not spent   (2026-12-09, the user's call; LEARNINGS §115: a ticket = the wallet's AFFECTION.Upsilon(code, false), gas only)
 ```
 
@@ -1119,7 +1119,10 @@ Ranked by what each gives a player to aim for, win or lose (the motive-first rul
   concession); the season = the first block at or after the match opened, posted by both machines. `/ladder`, the overlay,
   the notification panel; a feed line for a new #1; the champion when the season ends; on the site (`/ssang#ladder`, the
   download page's strip, `/api/game-live?ladder=now`). *Gives:* a ladder to climb against people, and a title each season.
-- **23.6 The rest, when sourced** [ ]: her Cedar Bog's 999 days, the six thinkers' toys, a dichotomous key in the
+- **23.6 Watching Ssang** [x] (LEARNINGS §148): the server keeps a live match's keys and passes them to its watchers (a late
+  watcher gets the keys so far first); the watcher's machine replays both players' keys from step 0 and checks its game against
+  theirs. `/watch`, the ladder panel's PLAYING NOW HERE. *Gives:* matches to follow, and the ladder something to watch.
+- **23.7 The rest, when sourced** [ ]: her Cedar Bog's 999 days, the six thinkers' toys, a dichotomous key in the
   Specimen Book, growl lessons, a breeding table as a keepsake. "A stop of the day from her 81" waits until its source
   is found again: the gaps doc names no file for it.
 

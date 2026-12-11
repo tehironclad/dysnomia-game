@@ -9,6 +9,7 @@ extends RefCounted
 const GAME := "res://scripts/arcade/ssang_two.gd"
 const DT := 1.0 / 60.0
 const MAX_STEPS_A_TICK := 8  ## catching up after a stall: at most this many steps in one frame
+const WATCH_CATCH_UP := 600  ## watching: steps a frame while far behind (a late arrival replays the match so far)
 const STALL_S := 0.5         ## waiting this long for the other's keys is worth a line on screen
 
 var game: Node2D
@@ -44,6 +45,11 @@ func role() -> String:
 	return "pilot" if SsangMatch.pilot_of(int(game.match_.leg)) == me else "keeper"
 
 
+## True while a watcher replays the match so far (it is far behind the players).
+func catching_up() -> bool:
+	return me < 0 and ls.behind() > SsangLockstep.CHECK
+
+
 ## Real seconds passed; `local` () → bool reads my key (called once a step, DELAY ahead); `send` (body) passes my keys on.
 ## Returns the steps played.
 func tick(delta: float, local: Callable, send: Callable) -> int:
@@ -66,7 +72,8 @@ func tick(delta: float, local: Callable, send: Callable) -> int:
 		_play_one()
 		played += 1
 	# Behind the other machine (it ran on while this one stalled): catch up a little faster.
-	while not finished and played < MAX_STEPS_A_TICK and ls.ready() and ls.behind() > SsangLockstep.DELAY + 2:
+	var cap := WATCH_CATCH_UP if me < 0 and ls.behind() > SsangLockstep.CHECK else MAX_STEPS_A_TICK
+	while not finished and played < cap and ls.ready() and ls.behind() > SsangLockstep.DELAY + 2:
 		_play_one()
 		played += 1
 	if ls.drift >= 0 and not finished:

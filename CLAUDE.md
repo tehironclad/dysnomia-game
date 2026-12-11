@@ -547,6 +547,9 @@
   first 5 a season) kept by the game server (`ssang_ladder.json`, C_LB_TOP "ssang:<season>", feature "ladder", event `ladder`)
   → `SsangLadderPanel` (`/ladder`, the overlay, the notification panel). Bots `--ladder`, `--ladder-only`; shot `--ssang-ladder`.
   The site shows it (`/ssang#ladder`, `/api/game-live?ladder=now`, entropy-ai-pulse `lib/ssang-ladder.js`); names are the chain's only.
+  Watching (WP 23.6, LEARNINGS §148): the server keeps a live match's keys (`NetSsang.keep`/`catch_up`) and relays them to NetWatch's
+  watchers; `SsangNetRun(id, -1)` replays both (fast catch-up, `watch_drift`); `/watch`, the ladder panel's PLAYING NOW HERE →
+  `SsangNetPanel.watch_in`. Bot `--watch`; shot `--watch-ssang` (with `--net-url`).
 - Keeping lamps (WP 23.2, LEARNINGS §144): `KeepingLamps` (pure: eight acts, each lit by the block of your last one; lit ≤ 1 day,
   warm ≤ 3, fading ≤ 7, embers; cold = read and none; "—" unread; no penalty) + `KeepingRead` (≈ 30 days of your YUE mints, CHOA
   Transfers to your YUE + their receipts, Fornax/AFFECTION from you; a Beat, the journey and the book from this computer) →

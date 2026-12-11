@@ -78,6 +78,7 @@ var public_hosts: PackedStringArray = []
 var proxy_ip_param := ""
 
 var lb: Leaderboards
+var _ssang_keys := {}            # live Ssang match id → [player 0's keys, player 1's] ("0"/"1" a step), for spectators (WP 23.6)
 var ladder: SsangLadder        # the Ssang ladder (WP 23.5): each season's ratings from agreed matches
 var daily: DailyServer         # the daily challenge (NetDaily): attempts, replays, its boards
 var weather: WeatherLog        # the week's weather, so far (WP 16.3): window hashes read from the chain, 7 days kept
@@ -1221,6 +1222,8 @@ func _watch(p: Peer, raw: Dictionary) -> void:
 				return
 			_send(p, NetProto.json_msg(NetWatch.S_WATCH, {"watching": b["match"]}))
 			_send(p, NetProto.json_msg(NetProto.S_MATCH, {"match": mr}))  # the whole log: the watcher replays from the break
+			for m in NetSsang.catch_up(_ssang_keys, String(mr["id"])):  # Ssang (WP 23.6): both players' keys so far, then the live ones as they come
+				_send(p, m)
 		"unwatch":
 			watch.unwatch(p.id)
 			_send(p, NetProto.json_msg(NetWatch.S_WATCH, {"watching": ""}))
@@ -1439,7 +1442,10 @@ func _ssang(p: Peer, b: Dictionary) -> void:
 	c["match"] = mr["id"]
 	c["by"] = who
 	stats["ssang"] = int(stats.get("ssang", 0)) + 1
-	_to_wallets([mr["players"][1 - who]], NetProto.json_msg(NetSsang.S_SSANG, c))
+	NetSsang.keep(_ssang_keys, String(mr["id"]), who, int(c["from"]), String(c["bits"]))  # for spectators who come late (WP 23.6)
+	var msg := NetProto.json_msg(NetSsang.S_SSANG, c)
+	_to_wallets([mr["players"][1 - who]], msg)
+	_to_watchers(mr, msg)
 
 
 ## Each machine reports what its replay says; when both agree the game is over
@@ -1526,6 +1532,7 @@ func _housekeeping() -> void:
 		elif mr["status"] != "live" and now_ms - int(mr["last"]) > MATCH_KEEP_S * 1000:
 			matches.erase(id)
 			watch.forget_match(id)
+			_ssang_keys.erase(id)
 
 # ── bumps (NetBump) ─────────────────────────────────────────────────────────
 

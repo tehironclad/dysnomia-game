@@ -35,7 +35,7 @@ extends SceneTree
 ##       invite; seated: accept → the walk to the table → seated, the bot's first move replayed; play: then this
 ##       side's shot from the seat, through the server, rolling; result: accept,
 ##       confirm the stake, play to the end (this side stands), the panel over the table with the wager's
-##       chain check. [--ssang-ladder] (with --net-url: the Ssang ladder panel, read live; WP 23.5). ssang: accept the bot's Ssang for two (WP 23.4), walk in, play ~10 s of the match in
+##       chain check. [--watch-ssang] (with --net-url: watch the first live Ssang match here; WP 23.6). [--ssang-ladder] (with --net-url: the Ssang ladder panel, read live; WP 23.5). ssang: accept the bot's Ssang for two (WP 23.4), walk in, play ~10 s of the match in
 ##       its overlay (this side's key = her demo's) against the bot's machine. Nothing is signed on chain or paid)
 ##       [--tg=dock|history|bar|tv --tg-text=…] (the Telegram bridge, with --net-url of a server pointed at
 ##       tools/tg_mock.gd: wait for its Telegram lines, then the chat dock's Telegram tab, its history, the bar in
@@ -99,6 +99,7 @@ var _field_filter: Array = []
 var _access := ""
 var _access_fee := ""
 var _invite := ""  # panel | seated | result
+var _watch_ssang := false  # --watch-ssang: watch the first live Ssang match here (WP 23.6; with --net-url)
 var _ladder := false  # --ssang-ladder: the Ssang ladder panel, read live from --net-url (WP 23.5)
 var _activity := 0  # wait for this many activity feed lines (online play: --net-url + bots)
 var _update := ""  # the front door: preview the update notice for this version
@@ -224,6 +225,8 @@ func _initialize() -> void:
 			_invite = a.substr(9)
 		elif a == "--ssang-ladder":
 			_ladder = true
+		elif a == "--watch-ssang":
+			_watch_ssang = true
 		elif a.begins_with("--daily="):
 			_daily = a.substr(8)
 			if _daily == "play":
@@ -569,6 +572,25 @@ func _run() -> void:
 			await process_frame
 	if _invite != "":
 		await _invite_preview()
+	if _watch_ssang:  # WP 23.6: the first live Ssang match here, watched (the server's catch-up, then the live keys)
+		var net2 = root.get_node("Net")
+		var inv = root.get_node("Invites")
+		var gm = root.get_node("GameManager")
+		var tw := Time.get_ticks_msec()
+		var rows: Array = []
+		while Time.get_ticks_msec() - tw < 90000 and rows.is_empty():
+			if net2.is_online() and Engine.get_process_frames() % 120 == 0:
+				inv.ask_tables(String(gm.territory_address))
+			rows = load("res://scripts/ui/ssang_ladder_panel.gd").live_rows(inv.tables.get(String(gm.territory_address).to_lower(), []), inv.me())
+			await process_frame
+		if rows.is_empty():
+			print("[shot] watch-ssang: no live Ssang match here")
+		else:
+			var why: String = await load("res://scripts/ui/ssang_net_panel.gd").watch_in(self, String(rows[0]["id"]))
+			var pnl = root.get_node_or_null("SsangWatchLayer")
+			while why == "" and pnl != null and Time.get_ticks_msec() - tw < 150000 and (pnl.run == null or pnl.run.catching_up() or pnl.run.ls.step < 200):
+				await process_frame
+			print("[shot] watch-ssang: %s" % (why if why != "" else "step %d, pts %s, catching up %s" % [pnl.run.ls.step, str(pnl.run.game.match_.pts), str(pnl.run.catching_up())]))
 	if _ladder:  # WP 23.5: the ladder, read from the game server (online first, then the read)
 		var net = root.get_node("Net")
 		var tl := Time.get_ticks_msec()

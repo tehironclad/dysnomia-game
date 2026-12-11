@@ -34,7 +34,8 @@ extends SceneTree
 ##                          .csv beside it (arrival unix ms, sender id, seq) for latency / loss / jitter
 ##       [--stats]          print its byte counters every 10 s and at the end
 ## Spectators (NetWatch, docs/SERVER.md §8g):
-##       [--watch]          ask for this QING's live tables every 3 s and watch the first game it sees (prints its moves)
+##       [--watch]          ask for this QING's live tables every 3 s and watch the first game it sees (prints its moves;
+##                          a Ssang match: replays both players' keys from step 0 and prints where it ends)
 ##       [--queue=pool|cards]  wait in that table's line (prints its place and any offer of the seat)
 ##       [--take-offer]     on an offer, invite the first player it names (an ordinary invite)
 ## The party's pull (NetParty C_PARTY_FINDS, docs/SERVER.md §8f):
@@ -486,6 +487,8 @@ func _on_match(rec: Dictionary) -> void:
 			c.send_move(id, "sit")
 			if String(rec["game"]) == "ssang":
 				_play_ssang(id, n.index_of(c.wallet))
+		elif n.index_of(c.wallet) < 0 and String(rec["game"]) == "ssang":
+			_watch_ssang(id)  # WP 23.6: a Ssang match it watches: replay both players' keys from step 0
 	else:
 		var mine: Array = n.rec["log"]
 		var theirs: Array = rec.get("log", [])
@@ -636,6 +639,31 @@ func _print_ladder() -> void:
 			int(row["rating"]), int(row["w"]), int(row["d"]), int(row["l"]), int(row["matches"])])
 	if r.get("you") is Dictionary and not (r["you"] as Dictionary).is_empty():
 		print("[bot]   you: rank %d, rating %d" % [int(r["you"]["rank"]), int(r["you"]["rating"])])
+
+
+## Watching a Ssang match: a watcher's SsangNetRun fed the server's catch-up and then the live keys; prints its end.
+func _watch_ssang(id: String) -> void:
+	var run = load("res://scripts/arcade/ssang_net_run.gd").new(id, -1)
+	var got := [0]
+	c.ssang_keys.connect(func(b):
+		if String(b["match"]) == id:
+			got[0] += String(b["bits"]).length()
+			run.receive(b))
+	print("[bot] %s: watching Ssang for two" % id)
+	var last := Time.get_ticks_usec()
+	var told_caught := false
+	var t0 := Time.get_ticks_msec()
+	while not run.finished and Time.get_ticks_msec() - t0 < 600000:
+		await process_frame
+		var now := Time.get_ticks_usec()
+		run.tick((now - last) / 1000000.0, func(): return false, func(_b): pass)
+		last = now
+		if not told_caught and run.ls.step > 0 and not run.catching_up():
+			told_caught = true
+			print("[bot] %s: caught up at step %d (%d keys received so far)" % [id, run.ls.step, got[0]])
+	var mt = run.game.match_
+	print("[bot] %s: watched to step %d: %s · catches %d · pts %s · watch drift %d" % [id, run.ls.step, mt.verdict(), mt.log.size(),
+		str(mt.pts), run.ls.watch_drift])
 
 
 ## Ssang for two over the game server: this bot's machine, her demo at its key, in lockstep with the other player's.

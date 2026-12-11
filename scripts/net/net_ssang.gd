@@ -10,6 +10,12 @@ extends RefCounted
 ##   S_SSANG (server → client) [124] json {match, by: 0|1, from, bits, h}
 ##
 ## Each machine plays a step only when both players' keys for it are here (SsangLockstep); a key is never guessed.
+##
+## Spectators (WP 23.6, LEARNINGS §148): while a match is live the server also keeps both players' keys so far (`keep`, one
+## character a step, at most KEEP_MAX steps), and passes every new message to the match's watchers (NetWatch) too. A watcher
+## who comes late gets them all first (`catch_up`: S_SSANG messages of CATCH_BITS keys, player 0's then player 1's), then the
+## live ones; its machine replays both players' keys from step 0 (SsangNetRun as a watcher). The keys go when the server
+## forgets the match.
 
 const C_SSANG := 83
 const S_SSANG := 124
@@ -18,6 +24,8 @@ const FEATURES := ["ssang", "ladder"]  ## ladder: the Ssang ladder (WP 23.5, Ssa
 const SIZES := {C_SSANG: 600}
 const SENDER_RATE := 30.0   ## C_SSANG a second (twenty a second is the pace; catching up after a stall goes faster)
 const SENDER_BURST := 60.0
+const KEEP_MAX := 216000    ## steps kept for spectators (an hour at 60 a second): past it, late watchers can't catch up
+const CATCH_BITS := 64      ## keys a catch-up message (the same bound as a player's message: SsangLockstep.MAX_BITS)
 
 
 static func size_ok(msg: PackedByteArray) -> bool:
@@ -27,6 +35,38 @@ static func size_ok(msg: PackedByteArray) -> bool:
 static func msg(match_id: String, body: Dictionary) -> PackedByteArray:
 	return NetProto.json_msg(C_SSANG, {"match": match_id, "from": int(body.get("from", 0)), "bits": String(body.get("bits", "")),
 		"h": body.get("h", [])})
+
+
+## Server: keeps `who`'s keys from step `from` (only what follows on from what is kept; a gap keeps nothing more).
+static func keep(store: Dictionary, id: String, who: int, from: int, bits: String) -> void:
+	if who != 0 and who != 1:
+		return
+	var none := "0".repeat(SsangLockstep.DELAY)  # steps 0 … DELAY − 1 are "no key" for both, never sent (SsangLockstep)
+	var k: Array = store.get(id, [none, none])
+	var have := String(k[who]).length()
+	if from > have or from + bits.length() <= have:
+		return
+	var add := bits.substr(have - from)
+	if have + add.length() > KEEP_MAX:
+		return
+	k[who] = String(k[who]) + add
+	store[id] = k
+
+
+## Server: the kept keys as S_SSANG messages for a watcher who arrives now ([] when there are none).
+static func catch_up(store: Dictionary, id: String) -> Array:
+	var out: Array = []
+	var k: Array = store.get(id, [])
+	if k.is_empty():
+		return out
+	for who in 2:
+		var s := String(k[who])
+		var at := 0
+		while at < s.length():
+			var part := s.substr(at, CATCH_BITS)
+			out.append(NetProto.json_msg(S_SSANG, {"match": id, "by": who, "from": at, "bits": part, "h": []}))
+			at += part.length()
+	return out
 
 
 ## A C_SSANG / S_SSANG body, cleaned: {match, from, bits, h (+ by)}; {} when it is not one.

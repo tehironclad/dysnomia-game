@@ -319,6 +319,12 @@ func submit(text: String) -> String:
 
 ## A typed verb ("/su", "/go void"): the room's own table (RoomVerbs). "" when done (the bar closes), else why not. The
 ## panels everyone has (journey, card, history) open here; the rest go to the scene's handler. Nothing is posted.
+func _watch_first(id: String) -> void:
+	var why: String = await SsangNetPanel.watch_in(get_tree(), id)
+	if why != "":
+		Invites.add_note("refused", "Couldn't watch #%s: %s" % [id, why], id)
+
+
 func run_verb(text: String) -> String:
 	text = text.strip_edges()
 	if text.begins_with(">"):  # "> take fornax from lau" is the same verb as "/take fornax from lau"
@@ -351,6 +357,15 @@ func run_verb(text: String) -> String:
 		if em == null or not em.has_method("pat"):
 			return "Nobody to pat here."
 		return "You pat %s." % ("them" if String(em.call("pat")) == BearWake.PAT_BEAR else "your sewn heart")
+	if said == "/watch":  # WP 23.6: watch a Ssang match being played in this QING now (the first you don't play)
+		var here := String(GameManager.territory_address).to_lower()
+		var rows := SsangLadderPanel.live_rows(Invites.tables.get(here, []), Invites.me()) if here != "" else []
+		if rows.is_empty():
+			if here != "":
+				Invites.ask_tables(here)
+			return "No Ssang match is being played here right now (asked the game server again: try /watch in a moment, or /ladder)."
+		_watch_first.call_deferred(String(rows[0]["id"]))
+		return "Watching #%s…" % rows[0]["id"]
 	if said == "/ladder":  # WP 23.5: this season's Ssang ladder (the game server's), anywhere
 		SsangLadderPanel.open_for.call_deferred(get_tree())
 		return ""

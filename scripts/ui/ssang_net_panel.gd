@@ -16,6 +16,9 @@ const KEEPER_KEYS := ["move_left", "look_left", "move_back", "jump"]
 
 var match_id := ""
 var run: SsangNetRun = null
+var watching := false        ## a spectator (WP 23.6): both players' keys come from the server, nothing is sent
+var _guarded := false
+var _leave_b: Button
 var auto_key := false         ## tools (screenshot.gd --invite=ssang): this side's key is her demo's
 var preview := ""             ## tools: "play" | "wait" | "over" (PREVIEW: the other machine is her demo here, nothing sent)
 var _other: SsangNetRun = null  ## preview only
@@ -68,7 +71,7 @@ func _init() -> void:
 	_title.add_theme_color_override("font_color", ACCENT)
 	_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	head.add_child(_title)
-	_button(head, "Leave (%s ×2)" % ControlsHelp.key_of("ui_cancel"), _leave)
+	_leave_b = _button(head, "Leave (%s ×2)" % ControlsHelp.key_of("ui_cancel"), _leave)
 	_sub = _caption(v, DeepFieldTheme.MUTED)
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 14)
@@ -128,6 +131,45 @@ func bind(id: String) -> void:
 	_on_match(id)
 
 
+## Watch a live Ssang match (WP 23.6): asks the server (NetWatch), waits for its record, then opens over `tree`'s root and
+## replays both players' keys from step 0 (the server keeps them while the match is live). "" or why not.
+static func watch_in(tree: SceneTree, id: String) -> String:
+	var old := tree.root.get_node_or_null("SsangWatchLayer")
+	if old:
+		old.queue_free()
+	var why: String = Invites.watch(id)
+	if why != "":
+		return why
+	var t0 := Time.get_ticks_msec()
+	while Invites.match_dict(id).is_empty() and Time.get_ticks_msec() - t0 < 8000:
+		await tree.process_frame
+	if Invites.match_dict(id).is_empty():
+		Invites.unwatch()
+		return "The game server sent no record of that match: —"
+	var p := SsangNetPanel.new()
+	p.name = "SsangWatchLayer"
+	tree.root.add_child(p)
+	p.bind_watch(id)
+	return ""
+
+
+## Spectator: replays match `id` (its record is here; its keys come through Invites' inbox).
+func bind_watch(id: String) -> void:
+	watching = true
+	match_id = id
+	_start(-1)
+	_title.text = "SSANG FOR TWO · WATCHING"
+	_leave_b.text = "Leave (%s)" % ControlsHelp.key_of("ui_cancel")
+	_foot.text = "You are watching: both players' keys come from the game server and this computer replays them, from the start " \
+		+ "if you came late. The result is the one both players' machines agree on. Nothing on chain; no stake."
+	if not _guarded:
+		_guarded = true
+		ChatInputGuard.suspend()  # the keys here move nobody: the player stands still while watching
+	if not Invites.match_changed.is_connected(_on_match):
+		Invites.match_changed.connect(_on_match)
+	_on_match(id)
+
+
 ## Tools (screenshot.gd --ssang-net=play|wait|over): you and her demo, no server (PREVIEW).
 func bind_preview(phase: String) -> void:
 	preview = phase
@@ -159,9 +201,9 @@ func _process(delta: float) -> void:
 		return
 	for body in Invites.ssang_take(match_id):
 		run.receive(body)
-	if not _over():
+	if not _over() or (watching and not run.finished):  # a spectator replays on to the end it has the keys for
 		run.tick(delta, _my_key, func(b): Invites.ssang_send(match_id, b))
-	if run.finished and not _final_sent:
+	if run.finished and not _final_sent and not watching:
 		_final_sent = true
 		Invites.send_move(match_id, "final", run.final_args)
 	_show()
@@ -236,7 +278,8 @@ func _show() -> void:
 	var mt: SsangMatch = run.game.match_
 	var role := run.role()
 	if run.me < 0:
-		_you.text = "WATCHING"
+		_you.text = "WATCHING · THE MATCH IS OVER" if mt.over() or run.finished else "WATCHING · LEG %d\n%s pilots, %s keeps the trap" \
+			% [mt.leg + 1, _name(SsangMatch.pilot_of(mt.leg)), _name(SsangMatch.keeper_of(mt.leg))]
 	elif mt.over() or run.finished:
 		_you.text = "THE MATCH IS OVER"
 	elif role == "pilot":
@@ -253,14 +296,19 @@ func _show() -> void:
 	_status.text = ""
 	if run.ls.drift >= 0:
 		_status.text = "The two machines' games drifted apart at step %d: the match stops, no result." % run.ls.drift
+	elif watching and run.ls.watch_drift >= 0:
+		_status.text = "This computer's replay differs from the players' at step %d: what you see may not be their game." % run.ls.watch_drift
+	elif watching and run.catching_up():
+		_status.text = "Catching up: replaying the match so far… step %d" % run.ls.step
 	elif run.stalled():
-		_status.text = "Waiting for %s's keys… (%.0f s)" % [_name(1 - maxi(0, run.me)), run.stalled_s]
+		_status.text = ("Waiting for the players' keys… (%.0f s)" % run.stalled_s) if watching \
+			else "Waiting for %s's keys… (%.0f s)" % [_name(1 - maxi(0, run.me)), run.stalled_s]
 	elif not run.finished:
 		_status.text = "In step · %d steps played" % run.ls.step
 	if Time.get_ticks_msec() - _esc_at < ESC_MS:
 		_status.text = "%s again: concede and leave." % ControlsHelp.key_of("ui_cancel")
 	_verdict.text = _verdict_text()
-	_concede_b.visible = not run.finished and not _over() and preview == ""
+	_concede_b.visible = not run.finished and not _over() and preview == "" and not watching
 
 
 func _verdict_text() -> String:
@@ -279,6 +327,8 @@ func _verdict_text() -> String:
 			return "A draw" + tail
 		return ("You won" if m["winner"] == Invites.me() else "%s won" % Invites.display(m["winner"])) \
 			+ " · " + String((m["events"] as Array)[-2] if (m["events"] as Array).size() >= 2 else "") + tail
+	if run.finished and watching:
+		return "The match ended here: %s. Waiting for both players' machines…" % mt_verdict()
 	if run.finished:
 		return "Your game ended: %s. Waiting for the other machine's end…" % mt_verdict()
 	return ""
@@ -297,7 +347,7 @@ func _concede() -> void:
 
 
 func _leave() -> void:
-	if preview == "" and not _over() and not run.finished:
+	if preview == "" and not watching and not _over() and not run.finished:
 		_concede()
 	close()
 
@@ -305,7 +355,7 @@ func _leave() -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("ui_cancel"):
 		get_viewport().set_input_as_handled()
-		if _over() or run == null or run.finished:
+		if _over() or run == null or run.finished or watching:
 			close()
 			return
 		if Time.get_ticks_msec() - _esc_at < ESC_MS:
@@ -315,6 +365,11 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func close() -> void:
+	if watching:
+		Invites.unwatch()  # the server stops sending this match
+	if _guarded:
+		_guarded = false
+		ChatInputGuard.restore()
 	closed.emit()
 	queue_free()
 

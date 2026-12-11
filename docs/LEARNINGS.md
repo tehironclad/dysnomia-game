@@ -5274,8 +5274,8 @@ Zorse's trap (A, ←, S, Space). Two legs, roles swapped, the same scoring (`Ssa
   concedes.
 - **No stake:** `InviteBook` refuses a stake on Ssang ("played for the score"): the keys pass through the server unjudged,
   so a stake would rest on less than the other games' evidence.
-- **Not yet:** watching a Ssang match (NetWatch's spectators get the log, not the keys), and a rejoin after a dropped
-  connection (the game restarts at step 0 on that machine: leave and invite again).
+- **Watching:** §148. **Not yet:** a rejoin after a dropped connection (the game restarts at step 0 on that machine: leave
+  and invite again).
 - **Checks:** `tests/test_ssang_net.gd` (two machines over a lagged, jittery wire end the same: a full match, 6 catches,
   1,236 to 1,234), the end to end over a local server: `net_bot.gd -- --accept --play` against `--invite=<wallet>
   --game=ssang --play` (both finals [1234, 1230, 2908, …], "over", agreed). `--ssang-mute` makes a bot send no keys (a stall).
@@ -5314,3 +5314,25 @@ champion when the season ends. The rules are ours (`SsangLadder`, pure); the gam
   rows (the same numbers as `SsangLadder`, checked by `api/tests/ssang-ladder.test.js`). Names are the chain's (LAU Username),
   never what a player told the server (the game's panel follows the same rule: `Invites.name_of`, else the short wallet).
   Shown on `/ssang#ladder` (the table, the last champion) and in `/download`'s live strip ("Ssang ladder: X leads season 282").
+
+## 148. Watching Ssang (2026-12-11, WP 23.6)
+
+A Ssang match over the game server (§146) can be watched by anyone in its QING, so the ladder (§147) has something to follow.
+
+- **The keys, kept while live:** the server now keeps both players' keys of a live "ssang" match (`NetSsang.keep`: one
+  character a step, after the DELAY steps of "no key" every machine starts with; at most `KEEP_MAX`, an hour; forgotten with
+  the match) and passes every C_SSANG to the match's watchers (NetWatch) as well as to the other player. A watcher who comes
+  late gets the keys so far first (`NetSsang.catch_up`: S_SSANG messages of 64 keys, player 1's then player 2's) right after
+  the match's record, then the live ones.
+- **The replay:** the watcher's machine runs `SsangNetRun` as a watcher (me = −1): both players' keys, the same lockstep, her
+  physics snapped as theirs. Far behind (a late arrival), it replays up to 600 steps a frame ("Catching up: replaying the match
+  so far…"), then follows the players by the network's delay. It sends nothing. It checks its own state number against the
+  players' every second (`SsangLockstep.watch_drift`): a difference is said ("what you see may not be their game"), never hidden.
+  The players' own drift check stands as before. The result shown is the match's (both machines' finals, `NetMatch`).
+- **Where:** `/watch` (the first live Ssang match in this QING you don't play), the ladder panel's PLAYING NOW HERE with a
+  Watch button per match (NetWatch's tables for this QING), both opening `SsangNetPanel.watch_in` (over the tree's root, the
+  player's keys lifted by `ChatInputGuard`; Esc leaves and unwatches). The table's line (NetWatch "queue") works for Ssang as
+  for the other games.
+- **Checks:** `tests/test_ssang_net.gd` (a spectator joining half way, fed the server's catch-up, ends on the players' exact
+  points and step with no drift; the server's store keeps keys only in order); end to end: two `net_bot.gd` playing and a third
+  `--watch` joining late. Shot: `screenshot.gd -- --net-url=… --qing=<the match's QING> --watch-ssang`.

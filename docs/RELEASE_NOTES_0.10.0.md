@@ -77,6 +77,8 @@ Every town on the moon rises through tiers as its players' Su add up. This relea
   gains you more. You're ranked once you've played 3 matches. Whoever is #1 when the season ends is its champion. Open
   it with `/ladder`, from the Ssang screen, or from the notification panel. Only your first 5 matches against the same
   player in a season change your ratings. The site shows the ladder too, on its Ssang page and the download page.
+- **Watch a match:** type `/watch`, or open the ladder (`/ladder`) and press Watch beside a match being played in your QING.
+  If you arrive late, the game first replays the match so far, then follows it live.
 
 ## Keeping lamps
 
