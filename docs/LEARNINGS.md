@@ -5309,3 +5309,8 @@ champion when the season ends. The rules are ours (`SsangLadder`, pure); the gam
 - **Checks:** `tests/test_ssang_ladder.gd`; end to end: a server and `net_bot.gd` pairs (`--accept --play` against
   `--invite=<wallet> --game=ssang --play --ladder`), three matches, then the board; `net_bot.gd -- --ladder-only` prints it.
   Shot: `screenshot.gd -- --net-url=ws://… --net-key=<test key> --session=<its wallet> --ssang-ladder`.
+- **On the site** (entropy-ai-pulse, docs/PULSE_NODE.md): `/api/game-live?ladder=now` asks the game server through the pulse
+  node for this season's board (the head block's season) and the last season's champion; `lib/ssang-ladder.js` cleans the
+  rows (the same numbers as `SsangLadder`, checked by `api/tests/ssang-ladder.test.js`). Names are the chain's (LAU Username),
+  never what a player told the server (the game's panel follows the same rule: `Invites.name_of`, else the short wallet).
+  Shown on `/ssang#ladder` (the table, the last champion) and in `/download`'s live strip ("Ssang ladder: X leads season 282").

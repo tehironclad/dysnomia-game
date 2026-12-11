@@ -546,6 +546,7 @@
   block ≥ the match's opening, `Invites._post_season`) + equal finals or a concession; Elo from 1,000, ranked after 3, a pair's
   first 5 a season) kept by the game server (`ssang_ladder.json`, C_LB_TOP "ssang:<season>", feature "ladder", event `ladder`)
   → `SsangLadderPanel` (`/ladder`, the overlay, the notification panel). Bots `--ladder`, `--ladder-only`; shot `--ssang-ladder`.
+  The site shows it (`/ssang#ladder`, `/api/game-live?ladder=now`, entropy-ai-pulse `lib/ssang-ladder.js`); names are the chain's only.
 - Keeping lamps (WP 23.2, LEARNINGS §144): `KeepingLamps` (pure: eight acts, each lit by the block of your last one; lit ≤ 1 day,
   warm ≤ 3, fading ≤ 7, embers; cold = read and none; "—" unread; no penalty) + `KeepingRead` (≈ 30 days of your YUE mints, CHOA
   Transfers to your YUE + their receipts, Fornax/AFFECTION from you; a Beat, the journey and the book from this computer) →

@@ -744,3 +744,5 @@ last 12 seasons). The welcome lists `"ladder"`.
   wallet, name, rating, w, d, l, matches}], you (the asker's row, or {}), players, ranked, min}`. Guests may ask.
 - **Rules:** Elo from 1,000, K 32, zero-sum; ranked after 3 matches; only a pair's first 5 matches a season move ratings.
 - Checks: `tests/test_ssang_ladder.gd`; `net_bot.gd -- --url=… --key=… --ladder-only` prints this season's board.
+- The site reads it through the pulse node as a guest (`/api/game-live?ladder=now`, entropy-ai-pulse docs/PULSE_NODE.md):
+  `/ssang#ladder` and the download page's live strip.

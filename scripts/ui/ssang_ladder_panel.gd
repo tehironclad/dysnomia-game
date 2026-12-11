@@ -130,9 +130,11 @@ func _read() -> void:
 	_refresh()
 
 
-func _name(w: String, server_name: String) -> String:
-	var d := Invites.display(w) if not preview else ""
-	return d if d != "" else (server_name if server_name != "" else NetMatch.short(w))
+## The chain's name for a wallet (Invites.name_of: its LAU's, any wallet), else the short wallet. Never the name a player told the
+## game server (the row's `name`): names on tags, chat and boards are the chain's.
+func _name(w: String, _server_name: String = "") -> String:
+	var d := Invites.name_of(w) if not preview else ""
+	return d if d != "" else NetMatch.short(w)
 
 
 func _refresh() -> void:

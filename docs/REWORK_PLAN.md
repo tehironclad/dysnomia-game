@@ -1117,8 +1117,8 @@ Ranked by what each gives a player to aim for, win or lose (the motive-first rul
 - **23.5 The Ssang ladder** [x] (LEARNINGS §147): each season's ratings for Ssang played online (Elo from 1,000, ranked
   after 3 matches, a pair's first 5 a season count), kept by the game server from matches both machines agreed on (or a
   concession); the season = the first block at or after the match opened, posted by both machines. `/ladder`, the overlay,
-  the notification panel; a feed line for a new #1; the champion when the season ends. *Gives:* a ladder to climb against
-  people, and a title each season.
+  the notification panel; a feed line for a new #1; the champion when the season ends; on the site (`/ssang#ladder`, the
+  download page's strip, `/api/game-live?ladder=now`). *Gives:* a ladder to climb against people, and a title each season.
 - **23.6 The rest, when sourced** [ ]: her Cedar Bog's 999 days, the six thinkers' toys, a dichotomous key in the
   Specimen Book, growl lessons, a breeding table as a keepsake. "A stop of the day from her 81" waits until its source
   is found again: the gaps doc names no file for it.
