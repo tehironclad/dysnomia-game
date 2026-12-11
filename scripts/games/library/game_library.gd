@@ -23,7 +23,7 @@ const GROUPS := [
 	{"id": "fair", "title": "THE AFFECTION FAIR", "blurb": "Midway stalls and rides, out on the land."},
 	{"id": "sky", "title": "ROOF AND SKY", "blurb": "Golf off a roof, a jump off the tower."},
 	{"id": "pad", "title": "THE PAD", "blurb": "Vehicles and the rally round the territory."},
-	{"id": "hers", "title": "GAMES", "blurb": "Maria's engines, models, story and bears, played by hand."},
+	{"id": "hers", "title": "MARIA'S GAMES", "blurb": "Maria's engines, models, story and bears, played by hand."},
 	{"id": "site", "title": "ON SITE", "blurb": "Ported games on enterdysnomia.com: a cabinet opens your browser."},
 ]
 
@@ -65,7 +65,7 @@ static func entries() -> Array:
 		var cab := String(box_of.get(id, "Folklore 6502" if cart else String(g["title"])))
 		var by := "ours"
 		match id:
-			"ssang": by = "hers"
+			"ssang": by = "Maria's"
 			"ssang_two": by = "the keys · our match for two"
 			"atlas_duel": by = "the cards · our game"
 			"bars_duel": by = "your bars · our game"
@@ -84,6 +84,8 @@ static func entries() -> Array:
 		"ours", "arcade", "table:cards", "free", wager, "", true, "the card table"))
 	out.append(_row("bars_table", "Bars Duel across the table", "tables", "Two players' bars as decks: you pick a figure, the block after your pick draws the other card. Twelve rounds, three wounds.",
 		"your bars · our game", "arcade", "bars", "free", "Free. Invite a player online (the bell: Bars); post your deck as one room line (gas only). " + wager.trim_prefix("Free. "), "", true, "the card table · /deck"))
+	out.append(_row("ssang_rig", "Ssang on the rig", "tables", "Ssang's nozzle at full size on the plaza: play your match over the game server where the town can watch, practise alone, or two at one keyboard.",
+		"Maria's game · our rig", "", "ssang_rig", "free", "Free; a match is for the score and the ladder, nothing on chain.", "", true, "the plaza, between the arcade and the vehicle pad"))
 	# The fair: its stalls, then its rides.
 	for id in MidwayGame.GAMES:
 		var g: Dictionary = MidwayGame.GAMES[id]
@@ -119,21 +121,21 @@ static func entries() -> Array:
 	out.append(_row("bog_case", "Combined case", "hers", "GASP IV loop on the Cedar Bog: your stocking interval and spray threshold, one model year, the measures.",
 		"the model · our aim", "", "bog_case", "free", "Free; your best stays on this computer.", "", true, "the lectern at the bog's Sun station"))
 	out.append(_row("summits", "Trigrams' summits", "hers", "Climb to the cairn on each range's top: the trigrams, raised from this QING's own hexagram. A page of the Specimen Book.",
-		"hers", "", "summits", "free", "Free: a walk. What you find goes in the Specimen Book on this computer.", "", true, "the ranges' tops"))
+		"Maria's", "", "summits", "free", "Free: a walk. What you find goes in the Specimen Book on this computer.", "", true, "the ranges' tops"))
 	out.append(_row("moniac", "MONIAC by hand", "hers", "Under the Void's glass: work the MONIAC's valves until the chambers stand at their heads.",
 		"the machine · our game", "void", "moniac", "free", "Free; nothing posted.", "", true, "the Void · the deck under the Antikythera (the lift)"))
 	out.append(_row("court", "Court's dance", "hers", "Five clockwork stuffed bears: wind them, hear the Judge's Beat, dance.",
-		"hers", "void", "court", "free", "Free. The singers are wound by your real Beat holdings, read from the chain.", "", true, "the Void · the Auncient Court"))
+		"Maria's", "void", "court", "free", "Free. The singers are wound by your real Beat holdings, read from the chain.", "", true, "the Void · the Auncient Court"))
 	out.append(_row("breeder", "DNA breeder", "hers", "Two lines said in a room are the parents: fight for one in the dust arena, and the child (a story from both lines' words) gets the bear and the sigil. Life mode too.",
-		"hers", "void", "breeder", "free", "Free; nothing on chain unless you post the child as your line. A child stays on this computer (/breed in any room).", "", true, "the Void · the Auncient Court"))
+		"Maria's", "void", "breeder", "free", "Free; nothing on chain unless you post the child as your line. A child stays on this computer (/breed in any room).", "", true, "the Void · the Auncient Court"))
 	out.append(_row("growl", "Growl Teacher", "hers", "Nine growl lessons at the Court: hear each target, tune a growl with the sliders until the match reaches 92 %. Your bear can growl what it learns.",
-		"hers", "void", "growl", "free", "Free; nothing on chain. A pass stays on this computer (/growl anywhere).", "", true, "the Void · the Auncient Court"))
+		"Maria's", "void", "growl", "free", "Free; nothing on chain. A pass stays on this computer (/growl anywhere).", "", true, "the Void · the Auncient Court"))
 	out.append(_row("seven_colours", "The Seven Colours", "hers", "Parser story at the Void's terminal: type where to go and what to do.",
-		"hers", "void", "terminal", "free", "Free. The windows show what the chain says, \"—\" where it is unread.", "", true, "the Void · the terminal"))
+		"Maria's", "void", "terminal", "free", "Free. The windows show what the chain says, \"—\" where it is unread.", "", true, "the Void · the terminal"))
 	out.append(_row("tournament", "Bear tournament", "hers", "Up to eight bears in a bracket, settled by bar cards and the draw block's hash; the house is the Court.",
 		"the bears · our bracket", "arena", "desk", "free", "Free. The bracket posts as one room line (gas only), and anyone can replay it.", "", true, "the arena · the stage desk"))
 	out.append(_row("nym", "Nym, the acronym game", "hers", "libStrings deals 2–6 letters at a round's block, the same for everyone; answer with a phrase whose words spell them. CheckAcronym judges every answer.",
-		"hers", "", "nym", "free", "Free to play. An answer is a room line on chain (gas only); nothing is paid or minted.", "", true,
+		"Maria's", "", "nym", "free", "Free to play. An answer is a room line on chain (gas only); nothing is paid or minted.", "", true,
 		"the Room's door at the Core (/nym anywhere with a room)"))
 	# Her site's games (open the browser at the constant site).
 	for s in ArcadeCatalog.site():

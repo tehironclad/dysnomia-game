@@ -70,6 +70,13 @@ Every town on the moon rises through tiers as its players' Su add up. This relea
   reaches 92 %. How you move the sliders changes the growl, as on Maria's page: twist fast and it agitates. A lesson you pass
   is kept on this computer, and your bear can growl it: `/growl purr`.
 
+## Ssang on the plaza
+
+- **A full-size Ssang rig in every town**, between the arcade and the vehicle pad, facing the Heart. Walk up and press Use:
+  your live match over the game server plays on the rig, for everyone nearby to see on their own screen if they watch it;
+  someone else's live match here, you watch; otherwise practise alone. At the keeper's station, two players share one
+  keyboard. When nobody plays, the demo runs it. The banner says when a match is live here.
+
 ## The DNA breeder
 
 - **Breed two lines of a room** (at the Court in the Void, or `/breed` in any room): Maria's own breeder. Pick two lines

@@ -5443,3 +5443,33 @@ Description for Room N." Her child went back with `bindRoomDna(10, …)` (Room 1
   crossover at 0.5 / 0.85 / 0.15, stories, the 250 cut, traits, bear, sigil, a glider's Life DNA); the arena ends and is
   replayable. Shot: `--scene=res://scenes/places/void_place.tscn --breed=start|battle|over|life[:A|B]` (the Void board's real
   lines; labelled PREVIEW texts only if none are read in 150 s).
+
+## 152. The Ssang rig (2026-12-11, WP 26.1; Phase 26 = the panel games become places)
+
+The owner, 2026-12-11: "all these panel games like breeder, Ssang etc could be transformed to be in our 3d world and real
+games people play in them". Phase 26 (REWORK_PLAN) moves each 2-D card into the world; the rules stay the tested classes.
+
+- **Where:** `SsangRig.AT` = (22, 44) from the Core, facing the Heart: between the arcade (26, 18) and the vehicle pad
+  (0, 48), off the diagonal roads (x = ±z), inside the ring road; found from `--view=plaza_top` (a new preview: the plaza
+  from 150 m straight up) and checked by `tests/test_ssang_rig.gd`. Kept clear by rocks and kin (`KEEP_R` 10 m in the
+  keep-out list), solid (one `Solid.box`), on the compass as SSANG.
+- **The stage is the dive's own staging** (SsangWorld) with `ArcadeWorld.in_place`: no WorldEnvironment, no sun, its camera
+  never current; the town's sky lights it. Its walls reach `wall_out` past the channel: 3 m in the dive (they fill the
+  screen), 0.9 m on the rig (a pipe that reads from the plaza; at 3 m the rig was a dark block). Lit iron in town. Full
+  scale: her 960 × 440 units at 1 cm = a 9.6 m nozzle, its channel's middle 3.6 m up. A frame with accent hairlines, the
+  stations KEEPER (left, hold A/←) and PILOT (right, hold D/→), a banner on the plinth.
+- **What it shows is this computer's own game:** the demo when idle (her attract mode); your practice; two at one keyboard
+  (ssang_two); a match over the game server (`SsangNetPanel.new(true)`: rig mode builds a strip at the top right instead of
+  the card, keeps no SubViewport, hides the match's Node2D and emits `staged(game)`; `SsangRig.show_game` swaps the stage's
+  game and rebuilds the throat); a watched match (NetWatch, as the ladder panel's watch). Another computer sees its own
+  rig: a match is seen by those who watch it, never guessed. The banner asks the server's tables every 15 s
+  (`Invites.ask_tables`; `SsangLadderPanel.live_rows`): "your match is live · Use: play it here", "a live match here · A vs B
+  · Use: watch", else the demo's line.
+- **Play:** `SsangRigPlay` (spots "ssang_rig" at the rail, reach 3.2 m, and "ssang_rig_duo" at the keeper's station, 1.3 m):
+  TableSeat's glide to a view behind the stations (no model hidden: you stand there), its how-to card and controls strip
+  for practice, the stage's HUD numbers top right; Esc stands up (in a match, the strip's own Esc twice concedes). Far
+  from every camera (90 m) the stage and the demo rest.
+- **Checked:** the rig from the plaza, practice for two and the online lockstep on the rig in previews (`--view=ssang_rig
+  [--rig[=duo|net]]`; `net` = SsangNetPanel.bind_preview, the demo as the other machine, nothing sent). A live match over a
+  real game server has not been played on the rig here (the same lockstep code as the card; only `_start` differs).
+

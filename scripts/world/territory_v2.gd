@@ -22,6 +22,7 @@ var monolith: VoidMonolith
 var arcade: ArcadeFront
 var ledger: LedgerFront    # the Post Office (the Ledger Quarter): her booth, Scheuchzer, the tally
 var arena: ArenaFront      # her bear arena (WP 17.3): her tournament, settled by the bars here
+var ssang_rig: SsangRig    # WP 26.1: Ssang's nozzle at full size on the plaza, played and watched where it stands
 var fair: FairSite
 var garage: GarageSite
 var landmark: Landmark      # skyline landmark + base jumping (scripts/world/skyline/)
@@ -258,6 +259,12 @@ func _ready() -> void:
 	arena.build(territory, tier0, DeepField.to_color(terrain.params["color"]))
 	arena.position = Vector3(ArenaFront.AT.x, terrain.get_height_at(core.global_position.x + ArenaFront.AT.x, core.global_position.z + ArenaFront.AT.y) - core_y - 0.3, ArenaFront.AT.y)
 	arena.look_at(core.global_position + Vector3(0.0, arena.global_position.y - core.global_position.y, 0.0), Vector3.UP, true)
+	ssang_rig = SsangRig.new()  # WP 26.1: between the arcade and the vehicle pad, facing the Heart
+	core.add_child(ssang_rig)
+	ssang_rig.build(DeepField.to_color(terrain.params["color"]))
+	ssang_rig.qing = String(territory["address"]).to_lower()
+	ssang_rig.position = Vector3(SsangRig.AT.x, terrain.get_height_at(core.global_position.x + SsangRig.AT.x, core.global_position.z + SsangRig.AT.y) - core_y, SsangRig.AT.y)
+	ssang_rig.look_at(core.global_position + Vector3(0.0, ssang_rig.global_position.y - core.global_position.y, 0.0), Vector3.UP, true)
 	var props := PlazaProps.new()  # the plaza furnished: streetlamps round the kerb, benches facing the Heart
 	plaza_props = props
 	core.add_child(props)
@@ -459,6 +466,13 @@ func _ready() -> void:
 			p.best_key = String(territory["address"]).to_lower()
 			p.qing = String(territory["address"]).to_lower()
 			return p)
+	# The Ssang rig (WP 26.1): Use at its rail plays (your match, a match to watch, or practice); at the keeper's station, two at one keyboard.
+	if ssang_rig:
+		her_spots.add("ssang_rig", ssang_rig.spot(SsangRig.PLAY_SPOT), 3.2, "Ssang on the rig: your match, a match to watch, or practise",
+			func(): return _rig_play("auto"))
+		her_spots.add("ssang_rig_duo", ssang_rig.spot(SsangRig.DUO_SPOT), 1.3, "Ssang: two players at this keyboard",
+			func(): return _rig_play("duo"))
+		her_spots.add("ssang_rig_net", ssang_rig.spot(SsangRig.PLAY_SPOT), 0.0, "", func(): return _rig_play("net_preview"))  # tools only
 	# Regolith Rally (LEARNINGS §61): the start arch at the pad, checkpoints out to every quarter and place.
 	if garage and (view == "" or OS.get_cmdline_user_args().has("--rally")):
 		rally = RallySite.new()
@@ -730,6 +744,10 @@ func _frame(view: String) -> void:
 		camera.position = Vector3(0.0, core_h + 2.5, 34.0)
 		camera.look_at(Vector3(0.0, core_h + 6.0, 0.0))
 		camera.fov = 65.0
+	elif view == "plaza_top":  # the plaza from straight above, out to the ring road (sites for new things)
+		camera.position = Vector3(0.0, core_h + 150.0, 0.001)
+		camera.look_at(Vector3(0.0, core_h, 0.0), Vector3(0, 0, -1))
+		camera.fov = 50.0
 	elif view == "ground":
 		camera.position = Vector3(0.0, core_h + 2.0, 40.0)
 		camera.look_at(Vector3(0.0, core_h + 40.0, -170.0))
@@ -807,6 +825,14 @@ func _frame(view: String) -> void:
 		camera.fov = 62.0
 		if view == "engine_desk":  # her furnace's desk; with --her-play, her engine's practice run (PREVIEW)
 			her_spots.open_spot.call_deferred("engine_practice" if OS.get_cmdline_user_args().has("--her-play") else "engine")
+	elif view.begins_with("ssang_rig") and ssang_rig:  # WP 26.1: the rig from the plaza; --rig[=solo|duo] plays it (PREVIEW)
+		var eye := ssang_rig.global_transform * Vector3(-7.0, 4.5, 22.0)
+		camera.global_position = eye
+		camera.look_at(ssang_rig.global_transform * Vector3(0.0, 4.0, 0.0))
+		camera.fov = 55.0
+		for a in OS.get_cmdline_user_args():
+			if a == "--rig" or a.begins_with("--rig="):
+				her_spots.open_spot.call_deferred({"--rig=duo": "ssang_rig_duo", "--rig=net": "ssang_rig_net"}.get(a, "ssang_rig"))
 	elif view == "bog_keeper" and her_spots:
 		her_spots.open_spot.call_deferred("bog")
 	elif view == "bog_case" and her_spots:  # WP 17.9: her combined case at the console (with --her-play: a run, PREVIEW)
@@ -1561,6 +1587,17 @@ func _read_drive(force: bool = false) -> void:
 		hud.tracker.set_drive(TownDrive.now_suffix(d, Session.wallet), "\n".join(TownDrive.board(d, _shown_name, Session.wallet)))
 
 
+## WP 26.1: Ssang on the rig. Tools (-s) play it on the demo's hands (PREVIEW: nothing kept, nothing sent).
+func _rig_play(want: String) -> SsangRigPlay:
+	var p := SsangRigPlay.new()
+	p.rig = ssang_rig
+	p.qing = String(territory["address"]).to_lower()
+	p.want = want
+	p.preview = Levels.tool_run()
+	p.hide_layers = [hud] if hud is CanvasLayer else []
+	return p
+
+
 ## Pure-ish: the drive's board as text, for `/drive` ("—" lines when unread).
 func drive_lines() -> Array:
 	var b := TownDrive.board(_drive, _shown_name, Session.wallet)
@@ -1623,6 +1660,8 @@ func _compass_places() -> Array:
 		out.append({"name": "BOG", "at": bog.patches["e"]})
 	if engine_house:
 		out.append({"name": "ENGINE", "at": engine_house.door})
+	if ssang_rig:
+		out.append({"name": "SSANG", "at": ssang_rig.spot(SsangRig.PLAY_SPOT)})
 	out.append_array(_book_places())
 	if rally:
 		out = rally.places() + out  # a running rally's next checkpoint comes first
@@ -1693,7 +1732,7 @@ func _build_rocks() -> void:
 		places.append({"at": Vector2(r.x, r.z), "r": LandmarkPlan.RING_R})
 	# The Core's own things on its plain (pebbles may lie there): the shops, the monolith, the towers' arc, the gates.
 	var c := Vector2(core.global_position.x, core.global_position.z)
-	for b in [[ArcadeFront.AT, 10.0], [LedgerFront.AT, 9.0], [ArenaFront.AT, 9.0], [MONOLITH_AT, 7.0]]:
+	for b in [[ArcadeFront.AT, 10.0], [LedgerFront.AT, 9.0], [ArenaFront.AT, 9.0], [MONOLITH_AT, 7.0], [SsangRig.AT, SsangRig.KEEP_R]]:
 		places.append({"at": c + Vector2(b[0].x, b[0].y), "r": float(b[1])})
 	places.append({"arc": [BarColumns.RINGS[0] - 6.0, BarColumns.RINGS[1] + 6.0, BarColumns.ARC_FROM - 8.0, BarColumns.ARC_TO + 8.0]})
 	for g in [Vector2(0, -1), Vector2(1, 0), Vector2(0, 1), Vector2(-1, 0)]:
@@ -2190,7 +2229,7 @@ func _library_spot(spot: String) -> Dictionary:
 			return {} if garage == null else {"at": c + Vector2(garage.position.x, garage.position.z), "near": 8.0}
 		"rally":
 			return {} if rally == null else {"at": c + rally.start_at(), "near": 6.0}
-		"engine", "bog", "bog_case":
+		"engine", "bog", "bog_case", "ssang_rig":
 			if her_spots:
 				for s0 in her_spots.spots:
 					if String(s0.id) == spot:

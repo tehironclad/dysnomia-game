@@ -568,6 +568,12 @@
   chain lines of the room: the Void's board at her Court, else `ChatFeed.current` via `/breed`; seed = the later line's block;
   `LitterBook` `user://litter.cfg`; "🧬 …" posted by you: the chat bar, or the Void board via `post_to`). Shot
   `--scene=res://scenes/places/void_place.tscn --breed=start|battle|over|life[:A|B]`.
+- Games in the world (Phase 26, the owner: the panel games become places people play together). The Ssang rig (WP 26.1, LEARNINGS
+  §152): `SsangRig` (Core-relative `AT` (22, 44), `KEEP_R`; SsangWorld staged with `in_place` (no sky, sun or current camera of its
+  own) and a thinner `wall_out`; the demo plays it idle; far from every camera it rests) + `SsangRigPlay` (TableSeat's glide; Use:
+  your match here → `SsangNetPanel.new(true)` (rig mode: a strip, `staged(game)` → `SsangRig.show_game`), else a live match here →
+  watch, else practice alone; the keeper's station: two at one keyboard). Her spots "ssang_rig", "ssang_rig_duo"; compass "SSANG";
+  console row "ssang_rig". Shots `--view=ssang_rig [--rig[=duo|net]]` (PREVIEW: the demo's hands); `--view=plaza_top` for sites.
 - Keeping lamps (WP 23.2, LEARNINGS §144): `KeepingLamps` (pure: eight acts, each lit by the block of your last one; lit ≤ 1 day,
   warm ≤ 3, fading ≤ 7, embers; cold = read and none; "—" unread; no penalty) + `KeepingRead` (≈ 30 days of your YUE mints, CHOA
   Transfers to your YUE + their receipts, Fornax/AFFECTION from you; a Beat, the journey and the book from this computer) →

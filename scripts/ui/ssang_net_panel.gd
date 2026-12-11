@@ -8,6 +8,7 @@ extends CanvasLayer
 ## Nothing on chain; no stake (InviteBook: Ssang is played for the score).
 
 signal closed
+signal staged(game: Node2D)  ## rig mode (WP 26.1): the match's game, for the Ssang rig to stage in the town
 
 const ACCENT := Color("#67e8f9")
 const SCREEN := Vector2(640, 480)
@@ -26,6 +27,7 @@ var _wire: Array = []           ## preview only: [due frame, to, body]
 var _frame := 0
 var _final_sent := false
 var _esc_at := -100000  ## ms of the first Esc (a second within ESC_MS concedes and leaves)
+var rig_mode := false   ## WP 26.1: played on the Ssang rig in the town: no screen of its own, the card shrunk to a strip
 const ESC_MS := 2500
 var _title: Label
 var _sub: Label
@@ -38,8 +40,12 @@ var _concede_b: Button
 var _vp: SubViewport
 
 
-func _init() -> void:
+func _init(p_rig := false) -> void:
+	rig_mode = p_rig
 	layer = 96
+	if rig_mode:
+		_build_strip()
+		return
 	var dim := ColorRect.new()
 	dim.color = Color(0, 0, 0, 0.6)
 	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -187,8 +193,67 @@ func bind_preview(phase: String) -> void:
 
 func _start(mine: int) -> void:
 	run = SsangNetRun.new(match_id, mine)
+	if rig_mode:
+		run.game.visible = false  # the rig stages it in 3-D
+		add_child(run.game)
+		staged.emit(run.game)
+		return
 	_vp.add_child(run.game)
 	run.game.queue_redraw()
+
+
+## Rig mode: the match's words in a strip at the top right; the nozzle itself is the screen.
+func _build_strip() -> void:
+	var box := PanelContainer.new()
+	box.theme = DeepFieldTheme.get_theme()
+	var sb := DeepFieldTheme.panel_style(ACCENT)
+	sb.bg_color = Color(0.02, 0.03, 0.045, 0.82)
+	for side in ["left", "right", "top", "bottom"]:
+		sb.set("content_margin_" + side, 10)
+	box.add_theme_stylebox_override("panel", sb)
+	box.anchor_left = 1.0
+	box.anchor_right = 1.0
+	box.offset_left = -470.0
+	box.offset_right = -14.0
+	box.offset_top = 14.0
+	box.grow_horizontal = Control.GROW_DIRECTION_BEGIN  # a wider line pushes it left, never off the screen
+	add_child(box)
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 4)
+	box.add_child(v)
+	_title = Label.new()
+	_title.text = "SSANG FOR TWO · ON THE RIG"
+	_title.theme_type_variation = "DisplayLabel"
+	_title.add_theme_font_size_override("font_size", DeepFieldTheme.FS_LEAD)
+	_title.add_theme_color_override("font_color", ACCENT)
+	v.add_child(_title)
+	_sub = _caption(v, DeepFieldTheme.MUTED)
+	_you = Label.new()
+	_you.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_you.add_theme_font_size_override("font_size", DeepFieldTheme.FS_BODY)
+	_you.add_theme_color_override("font_color", Color("#ffe3a3"))
+	v.add_child(_you)
+	_pts = RichTextLabel.new()
+	_pts.bbcode_enabled = true
+	_pts.fit_content = true
+	_pts.scroll_active = false
+	_pts.add_theme_font_size_override("normal_font_size", DeepFieldTheme.FS_SMALL)
+	v.add_child(_pts)
+	_status = _caption(v, DeepFieldTheme.ICE)
+	_verdict = Label.new()
+	_verdict.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_verdict.add_theme_font_size_override("font_size", DeepFieldTheme.FS_SMALL)
+	_verdict.add_theme_color_override("font_color", Color("#ffe3a3"))
+	v.add_child(_verdict)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 6)
+	v.add_child(row)
+	_leave_b = _button(row, "Leave (%s ×2)" % ControlsHelp.key_of("ui_cancel"), _leave)
+	_concede_b = _button(row, "Concede", _concede)
+	_button(row, "The ladder…", func(): SsangLadderPanel.open_for(get_tree()))
+	_foot = _caption(v, DeepFieldTheme.MUTED)
+	_foot.text = "One key each, your role's; a step plays only with both. Two legs, roles swapped. Nothing on chain; no stake."
+	Input.set_mouse_mode(Input.MOUSE_MODE_VISIBLE)
 
 
 func _process(delta: float) -> void:

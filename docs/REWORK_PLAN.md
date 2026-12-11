@@ -566,6 +566,7 @@ P22 [x] 22.1 [x] 22.2 [x] 22.3 [x] 22.4 [x] 22.5 [x]   (2026-12-10; one screen, 
 P23 [ ] 23.1 [x] 23.2 [x] 23.3 [x] 23.4 [x] 23.5 [x] 23.6 [x] 23.7 [ ]   (2026-12-10; gameplay from her files, ranked by what it gives a player)
 P24 [ ] 24.1 [x]   (2026-12-11; raising a town together: the town motive with company)
 P25 [ ] 25.1 [x] 25.2 [x]   (2026-12-11; her tools, played: the owner asked to shift towards hers)
+P26 [ ] 26.1 [x] 26.2 [ ] 26.3 [ ] 26.4 [ ] 26.5 [ ] 26.6 [ ] 26.7 [ ] 26.8 [ ] 26.9 [ ]   (2026-12-11; the panel games become places people play together: the owner's call)
 MT  [x] plays minted, not spent   (2026-12-09, the user's call; LEARNINGS §115: a ticket = the wallet's AFFECTION.Upsilon(code, false), gas only)
 ```
 
@@ -1157,6 +1158,32 @@ towards hers". Phase 25 builds from her own tools and files, still saying what e
   breed the same). Ours: a child kept on this computer (`LitterBook`) or posted by you as "🧬 …". *Gives:* a child of two
   things people said, won in a fight you steer, to keep or to say.
 - Later, each sourced: her Cedar Bog over 999 days (her eight keyframes, four stages), her Kircher ship (specimen 11).
+
+### Phase 26 — the panel games become places (2026-12-11) **[L]**
+
+The owner: "all these panel games like breeder, Ssang etc could be transformed to be in our 3d world and real games
+people play in them". Today they open as 2-D cards over the world (HerGamePanel, the breeder, the growl desk, Ssang
+online, the Bars Duel, Nym). Each becomes a thing standing in a town or a place: you walk up, the camera settles on it
+(TableSeat's glide), you play it with your hands on its controls, others walking by see it run and can join or watch.
+The rules stay the pure, tested classes they are (only the stage changes, as ArcadeWorld only reads a 2-D game's
+state); the card stays only where nothing in 3-D stands yet. Ordered by how many players each brings together.
+
+- **26.1 The Ssang rig** [x] (LEARNINGS §152): a full-size steam nozzle (9.6 × 4.4 m, SsangWorld's staging, no camera or sky of its own)
+  standing outside the arcade in every town, with two stations: the pilot's and the keeper's. Idle, the demo plays it.
+  Use: your live online match here is played on the rig (SsangNetPanel's lockstep and result, its card shrunk to a
+  strip); someone else's live match here is watched on it; else practice alone or two at one keyboard. *Gives:* a
+  match people see from the plaza, and a reason to stop and watch.
+- **26.2 The dust arena** [ ]: the breeder's battle as a round floor in the Void: you walk on it and your body is the
+  attractor; two players each steer their own colour (ours: the original has one attractor), over the game server in
+  lockstep; the child's line rises on a pillar. *Gives:* a two-player game of positions anyone can learn in seconds.
+- **26.3 The engine house, inside** [ ]: the furnace, the valves and the gauges as things you work with Use; two hands
+  (stoker and driver). **26.4 The MONIAC deck**: the chambers as glass tanks, the valves as wheels, up to three hands.
+- **26.5 The Court's dance floor**: the lanes as lit tiles before the five bears; up to four dancers, your avatar dances.
+- **26.6 The bog's Sun station**: the lake staged with its chips; STOCK and SPRAY as levers.
+- **26.7 The growl stone**: your bear growls aloud where it stands (the settings go over the server, everyone near hears
+  it); a duet: two growls against one target.
+- **26.8 Nym on the plaza**: the round's letters on a sign over the Core; answers are room lines, the board beside it.
+- **26.9 The Bars Duel seated** at the arcade's card table (CardSeat), as Twenty-One is.
 
 ## 6. Verification
 

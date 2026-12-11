@@ -7,6 +7,7 @@ extends ArcadeWorld
 const M := 0.01
 const DEPTH := 1.6
 const STEAM := 90
+var wall_out := 3.0  ## how far the walls reach past the channel (m); the town's rig (WP 26.1) has them thinner, a pipe
 
 var _walls: MeshInstance3D
 var _walls_level := -1
@@ -41,10 +42,11 @@ func _v(px: float, py: float, z: float = 0.0) -> Vector3:
 func _build() -> void:
 	make_environment(Color(0.008, 0.01, 0.02), Color(0.05, 0.08, 0.12), 0.02, 1.2)
 	make_camera(52.0)
-	var key := DirectionalLight3D.new()
-	key.rotation_degrees = Vector3(-35, 20, 0)
-	key.light_energy = 0.7
-	add_child(key)
+	if not in_place:  # in a town (the Ssang rig, WP 26.1) the town's sun lights it
+		var key := DirectionalLight3D.new()
+		key.rotation_degrees = Vector3(-35, 20, 0)
+		key.light_energy = 0.7
+		add_child(key)
 	_walls = MeshInstance3D.new()
 	add_child(_walls)
 	_lips = MeshInstance3D.new()
@@ -153,7 +155,7 @@ func _build_walls() -> void:
 		for wall in [-1.0, 1.0]:
 			var a: Vector3 = _v(px, g.mid(px) + wall * g.half(px), z)
 			var b: Vector3 = _v(qx, g.mid(qx) + wall * g.half(qx), z)
-			var out := Vector3(0, -wall * 3.0, 0)  # away from the channel (her y is down)
+			var out := Vector3(0, -wall * wall_out, 0)  # away from the channel (her y is down)
 			for v in [a, a + out, b + out, a, b + out, b]:
 				st.set_normal(Vector3.BACK)
 				st.add_vertex(v)
@@ -166,12 +168,12 @@ func _build_walls() -> void:
 				st.add_vertex(v)
 		px = qx
 	var m := StandardMaterial3D.new()
-	m.albedo_color = Color(0.1, 0.1, 0.12)
+	m.albedo_color = Color(0.1, 0.1, 0.12) if not in_place else Color(0.3, 0.28, 0.26)
 	m.cull_mode = BaseMaterial3D.CULL_DISABLED
 	m.roughness = 0.5
-	m.metallic = 0.4
+	m.metallic = 0.4 if not in_place else 0.7
 	m.emission_enabled = true
-	m.emission = Color(0.03, 0.045, 0.06)
+	m.emission = Color(0.03, 0.045, 0.06) if not in_place else Color(0.07, 0.08, 0.09)
 	_walls.mesh = st.commit()
 	_walls.material_override = m
 	_lips.mesh = lip.commit()
