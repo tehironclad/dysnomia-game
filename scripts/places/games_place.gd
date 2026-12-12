@@ -23,6 +23,7 @@ var dive: ArcadeDive
 var seat: TableSeat  ## sitting at the pool or card table (first person)
 var pool_seat: PoolSeat
 var card_seat: CardSeat
+var bars_seat: BarsSeat  ## WP 26.9: the Bars Duel seated at the card table
 var _cab: ArcadeCabinet
 var _dive_ctx := {}
 var _running := false
@@ -119,6 +120,7 @@ func add_card_table(xf: Transform3D) -> void:
 	add_child(card_table)
 	card_table.transform = xf
 	card_table.build()
+	_card_spot_i = _spots.size()
 	_spots.append({"at": xf.origin, "r": 2.1, "prompt": _card_table_words, "act": _card_table_act})
 
 
@@ -144,7 +146,7 @@ func library_spot(spot: String) -> Dictionary:
 	if spot == "table:cards" and card_table:
 		return {"at": card_table.global_transform * Vector3(0, 0, 1.6), "near": 1.0, "act": func(): _table_act("cards")}
 	if spot == "bars" and card_table:
-		return {"at": card_table.global_transform * Vector3(0, 0, 1.6), "near": 1.0, "act": open_bars}
+		return {"at": card_table.global_transform * Vector3(0, 0, 1.6), "near": 1.0, "act": func(): _sit("bars")}  # WP 26.9: seated
 	return {}
 
 
@@ -290,7 +292,7 @@ func _on_net_match(id: String) -> void:
 		var k := String(_pending_watch["kind"])
 		_pending_watch = {}
 		if k == "bars":
-			open_bars.call_deferred()  # the watched Bars Duel's record is here: its table opens on it (WP 18.2)
+			_sit.call_deferred("bars")  # the watched Bars Duel's record is here: sit down to watch it (WP 18.2, seated WP 26.9)
 		else:
 			_sit.call_deferred(k)  # the watched game's record is here: sit down to watch it
 	var m := Invites.match_dict(id)
@@ -315,8 +317,10 @@ func seat_for_invite() -> void:
 		await get_tree().process_frame
 	if not is_inside_tree():
 		return
-	if kind == "bars":  # the Bars Duel across the table is played at its overlay, standing where you are
-		open_bars()
+	if kind == "bars":  # WP 26.9: the Bars Duel is played seated at the card table (its overlay where there is none)
+		if seat.is_inside():
+			await _stand()
+		_sit("bars")
 		return
 	if kind == "ssang":  # WP 23.4: Ssang for two over the game server, at its overlay
 		open_ssang()
@@ -375,6 +379,7 @@ func preview_ssang() -> void:
 # --- The Bars Duel across the table (WP 17.4) ----------------------------------------
 
 var bars_table: BarsTable = null
+var _card_spot_i := -1  ## the card table's spot (WP 26.9: Enter there sits you down for the Bars Duel)
 
 
 ## Opens the Bars Duel overlay: your live game here (or the one you watch), else your deck.
@@ -585,6 +590,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		if event.is_action_pressed("ui_cancel"):
 			_stand()
+		elif bars_seat and bars_seat.is_active():  # WP 26.9: its keys are its own (the line key included)
+			bars_seat.handle_input(event)
 		elif event.is_action_pressed("table_lobby"):
 			_open_panel(_pool_panel if pool_seat.is_active() else _cards_panel)
 		elif (event.is_action_pressed("table_shoot") or event.is_action_pressed("table_hit")) and (watching_net("pool") or watching_net("cards")):
@@ -621,6 +628,11 @@ func _unhandled_input(event: InputEvent) -> void:
 			_end_walk_up()
 		return
 	if _any_open():
+		return
+	if event.is_action_pressed("arcade_start") and _near_spot >= 0 and _near_spot == _card_spot_i and bars_seat and not panel_open():
+		get_viewport().set_input_as_handled()  # WP 26.9: the Bars Duel at the card table (Use is Twenty-One's)
+		prompt_label.text = ""
+		_sit("bars")
 		return
 	if event.is_action_pressed("interact") and _near_spot >= 0 and not _near_exit and not panel_open():
 		get_viewport().set_input_as_handled()
@@ -683,14 +695,20 @@ func _watchable(kind: String) -> Dictionary:
 
 ## The card table's prompt: someone's Twenty-One to watch first, else someone's Bars Duel (WP 18.2), else sit down.
 func _card_table_words() -> String:
+	var bars := "  ·  %s  Bars Duel (your bars are your deck)" % ControlsHelp.key_of("arcade_start") if bars_seat else ""
+	if not Invites.table_match(qing, "bars", Session.wallet if Session.wallet != "" else Invites.me()).is_empty():
+		return "%s  your Bars Duel here: sit down at the card table" % ControlsHelp.key_of("interact")
 	if _watchable("cards").is_empty():
 		var row := _watchable("bars")
 		if not row.is_empty():
 			return NetWatch.watch_words(row, [Invites.name_of(row["players"][0]), Invites.name_of(row["players"][1])])
-	return _table_words("cards", "sit at the card table: Twenty-One, first person · cards dealt by the chain")
+	return _table_words("cards", "sit at the card table: Twenty-One, first person · cards dealt by the chain") + bars
 
 
 func _card_table_act() -> void:
+	if bars_seat and not Invites.table_match(qing, "bars", Session.wallet if Session.wallet != "" else Invites.me()).is_empty():
+		_sit("bars")  # WP 26.9: your Bars Duel here comes first, seated
+		return
 	if _watchable("cards").is_empty():
 		var row := _watchable("bars")
 		if not row.is_empty():
@@ -703,7 +721,7 @@ func _card_table_act() -> void:
 ## both cards as each block draws them, and the line for the table). Nothing is sent but the request to watch.
 func watch_bars(row: Dictionary) -> void:
 	if String(Invites.watched_match(qing, "bars").get("id", "")) == String(row["id"]):
-		open_bars()
+		_sit("bars")
 		return
 	var why := Invites.watch(String(row["id"]))
 	if why != "":
@@ -793,6 +811,10 @@ func _build_seats() -> void:
 		card_seat.name = "CardSeat"
 		add_child(card_seat)
 		card_seat.setup(self, card_table, seat, book)
+		bars_seat = BarsSeat.new()
+		bars_seat.name = "BarsSeat"
+		add_child(bars_seat)
+		bars_seat.setup(self, card_table, seat)
 
 
 func _hide_cabinet_titles() -> void:
@@ -803,7 +825,13 @@ func _hide_cabinet_titles() -> void:
 
 func _sit(kind: String) -> void:
 	if kind == "bars":
-		open_bars()
+		if bars_seat and card_table and seat != null and not seat.is_active() and not (dive and dive.is_active()):
+			player.process_mode = Node.PROCESS_MODE_DISABLED  # WP 26.9: seated at the card table, as Twenty-One is
+			prompt_label.text = ""
+			_hide_cabinet_titles()
+			bars_seat.sit()
+		else:
+			open_bars()
 		return
 	if seat == null or seat.is_active() or (dive and dive.is_active()):
 		return
@@ -823,6 +851,8 @@ func _stand() -> void:
 		await pool_seat.stand()
 	elif card_seat and card_seat.is_active():
 		await card_seat.stand()
+	elif bars_seat and bars_seat.is_active():
+		await bars_seat.stand()
 	Invites.unwatch()  # standing up from a watched game: the server stops sending its moves
 	_on_book()
 	_resume()
@@ -845,7 +875,7 @@ func preview_near(id: String, back: float = 2.2) -> void:
 ## Tools and previews: sit at a table. kind "pool": phase aim | roll | overhead | enter;
 ## kind "cards": seated | enter. Practice mode (nothing is posted, nothing is signed).
 func preview_seat(kind: String, phase: String) -> void:
-	var t: Node3D = pool_table if kind == "pool" else card_table
+	var t: Node3D = pool_table if kind == "pool" else card_table  # cards and bars: the card table
 	if t == null:
 		push_warning("preview_seat: no %s table here" % kind)
 		return
@@ -859,6 +889,8 @@ func preview_seat(kind: String, phase: String) -> void:
 	await seat.entered
 	if kind == "pool":
 		pool_seat.preview(phase)
+	elif kind == "bars":
+		bars_seat.preview(phase)
 	else:
 		card_seat.preview(phase)
 
@@ -878,12 +910,12 @@ func preview_watch(kind: String, phase: String) -> bool:
 		return false
 	player.global_position = t.global_transform * (Vector3(1.9, 0.1, 0) if kind == "pool" else Vector3(0, 0.1, 1.2))
 	await get_tree().process_frame
-	if phase == "seated" and kind == "bars":  # WP 18.2: Use at the card table watches the Bars Duel
+	if phase == "seated" and kind == "bars":  # WP 18.2: Use at the card table watches the Bars Duel (seated, WP 26.9)
 		_card_table_act()
 		var t1 := Time.get_ticks_msec()
-		while bars_table == null and Time.get_ticks_msec() - t1 < 8000:
+		while not ((bars_seat and bars_seat.is_active()) or bars_table != null) and Time.get_ticks_msec() - t1 < 8000:
 			await get_tree().process_frame
-		return bars_table != null
+		return (bars_seat and bars_seat.is_active()) or bars_table != null
 	if phase == "seated":
 		_table_act(kind)
 		await seat.entered

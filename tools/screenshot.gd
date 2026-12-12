@@ -16,7 +16,7 @@ extends SceneTree
 ##       dive into that cabinet; the attract demo plays, nothing is paid)
 ##       [--watch-table=pool|cards[:seated]] (an arcade place + --net-url= with a live game at that table: the watch
 ##                     prompt, or seated watching it; WP 15.5)
-##       [--seat=pool|cards --seat-phase=aim|roll|overhead|seated|enter] (an arcade place or the pub:
+##       [--seat=pool|cards|bars --seat-phase=aim|roll|overhead|seated|reveal|enter] (an arcade place or the pub:
 ##       sit at that table in first person, practice mode; nothing is posted or signed)
 ##       [--near=<arcade catalog id> --near-back=<m>] (stand in front of that cabinet: its floating title shows)
 ##       [--golf=aim|swing|fly|green|hole|result|howto|wide [--golf-at=arcade|tower]] (Galactic Golf: the tower's sky deck where one stands,
@@ -1347,6 +1347,27 @@ func _invite_preview() -> void:
 				str(dp2.run.final_args), String(m6.get("status", "")), str(m6.get("events", []).slice(-1))])
 		else:
 			print("[shot] dance2: no run")
+		return
+	if _invite == "bars":  # WP 26.9: the walk to the card table, seated for the Bars Duel; this side picks its card's longer tower
+		var bs = null
+		while Time.get_ticks_msec() - t0 < 150000:
+			bs = current_scene.get("bars_seat") if current_scene else null
+			if bs != null and bs.is_active() and bs.seat.is_inside():
+				break
+			await process_frame
+		print("[shot] bars: seated ", bs != null and bs.is_active(), " mode ", bs.mode if bs else "—", " match ", mid)
+		var mb: Dictionary = inv.match_dict(mid)
+		if mb.get("status") == "confirm":
+			inv.confirm_stake(mid, true)
+		var me_b: int = (mb.get("players", []) as Array).find(inv.me())
+		while Time.get_ticks_msec() - t0 < 260000 and mb.get("status") != "over":
+			var gb = mb.get("game")
+			if bs and gb != null and gb.get("dealt") and not gb.over() and int(gb.turn) == me_b and bs._my_pick():
+				bs._act(bs.house_pick(gb.card_of(me_b)))
+			await create_timer(0.3).timeout
+		var gl = mb.get("game")
+		print("[shot] bars: %s · %s · %s" % [String(mb.get("status", "")), gl.why if gl else "—", str(mb.get("events", []).slice(-1))])
+		await create_timer(3.0).timeout
 		return
 	if _invite == "moniac2":  # WP 26.4: through the Void's door, the deck opens, the run (the demo's hands here)
 		var mp = null

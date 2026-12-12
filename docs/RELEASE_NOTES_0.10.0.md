@@ -92,6 +92,13 @@ Every town on the moon rises through tiers as its players' Su add up. This relea
   specimens and places. Each note says whether it is a checked fact or Maria's reading, and where it comes from.
 - **"One register, the whole chain"** shows this chain's real stateRoot for the newest block, read when you open the page.
 
+## The Bars Duel at the card table
+
+- **Sit down for the Bars Duel** at the arcade's card table, as you do for Twenty-One (Enter at the table). Your card and
+  the other stand on the felt in front of you, the plates are RAVEN and EAGLE, your hearts and rounds are on your seat, and
+  the dealer's sign says which block drew the last card. A duel over the game server plays there (invite a player: N → Bars),
+  so does watching one, and practice: your bars against Dysnomia's, each card drawn by the next block.
+
 ## Nym on the plaza
 
 - **The acronym game has a sign in every town**, beside the vehicle pad: the round's letters light up on its tiles (the

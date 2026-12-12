@@ -5727,3 +5727,31 @@ the game shows the real fact; Maria's readings are shown only labelled as such (
   signal). Live render: the sign read round 28,285,740's letters BOFY from the chain. Shots `--view=nym
   [--nym-sign=preview]` (PREVIEW rows labelled).
 
+## 163. The Bars Duel seated (2026-12-12, WP 26.9)
+
+- **The seat** (`BarsSeat`, beside `CardSeat` in `GamesPlace`): the Bars Duel at the arcade's card table in first person,
+  through TableSeat's glide to `CardTable3D.seat_eye`. The two cards are `BarCardFace` drawn into SubViewports (one a card,
+  `UPDATE_ONCE` on each change) on quads that stand on little easels in front of YOUR seat, facing you (`card_xf`): yours
+  left, the other right; each machine draws its own view (watching: player 0's seat). The plates are RAVEN and EAGLE
+  (`CardTable3D.set_button_words`, back to HIT / STAND on standing up); the seat plates carry each name with "♥♥♡ · 2 rounds"
+  (`lives_line`); the dealer's sign the block that drew the last card; a round's result is called out over the reveal
+  (`BarsMatch.round_text`, `REVEAL_S`). `face_for` is the overlay's rule: a drawn card is face up; the other waits for the
+  block after the pick.
+- **Modes:** play (your duel here over the game server: the move "pick", free), watch (NetWatch; the hit key is the line),
+  practice (your deck from Session's bars at `bars_block` against Dysnomia's from the development snapshot, as the Bars
+  Duel cabinet's; dealt and drawn from the first block mined after the deal or pick, read from the chain (`_block_after`);
+  the house picks its own card's longer tower (`house_pick`); no deck read or no head = "—", no cards; nothing posted).
+- **Getting there:** at the card table Use is still Twenty-One, unless your Bars Duel is live here (then the seat); Enter
+  (`arcade_start`, free at the table; seated it is EAGLE) sits you down for the Bars Duel; an invite's arrival, a watch and the
+  console's Go all sit you down. `/deck` keeps the overlay's deck page (and the overlay is the fallback where a place has no
+  card table).
+- **Checked:** `tests/test_bars_seat.gd` (what each card shows before the deal, at a pick and at the reveal; the house's pick;
+  the lives line; both easels turned to the viewer, yours left; the plates' words). Shots: arcade `--seat=bars
+  --seat-phase=seated|reveal --session=0x…` (practice, real bars and blocks: with 0x18f6…3111 a reveal of Gibson 6/8 vs
+  minefulness 4/3, block 28,286,135).
+- **Checked live** (a local server, `net_bot.gd --invite=… --game=bars --play`, `screenshot.gd --invite=bars`): the client
+  walked in and sat at the card table in the live duel (play mode); the deal read both decks at block 28,286,201: the test
+  keys hold no bars, so "no contest" on both machines, agreed by the server (a push). A duel with real decks needs players
+  with bars (the practice shot above draws real ones). A tool script may not name `BarsSeat` (it uses autoloads): call it
+  through the instance.
+

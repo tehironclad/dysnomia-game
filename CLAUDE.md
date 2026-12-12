@@ -619,6 +619,10 @@
   Nym on the plaza (WP 26.8, LEARNINGS §162): `NymSign` (Core-relative (−22, 44): letters on tiles, the blocks left, the board
   of answers with CheckAcronym's verdicts) + `NymRead.board_now` (shared with `NymPanel`) + `NymLayer` (closed signal); spot
   "nym_sign", compass NYM, console Go. Shot `--view=nym [--nym-sign=preview]`.
+  The Bars Duel seated (WP 26.9, LEARNINGS §163): `BarsSeat` (card table, first person: both cards on easels before your seat,
+  RAVEN/EAGLE plates via `CardTable3D.set_button_words`; play / watch / practice vs Dysnomia's deck from later blocks); Enter at the
+  card table (`arcade_start`), invites, watches and Go sit you there; `/deck` keeps the overlay. Shots `--seat=bars
+  --seat-phase=seated|reveal --session=0x…`, live `--invite=bars`.
 - Keeping lamps (WP 23.2, LEARNINGS §144): `KeepingLamps` (pure: eight acts, each lit by the block of your last one; lit ≤ 1 day,
   warm ≤ 3, fading ≤ 7, embers; cold = read and none; "—" unread; no penalty) + `KeepingRead` (≈ 30 days of your YUE mints, CHOA
   Transfers to your YUE + their receipts, Fornax/AFFECTION from you; a Beat, the journey and the book from this computer) →

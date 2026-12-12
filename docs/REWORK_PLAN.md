@@ -566,7 +566,7 @@ P22 [x] 22.1 [x] 22.2 [x] 22.3 [x] 22.4 [x] 22.5 [x]   (2026-12-10; one screen, 
 P23 [ ] 23.1 [x] 23.2 [x] 23.3 [x] 23.4 [x] 23.5 [x] 23.6 [x] 23.7 [ ]   (2026-12-10; gameplay from her files, ranked by what it gives a player)
 P24 [ ] 24.1 [x]   (2026-12-11; raising a town together: the town motive with company)
 P25 [ ] 25.1 [x] 25.2 [x]   (2026-12-11; her tools, played: the owner asked to shift towards hers)
-P26 [ ] 26.1 [x] 26.2 [x] 26.3 [x] 26.4 [x] 26.5 [x] 26.6 [x] 26.7 [x] 26.8 [x] 26.9 [ ]   (2026-12-11; the panel games become places people play together: the owner's call)
+P26 [x] 26.1 [x] 26.2 [x] 26.3 [x] 26.4 [x] 26.5 [x] 26.6 [x] 26.7 [x] 26.8 [x] 26.9 [x]   (2026-12-11; the panel games become places people play together: the owner's call)
 MT  [x] plays minted, not spent   (2026-12-09, the user's call; LEARNINGS §115: a ticket = the wallet's AFFECTION.Upsilon(code, false), gas only)
 ```
 
@@ -1186,7 +1186,7 @@ state); the card stays only where nothing in 3-D stands yet. Ordered by how many
   everyone near hears it); a duet: two growls against one target. The stone stands in the Void (one room for every QING).
 - **26.8 Nym on the plaza** [x] (LEARNINGS §162): the round's letters on a sign on the plaza (the Ssang rig's mirror); answers
   are room lines, the board beside it.
-- **26.9 The Bars Duel seated** at the arcade's card table (CardSeat), as Twenty-One is.
+- **26.9 The Bars Duel seated** [x] (LEARNINGS §163) at the arcade's card table, as Twenty-One is (`BarsSeat`).
 
 ## 6. Verification
 
