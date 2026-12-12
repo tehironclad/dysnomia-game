@@ -12,7 +12,8 @@ func howto_spec() -> Dictionary:
 	return {"title": "MONIAC", "tag": "the chambers under the Antikythera", "accent": accent,
 		"rules": ["All the water starts in the Income Reservoir Y. Bring every chamber to the head (the bright mark): Y 600 mm, C 450, S 150, I 150, G 100, T 100.",
 			"Four valves: the savings rate and the tax rate out of Y, the interest throttle from S into I, the spending tap from T into G. C, I and G flow back into Y.",
-			"Shocks come (a run on savings, a tax cut, a spree): hold the balance through them. Score: the seconds every chamber is within 12 % of the head."],
+			"Shocks come (a run on savings, a tax cut, a spree): hold the balance through them. Score: the seconds every chamber is within 12 % of the head.",
+			"Bill Phillips built the first MONIAC in 1949, a hydraulic computer of the UK economy: water stands for money."],
 		"controls": [[ControlsHelp.key_of("move_left") + " " + ControlsHelp.key_of("move_right"), "pick a valve"],
 			[ControlsHelp.key_of("move_forward") + " " + ControlsHelp.key_of("move_back"), "open / close it"], [ControlsHelp.key_of("ui_cancel"), "leave"]],
 		"verb": "open the header"}

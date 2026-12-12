@@ -1445,8 +1445,14 @@ func _phase9_preview() -> void:
 		var t0 := Time.get_ticks_msec()
 		while _guide == "cascade" and String(sc.guide.get("_cascade").get("error", "")) == "reading…" and Time.get_ticks_msec() - t0 < 90000:
 			await process_frame
+		while _guide == "notes" and (sc.guide.get("_root") as Dictionary).is_empty() and Time.get_ticks_msec() - t0 < 30000:
+			await process_frame  # the head block's stateRoot (CodexNotes)
 		for i in 20:
 			await process_frame
+		if _scroll > 0:  # --scroll=<px>: further down the page
+			(sc.guide.get("_scroll") as ScrollContainer).scroll_vertical = _scroll
+			for i in 10:
+				await process_frame
 	if _rings and sc and sc.get("_rings") != null:
 		sc._rings.toggle()
 		for i in 30:

@@ -86,6 +86,12 @@ Every town on the moon rises through tiers as its players' Su add up. This relea
 - **Run it for two:** invite a player online (N → Engine). One of you drives (the throttle), the other stokes (the inflow
   and the bypass); one engine, one run, made together, and both machines must agree on what you made.
 
+## The Guide's notes
+
+- **The Notes page (G) has grown into four groups:** contracts beside the core, chain ideas, computing history, and
+  specimens and places. Each note says whether it is a checked fact or Maria's reading, and where it comes from.
+- **"One register, the whole chain"** shows this chain's real stateRoot for the newest block, read when you open the page.
+
 ## The MONIAC deck
 
 - **Work the MONIAC on its deck** under the Antikythera (take the lift down, Use among the chambers): the camera settles

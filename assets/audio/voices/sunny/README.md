@@ -30,6 +30,7 @@ the same list, and a test checks that this file names every line.
 | `idle_sunflowers.ogg` | Sunflowers face the sun. Regulars face the bar. | Now and then, to the room |
 | `idle_pool.ogg` | Pool table's free, if you fancy a game. | Now and then, to the room |
 | `idle_quiet.ogg` | Quiet night. I like a quiet night. | Now and then, to the room |
+| `idle_beat.ogg` | Count the division, not just the beat. Any band teacher will tell you. | Now and then, to the room |
 
 Numbers never go in a recording. Where the subtitle adds one (the drink's name and its block,
 e.g. "Here you go. Enjoy. · Alpha Sour · block 28,145,221"), that part is read from the chain and

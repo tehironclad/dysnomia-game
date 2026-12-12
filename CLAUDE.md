@@ -788,6 +788,9 @@
   14.6: `WorldLattice` stands pillars for cells WORLD holds (read with no YUE: territory state) and GWAT bone keeps; the
   siege (`Siege`, `SiegePanel`; `NetParty.C_PARTY_TURN` 64, feature "siege": tx hashes only, each turn proven by this
   machine's read of the tx + receipt). Shots `--view=lattice --world-board`, `--open=war --siege=2`.
+- Codex notes (`CodexNotes.GROUPS`, the Guide's Notes page; LEARNINGS §158 for Maria's notes of 9–12 Dec): a new note
+  carries a tag (live / fact) and its source; Maria's readings say so, her words are quoted "From Maria's notes (Dec 2026)";
+  never anything on `KEEP_OUT`. Shot `--guide=notes [--scroll=<px>]`.
 - Phase 9 views (LEARNINGS §79): `--guide=acts|money|cascade|notes`, `--rings` (Field), `--cipher[=N]` (the Room), `--lever`,
   `--alias=<name>` (with `--view=swap_panel`). Judge every new panel at 1280×720: nothing off-screen, nothing under `FS_MIN`.
 - Local cards (Phase 13.9, LEARNINGS §72): `FetAtlas.local(record)` = her cards of the land's hexagram (Entropy mod 64); the ATLAS

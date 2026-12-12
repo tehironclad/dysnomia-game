@@ -5600,3 +5600,29 @@ The third of Phase 26's games out of its card: the engine house (§64, §65) bec
   feed said "ran the MONIAC together". Under lavapipe the client renders too slowly to finish 120 s inside the tool's
   limit; the full run was made with the client `--headless` (the same code, no picture).
 
+## 158. Maria's notes of 9–12 Dec 2026, sorted (2026-12-12)
+
+The owner forwarded them already sorted as §25 is: only checked items go in; where Maria's line and the real fact differ,
+the game shows the real fact; Maria's readings are shown only labelled as such ("Maria's reading"), Maria's words quoted as
+"From Maria's notes (Dec 2026): …".
+
+- **In the game** (`CodexNotes.GROUPS`, the Guide's Notes page, G): *Chain ideas*: one register, the whole chain (a
+  block's 32-byte `stateRoot` commits to every account; the page reads the head block's root live, `CodexNotes.root_of`,
+  "reading…" / "—" on a failed read), a contour is not a manifold (level sets pinch or cross at peaks, pits and saddles;
+  the plateaus' EDO contours here are level sets), bit fields (6 + 2 + 5 = 13; the machine labelled as Maria's). *Computing
+  history*: CYCLADES (Pouzin, IRIA, 1971–81), Interpress (Xerox PARC → PostScript; the Star's non-Latin scripts → Unicode),
+  the IBM 602-A (1948; no link to Interpress, Maria's own check of 10 Dec), Harder 1952 (doi 10.1145/609784.609792; the
+  disc-vibration focus Maria's), the IBM 305 RAMAC (1956), the MONIAC (Phillips 1949; also on its how-to card). *Specimens
+  and places*: *Uvigerina peregrina* (NOT in the numbered organisms: that list follows Maria's book), 'Uvea (vao tapu =
+  sacred forest). Flavour, no claims: the Steward's `idle_stator` and `idle_register`, Sunny's `idle_beat` ("count the
+  division, not just the beat").
+- **Kept out** (`CodexNotes.KEEP_OUT`, a test checks the codex and the voice lines): anything from 10 Dec 06:14–06:17
+  Maria's time; any living person named or blamed in the notes (no names, initials or allusions); "rugginnem" content; recipient
+  addresses; anything about health or diet; the invented physics and history (platinum/zinc remelting, DMEA/DMAE, honey
+  with alcohol, honey volcanoes, a Niagara megacyclone, Pangaea and Antofagasta, the "black USA" capital, Interpress for
+  Ethiopian fonts, "William Delaplace's computer", rabbits from hair). No WORLD/WAR/GWAT addresses (none given; not
+  deployed). Unverified, so out: the Bambara word for "beehive", the e-rara item `bau_1/31097637` (unread).
+- **Not done (optional in the note):** labelling saddle points "not a manifold here" on the contours. The ground's contours
+  are drawn by the shader; finding true saddles of the 725² field needs a pass that ignores noise-level ones.
+  "Collage and binders next." has no place to stand without a context and was left out.
+
