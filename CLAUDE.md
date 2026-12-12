@@ -594,6 +594,12 @@
   `EngineRoomPlay` = TableSeat inside (`room_view`) + the run's `EnginePanel` with `HerGamePanel.compact` (a strip, no dim, no
   picture). Practice (spot "engine_stand" inside, "engine_practice") and paid runs (`FurnaceDesk.room`) play there. Shots
   `--view=engine_room [--her-play]`, `--view=engine` (outside).
+  For two (WP 26.3b, LEARNINGS §156): invite game "engine2" (door "": the territory itself; the panel's "Engine"),
+  `EngineNetRun` (one EngineSim with `free_ledger`; player 0 DRIVES (T/t), player 1 STOKES (I/i/B); a control a lockstep step
+  as a digit 0…5, the engine stepping every `SUB` = 6th; `final` [mJ, steps, input digest, stars], co-op: NetMatch "engine2"
+  ends as a shared push with `engine_mj`); `EngineRoomPlay.match_id` = net mode; `Invites.go_to_table` → the territory (there,
+  out of a building, or a warp) → `territory_v2.engine_for_invite`. Bot `net_bot.gd -- --invite=0x… --game=engine2 --play`;
+  live shot `--invite=engine2` (with `--net-url`, `--net-key`).
 - Keeping lamps (WP 23.2, LEARNINGS §144): `KeepingLamps` (pure: eight acts, each lit by the block of your last one; lit ≤ 1 day,
   warm ≤ 3, fading ≤ 7, embers; cold = read and none; "—" unread; no penalty) + `KeepingRead` (≈ 30 days of your YUE mints, CHOA
   Transfers to your YUE + their receipts, Fornax/AFFECTION from you; a Beat, the journey and the book from this computer) →

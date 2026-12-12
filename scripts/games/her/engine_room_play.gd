@@ -5,6 +5,8 @@ extends CanvasLayer
 ## line), its card shrunk to a strip (`compact`); the house's machinery draws the run (EngineHouse.show_sim): the dials of
 ## her three interlocks, the sight glass, the firebox, the throttle lever, the inflow wheel, the bypass handle, the work
 ## board, the trip lamp, the flywheel outside. W/S throttle, A/D inflow, Space bypass; Esc leaves.
+## For two (WP 26.3b): `match_id` set = a run over the game server (EngineNetRun in lockstep): player 0 drives (W/S), player
+## 1 stokes (A/D, Space); one run, shared; both machines post their "final" and the match record says what they made.
 
 signal closed(score: int)
 
@@ -13,6 +15,13 @@ var panel: EnginePanel
 var hide_layers: Array = []
 var seat: TableSeat
 var _leaving := false
+var match_id := ""          ## a run for two over the game server ("" = an EnginePanel run here)
+var run: EngineNetRun
+var me := -1
+var auto_key := false       ## tools in a live run (screenshot.gd --invite=engine2): this side's hands are the demo's
+var _queue: Array = []      ## my controls pressed since the lockstep last read one (op codes)
+var _final_sent := false
+var _strip: Label
 
 
 func _ready() -> void:
@@ -20,6 +29,9 @@ func _ready() -> void:
 	seat = TableSeat.new()
 	seat.name = "EngineSeat"
 	house.add_child(seat)
+	if match_id != "":
+		_start_net()
+		return
 	panel.compact = true
 	add_child(panel)
 	panel.closed.connect(_on_closed)
@@ -29,7 +41,120 @@ func _ready() -> void:
 		"PRACTICE · on this computer only: nothing is posted. A paid run is bought at the furnace's desk by the door.", panel.paid)
 
 
+func _start_net() -> void:
+	var m := Invites.match_dict(match_id)
+	me = (m.get("players", []) as Array).find(Invites.me())
+	Invites.sat_down(match_id)
+	run = EngineNetRun.new(match_id, me, house.engine_i)
+	var box := PanelContainer.new()
+	box.theme = DeepFieldTheme.get_theme()
+	var sb := DeepFieldTheme.panel_style(Color("#ffb347"))
+	sb.bg_color = Color(0.03, 0.03, 0.05, 0.82)
+	for side in ["left", "right", "top", "bottom"]:
+		sb.set("content_margin_" + side, 10)
+	box.add_theme_stylebox_override("panel", sb)
+	box.anchor_left = 0.5
+	box.anchor_right = 0.5
+	box.anchor_top = 1.0
+	box.anchor_bottom = 1.0
+	box.offset_bottom = -64.0
+	box.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	box.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	add_child(box)
+	_strip = Label.new()
+	_strip.theme_type_variation = "MonoLabel"
+	_strip.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_strip.custom_minimum_size = Vector2(760, 0)
+	box.add_child(_strip)
+	var them := Invites.display(String(m["players"][1 - me])) if me >= 0 and not m.is_empty() else "—"
+	seat.title.text = "ENGINE HOUSE FOR TWO · " + String(EngineSim.ENGINES[house.engine_i].name).to_upper()
+	seat.enter(house.room_view(), 62.0, null, hide_layers)
+	seat.set_badge("LIVE RUN #%s · you %s, %s %s · one run together; your controls go to their machine and theirs come here" % [
+		match_id, "DRIVE (the throttle)" if me == 0 else "STOKE (the inflow and the bypass)", them, "stokes" if me == 0 else "drives"], true)
+	seat.howto.setup(_howto_net())
+	if not auto_key:
+		seat.howto.open_card(GameHowto.Mode.COUNTDOWN, 6.0)  # never waits on one player's card
+	seat.set_controls(_controls_net())
+
+
+func _howto_net() -> Dictionary:
+	return {"title": "The engine house for two", "tag": String(EngineSim.ENGINES[house.engine_i].name), "accent": Color("#ffb347"),
+		"rules": PackedStringArray(["One engine, two pairs of hands: the driver works the throttle, the stoker the inflow valve and the bypass.",
+			"Deliver the card's 6,500,000 μJ in 60 seconds without tripping the interlocks: 12 MPa, 1.1 m of head, 2 g of condensate. A dry boiler arcs.",
+			"You are the %s. Say what you need in the chat (T): the other's hands are theirs." % ("DRIVER" if me == 0 else "STOKER"),
+			"Both machines run the same engine from both players' controls; both post their end, and the run counts only when they agree. No stake."]),
+		"controls": _controls_net(), "verb": "fire it up", "esc": "leave (ends the run)"}
+
+
+func _controls_net() -> Array:
+	if me == 0:
+		return [["%s %s" % [ControlsHelp.key_of("move_forward"), ControlsHelp.key_of("move_back")], "throttle up / down"]]
+	return [["%s %s" % [ControlsHelp.key_of("move_left"), ControlsHelp.key_of("move_right")], "inflow shut / open"],
+		[ControlsHelp.key_of("jump"), "bypass open / shut"]]
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if run == null:
+		return
+	if event.is_action_pressed("ui_cancel"):
+		get_viewport().set_input_as_handled()
+		if not run.finished:
+			Invites.send_move(match_id, "concede")
+		_on_closed(0)
+		return
+	var op := ""
+	if me == 0:
+		if event.is_action_pressed("move_forward"):
+			op = "T"
+		elif event.is_action_pressed("move_back"):
+			op = "t"
+	else:
+		if event.is_action_pressed("move_right"):
+			op = "I"
+		elif event.is_action_pressed("move_left"):
+			op = "i"
+		elif event.is_action_pressed("jump"):
+			op = "B"
+	if op != "":
+		get_viewport().set_input_as_handled()
+		_queue.append(EngineNetRun.code_of(op))
+
+
+func _my_code() -> int:
+	if auto_key:
+		return run.demo_code()
+	return int(_queue.pop_front()) if not _queue.is_empty() else 0
+
+
+func _net_process(delta: float) -> void:
+	for body in Invites.ssang_take(match_id):
+		run.receive(body)
+	run.tick(delta, _my_code, func(b): Invites.ssang_send(match_id, b))
+	house.show_sim(run.sim)
+	var e := run.sim
+	seat.stats.text = "%d s left%s" % [(EngineSim.TICKS - e.t) / 10, "\nwaiting for the other machine…" if run.stalled() else ""]
+	var last := String(e.trips[-1].what) if not e.trips.is_empty() else "running"
+	_strip.text = "%s · %s · %s" % ["YOU DRIVE" if me == 0 else "YOU STOKE", last, _verdict()]
+	if run.finished and not _final_sent:
+		_final_sent = true
+		Invites.send_move(match_id, "final", run.final_args)
+
+
+func _verdict() -> String:
+	if not run.finished:
+		return "work %s of 6,500,000 μJ" % TokenFormat.group(str(run.sim.score()))
+	var m := Invites.match_dict(match_id)
+	if m.is_empty() or String(m.get("status", "")) != "over":
+		return "your engine stopped at %s mJ: waiting for the other machine's end…" % TokenFormat.group(str(run.sim.score_mj()))
+	if m.get("no_result", false):
+		return "no result: the two machines' runs ended differently"
+	return String((m.get("events", []) as Array).back()) + " · %s: leave" % ControlsHelp.key_of("ui_cancel")
+
+
 func _process(_d: float) -> void:
+	if run != null:
+		_net_process(_d)
+		return
 	if panel and is_instance_valid(panel) and panel.sim:
 		house.show_sim(panel.sim)
 		seat.stats.text = "%d s left\nledger %d / %d" % [(EngineSim.TICKS - panel.sim.t) / 10, panel.sim.ledger_left(), EngineSim.MAX_EVENTS] \

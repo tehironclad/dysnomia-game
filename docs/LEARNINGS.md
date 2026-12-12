@@ -5548,3 +5548,24 @@ The third of Phase 26's games out of its card: the engine house (§64, §65) bec
 - **Checked:** `tests/test_engine_room.gd` (a steady hand's run drawn on the machinery; the camera inside the door). Shots:
   `--view=engine_room [--her-play]` (inside, a practice run, PREVIEW), `--view=engine` (the doorway and steps).
 
+## 156. The engine house for two (2026-12-12, WP 26.3b)
+
+- **Co-op, the first in the game:** one EngineSim, two pairs of hands. Player 0 (the inviter) DRIVES: the throttle (T/t,
+  W/S); player 1 STOKES: the inflow valve and the bypass (I/i/B, A/D/Space). Each machine applies both players' controls
+  in the same order; a control outside your role is ignored on both alike (`EngineNetRun.allowed`).
+- **The lockstep** (`EngineNetRun`, the third game on `SsangLockstep`): a control a step as a digit (0 none, 1…5 = T t I i B),
+  60 steps a second, the engine stepping every `SUB` = 6th step (its own 10 Hz). Key presses queue between the lockstep's
+  reads, so none is lost. `EngineSim.free_ledger`: a run for two posts no ledger, so every control applies (her 90-line
+  ledger is for paid runs); `EngineSim.state_hash` for the check. `final` = [the work in mJ, steps, input digest, stars].
+- **The match** (InviteBook "engine2", door "" = the territory itself, no stake; NetMatch "engine2"): both finals equal → over,
+  a push (the two win or lose together) with `engine_mj` and the event "together they delivered N mJ ★★★"; different → no
+  result. The activity feed and Telegram say "A and B ran the engine house together" (not "drew").
+- **Getting there:** `Invites.go_to_table` for engine2: in the territory already → `engine_for_invite` (the house opens on
+  your run); in a building of it → out through its door; elsewhere → a warp; on arrival the territory takes the seat
+  (`Invites.take_seat`) and opens the house after 2 s.
+- **Checked live** (a local server, `net_bot.gd --invite=… --game=engine2 --play`, `screenshot.gd --invite=engine2`): the
+  client warped to the territory, the house opened on the run, the bot drove and the client stoked (the demo's hands), the
+  bot's engine stopped at tick 600 with 7,380 mJ ★★★, both results agreed (`winner 2` = the push), and the client's screen
+  ended on "together they delivered 7,380 mJ ★★★". `tests/test_engine_net.gd`: two machines one run over a wire (7,464 mJ,
+  three stars, equal finals), the roles, no ledger limit, the shared finals. `tools/net_selftest.gd`: 190 checks pass.
+

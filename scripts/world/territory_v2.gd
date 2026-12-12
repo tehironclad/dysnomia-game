@@ -470,6 +470,8 @@ func _ready() -> void:
 	# WP 26.3: inside the house, between the throttle stand and the inflow wheel: run the engine (practice).
 	her_spots.add("engine_stand", engine_house.stand_spot(), 2.2, "run the %s (practice; a paid run at the desk by the door)" % String(EngineSim.ENGINES[engine_house.engine_i].name),
 		func(): return her_spots.spots.filter(func(sp): return sp.id == "engine_practice")[0].open.call())
+	if Invites.take_seat(String(territory["address"])) == "engine2":  # WP 26.3b: arrived for a run for two
+		get_tree().create_timer(2.0).timeout.connect(engine_for_invite)
 	# The Ssang rig (WP 26.1): Use at its rail plays (your match, a match to watch, or practice); at the keeper's station, two at one keyboard.
 	if ssang_rig:
 		her_spots.add("ssang_rig", ssang_rig.spot(SsangRig.PLAY_SPOT), 3.2, "Ssang on the rig: your match, a match to watch, or practise",
@@ -1594,6 +1596,20 @@ func _read_drive(force: bool = false) -> void:
 	_show_plaque(Risings.load_book(q))
 	if hud and hud.tracker:
 		hud.tracker.set_drive(TownDrive.now_suffix(d, Session.wallet), "\n".join(TownDrive.board(d, _shown_name, Session.wallet)))
+
+
+## WP 26.3b: your engine house run for two (Invites.engine_match) opens in the house: the driver's or the stoker's hands.
+func engine_for_invite() -> void:
+	if engine_house == null or her_spots == null or her_spots.is_open():
+		return
+	var r := EngineRoomPlay.new()
+	r.house = engine_house
+	r.match_id = String(Invites.engine_match(String(territory["address"]))["id"]) if not Invites.engine_match(String(territory["address"])).is_empty() else ""
+	if r.match_id == "":
+		return
+	r.hide_layers = [hud] if hud is CanvasLayer else []
+	print("[Engine] your run for two: the engine house opens")
+	her_spots.show_panel(r)
 
 
 ## WP 26.3: a run of the engine (practice or paid, an EnginePanel) played inside its house, the camera within.

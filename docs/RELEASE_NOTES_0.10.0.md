@@ -83,6 +83,8 @@ Every town on the moon rises through tiers as its players' Su add up. This relea
   three dials of Maria's interlocks (12 MPa, 1.1 m, 2 g), the work board against the card's 6,500,000 μJ, the throttle stand
   and the inflow wheel move as you drive (W/S throttle, A/D inflow, Space bypass). Practice inside; a paid run, bought at
   the furnace's desk by the door, plays there too and posts its ledger as before.
+- **Run it for two:** invite a player online (N → Engine). One of you drives (the throttle), the other stokes (the inflow
+  and the bypass); one engine, one run, made together, and both machines must agree on what you made.
 
 ## The Dust Arena
 

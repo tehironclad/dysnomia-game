@@ -74,6 +74,9 @@ func _init(record: Dictionary = {}) -> void:
 			m["finals"] = [[], []]
 			m["seasons"] = [[], []]
 			m["season"] = -1  # the ladder's season (WP 23.5): both machines read the same block, or -1
+		"engine2":
+			m["game"] = null  # played on each machine (EngineNetRun); the log holds the finals
+			m["finals"] = [[], []]
 		"dust":
 			m["game"] = null  # played on each machine (DustNetRun); the log holds the parents and the finals
 			m["finals"] = [[], []]
@@ -347,6 +350,26 @@ func apply(e: Dictionary, block: Dictionary = {}) -> Dictionary:
 			else:
 				m["events"].append("the two machines read different seasons: this match counts on no ladder")
 		return {"ok": true}
+	if m["kind"] == "engine2" and op == "final" and a.size() == 4:
+		if not (m["finals"][who] as Array).is_empty():
+			return {"ok": false, "why": "final already given"}
+		m["finals"][who] = [int(a[0]), int(a[1]), int(a[2]), int(a[3])]
+		_last_move_t = t
+		var e0: Array = m["finals"][0]
+		var e1: Array = m["finals"][1]
+		if e0.is_empty() or e1.is_empty():
+			m["events"].append("%s's engine stopped" % name_of(who))
+			return {"ok": true}
+		m["status"] = "over"
+		m["push"] = true  # the two win or lose together: no winner between them
+		m["end_t"] = t
+		if e0 != e1 or int(e0[2]) < 0:
+			m["no_result"] = true
+			m["events"].append("the two machines' runs ended differently: no result")
+		else:
+			m["engine_mj"] = int(e0[0])
+			m["events"].append("together they delivered %s mJ %s" % [TokenFormat.group(str(int(e0[0]))), "★".repeat(int(e0[3])) + "☆".repeat(3 - int(e0[3]))])
+		return {"ok": true}
 	if m["kind"] == "dust" and op == "parents" and a.size() == 4:
 		if who != 0:
 			return {"ok": false, "why": "player 0 names the parents"}
@@ -469,7 +492,7 @@ func digest() -> String:
 		state = str(Array((m["game"] as EightBall).sim.snapshot()))
 	elif m["kind"] == "bars":
 		state = str((m["game"] as BarsMatch).state())
-	elif m["kind"] == "ssang" or m["kind"] == "dust":
+	elif m["kind"] in ["ssang", "dust", "engine2"]:
 		state = str(m["finals"])
 	else:
 		state = str((m["game"] as Duel21).hands)

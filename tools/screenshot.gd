@@ -1312,6 +1312,26 @@ func _invite_preview() -> void:
 	while mid == "" and Time.get_ticks_msec() - t0 < 120000:
 		mid = String(inv.invites[pending].get("match", ""))
 		await process_frame
+	if _invite == "engine2":  # WP 26.3b: the warp to the territory, the engine house opens, the run (the demo's hands here)
+		var ep = null
+		while Time.get_ticks_msec() - t0 < 280000:
+			ep = root.find_child("EngineRoomPlay*", true, false)
+			if ep == null:
+				for ch in root.get_children():
+					if ch is CanvasLayer and ch.get("run") != null and ch.get("house") != null:
+						ep = ch
+			if ep != null and is_instance_valid(ep) and ep.get("run") != null:
+				ep.auto_key = true
+				if ep.run.finished and ep.get("_final_sent") and String(inv.match_dict(mid).get("status", "")) == "over":
+					break
+			await process_frame
+		if ep != null and is_instance_valid(ep) and ep.get("run") != null:
+			var m4: Dictionary = inv.match_dict(mid)
+			print("[shot] engine2: me %d, tick %d, %s mJ, final %s, match %s %s" % [ep.me, ep.run.sim.t, ep.run.sim.score_mj(), str(ep.run.final_args),
+				String(m4.get("status", "")), str(m4.get("events", []).slice(-1))])
+		else:
+			print("[shot] engine2: no run")
+		return
 	if _invite == "dust":  # WP 26.2: through the Void's door, the walk to the lectern, then the battle (the demo's keys here)
 		var dp = null
 		while Time.get_ticks_msec() - t0 < 240000:

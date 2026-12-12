@@ -37,6 +37,9 @@ const GAMES := {
 	# The first block ≥ 2 s after "parents" decides who plays cyan (NetMatch.hash_anchor).
 	# "final" = [winning player 0 / 1 / 2 draw, steps, input digest (−1 = drifted), parents digest]: each machine's end; no stake.
 	"dust": {"title": "Dust Arena for two", "ops": ["final", "parents"], "door": "void", "stake": false},
+	# WP 26.3b: the engine house for two in the territory itself (door ""): player 0 drives (throttle), player 1 stokes
+	# (inflow, bypass); keys over NetSsang. "final" = [work mJ, steps, input digest (−1 = drifted), stars]: one run, shared.
+	"engine2": {"title": "Engine house for two", "ops": ["final"], "door": "", "stake": false},
 }
 ## Moves every game takes: sit (I'm at the table), the stake confirmations,
 ## concede, and claim (the waiting player claims a game idle for NetMatch.IDLE_CLAIM_MS).

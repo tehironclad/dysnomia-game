@@ -489,6 +489,8 @@ func _on_match(rec: Dictionary) -> void:
 				_play_ssang(id, n.index_of(c.wallet))
 			elif String(rec["game"]) == "dust":
 				_play_dust(id, n.index_of(c.wallet))
+			elif String(rec["game"]) == "engine2":
+				_play_engine2(id, n.index_of(c.wallet))
 		elif n.index_of(c.wallet) < 0 and String(rec["game"]) == "ssang":
 			_watch_ssang(id)  # WP 23.6: a Ssang match it watches: replay both players' keys from step 0
 	else:
@@ -703,6 +705,32 @@ func _play_ssang(id: String, me: int) -> void:
 	if ladder_print:
 		await create_timer(3.0).timeout  # both results in: the server has put it on the ladder
 		await _print_ladder()
+
+
+## WP 26.3b: the engine house for two: its half of the controls with the demo's steady hand (the territory's engine:
+## YI # mod 7, read from the snapshot's record of the match's room).
+func _play_engine2(id: String, me: int) -> void:
+	var n: NetMatch = nms.get(id)
+	var room := String(n.m.get("room", "")) if n else ""
+	var reg := root.get_node("Registry")
+	var yi = load("res://scripts/qfn/qfn_package.gd").of(reg.get_territory(room)).get("hexagram") if reg.has_territory(room) else null
+	var engine_i: int = load("res://scripts/games/her/engine_sim.gd").engine_for(yi)
+	var run = load("res://scripts/games/her/engine_net_run.gd").new(id, me, engine_i)
+	c.ssang_keys.connect(func(b):
+		if String(b["match"]) == id:
+			run.receive(b))
+	print("[bot] %s: the engine house for two, the %s, engine %d" % [id, ["driver", "stoker"][me], engine_i])
+	var last := Time.get_ticks_usec()
+	while not run.finished:
+		await process_frame
+		if n.over():
+			print("[bot] %s: the match ended before this machine's run did" % id)
+			return
+		var now := Time.get_ticks_usec()
+		run.tick((now - last) / 1000000.0, run.demo_code, func(b): c.send_ssang(id, b))
+		last = now
+	print("[bot] %s: its engine stopped at tick %d: %s mJ, %d stars, final %s" % [id, run.sim.t, run.sim.score_mj(), run.sim.stars(), str(run.final_args)])
+	c.send_move(id, "final", run.final_args)
 
 
 ## WP 26.2: the Dust Arena for two. As player 0 it names the parents: the two newest lines of the Void's board (read from
