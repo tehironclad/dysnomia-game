@@ -5594,4 +5594,9 @@ The third of Phase 26's games out of its card: the engine house (§64, §65) bec
   setting ≈ 22 s: the shocks need hands).
 - **Checked:** `tests/test_moniac_deck.gd` (two machines over a wire: equal finals, 60 s held, ★★★; the roles; the
   quantised state; the shared finals; the deck drawing a run). Shots: void `--moniac[=play|net]` (PREVIEW, the demo's hands).
+- **Checked live** (a local server, `net_bot.gd --invite=… --game=moniac2 --play`, `screenshot.gd --invite=moniac2`): the
+  client went through the Void's door, the deck opened on the run, the bot held income and the client return (the demo's
+  hands), both machines ended on [6120, 7200, 17549, 3] (61 s held ★★★), the server agreed (`winner 2` = the push) and the
+  feed said "ran the MONIAC together". Under lavapipe the client renders too slowly to finish 120 s inside the tool's
+  limit; the full run was made with the client `--headless` (the same code, no picture).
 
