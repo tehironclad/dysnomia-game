@@ -190,6 +190,8 @@ static func size_ok(msg: PackedByteArray) -> bool:
 		return NetWatch.size_ok(msg)  # spectators and the next line: their own section (net_watch.gd)
 	if NetSsang.SIZES.has(t):
 		return NetSsang.size_ok(msg)  # Ssang's keys between two players: their own section (net_ssang.gd)
+	if NetGrowl.SIZES.has(t):
+		return NetGrowl.size_ok(msg)  # growls aloud (WP 26.7): their own section (net_growl.gd)
 	return MAX_SIZE.has(t) and msg.size() <= int(MAX_SIZE[t]) and msg.size() >= int(MIN_SIZE.get(t, 1))
 
 

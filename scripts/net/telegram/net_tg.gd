@@ -314,6 +314,10 @@ static func moment(ev: Dictionary, ctx: Dictionary = {}) -> String:
 				" ✓" if NetProto.flag_of(ev.get("verified", false)) else ""]
 		"join":
 			return "%s is on the way to join %s at %s" % [a, who.call(w2), where.call(room)]
+		"duet":  # WP 26.7
+			if w2 == "":
+				return ""
+			return "%s and %s growled the %s in duet" % [a, who.call(w2), neutralise(NetGrowl.title(String(ev.get("game", ""))))]
 		"arrive":
 			return "%s arrived in %s" % [a, where.call(room)]
 		"place":

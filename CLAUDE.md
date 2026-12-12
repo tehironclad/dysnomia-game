@@ -612,6 +612,10 @@
   The bog's Sun station (WP 26.6, LEARNINGS §160): `BogStage` (a pond of the lake's chips before the Sun, levels by
   `level_at`; STOCK/SPRAY levers by the console, `show_levers`; ripples and mist on events) + `BogStagePlay` (`BogCasePanel`
   compact with `run_ticks` 120; `BogConsole.set_trace`); spot "bog_case". Shot `--view=bog_case [--her-play]`.
+  The growl stone (WP 26.7, LEARNINGS §161, SERVER.md §8l): `NetGrowl` (C 84 / S 125, feature "growl": numbers only, snapped,
+  re-scored; `duet` rule judged by the server, feed kind "duet") + `GrowlAloud` (3-D at a bear: `play_at`, `bear_of`, `hear`
+  from `Net.growl_heard`) + `GrowlStone` (the Void at 125°: the hour's lesson, plinths, ring, board) + `GrowlPanel.at_stone`;
+  `/growl <lesson>` goes aloud. Bot `--growl=<lesson> --growl-at=S --at=x,y,z --qing=<VOID>/void`; shot `--view=growl_stone --growl-stone`.
 - Keeping lamps (WP 23.2, LEARNINGS §144): `KeepingLamps` (pure: eight acts, each lit by the block of your last one; lit ≤ 1 day,
   warm ≤ 3, fading ≤ 7, embers; cold = read and none; "—" unread; no penalty) + `KeepingRead` (≈ 30 days of your YUE mints, CHOA
   Transfers to your YUE + their receipts, Fornax/AFFECTION from you; a Beat, the journey and the book from this computer) →

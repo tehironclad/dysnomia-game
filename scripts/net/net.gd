@@ -36,6 +36,7 @@ signal telegram_changed
 signal telegram_status(ok: bool, text: String)
 ## A song request from a player in this QING's room (NetJukebox), cleaned; the name is the chain's.
 signal song_requested(wallet: String, name: String, text: String)
+signal growl_heard(d: Dictionary)  ## WP 26.7: a growl aloud in this room (NetGrowl.clean + n / duet.n: the chain's names)
 signal dj_changed(state: Dictionary)  ## a DJ booth here changed (WP 15.11): {room, booth, w, n (the chain's name), link, title, start, offset_ms}
 ## Your party changed (NetParty, her 3-Kid Coop): `party` = {id, qing, members: [{w, n}]} with the chain's names, {} = none.
 signal party_changed(party: Dictionary)
@@ -111,6 +112,7 @@ func _ready() -> void:
 	client.tg_history.connect(_on_tg_history)
 	client.tg_status.connect(_on_tg_status)
 	client.song_requested.connect(_on_song_requested)
+	client.growl_heard.connect(_on_growl_heard)
 	client.dj_state.connect(_on_dj_state)
 	client.party_changed.connect(_on_party)
 	client.signer = _wallet_signer
@@ -773,6 +775,28 @@ func request_song(text: String) -> String:
 	if NetProto.clean_text(text, NetJukebox.TEXT_MAX) == "":
 		return "Nothing to send."
 	return "" if client.send_song(text, _room) else "Not sent (the connection dropped)."
+
+
+## WP 26.7: your bear growls aloud where you stand (the players in this room hear it). "" = sent; else why not.
+func growl_aloud(lesson: String, p: Dictionary) -> String:
+	if client == null or not is_online():
+		return "Not online: your bear growls for you alone."
+	if not client.features.has("growl"):
+		return "This game server doesn't carry growls yet: your bear growls for you alone."
+	if client.wallet == "":
+		return "Sign in to growl aloud (Settings · Online & voice): your bear growls for you alone."
+	return "" if client.send_growl(lesson, p) else "Not sent (the connection dropped)."
+
+
+func _on_growl_heard(d: Dictionary) -> void:
+	if is_muted(String(d["w"])):
+		return
+	d["n"] = names.display(String(d["w"]))  # the chain's names, never the claimed ones
+	d["mine"] = int(d["id"]) == client.my_id
+	if not (d["duet"] as Dictionary).is_empty():
+		d["duet"]["n"] = names.display(String(d["duet"]["w"]))
+	GrowlAloud.hear(get_tree(), d)  # at that player's bear, when they are here
+	growl_heard.emit(d)
 
 
 func _on_song_requested(w: String, nm: String, text: String) -> void:

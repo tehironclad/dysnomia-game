@@ -566,7 +566,7 @@ P22 [x] 22.1 [x] 22.2 [x] 22.3 [x] 22.4 [x] 22.5 [x]   (2026-12-10; one screen, 
 P23 [ ] 23.1 [x] 23.2 [x] 23.3 [x] 23.4 [x] 23.5 [x] 23.6 [x] 23.7 [ ]   (2026-12-10; gameplay from her files, ranked by what it gives a player)
 P24 [ ] 24.1 [x]   (2026-12-11; raising a town together: the town motive with company)
 P25 [ ] 25.1 [x] 25.2 [x]   (2026-12-11; her tools, played: the owner asked to shift towards hers)
-P26 [ ] 26.1 [x] 26.2 [x] 26.3 [x] 26.4 [x] 26.5 [x] 26.6 [x] 26.7 [ ] 26.8 [ ] 26.9 [ ]   (2026-12-11; the panel games become places people play together: the owner's call)
+P26 [ ] 26.1 [x] 26.2 [x] 26.3 [x] 26.4 [x] 26.5 [x] 26.6 [x] 26.7 [x] 26.8 [ ] 26.9 [ ]   (2026-12-11; the panel games become places people play together: the owner's call)
 MT  [x] plays minted, not spent   (2026-12-09, the user's call; LEARNINGS §115: a ticket = the wallet's AFFECTION.Upsilon(code, false), gas only)
 ```
 
@@ -1182,8 +1182,8 @@ state); the card stays only where nothing in 3-D stands yet. Ordered by how many
 - **26.5 The Court's dance floor** [x] (LEARNINGS §159): the lanes as lit tiles before the five bears, your avatar dances;
   alone, or two dancers over the game server, two lanes each (four would need four-player matches).
 - **26.6 The bog's Sun station** [x] (LEARNINGS §160): the lake staged with its chips in a pond; STOCK and SPRAY as levers.
-- **26.7 The growl stone**: your bear growls aloud where it stands (the settings go over the server, everyone near hears
-  it); a duet: two growls against one target.
+- **26.7 The growl stone** [x] (LEARNINGS §161): your bear growls aloud where it stands (the settings go over the server,
+  everyone near hears it); a duet: two growls against one target. The stone stands in the Void (one room for every QING).
 - **26.8 Nym on the plaza**: the round's letters on a sign over the Core; answers are room lines, the board beside it.
 - **26.9 The Bars Duel seated** at the arcade's card table (CardSeat), as Twenty-One is.
 

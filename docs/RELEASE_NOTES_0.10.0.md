@@ -92,6 +92,14 @@ Every town on the moon rises through tiers as its players' Su add up. This relea
   specimens and places. Each note says whether it is a checked fact or Maria's reading, and where it comes from.
 - **"One register, the whole chain"** shows this chain's real stateRoot for the newest block, read when you open the page.
 
+## The growl stone
+
+- **Your bear growls aloud.** `/growl <lesson>` (a lesson you passed at the Growl Teacher) now growls where your bear
+  stands, and online everyone nearby hears it at your bear, louder the closer they are.
+- **The growl stone** stands on the Void's platform with the lesson of the hour on its face. Use it to tune that lesson and
+  growl it aloud. Two of you growling the same lesson within a few seconds, both at 92 % or better, is a duet: the stone's
+  ring lights and the activity feed says so.
+
 ## The bog's Sun station
 
 - **The combined case on the lake itself:** a pond before the Sun post holds the lake's chips (plants on the water,

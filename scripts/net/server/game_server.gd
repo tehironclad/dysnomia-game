@@ -169,6 +169,7 @@ class Peer:
 	var b_song := TokenBucket.new(NetJukebox.SENDER_RATE, NetJukebox.SENDER_BURST)  # C_SONG (NetJukebox)
 	var b_dj := TokenBucket.new(NetJukebox.DJ_RATE, NetJukebox.DJ_BURST)  # C_DJ (WP 15.11)
 	var b_ssang := TokenBucket.new(NetSsang.SENDER_RATE, NetSsang.SENDER_BURST)  # C_SSANG (WP 23.4)
+	var b_growl := TokenBucket.new(NetGrowl.SENDER_RATE, NetGrowl.SENDER_BURST)  # C_GROWL (WP 26.7)
 
 
 func _now() -> float:
@@ -431,7 +432,7 @@ func _poll_peer(p: Peer, now: float) -> void:
 		# current clients build the text themselves from nonce + issued and their own host.
 		_send(p, NetProto.json_msg(NetProto.S_WELCOME, {"id": p.id, "nonce": p.nonce, "issued": p.issued, "server": NetProto.login_name(server_name),
 			"v": NetProto.VERSION, "login": NetProto.login_message(server_name, p.host, p.nonce, p.issued), "voice_radius": voice_radius, "boot": boot_id,
-			"features": NetProto.FEATURES + NetBump.FEATURES + NetEvents.FEATURES + NetDaily.FEATURES + NetJukebox.FEATURES + NetParty.FEATURES + NetWatch.FEATURES + NetSsang.FEATURES + WeatherLog.FEATURES + _tg_features()}))
+			"features": NetProto.FEATURES + NetBump.FEATURES + NetEvents.FEATURES + NetDaily.FEATURES + NetJukebox.FEATURES + NetParty.FEATURES + NetWatch.FEATURES + NetSsang.FEATURES + NetGrowl.FEATURES + WeatherLog.FEATURES + _tg_features()}))
 		if telegram and telegram.enabled():
 			_send(p, NetTg.history_msg(telegram.history))
 	var n := 0
@@ -622,6 +623,8 @@ func _handle(p: Peer, msg: PackedByteArray, now: float) -> void:
 				_party_tell(party.errand(p.wallet, Errand.body_of(NetProto.json_body(msg)), _now()))
 		NetJukebox.C_SONG:
 			_song(p, msg, now)
+		NetGrowl.C_GROWL:
+			_growl(p, msg, now)
 		NetJukebox.C_DJ:
 			_dj(p, msg, now)
 		NetSsang.C_SSANG:
@@ -1669,6 +1672,37 @@ func _place(p: Peer, msg: PackedByteArray, now: float) -> void:
 		return
 	_placed[key] = now
 	_event({"k": "place", "w": p.wallet, "n": p.name, "room": d["room"], "place": d["place"]}, "room", String(d["room"]), p.id)
+
+
+## C_GROWL (WP 26.7, NetGrowl): a signed-in player's bear growls where it stands; the numbers go to everyone in the
+## room they stand in (each machine renders the sound). The room's last growl is kept for a duet: two players, one lesson,
+## within NetGrowl.DUET_S and DUET_M, both passing → marked on the second growl and put in the room's feed.
+var _last_growl := {}  ## room → {w, n, lesson, acc, t, pos}
+
+
+func _growl(p: Peer, msg: PackedByteArray, now: float) -> void:
+	if not p.b_growl.take(now):
+		stats["throttled"] += 1
+		return
+	var d := NetGrowl.parse(msg)
+	if d.is_empty():
+		_strike(p, "bad growl")
+		return
+	if p.wallet == "" or p.room == "" or not p.has_pos:
+		return
+	var acc := GrowlLessons.accuracy(d["p"], int(d["i"]))
+	var cur := {"w": p.wallet, "n": p.name, "lesson": d["lesson"], "acc": acc, "t": now, "pos": Vector2(p.pos.x, p.pos.z)}
+	var prev: Dictionary = _last_growl.get(p.room, {})
+	var partner := {}
+	if NetGrowl.duet(prev, cur):
+		partner = {"w": prev["w"], "n": prev["n"], "acc": prev["acc"]}
+		_last_growl.erase(p.room)  # a duet is two: the next growl starts again
+		_event({"k": "duet", "w": prev["w"], "n": prev["n"], "w2": p.wallet, "n2": p.name, "game": d["lesson"],
+			"score": mini(int(prev["acc"]), acc)}, "room", p.room)
+	else:
+		_last_growl[p.room] = cur
+	_room_send(p.room, NetGrowl.event_msg(p.id, p.wallet, p.name, d["lesson"], d["p"], acc, partner), -1)
+	stats["growls"] = int(stats.get("growls", 0)) + 1
 
 
 ## C_SONG: a signed-in player asks the room for a song (NetJukebox); players in that QING's

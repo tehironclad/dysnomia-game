@@ -33,6 +33,7 @@ signal refused(what: String, error: String)       # S_REFUSED: an invite, answer
 signal bump_received(from_id: int, target_id: int, yaw: float, level: int)  # NetBump
 signal event(ev: Dictionary)                      # NetEvents.S_EVENT, cleaned (the activity feed)
 signal song_requested(wallet: String, name: String, text: String)  # NetJukebox.S_SONG, cleaned
+signal growl_heard(d: Dictionary)  # NetGrowl.S_GROWL, cleaned (WP 26.7): {id, w, lesson, p, acc, duet}
 signal dj_state(state: Dictionary)  # NetJukebox.S_DJ, cleaned (WP 15.11)
 signal party_changed(party: Dictionary)  # NetParty.S_PARTY, cleaned; {} = no party (or not one we are in)
 signal ssang_keys(body: Dictionary)  # NetSsang.S_SSANG, cleaned: the other player's keys {match, by, from, bits, h}
@@ -505,6 +506,10 @@ func _handle(m: PackedByteArray) -> void:
 			var dj := NetJukebox.clean_dj(NetProto.json_body(m))
 			if not dj.is_empty():
 				dj_state.emit(dj)
+		NetGrowl.S_GROWL:
+			var gr := NetGrowl.clean(NetProto.json_body(m))
+			if not gr.is_empty():
+				growl_heard.emit(gr)
 		NetJukebox.S_SONG:
 			var sr := NetJukebox.clean_song(NetProto.json_body(m))
 			if not sr.is_empty():
@@ -749,6 +754,13 @@ func send_dj(op: String, p_room: String, booth: String, link: String = "", title
 
 
 ## A song request to the players in QING `p_room` (signed-in only: the server checks).
+## WP 26.7: your bear growls aloud in the room you stand in (NetGrowl). False when it can't go.
+func send_growl(lesson: String, p: Dictionary) -> bool:
+	if not is_online() or wallet == "" or not features.has("growl") or GrowlLessons.index_of(lesson) < 0:
+		return false
+	return _send(NetGrowl.growl_msg(lesson, p))
+
+
 func send_song(text: String, p_room: String) -> bool:
 	text = NetProto.clean_text(text, NetJukebox.TEXT_MAX)
 	if text == "" or not has_jukebox() or wallet == "":

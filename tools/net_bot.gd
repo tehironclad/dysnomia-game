@@ -48,6 +48,10 @@ extends SceneTree
 ## Telegram (a server with the bridge, docs/SERVER.md §8d):
 ##       [--tg-say="…"]     after signing in, send one line to the server's Telegram group (C_TG)
 ##       [--tg-delay=S]     …S seconds after joining (default 1); it prints every Telegram line it gets
+## Growls aloud (NetGrowl, WP 26.7, docs/SERVER.md §8l):
+##       [--growl=purr]     once joined, stand at --at=x,y,z and growl that lesson with its target's sliders (a pass), after
+##                          [--growl-at=S] seconds (default 3); prints every growl it hears and any duet. The Void's room is
+##                          --qing=<VOID address>/void.
 ## It prints every event it gets ("[bot] event: …", in the feed's words) and every peer's
 ## name tag as this game would draw it ("[bot] tag: …"): the chain's LAU name for the
 ## verified wallet (read-only), the short wallet, or "guest".
@@ -98,6 +102,8 @@ func _run() -> void:
 	var start_delay := 0.0
 	var after_peer := false
 	var wander := 0.0
+	var growl := ""
+	var growl_at := 3.0
 	var at := Vector3.INF
 	var talk := ""
 	var talk_after := 0.0
@@ -141,6 +147,8 @@ func _run() -> void:
 			"start-delay": start_delay = float(v)
 			"after-peer": after_peer = true
 			"wander": wander = float(v)
+			"growl": growl = v.to_lower()
+			"growl-at": growl_at = float(v)
 			"at":
 				var xyz := v.split(",")
 				if xyz.size() == 3:
@@ -192,6 +200,8 @@ func _run() -> void:
 		while c.peers.is_empty() and Time.get_ticks_msec() - t0 < secs * 1000.0:
 			await process_frame
 		print("[bot] a player is here: acting")
+	if growl != "":
+		_growl_bot.call_deferred(growl, growl_at, at)
 	if tg_say != "":
 		c.tg_status.connect(func(d): print("[bot] telegram %s: %s" % [d["what"], "ok" if d["ok"] else d["error"]]))
 		c.tg_line.connect(func(l): print("[bot] telegram line: %s: %s" % [NetTg.speaker(l), l["text"]]))
@@ -859,3 +869,26 @@ func _on_peer(id: int, info: Dictionary) -> void:
 	var rec: Dictionary = n.record(w)
 	print("[bot] tag: peer %d '%s' (chain read: %s, block %s; claimed name '%s')" % [id, NetNames.tag(w, false, rec), rec.get("state", "—"),
 		rec.get("block", "—"), info.get("name", "")])
+
+
+## WP 26.7: stands at `at` and growls `lesson` once (its target's sliders: a pass), printing what it hears.
+func _growl_bot(lesson: String, after: float, at: Vector3) -> void:
+	var gl = load("res://scripts/games/her/growl_lessons.gd")
+	var i: int = gl.index_of(lesson)
+	if i < 0:
+		print("[bot] no lesson '%s'" % lesson)
+		return
+	c.growl_heard.connect(func(d):
+		var du: Dictionary = d.get("duet", {})
+		print("[bot] growl heard: id %d %s %s %d %%%s" % [int(d["id"]), NetProto.short_wallet(String(d["w"])), d["lesson"], int(d["acc"]),
+			(" · DUET with %s (%d %%)" % [NetProto.short_wallet(String(du["w"])), int(du["acc"])]) if not du.is_empty() else ""]))
+	var spot := at if at != Vector3.INF else Vector3.ZERO
+	var t_end := Time.get_ticks_msec() + int(after * 1000.0)
+	while Time.get_ticks_msec() < t_end:
+		c.send_state(spot, 0.0, NetProto.F_ON_FLOOR, 0)
+		await create_timer(0.2).timeout
+	print("[bot] growls the %s at %s: %s" % [lesson, str(spot), "sent" if c.send_growl(lesson, gl.target(i)) else "not sent (no growl feature)"])
+	for k in 50:  # keep standing there
+		c.send_state(spot, 0.0, NetProto.F_ON_FLOOR, 0)
+		await create_timer(0.2).timeout
+

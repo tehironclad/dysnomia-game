@@ -5681,3 +5681,30 @@ the game shows the real fact; Maria's readings are shown only labelled as such (
   water: a ripple a STOCK, the mist, a new run starts again; the console draws part of a year). Shot `--view=bog_case
   [--her-play]` (PREVIEW: a run at 55 % of the year).
 
+## 161. The growl stone: bears growl aloud (2026-12-12, WP 26.7)
+
+- **Aloud** (`NetGrowl`, SERVER.md §8l): a growl is ONLY numbers over the game server (the lesson + the seven sliders),
+  snapped to the Growl Teacher's ranges and re-scored on every machine (`clean`: the match is recomputed from the numbers,
+  never the server's word). Each machine renders it itself (`GrowlAloud.play_at`: GrowlVoice into an AudioStreamPlayer3D on
+  the bear, unit size 6 m, gone by `HEAR_M` = 45 m, with "Interceptor Snarl · 96 %" floating over it). A relayed growl plays
+  at that player's RemotePlayer in the scene you are in (`bear_of`: the scene's `presence` / `_presence`), and nowhere when
+  they are not here: the server relays only to the sender's room. Signed-in players only (a guest's growl stays local).
+- **`/growl <lesson>`** anywhere now plays at your bear and goes aloud (`GrowlPanel.aloud`; `last_aloud` = why it didn't);
+  tools (-s) never send.
+- **The stone** (`GrowlStone`, the Void at 125°, 6.4 m out, between the exit and the seal; the Void is one room for every
+  QING, so it is the place where bears from anywhere meet): a standing stone with a lit seam, its face the lesson of the
+  hour (`lesson_at(head)` = ⌊head ÷ 360⌋ mod 9, "—" while the head is unread), two plinths for a duet's pair, a ring that
+  lights on a duet, and a board of what was heard here (this visit; `hear`). Use (`REACH` 2.6 m) opens the Growl Teacher
+  on the hour's lesson with "Growl aloud here" (`GrowlPanel.at_stone`, signal `growled`; a growl that stayed on this computer
+  still shows on the stone as "you (here only)").
+- **A duet** (`NetGrowl.duet`, judged by the server on the second growl): two wallets, one lesson, within `DUET_S` = 5 s and
+  `DUET_M` = 12 m, both ≥ 92 %: two growls against one target. Feed kind "duet" ("A and B growled the Interceptor Snarl in
+  duet (94 %)", the lower match), Telegram too. Ours: the stone, the hour, the duet and its numbers; hers: the lessons and
+  the sound.
+- **Checked:** `tests/test_growl_stone.gd` (the message checked and snapped, a relayed growl re-scored, the duet rule's
+  six refusals, the feed line, the stone's hour and board); live: a local server and two bots at the stone in the Void
+  room growled the Interceptor Snarl 3 s apart: both heard both growls, the second came back marked a duet, and both got
+  the feed's "growled the Interceptor Snarl in duet (100 %)"; a client in the Void (`screenshot.gd --net-url=… --view=growl_stone`)
+  got both, and its stone's board showed the duet with the chain's names (short wallets: the test keys own no LAU). Shots: void `--view=growl_stone --growl-stone[=panel]`
+  (PREVIEW: made-up bears, labelled).
+

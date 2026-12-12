@@ -7,6 +7,7 @@ extends CanvasLayer
 ## Free; nothing is signed, posted or kept anywhere but here. Esc leaves.
 
 signal closed
+signal growled(lesson: String, params: Dictionary, acc: int, why: String)  ## WP 26.7: at the stone; why = "" sent aloud
 
 const ACCENT := Color("#ff4fa3")
 const KEYS := ["pitch", "lfo", "depth", "cutoff", "zener", "shear"]
@@ -16,6 +17,7 @@ const WORDS := {"pitch": "pitch (Hz)", "lfo": "LFO rate (Hz)", "depth": "LFO dep
 var wallet := ""
 var lesson := 0
 var preview := false          ## tools' stills: nothing kept, no sound
+var at_stone := false         ## WP 26.7: opened at the growl stone: "Growl aloud here"
 var p := GrowlLessons.defaults()
 var v := GrowlLessons.vaesen0()
 var voice := GrowlVoice.new()
@@ -38,13 +40,14 @@ var _play_b: Button
 var _setting := false
 
 
-static func open_for(tree: SceneTree, start_id: String = "", still: bool = false) -> GrowlPanel:
+static func open_for(tree: SceneTree, start_id: String = "", still: bool = false, stone: bool = false) -> GrowlPanel:
 	var old := tree.root.get_node_or_null("GrowlLayer")
 	if old:
 		old.queue_free()
 	var g := GrowlPanel.new()
 	g.name = "GrowlLayer"
 	g.preview = still
+	g.at_stone = stone
 	g.wallet = Session.wallet
 	tree.root.add_child(g)
 	g.pick(maxi(0, GrowlLessons.index_of(start_id)))
@@ -159,6 +162,9 @@ func _ready() -> void:
 	_bars.draw.connect(func(): _draw_bars(_bars))
 	right.add_child(_bars)
 	_play_b = _button(right, "Activate growl", _toggle_growl)
+	if at_stone:  # WP 26.7: your bear growls these sliders where it stands; the Void hears it
+		var b := _button(right, "Growl aloud here", _aloud_here)
+		b.add_theme_color_override("font_color", ACCENT)
 	_button(right, "Hear the target (2.5 s)", _hear)
 	_button(right, "Echolocate", _echo)
 	_status = _label(v0, DeepFieldTheme.FS_SMALL, Color("#ffe3a3"))
@@ -249,6 +255,19 @@ func _refresh_lessons() -> void:
 		_lesson_b[i].text = "%s%d. %s%s" % ["▶ " if i == lesson else "", i + 1, l["title"], ("  ✓ %d %%" % int(done["accuracy"])) if not done.is_empty() else ""]
 
 
+## WP 26.7: your bear growls the sliders as they stand, at the stone; over the game server everyone in the Void hears it.
+func _aloud_here() -> void:
+	var lid := String(GrowlLessons.LESSONS[lesson]["id"])
+	var pp := p.duplicate()
+	var acc := GrowlLessons.accuracy(pp, lesson)
+	var why := "a preview: not sent" if preview else aloud(get_tree(), lid, pp)
+	if not preview:
+		GrowlAloud.play_at(get_tree(), GrowlAloud.my_bear(get_tree()), pp, GrowlAloud.words_of(lid, acc))
+	_status.text = ("Your bear growled the %s aloud at %d %% : everyone in the Void hears it at your bear." % [GrowlLessons.LESSONS[lesson]["title"], acc]) \
+		if why == "" else ("Your bear growled at %d %% (for you alone: %s)" % [acc, why])
+	growled.emit(lid, pp, acc, why)
+
+
 func _toggle_growl() -> void:
 	if voice.mode == "growl":
 		voice.stop()
@@ -319,8 +338,12 @@ func _draw_bars(c: Control) -> void:
 		c.draw_rect(Rect2(0, y + 22, 220.0 * clampf(rows[i][1], 0.0, 1.0), 12), rows[i][2])
 
 
-## Your bear growls a lesson you passed, with the sliders you passed it with (GrowlBook), 1.8 s, on this computer.
-## "" when it played; else why not.
+## Your bear growls a lesson you passed, with the sliders you passed it with (GrowlBook), 1.8 s, where it stands; with the
+## game server (WP 26.7) the players in your room hear it too (Net.growl_aloud). "" when it played; else why not.
+## `last_aloud`: "" = it went over the server, else why it stayed on this computer.
+static var last_aloud := ""
+
+
 static func growl_once(tree: SceneTree, id: String) -> String:
 	var i := GrowlLessons.index_of(id)
 	if i < 0:
@@ -328,32 +351,22 @@ static func growl_once(tree: SceneTree, id: String) -> String:
 	var done: Dictionary = GrowlBook.passed(Session.wallet).get(id, {})
 	if done.is_empty():
 		return "Your bear hasn't learnt %s yet: pass it at the Growl Teacher (/growl, or the Court in the Void)." % GrowlLessons.LESSONS[i]["title"]
-	var node := AudioStreamPlayer.new()
-	var gen := AudioStreamGenerator.new()
-	gen.mix_rate = GrowlVoice.RATE
-	gen.buffer_length = 0.2
-	node.stream = gen
-	tree.root.add_child(node)
-	var vc := GrowlVoice.new()
 	var pp: Dictionary = GrowlLessons.defaults()
 	pp.merge(done.get("params", {}), true)
-	vc.p = pp
-	vc.v = {"ag": 0.1, "pl": 0.9, "rp": 0.5}
-	vc.start_growl()
-	node.play()
-	var pb := node.get_stream_playback() as AudioStreamGeneratorPlayback
-	var t0 := Time.get_ticks_msec()
-	while is_instance_valid(node) and Time.get_ticks_msec() - t0 < 2200:
-		if Time.get_ticks_msec() - t0 > 1800:
-			vc.stop()
-		if pb:
-			var n := pb.get_frames_available()
-			if n > 0:
-				pb.push_buffer(vc.fill(n))
-		await tree.process_frame
-	if is_instance_valid(node):
-		node.queue_free()
+	last_aloud = aloud(tree, id, pp)
+	await GrowlAloud.play_at(tree, GrowlAloud.my_bear(tree), pp, GrowlAloud.words_of(id, GrowlLessons.accuracy(pp, i)))
 	return ""
+
+
+## WP 26.7: sends a growl over the game server (the players in your room hear it at your bear). "" = sent; else why not.
+## Tools (-s) never send.
+static func aloud(tree: SceneTree, id: String, params: Dictionary) -> String:
+	if Levels.tool_run():
+		return "a tool's run: not sent"
+	var net := tree.root.get_node_or_null("Net")
+	if net == null or not net.has_method("growl_aloud"):
+		return "Not online: your bear growls for you alone."
+	return String(net.call("growl_aloud", id, params))
 
 
 func _unhandled_input(event: InputEvent) -> void:

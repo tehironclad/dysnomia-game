@@ -34,7 +34,7 @@ const ROOF_FEATURE := "place_roof"
 const SIZES := {C_PLACE: 160, C_CLAIM: 160}
 
 ## What the server sends.
-const SERVER_KINDS := ["online", "offline", "arrive", "guest", "place", "match", "join", "result", "record", "claim", "daily_record", "ladder"]
+const SERVER_KINDS := ["online", "offline", "arrive", "guest", "place", "match", "join", "result", "record", "claim", "daily_record", "ladder", "duet"]
 ## What a machine adds from its own chain reads (shown to that player only).
 const LOCAL_KINDS := ["fair", "hypobar", "paid", "rocket", "invite", "song", "gift"]  # gift: a receipt read here (Gift.proof)  # song: a request relayed to this room (NetJukebox)
 ## Places a player can say they walked into (PlaceBase kinds) and how a line names them.
@@ -243,6 +243,8 @@ static func format(ev: Dictionary, ctx: Dictionary = {}) -> String:
 			return "%s set a new #1 on %s: %s%s" % [a, bt, grouped(int(ev.get("score", 0))), " ✓" if ev.get("verified", false) else ""]
 		"claim", "rocket":
 			return "%s unlocked the Upsilon Rocket at %s" % [a, where.call(room)]
+		"duet":  # WP 26.7: two growls against one lesson, both passing
+			return "%s and %s growled the %s in duet (%d %%)" % [a, b, NetGrowl.title(String(ev.get("game", ""))), int(ev.get("score", 0))]
 		"daily_record":  # NetDaily: a replayed run took #1 on today's board
 			return "%s took #1 in the daily challenge (%s): %s%s" % [a, DailyChallenge.title_of(String(ev.get("game", ""))),
 				grouped(int(ev.get("score", 0))), " ✓ replayed" if ev.get("verified", false) else ""]

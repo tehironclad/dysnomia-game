@@ -30,6 +30,7 @@ var _near_seal := false
 const TERMINAL_AT := Vector3(5.6, 0, 1.2)
 ## Her Auncient Court (AuncientCourt): floating off the platform's back-left, facing its centre.
 const COURT_AT := Vector3(-7.6, 0.4, -8.4)
+const GROWL_STONE_AT := Vector3(-3.67, 0.0, 5.24)  ## WP 26.7: the growl stone, 6.4 m out at 125° (between the exit and the seal)
 var court: AuncientCourt
 var _fiction: FictionPanel
 var _near_terminal := false
@@ -76,6 +77,18 @@ func _ready() -> void:
 	court.scale = Vector3.ONE * 1.3
 	add_child(court)
 	court.build(DisplayServer.get_name() == "headless")
+	growl_stone = GrowlStone.new()  # WP 26.7: where bears growl aloud
+	add_child(growl_stone)
+	growl_stone.build()
+	growl_stone.position = GROWL_STONE_AT
+	growl_stone.rotation.y = atan2(-GROWL_STONE_AT.x, -GROWL_STONE_AT.z)  # faces the platform's centre
+	var net_node := get_node_or_null("/root/Net")
+	if net_node and net_node.has_signal("growl_heard"):
+		net_node.growl_heard.connect(func(d): if is_instance_valid(growl_stone):
+			growl_stone.hear(String(d.get("n", "")), String(d["lesson"]), int(d["acc"]), d.get("duet", {})))
+	for a in OS.get_cmdline_user_args():
+		if Levels.tool_run() and a.begins_with("--growl-stone"):  # WP 26.7 stills (PREVIEW: made-up bears, labelled)
+			_tool_growl_stone.call_deferred(a.get_slice("=", 1) if a.contains("=") else "board")
 	court_floor = CourtFloor.new()  # WP 26.5: the dance floor before the bears
 	court_floor.name = "DanceFloor"
 	court.add_child(court_floor)
@@ -124,6 +137,7 @@ func _ready() -> void:
 
 ## Fixed views for tools/screenshot.gd: --view=court.
 const VIEWS := {"court": [Vector3(-3.4, 2.4, -3.6), Vector3(-9.6, 1.6, -11.0)],
+	"growl_stone": [Vector3(-1.5, 2.3, 2.2), Vector3(-3.67, 1.7, 5.24)],
 	"top": [Vector3(0.0, 60.0, 0.01), Vector3(0.0, 0.0, 0.0)],
 	"antikythera": [Vector3(1.5, -3.6, 8.5), Vector3(-1.0, -2.9, -3.0)],
 	"antikythera_deck": [Vector3(-9.0, -3.4, 5.5), Vector3(-3.5, -3.0, -3.5)],
@@ -362,6 +376,7 @@ func _process(delta: float) -> void:
 			"moniac": t = "%s  work the MONIAC's valves: bring the chambers to their heads" % k
 			"court": t = "%s  the Court: wind the bears, the Judge's Beat, dance, growl lessons" % k
 			"dance": t = "%s  dance for the Court: strike each bear's note on the line" % k
+			"growl_stone": t = "%s  the growl stone: your bear growls aloud here (a duet: two of you, one lesson)" % k
 			"dust": t = "%s  the Dust Arena: pick two lines of the board, then fight for one on the floor" % k
 		PromptFade.set_text(prompt_label, t)
 
@@ -410,6 +425,27 @@ func _wind_court() -> void:
 
 ## Her MONIAC (on the deck) or her clockwork bears (the Court): a HerGamePanel over the place (LEARNINGS §64).
 ## Her Growl Teacher at her Court (WP 25.1); the player waits while it is open.
+## WP 26.7: the Growl Teacher at the stone, on the lesson of the hour: "Growl aloud here".
+func open_growl_stone(still := false) -> GrowlPanel:
+	PromptFade.set_text(prompt_label, "")
+	var lid := String(GrowlLessons.LESSONS[growl_stone.lesson]["id"]) if growl_stone and growl_stone.lesson >= 0 else ""
+	var g := GrowlPanel.open_for(get_tree(), lid, still, true)
+	g.growled.connect(func(l, _p, acc, why):
+		if why != "" and growl_stone:  # it stayed on this computer: the stone still shows it
+			growl_stone.hear("you (here only)", l, acc))
+	_hold_until(g.closed)
+	return g
+
+
+func _tool_growl_stone(phase: String) -> void:
+	await get_tree().create_timer(0.5).timeout
+	growl_stone.hear("PREVIEW · a bear", "purr", 88)
+	growl_stone.hear("PREVIEW · bear A", "snarl", 96)
+	growl_stone.hear("PREVIEW · bear B", "snarl", 94, {"n": "PREVIEW · bear A", "acc": 96})
+	if phase == "panel":
+		open_growl_stone(true)
+
+
 func open_growl() -> GrowlPanel:
 	PromptFade.set_text(prompt_label, "")
 	var g := GrowlPanel.open_for(get_tree())
@@ -422,6 +458,7 @@ var dust_floor: DustFloor
 var _moniac: MoniacRoomPlay
 var _dance: DanceFloorPlay
 var court_floor: CourtFloor
+var growl_stone: GrowlStone
 var _dust: DustPlay
 
 
@@ -677,6 +714,8 @@ func _spot_at(p: Vector3) -> String:
 			return "terminal"
 		if machine and xz.distance_to(Vector2(machine.crank_at.x, machine.crank_at.z)) < AntikytheraMachine.CRANK_REACH:
 			return "crank"
+		if growl_stone and xz.distance_to(Vector2(GROWL_STONE_AT.x, GROWL_STONE_AT.z)) < GrowlStone.REACH:
+			return "growl_stone"  # WP 26.7
 		if court_floor and xz.distance_to(Vector2(court_floor.stand(0, 1).x, court_floor.stand(0, 1).z)) < 1.4:
 			return "dance"  # WP 26.5: on the strike line
 		if xz.distance_to(Vector2(COURT_AT.x, COURT_AT.z)) < 5.5:
@@ -959,7 +998,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		_start_descent()
 		return
-	if _spot in ["seal", "terminal", "crank", "lift_down", "lift_up", "lift_call", "moniac", "court", "dust", "dance"] and not _near_exit and event.is_action_pressed("interact") \
+	if _spot in ["seal", "terminal", "crank", "lift_down", "lift_up", "lift_call", "moniac", "court", "dust", "dance", "growl_stone"] and not _near_exit and event.is_action_pressed("interact") \
 			and not panel_open() and not (chat_ctl and chat_ctl.is_open()):
 		get_viewport().set_input_as_handled()
 		match _spot:
@@ -973,6 +1012,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			"court": open_court_desk()
 			"dust": open_dust()
 			"dance": open_dance_floor()
+			"growl_stone": open_growl_stone()
 		return
 	super._unhandled_input(event)
 

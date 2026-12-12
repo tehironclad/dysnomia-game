@@ -324,7 +324,9 @@ func _growl(id: String) -> void:
 	if why != "":
 		bear_say([why])
 	else:
-		bear_say(["(your bear growls %s, as you tuned it)" % GrowlLessons.LESSONS[GrowlLessons.index_of(id)]["title"]])
+		var t := String(GrowlLessons.LESSONS[GrowlLessons.index_of(id)]["title"])
+		bear_say(["(your bear growls the %s, as you tuned it%s)" % [t, ", aloud: everyone near hears it" if GrowlPanel.last_aloud == "" else
+			". " + GrowlPanel.last_aloud]])
 
 
 func _watch_first(id: String) -> void:

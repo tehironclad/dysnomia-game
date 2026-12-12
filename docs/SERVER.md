@@ -748,3 +748,16 @@ last 12 seasons). The welcome lists `"ladder"`.
 - Checks: `tests/test_ssang_ladder.gd`; `net_bot.gd -- --url=… --key=… --ladder-only` prints this season's board.
 - The site reads it through the pulse node as a guest (`/api/game-live?ladder=now`, entropy-ai-pulse docs/PULSE_NODE.md):
   `/ssang#ladder` and the download page's live strip.
+
+## 8l. Growls aloud and the growl stone (for developers)
+
+`NetGrowl` (WP 26.7, LEARNINGS §161), feature `"growl"`. `C_GROWL` [84] json `{lesson, p: {pitch, lfo, depth, cutoff,
+shape, zener, shear}}` from a signed-in player with a room and a position; the server snaps every number to the Growl
+Teacher's slider ranges (`clean_params`), scores it against the lesson (`GrowlLessons.accuracy`) and relays `S_GROWL` [125]
+`{id, w, n, lesson, p, acc, t, duet}` to everyone in the sender's room (the sender too). Each machine renders the sound
+itself at that player's bear (`GrowlAloud`); only numbers travel. One growl every 3 s a connection (a burst of 2).
+A duet (`NetGrowl.duet`): the room's last growl and this one are by two different wallets, the same lesson, within 5 s and
+12 m, both ≥ 92 %: the second's `duet` names the first, the room's last growl is cleared, and a room event `{"k": "duet",
+w, w2, game: lesson, score: the lower match}` goes to the feed (and to Telegram's digest). Clients re-score from the numbers
+and never take the server's `acc`. Bots: `net_bot.gd -- --qing=<VOID>/void --growl=snarl --growl-at=S --at=x,y,z`.
+
