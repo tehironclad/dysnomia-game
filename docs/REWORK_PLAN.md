@@ -566,7 +566,7 @@ P22 [x] 22.1 [x] 22.2 [x] 22.3 [x] 22.4 [x] 22.5 [x]   (2026-12-10; one screen, 
 P23 [ ] 23.1 [x] 23.2 [x] 23.3 [x] 23.4 [x] 23.5 [x] 23.6 [x] 23.7 [ ]   (2026-12-10; gameplay from her files, ranked by what it gives a player)
 P24 [ ] 24.1 [x]   (2026-12-11; raising a town together: the town motive with company)
 P25 [ ] 25.1 [x] 25.2 [x]   (2026-12-11; her tools, played: the owner asked to shift towards hers)
-P26 [ ] 26.1 [x] 26.2 [x] 26.3 [x] 26.4 [ ] 26.5 [ ] 26.6 [ ] 26.7 [ ] 26.8 [ ] 26.9 [ ]   (2026-12-11; the panel games become places people play together: the owner's call)
+P26 [ ] 26.1 [x] 26.2 [x] 26.3 [x] 26.4 [x] 26.5 [ ] 26.6 [ ] 26.7 [ ] 26.8 [ ] 26.9 [ ]   (2026-12-11; the panel games become places people play together: the owner's call)
 MT  [x] plays minted, not spent   (2026-12-09, the user's call; LEARNINGS §115: a ticket = the wallet's AFFECTION.Upsilon(code, false), gas only)
 ```
 
@@ -1177,7 +1177,8 @@ state); the card stays only where nothing in 3-D stands yet. Ordered by how many
   attractor; two players each steer their own colour (ours: the original has one attractor), over the game server in
   lockstep; the child's line rises on a pillar. *Gives:* a two-player game of positions anyone can learn in seconds.
 - **26.3 The engine house, inside** [x] (LEARNINGS §155, §156; walk in and run it; two hands over the game server): the furnace, the valves and the gauges as things you work with Use; two hands
-  (stoker and driver). **26.4 The MONIAC deck**: the chambers as glass tanks, the valves as wheels, up to three hands.
+  (stoker and driver). **26.4 The MONIAC deck** [x] (LEARNINGS §157): the chambers as glass tanks with lit heads, the valves as wheels;
+  alone, or two hands over the game server (income and return; two, not three: the puzzle has four valves).
 - **26.5 The Court's dance floor**: the lanes as lit tiles before the five bears; up to four dancers, your avatar dances.
 - **26.6 The bog's Sun station**: the lake staged with its chips; STOCK and SPRAY as levers.
 - **26.7 The growl stone**: your bear growls aloud where it stands (the settings go over the server, everyone near hears

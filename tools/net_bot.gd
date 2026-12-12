@@ -491,6 +491,8 @@ func _on_match(rec: Dictionary) -> void:
 				_play_dust(id, n.index_of(c.wallet))
 			elif String(rec["game"]) == "engine2":
 				_play_engine2(id, n.index_of(c.wallet))
+			elif String(rec["game"]) == "moniac2":
+				_play_moniac2(id, n.index_of(c.wallet))
 		elif n.index_of(c.wallet) < 0 and String(rec["game"]) == "ssang":
 			_watch_ssang(id)  # WP 23.6: a Ssang match it watches: replay both players' keys from step 0
 	else:
@@ -730,6 +732,27 @@ func _play_engine2(id: String, me: int) -> void:
 		run.tick((now - last) / 1000000.0, run.demo_code, func(b): c.send_ssang(id, b))
 		last = now
 	print("[bot] %s: its engine stopped at tick %d: %s mJ, %d stars, final %s" % [id, run.sim.t, run.sim.score_mj(), run.sim.stars(), str(run.final_args)])
+	c.send_move(id, "final", run.final_args)
+
+
+## WP 26.4: the MONIAC for two: its half of the valves, the demo's hands, in lockstep.
+func _play_moniac2(id: String, me: int) -> void:
+	var n: NetMatch = nms.get(id)
+	var run = load("res://scripts/games/her/moniac_net_run.gd").new(id, me)
+	c.ssang_keys.connect(func(b):
+		if String(b["match"]) == id:
+			run.receive(b))
+	print("[bot] %s: the MONIAC for two, holding %s" % [id, run.ROLES[me]])
+	var last := Time.get_ticks_usec()
+	while not run.finished:
+		await process_frame
+		if n.over():
+			print("[bot] %s: the match ended before this machine's run did" % id)
+			return
+		var now := Time.get_ticks_usec()
+		run.tick((now - last) / 1000000.0, run.demo_code, func(b): c.send_ssang(id, b))
+		last = now
+	print("[bot] %s: its run ended at tick %d: held %d s, score %d, final %s" % [id, run.sim.t, run.sim.held / 10, run.sim.score(), str(run.final_args)])
 	c.send_move(id, "final", run.final_args)
 
 

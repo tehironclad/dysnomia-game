@@ -91,8 +91,14 @@ func _ready() -> void:
 	for a in OS.get_cmdline_user_args():
 		if Levels.tool_run() and a.begins_with("--dust"):  # WP 26.2 stills: --dust[=pick|fight|over] (the demo's hands, PREVIEW)
 			_tool_dust.call_deferred(a.get_slice("=", 1) if a.contains("=") else "pick")
-	if Invites.take_seat(String(GameManager.territory_address)) == "dust":  # WP 26.2: arrived for a Dust Arena match
+	var seat_kind := Invites.take_seat(String(GameManager.territory_address))
+	if seat_kind == "dust":  # WP 26.2: arrived for a Dust Arena match
 		walk_to_dust.call_deferred()
+	elif seat_kind == "moniac2":  # WP 26.4: arrived for a MONIAC run for two
+		moniac_for_invite.call_deferred(1.6)
+	for a in OS.get_cmdline_user_args():
+		if Levels.tool_run() and a.begins_with("--moniac"):  # WP 26.4 stills: --moniac[=play|net] (the demo's hands, PREVIEW)
+			_tool_moniac.call_deferred(a.get_slice("=", 1) if a.contains("=") else "play")
 	if OS.get_cmdline_user_args().has("--crank"):
 		_auto_crank.call_deferred()
 	if OS.get_cmdline_user_args().has("--descent"):  # tools: ride her descent from the deck (live reads), quickly
@@ -403,6 +409,7 @@ func open_growl() -> GrowlPanel:
 
 ## The Dust Arena (WP 26.2): the breeder's battle on a floor east of the deck; the lectern by the bridge opens it.
 var dust_floor: DustFloor
+var _moniac: MoniacRoomPlay
 var _dust: DustPlay
 
 
@@ -448,6 +455,55 @@ func open_dust(still := false) -> DustPlay:
 	get_tree().root.add_child(_dust)
 	_hold_until(_dust.closed)
 	return _dust
+
+
+## WP 26.4: the MONIAC worked on its deck: the camera off the deck's edge, the water in her chambers' glass, the wheels.
+func open_moniac(match_id := "") -> MoniacRoomPlay:
+	if machine == null or (_moniac != null and is_instance_valid(_moniac)):
+		return _moniac
+	var addr := String(Registry.get_territory(GameManager.territory_address).get("address", "")).to_lower()
+	var r := MoniacRoomPlay.new()
+	r.machine = machine
+	r.match_id = match_id
+	r.hide_layers = [hud_layer] if hud_layer else []
+	if match_id == "":
+		var m := MoniacPanel.new()
+		m.title = "MONIAC"
+		m.accent = Color("#5fd3ff")
+		m.seed = (addr + str(Time.get_ticks_msec())).hash()
+		m.best_key = addr
+		r.panel = m
+	PromptFade.set_text(prompt_label, "")
+	_moniac = r
+	get_tree().root.add_child(r)
+	_hold_until(r.closed)
+	return r
+
+
+## WP 26.4: your MONIAC run for two (Invites.go_to_table) opens on the deck.
+func moniac_for_invite(wait_s := 0.0) -> void:
+	if wait_s > 0.0:
+		await get_tree().create_timer(wait_s).timeout  # the walk in through the door first
+	if not is_inside_tree():
+		return
+	var m := Invites.table_match(String(GameManager.territory_address), "moniac2", Invites.me())
+	if m.is_empty():
+		return
+	print("[MONIAC] your run for two: the deck opens")
+	open_moniac(String(m["id"]))
+
+
+func _tool_moniac(phase: String) -> void:
+	await get_tree().create_timer(0.5).timeout
+	if phase == "net":
+		var r := open_moniac("preview")
+		await get_tree().process_frame
+		r.preview_net(700)
+		return
+	var r2 := open_moniac()
+	await get_tree().process_frame
+	r2.panel.preview_run()
+	r2.panel.set_process(false)
 
 
 ## Her DNA breeder (WP 25.2): the parents are the Void board's own lines (her breeder bound its child to Room 10, the Void).
@@ -794,7 +850,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			"lift_down": _start_ride(true, true)
 			"lift_up": _start_ride(false, true)
 			"lift_call": _start_ride(not machine.lift_down, false)
-			"moniac": open_her_game(_spot)
+			"moniac": open_moniac()
 			"court": open_court_desk()
 			"dust": open_dust()
 		return

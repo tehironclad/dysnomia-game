@@ -12,7 +12,7 @@ extends CanvasLayer
 ## this computer; click a line to go there). Toasts are Alerts' (AlertOverlay), one stack.
 
 const W := 600.0
-const GAMES := ["pool", "cards", "bars", "ssang", "dust", "engine2"]
+const GAMES := ["pool", "cards", "bars", "ssang", "dust", "engine2", "moniac2"]
 
 var _bell: Bell
 var _away: AwayCard
@@ -381,6 +381,7 @@ func _build_online(b: String) -> void:
 		_button(row, "Ssang", func(): _invite(w, "ssang")).tooltip_text = "Ssang for two: one jets the Turtle, one keeps the Zorse's trap, then swap (for the score, no stake)"
 		_button(row, "Dust", func(): _invite(w, "dust")).tooltip_text = "The Dust Arena in the Void: each of you walks a ring that pulls your own colour's dust (for the score, no stake)"
 		_button(row, "Engine", func(): _invite(w, "engine2")).tooltip_text = "The engine house for two: you drive the throttle, they stoke the inflow and the bypass, one run together"
+		_button(row, "MONIAC", func(): _invite(w, "moniac2")).tooltip_text = "The MONIAC on the Void's deck for two: you hold the valves out of income, they the two that return it, one economy together"
 		_button(row, "Join me", func(): _invite(w, InviteBook.JOIN)).tooltip_text = "Ask them to come to where you are (they travel here if they accept)"
 
 

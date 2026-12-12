@@ -40,6 +40,9 @@ const GAMES := {
 	# WP 26.3b: the engine house for two in the territory itself (door ""): player 0 drives (throttle), player 1 stokes
 	# (inflow, bypass); keys over NetSsang. "final" = [work mJ, steps, input digest (−1 = drifted), stars]: one run, shared.
 	"engine2": {"title": "Engine house for two", "ops": ["final"], "door": "", "stake": false},
+	# WP 26.4: the MONIAC on the Void's deck: player 0 holds the valves out of income (savings, tax), player 1 the two that
+	# return it (interest, spending); keys over NetSsang. "final" = [score, steps, input digest (−1 = drifted), stars].
+	"moniac2": {"title": "MONIAC for two", "ops": ["final"], "door": "void", "stake": false},
 }
 ## Moves every game takes: sit (I'm at the table), the stake confirmations,
 ## concede, and claim (the waiting player claims a game idle for NetMatch.IDLE_CLAIM_MS).

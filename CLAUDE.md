@@ -600,6 +600,11 @@
   ends as a shared push with `engine_mj`); `EngineRoomPlay.match_id` = net mode; `Invites.go_to_table` → the territory (there,
   out of a building, or a warp) → `territory_v2.engine_for_invite`. Bot `net_bot.gd -- --invite=0x… --game=engine2 --play`;
   live shot `--invite=engine2` (with `--net-url`, `--net-key`).
+  The MONIAC deck (WP 26.4, LEARNINGS §157): `AntikytheraMachine.show_moniac/clear_moniac/deck_view` (her chambers' lit heads,
+  four valve wheels, the water from a run) + `MoniacRoomPlay` (alone: `MoniacPanel.compact`; for two: `MoniacNetRun`, player 0
+  savings + tax, player 1 interest + spending; invite "moniac2", door "void"; `MoniacPuzzle.quantised`/`state_hash`/`steady_want`).
+  Void spot "moniac" → `open_moniac`; bot `--game=moniac2 --play`; shots `--scene=res://scenes/places/void_place.tscn
+  --moniac[=play|net]`, live `--invite=moniac2`.
 - Keeping lamps (WP 23.2, LEARNINGS §144): `KeepingLamps` (pure: eight acts, each lit by the block of your last one; lit ≤ 1 day,
   warm ≤ 3, fading ≤ 7, embers; cold = read and none; "—" unread; no penalty) + `KeepingRead` (≈ 30 days of your YUE mints, CHOA
   Transfers to your YUE + their receipts, Fornax/AFFECTION from you; a Beat, the journey and the book from this computer) →

@@ -184,6 +184,11 @@ func engine_match(qing: String) -> Dictionary:
 	return table_match(qing, "engine2", me())
 
 
+## Your live MONIAC run for two here, or {} (WP 26.4: the Void's deck plays it).
+func moniac_match(qing: String) -> Dictionary:
+	return table_match(qing, "moniac2", me())
+
+
 ## Your live Dust Arena match here, or {} (WP 26.2: the Void's lectern plays it on the floor).
 func dust_match(qing: String) -> Dictionary:
 	return table_match(qing, "dust", me())
@@ -411,6 +416,8 @@ func invite(wallet: String, game: String, stake_text: String) -> String:
 		return "This game server doesn't play Ssang for two yet."
 	if game == "engine2" and not _client().features.has("engine2"):
 		return "This game server doesn't play the engine house for two yet."
+	if game == "moniac2" and not _client().features.has("moniac2"):
+		return "This game server doesn't play the MONIAC for two yet."
 	if game == "dust" and not _client().features.has("dust"):
 		return "This game server doesn't play the Dust Arena for two yet."
 	var room := String(get_node("/root/GameManager").territory_address).to_lower()
@@ -1037,6 +1044,10 @@ func go_to_table(id: String) -> void:
 			Travel.out_door(tree, Travel.door_of_scene(path0))
 		else:
 			Warp.to(tree, room)
+		return
+	if kind == "moniac2" and cs and cs.has_method("moniac_for_invite") and String(get_node("/root/GameManager").territory_address).to_lower() == room:
+		pending_seat = {}
+		cs.call("moniac_for_invite")  # already in this QING's Void: the deck opens
 		return
 	if kind == "dust" and cs and cs.has_method("open_dust") and String(get_node("/root/GameManager").territory_address).to_lower() == room:
 		pending_seat = {}

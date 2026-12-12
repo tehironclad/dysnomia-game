@@ -5569,3 +5569,29 @@ The third of Phase 26's games out of its card: the engine house (§64, §65) bec
   ended on "together they delivered 7,380 mJ ★★★". `tests/test_engine_net.gd`: two machines one run over a wire (7,464 mJ,
   three stars, equal finals), the roles, no ledger limit, the shared finals. `tools/net_selftest.gd`: 190 checks pass.
 
+## 157. The MONIAC deck (2026-12-12, WP 26.4)
+
+- **On the machine** (`AntikytheraMachine`): her six chambers already stood on the deck on parts 1–6 (Y on BEN … T on the
+  Saros, `CHAMBER_PART`); each now carries a lit ring at its head on the glass (600 mm → 2 m, as the tank is sized). Four
+  valve wheels (ours, as the puzzle's valves are) stand on posts between the chambers they join: savings (Y → S), tax
+  (Y → T), interest (S → I), spending (T → G), each with a label "SAVINGS 3 / 20". `show_moniac(lv, valves, sel, mine)`
+  puts a run's water in the glass (the fills follow the levels, not the crank's readings, until `clear_moniac()`), turns
+  the wheels by their settings and lights the one in hand; a wheel that is not yours says "(theirs)". `deck_view()`: the
+  camera off the deck's front edge, the six chambers and four wheels in view.
+- **Alone** (`MoniacRoomPlay` + `MoniacPanel.compact`): Use on the deck (the spot "moniac") → TableSeat's glide to the deck
+  view; the run is MoniacPanel's as before (A/D pick, W/S turn; 120 s, the score = seconds held × 100), its card a strip.
+  `--her=moniac` still opens the old panel for stills.
+- **For two** (`MoniacNetRun`, the fourth game on `SsangLockstep`): player 0 holds the valves out of income (savings, tax),
+  player 1 the two that return it (interest, spending); a turn a step as a digit (0 none, 1…8 = 1 + valve·2 + 0 open /
+  1 shut), the puzzle stepping every 6th step (its 10 Hz). `MoniacPuzzle.quantised` snaps every level to 1/1024 mm after a
+  step and `state_hash` is the check; `turn(i, d)` is one notch whatever `d`'s size. `final` = [score, steps, input
+  digest, stars] (stars at 20 / 40 / 60 s held). InviteBook "moniac2" (door "void", no stake), NetMatch "moniac2" a push
+  like engine2 with `moniac_score` and "together they held the balance N s of 120 ★★★"; the feed and Telegram say "A and
+  B ran the MONIAC together". `Invites.go_to_table`: in this QING's Void → `moniac_for_invite`; else through the Void's
+  door, and on arrival the Void takes the seat and opens the deck after 1.6 s.
+- **A steady hand** (`MoniacPuzzle.steady_want`, the bot's and the previews'): the balancing setting, a notch more or less
+  while the chamber the valve feeds is 5 % off its head: ≈ 51 s held on average over five seeds (the bare balancing
+  setting ≈ 22 s: the shocks need hands).
+- **Checked:** `tests/test_moniac_deck.gd` (two machines over a wire: equal finals, 60 s held, ★★★; the roles; the
+  quantised state; the shared finals; the deck drawing a run). Shots: void `--moniac[=play|net]` (PREVIEW, the demo's hands).
+

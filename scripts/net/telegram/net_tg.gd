@@ -293,6 +293,8 @@ static func moment(ev: Dictionary, ctx: Dictionary = {}) -> String:
 			var b: String = who.call(w2)
 			if String(ev.get("game", "")) == "engine2":  # WP 26.3b: a run for two, together
 				return "%s and %s ran the engine house together" % [a, b]
+			if String(ev.get("game", "")) == "moniac2":  # WP 26.4
+				return "%s and %s ran the MONIAC together" % [a, b]
 			if NetProto.flag_of(ev.get("push", false)):
 				return "%s and %s drew at %s" % [a, b, game.call(String(ev.get("game", "")))]
 			var st := ""

@@ -1332,6 +1332,22 @@ func _invite_preview() -> void:
 		else:
 			print("[shot] engine2: no run")
 		return
+	if _invite == "moniac2":  # WP 26.4: through the Void's door, the deck opens, the run (the demo's hands here)
+		var mp = null
+		while Time.get_ticks_msec() - t0 < 840000:  # 120 s of play, at lavapipe's pace
+			mp = current_scene.get("_moniac") if current_scene else null
+			if mp != null and is_instance_valid(mp) and mp.get("run") != null:
+				mp.auto_key = true
+				if mp.run.finished and mp.get("_final_sent") and String(inv.match_dict(mid).get("status", "")) == "over":
+					break
+			await process_frame
+		if mp != null and is_instance_valid(mp) and mp.get("run") != null:
+			var m5: Dictionary = inv.match_dict(mid)
+			print("[shot] moniac2: me %d, tick %d, held %d s, final %s, match %s %s" % [mp.me, mp.run.sim.t, mp.run.sim.held / 10, str(mp.run.final_args),
+				String(m5.get("status", "")), str(m5.get("events", []).slice(-1))])
+		else:
+			print("[shot] moniac2: no run")
+		return
 	if _invite == "dust":  # WP 26.2: through the Void's door, the walk to the lectern, then the battle (the demo's keys here)
 		var dp = null
 		while Time.get_ticks_msec() - t0 < 240000:

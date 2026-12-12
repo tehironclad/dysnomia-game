@@ -27,6 +27,9 @@ func _setup() -> void:
 func preview_run() -> void:
 	sim.valve = MoniacPuzzle.SOLUTION.duplicate()
 	for i in 420:
+		if i % 5 == 0:
+			for v in 4:
+				sim.turn(v, sim.steady_want(v) - sim.valve[v])
 		_tick()
 	sel = 2
 
@@ -37,9 +40,9 @@ func _input_game(event: InputEvent) -> void:
 	elif event.is_action_pressed("move_right"):
 		sel = (sel + 1) % 4
 	elif event.is_action_pressed("move_forward"):
-		sim.valve[sel] = mini(int(MoniacPuzzle.VALVES[sel][1]), sim.valve[sel] + 1)
+		sim.turn(sel, 1)
 	elif event.is_action_pressed("move_back"):
-		sim.valve[sel] = maxi(0, sim.valve[sel] - 1)
+		sim.turn(sel, -1)
 	else:
 		return
 	get_viewport().set_input_as_handled()

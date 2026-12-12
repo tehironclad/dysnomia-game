@@ -86,6 +86,15 @@ Every town on the moon rises through tiers as its players' Su add up. This relea
 - **Run it for two:** invite a player online (N → Engine). One of you drives (the throttle), the other stokes (the inflow
   and the bypass); one engine, one run, made together, and both machines must agree on what you made.
 
+## The MONIAC deck
+
+- **Work the MONIAC on its deck** under the Antikythera (take the lift down, Use among the chambers): the camera settles
+  off the deck's edge, and the water you move fills the six glass chambers against their lit heads. Four valve wheels
+  stand between the chambers they join: A/D pick one, W/S open or shut it. Hold every chamber at its head through the
+  shocks.
+- **Run it for two:** invite a player online (N → MONIAC). One of you holds the valves out of income (savings, tax),
+  the other the two that return it (interest, spending); one economy, run together, and both machines must agree.
+
 ## The Dust Arena
 
 - **The breeder's battle as a floor in the Void**, over a bridge east of the deck. At the lectern, pick two lines of the
