@@ -591,6 +591,10 @@
   14.5: the level "Ready for WORLD" (`WarReady.probe`: Su + Beat from the wallet at your top QINGs; `Session.war_ready`),
   the launch alert (Alerts kind "world", once per WORLD address), the muster (`NetParty.C_PARTY_MARK` 63, feature
   "muster": a party's target cell on the war table, coordination only, never a claim; shot `--open=war --muster=1,-2`).
+  14.7 (LEARNINGS §167): either launch path. `WorldFlavour` (Type "WORLD" = Maria's, "EWORLD" = the launch kit's Entropy World,
+  any wallet's, pinned in `assets/data/world_launch.json` and believed only as the reviewed build: keccak256 of its code =
+  `ENTROPY_RUNTIME`, wired; "not Maria's" wherever shown): `mint_targets` (wallet, + YUE for Maria's), `coder` (Buzz: YUE / wallet),
+  `holders`; World watch's `flavour`, `deployed_block`; ladder positions count from 1 (`Tail(QING, 1…)`, raid `_raid_pos + 1`).
   14.6: `WorldLattice` stands pillars for cells WORLD holds (read with no YUE: territory state) and GWAT bone keeps; the
   siege (`Siege`, `SiegePanel`; `NetParty.C_PARTY_TURN` 64, feature "siege": tx hashes only, each turn proven by this
   machine's read of the tx + receipt). Shots `--view=lattice --world-board`, `--open=war --siege=2`.

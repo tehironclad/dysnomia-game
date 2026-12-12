@@ -5,8 +5,8 @@ extends RefCounted
 ##   order  which registry word is Code's Latitude: read from an OutOfRange revert, which carries the contract's own
 ##          (QingLatitude, QingLongitude) for the QING.
 ##   push   whether one Code leaves the ledger as WorldRules.apply reads it: in ONE Multicall3 call from the wallet,
-##          Code at the centre then Bun/Buzz/Tail: Bun = your Hypobar, Buzz(lat, YUE, QING) = Tail(QING, 0) = Deimos.
-##   mark   whether WAR.Faa stores a high-water mark: in one call, Code (so there is a creator at position 0) then Faa
+##          Code at the centre then Bun/Buzz/Tail: Bun = your Hypobar, Buzz(lat, coder, QING) = Tail(QING, 1) = Deimos (positions count from 1, WP 14.7).
+##   mark   whether WAR.Faa stores a high-water mark: in one call, Code (so there is a creator at position 1) then Faa
 ##          three times with H2O.balanceOf(YUE) between; a mint on a roll not above an earlier roll = no store.
 ##   noop   what Code does at roll 0: the same Code with Fomalhaute's storage emptied by a state override (the public node
 ##          rejects a zero slot value through stateDiff, so the tool sends {state: {}}). Beat divides
@@ -65,11 +65,11 @@ static func push(r: Dictionary) -> Dictionary:
 	var va := BigInt.coerce(r.get("vitus_after", "0x0"))
 	lines.append("VITUS +%s" % BigInt.to_decimal(BigInt.sub(va, vb)) if BigInt.cmp(va, vb) >= 0 else "VITUS fell")
 	if BigInt.cmp(buzz, tail0) != 0:
-		return {"answer": "differs", "why": "Tail(QING, 0) %s ≠ Buzz %s: the ladder is not as WorldRules reads it (%s)" % [
+		return {"answer": "differs", "why": "Tail(QING, 1) %s ≠ Buzz %s: the ladder is not as WorldRules reads it (%s)" % [
 			BigInt.to_decimal(tail0), BigInt.to_decimal(buzz), ", ".join(lines)]}
 	if r.has("deimos") and BigInt.cmp(buzz, BigInt.coerce(r["deimos"])) != 0:
 		lines.append("Buzz %s ≠ the simulated Deimos %s (Beat ran again inside Code)" % [BigInt.to_decimal(buzz), BigInt.to_decimal(BigInt.coerce(r["deimos"]))])
-	return {"answer": "as-read", "why": "Bun %s, Buzz = Tail(QING, 0) = %s; %s" % [BigInt.to_decimal(bun), BigInt.to_decimal(buzz), ", ".join(lines)]}
+	return {"answer": "as-read", "why": "Bun %s, Buzz = Tail(QING, 1) = %s; %s" % [BigInt.to_decimal(bun), BigInt.to_decimal(buzz), ", ".join(lines)]}
 
 
 ## Pure: does Faa keep a mark? waats = each Faa's returned Waat (BigInt/hex), h2o = H2O.balanceOf(YUE) before the first

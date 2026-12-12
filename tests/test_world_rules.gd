@@ -78,8 +78,9 @@ func test_ledger_and_tail() -> void:
 	var took := WorldRules.apply(L, B, 5, 7, Q, _inp(100, 40, 3))
 	eq(BigInt.to_int(took["cell_after"]), 140, "retaken: + B's Hypobar")
 	eq(WorldRules.ladder(L, Q).size(), 2, "latitude 5: A then B")
-	eq([BigInt.to_int(WorldRules.tail(L, Q, 0)), BigInt.to_int(WorldRules.tail(L, Q, 1))], [3, 6], "A once, B twice at latitude 5")
-	eq(BigInt.is_zero(WorldRules.tail(L, Q, 2)), true, "past the end")
+	eq([BigInt.to_int(WorldRules.tail(L, Q, 1)), BigInt.to_int(WorldRules.tail(L, Q, 2))], [3, 6], "A once, B twice at latitude 5 (positions from 1)")
+	eq(BigInt.is_zero(WorldRules.tail(L, Q, 3)), true, "past the end")
+	eq(BigInt.is_zero(WorldRules.tail(L, Q, 0)), true, "position 0 holds nothing (Maria's Tail underflows there; the kit returns 0)")
 	eq(BigInt.to_int(L["vitus"][B.to_lower()]), 42, "VITUS for each take")
 	eq(WorldRules.ladder(L, Q2).size(), 1, "the other QING's ladder")
 
