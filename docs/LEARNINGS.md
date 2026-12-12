@@ -5653,4 +5653,8 @@ the game shows the real fact; Maria's readings are shown only labelled as such (
 - **Checked:** `tests/test_dance_floor.gd` (two machines over a wire: equal finals, 101 PERFECT of 118 with the demo's
   feet, none GOOD, its skipped notes missed; the press-time judging; the split lanes; the shared finals; the floor drawing
   a run and the bears answering). Shots: void `--dance[=play|net]` (PREVIEW, the demo's feet), live `--invite=dance2`.
+- **Checked live** (a local server, `net_bot.gd --invite=… --game=dance2 --play`, a client `--invite=dance2` run headless):
+  the client went through the Void's door and the floor opened on the match; the bot struck the left lanes and the client
+  the right (the demo's feet); both ended on [35700, 3729, 8784, 2] (119 PERFECT, 20 let by), the server agreed (the push)
+  and the feed said "danced for the Court together".
 
