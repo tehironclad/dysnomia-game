@@ -567,6 +567,7 @@ P23 [ ] 23.1 [x] 23.2 [x] 23.3 [x] 23.4 [x] 23.5 [x] 23.6 [x] 23.7 [ ]   (2026-1
 P24 [ ] 24.1 [x]   (2026-12-11; raising a town together: the town motive with company)
 P25 [ ] 25.1 [x] 25.2 [x]   (2026-12-11; her tools, played: the owner asked to shift towards hers)
 P26 [x] 26.1 [x] 26.2 [x] 26.3 [x] 26.4 [x] 26.5 [x] 26.6 [x] 26.7 [x] 26.8 [x] 26.9 [x]   (2026-12-11; the panel games become places people play together: the owner's call)
+P27 [ ] 27.1 [ ] 27.2 [ ] 27.3 [ ] 27.4 [ ] 27.5 [ ] 27.6 [ ]   (proposed 2026-12-12; someone to play with, any time: 0 players online when measured)
 MT  [x] plays minted, not spent   (2026-12-09, the user's call; LEARNINGS §115: a ticket = the wallet's AFFECTION.Upsilon(code, false), gas only)
 ```
 
@@ -1187,6 +1188,59 @@ state); the card stays only where nothing in 3-D stands yet. Ordered by how many
 - **26.8 Nym on the plaza** [x] (LEARNINGS §162): the round's letters on a sign on the plaza (the Ssang rig's mirror); answers
   are room lines, the board beside it.
 - **26.9 The Bars Duel seated** [x] (LEARNINGS §163) at the arcade's card table, as Twenty-One is (`BarsSeat`).
+
+### Phase 27 — someone to play with, any time (proposed 2026-12-12) **[M]**
+
+Measured 2026-12-12 06:03 UTC (the site's `/api/game-live`, the game server's own counts): 0 players online, 0 rooms, only
+the site's bridge connected; four boards with one row each, the newest daily board 7 Dec. Phase 26 put eight games for two
+in the world (pool, Twenty-One, the Bars Duel, Ssang, the dust arena, the engine house, the MONIAC deck, the dance floor) and
+the growl duet. Every one starts with an invite to a wallet you already know, or the line for a table, which moves only when
+a game running there ends (`NetWatch.offer`; two players waiting at a free table are never paired). With nobody else online
+they are games for one; with two strangers online they still don't meet. Phase 27 finds a player a partner across time first
+(another player's recorded half), then at the same time (an open seat), and gives pairs something to beat. All of it is ours
+(the server's keeping, the ghosts, the records); the games under it are as before, several of them Maria's.
+
+- **27.1 Ghost partners** [ ] (first: it works with nobody online). The co-op games are deterministic sims stepped by both
+  players' keys (`EngineNetRun`, `MoniacNetRun`, `DanceNetRun`; `DustNetRun` as a duel): a finished run's own half is a
+  per-step key list (`SsangLockstep.bits`). It goes to the game server with the seed and the role, run-length coded; the
+  server replays it against the house's demo hands in the other role (as `DailyReplay` replays a daily run) and keeps it
+  only if it plays out (refused: longer than the game, a key outside the role). Use at the engine house, the MONIAC deck,
+  the dance floor or the dust arena offers "play with a ghost": the server sends a kept half (the season's best, or a recent
+  one), and your machine plays your role live against its keys from the same seed; the result names both ("with A's ghost").
+  The keys don't go on chain: a run's keys rarely fit a 280-character room line. *Gives:* a partner at 3 a.m. with nobody
+  online, and a reason to leave a good half behind, because someone will play with it. L.
+- **27.2 Records for two, each season** [ ] (with 27.1): the server keeps each season's best agreed result per game for
+  two, live pairs and ghost pairs apart (engine mJ, MONIAC seconds held, dance points, dust wins, growl duets): boards
+  `pair:<game>:<season>` through `C_LB_TOP`, as the Ssang ladder's; names are the chain's for the server-verified wallets. At
+  each place (the engine house's work board, the deck, the floor, the stone), a feed line for a new best pair, and on the
+  site (`/api/game-live`). The server's word, said so; nothing awarded on chain. *Gives:* a target for two, and names on a
+  wall. M.
+- **27.3 The open seat** [ ]: at any game for two, Use with no live game of yours → "wait here for a partner" (`NetWatch`'s
+  line, which exists). The server pairs the first two waiting at one (room, game) with no live game there, through the
+  normal invite (from the first to the second: accepting stays theirs). The waiting player shows at the place (a lit stool,
+  plinth or lectern with their chain name, on every machine in the room) and can walk off; a note comes when someone joins
+  the line. *Gives:* a game with a stranger without knowing their wallet. S–M.
+- **27.4 Who is waiting, anywhere** [ ]: `S_INFO` adds open seats per QING and game (counts, no wallets) → the front door's
+  WAITING NOW, Explore ("someone waits at the dust arena in …"), the compass mark on a waiting seat in this town, the
+  radar's DYSNOMIA mode. *Gives:* a reason to go somewhere now. S.
+- **27.5 Phase 26 at High, measured** [ ]: `tools/perf.gd --quality=3` in a town (the rig, the sign, the bog stage, the
+  engine house) and in the Void (the dance floor, the stone, the deck, the dust arena); DetailCull ranges on the new props;
+  the Bars cards' SubViewports drawn only on change; fix whatever breaks the budgets (docs/BUILDING.md). *Gives:* the new
+  places without a cost in frame rate. S–M.
+- **27.6 Maria's sourced leftovers, placed** [ ] (from 23.7 and Phase 25's "Later", each with its file): her Cedar Bog over
+  999 days on the Sun station's pond (her eight keyframes, her four stages "Hint · Sprout · Synced · Complete", her pyramid;
+  a season = her 999 days, labelled "her model, day N"; `auncient_gsap_cedar_bog_999d.pdf`); the three-question key in the
+  Specimen Book (her dichotomous key, [000]…[111]); her six thinkers' toys on the plaza (a ball thrown on a carousel curves in
+  your seat's frame; a cycloid bowl where every marble arrives together; `machine.html`). S–M each. *Gives:* things of hers
+  to find and play with in the world.
+
+Owner steps that decide whether any of Phases 26–27 reaches players: run the updated game server (Phase 26's online games
+need its features `dust`, `engine2`, `moniac2`, `dance2` and `growl`; which version the public one runs can't be read from
+here) and release v0.10.0 (the open pull requests).
+
+Decisions (defaults in bold): ghosts and pair records kept by **the game server** (its word, labelled), or posted as room
+lines (proved by the chain, but most runs' keys don't fit one); **signed-in players only** leave ghosts and wait in open
+seats (as invites); 27.6 **after** 27.1–27.4, or interleaved.
 
 ## 6. Verification
 
