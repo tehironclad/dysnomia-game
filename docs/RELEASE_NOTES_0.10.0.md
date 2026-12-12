@@ -92,6 +92,13 @@ Every town on the moon rises through tiers as its players' Su add up. This relea
   specimens and places. Each note says whether it is a checked fact or Maria's reading, and where it comes from.
 - **"One register, the whole chain"** shows this chain's real stateRoot for the newest block, read when you open the page.
 
+## The bog's Sun station
+
+- **The combined case on the lake itself:** a pond before the Sun post holds the lake's chips (plants on the water,
+  herbivores at the edge, carnivores on the bank) and two levers stand by the GASP IV console: STOCK and SPRAY. Throw them,
+  run the year, and watch it play out on the water: each STOCK ripples cyan and brings new plants, each SPRAY leaves a red
+  mist and thins the herbivores, while the console draws the trace.
+
 ## The Court's dance floor
 
 - **Dance for the Court** in the Void: lanes of lit tiles run from the five clockwork bears to a line at the platform's

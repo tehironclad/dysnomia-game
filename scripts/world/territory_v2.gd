@@ -45,6 +45,7 @@ var tour: FirstLanding  # the first landing: a walk to the spots that matter (sc
 var photo: PhotoMode    # F10: a free camera and a framed PNG (scripts/ui/photo_mode.gd)
 var plaza: PlazaLife    # ambient visitors who walk to where the activity is (scripts/world/npc/)
 var bog: BogFauna       # her Cedar Bog Lake's chips in the quarters (scripts/world/fauna/)
+var bog_stage: BogStage  # WP 26.6: the case staged at the Sun station (the pond, STOCK and SPRAY as levers)
 var bog_console: BogConsole  # her GASP IV console at the Sun station (WP 17.9: her combined case)
 var _you: IdentityCard  # the Esc menu's "You": identity, holdings, look
 var _presence: NetPresence
@@ -1336,12 +1337,24 @@ func _add_bog() -> void:
 		bog_console = BogConsole.new()
 		add_child(bog_console)
 		bog_console.build(Vector3(at.x, terrain.get_height_at(at.x, at.y), at.y), Vector3(0.0, 0.0, 0.0) + Vector3(core.global_position.x, 0.0, core.global_position.z))
-		her_spots.add("bog_case", at, 3.0, "run the combined case (the GASP IV loop)", func():
+		# WP 26.6: the case staged: a pond of the lake's chips before the Sun, STOCK and SPRAY as levers by the console.
+		bog_stage = BogStage.new()
+		add_child(bog_stage)
+		bog_stage.build(Vector3(sc.x, terrain.get_height_at(sc.x, sc.y), sc.y), core.global_position, bog_console.global_position,
+			func(x, z): return terrain.get_height_at(x, z), bog.critter_material())
+		bog_stage.idle(BogCase.run(BogCase.HERS), bog.year_frac())
+		var lv := Vector2(bog_stage.lever_at.x, bog_stage.lever_at.z)
+		her_spots.add("bog_case", lv.lerp(at, 0.5), 3.4, "throw STOCK and SPRAY: run the combined case on the lake", func():
 			var p := BogCasePanel.new()
 			p.title = "COMBINED CASE · GASP IV"
 			p.accent = Color("#67e8f9")
 			p.best_key = String(territory["address"]).to_lower()
-			return p)
+			var sp := BogStagePlay.new()
+			sp.stage = bog_stage
+			sp.console = bog_console
+			sp.panel = p
+			sp.hide_layers = [hud] if hud is CanvasLayer else []
+			return sp)
 
 
 ## The town's next rising (WP 21.1, TownRise) from this territory's state: the sign under the Heart and the compass's

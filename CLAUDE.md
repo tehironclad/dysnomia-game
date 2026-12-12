@@ -609,6 +609,9 @@
   platform's rim; `AuncientCourt.strike`) + `DanceFloorPlay` (alone: `BearPanel.compact` + its `struck` signal; for two:
   `DanceNetRun`, left/right lanes, a strike judged at its press, `t_at(k − DELAY)`; invite "dance2", door "void");
   `void_place.open_dance_floor/start_dancing/stop_dancing`, spot "dance"; shots `--dance[=play|net]`, live `--invite=dance2`.
+  The bog's Sun station (WP 26.6, LEARNINGS §160): `BogStage` (a pond of the lake's chips before the Sun, levels by
+  `level_at`; STOCK/SPRAY levers by the console, `show_levers`; ripples and mist on events) + `BogStagePlay` (`BogCasePanel`
+  compact with `run_ticks` 120; `BogConsole.set_trace`); spot "bog_case". Shot `--view=bog_case [--her-play]`.
 - Keeping lamps (WP 23.2, LEARNINGS §144): `KeepingLamps` (pure: eight acts, each lit by the block of your last one; lit ≤ 1 day,
   warm ≤ 3, fading ≤ 7, embers; cold = read and none; "—" unread; no penalty) + `KeepingRead` (≈ 30 days of your YUE mints, CHOA
   Transfers to your YUE + their receipts, Fornax/AFFECTION from you; a Beat, the journey and the book from this computer) →

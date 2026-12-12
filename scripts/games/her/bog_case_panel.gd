@@ -17,6 +17,7 @@ var result := {}                 ## the last run (BogCase.run)
 var hers := {}                   ## her case's run, the ghost on the trace
 var tried: Array = []            ## [{label, score}] newest first
 var prog := 1.0                  ## how much of the trace is drawn
+var run_ticks := RUN_TICKS       ## WP 26.6: the staged case (BogStagePlay) slows the year to watch it on the water
 
 
 func view_size() -> Vector2:
@@ -87,7 +88,7 @@ func _done() -> void:
 
 func _tick() -> void:
 	if stage == 1 and prog < 1.0:
-		prog = minf(1.0, prog + 1.0 / RUN_TICKS)
+		prog = minf(1.0, prog + 1.0 / run_ticks)
 		if prog >= 1.0:
 			_done()
 

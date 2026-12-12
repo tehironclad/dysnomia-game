@@ -5658,3 +5658,26 @@ the game shows the real fact; Maria's readings are shown only labelled as such (
   the right (the demo's feet); both ended on [35700, 3729, 8784, 2] (119 PERFECT, 20 let by), the server agreed (the push)
   and the feed said "danced for the Court together".
 
+## 160. The bog's Sun station, staged (2026-12-12, WP 26.6)
+
+- **The stage** (`BogStage`, beside `BogConsole` at the east meadow's Sun post): a pond 5.2 m before the Sun (toward the
+  Core), its water at the highest ground under it with a skirt down to the lowest (`ground_top`: the station stands on
+  sloping outer land); the lake's own chips (`BogFauna.chip_mesh`, the bog's shader `critter_material()`, at `CHIP_K` = ½
+  their meadow size): plants floating in rings on the water, herbivores at the edge, carnivores on the bank behind, as many
+  as the run's levels say (`count_of`: SCALE 35 / 1 / 1 cal/cm², as the trace's, at MAX 18 / 10 / 7). The levers stand
+  beside the console: STOCK (a time event, every DT years) and SPRAY (a state event at a threshold), each arm's angle its
+  setting's place in `BogCase.PERIODS` / `THRESHOLDS` (`lever_angle`, ±SWING/2), the one in hand's knob lit. Idle, the
+  pond shows the case (`BogCase.HERS`) at the year's moment the head block gives the lake (`BogFauna.year_frac`: CedarBog's
+  `t0 + t`; 0 while the head is unread).
+- **Playing** (`BogStagePlay`): the spot "bog_case" (between the levers and the console) seats you over the levers with
+  the pond and the Sun beyond (`BogStage.view`); the case is BogCasePanel's as before (W/S pick the lever, A/D throw it,
+  Space runs the year, E puts the case back; the assessment is ours), with `compact` and `run_ticks` = 120 (a year in 12 s
+  instead of 2.5). As it runs, `show_run(run, frac)` sets the chips by `level_at` (the engine's samples, linear between
+  them: the GPLOT's own values at its points), and each event met so far plays once: STOCK a cyan ripple and the words,
+  SPRAY a red mist; the console's screen draws the trace up to the moment (`BogConsole.set_trace`, `trace_image(run,
+  frac)`), and goes back to the case when you leave. Alone only: the plan asked for a stage, and the case is a design loop,
+  not a race.
+- **Checked:** `tests/test_bog_stage.gd` (counts and lever angles; the stage's levels are the GPLOT's; a run met on the
+  water: a ripple a STOCK, the mist, a new run starts again; the console draws part of a year). Shot `--view=bog_case
+  [--her-play]` (PREVIEW: a run at 55 % of the year).
+

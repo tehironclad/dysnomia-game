@@ -7,6 +7,7 @@ extends Node3D
 const SCREEN_PX := Vector2i(256, 128)
 
 var screen: MeshInstance3D
+var _screen_mat: StandardMaterial3D
 
 
 ## Stands the console at `at` (world), facing `face` (world, on the ground).
@@ -52,6 +53,7 @@ func build(at: Vector3, face: Vector3) -> void:
 	var sm := StandardMaterial3D.new()
 	sm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	sm.albedo_texture = ImageTexture.create_from_image(trace_image(BogCase.run(BogCase.HERS)))
+	_screen_mat = sm
 	sm.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
 	screen.material_override = sm
 	screen.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -78,8 +80,14 @@ func build(at: Vector3, face: Vector3) -> void:
 		look_at(to, Vector3.UP, true)
 
 
-## Her GPLOT on a dark phosphor screen: the three levels (fixed scales), STOCK ticks, SPRAY marks.
-static func trace_image(run: Dictionary) -> Image:
+## WP 26.6: the screen draws a run up to `frac` of its year (the staged case, as it plays).
+func set_trace(run: Dictionary, frac: float) -> void:
+	if _screen_mat:
+		_screen_mat.albedo_texture = ImageTexture.create_from_image(trace_image(run, frac))
+
+
+## Her GPLOT on a dark phosphor screen: the three levels (fixed scales), STOCK ticks, SPRAY marks; up to `frac` of the year.
+static func trace_image(run: Dictionary, frac: float = 1.0) -> Image:
 	var img := Image.create(SCREEN_PX.x, SCREEN_PX.y, false, Image.FORMAT_RGB8)
 	img.fill(Color("#04140c"))
 	var w := SCREEN_PX.x
@@ -95,12 +103,16 @@ static func trace_image(run: Dictionary) -> Image:
 	for j in 3:
 		var prev := Vector2i(-1, -1)
 		for s in run["samples"]:
+			if float(s["t"]) > frac * BogCase.HORIZON + 1e-9:
+				break
 			var p := Vector2i(8 + int((w - 16) * float(s["t"]) / BogCase.HORIZON),
 				h - 14 - int((h - 24) * clampf(float(s["y"][j]) / BogCasePanel.SCALE[j], 0.0, 1.0)))
 			if prev.x >= 0:
 				_line(img, prev, p, cols[j])
 			prev = p
 	for e in run["events"]:
+		if float(e["t"]) > frac * BogCase.HORIZON + 1e-9:
+			continue
 		var ex := 8 + int((w - 16) * float(e["t"]) / BogCase.HORIZON)
 		var c := Color("#67e8f9") if String(e["name"]) == "STOCK" else Color("#ff5a5a")
 		for y in range(h - 13, h - (8 if String(e["name"]) == "STOCK" else 4)):
