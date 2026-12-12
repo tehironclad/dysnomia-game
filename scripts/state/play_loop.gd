@@ -289,16 +289,11 @@ static func goals(snap: Dictionary) -> Array:
 	var wallet := String(snap.get("wallet", ""))
 	var has_omega := _has(snap, "omega")
 	var omega := _pia(snap.get("omega"))
-	if _has(snap, "total_hypo"):
-		var g := tier_goal(_pia(snap["total_hypo"]), omega)
-		if not g.is_empty():
-			var su := " (%s Su at Ω)" % su_text(g["su"]) if has_omega and int(g["su"]) >= 0 else (" (Ω = 0 here)" if has_omega else "")
-			out.append({"key": "tier", "text": "Reach %s: %s Hypobar to go%s" % [Development.tier_name(g["next"]), dec(g["need"]), su],
-				"source": "Σ YUE.Bar(QING) over known players (a floor)"})
-		else:
-			out.append({"key": "tier", "text": "This land is a Capital", "source": "Σ YUE.Bar(QING)"})
-	else:
-		out.append({"key": "tier", "text": "Next tier: —", "source": "Σ YUE.Bar(QING) not read"})
+	# The town's next rising first (WP 21.1, TownRise): the goal every town has, in plain words.
+	var rise := TownRise.of(_pia(snap["total_hypo"]) if _has(snap, "total_hypo") else null, omega if has_omega else null)
+	out.append({"key": "tier", "text": TownRise.line(rise, String(snap.get("name", ""))), "detail": TownRise.detail(rise), "gives": TownRise.gives(rise),
+		"state": rise["state"], "source": "Σ YUE.Bar(QING) over known players (a floor) · Ω = ⌊Fornax(QING) ÷ Entropy⌋" \
+		if _has(snap, "total_hypo") else "Σ YUE.Bar(QING) not read"})
 	if wallet != "" and _has(snap, "board"):
 		var me := rank_of(snap["board"], wallet, omega)
 		if int(me["rank"]) == 0:

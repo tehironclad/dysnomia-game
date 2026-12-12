@@ -12,7 +12,7 @@ extends CanvasLayer
 ## this computer; click a line to go there). Toasts are Alerts' (AlertOverlay), one stack.
 
 const W := 600.0
-const GAMES := ["pool", "cards", "bars"]
+const GAMES := ["pool", "cards", "bars", "ssang", "dust", "engine2", "moniac2", "dance2"]
 
 var _bell: Bell
 var _away: AwayCard
@@ -264,7 +264,17 @@ func _build_panel(root: Control) -> void:
 	col.add_child(_away)
 	_refresh_away()
 	col.add_child(HSeparator.new())
-	_label(col, "INVITE A PLAYER ONLINE", "DisplayLabel", 13, DeepFieldTheme.ICE)
+	var inv_head := HBoxContainer.new()
+	col.add_child(inv_head)
+	var inv_l := _label(inv_head, "INVITE A PLAYER ONLINE", "DisplayLabel", 13, DeepFieldTheme.ICE)
+	inv_l.custom_minimum_size = Vector2.ZERO
+	inv_l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var lad := Button.new()  # WP 23.5: the season's Ssang ladder (the game server's)
+	lad.text = "Ssang ladder…"
+	lad.focus_mode = Control.FOCUS_NONE
+	lad.add_theme_font_size_override("font_size", DeepFieldTheme.FS_CAPTION)
+	lad.pressed.connect(func(): SsangLadderPanel.open_for(get_tree()))
+	inv_head.add_child(lad)
 	var row := HFlowContainer.new()  # the games, the stake and Refresh wrap inside the panel
 	row.add_theme_constant_override("h_separation", 6)
 	row.add_theme_constant_override("v_separation", 6)
@@ -368,6 +378,11 @@ func _build_online(b: String) -> void:
 		_button(row, "Pool", func(): _invite(w, "pool"))
 		_button(row, "21", func(): _invite(w, "cards"))
 		_button(row, "Bars", func(): _invite(w, "bars")).tooltip_text = "A Bars Duel: your bars against theirs, both read at the deal block"
+		_button(row, "Ssang", func(): _invite(w, "ssang")).tooltip_text = "Ssang for two: one jets the Turtle, one keeps the Zorse's trap, then swap (for the score, no stake)"
+		_button(row, "Dust", func(): _invite(w, "dust")).tooltip_text = "The Dust Arena in the Void: each of you walks a ring that pulls your own colour's dust (for the score, no stake)"
+		_button(row, "Engine", func(): _invite(w, "engine2")).tooltip_text = "The engine house for two: you drive the throttle, they stoke the inflow and the bypass, one run together"
+		_button(row, "Dance", func(): _invite(w, "dance2")).tooltip_text = "The Court's dance floor in the Void: you strike two lanes, they the other two, one song together"
+		_button(row, "MONIAC", func(): _invite(w, "moniac2")).tooltip_text = "The MONIAC on the Void's deck for two: you hold the valves out of income, they the two that return it, one economy together"
 		_button(row, "Join me", func(): _invite(w, InviteBook.JOIN)).tooltip_text = "Ask them to come to where you are (they travel here if they accept)"
 
 
@@ -376,7 +391,7 @@ func _invite(wallet: String, game: String = "") -> void:
 		game = _game
 	elif game in GAMES:
 		_set_game(game)
-	var err := Invites.invite(wallet, game, _stake.text if game != InviteBook.JOIN else "")
+	var err := Invites.invite(wallet, game, _stake.text if game != InviteBook.JOIN and InviteBook.stakes_ok(game) else "")
 	if err != "":
 		_msg.text = err
 	elif game == InviteBook.JOIN:

@@ -63,11 +63,11 @@ static func plate_text(k: String, s: int, balance: Dictionary) -> String:
 	var st := int(balance.get("stator", 0))
 	var share := "rotor %d : stator %d" % [r, st]
 	if k == "":
-		return "HER EMBRYO\nkingdom: —  (the package's pins were not read)"
+		return "EMBRYO\nkingdom: —  (the package's pins were not read)"
 	var name := {"plant": "PLANT", "animal": "ANIMAL", "fungus": "FUNGUS"}[k] as String
 	if s < 0:
-		return "HER EMBRYO · %s (%s)\nno balls yet: it begins at Outpost, her 16" % [name, share]
-	return "HER EMBRYO · %s (%s)\nstage %d of 4 · %d balls · %s\nguided by %s + %s Srung-ma" % [name, share, s + 1, BALLS[s],
+		return "EMBRYO · %s (%s)\nno balls yet: it begins at Outpost, the 16" % [name, share]
+	return "EMBRYO · %s (%s)\nstage %d of 4 · %d balls · %s\nguided by %s + %s Srung-ma" % [name, share, s + 1, BALLS[s],
 		STAGE_NAMES[k][s], GUIDES[s][0], GUIDES[s][1]]
 
 

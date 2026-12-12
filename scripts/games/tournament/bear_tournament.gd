@@ -40,7 +40,7 @@ static func house_bears(house_deck: Array) -> Array:
 static func who(code: String) -> String:
 	var i := HOUSE_IDS.find(code)
 	if i >= 0:
-		return "her Court's %s" % _title(String(AuncientCourt.BEARS[i]["role"]))
+		return "the Court's %s" % _title(String(AuncientCourt.BEARS[i]["role"]))
 	return "0x%s…" % code
 
 

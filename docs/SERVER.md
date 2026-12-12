@@ -365,6 +365,8 @@ One WebSocket **binary** message is `[type u8][body]`, little-endian. The code i
   - `S_NOTICE {code, text}`
   - The activity feed (§8c, its own message numbers like bumps; the welcome lists `"events"`): `C_PLACE` (41)
     `{place, room}`, `C_CLAIM` (42) `{claim, room}`, and `S_EVENT` (105) `{ev: {k, w, n, …}}`.
+  - Ssang's keys (§8j, its own numbers; the welcome lists `"ssang"`): `C_SSANG` (83) `{match, from, bits, h}` →
+    `S_SSANG` (124) `{match, by, from, bits, h}` to the other player of that live "ssang" match.
   - Song requests (§8e, its own numbers; the welcome lists `"jukebox"`): `C_SONG` (60) `{text, room}`, relayed to
     that QING's room as `S_SONG` (120) `{w, n, text, room, t}`.
   - The Telegram bridge (§8d, its own numbers; the welcome lists `"telegram"` only when it is configured): `C_TG` (50)
@@ -609,7 +611,7 @@ lists `"party"`.
 - Left: joining another QING; `C_PARTY_LEAVE` (62) `{}` ("/alone" in the chat bar); `C_LEAVE` when none of the wallet's
   connections is in a room (the front door); offline past `NetEvents.OFFLINE_GRACE_S` (a reconnect inside the grace keeps
   it and is re-told). One member left = the party ends.
-- `S_PARTY` (122) `{party: {id, qing, members: [{w, n, seen?, cels?}]}}` goes to every member on each change, and to the one who left;
+- `S_PARTY` (122) `{party: {id, qing, members: [{w, n, seen?, cels?, ops?}]}}` goes to every member on each change, and to the one who left;
   `members: []` = no party. Clients keep only a party they are in (`NetParty.clean`: valid wallets, ≤ 3, ≥ 2) and show
   the chain's name for each wallet, never `n`.
 - Guests are never in a party. A party is company: no score, share or chain fact rides on it.
@@ -629,6 +631,13 @@ lists `"party"`.
   it), and re-sends `S_PARTY` with `members: [{w, n, seen, cels}]` when they change (the same finds again: nothing). Sent
   by `Net.share_finds` only when you are in a party in that QING and the server's copy differs (no echo loop). Clients
   light the motes nobody in the party has looked at (`NetParty.pull`) once another member has said.
+- The errand (WP 20.11, LEARNINGS §130, feature `"errand"`): `C_PARTY_ERRAND` (82) `{op}` (one of `key`, `lock`, `r1`…`r4`)
+  or `{undo: true}`, from a signed-in member of a party of exactly three, throttled like `C_PARTY_LEAVE`. The server works
+  out the roles from the QING, the party id and the members (`Errand.roles`, SHA-256) and keeps a step only if it is the
+  sender's role's and in order (`Errand.may`: the lock after the key, the route r1 → r4 by the same member); an undo takes
+  back the sender's own last step, never another's (her "undo isolated"). Steps are kept per member while the party lasts
+  and dropped when its members change (new members, new roles); `S_PARTY` carries `members: [{…, ops: [op]}]`. A step is
+  a member's word: the server proves nothing and nothing rides on it (no score, no chain fact).
 
 
 ## 8g. Spectators and the table's line (for developers)
@@ -706,3 +715,69 @@ server keeps the past week of them; nobody can keep next week's, because those b
   Weather section shows it ("This week on Dysnomia, so far").
 - Checks: `tests/test_weather_week.gd`, `tools/net_selftest.gd` (the welcome feature, S_INFO end to end, the size),
   `api/tests/pulse-node.test.js`.
+
+## 8j. Ssang over the game server (for developers)
+
+WP 23.4 (LEARNINGS §146): "Ssang for two" is an ordinary invite game (`InviteBook.GAMES["ssang"]`, door "arcade", ops
+COMMON_OPS + `final`, no stake) and an ordinary match record; only its keys go round the log.
+- `C_SSANG` (83, ≤ 600 bytes) `{match, from, bits, h}`: the sender's keys for steps `from` … `from + len(bits) − 1` ("0"/"1",
+  ≤ 64 a message) and up to four `[step, number]` state checks. The server (`GameServer._ssang`) drops it unless the sender
+  is signed in and plays that match, the game is "ssang" and the match is live; then it sets the match's idle clock and
+  sends `S_SSANG` (124) `{match, by: 0|1, from, bits, h}` to the other player's connections, in the order they came, and to
+  the match's watchers (NetWatch). While the match is live it keeps both players' keys (`NetSsang.keep`, at most an hour;
+  forgotten with the match) so a watcher who comes late gets them all right after the match's record (`NetSsang.catch_up`,
+  WP 23.6), then the live ones. `stats.ssang` counts them. Rate: `NetSsang.SENDER_RATE` 30 a second, burst 60, per connection.
+- Each machine plays a step only with both players' keys (`SsangLockstep`), and posts `C_MOVE {op: "final", a: [points 1,
+  points 2, steps, input digest]}` when its game ends; `NetMatch` decides from the two finals (equal: the points; not:
+  no result). `C_RESULT` as for every game.
+- Checks: `tests/test_ssang_net.gd`; end to end: a server, then `net_bot.gd -- --url=ws://… --key=<k2> --accept --play` and
+  `net_bot.gd -- --url=ws://… --key=<k1> --invite=<wallet of k2> --game=ssang --play` (each prints its leg changes, its
+  final and the agreed result).
+
+## 8k. The Ssang ladder (for developers)
+
+WP 23.5 (LEARNINGS §147): the server keeps each season's Ssang ratings (`SsangLadder`, `<data>/ssang_ladder.json`, the
+last 12 seasons). The welcome lists `"ladder"`.
+- **In:** when a "ssang" match's result is agreed (C_RESULT from both), `GameServer._ladder_add` runs `SsangLadder.outcome`
+  over its log: both machines' `season` moves equal ([index, block mod 100,000], the first block at or after the match
+  opened), and both `final` moves equal without drift, or a concession. Anything else is logged ("ladder: match … not
+  counted: …") and changes nothing. A new #1 sends the event `ladder` {w, n, board: "ssang:<season>", score: rating}.
+- **Out:** `C_LB_TOP {req, board: "ssang:<season>", n}` → `S_LB {req, ok, board, season, rows: [{rank (0 = unranked),
+  wallet, name, rating, w, d, l, matches}], you (the asker's row, or {}), players, ranked, min}`. Guests may ask.
+- **Rules:** Elo from 1,000, K 32, zero-sum; ranked after 3 matches; only a pair's first 5 matches a season move ratings.
+- Checks: `tests/test_ssang_ladder.gd`; `net_bot.gd -- --url=… --key=… --ladder-only` prints this season's board.
+- The site reads it through the pulse node as a guest (`/api/game-live?ladder=now`, entropy-ai-pulse docs/PULSE_NODE.md):
+  `/ssang#ladder` and the download page's live strip.
+
+## 8l. Growls aloud and the growl stone (for developers)
+
+`NetGrowl` (WP 26.7, LEARNINGS §161), feature `"growl"`. `C_GROWL` [84] json `{lesson, p: {pitch, lfo, depth, cutoff,
+shape, zener, shear}}` from a signed-in player with a room and a position; the server snaps every number to the Growl
+Teacher's slider ranges (`clean_params`), scores it against the lesson (`GrowlLessons.accuracy`) and relays `S_GROWL` [125]
+`{id, w, n, lesson, p, acc, t, duet}` to everyone in the sender's room (the sender too). Each machine renders the sound
+itself at that player's bear (`GrowlAloud`); only numbers travel. One growl every 3 s a connection (a burst of 2).
+A duet (`NetGrowl.duet`): the room's last growl and this one are by two different wallets, the same lesson, within 5 s and
+12 m, both ≥ 92 %: the second's `duet` names the first, the room's last growl is cleared, and a room event `{"k": "duet",
+w, w2, game: lesson, score: the lower match}` goes to the feed (not to Telegram's digest: "duet" is not in `NetTg.MOMENT_KINDS`). Clients re-score from the numbers
+and never take the server's `acc`. Bots: `net_bot.gd -- --qing=<VOID>/void --growl=snarl --growl-at=S --at=x,y,z`.
+
+## 8m. Ghost partners (for developers)
+
+`NetGhost` + `GhostBook` (WP 27.1, LEARNINGS §164), feature `"ghost"`. The server keeps halves of the runs for two that
+two players play together (engine2, moniac2, dance2) in `<data dir>/ghosts.json`.
+
+- `C_GHOST_LIST` [85] `{game, v}` → `S_GHOST_LIST` [126] `{game, v, rows}`: the 3 best and 2 newest halves of each role
+  for that game and variant (the engine / the EDO-22 step / 0), without their keys. Anyone connected may ask.
+- `C_GHOST_GET` [86] `{id}` → `S_GHOST` [127] `{ghost}` with its keys (run-length coded), or `{id, error}`.
+- `C_GHOST_RUN` [87] `{id, keys, final: [score, steps, digest, stars]}` → `S_GHOST_RUN` [128] `{id, ok, final, why, kept,
+  rank, ghost}`. Signed-in only. The server replays the ghost's half and the sender's (`GhostBook.replay`, 18–137 ms on the
+  main thread) and counts the run, keeps the new half and sends the feed event `{"k": "ghost", w, w2: the ghost's wallet,
+  game, score}` only when its replay equals `final`. One run every 20 s a connection; lists and fetches 1 a second (burst 4).
+- Runs for two leave both halves: when both machines' results agree on an engine2/moniac2/dance2 match, the server replays
+  the keys it kept for spectators with the match's "variant" move (each client sends it to a server that lists "ghost")
+  and keeps each half if the replay ends where the log's "final" moves do.
+
+Bots: `net_bot.gd -- --ghost=engine2 --ghost-v=6` (list, fetch the first, play the other half, hand it in); runs for two
+(`--game=engine2|moniac2|dance2 --play`) send the variant. Shots: `screenshot.gd -- --scene=res://scenes/territory/
+territory_v2.tscn --view=engine_room --net-url=ws://… --net-key=<test key> --session=<its wallet> --ghost-shot=choice|play`.
+

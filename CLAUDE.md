@@ -10,7 +10,17 @@
   minutes, simulation, graphics, interactions, controls, menus, sound, retention), each sized for a session.
 - [`docs/DESIGN_HER_FORMS_2026-12-08.md`](docs/DESIGN_HER_FORMS_2026-12-08.md): the scorecard against her own forms and Phase 17.
 - [`docs/RESEARCH_VIDEOS_2026-12-08.md`](docs/RESEARCH_VIDEOS_2026-12-08.md): her channel's 19 videos read for the game (notes in
-  `entropy-ai-pulse/sources/maria/videos/linghui-notes/`): interactive fiction at the centre, her verbs, her bear's voice.
+  `entropy-ai-pulse/sources/maria/videos/linghui-notes/`, on its branch `claude/hopeful-franklin-zap3sk` until merged):
+  interactive fiction at the centre, her verbs, her bear's voice.
+- [`docs/RESEARCH_WHISPER_2026-12-09.md`](docs/RESEARCH_WHISPER_2026-12-09.md): 16 of them heard again (Whisper translations,
+  `entropy-ai-pulse/sources/maria/videos/whisper-small/`; trust the slides first): her six lines = her six stages (WP 19.1).
+- [`docs/DESIGN_GAPS_2026-12-09.md`](docs/DESIGN_GAPS_2026-12-09.md): all her material read again by seven readers: what the game still
+  lacks (chain calls it never makes, gameplay, her world, design), the corrections found, the "do not" list, Phase 20.
+- [`docs/DESIGN_SEASONS_2026-12-09.md`](docs/DESIGN_SEASONS_2026-12-09.md): **the game's motive (Phase 21)**: raise a town (a Su adds its
+  Ω; tiers rise in 3-D), stoke (N Su in one signature), the season's Motivation (Hypobar gained since the season's first block),
+  fuel, crowns; measured facts (27 of 943 towns have Ω; 4 towns grew this season). Weigh new work by what it gives a player.
+- [`docs/RESEARCH_AUNCIENT_LEDGER_2026-12-09.md`](docs/RESEARCH_AUNCIENT_LEDGER_2026-12-09.md): every Auncient file of hers, one row each
+  (what it holds, what it gives, or "nothing"); her words for the bars (Hypobar = Motivation, Epibar = Skill), her four orders, corrections.
 - [`docs/DESIGN_SPINE_2026-12-07.md`](docs/DESIGN_SPINE_2026-12-07.md): the game's spine from Maria's emails and files
   (not an open world: a town of rooms, journeys between QINGs, a deck that is your bars, her Iris/Thistle/Report Card).
 - [`docs/BUILDING.md`](docs/BUILDING.md): checks, every tool, perf budgets. `docs/WALLET_TESTS.md`: the manual
@@ -31,6 +41,9 @@
 - **Site API** (an optional accelerator only): `https://enterdysnomia.com` (`Contracts.DEFAULT_SITE_API`;
   `systm0.vercel.app` redirects there). `entropy-dysnomia.vercel.app` and the Supabase project are gone.
 - **Territory visuals depend only on territory state**, never on the viewer.
+- **No "Her …" in what players read** (the owner, 2026-12-11: "unnecessary"): name things plainly ("the Court", "Growl
+  Teacher", "DNA BREEDER"); where a caption says where something comes from, it says "From Maria's <file or work>:". Code
+  names (HerGamePanel, HerVerbs…) and the internal docs keep their words.
 
 **Verify:**
 - Godot 4.6.1 is not installed. Download it into the scratchpad:
@@ -104,7 +117,7 @@
   `TableBook` (pool and Twenty-One as room lines; signer = tx.from; honour-bound wagers checked by
   Transfer logs), `PoolSim`/`EightBall` (integer physics), `Duel21` (cards from block hashes). The arcade
   library is `scripts/arcade/` (ArcadeGame, eight original games, her Ssang, the Folklore 6502 cart player,
-  ArcadeCatalog; `ArcadeCatalog.site()` = the site's catalogue as cabinets that open the site, `studio()` = her eight studio apps; her 5,790 FET cards (`FetAtlas`, `assets/data/fet_atlas.json` from `tools/fet_atlas.py`) play as the ATLAS Duel cabinet; `ArcadeCatalog.hall()` boxes similar games into eight cabinets, picked in the dive menu (`ArcadeCabinet.select`, `ArcadeDive.rebind`), LEARNINGS §42). Places: `arcade_place.gd` (every territory, door `ArcadeFront` on the plaza) and
+  ArcadeCatalog; `ArcadeCatalog.site()` = the site's catalogue as cabinets that open the site, `studio()` = her eight studio apps; her 5,790 FET cards (`FetAtlas`, `assets/data/fet_atlas.json` from `tools/fet_atlas.py`, with her identifier's duality = her engine, LISP verb, Zorse/Turtle half and guardian, LEARNINGS §129) play as the ATLAS Duel cabinet (home suit = the land's engine wins ties; CAR/CDR/CONS/QUOTE act; you Zorse, the ATLAS Turtle); `ArcadeCatalog.hall()` boxes similar games into eight cabinets, picked in the dive menu (`ArcadeCabinet.select`, `ArcadeDive.rebind`), LEARNINGS §42). Places: `arcade_place.gd` (every territory, door `ArcadeFront` on the plaza) and
   `sunny_pub.gd` (TehSunFlowrScioety QING), both on `GamesPlace`. Cabinets are dived into
   (`scripts/arcade/dive/`: `ArcadeDive` transition + overlay, one `ArcadeWorld` per original game that
   only reads the 2D game's state, `DriftTrack` from QING.Entropy() + a block hash, `ArcadeScores` local
@@ -384,7 +397,7 @@
   the QING with most players online by `Net.room_counts()`, else developed), `LookPicker` (front door "look",
   `--open=look`; visitors' look under the key `visitor`), `Emotes` (5–8; anim byte over the server). Keep the first
   minutes free of numbers and jargon; every new act gets its plain-words line.
-- Esc menu (`PauseMenu`; territory and places), gamepad bindings in `project.godot` (`ControlsHelp.pad_of`), the
+- Esc menu (`PauseMenu`; territory and places; the hub and pages: Phase 22 above), gamepad bindings in `project.godot` (`ControlsHelp.pad_of`), the
   compass strip (`CompassStrip`, HudLayout "compass"; `territory_v2._compass_places()` lists the places: add a new
   building there). Shots: `--view=hud` (compass), `--toggle=pause`.
 - Beginning levels (Phase 12, LEARNINGS §39): `Levels` (`scripts/state/levels.gd`, pure: the nine-level ladder (PLS for gas and
@@ -414,10 +427,215 @@
   herbivores/carnivores S, ooze W, her Sun station E = compass BOG). Scenery from her model, never chain data. Shots
   `--view=bog|bog_n|bog_e|bog_w`. Her engraving stages: the ground's hatching by tier (`DeepFieldTerrain.ENGRAVE`).
 - The Seven Colours (LEARNINGS §48): the Void terminal's parser story (`SevenColours`, port of the site's
-  lib/seven-colours.js, which /void plays too; golden `node tools/golden/seven_colours.js <entropy-ai-pulse>`; regenerate the
-  port's data block from the JS when the story changes). `FictionPanel` is the terminal; windows show `read_facts()`, "—" unread.
-  Shot `--scene=res://scenes/places/void_place.tscn --open=terminal --if-play=N`. Her Auncient Court (`AuncientCourt`, LEARNINGS §54):
+  lib/seven-colours.js, which /void plays too; golden `node tools/golden/seven_colours.js <entropy-ai-pulse> --port` (the JS
+  first, then the goldens and the port's data block). `FictionPanel` is the terminal; windows show `read_facts()`, "—" unread.
+  v2 (WP 20.5, LEARNINGS §125): Alley still until talked to, walks with you until BYE (ASK ALLEY ABOUT …); her pitchfork sorts
+  your `BarDeck` (SORT DECK); her duty lights the frame (`SevenColours.duty`); SAVE/RESTORE with a SHA-256 seal (one per
+  wallet, `user://seven_colours.cfg`). Shot `--scene=res://scenes/places/void_place.tscn --open=terminal --if-play=N` or
+  `--session=0x… --if-cmds="talk to alley;…;sort deck"`. Her Auncient Court (`AuncientCourt`, LEARNINGS §54):
   her five clockwork stuffed bears (her plush; a LAU's curve once read), off the Void's back-left; `--view=court`.
+- Keys to your YUE (WP 20.1, LEARNINGS §117, SECURITY_AUDIT.md): `YueKeys` (pure: CHAN's `NewSpenderContractOptIn` logs, nothing
+  indexed, filtered by data; rows, summary, `stop_call`, `verify_stop`) + `YueKeysRead` (logs + one Multicall `OptedIn(yue, c)`,
+  the YUE first) → `YueKeysView` under "Where to keep it". Opt out only: `Wallet.call_refusal` refuses `OptIn(_, true)` and
+  `TransferYue`; your own wallet's key (CHAN.YueWithdraw by you) has no Stop. Shot `--view=hud --session=0x… --open=holdings --scroll=1`.
+- Your LAU's QING (WP 20.13, LEARNINGS §118): `MAP.New(lau)` as an eth_call is the lookup (`QingAlreadyExists(token, qing)` names
+  it); `LauQing` (pure: lookup, card line, `found_plan`, `verify_found` = MAP's NewQing in the receipt) + `LauQingRead` (cached
+  per LAU) → Basilica & DO…'s "YOUR LAU'S QING" (Go to / Found it) and the identity card's QING line. Shot `--open=mints
+  [--lau-qing=none|blocked]` (PREVIEW).
+- The Wire (WP 20.2, LEARNINGS §119): `WireRead` (one eth_getLogs for room lines with NO address, two halves of ≈ 7 days, kept
+  for registry QINGs; shared 120 s; publicnode refuses it → "—") + `Wire` (pure rows, ≈ ages) → the front door's TALKING NOW,
+  Explore (`LivelyPick` talk rows), the radar's DYSNOMIA mode offline. Shots: front door `--scroll=400`, `--view=hud --radar=dysnomia`.
+- Your journal (WP 20.14, LEARNINGS §120): your SHIO's own `LogEvent(uint64,uint64,string)` lines (`Journal` pure, `JournalRead`:
+  LAU.On().Shio + one address getLogs) in `JournalPanel` (identity card "Journal…", `/journal`); a line of your own = `SHIO.Log(your
+  Soul, your Aura, line)` (owner only, public, two clicks). Shot `--view=hud --session=0x… --open=journal`.
+- Who spoke, what you hold, names you keep (WP 20.15, LEARNINGS §121): `SoulBook` (a room line's Soul → `CHO.GetAddressBySoul`
+  (view; never GetUserBySoul) → wallet, checked by the line's Aura; its LAU now, organism, tower; cached per Soul + block; the history
+  click card, dock tooltips; shot `--chat=history --who=0`), her 21 CHATLOG/Dysnomia tokens on the wallet (`PlayerState.SYSTEM`, same
+  Multicall; the pack's "FROM HER CONTRACTS", `> x chan`; never moved), `LauAlias` (`LAU.Alias(address,string)` ≤ 32 bytes, owner
+  only, public, two clicks, verified by reading it back; labels: your LAU's name, then this machine's, the chain's last; the Swap
+  Hall's "On my LAU…"; shot `--view=swap_panel --session=0x… --lau-alias=<name>`).
+- Her instruments (WP 20.3, LEARNINGS §122, `HerInstruments` pure): her Doncamatic grid on the eight Srung-ma, a step a pad,
+  sounding only when the pad is lit and the guardian awake (`GuardianVoices`, 3D, Music bus); her TUP/TUN/DUG/DUS voices in her
+  22 over the land's detent; a Beat = her J0 kettle + J1 cymbal + the Heart's Plein Jeu (`ScoreLife`). Listen:
+  `tools/her_instruments_wav.gd -- --out=<abs .wav> [--qing=0x…]`; the row on the plate: `--view=srungma:k`.
+- Your bear wakes (WP 20.4, LEARNINGS §123, `BearWake` pure + `BearFigure`): on arrival its paw traces its YI figure (her
+  LauEvolution stage 0) with three EDO-22 notes from R, r, d while the town's unread motes flash nearest first
+  (`TownSearch.echo_from`); unread registers = one plain tone; its head tilts her 8° toward the nearest unread thing
+  (`HumanAvatar.head_tilt`); others' bears wake on the server's "arrive"; the wave key facing a player pats them, `/pat`
+  (anim bytes "BearPat"/"BearPatHeart"). Shot `--qing=0x… --session=0x… --bear-wake=<s> --hide-ui`.
+- The descent (WP 20.6, LEARNINGS §124, `scripts/places/void/`): B on the Void deck's lift rides on down to eight landings
+  (VOID.Nu … SHIO.Rod, one eth_call each at one pinned block, checked against the game's constants; no answer = "—", the lift
+  stops); her six ReactionsLib numbers as swatches; strike your Rod/Cone (`SHA.React` as a CALL, never sent; Theta = MotzkinPrime,
+  checked by her formula; `Descent`, `DescentRead`, `DescentShaft`, `DescentPanel`). Shot `--scene=res://scenes/places/void_place.tscn
+  --session=0x… --qing=0x… --descent [--descent-strike=rod|cone] --frames=420`.
+- The town's post and the till (WP 20.10, LEARNINGS §126): her 704 boxes (`PostBoxes`: 11 strata × 64, yours = wallet mod 704;
+  letters = the away card's entries + unread notes, each with its block; unread "—") on the post office's front wall (`PostWall`,
+  Use → `PostBoxPanel`); the till (`Till` pure: a QING's `Withdrawal(Soul, Aura, Token, amount)` logs, verdict/plan/pick/verify;
+  `TillRead`) over the right bank and in the Venue's "The till…": Withdraw only where `Withdraw(token, balance)` simulated from
+  your wallet passes (owners only). `Abi.revert_of(r)` reads an eth_call's revert. Check `tools/live_till.gd [-- --qing= --wallet=]`;
+  shot `--scene=res://scenes/places/ledger_place.tscn --qing=0x… --session=0x… [--away-since=N] --view=boxes|till|post_box [--post-box]`.
+- Seek (WP 20.7, LEARNINGS §127): `> seek <word>` / `/seek <word>` over the room you are in, through her three gates (`Seek` pure:
+  Praxis = the read, newest first a window at a time (`SeekRead`, `Chain.logs.scan`); Poiesis = her 64 petals, one a line found;
+  Odoiporikon = the climb up her 40 = 8 × 5 landings); "no line says 'X' in blocks A–B" only when all was read, else "the rest —".
+  A found line is quoted into the chat bar (you post it) or kept in the pack; the word book (`WordBook`, this computer: caught,
+  written at your line's receipt, carried to another QING). Shot `--qing=0x… --seek=<word> [--seek-pick=0 --seek-carry]`.
+- Life by your contracts (WP 20.8, LEARNINGS §128): her instar ladder on the wagon (`Instars` pure + `InstarRead`: a sound wheel =
+  a moult ×1.26, L5 chrysalis on `RING.Eta()` from = wallet with Iota and Chao ≠ 0, L6 imago on a Beat proven by its receipt; drawn
+  under `WagonView`), her brood #28–#35 (`Brood`: one real read per member, unread "—", #31 dark (GWAT), the crown only at six E5s)
+  and her mineral cabinet (`MineralCabinet`) on the identity card (`BroodTile`). Shots `--view=hud --open=beat --session=0x…`,
+  `--open=identity --session=0x… --scroll=N`.
+- Three of you, one errand (WP 20.11, LEARNINGS §130): `Errand` (pure: a party of three's roles from SHA-256 of QING + party id +
+  members; the key = cel k's verb (`TownSearch`), the lock = a thing indoors, shut until the key is in (`PlaceSearch`; never the
+  Void), the route = four stops in 240 s); `C_PARTY_ERRAND` 82 (feature "errand", op names only, undo isolated); the tracker's gold
+  line, `/errand [undo]`, a party note, the book's "◇ Errands" page. `> put cel 3 here` / `> take cel 3` (`CelDrop`, `CelMarks`;
+  this computer; the free "📦 left …" SAY line offered). Shot `--qing=0x… --session=0x… --errand=key,r1,r2 [--cel-drop]`, `--book=errands`.
+- Her acronym game (WP 20.16, LEARNINGS §131): `Nym` (pure: 60-block rounds; letters = libStrings `RandomAcronym(7)` as a call AT the
+  round's block (`Contracts.STRINGS`; she deals 2…MaxLength − 1, never sent); the `🔤 nym <round> <phrase>` room line; `fits` mirrors
+  her rule for hints only), `NymRead` (letters cached per round; her `CheckAcronym` for every answer in one Multicall3), `NymPanel`.
+  `/nym` opens it, `/nym <phrase>` posts. Shot `--qing=0x… --session=0x… --nym[=<draft>]`.
+- Small truths (WP 20.12, LEARNINGS §132): her red foils' four parts on their home gate (`QfnAnatomy.FOILS`; the site's
+  `lib/qfn-anatomy.js` too), her Velella's pads by layer (`QfnAnatomy.pad`), her counts on the chip creatures, her 64 under the
+  Heart (`HexagramInlay`, this land's ball lit), a Capital's planetary ring (`HeartOrrery`), her 22 shrutis on the EDO strip (`Edo22.shruti`).
+- The next rising (WP 21.1, LEARNINGS §133, `TownRise` pure): "▲ HoneyPot rises to a Town in 9 Su" = ⌈(next tier − Σ Hypobar) ÷ Ω⌉
+  from `TerritoryState`; the tracker's top line (PlayLoop's "tier" goal; never trimmed, kept folded), under the Heart
+  (`TerritoryCore.set_rising`), "CORE ▲9" on the compass; "needs fuel" at Ω 0, "—" unread. Shot `--qing=0x… [--view=heart]`.
+  Stoke (WP 21.2, LEARNINGS §134, `Stoke` pure): N ≤ 25 `CHEON.Su(q)` in one Multicall3 aggregate3 (allowFailure false, nothing
+  else; `Stoke.verify` before the wallet and again before send; `Wallet.call_refusal` checks inside every batch); the Su panel's
+  "Stoke ×9", `/su 9`; proof = the receipt's N YUE reactions + bars re-read. Shot `--view=hud --open=stoke --session=0x…`.
+  The rising (WP 21.3, LEARNINGS §135, `Risings` pure + `RisingRead`): bars only grow, so the block a town reached a tier is found by
+  halving a block range on the known players' total (~25 reads), and that block's Su names the raiser; kept in `user://risings.cfg`;
+  the Room's plaque (`set_plaque`), the moment's banner + cue "rising". Check `tools/live_risings.gd`; shipped `assets/data/risings.json` from
+  `tools/update_risings.gd` (an archive node); shots `--view=plaque|rising [--rising-replay]`.
+  The season (WP 21.4, LEARNINGS §136, `SeasonRace` pure + `SeasonRaceRead`): each town's Motivation = Hypobar its known players
+  gained since the season's first block (both ends at their blocks, the same players; unread "—"); the Core's board left of the
+  door (top 5, HERE, YOURS, NEIGHBOURS, LAST SEASON), the ended season's leader's pennant over its Room, the front door's THE
+  SEASON. Nothing awarded on chain. Shots `--view=season|pennant [--qing=0x2b78…96de]`.
+  Fuel the town (WP 21.5, LEARNINGS §137, `FuelOffer` pure): fuel offered in Su ("8 Su to a Town (one Su fewer): +6,030 Ω ·
+  0.0969 Fornax · its owners can withdraw it"; one stoke / one Su; exact wei = extra × E − Fornax mod E) on the fuel panel
+  (short of Fornax → the Swap Hall), `/fuel` (`RoomVerbs.TYPED`), a click on the tracker's ▲ line (stoke, or fuel at Ω 0), the
+  front door's NEEDS FUEL (`FuelOffer.stuck`: bars + Ω read 0). Shot `--view=hud --open=fuel --session=0x…`.
+  One goal first (WP 21.7, LEARNINGS §138): `TownRise.closest` (towns a Su raises, fewest Su first); Explore goes there after
+  players online (`LivelyPick.pick(…, rising)`); NEXT says "RAISE A TOWN · <name>" once the qingdom is open (`_raise_target`:
+  your Continue town if a Su raises it, else the closest; "Go to …").
+  Crowns (WP 21.6, LEARNINGS §139, `Crowns` pure): the Su the runner-up needs to pass the leader (⌈(lead − runner + 1) ÷ Ω⌉;
+  Ω 0 = none passes; unread "—") on the crowned tower (`BarColumns.set_crown_line`, territory state) and your crowns on the
+  tracker's ♛ line (`Session.crowns` + FurnaceMap's Ω; `ActTracker.set_crowns`).
+  The exhibits folded (WP 21.8, LEARNINGS §140): her plate's forms on `TerritoryCard` fold behind "▸ her plate" (kept in
+  `user://hud.cfg`; shots `--card-plate`); the card's SEASON row (`HudV2.season_fact`). Her four orders (WP 21.9, LEARNINGS
+  §141, `FourOrders` pure): Guardian = your LAU, Skill = Σ Epibar, Motivation = Σ Hypobar, Regimes = not deployed (a WORLD
+  Charge rolls below the Fomalhaute on your LAU) on the identity card. Shot `--open=identity --session=0x…`.
+- One screen, one goal (Phase 22, LEARNINGS §142; the owner: fewer menus, a clear goal). Each screen leads with ONE thing:
+  the HUD's NOW line (`NowLine.pick`: meeting > errand > rising > first doable act > fuel > daily; the tracker folds to it),
+  a three-row card (`HudV2.card_rows`; "all the numbers" folds the rest), four keys, a 3-line dock, the ticker one line at a
+  time (`HudV2.ticker` queue). Esc is a seven-row hub with pages (`PauseMenu.HUB`/`GROUPS`; a panel with only a key is a
+  `KEYED` row); its sub line is NOW, then PATH. Controls open on the basics (`ControlsHelp.GROUPS`: a new action goes in one
+  group). The path (`PlayPath`, pure): the 24 levels as six chapters, on the Levels panel, the front door and the menu. A new
+  panel goes behind a menu row or a page, never a new corner of the HUD; a new goal goes into `NowLine`, never a second line.
+  Shots `--toggle=pause[:you|help|exit]`, `--levels --session=0x…`.
+- A town's motto (WP 23.1, LEARNINGS §143; Phase 23 = gameplay from her files, ranked by motive): `Motto` (pure: `📜 motto <words>` /
+  `📜 aye <tx>` room lines from `FROM_BLOCK`; one Soul one motto; replaced only on MORE backers AND MORE of their Hypobar here,
+  each weighed at its own line's block; ✝ the fallen with their blocks; unread = "partial", never a guess) + `MottoRead` (logs,
+  SoulBook, `TournamentRead.bars_at`; weights kept in `user://mottos.cfg`) → over the Room's door (`TerritoryCore.set_motto`),
+  `/motto` (`MottoPanel`; `ChatFeed.post_line`), the NOW line when yours is losing. Shots `--motto[=preview|sign]`.
+- Ssang for two (WP 23.3, LEARNINGS §145): `SsangMatch` (pure: two legs over the same three throats, roles swapped; pilot = water
+  kept, keeper = a late but safe opening, a shut trap costs the keeper) + `ssang_two.gd` (extends `ssang.gd`, physics unchanged; D/→
+  pilot, A/← keeper) in the arcade's Ssang box (`box_ssang`; `SINGLES` is empty). Shot `--dive=ssang_two --dive-phase=inside`.
+  Over the game server (WP 23.4, LEARNINGS §146, SERVER.md §8j): invite game "ssang" (no stake); `SsangLockstep` (pure: one key a
+  player a step, read 8 steps ahead, a step only with both, a state number a second = drift check) + `SsangNetRun` (her game
+  `quantised`, stepped by it; `final` = [pts, pts, steps, digest]) + `NetSsang` (C 83 / S 124, relayed, never kept) →
+  `SsangNetPanel` (`GamesPlace.open_ssang`). Bots `net_bot.gd -- --game=ssang --play`; shots `--ssang-net=play|wait|over`
+  (arcade, PREVIEW), `--invite=ssang` (live, with `--net-url`).
+  The ladder (WP 23.5, LEARNINGS §147, SERVER.md §8k): `SsangLadder` (pure: `outcome` = both `season` moves equal (the first
+  block ≥ the match's opening, `Invites._post_season`) + equal finals or a concession; Elo from 1,000, ranked after 3, a pair's
+  first 5 a season) kept by the game server (`ssang_ladder.json`, C_LB_TOP "ssang:<season>", feature "ladder", event `ladder`)
+  → `SsangLadderPanel` (`/ladder`, the overlay, the notification panel). Bots `--ladder`, `--ladder-only`; shot `--ssang-ladder`.
+  The site shows it (`/ssang#ladder`, `/api/game-live?ladder=now`, entropy-ai-pulse `lib/ssang-ladder.js`); names are the chain's only.
+  Watching (WP 23.6, LEARNINGS §148): the server keeps a live match's keys (`NetSsang.keep`/`catch_up`) and relays them to NetWatch's
+  watchers; `SsangNetRun(id, -1)` replays both (fast catch-up, `watch_drift`); `/watch`, the ladder panel's PLAYING NOW HERE →
+  `SsangNetPanel.watch_in`. Bot `--watch`; shot `--watch-ssang` (with `--net-url`).
+- The drive (WP 24.1, LEARNINGS §149; Phase 24 = raising a town together): `TownDrive` (pure: since the block the town reached its
+  current tier (`TownDrive.start_of`, the risings book), each known player's Hypobar added there; helpers, shares, ‰ of the way;
+  unread "—") + `TownDriveRead` (YUE.Bar at the start block and the head) → the Heart's sign, the plaque (`_show_plaque`), the
+  ▲/NOW lines (`ActTracker.set_drive`), the rising's moment ("with …", `helpers_line`), `/drive`. Check `tools/live_drive.gd`.
+- Her Growl Teacher (WP 25.1, LEARNINGS §150; Phase 25 = her tools, played: the owner asked to shift towards hers):
+  `GrowlLessons` (pure: her 9 lessons, sliders, match ≥ 92 % passes, start offsets, accumulators, echolocution) + `GrowlVoice`
+  (her synth chain sample by sample, 22,050 Hz) → `GrowlPanel` (her Court's desk, `/growl`, console row "growl"); passes in
+  `GrowlBook` (`user://growls.cfg`), `/growl <lesson>` = your bear growls it. Listen `tools/growl_wav.gd -- --out=<abs .wav>`;
+  shot `--scene=res://scenes/places/void_place.tscn --growl=<lesson>[:match]`.
+- Her breeder (WP 25.2, LEARNINGS §151): `DnaBreeder` (pure: a text's first 32 UTF-8 bytes = its DNA, her LCG crossover and word
+  crossover cut at 250 UTF-16 units, traits, bear, sigil, Life B3/S23 60 × 32 and its DNA) + `DnaArena` (her dust battle, 60 steps a
+  second, starting places from her LCG over the seed; the survivor's parent 85 %, DNA seed 999) → `BreederPanel` (parents = two
+  chain lines of the room: the Void's board at her Court, else `ChatFeed.current` via `/breed`; seed = the later line's block;
+  `LitterBook` `user://litter.cfg`; "🧬 …" posted by you: the chat bar, or the Void board via `post_to`). Shot
+  `--scene=res://scenes/places/void_place.tscn --breed=start|battle|over|life[:A|B]`.
+- Games in the world (Phase 26, the owner: the panel games become places people play together). The Ssang rig (WP 26.1, LEARNINGS
+  §152): `SsangRig` (Core-relative `AT` (22, 44), `KEEP_R`; SsangWorld staged with `in_place` (no sky, sun or current camera of its
+  own) and a thinner `wall_out`; the demo plays it idle; far from every camera it rests) + `SsangRigPlay` (TableSeat's glide; Use:
+  your match here → `SsangNetPanel.new(true)` (rig mode: a strip, `staged(game)` → `SsangRig.show_game`), else a live match here →
+  watch, else practice alone; the keeper's station: two at one keyboard). Her spots "ssang_rig", "ssang_rig_duo"; compass "SSANG";
+  console row "ssang_rig". Shots `--view=ssang_rig [--rig[=duo|net]]` (PREVIEW: the demo's hands); `--view=plaza_top` for sites.
+  The Dust Arena (WP 26.2, LEARNINGS §153): `DustFloor` (a platform east of the Void's deck, 24 × 12.8 m = her 600 × 320 units
+  at 4 cm, over a bridge through rail gap `BRIDGE_GAP`; her grid as a floor shader in the child's hue; the dust in one MultiMesh;
+  attractor rings; the lectern `LECTERN_AT`; the pillar with the child's line, sigil and bear via `BreederPanel.draw_bear/draw_sigil`)
+  + `DustPlay` (picker of two Void-board lines → TableSeat over the floor; W/S/A/D steer the attractor through `DnaArena.drive`
+  (one byte a step: AY_PLUS/AY_MINUS/AX_MINUS/AX_PLUS/HOLD), your bear walks with it; keep/post as the breeder). DnaArena also has
+  `split` (two attractors), `limit`/`BELL` (two players: the larger colour at 90 s) and `quantised` (snapped numbers, Bhaskara's
+  sine). Never `ChatInputGuard.suspend()` in a game played with the move keys (it lifts them). Shot `--scene=res://scenes/places/
+  void_place.tscn --dust[=pick|fight|over|net|net_over]`; the Void from above: `--view=top`.
+  For two over the game server (LEARNINGS §154): invite game "dust" (door "void", no stake; the notification panel's "Dust"),
+  `DustNetRun` (`split` + `quantised` + the bell, stepped by `SsangLockstep`, whose keys are now 0…31 = one of `DIGITS`;
+  relayed by NetSsang for `NetSsang.GAMES`), NetMatch "parents" (player 0 names two Void lines by block mod 100,000 + log
+  index; hash-anchored: the first block ≥ 2 s after it decides `cyan`) and "final" [winning player, steps, input digest,
+  parents digest]. Arriving for a match opens the arena (`walk_to_dust`). Bot `net_bot.gd -- --invite=0x… --game=dust --play`;
+  live shot `screenshot.gd -- --net-url=… --net-key=<test key> --session=<its wallet> --invite=dust`.
+  The engine house, inside (WP 26.3, LEARNINGS §155): `EngineHouse` is hollow (`_walls`: solid walls, a doorway, a plinth floor
+  and steps to the ground) with the machinery inside (`_build_room`: boiler + grated firebox, sight glass, her three dials, the
+  work board, the throttle stand, the inflow wheel and bypass handle, the trip lamp) drawn from a run by `show_sim(sim)`;
+  `EngineRoomPlay` = TableSeat inside (`room_view`) + the run's `EnginePanel` with `HerGamePanel.compact` (a strip, no dim, no
+  picture). Practice (spot "engine_stand" inside, "engine_practice") and paid runs (`FurnaceDesk.room`) play there. Shots
+  `--view=engine_room [--her-play]`, `--view=engine` (outside).
+  For two (WP 26.3b, LEARNINGS §156): invite game "engine2" (door "": the territory itself; the panel's "Engine"),
+  `EngineNetRun` (one EngineSim with `free_ledger`; player 0 DRIVES (T/t), player 1 STOKES (I/i/B); a control a lockstep step
+  as a digit 0…5, the engine stepping every `SUB` = 6th; `final` [mJ, steps, input digest, stars], co-op: NetMatch "engine2"
+  ends as a shared push with `engine_mj`); `EngineRoomPlay.match_id` = net mode; `Invites.go_to_table` → the territory (there,
+  out of a building, or a warp) → `territory_v2.engine_for_invite`. Bot `net_bot.gd -- --invite=0x… --game=engine2 --play`;
+  live shot `--invite=engine2` (with `--net-url`, `--net-key`).
+  The MONIAC deck (WP 26.4, LEARNINGS §157): `AntikytheraMachine.show_moniac/clear_moniac/deck_view` (her chambers' lit heads,
+  four valve wheels, the water from a run) + `MoniacRoomPlay` (alone: `MoniacPanel.compact`; for two: `MoniacNetRun`, player 0
+  savings + tax, player 1 interest + spending; invite "moniac2", door "void"; `MoniacPuzzle.quantised`/`state_hash`/`steady_want`).
+  Void spot "moniac" → `open_moniac`; bot `--game=moniac2 --play`; shots `--scene=res://scenes/places/void_place.tscn
+  --moniac[=play|net]`, live `--invite=moniac2`.
+  The Court's dance floor (WP 26.5, LEARNINGS §159): `CourtFloor` (child of the Court: lanes of tiles, notes, pads on the
+  platform's rim; `AuncientCourt.strike`) + `DanceFloorPlay` (alone: `BearPanel.compact` + its `struck` signal; for two:
+  `DanceNetRun`, left/right lanes, a strike judged at its press, `t_at(k − DELAY)`; invite "dance2", door "void");
+  `void_place.open_dance_floor/start_dancing/stop_dancing`, spot "dance"; shots `--dance[=play|net]`, live `--invite=dance2`.
+  The bog's Sun station (WP 26.6, LEARNINGS §160): `BogStage` (a pond of the lake's chips before the Sun, levels by
+  `level_at`; STOCK/SPRAY levers by the console, `show_levers`; ripples and mist on events) + `BogStagePlay` (`BogCasePanel`
+  compact with `run_ticks` 120; `BogConsole.set_trace`); spot "bog_case". Shot `--view=bog_case [--her-play]`.
+  The growl stone (WP 26.7, LEARNINGS §161, SERVER.md §8l): `NetGrowl` (C 84 / S 125, feature "growl": numbers only, snapped,
+  re-scored; `duet` rule judged by the server, feed kind "duet") + `GrowlAloud` (3-D at a bear: `play_at`, `bear_of`, `hear`
+  from `Net.growl_heard`) + `GrowlStone` (the Void at 125°: the hour's lesson, plinths, ring, board) + `GrowlPanel.at_stone`;
+  `/growl <lesson>` goes aloud. Bot `--growl=<lesson> --growl-at=S --at=x,y,z --qing=<VOID>/void`; shot `--view=growl_stone --growl-stone`.
+  Nym on the plaza (WP 26.8, LEARNINGS §162): `NymSign` (Core-relative (−22, 44): letters on tiles, the blocks left, the board
+  of answers with CheckAcronym's verdicts) + `NymRead.board_now` (shared with `NymPanel`) + `NymLayer` (closed signal); spot
+  "nym_sign", compass NYM, console Go. Shot `--view=nym [--nym-sign=preview]`.
+  The Bars Duel seated (WP 26.9, LEARNINGS §163): `BarsSeat` (card table, first person: both cards on easels before your seat,
+  RAVEN/EAGLE plates via `CardTable3D.set_button_words`; play / watch / practice vs Dysnomia's deck from later blocks); Enter at the
+  card table (`arcade_start`), invites, watches and Go sit you there; `/deck` keeps the overlay. Shots `--seat=bars
+  --seat-phase=seated|reveal --session=0x…`, live `--invite=bars`.
+- Ghost partners (WP 27.1, LEARNINGS §164, SERVER.md §8m; Phase 27 = someone to play with, any time): `GhostBook` (pure: a
+  half's keys run-length coded, `replay` = both halves headless → the "final" args, `ghost_run`, the server's book: 5 best + 5
+  newest per (game, variant, role)) + `NetGhost` (C 85–87 / S 126–128, feature "ghost") + `GhostPartner` (`choose` at the place's
+  Use: practice at once, or a `TicketChoice` of kept halves; `hand_in`; `verdict`). engine2/moniac2/dance2 only; their runs for two
+  send the move "variant" [engine | EDO step | 0] to such a server, which keeps both halves of an agreed run if its replay agrees.
+  Bot `net_bot.gd -- --ghost=engine2 --ghost-v=N`; shot `--view=engine_room --ghost-shot=choice|play` (with `--net-url`, `--net-key`).
+- Keeping lamps (WP 23.2, LEARNINGS §144): `KeepingLamps` (pure: eight acts, each lit by the block of your last one; lit ≤ 1 day,
+  warm ≤ 3, fading ≤ 7, embers; cold = read and none; "—" unread; no penalty) + `KeepingRead` (≈ 30 days of your YUE mints, CHOA
+  Transfers to your YUE + their receipts, Fornax/AFFECTION from you; a Beat, the journey and the book from this computer) →
+  `/lamps` (`KeepingPanel`), the card's "Lamps…", the Esc You page, NOW kind "lamp". Shots `--lamps[=preview]`.
+- Her six lines (WP 19.1, LEARNINGS §116, `HexagramLines`): the territory's YI hexagram (Entropy mod 64) grows from the bottom,
+  tier t lighting t + 1 lines (her six stages by name, `STAGES`); the Heart's rings split for a broken line (`HeartOrrery.arc_tube`),
+  the card shows `HexagramGlyph`. Unread = closed rings, "—". Shot `--view=heart [--hide-ui] --qing=0x…`.
 - The Ledger Quarter (LEARNINGS §55): autoload `Ledger` books every `Wallet.tx_stage` write and lights her Cardinal
   Scheuchzer's four lamps (`Scheuchzer`: simulate · sign · receipt · re-read, her threats for failures; `ScheuchzerLamps`
   overlay). Her Post Office (`LedgerFront` at (32, 0), door "ledger"; `LedgerPlace`): the room's last 7 lines queue at
@@ -594,6 +812,9 @@
   14.6: `WorldLattice` stands pillars for cells WORLD holds (read with no YUE: territory state) and GWAT bone keeps; the
   siege (`Siege`, `SiegePanel`; `NetParty.C_PARTY_TURN` 64, feature "siege": tx hashes only, each turn proven by this
   machine's read of the tx + receipt). Shots `--view=lattice --world-board`, `--open=war --siege=2`.
+- Codex notes (`CodexNotes.GROUPS`, the Guide's Notes page; LEARNINGS §158 for Maria's notes of 9–12 Dec): a new note
+  carries a tag (live / fact) and its source; Maria's readings say so, her words are quoted "From Maria's notes (Dec 2026)";
+  never anything on `KEEP_OUT`. Shot `--guide=notes [--scroll=<px>]`.
 - Phase 9 views (LEARNINGS §79): `--guide=acts|money|cascade|notes`, `--rings` (Field), `--cipher[=N]` (the Room), `--lever`,
   `--alias=<name>` (with `--view=swap_panel`). Judge every new panel at 1280×720: nothing off-screen, nothing under `FS_MIN`.
 - Local cards (Phase 13.9, LEARNINGS §72): `FetAtlas.local(record)` = her cards of the land's hexagram (Entropy mod 64); the ATLAS
@@ -608,6 +829,8 @@
   QING · The Field), news + status strip, and on the right ONE scrolling column (`_right_scroll`, width by `_layout()`,
   never under the strip): who you are (top 3 QING chips + "+N"), NEXT (the levels' current step, `_refresh_next`; the wallet
   check folded behind a button), the sky's QING + weather. Panels take the column's place. `open_panel(void|identity|guide|opps)`; shot `--open=`.
+  On a short window the doors' column folds its lede, gap and kicker, then a smaller title, until its last row of buttons
+  clears the strip (`_fit_left`).
 - LAU picker: `LauFinder` (every LAU a wallet owns: address-less OwnershipUpdate logs, each proven by Saat(2) = wallet %
   Motzkin; switching = `CHO.Enter(lau)`, re-read via GetUserTokenAddress at the receipt block) + `LauPicker` (front door →
   "Switch LAU…", `--open=laus`). Read-only check: `tools/live_laus.gd [-- --wallet=0x…]`.

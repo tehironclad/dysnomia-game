@@ -195,7 +195,7 @@ func _ready() -> void:
 	_head.text = "WAR TABLE"
 	_badge.text = "PREVIEW · %s · %s" % [String(territory.get("name", "—")), World.headline()]
 	_fill_buttons()
-	_foot.text = ("Rules: her WORLD and WAR listing, read by us (WorldRules, WarRules). The argument order, the ledger's push "
+	_foot.text = ("Rules: the WORLD and WAR listing, read by us (WorldRules, WarRules). The argument order, the ledger's push "
 		+ "rules and the raid's high-water store are confirmed by the launch-day smoke. %s") % _code_btn.tooltip_text
 	_rivals()
 	_fill_sheet()

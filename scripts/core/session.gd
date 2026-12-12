@@ -20,6 +20,9 @@ var bars := {}
 var bars_block := -1
 ## Territories this player leads among known players (a floor: known players only).
 var leading: Array = []
+## Your crowns (WP 21.6): address → {mine, runner (the best other known player's Hypobar; null when a read failed),
+## runner_wallet}, at bars_block. Crowns.rows turns them into threats with each town's Ω.
+var crowns := {}
 ## Global ladder rank from the site accelerator (-1 = unknown; never guessed).
 var ladder_rank := -1
 ## The site's Hypobar ladder answered (ladder_rank -1 then means "not in its top 100", not "unread").
@@ -214,6 +217,7 @@ func _read_bars(ps: PlayerState) -> void:
 	bars_block = ps.block
 	# Leading: compare with every known player's Hypobar at each of these (cap 25).
 	var lead: Array = []
+	var crowned := {}
 	var targets: Array = found.keys().slice(0, 25)
 	var others: Array = Players.all().filter(func(p): return p["wallet"] != wallet)
 	if not targets.is_empty() and not others.is_empty():
@@ -225,14 +229,25 @@ func _read_bars(ps: PlayerState) -> void:
 		for ti in targets.size():
 			var mine: PackedInt64Array = found[targets[ti]][0]
 			var best := true
+			var runner = PackedInt64Array()  # the runner-up's Hypobar (WP 21.6); null when any read failed
+			var runner_w := ""
 			for oi in others.size():
 				var v2 = Multicall.value(r2[ti * others.size() + oi], ["uint256", "uint256"])
-				if v2 != null and BigInt.cmp(BigInt.from_hex(v2[0]), mine) > 0:
+				if v2 == null:
+					runner = null
+					continue
+				var ob := BigInt.from_hex(v2[0])
+				if BigInt.cmp(ob, mine) > 0:
 					best = false
 					break
+				if runner != null and BigInt.cmp(ob, runner) > 0:
+					runner = ob
+					runner_w = String(others[oi]["wallet"])
 			if best and not BigInt.is_zero(mine):
 				lead.append(targets[ti])
+				crowned[targets[ti]] = {"mine": mine, "runner": runner, "runner_wallet": runner_w if runner != null else ""}
 	leading = lead
+	crowns = crowned
 	ladder_rank = -1
 	ladder_ok = false
 	var lr: Dictionary = await Chain.site.leaders("hypobar", 100)

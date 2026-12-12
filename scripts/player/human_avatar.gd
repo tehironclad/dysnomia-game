@@ -116,6 +116,15 @@ var overlay := Transform3D.IDENTITY
 var _react := ""
 var air_pose := ""  ## base jumping: "" (jetpack) | freefall | wingsuit | canopy
 var drink := 0.0  ## 0..1: the right hand raised to the mouth (a drink at Sunny's bar), over the clip
+## WP 20.4 (BearWake): the right paw reaching for `paw_target` (from the right shoulder, skeleton axes) by paw_w, over
+## the clip; the head tilted
+## by head_tilt (radians, + toward the bear's left), eased; a pat (pat(), or hold_clip = BearWake.PAT_*: another's pat).
+var paw_target := Vector3.ZERO
+var paw_w := 0.0
+var head_tilt := 0.0
+var _tilt_now := 0.0
+var _pat_kind := ""
+var _pat_s := 0.0
 var _outfit_mats: Array = []  # ShaderMaterial per outfit surface
 var _skin_mat: StandardMaterial3D
 var _colors := {}  # slot -> Color (Outfits.colors + set_suit_colors overrides)
@@ -804,6 +813,7 @@ func _process(delta: float) -> void:
 		body.transform = Transform3D.IDENTITY
 	if drink > 0.0:
 		_drink_pose(drink)
+	_bear_layer(delta)
 	# Lean into turns (yaw rate × speed), like a runner banking.
 	var yaw := global_rotation.y
 	var rate := wrapf(yaw - _last_yaw, -PI, PI) / maxf(delta, 0.0001)
@@ -890,6 +900,57 @@ func _fly_pose(delta: float) -> void:
 func _drink_pose(w: float) -> void:
 	var up := Basis(Quaternion(Vector3.LEFT, Vector3(-0.3, -0.38, 0.87).normalized()))
 	var fore := Basis(Quaternion(Vector3.LEFT, Vector3(0.5, 0.85, 0.05).normalized()))
+	_set_global("upperarm_r", up, w)
+	_set_global("lowerarm_r", fore, w, "upperarm_r", up)
+
+
+## A pat (BearWake.PAT_BEAR on the bear in front, PAT_HEART on its own sewn heart): three pats of the right paw.
+func pat(kind: String) -> void:
+	_pat_kind = kind
+	_pat_s = 0.0
+
+
+func _bear_layer(delta: float) -> void:
+	var held := hold_clip == BearWake.PAT_BEAR or hold_clip == BearWake.PAT_HEART  # another's pat (their anim byte)
+	if held and _pat_kind != hold_clip:
+		pat(hold_clip)
+	if _pat_kind != "":
+		_pat_s += delta
+		if _pat_s >= BearWake.PAT_S:
+			if held:
+				_pat_s = 0.0
+			else:
+				_pat_kind = ""
+		if _pat_kind != "":
+			_reach_paw(BearWake.pat_point(_pat_kind, _pat_s), BearWake.pat_weight(_pat_s))
+	if paw_w > 0.0:
+		_reach_paw(paw_target, paw_w)
+	_tilt_now = lerpf(_tilt_now, head_tilt, clampf(5.0 * delta, 0.0, 1.0))
+	if absf(_tilt_now) > 1e-4:
+		var hb := skeleton.find_bone("Head")
+		if hb >= 0:
+			var axis := (skeleton.get_bone_global_pose(hb).basis.orthonormalized().inverse() * Vector3.BACK).normalized()
+			skeleton.set_bone_pose_rotation(hb, skeleton.get_bone_pose_rotation(hb) * Quaternion(axis, -_tilt_now))
+
+
+## The right arm reaching for `t` (from the shoulder where the clip holds it, skeleton axes) by w: two bones, the elbow down and out (BearWake.two_bone), the paw's
+## centre where TeddyBear puts it (0.38 of the forearm, and its ball).
+func _reach_paw(t: Vector3, w: float) -> void:
+	var ua := skeleton.find_bone("upperarm_r")
+	var la := skeleton.find_bone("lowerarm_r")
+	var hd := skeleton.find_bone("hand_r")
+	if ua < 0 or la < 0 or hd < 0 or w <= 0.0:
+		return
+	var r_ua := skeleton.get_bone_global_rest(ua).origin
+	var r_la := skeleton.get_bone_global_rest(la).origin
+	var r_hd := skeleton.get_bone_global_rest(hd).origin
+	var l1 := r_ua.distance_to(r_la)
+	var l2 := r_la.distance_to(r_la.lerp(r_hd, 0.38)) + 0.06
+	var sh := skeleton.get_bone_global_pose(ua).origin
+	var ik := BearWake.two_bone(sh, sh + t, l1, l2, Vector3(-0.35, -1.0, -0.25))
+	var e: Vector3 = ik["elbow"]
+	var up := Basis(Quaternion((r_la - r_ua).normalized(), (e - sh).normalized()))
+	var fore := Basis(Quaternion((r_hd - r_la).normalized(), ((ik["end"] as Vector3) - e).normalized()))
 	_set_global("upperarm_r", up, w)
 	_set_global("lowerarm_r", fore, w, "upperarm_r", up)
 

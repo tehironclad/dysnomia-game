@@ -197,6 +197,46 @@ static func embed(parent: Node, index: int = -1) -> AccessSteps:
 	return a
 
 
+## An embedded instance under panels centred on the screen (CoreActions, VenueActions, BorderRing): it sits in a scroll
+## box held to the height the window leaves under `above` (the visible panels over it), so a tall list scrolls instead of
+## running off a 1280×720 window. `access.visible` still shows and hides it.
+static func embed_fitted(parent: Node, above: Array) -> AccessSteps:
+	var sc := ScrollContainer.new()
+	sc.name = "AccessScroll"
+	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	sc.visible = false
+	parent.add_child(sc)
+	var a := embed(sc)
+	var fit := func(): a._fit(sc, above)
+	a.visibility_changed.connect(func():
+		sc.visible = a.visible
+		fit.call_deferred())
+	a.resized.connect(fit)
+	for c in above:
+		(c as Control).resized.connect(fit)
+		(c as Control).visibility_changed.connect(fit)
+	return a
+
+
+const FIT_MARGIN := 110.0  ## the stack's gaps, air at the window's edges, and the HUD's key bar at the bottom
+const FIT_MIN := 140.0  ## never squeezed below a step or two
+
+
+## Pure: the scroll box's height for content `want` px tall in a window `window_h` tall under panels `above_h` tall.
+static func fit_height(want: float, window_h: float, above_h: float) -> float:
+	return minf(want, maxf(window_h - above_h - FIT_MARGIN, FIT_MIN))
+
+
+func _fit(sc: ScrollContainer, above: Array) -> void:
+	if not is_inside_tree():
+		return
+	var over := 0.0
+	for c in above:
+		if (c as Control).visible:
+			over += (c as Control).size.y
+	sc.custom_minimum_size.y = fit_height(get_combined_minimum_size().y, get_viewport().get_visible_rect().size.y, over)
+
+
 ## Shows the steps toward `p_goal` when there is a blocker ("" hides the panel).
 func update_for(blocker: String, p_goal: String, p_ctx: Dictionary = {}, p_handlers: Dictionary = {}) -> void:
 	if blocker == "":
@@ -536,8 +576,10 @@ func _rebuild_rows() -> void:
 			b.disabled = not s["current"] or _busy
 			b.custom_minimum_size = Vector2(150, 34)
 			b.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+			b.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 			b.pressed.connect(_run.bind(act))
-			row.add_child(b)
+			# Embedded under a panel (~380 px) a button beside the words squeezed them to a word a line: it goes under them.
+			(row if popup_mode else text).add_child(b)
 			if s["current"] and focus_btn == null:
 				focus_btn = b
 	if popup_mode and focus_btn != null:

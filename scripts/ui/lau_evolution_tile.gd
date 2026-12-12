@@ -120,9 +120,9 @@ func _draw() -> void:
 func _tooltip() -> String:
 	if _des.is_empty():
 		return "Your LAU's curve becoming your body: %s" % _note
-	return ("Your LAU %s, read at block %d. Her timeline (yi_lau_evolution_dashboard.html): a YI Lissajous from your " +
+	return ("Your LAU %s, read at block %d. Timeline (yi_lau_evolution_dashboard.html): a YI Lissajous from your " +
 		"registers (fx 1 + Channel %% 5 = %d, fy 1 + Dynamo %% 5 = %d, fz 1 + Foundation %% 5 = %d) morphs into your LAU's " +
-		"hypotrochoid (R %d, r %d, d %d), aligns, and becomes the plush teddy bear you walk as (her Tardibear); her gallery's anatomy warp and " +
-		"breathing at the end. Her formulas and camera; the cuticle shading is ours.") % [String(_des.get("lau", "")),
+		"hypotrochoid (R %d, r %d, d %d), aligns, and becomes the plush teddy bear you walk as (the Tardibear); the gallery's anatomy warp and " +
+		"breathing at the end. Formulas and camera; the cuticle shading is ours.") % [String(_des.get("lau", "")),
 		int(_des.get("block", -1)), int(_des.get("fx", 1)), int(_des.get("fy", 1)), int(_des.get("fz", 1)), int(_des["R"]),
 		int(_des["r"]), int(_des["d"])]

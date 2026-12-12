@@ -56,6 +56,8 @@ func open_spot(id: String) -> CanvasLayer:
 	for s in spots:
 		if String(s.id) == id:
 			var p: CanvasLayer = (s.open as Callable).call()
+			if p == null:
+				return null  # WP 27.1: the spot asked first (a choice); it shows its overlay later (show_panel)
 			get_tree().root.add_child(p)
 			hold_player(p)
 			return p

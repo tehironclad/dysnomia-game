@@ -28,6 +28,26 @@ const GAMES := {
 	"pool": {"title": "Pool · eight-ball", "ops": ["shot"], "door": "arcade"},
 	"cards": {"title": "Twenty-One", "ops": ["hit", "stand"], "door": "arcade"},
 	"bars": {"title": "Bars Duel", "ops": ["pick"], "door": "arcade"},  # WP 17.4: your bars as your deck, BarsMatch
+	# WP 23.4: her Turtle and Zorse, one player each, in lockstep (SsangLockstep; keys over NetSsang, not the log).
+	# "final" = [points 0, points 1, steps, input digest, −1 = drifted]: each machine's end; for the score, never a stake.
+	# "season" = [season index, block mod 100,000]: the first block at or after the match opened (the ladder, WP 23.5).
+	"ssang": {"title": "Ssang for two", "ops": ["final", "season"], "door": "arcade", "stake": false},
+	# WP 26.2: the Dust Arena on the Void's floor, each player's attractor pulling their own colour, in lockstep (keys over
+	# NetSsang). "parents" = [block mod 100,000, log index] × 2: the two board lines player 0 picked (once).
+	# The first block ≥ 2 s after "parents" decides who plays cyan (NetMatch.hash_anchor).
+	# "final" = [winning player 0 / 1 / 2 draw, steps, input digest (−1 = drifted), parents digest]: each machine's end; no stake.
+	"dust": {"title": "Dust Arena for two", "ops": ["final", "parents"], "door": "void", "stake": false},
+	# WP 26.3b: the engine house for two in the territory itself (door ""): player 0 drives (throttle), player 1 stokes
+	# (inflow, bypass); keys over NetSsang. "final" = [work mJ, steps, input digest (−1 = drifted), stars]: one run, shared.
+	"engine2": {"title": "Engine house for two", "ops": ["final", "variant"], "door": "", "stake": false},
+	# WP 26.4: the MONIAC on the Void's deck: player 0 holds the valves out of income (savings, tax), player 1 the two that
+	# return it (interest, spending); keys over NetSsang. "final" = [score, steps, input digest (−1 = drifted), stars].
+	"moniac2": {"title": "MONIAC for two", "ops": ["final", "variant"], "door": "void", "stake": false},
+	# WP 26.5: the Court's dance floor in the Void: player 0 strikes the two left lanes, player 1 the two right; keys over
+	# NetSsang, each strike judged at the time it was pressed. "final" = [points, steps, input digest (−1 = drifted), stars].
+	"dance2": {"title": "Court dance for two", "ops": ["final", "variant"], "door": "void", "stake": false},
+	# WP 27.1: "variant" = [the engine / EDO step / 0] the run plays, sent only to a server that lists "ghost": the server
+	# replays an agreed run's kept keys with it and keeps each half as a ghost partner (GhostBook).
 }
 ## Moves every game takes: sit (I'm at the table), the stake confirmations,
 ## concede, and claim (the waiting player claims a game idle for NetMatch.IDLE_CLAIM_MS).
@@ -55,6 +75,11 @@ static func title_of(game: String) -> String:
 ## The NetEvents place a join door leads to ("" for the territory itself).
 static func join_place(door: String) -> String:
 	return String(JOIN_DOORS.get(door, ""))
+
+
+## False for a game played for the score only (no wager can be proposed on it).
+static func stakes_ok(game: String) -> bool:
+	return bool(GAMES.get(game, {}).get("stake", true))
 
 
 static func ops_for(game: String) -> Array:
@@ -104,6 +129,8 @@ func create(id: String, from: String, from_name: String, to: String, to_name: St
 			return {"ok": false, "error": "a join request has no stake"}
 	elif door != String(GAMES[game]["door"]):
 		return {"ok": false, "error": "that game is not played there"}
+	elif st != "" and not stakes_ok(game):
+		return {"ok": false, "error": "%s is played for the score, not a stake" % title_of(game)}
 	if invites.has(id):
 		return {"ok": false, "error": "duplicate id"}
 	var open := 0

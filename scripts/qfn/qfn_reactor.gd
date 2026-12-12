@@ -341,7 +341,7 @@ static func build(read: Dictionary) -> Dictionary:
 			if v != null:
 				any = true
 		banks.append({"side": side, "bank": b.proc, "pins": b.pins, "akiko": b.akiko, "role": b.role, "family": b.family,
-			"verb": b.verb, "call": b.call, "formula": FORMULA[side], "levels": levels, "values": vals,
+			"verb": b.verb, "call": b.call, "her_call": String(b.get("her_call", "")), "formula": FORMULA[side], "levels": levels, "values": vals,
 			"value": "read" if any else null})
 	var rotor = _mean24(pins, ["north", "east"])
 	var stator = _mean24(pins, ["south", "west"])

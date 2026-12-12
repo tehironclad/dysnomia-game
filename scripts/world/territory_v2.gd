@@ -22,6 +22,7 @@ var monolith: VoidMonolith
 var arcade: ArcadeFront
 var ledger: LedgerFront    # the Post Office (the Ledger Quarter): her booth, Scheuchzer, the tally
 var arena: ArenaFront      # her bear arena (WP 17.3): her tournament, settled by the bars here
+var ssang_rig: SsangRig    # WP 26.1: Ssang's nozzle at full size on the plaza, played and watched where it stands
 var fair: FairSite
 var garage: GarageSite
 var landmark: Landmark      # skyline landmark + base jumping (scripts/world/skyline/)
@@ -44,6 +45,8 @@ var tour: FirstLanding  # the first landing: a walk to the spots that matter (sc
 var photo: PhotoMode    # F10: a free camera and a framed PNG (scripts/ui/photo_mode.gd)
 var plaza: PlazaLife    # ambient visitors who walk to where the activity is (scripts/world/npc/)
 var bog: BogFauna       # her Cedar Bog Lake's chips in the quarters (scripts/world/fauna/)
+var nym_sign: NymSign  # WP 26.8: Nym on the plaza
+var bog_stage: BogStage  # WP 26.6: the case staged at the Sun station (the pond, STOCK and SPRAY as levers)
 var bog_console: BogConsole  # her GASP IV console at the Sun station (WP 17.9: her combined case)
 var _you: IdentityCard  # the Esc menu's "You": identity, holdings, look
 var _presence: NetPresence
@@ -101,7 +104,7 @@ const PROMPTS := {
 	"arcade": "go into the arcade: cabinets, pool and cards",
 	"pub": "go into Sunny's Pub: the bar, the arcade, pool and cards",
 	"ledger": "go into the Post Office: the room's letters, Scheuchzer's lamps, the tally",
-	"arena": "go into the arena: her bear tournament, settled by the bars here",
+	"arena": "go into the arena: the bear tournament, settled by the bars here",
 	"fuel": "Fuel: Fornax to this QING raises Ω per Su for everyone",
 	"tip": "Tip 1 Ⓐ to this tower's builder",
 }
@@ -172,7 +175,7 @@ func _ready() -> void:
 	core.add_child(guardians)
 	guardians.build(territory, func(x, z): return terrain.get_height_at(core.global_position.x + x, core.global_position.z + z) - terrain.heightfield.core_height)
 	guardians.stroke_done.connect(func(_k, text): hud.ticker(text, Color("#c9b6ff"), 9.0))
-	guardians.loop_closed.connect(func(): hud.ticker("THE LOOP IS CLOSED · Gzhi → Skor → Bkag → Gcud → Khyil → Gul → Phye → Khor: her eight Srung-ma, all visited", Color("#ffd36b"), 12.0))
+	guardians.loop_closed.connect(func(): hud.ticker("THE LOOP IS CLOSED · Gzhi → Skor → Bkag → Gcud → Khyil → Gul → Phye → Khor: the eight Srung-ma, all visited", Color("#ffd36b"), 12.0))
 	await _step("core", "Reading the territory…")
 	state = TerritoryState.new()
 	state.name = "State"
@@ -180,6 +183,8 @@ func _ready() -> void:
 	state.changed.connect(_on_state_changed)
 	state.setup(territory)
 	hud.bind(String(territory["address"]), state, sky)
+	if OS.get_cmdline_user_args().has("--card-plate") and hud.card:  # a shot of her plate's forms on the card (WP 21.8)
+		hud.card.set_exhibits_open(true, false)
 	await _step("state+hud", "The skyline…")
 	columns = BarColumns.new()
 	columns.name = "BarColumns"
@@ -231,6 +236,9 @@ func _ready() -> void:
 	venue.name = "Venue"
 	add_child(venue)
 	venue.setup(territory, state, hud)
+	venue.swap_opener = func(): ReactorMoves.open_swap(self, "fornax", exchanges)  # WP 21.5: short of Fornax
+	if hud.tracker:
+		hud.tracker.rise_pressed.connect(_on_rise_pressed)
 	venue.opened.connect(func(): player.process_mode = Node.PROCESS_MODE_DISABLED)
 	venue.closed.connect(func(): if view_mode == "": player.process_mode = Node.PROCESS_MODE_INHERIT)
 	await _step("monolith+actions", "The arcade…")
@@ -253,6 +261,18 @@ func _ready() -> void:
 	arena.build(territory, tier0, DeepField.to_color(terrain.params["color"]))
 	arena.position = Vector3(ArenaFront.AT.x, terrain.get_height_at(core.global_position.x + ArenaFront.AT.x, core.global_position.z + ArenaFront.AT.y) - core_y - 0.3, ArenaFront.AT.y)
 	arena.look_at(core.global_position + Vector3(0.0, arena.global_position.y - core.global_position.y, 0.0), Vector3.UP, true)
+	ssang_rig = SsangRig.new()  # WP 26.1: between the arcade and the vehicle pad, facing the Heart
+	core.add_child(ssang_rig)
+	ssang_rig.build(DeepField.to_color(terrain.params["color"]))
+	ssang_rig.qing = String(territory["address"]).to_lower()
+	ssang_rig.position = Vector3(SsangRig.AT.x, terrain.get_height_at(core.global_position.x + SsangRig.AT.x, core.global_position.z + SsangRig.AT.y) - core_y, SsangRig.AT.y)
+	ssang_rig.look_at(core.global_position + Vector3(0.0, ssang_rig.global_position.y - core.global_position.y, 0.0), Vector3.UP, true)
+	nym_sign = NymSign.new()  # WP 26.8: the acronym game's round on the plaza, the Ssang rig's mirror
+	core.add_child(nym_sign)
+	nym_sign.qing = String(territory["address"]).to_lower()
+	nym_sign.position = Vector3(NymSign.AT.x, terrain.get_height_at(core.global_position.x + NymSign.AT.x, core.global_position.z + NymSign.AT.y) - core_y, NymSign.AT.y)
+	nym_sign.build(0.0)
+	nym_sign.look_at(core.global_position + Vector3(0.0, nym_sign.global_position.y - core.global_position.y, 0.0), Vector3.UP, true)
 	var props := PlazaProps.new()  # the plaza furnished: streetlamps round the kerb, benches facing the Heart
 	plaza_props = props
 	core.add_child(props)
@@ -324,10 +344,15 @@ func _ready() -> void:
 	add_child(score)
 	if view == "" or OS.get_cmdline_user_args().has("--score"):
 		score.play_for(String(territory["address"]), terrain.params, String(territory.get("entropy", "1")), QfnPackage.of(territory).get("edo"))
-		var life := ScoreLife.new()  # a note per block, a swell when bars move, a kick on a Beat
+		var detent = QfnPackage.of(territory).get("edo")
+		var life := ScoreLife.new()  # a note per block, a swell when bars move, her drum, cymbal and Plein Jeu on a Beat
 		life.name = "ScoreLife"
 		add_child(life)
-		life.setup(terrain.params, String(territory.get("entropy", "1")), weather, state, actions)
+		life.setup(terrain.params, String(territory.get("entropy", "1")), weather, state, actions, detent, core.heart)
+		if guardians:  # WP 20.3: her Doncamatic grid on the awake Srung-ma
+			var gv := GuardianVoices.new()
+			guardians.add_child(gv)
+			gv.setup(guardians, Edo22.tonic(detent) if detent != null else life.root * 0.5)
 	var steps := player.get_node_or_null("Footsteps")
 	if steps:
 		steps.surface_fn = func() -> String:
@@ -361,7 +386,8 @@ func _ready() -> void:
 	_panels.add_child(guide)
 	pause = PauseMenu.new()
 	_panels.add_child(pause)
-	pause.build(["resume", "games", "you", "controls", "guide", "tour"] + (["photo", "photos"] if FirstHour.over() else []) + ["settings", "field", "front_door", "quit"])
+	pause.build(["resume", "games", "you", "pack", "levels", "lamps", "journey", "report", "book", "opps", "notes", "controls", "guide", "tour",
+		"inspect"] + (["photo", "photos"] if FirstHour.over() else []) + ["settings", "field", "front_door", "quit"])
 	pause.resumed.connect(_resume)
 	pause.picked.connect(_on_pause_pick)
 	if view == "":
@@ -427,7 +453,7 @@ func _ready() -> void:
 	add_child(her_spots)
 	her_spots.setup(hud if view == "" else null, player)
 	# Her furnace (LEARNINGS §65): the door's desk: stoke (Su), feed (Fuel), your flywheel (Fornax on your LAU), practice.
-	her_spots.add("engine", engine_house.door, 7.0, "her furnace: stoke it, feed it, run her %s" % String(EngineSim.ENGINES[engine_house.engine_i].name),
+	her_spots.add("engine", engine_house.door, 7.0, "the furnace: stoke it, feed it, run the %s" % String(EngineSim.ENGINES[engine_house.engine_i].name),
 		func():
 			var d := FurnaceDesk.new()
 			d.territory = territory
@@ -437,17 +463,35 @@ func _ready() -> void:
 			d.exchanges = exchanges
 			d.spots = her_spots
 			d.house = engine_house
+			d.room = engine_room
 			return d)
 	her_spots.add("engine_practice", engine_house.door, 0.0, "",
 		func():
 			var p := EnginePanel.new()
-			p.title = "HER ENGINE HOUSE"
+			p.title = "ENGINE HOUSE"
 			p.accent = Color("#ffb347")
 			p.engine_i = engine_house.engine_i
 			p.seed = (String(territory["address"]) + str(Time.get_ticks_msec())).hash()
 			p.best_key = String(territory["address"]).to_lower()
 			p.qing = String(territory["address"]).to_lower()
-			return p)
+			return engine_room(p))
+	# WP 26.3: inside the house, between the throttle stand and the inflow wheel: run the engine (practice).
+	her_spots.add("engine_stand", engine_house.stand_spot(), 2.2, "run the %s (practice; a paid run at the desk by the door)" % String(EngineSim.ENGINES[engine_house.engine_i].name),
+		func(): return _engine_stand())
+	if Invites.take_seat(String(territory["address"])) == "engine2":  # WP 26.3b: arrived for a run for two
+		get_tree().create_timer(2.0).timeout.connect(engine_for_invite)
+	# Nym on the plaza (WP 26.8): Use before the sign answers the round (the Nym panel; the line goes through the chat bar).
+	if nym_sign:
+		var ns := nym_sign.global_transform * Vector3(0, 0, 3.0)
+		her_spots.add("nym_sign", Vector2(ns.x, ns.z), NymSign.REACH, "answer the round: one word for each letter (a room line, judged by the contract)",
+			func(): return NymLayer.new())
+	# The Ssang rig (WP 26.1): Use at its rail plays (your match, a match to watch, or practice); at the keeper's station, two at one keyboard.
+	if ssang_rig:
+		her_spots.add("ssang_rig", ssang_rig.spot(SsangRig.PLAY_SPOT), 3.2, "Ssang on the rig: your match, a match to watch, or practise",
+			func(): return _rig_play("auto"))
+		her_spots.add("ssang_rig_duo", ssang_rig.spot(SsangRig.DUO_SPOT), 1.3, "Ssang: two players at this keyboard",
+			func(): return _rig_play("duo"))
+		her_spots.add("ssang_rig_net", ssang_rig.spot(SsangRig.PLAY_SPOT), 0.0, "", func(): return _rig_play("net_preview"))  # tools only
 	# Regolith Rally (LEARNINGS §61): the start arch at the pad, checkpoints out to every quarter and place.
 	if garage and (view == "" or OS.get_cmdline_user_args().has("--rally")):
 		rally = RallySite.new()
@@ -465,6 +509,7 @@ func _ready() -> void:
 		var presence := NetPresence.new()
 		_presence = presence
 		presence.name = "NetPresence"
+		presence.wake_tonic = Edo22.tonic(QfnPackage.of(territory).get("edo"))  # WP 20.4: arrivals' bears wake here
 		add_child(presence)
 		presence.setup(String(territory["address"]), player, hud)
 		presence.watch_chain(state)  # the activity feed's chain facts here (Hypobar rises, fair scores)
@@ -529,6 +574,7 @@ func _ready() -> void:
 	hud.compass.place_clicked.connect(_walk_to)
 	hud.set_verbs("territory")
 	ChatFeed.set_verbs("territory", _do_verb)
+	ChatFeed.posted.connect(_on_motto_posted)  # WP 23.1: a 📜 line posted here reads the motto again
 	_add_plaza_life()
 	# Day and night (the block clock): the towers' windows, the fair's lights and the aurora follow.
 	sky.night_changed.connect(_on_night)
@@ -544,6 +590,7 @@ func _ready() -> void:
 		_arrive_from(_back_door)
 	elif view == "":
 		_first_landing()
+		_bear_wakes()
 		if not Levels.tool_run():
 			_practice_stop()
 	if view == "" and OS.get_cmdline_user_args().has("--photo"):  # tools: photo mode's frame and strip
@@ -572,6 +619,71 @@ func _practice_stop() -> void:
 		if not e.is_empty():
 			msg += " · on the road: %s (%s)" % [e["title"], ControlsHelp.key_of("journey")]
 	hud.ticker(msg, Color("#ffd27a"))
+
+
+# --- WP 20.4: your bear wakes (BearWake, BearFigure) -----------------------------------------------------------------
+
+const WAKE_AFTER_S := 2.4  ## after the warp's card has gone: the arrival settles first
+const WAKE_WAIT_S := 8.0   ## how long it waits for its registers (TardigradeBook) before the plain tone
+
+
+func _player_model() -> HumanAvatar:
+	return player.get_node_or_null("PlayerModel") as HumanAvatar if player else null
+
+
+func _me_core() -> Vector2:
+	return Vector2(player.global_position.x - core.global_position.x, player.global_position.z - core.global_position.z)
+
+
+## On arrival (a warp, not a door): your bear traces its YI figure with its three notes while the town's unread things
+## flash nearest first; unread registers: one plain tone; no LAU: nothing. Tools: --bear-wake=<s> holds it at s seconds.
+func _bear_wakes() -> void:
+	var at_s := -1.0
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--bear-wake="):
+			at_s = float(a.substr(12))
+	var args := OS.get_cmdline_args()
+	if at_s < 0.0 and (args.has("-s") or args.has("--script")):  # a tool run (Levels.tool_run, which a tool can't compile)
+		return
+	var model := _player_model()
+	if model == null or Session.wallet == "":
+		return
+	if at_s < 0.0:
+		await get_tree().create_timer(WAKE_AFTER_S).timeout
+	var waited := 0.0
+	while is_inside_tree() and waited < WAKE_WAIT_S and model.tardigrade.is_empty() \
+			and not TardigradeBook.state_of(Session.wallet) in ["none", "failed"]:
+		await get_tree().create_timer(0.5).timeout
+		waited += 0.5
+	if not is_inside_tree() or not is_instance_valid(model):
+		return
+	var plan := BearWake.plan(model.tardigrade, "ok" if not model.tardigrade.is_empty() else TardigradeBook.state_of(Session.wallet))
+	if plan.is_empty():
+		return
+	BearFigure.start(model, plan, Edo22.tonic(QfnPackage.of(territory).get("edo")), at_s)
+	if town_search:
+		town_search.echo_from(_me_core(), maxf(at_s, 0.0))
+	if at_s >= 0.0:  # tools: a still, from in front of the bear and a little to its right
+		var cam := Camera3D.new()
+		cam.name = "BearWakeCamera"
+		add_child(cam)
+		cam.global_position = model.to_global(Vector3(-0.9, 1.75, 3.0))
+		cam.look_at(model.to_global(Vector3(-0.1, 1.3, 0.5)))
+		cam.fov = 50.0
+		cam.current = true
+
+
+## Each frame: your bear tilts its head (her eight degrees) toward the nearest thing here you haven't looked at.
+func _bear_tilt() -> void:
+	var model := _player_model()
+	if model == null:
+		return
+	var i := town_search.nearest_unread(_me_core()) if town_search and not model.tardigrade.is_empty() else -1
+	if i < 0:
+		model.head_tilt = 0.0
+		return
+	var f := model.global_basis.z
+	model.head_tilt = BearWake.tilt(_me_core(), Vector2(f.x, f.z), town_search.spots[i]["at"])
 
 
 ## The first ever arrival (this machine): the tour, after the warp's card has gone.
@@ -651,6 +763,10 @@ func _frame(view: String) -> void:
 		camera.position = Vector3(0.0, core_h + 2.5, 34.0)
 		camera.look_at(Vector3(0.0, core_h + 6.0, 0.0))
 		camera.fov = 65.0
+	elif view == "plaza_top":  # the plaza from straight above, out to the ring road (sites for new things)
+		camera.position = Vector3(0.0, core_h + 150.0, 0.001)
+		camera.look_at(Vector3(0.0, core_h, 0.0), Vector3(0, 0, -1))
+		camera.fov = 50.0
 	elif view == "ground":
 		camera.position = Vector3(0.0, core_h + 2.0, 40.0)
 		camera.look_at(Vector3(0.0, core_h + 40.0, -170.0))
@@ -728,6 +844,30 @@ func _frame(view: String) -> void:
 		camera.fov = 62.0
 		if view == "engine_desk":  # her furnace's desk; with --her-play, her engine's practice run (PREVIEW)
 			her_spots.open_spot.call_deferred("engine_practice" if OS.get_cmdline_user_args().has("--her-play") else "engine")
+	elif view == "nym" and nym_sign:  # WP 26.8: the sign and its board from the plaza (read live; --nym-sign=preview: PREVIEW rows)
+		var f := nym_sign.global_transform * Vector3(1.6, 2.6, 12.0)
+		camera.position = f
+		camera.look_at(nym_sign.global_transform * Vector3(1.6, 3.2, 0.0))
+		camera.fov = 58.0
+		if OS.get_cmdline_user_args().has("--nym-sign=preview"):
+			nym_sign.preview = true
+			nym_sign.show_now({"head": 28285470, "rnd": 28285440, "covered": true, "letters": {"state": "read", "letters": "BOW"},
+				"rows": [{"mark": "✓", "first": true, "phrase": "Big Old Wolf", "who": "PREVIEW · bear A"},
+					{"mark": "✗", "first": false, "phrase": "Bears on a wire", "who": "PREVIEW · bear B"},
+					{"mark": "—", "first": false, "phrase": "Blue Owl Wings", "who": "PREVIEW · bear C"}]})
+	elif view.begins_with("ssang_rig") and ssang_rig:  # WP 26.1: the rig from the plaza; --rig[=solo|duo] plays it (PREVIEW)
+		var eye := ssang_rig.global_transform * Vector3(-7.0, 4.5, 22.0)
+		camera.global_position = eye
+		camera.look_at(ssang_rig.global_transform * Vector3(0.0, 4.0, 0.0))
+		camera.fov = 55.0
+		for a in OS.get_cmdline_user_args():
+			if a == "--rig" or a.begins_with("--rig="):
+				her_spots.open_spot.call_deferred({"--rig=duo": "ssang_rig_duo", "--rig=net": "ssang_rig_net"}.get(a, "ssang_rig"))
+	elif view == "engine_room" and engine_house:  # WP 26.3: inside the house; with --her-play a practice run in it (PREVIEW)
+		camera.global_transform = engine_house.room_view()
+		camera.fov = 62.0
+		if OS.get_cmdline_user_args().has("--her-play"):
+			her_spots.open_spot.call_deferred("engine_practice")
 	elif view == "bog_keeper" and her_spots:
 		her_spots.open_spot.call_deferred("bog")
 	elif view == "bog_case" and her_spots:  # WP 17.9: her combined case at the console (with --her-play: a run, PREVIEW)
@@ -766,6 +906,35 @@ func _frame(view: String) -> void:
 		camera.position = Vector3(0.0, core_h + 1.9, 1.6)
 		camera.look_at(Vector3(0.0, core_h + 1.7, -TerritoryCore.ROOM_RADIUS))
 		camera.fov = 62.0
+	elif view == "plaque":  # the Room's risings plaque, right of the door (WP 21.3)
+		var pd := Vector3(cos(deg_to_rad(TerritoryCore.PLAQUE_DEG)), 0.0, sin(deg_to_rad(TerritoryCore.PLAQUE_DEG)))
+		camera.position = pd * (TerritoryCore.ROOM_RADIUS + 4.6) + Vector3(0.0, core_h + 2.0, 0.0)
+		camera.look_at(pd * TerritoryCore.ROOM_RADIUS + Vector3(0.0, core_h + 2.0, 0.0))
+		camera.fov = 60.0
+	elif view == "season":  # the Room's season board, left of the door (WP 21.4)
+		var sd := Vector3(cos(deg_to_rad(TerritoryCore.SEASON_DEG)), 0.0, sin(deg_to_rad(TerritoryCore.SEASON_DEG)))
+		camera.position = sd * (TerritoryCore.ROOM_RADIUS + 4.6) + Vector3(0.0, core_h + 2.0, 0.0)
+		camera.look_at(sd * TerritoryCore.ROOM_RADIUS + Vector3(0.0, core_h + 2.0, 0.0))
+		camera.fov = 60.0
+	elif view == "pennant":  # the ended season's winner's pennant over the Room (WP 21.4)
+		camera.position = Vector3(15.0, core_h + 3.0, 19.0)
+		camera.look_at(Vector3(6.0, core_h + 7.0, 2.0))
+		camera.fov = 55.0
+	elif view == "rising":  # from the plaza, facing the Room's door: the rising sign under the Heart, the plaque (WP 21.1/21.3)
+		camera.position = Vector3(4.0, core_h + 2.0, 30.0)
+		camera.look_at(Vector3(0.0, core_h + 6.5, 0.0))
+		camera.fov = 60.0
+	elif view == "heart":  # the Heart close: its rings carry her six lines, broken or solid (WP 19.1)
+		var hp := core.heart.global_position if core.heart else Vector3(0.0, core_h + 11.0, 0.0)
+		camera.global_position = hp + Vector3(3.2, 2.4, 7.6)
+		camera.look_at(hp)
+		camera.fov = 55.0
+		if core.heart:  # held still so the lines read: the spin turns the gaps away from the lens
+			core.heart.set_process(false)
+	elif view == "her64":  # her 64 under the Heart, this land's ball lit (WP 20.12, HexagramInlay)
+		camera.global_position = core.global_position + Vector3(0.0, 3.4, 3.2)
+		camera.look_at(core.global_position + Vector3(0.0, 0.0, 0.2))
+		camera.fov = 50.0
 	elif view == "core":
 		camera.position = Vector3(6.0, core_h + 4.0, 34.0)
 		camera.look_at(Vector3(0.0, core_h + 8.0, 0.0))
@@ -943,6 +1112,27 @@ func _frame(view: String) -> void:
 
 
 var _ticked_block := -1
+var _rise_mark := ""  ## WP 21.1: the compass's mark at the Core ("▲9"), TownRise.compass_mark
+var _rise_prev = null  ## WP 21.3: the last live total (BigInt) and its block: a tier crossed since is the moment
+var _rise_prev_block := -1
+var _risings_busy := false
+var _risings_tried := false
+var _drive := {}           ## WP 24.1: the drive toward the next tier (TownDrive), the last read
+var _drive_at := -1.0e9
+var _drive_busy := false
+const DRIVE_S := 60.0
+var _risings_pending: Array = []
+var _season_busy := false  ## WP 21.4: the season's race is being read
+var _motto_at := -1.0e9  ## WP 23.1: when the town's motto was last read (seconds)
+var _motto_busy := false
+const LAMPS_S := 600.0  ## WP 23.2: your keeping lamps are read again this often (they change over days)
+var _lamps_at := -1.0e9
+var _lamps_busy := false
+var _season_at := -1.0e9  ## when it was last shown (seconds)
+var _crowns_busy := false  ## WP 21.6: your crowns' line is being drawn
+var _crowns_for := -2  ## the Session.bars_block it was drawn for
+var _crowns_at := -1.0e9
+const BOARD_NAME := 18  ## the season board's names are trimmed to this (TerritoryCore.SIGN_SIZE: ≈ 41 characters a line)
 
 
 ## Shared territory state → the world (same for every viewer).
@@ -958,10 +1148,15 @@ func _on_state_changed() -> void:
 	core.set_well("tethys", state.tethys)
 	if state.cover_charge.has_value():
 		core.set_door_closed(not BigInt.is_zero(BigInt.coerce(state.cover_charge.value)))
+	_show_rising()
 	var reactors: int = int(state.reactors.value) if state.reactors.has_value() else 0
 	terrain.set_activity(0.85 + 0.15 * minf(1.0, reactors / 8.0), state.lit_bands())
 	if state.total_hypobar.has_value():
 		columns.update_board(state.board, state.block, Session.wallet)
+		# The crown's line (WP 21.6): the runner-up here against the leader, at this town's Ω.
+		var bd: Array = state.board
+		columns.set_crown_line(Crowns.tower_line(Crowns.threat(bd[0]["hypobar"], bd[1]["hypobar"] if bd.size() > 1 else PackedInt64Array(),
+			BigInt.coerce(state.omega.value) if state.omega.has_value() else null)) if not bd.is_empty() else "")
 		_read_etch()
 		_read_pennants()
 		if view_mode.begins_with("tower_etch") or view_mode in ["tower_close", "pennants"]:
@@ -1019,6 +1214,8 @@ func _set_development(tier: int, hypo: PackedInt64Array, energy: float, board: A
 	development.set_tier(dev_tier, energy)
 	_grow_embryo()
 	core.set_development(dev_tier, energy)  # the Heart's rings (HeartOrrery)
+	if hud and hud.card:
+		hud.card.set_development(dev_tier, dev_source)  # her six lines lit to the tier (WP 19.1)
 	var staging := _staged and not is_built  # the build's development stage: the grand fair alone was ~2.4 s
 	if fair:
 		fair.dev_facts = {"tier": tier, "total": TokenFormat.group(BigInt.to_decimal(hypo)), "block": block}
@@ -1149,9 +1346,9 @@ func _add_bog() -> void:
 	add_child(bog)
 	bog.setup(String(territory["address"]), func(x, z): return terrain.get_height_at(x, z), avoid, func(): return Chain.head_block)
 	if her_spots and bog.patches.has("e"):  # her Sun station: keep her bog yourself (BogKeeper)
-		her_spots.add("bog", bog.patches["e"], 8.0, "keep her Cedar Bog (her model, by hand)", func():
+		her_spots.add("bog", bog.patches["e"], 8.0, "keep the Cedar Bog (the model, by hand)", func():
 			var p := BogPanel.new()
-			p.title = "HER CEDAR BOG"
+			p.title = "CEDAR BOG"
 			p.accent = Color("#10b981")
 			p.seed = (String(territory["address"]) + str(Time.get_ticks_msec())).hash()
 			p.best_key = String(territory["address"]).to_lower()
@@ -1163,17 +1360,374 @@ func _add_bog() -> void:
 		bog_console = BogConsole.new()
 		add_child(bog_console)
 		bog_console.build(Vector3(at.x, terrain.get_height_at(at.x, at.y), at.y), Vector3(0.0, 0.0, 0.0) + Vector3(core.global_position.x, 0.0, core.global_position.z))
-		her_spots.add("bog_case", at, 3.0, "run her combined case (her GASP IV loop)", func():
+		# WP 26.6: the case staged: a pond of the lake's chips before the Sun, STOCK and SPRAY as levers by the console.
+		bog_stage = BogStage.new()
+		add_child(bog_stage)
+		bog_stage.build(Vector3(sc.x, terrain.get_height_at(sc.x, sc.y), sc.y), core.global_position, bog_console.global_position,
+			func(x, z): return terrain.get_height_at(x, z), bog.critter_material())
+		bog_stage.idle(BogCase.run(BogCase.HERS), bog.year_frac())
+		var lv := Vector2(bog_stage.lever_at.x, bog_stage.lever_at.z)
+		her_spots.add("bog_case", lv.lerp(at, 0.5), 3.4, "throw STOCK and SPRAY: run the combined case on the lake", func():
 			var p := BogCasePanel.new()
-			p.title = "HER COMBINED CASE · GASP IV"
+			p.title = "COMBINED CASE · GASP IV"
 			p.accent = Color("#67e8f9")
 			p.best_key = String(territory["address"]).to_lower()
-			return p)
+			var sp := BogStagePlay.new()
+			sp.stage = bog_stage
+			sp.console = bog_console
+			sp.panel = p
+			sp.hide_layers = [hud] if hud is CanvasLayer else []
+			return sp)
+
+
+## The town's next rising (WP 21.1, TownRise) from this territory's state: the sign under the Heart and the compass's
+## mark at the Core. The same for every viewer; unread shows "—", never a guess.
+func _show_rising() -> void:
+	var r := TownRise.of(BigInt.coerce(state.total_hypobar.value) if state.total_hypobar.has_value() else null,
+		BigInt.coerce(state.omega.value) if state.omega.has_value() else null)
+	var st := String(r["state"])
+	_rising_sign(r)
+	_read_drive()
+	var mark := TownRise.compass_mark(r)
+	if mark != _rise_mark:
+		_rise_mark = mark
+		if hud and hud.compass:
+			hud.compass.set_places(_compass_places())
+	# The risings (WP 21.3): the plaque from this computer's book (and the shipped one), filled from the chain once a
+	# visit; a tier crossed between two live reads is the moment, found to its block and celebrated.
+	if state.total_hypobar.has_value() and state.block > 0:
+		var now := BigInt.coerce(state.total_hypobar.value)
+		if _rise_prev_block > 0 and TownRise.crossed(_rise_prev, now) >= 0:
+			_find_risings(_rise_prev_block, _rise_prev, now)
+		elif not _risings_tried:
+			_find_risings(Risings.LOW_BLOCK, null, now)
+		_rise_prev = now
+		_rise_prev_block = state.block
+	if Time.get_ticks_msec() / 1000.0 - _season_at >= SeasonRaceRead.CACHE_S:
+		_show_season()
+	if Time.get_ticks_msec() / 1000.0 - _motto_at >= MottoRead.CACHE_S:
+		_show_motto()
+	if Session.wallet != "" and Time.get_ticks_msec() / 1000.0 - _lamps_at >= LAMPS_S:
+		_show_lamps()
+	if Session.bars_block != _crowns_for or Time.get_ticks_msec() / 1000.0 - _crowns_at >= 120.0:
+		_show_crowns()
+
+
+## Your crowns across the qingdom (WP 21.6): the tracker's ♛ line, the most threatened first, from Session.crowns (your
+## bars against every known player's, at bars_block) and each town's Ω (FurnaceMap's read). Personal: your own HUD only.
+func _show_crowns() -> void:
+	if _crowns_busy or hud == null or hud.tracker == null:
+		return
+	_crowns_busy = true
+	_crowns_for = Session.bars_block
+	_crowns_at = Time.get_ticks_msec() / 1000.0
+	if Session.wallet == "" or Session.crowns.is_empty():
+		hud.tracker.set_crowns("", "")
+		_crowns_busy = false
+		return
+	await FurnaceMap.read()
+	_crowns_busy = false
+	if not is_inside_tree():
+		return
+	var omegas := {}
+	var names := {}
+	for a in Session.crowns:
+		omegas[a] = FurnaceMap.omega_at(String(a))
+		names[a] = String(Registry.get_territory(String(a)).get("name", String(a).left(10)))
+	var rws := Crowns.rows(Session.crowns, omegas, names)
+	var tip: PackedStringArray = ["Your crowns: the top Hypobar among the known players (a floor) at bars read at block %s. What a rival needs is the Su the runner-up must send to pass you, at each town's Ω (read at block %s)." % [
+		TokenFormat.group(str(Session.bars_block)), TokenFormat.group(str(FurnaceMap.cached().get("block", "—")))]]
+	for r in rws:
+		tip.append(Crowns.row_line(r))
+	hud.tracker.set_crowns(Crowns.hud_line(rws), "\n".join(tip))
+
+
+## The town's motto (WP 23.1): read from the room's own 📜 lines (MottoRead), hung over the Room's door. A 📜 line
+## posted here reads it again at once (ChatFeed.posted).
+func _show_motto(force := false) -> void:
+	if _motto_busy or core == null:
+		return
+	_motto_busy = true
+	_motto_at = Time.get_ticks_msec() / 1000.0
+	var q := String(territory["address"]).to_lower()
+	var r: Dictionary = await MottoRead.read(q, force)
+	_motto_busy = false
+	if not is_inside_tree() or core == null:
+		return
+	var t := Motto.sign_text(r.get("result", {}), bool(r.get("ok", false)))
+	core.set_motto(String(t[0]), String(t[1]))
+	if hud and hud.tracker:
+		var ps: PlayerState = Session.player
+		hud.tracker.set_motto_goal(Motto.goal_for(r.get("result", {}), ps.soul if ps != null and ps.ok else ""))
+
+
+## Your keeping lamps (WP 23.2): read now and then (KeepingRead), a fading one on the NOW line. Personal: your HUD only.
+func _show_lamps() -> void:
+	if _lamps_busy:
+		return
+	_lamps_busy = true
+	_lamps_at = Time.get_ticks_msec() / 1000.0
+	var r: Dictionary = await KeepingRead.read(String(territory["address"]).to_lower())
+	_lamps_busy = false
+	if is_inside_tree() and hud and hud.tracker and bool(r.get("ok", false)):
+		hud.tracker.set_lamp_goal(KeepingLamps.goal_for(r["lamps"]))
+
+
+func _on_motto_posted(lines: Array, _res: Dictionary) -> void:
+	for l in lines:
+		if String(l.get("qing", "")).to_lower() == String(territory.get("address", "")).to_lower() \
+				and not Motto.parse(String(l.get("text", ""))).is_empty():
+			_show_motto(true)
+			return
+
+
+## The season's race (WP 21.4): the Core's board (the towns' Motivation this season, this town's line, your share of
+## it) and, on the town that won the season before, its pennant. Read at their blocks; the same for every viewer but
+## your own share line.
+func _show_season() -> void:
+	if _season_busy:
+		return
+	_season_busy = true
+	_season_at = Time.get_ticks_msec() / 1000.0
+	var q := String(territory["address"]).to_lower()
+	if SeasonRaceRead.cached().is_empty():
+		core.set_season_board(SeasonRace.title(maxi(state.block, 0), ""), ["reading every town…"])
+	var sides := {}  # the neighbours across the borders (BorderRing), read with this town
+	if border:
+		for side in border.sides:
+			sides[side] = String(border.sides[side]["address"]).to_lower()
+	var r: Dictionary = await SeasonRaceRead.read([q] + sides.values())
+	if not is_inside_tree():
+		_season_busy = false
+		return
+	if not bool(r.get("ok", false)):
+		_season_busy = false
+		core.set_season_board("THE SEASON", ["— (%s)" % String(r.get("error", "the towns could not be read"))])
+		hud.set_season(HudV2.season_fact(r, q))
+		return
+	hud.set_season(HudV2.season_fact(r, q))  # WP 21.8: the season on the card, beside the tier
+	var lines := SeasonRace.board(r["now"], q, 3, BOARD_NAME)
+	var here := SeasonRace.of_town(r["now"], q)
+	var yue := String(Session.player.yue) if Session.player else ""
+	if yue != "" and not here.is_empty():
+		var m: Array = await SeasonRaceRead.mine(yue, q, int(r["start"]), int(r["head"]))
+		if not is_inside_tree():
+			_season_busy = false
+			return
+		var pm := SeasonRace.share(m[0], m[1], here["gained"])
+		if pm >= 0:
+			lines.append("YOURS: %s of it" % SeasonRace.share_text(pm))
+	if not sides.is_empty():
+		var nb := SeasonRace.neighbours(r["now"], sides, BOARD_NAME)
+		nb[0] = "ACROSS THE BORDERS: " + String(nb[0]) if nb.size() == 1 else String(nb[0])
+		if nb.size() > 1:
+			lines.append("ACROSS THE BORDERS")
+		lines.append_array(nb)
+	var w := SeasonRace.winner(r["last"])
+	var last_season := Season.index(int(r["prev_start"]))
+	lines.append("LAST SEASON %d%s" % [last_season, (" · " + String(r["last_name"])) if String(r["last_name"]) != "" else ""])
+	lines.append("  " + (SeasonRace.line(w, BOARD_NAME) if not w.is_empty() else SeasonRace.none_line(r["last"], "last season")))
+	lines.append("%d towns · %d players · block %s" % [(r["towns"] as Array).size(), int(r["players"]), TokenFormat.group(str(r["head"]))])
+	core.set_season_board(SeasonRace.title(int(r["head"]), String(r["name"])).replace(" · ≈ ", "\n≈ "), lines)
+	core.set_pennant(("WON season %d%s" % [last_season, (" · " + String(r["last_name"])) if String(r["last_name"]) != "" else ""])
+		if not w.is_empty() and String(w["address"]) == q else "")
+	_season_busy = false
+
+
+## WP 21.5: the tracker's rising line was clicked: stoke the town (its Su, up to Stoke.MAX), or fuel it where Ω is 0.
+func _on_rise_pressed() -> void:
+	if not is_built or actions == null or venue == null or not _can_use_doors():
+		return
+	var r := TownRise.of(BigInt.coerce(state.total_hypobar.value) if state.total_hypobar.has_value() else null,
+		BigInt.coerce(state.omega.value) if state.omega.has_value() else null)
+	match String(r["state"]):
+		"no_fuel":
+			venue.open_fuel()
+		"ok":
+			if int(r["su"]) >= 2:
+				actions.open_stoke(mini(int(r["su"]), Stoke.MAX))
+			else:
+				actions.open_su()
+
+
+## Fills the town's risings from the chain (RisingRead) and redraws the plaque. `seen_from` (a total read at `floor`)
+## non-null: the town was seen to cross a tier since that read: the moment, celebrated once found (or, when the reads
+## fail, as "between blocks A and B": a crossing seen between two live reads is itself a fact).
+func _find_risings(floor_block: int, seen_from, now: PackedInt64Array) -> void:
+	if _risings_busy:
+		if seen_from != null:
+			_risings_pending = [floor_block, seen_from, now]  # a crossing while the book fills: its moment comes after
+		return
+	_risings_busy = true
+	var q := String(territory["address"]).to_lower()
+	if not _risings_tried:
+		var net := get_node_or_null("/root/Net")
+		if net and net.get("names") and net.names.has_signal("resolved"):  # a raiser's chain name arrives later
+			net.names.resolved.connect(func(_w): if is_inside_tree(): _show_plaque(Risings.load_book(q)))
+	_risings_tried = true
+	var drive_before := _drive  # the drive as read before this crossing: its helpers share the rising (WP 24.1)
+	var book := Risings.load_book(q)
+	_show_plaque(book)
+	var head := state.block
+	var res: Dictionary = await RisingRead.fill(q, now, head, Players.all(), book, floor_block)
+	_risings_busy = false
+	if not is_inside_tree():
+		return
+	_show_plaque(book)
+	if seen_from == null:
+		_read_drive(true)  # the book now has the current tier's rising: the drive's first block is known
+	if seen_from == null and OS.get_cmdline_user_args().has("--rising-replay") and not book.is_empty():
+		_replay_rising(book)  # a shot: the latest real rising's moment again, marked as a replay
+	if not _risings_pending.is_empty():
+		var p: Array = _risings_pending
+		_risings_pending = []
+		_find_risings.call_deferred(p[0], p[1], p[2])
+	if seen_from == null:
+		return
+	var up := TownRise.crossed(seen_from, now)
+	var rec := {}
+	for f in res.get("found", []):
+		if int(f["tier"]) == up:
+			rec = f
+	var town := String(territory.get("name", ""))
+	if rec.is_empty():
+		hud.celebrate("%s ROSE TO %s" % [(town if town != "" else "THE TOWN").to_upper(), TownRise.a_tier(up).to_upper()],
+			"between blocks %s and %s · raiser —" % [TokenFormat.group(str(floor_block)), TokenFormat.group(str(head))], ActTracker.RISE_COLOR)
+	else:
+		var words := Risings.moment(town, rec, Session.wallet, _shown_name)
+		var helpers := TownDrive.helpers_line(drive_before, String(rec.get("by", "")), _shown_name, Session.wallet)
+		hud.celebrate(words[0], words[1] + (" · " + helpers if helpers != "" else ""), ActTracker.RISE_COLOR)
+	_read_drive(true)  # a new tier: a new drive, from this rising's block
+	core.pulse()
+	core.cascade(1.0)
+	Cues.play(self, "rising")
+
+
+## The sign under the Heart: the next rising and, under its numbers, the drive (WP 24.1: "3 raising it since block N").
+func _rising_sign(r: Dictionary) -> void:
+	var st := String(r["state"])
+	var dl := TownDrive.sign_line(_drive)
+	core.set_rising(TownRise.sign_title(r), TownRise.sign_line(r, state.block) + ("\n" + dl if dl != "" else ""),
+		ActTracker.RISE_COLOR if st == "ok" or st == "top" else (ActTracker.FUEL_COLOR if st == "no_fuel" else DeepFieldTheme.MUTED))
+
+
+## The drive (WP 24.1, TownDriveRead): every known player's Hypobar here since the town reached its tier, read at most
+## once a DRIVE_S (or `force`, after the risings book changed). The sign, the plaque and the ▲/NOW lines show it.
+func _read_drive(force: bool = false) -> void:
+	if _drive_busy or not state.total_hypobar.has_value() or state.block <= 0:
+		return
+	var now_s := Time.get_ticks_msec() / 1000.0
+	if not force and now_s - _drive_at < DRIVE_S:
+		return
+	_drive_busy = true
+	_drive_at = now_s
+	var q := String(territory["address"]).to_lower()
+	var r := TownRise.of(BigInt.coerce(state.total_hypobar.value), BigInt.coerce(state.omega.value) if state.omega.has_value() else null)
+	var d: Dictionary = await TownDriveRead.read(q, r, Risings.load_book(q), state.block)
+	_drive_busy = false
+	if not is_inside_tree():
+		return
+	_drive = d
+	_rising_sign(r)
+	_show_plaque(Risings.load_book(q))
+	if hud and hud.tracker:
+		hud.tracker.set_drive(TownDrive.now_suffix(d, Session.wallet), "\n".join(TownDrive.board(d, _shown_name, Session.wallet)))
+
+
+## WP 26.3b: your engine house run for two (Invites.engine_match) opens in the house: the driver's or the stoker's hands.
+func engine_for_invite() -> void:
+	if engine_house == null or her_spots == null or her_spots.is_open():
+		return
+	var r := EngineRoomPlay.new()
+	r.house = engine_house
+	r.match_id = String(Invites.engine_match(String(territory["address"]))["id"]) if not Invites.engine_match(String(territory["address"])).is_empty() else ""
+	if r.match_id == "":
+		return
+	r.hide_layers = [hud] if hud is CanvasLayer else []
+	print("[Engine] your run for two: the engine house opens")
+	her_spots.show_panel(r)
+
+
+## WP 26.3 / 27.1: Use at the throttle stand: practice, or (with ghosts kept by the game server for this engine) a choice
+## of practice or a run with a ghost partner. null = the choice is open (it shows the run itself).
+func _engine_stand() -> CanvasLayer:
+	var practice := func() -> CanvasLayer: return her_spots.spots.filter(func(sp): return sp.id == "engine_practice")[0].open.call()
+	if not Net.ghosts_here():
+		return practice.call()
+	GhostPartner.choose(self, "engine2", engine_house.engine_i, "The engine house",
+		func(): her_spots.show_panel(practice.call()),
+		func(g: Dictionary):
+			var r := EngineRoomPlay.new()
+			r.house = engine_house
+			r.ghost = g
+			r.hide_layers = [hud] if hud is CanvasLayer else []
+			her_spots.show_panel(r))
+	return null
+
+
+## WP 26.3: a run of the engine (practice or paid, an EnginePanel) played inside its house, the camera within.
+func engine_room(p: EnginePanel) -> EngineRoomPlay:
+	var r := EngineRoomPlay.new()
+	r.house = engine_house
+	r.panel = p
+	r.hide_layers = [hud] if hud is CanvasLayer else []
+	return r
+
+
+## WP 26.1: Ssang on the rig. Tools (-s) play it on the demo's hands (PREVIEW: nothing kept, nothing sent).
+func _rig_play(want: String) -> SsangRigPlay:
+	var p := SsangRigPlay.new()
+	p.rig = ssang_rig
+	p.qing = String(territory["address"]).to_lower()
+	p.want = want
+	p.preview = Levels.tool_run()
+	p.hide_layers = [hud] if hud is CanvasLayer else []
+	return p
+
+
+## Pure-ish: the drive's board as text, for `/drive` ("—" lines when unread).
+func drive_lines() -> Array:
+	var b := TownDrive.board(_drive, _shown_name, Session.wallet)
+	return b if not b.is_empty() else ["The drive here: — (%s)" % ("a Capital: the top" if String(_drive.get("state", "")) == "top" else "not read yet")]
+
+
+## The town's latest recorded rising, celebrated again (its real block and raiser; the line says "replay").
+func _replay_rising(book: Dictionary) -> void:
+	var tiers := book.keys()
+	tiers.sort()
+	var words := Risings.moment(String(territory.get("name", "")), book[tiers[-1]], Session.wallet, _shown_name)
+	while is_inside_tree():  # a shot can't time its frame to the read: the banner comes back every 5 s
+		hud.celebrate(words[0], words[1] + " · replay", ActTracker.RISE_COLOR)
+		core.pulse()
+		core.cascade(1.0)
+		await get_tree().create_timer(5.0).timeout
+
+
+func _shown_name(wallet: String) -> String:
+	var net := get_node_or_null("/root/Net")
+	if net and net.get("names"):
+		return String(net.names.display(wallet))
+	return NetProto.short_wallet(wallet)
+
+
+func _show_plaque(book: Dictionary) -> void:
+	var lines: Array = []
+	var tiers := book.keys()
+	tiers.sort()
+	for t in tiers:
+		lines.append(Risings.line(book[t], _shown_name))
+	# WP 24.1: who is raising it now, under its past, in the room the plaque has left (the title is its first line; the
+	# drive's two header lines and a "+N more" line take theirs). The whole board is /drive's and the ▲ line's tooltip.
+	var room := TerritoryCore.SIGN_LINES - 1 - lines.size() - 3
+	var drive := TownDrive.board(_drive, _shown_name, Session.wallet, room)
+	if not drive.is_empty() and room >= 1:
+		lines += drive
+	core.set_plaque(lines)
 
 
 ## The compass strip's places (world x, z): the Core and every door and building.
 func _compass_places() -> Array:
-	var out: Array = [{"name": "CORE", "at": Vector2(core.global_position.x, core.global_position.z),
+	var out: Array = [{"name": ("CORE " + _rise_mark) if _rise_mark != "" else "CORE", "at": Vector2(core.global_position.x, core.global_position.z),
 		"far_hint": "%s post" % ControlsHelp.key_of("chat"), "far_m": LeaveMark.FAR_M}]  # WP 15.3
 	if monolith:
 		out.append({"name": "VOID", "at": Vector2(monolith.global_position.x, monolith.global_position.z)})
@@ -1193,6 +1747,10 @@ func _compass_places() -> Array:
 		out.append({"name": "BOG", "at": bog.patches["e"]})
 	if engine_house:
 		out.append({"name": "ENGINE", "at": engine_house.door})
+	if ssang_rig:
+		out.append({"name": "SSANG", "at": ssang_rig.spot(SsangRig.PLAY_SPOT)})
+	if nym_sign:  # WP 26.8
+		out.append({"name": "NYM", "at": Vector2(nym_sign.global_position.x, nym_sign.global_position.z)})
 	out.append_array(_book_places())
 	if rally:
 		out = rally.places() + out  # a running rally's next checkpoint comes first
@@ -1263,7 +1821,7 @@ func _build_rocks() -> void:
 		places.append({"at": Vector2(r.x, r.z), "r": LandmarkPlan.RING_R})
 	# The Core's own things on its plain (pebbles may lie there): the shops, the monolith, the towers' arc, the gates.
 	var c := Vector2(core.global_position.x, core.global_position.z)
-	for b in [[ArcadeFront.AT, 10.0], [LedgerFront.AT, 9.0], [ArenaFront.AT, 9.0], [MONOLITH_AT, 7.0]]:
+	for b in [[ArcadeFront.AT, 10.0], [LedgerFront.AT, 9.0], [ArenaFront.AT, 9.0], [MONOLITH_AT, 7.0], [SsangRig.AT, SsangRig.KEEP_R]]:
 		places.append({"at": c + Vector2(b[0].x, b[0].y), "r": float(b[1])})
 	places.append({"arc": [BarColumns.RINGS[0] - 6.0, BarColumns.RINGS[1] + 6.0, BarColumns.ARC_FROM - 8.0, BarColumns.ARC_TO + 8.0]})
 	for g in [Vector2(0, -1), Vector2(1, 0), Vector2(0, 1), Vector2(-1, 0)]:
@@ -1392,6 +1950,9 @@ func _add_town_search(core_y: float) -> void:
 	core.add_child(town_search)
 	town_search.setup(self, territory, anchors,
 		func(x, z): return terrain.get_height_at(c.x + x, c.y + z) - core_y)
+	var marks := CelMarks.new()  # WP 20.11: your cels put down in this town (this computer)
+	core.add_child(marks)
+	marks.setup(String(territory.get("address", "")), "town")
 
 
 func _town_focus_step() -> int:
@@ -1637,16 +2198,22 @@ func _do_verb(verb: String, noun: String) -> String:
 		return "Still arriving: —"
 	match verb:
 		"su":
-			actions.open_su()
+			if noun.is_valid_int() and int(noun) >= 2:  # "/su 9" or "/stoke 9": nine Su in one signature (WP 21.2)
+				actions.open_stoke(mini(int(noun), Stoke.MAX))
+			else:
+				actions.open_su()
 			return ""
 		"beat":
 			actions.open_beat()
+			return ""
+		"fuel":  # WP 21.5: Fornax to the QING, offered in Su
+			venue.open_fuel()
 			return ""
 		"go":
 			var want: String = {"core": "CORE", "room": "CORE", "void": "VOID", "arcade": "ARCADE", "pub": "PUB", "post": "POST",
 				"arena": "ARENA", "swap": "SWAP", "fair": "FAIR", "pad": "PAD", "tower": "TOWER"}.get(noun, noun.to_upper())
 			for p in _compass_places():
-				if String(p["name"]) == want:
+				if String(p["name"]).get_slice(" ", 0) == want:  # "CORE ▲9" is the Core (WP 21.1)
 					_walk_to(String(p["name"]), p["at"])
 					return ""
 			return "No %s in this territory." % noun
@@ -1744,11 +2311,14 @@ func _library_spot(spot: String) -> Dictionary:
 			var front := landmark.lobby_front()
 			var on_in := func() -> void: _walk_to("the glass lift", Vector2(lift.x, lift.z), Callable(), 1.4)
 			return {"at": Vector2(front.x, front.z), "near": 2.0, "then": on_in}
+		"nym":  # WP 26.8: the acronym game's sign on the plaza (its room is this QING's); the Room's door if there is none
+			var d := nym_sign.global_transform * Vector3(0, 0, 3.0) if nym_sign else core.to_global(Vector3(0.0, 0.0, TerritoryCore.ROOM_RADIUS + 3.0))
+			return {"at": Vector2(d.x, d.z), "near": 2.0, "then": func() -> void: NymPanel.open_for(get_tree())}
 		"pad":
 			return {} if garage == null else {"at": c + Vector2(garage.position.x, garage.position.z), "near": 8.0}
 		"rally":
 			return {} if rally == null else {"at": c + rally.start_at(), "near": 6.0}
-		"engine", "bog", "bog_case":
+		"engine", "bog", "bog_case", "ssang_rig":
 			if her_spots:
 				for s0 in her_spots.spots:
 					if String(s0.id) == spot:
@@ -1851,6 +2421,7 @@ func _mark_offer(delta: float) -> void:
 func _process(delta: float) -> void:
 	if is_built and view_mode == "":
 		_chain_life()
+		_bear_tilt()
 		_walk_step(delta)
 		_mark_offer(delta)
 		_library_pending(delta)
@@ -2016,7 +2587,8 @@ func _close_panels(keep: Control = null) -> bool:
 
 func _open_pause() -> void:
 	_walk_stop()
-	pause.open(String(territory.get("name", "")), "Esc resumes. Click a place on the compass strip (top) to walk there. %s" % (weather.describe() if weather else ""))
+	pause.open(String(territory.get("name", "")), PauseMenu.sub_line(hud.tracker.now_text() if hud and hud.tracker else "", hud.verbs_text if hud else "",
+		PlayPath.line(PlayPath.now()) if Session.wallet != "" else ""))
 	player.process_mode = Node.PROCESS_MODE_DISABLED
 
 
@@ -2043,6 +2615,9 @@ func _on_pause_pick(what: String) -> void:
 			_start_tour()
 		"you":
 			_open_you()
+		"lamps":
+			_resume()
+			KeepingPanel.open_for(get_tree())
 		"photo":
 			_resume()
 			_toggle_photo()
@@ -2063,12 +2638,23 @@ const FRONT_DOOR := "res://scenes/ui/front_door.tscn"
 ## The Esc menu's "You": the identity card (the front door's), here.
 func _open_you() -> void:
 	if _you == null:
+		# The card with its holdings and keys is taller than a 720p screen: it scrolls, centred while it fits.
+		var sc := ScrollContainer.new()
+		sc.name = "YouScroll"
+		sc.set_anchors_preset(Control.PRESET_FULL_RECT)
+		sc.offset_top = 12
+		sc.offset_bottom = -12
+		sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+		sc.visible = false
+		_panels.add_child(sc)
+		var mid := CenterContainer.new()
+		mid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		mid.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		sc.add_child(mid)
 		_you = IdentityCard.new()
-		_you.set_anchors_preset(Control.PRESET_CENTER)
-		_you.grow_horizontal = Control.GROW_DIRECTION_BOTH
-		_you.grow_vertical = Control.GROW_DIRECTION_BOTH
 		_you.visible = false
-		_panels.add_child(_you)
+		_you.visibility_changed.connect(func(): sc.visible = _you.visible)
+		mid.add_child(_you)
 	_you.refresh()
 	_you.visible = true
 	player.process_mode = Node.PROCESS_MODE_DISABLED

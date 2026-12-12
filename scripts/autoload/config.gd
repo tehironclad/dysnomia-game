@@ -60,7 +60,7 @@ var characters: String = "chip"
 ## A smaller HUD: the territory card's first facts and the acts only (no activity feed, goals, rewards line).
 var compact_hud: bool = false
 ## The HUD's "What to do here" folded to its header (ActTracker; the `act_tracker` key or a click on its header).
-var acts_folded: bool = false
+var acts_folded: bool = true  ## WP 22.1: the tracker starts folded to its NOW line
 ## The season's name on the HUD clock (Season); off unless wanted.
 var season_on_clock: bool = false
 var show_everything: bool = false  ## FirstHour: show the extras before the first hour is over
@@ -811,6 +811,7 @@ func save_settings() -> void:
 	c.set_value("world", "characters", characters)
 	c.set_value("display", "compact_hud", compact_hud)
 	c.set_value("display", "acts_folded", acts_folded)
+	c.set_value("display", "clear_v", 1)
 	c.set_value("display", "season_on_clock", season_on_clock)
 	c.set_value("display", "show_everything", show_everything)
 	c.set_value("audio", "master_volume", master_volume)
@@ -852,7 +853,9 @@ func load_settings() -> void:
 	weather_enabled = bool(c.get_value("world", "weather", weather_enabled))
 	characters = "people" if String(c.get_value("world", "characters", characters)) == "people" else "chip"
 	compact_hud = bool(c.get_value("display", "compact_hud", compact_hud))
-	acts_folded = bool(c.get_value("display", "acts_folded", acts_folded))
+	# WP 22.1: the tracker starts folded to its NOW line once for everyone (older files saved "false" without a choice);
+	# a choice made after that (F7, a click) is kept.
+	acts_folded = bool(c.get_value("display", "acts_folded", acts_folded)) if int(c.get_value("display", "clear_v", 0)) >= 1 else true
 	season_on_clock = bool(c.get_value("display", "season_on_clock", season_on_clock))
 	show_everything = bool(c.get_value("display", "show_everything", show_everything))
 	master_volume = float(c.get_value("audio", "master_volume", master_volume))

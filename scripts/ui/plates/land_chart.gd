@@ -142,7 +142,7 @@ func _labels() -> void:
 	for x in kq.quarters:
 		var kg: Dictionary = Qingdom.KINGDOMS[String(x.kingdom)]
 		var f = x.get("form")
-		var text := "%s %s%s" % [kg.sigil, String(f.name) if f is Dictionary else "—", "  (her pair)" if x.get("by") == "pair" else ""]
+		var text := "%s %s%s" % [kg.sigil, String(f.name) if f is Dictionary else "—", "  (the pair)" if x.get("by") == "pair" else ""]
 		var at := to_screen(AXIS[String(x.side)].x * 300.0, AXIS[String(x.side)].y * 300.0)
 		_label(text, at, Color(kg.night as Color, fade), fs)
 	var org := ("%s %s" % [kq.id, String(kq.pkg.name)]) if int(kq.pkg.get("k", 0)) else "ORIGO · the bare die"

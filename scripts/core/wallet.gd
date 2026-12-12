@@ -41,6 +41,9 @@ const APPROVE_MAX_BITS := 128
 const SEL_APPROVE := "0x095ea7b3"
 const SEL_INCREASE_ALLOWANCE := "0x39509351"
 const SEL_SET_APPROVAL_FOR_ALL := "0xa22cb465"
+const SEL_OPT_IN := "0xfcfcea45"  ## CHAN.OptIn(address,bool): only ever sent with false (WP 20.1)
+const SEL_TRANSFER_YUE := "0x2621e0f8"  ## CHAN.TransferYue(address,address): never sent
+const SEL_AGGREGATE3 := "0x82ad56cb"  ## Multicall3.aggregate3: every call inside is checked as if sent alone (WP 21.2)
 ## The only texts sign_message signs: the game server's sign-in and the wallet test.
 ## Anything else (a login challenge for another site, an order, a permit) is refused
 ## before the wallet sees it, whoever asked for it.
@@ -359,8 +362,29 @@ static func tx_mismatch(sent: Dictionary, want: Dictionary) -> String:
 static func call_refusal(data: String) -> String:
 	var d := data.strip_edges().to_lower()
 	var sel := d.left(10)
+	if sel == SEL_AGGREGATE3:
+		# A batch (room lines, a stoke): the refusals hold for every call inside it, and its encoding must be the
+		# one canonical encoding of those calls, so what is checked is what is signed.
+		var inner := Multicall.decode_calls(d)
+		if inner.is_empty():
+			return "a malformed batch (Multicall3.aggregate3)"
+		for c in inner:
+			if String(c["data"]).left(10) == SEL_AGGREGATE3:
+				return "a batch inside a batch is never asked for"
+			var r := call_refusal(String(c["data"]))
+			if r != "":
+				return "inside a batch: " + r
+		return ""
 	if sel == SEL_SET_APPROVAL_FOR_ALL:
 		return "setApprovalForAll (it would hand over a whole collection) is never asked for"
+	if sel == SEL_TRANSFER_YUE:
+		return "CHAN.TransferYue (it would hand your YUE to another wallet for good) is never asked for"
+	if sel == SEL_OPT_IN:
+		# Keys to your YUE (WP 20.1, SECURITY_AUDIT.md): the game only takes a contract's key away, never gives one.
+		if d.length() != 10 + 128 or not NetProto.is_hex(d.substr(10, 128)):
+			return "a malformed CHAN.OptIn"
+		if not BigInt.is_zero(BigInt.from_hex("0x" + d.substr(74, 64))):
+			return "letting a contract move tokens out of your YUE (CHAN.OptIn with true) is never asked for"
 	if sel == SEL_APPROVE or sel == SEL_INCREASE_ALLOWANCE:
 		if d.length() < 10 + 128 or not NetProto.is_hex(d.substr(10, 128)):
 			return "a malformed approval"
@@ -407,6 +431,9 @@ static func call_summary(to: String, data: String, value: String = "0x0") -> Str
 		var arg := "0x" + d.substr(34, 40)
 		var amt := BigInt.from_hex("0x" + d.substr(74, 64))
 		out += " %s %s, %s wei" % ["to" if fn.begins_with("transfer") else "for spender", arg, BigInt.to_decimal(amt)]
+	if fn == "OptIn(address,bool)" and d.length() >= 138:  # WP 20.1: only ever false
+		var c := "0x" + d.substr(34, 40)
+		out += " · stops %s from moving tokens out of your YUE" % String(_names.get(c, c))
 	if fn == MintTicket.OP:  # a play's ticket (LEARNINGS §115): say what it is, and that it pays nobody
 		var t := MintTicket.decode(MintTicket.code_in(d))
 		if t["ok"]:

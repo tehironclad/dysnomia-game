@@ -200,17 +200,17 @@ func refresh() -> void:
 	var spec := PlayerSpecimen.for_wallet(Session.wallet)
 	var has_lau: bool = Session.wallet != "" and Session.player != null and Session.player.ok and Session.player.has_lau()
 	if people:
-		_form.text = "You are a person in an outfit, with your LAU's head. Off, you are %s again." % ("your LAU's teddy bear" if has_lau else "her QFN mascot")
+		_form.text = "You are a person in an outfit, with your LAU's head. Off, you are %s again." % ("your LAU's teddy bear" if has_lau else "the QFN mascot")
 	elif has_lau:
-		_form.text = ("You are her plush teddy bear, grown from your LAU's curve: her formula on your LAU's own registers (its Rod SHA) " +
+		_form.text = ("You are the plush teddy bear, grown from your LAU's curve: the formula on your LAU's own registers (its Rod SHA) " +
 			"shapes it and tints its fur, the curve is stitched down its back, your Shio in its sewn heart, the Rod and Cone on its " +
-			"flanks. Everyone sees the same. Until it is read you show as her QFN mascot.")
+			"flanks. Everyone sees the same. Until it is read you show as the QFN mascot.")
 	elif not spec.is_empty():
-		_form.text = ("You are her QFN mascot: your package standing on its pins (%s, %s laminate), her face on its top, her plate on its " +
+		_form.text = ("You are the QFN mascot: your package standing on its pins (%s, %s laminate), the face on its top, the plate on its " +
 			"back, every pad lit by its level. Everyone sees the same; it comes from your wallet. With a LAU, you become its teddy bear.") % [
 			PlayerSpecimen.title(spec), spec.material]
 	else:
-		_form.text = ("You are her QFN mascot. Connect a wallet and your own package draws it: its organism, laminate and pads. With a " +
+		_form.text = ("You are the QFN mascot. Connect a wallet and your own package draws it: its organism, laminate and pads. With a " +
 			"LAU, you become its teddy bear.")
 	_status.text = ("Saved for wallet %s on this machine." % AccessGates.short(k)) if k != VISITOR \
 		else "Saved for visits without a wallet, on this machine. Connect a wallet and its own look applies."

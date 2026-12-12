@@ -1278,6 +1278,13 @@ Never act on the exploit and surveillance claims in the same thread. Three of he
   "Cathode MOTIVATIONS (DISCOVERABILITY)" (her DAO_DE_QING notebook file's header), and QFN-04 = "GVAT Regime Governance"
   (Mariner Phase 17). In the game, discovery is play, never a chain effect, until those contracts exist. Her verb list
   and her discovery design (Vol 2 §3) shape WP 17.2.
+- Her videos heard again (2026-12-09; docs/RESEARCH_WHISPER_2026-12-09.md): the owner's Whisper ("small") English
+  translations of 16 of them, kept in entropy-ai-pulse `sources/maria/videos/whisper-small/`.
+  - Trust: the slides first, then the caption-based notes, then Whisper. Whisper garbles names and slips units, and its
+    Burmese text is hallucinated.
+  - It settles Ogham (not "Amharic") among her application languages, her ZORSE as the bear's bone core, and her eight
+    Tibetan daemons (the Srung-ma) with the Antikythera in the Organic QFN video.
+  - Her Taiji narration joins the hexagram's six lines to her six growth stages (1:59): proposed WP 19.1.
 - Two more lines from her emails, relayed 2026-12-08. Her claims, unverified; neither goes in the game UI or on the site:
   - "the aaa "netting"/"collections" platform that makes yr games so slow". Nothing in the game or the site is a
     netting or collections platform, and no such service sits between the game and the chain. What we measured as slow
@@ -1604,7 +1611,7 @@ and a SHIO (Rod + Cone) fills the pads exactly: 4 banks × Rod and Cone × input
 game): `entropy-ai-pulse/docs/QFN_ROOT_DESIGN.md`; the site's kernel `lib/qfn-reactor.js` (`/package`); ours
 `QfnReactor` (a port, golden-checked). P = MotzkinPrime = 953,467,954,114,363.
 
-| Bank | Side · role | Verb (her 2026-11-30 emails) | Pins: Rod in, Rod out, Cone in, Cone out | Check |
+| Bank | Side · role | Verb (hers: 2026-11-30 emails) · call (ours for rsm and msr, see below) | Pins: Rod in, Rod out, Cone in, Cone out | Check |
 |---|---|---|---|---|
 | rsm · GWAT 71,280 | north · rotor (GT) | Join · `QING.Join(LAU)` | 1–4 Signal, Channel | Tune: `Channel = Base^Signal mod P` |
 | mtr · YUE 22,528 | east · rotor (GT) | Start · `SEI.Start` | 5–8 Element, Dynamo (`SHA.Dynamo()`) | Bond: `Dynamo = Base^Signal mod Element`; Element 0 fails |
@@ -1612,6 +1619,8 @@ game): `entropy-ai-pulse/docs/QFN_ROOT_DESIGN.md`; the site's kernel `lib/qfn-re
 | msr · LAU 9,152 | west · stator (GE) | Enter · `CHO.Enter(LAU)` | 13–16 Secret, Coordinate | Polarize: `Pole = Base^Secret mod P` when Pole ≠ 0; Bond() zeroes Pole, so then Conjugate's key `Coordinate = (Base^Secret_other)^Secret_self mod P` |
 | Pin 0 · 유 | the die paddle | — | Base, Identity, Foundation | Foundation: `Foundation = Base^Identity mod P`; Form: `Base = Contour_other^Secret_self mod P` |
 | (inputs) | east + south | — | Element, Chin (+ Charge) | Saturate: with the other pole's Foundation Fo and Channel Co, `Charge = Co^Id + Fo^Sig`, `Chin = Fo^Id + Fo^Sig`, `Element = Chin + Co^Id` (each term mod P); Balance: Rod and Cone equal on Base, Element, Coordinate, Charge |
+
+**The calls on rsm and msr are ours** (corrected 2026-12-09, docs/RESEARCH_AUNCIENT_LEDGER_2026-12-09.md §2). Her folio 113 p.1: "__start/msr = VOID.Enter | _start/mrt = CHOA.Play | _main/mtr = SEI.Start | start/rsm = CHO:Join"; her email: "Enter() on the void contract", "Join() on the CHO contract". CHO has no Join, so the site intake chose `QING.Join(LAU)`; for Enter it chose `CHO.Enter(LAU)` (what binds a LAU) over her `VOID.Enter()`, whose effect is not yet read. `QfnPackage.BANKS[*].her_call` keeps hers; the package's Inspector prints both. Play and Start are hers as written.
 
 **Two states, read from Pole** (her SHA `02_sha.sol` and SHIO `Generate`, as the site's `lib/dysnomia/simulator.js` ports
 them): `Generate` runs Form, Polarize, Conjugate, Conify and Saturate (each pole with the other's Foundation and Channel),
@@ -2054,8 +2063,8 @@ merged.
   stands: eight cabinets for every entry, each in exactly one (`tests/test_arcade_boxes.gd`). Boxes (kind "box":
   {id, title, blurb, games}): Void Runners (Entropy Drift, Void Lanes, Qing Orbit, YUE Courier), Number Games (Bar
   Raiser, Motzkin Sieve, Pact Forge), Card Duels (Folklore Duel, ATLAS Duel), Folklore 6502 (her cartridges), Her
-  Eight Basins, On the Site (her six site games), Her Studios (her eight apps); Ssang keeps a cabinet of its own
-  (`SINGLES`). Which games go together is ours (`GAME_BOXES`). Four a side wall, 3 m apart; the pub stands the three
+  Eight Basins, On the Site (her six site games), Her Studios (her eight apps); Ssang kept a cabinet of its own
+  (`SINGLES`) until WP 23.3 made it the box "Ssang" (alone, or for two; §145). Which games go together is ours (`GAME_BOXES`). Four a side wall, 3 m apart; the pub stands the three
   game boxes (`ArcadeCatalog.pub()`).
 - `ArcadeCabinet` holds a box: the marquee says the box, `entry` is the pick (`select(i)`: its attract on the screen,
   its name on the bezel), `today_index()`/`has_today()` (the ★ TODAY badge if today's challenge is inside; diving in
@@ -2225,7 +2234,8 @@ merged.
 
 - Hers: what lies at each side of each stock die, as her QFNs Book vol. I and her QFN-44 canon write it ("Pins 1–4
   (North): Aerated steam intake…"); summarised in the site's intake appendix (maria-notebook-deep-2026-12-04.md). Only
-  her 14 stock organisms; her four red foils and ORIGO have none in her files, so they show none.
+  her 14 stock organisms; her four red foils and ORIGO have none in her files, so they show none. (Corrected in §132: her
+  Basel atlas gives each red foil four like parts and a home bank, now on its home gate.)
 - `QfnAnatomy` (`scripts/qfn/qfn_anatomy.gd`; the site's `lib/qfn-anatomy.js` holds the same table): each bank gate's
   label gains a fourth line, "her Velella: chitinous sail tare and drag" (QfnBody), and the package's Inspector entry
   the whole die. The site's /package names it on each bank card and at Pin 0 (the slug). Shot: `--view=package`.
@@ -3291,6 +3301,8 @@ her contract listing (entropy-ai-pulse `dysnomia-knowledge.js` worldContract / w
   - `{block}`: found;
   - `{since}`: every newer reaction read, none here;
   - `{}`: a read failed, or the call went through a contract we can't decode. Nothing etched about Su; never a guess.
+  - Since 2026-12-09 (§135 "Su through a contract"): through a contract, the reaction proves a Su and the calldata naming
+    exactly one registered QING (`named_qing`) says where; none or several stay `{}`.
 - **Measured:** 11 towers at Illinois Coin in ~1.3 s. Re-read on arrival, then at most every 10 min, and after your own
   Su's re-read.
 - **The etch:** `tower.gdshader` draws lit seven-segment numerals on the −Z face (toward the Core), one floor above the
@@ -3659,7 +3671,8 @@ her contract listing (entropy-ai-pulse `dysnomia-knowledge.js` worldContract / w
 
 - Hers: her GASP IV proof's post office ("A Post Office Queueing Situation", NNQ = 7, N = 32, JOE at POST OFFICE / CTC)
   and her comparison "M/G/1 vs M/G/3" (one server, then three, priority queueing under heavy load): mean wait ~3.4 s →
-  0.095 s (the brief says "~3.4 s", the video notes "> 3.4 s"; the board shows "~3.4 s").
+  0.095 s. Her slide reads "MEAN WAIT TIME: 3.4s" (the hasp-gasp-proof screenshot `06-08`); the narration says
+  "over 3.4 s" (the video notes and Whisper both hear it); the board shows "~3.4 s".
 - Ours, and measured: the queue is still this room's last NNQ lines (LedgerPlace). A transaction carrying several room
   lines (ChatOutbox's batch: Multicall3.aggregate3, one approval) opens the counter's two side windows: their roller
   shutters go up, their lamps turn green and a clerk stands at each. It is a chain fact, the same for everyone: the newest
@@ -4133,3 +4146,1659 @@ player's own call of `AFFECTION.Upsilon(code, false)`, and the player keeps thei
   RIDE/ROCKET/DRINKS` stay as the older tickets' prices, never to be raised.
 - Tests: `tests/test_mint_ticket.gd` (codes, calldata parsing, the proof, both kinds, the boards, rule (c), labels).
 
+
+## 116. Her six lines are her six stages (2026-12-09, WP 19.1)
+
+- **The source**: her Taiji narration, heard again in the Whisper translation (`entropy-ai-pulse/sources/maria/videos/
+  whisper-small/`, video "Taiji System Mechanics", 1:59): "the six [lines] in the Taiji's 64 hexagrams correspond exactly
+  to the six stages of the system's biological expansion". Her slides list the hexagrams and the stages but never join
+  them; the narration does (docs/RESEARCH_WHISPER_2026-12-09.md). Her six stages by name (her slide at 2:20 and, the same
+  six, her Lontara Tai Chi table in the tsfi2 notebook, `tsvos_technical_specs/LONTARA_…_TAI_CHI_BOOK.md`): Embryonic range ·
+  Ontogeny · Dual-taxon metamorphosis · Colony reef and interposer · Self-hosting quine and spores · Planetary ring and Rule
+  12 cycle (`HexagramLines.STAGES`). Her bead counts per stage (16, 256, 512, 2,048 …) are not the game's tiers and are not
+  used: only the order is (`CoreEmbryo` keeps its own 16/64/144/256).
+- **The rule** (`scripts/qfn/hexagram_lines.gd`, pure): the territory's own YI hexagram (`QfnPackage.of(q).hexagram` =
+  QING.Entropy() mod 64, her card field) grows from the bottom as it develops: tier t (`Development.TIERS`, Wild 0 …
+  Capital 5) lights t + 1 lines (`lit`); an unmeasured tier lights none ("—"), an unread Entropy has no lines. Trigrams
+  from her FET table (`QingdomLand.trigrams`: upper = # >> 3, lower = # & 7, the Fu Xi order). **Ours**: which index bit
+  is which line (bit 2 the bottom, bit 0 the top, a set bit broken: Qian 0 all solid, Kun 7 all broken, Zhen 3 solid at
+  the bottom, Gen 6 solid on top).
+- **The Heart** (`HeartOrrery`): its rings were already one per tier (`rings_for`); ring i now carries line i. A broken
+  line is a ring in two arcs (`arc_tube`, gaps at ±90°, clear of the bead; `HexagramLines.ring_arcs`), a solid line a
+  closed ring. Unread hexagram or tier → every ring closed (never a guessed line). `TerritoryCore._build_heart` feeds
+  `set_hexagram`. Arc tubes wind clockwise (Godot's front faces) with end caps.
+- **The card** (`TerritoryCard`): a row under the EDO strip, `HexagramGlyph` (six bars, lit lines in ink) + "Water over
+  Mountain · 3 of 6 lines lit"; tooltip and Inspector ("Her six lines") name the source (Entropy mod 64, founded block;
+  tier of Σ YUE.Bar(QING).Hypobar with its source) and her stage (`HexagramLines.stage`). `territory_v2._set_development`
+  passes the tier to the HUD card (`set_development`); until then "lines lit: — (development unread)".
+- Shots: `--view=heart` (close on the Heart, rings held still; `--hide-ui`), `--view=core`. RatKing
+  (0xe4169cf2…400b, #46 Water over Mountain, Capital) shows broken, broken, solid, broken, solid, broken from the inside.
+- Tests: `tests/test_hexagram_lines.gd` (all 64 against her trigram names, lit by tier, unread, card line, arcs, the
+  Heart's rings, stages); `test_ui.gd` counts the card's third Inspector entry.
+
+## 117. Keys to your YUE (2026-12-09, WP 20.1)
+
+- **What CHAN keeps**: `_optInList[YUE][contract]`. CHAN calls that move tokens out of a YUE (`YueWithdraw`, and in her
+  notes `YueForceTransfer`, cross-YUE markets/escrow) check `_optInList[YUE][msg.sender]` and otherwise revert
+  `PlayerMustOptIn(player, YUE, caller)` (0xc1186d56, now in `Contracts.ERRORS` with its words). Su needs no key.
+- **The read** (`YueKeysRead.read`, one block): the head, then CHAN's `NewSpenderContractOptIn(origin, yue, contract,
+  allow)` logs (topic `Contracts.TOPIC_OPT_IN`; **nothing is indexed**, so every log is fetched and filtered by its data:
+  origin = this wallet or yue = this YUE), then one Multicall3 of `CHAN.OptedIn(yue, c)` for every logged contract and every
+  contract in `YueKeys.KNOWN`. **`OptedIn` takes the YUE first** (checked live; the site's guide labels it "Wallet").
+  126 logs on chain as read on 2026-12-09 (head ≈ 28,262,900), 73 of them naming CHEON; most were sent from wallets with
+  no YUE yet, so CHAN keyed them to the zero YUE and they bind nothing (the row says so: "sent before you had a YUE").
+- **Your own wallet's key**: many wallets have allowed their own address. That is what lets the wallet call
+  `CHAN.YueWithdraw` itself (game tokens only); it gives nothing to anyone else, so its row says so and has no Stop.
+- **The rows** (`YueKeys.rows`, pure): allowed first, then unread ("—"), then not-allowed contracts that a log names; the
+  game's own contracts that are not allowed and were never logged are counted ("15 of the game's own contracts asked: none
+  of them may"), not listed. A failed read is "—", never "none".
+- **Opt out only**: Stop = `CHAN.OptIn(contract, false)`, two clicks (the second names the call), simulate → sign →
+  receipt (CHAN's own revoke log from this wallet for this contract: `YueKeys.verify_stop`) → re-read `OptedIn` at a new
+  block. `Wallet.call_refusal` refuses `OptIn(_, true)`, any malformed `OptIn`, and `CHAN.TransferYue` (it hands your
+  YUE to another wallet for good; moving a LAU stays on the site). SECURITY_AUDIT.md "Keys to your YUE".
+- **Where**: `YueKeysView` under "Where to keep it" (`HoldingsPanel.keys`). The in-play "You" card now sits in a
+  `ScrollContainer` (`territory_v2._open_you`): with the holdings unfolded it is taller than 720p and its foot could not be
+  reached before. Shot: `--view=hud --session=0x… --open=holdings --scroll=1` (scrolls to the keys once read).
+- Tests: `tests/test_yue_keys.gd` (real logs: parse, history, rows incl. before-YUE and own-wallet, summary, the stop call
+  and the wallet's refusals, verify_stop, the error's words).
+
+## 118. Your LAU's QING (2026-12-09, WP 20.13)
+
+- **MAP.New(address token)** (0xddb59200, MAP 0xd3a7…dA75): anyone may call it; it makes the token's one QING ("[token
+  name] QING", symbol "q" + the token's), the caller becomes its staff, the token's `owner()` an owner, CHO an owner; Waat =
+  CHO.Luo() × the offset (so GWAT = false). The site's contract guide (`data/contract-guide/territory.js`) has the steps.
+- **A free lookup**: as an eth_call from the wallet, on a token that has a QING it reverts `QingAlreadyExists(token, qing)`
+  (0xc0136ba1), which names it; on a LAU without one it goes through (≈ 3.6M gas, nothing sent). Live, 2026-12-09: every
+  one of the 17 opt-in wallets with a LAU already has one (e.g. 0xcf3e…afec's LAU 0x9847…d7b9 → s⊕vereign QING
+  0xc0e7…e023); the gaps survey found 50 of 57 known players' LAUs with one. The other refusals now have words:
+  `DerivativeQing(token, Waat)` 0xeac9c52c (the token is a QING), `ForbiddenToken(token)` 0x1e7c09c7,
+  `OwnableInvalidOwner(origin, owner, what)` 0xd80c0864 (owner() = 0x0, e.g. CROWS).
+- **The rule** (`LauQing`, pure): `lookup` → has / none / blocked / unread. Unread is any failed read, an unknown revert, or
+  a QingAlreadyExists about another token: never "none". `found_plan` only from "none" for the same LAU. `verify_found`
+  needs MAP's own `NewQing(QING, Integrative, Waat)` log (all in data) naming this LAU in the receipt.
+- **Where**: Basilica & DO… (`LauMintsPanel`), a "YOUR LAU'S QING" section over Basilica: the QING by name + "Go to …"
+  (`Warp.to`), or "Found it" (two clicks) → simulate → sign → receipt (NewQing checked) → `Registry.catch_up()` →
+  MAP.New re-read (now naming it) → DO's rows re-read (Take for it) → `Session.refresh`. The identity card's line
+  "QING   your LAU's: … (MAP, block N)" (`LauQingRead.cached`, asked once a run per LAU; a failed ask shows "—").
+- Shots: `--view=hud --session=0x… --open=mints`; `--lau-qing=none|blocked` previews that section (marked PREVIEW).
+- Tests: `tests/test_lau_qing.gd` (the real revert, a clean call, never a guess, the receipt, the errors' words).
+
+## 119. The Wire: every room from one read (2026-12-09, WP 20.2)
+
+- **The read** (`WireRead.read`): room lines are QING.Chat's `LogEvent(string,uint64,uint64,string)`
+  (`Contracts.TOPIC_ROOM_CHAT`, nothing indexed). One eth_getLogs with **no address** over ≈ 7 days (`Wire.WINDOW` = 60,480
+  blocks, sent as two halves), then only emitters in the registry are kept (anyone can emit the same event; they are counted
+  as "ignored", never shown). Her email of 28 Feb 2025 asks for "one event monitor". Live, 2026-12-09: 28 lines from 24 QINGs
+  in the week, 0 from other contracts; the call answers in under a second on rpc.pulsechain.com (it took 60,480 blocks at
+  once; a 500,000-block read returned 980 lines from 933 emitters).
+- **The backup node refuses it**: pulsechain-rpc.publicnode.com caps eth_getLogs at 50,000 blocks, refuses any read with no
+  address ("Please specify an address…") and any address list over 10 (HTTP 403, -32602). So when `Rpc` has failed over to it,
+  The Wire is "— (the node in use … refuses a read of every room at once)" (`WireRead.refusal`), never "quiet". The read does
+  NOT go through `LogScanner`: its halving on a refusal would shrink the shared `max_window` to 2,000 for the session. Note for
+  other readers: `Alerts`' multi-room tail sends address lists, which publicnode refuses past 10.
+- **Rows** (`Wire.digest`, pure): per QING its lines, speakers (name + Aura), first/last block, the newest line (name, text,
+  tx), newest first. Ages are "≈" from 10 s a block; the block is the fact (`Wire.tip`).
+- **Where**: the front door's "TALKING NOW" (four rows, Go warps; under the weather), Explore (`LivelyPick.pick(…, talk_rows)`:
+  players online first, then the QING that spoke last on chain, then a developed one), and the radar's DYSNOMIA mode with no
+  game server (ice dots sized by lines, "N spoke · 7 d"). One read is shared for 120 s (`WireRead.fresh`).
+- Tests: `tests/test_wire.gd` (real lines from Everest92's room, the filter, order, "—", LivelyPick, the backup's refusal).
+
+## 120. Your journal (2026-12-09, WP 20.14)
+
+- **What her contracts write about you**: your LAU's SHIO (`LAU.On()`'s fifth word, `QfnReader.shio_of`) emits
+  `LogEvent(uint64 Soul, uint64 Aura, string)`: the Void's topic (`TOPIC_VOID_CHAT`) from the SHIO's own address (the Void's
+  reader keeps Fomalhaute's only, so these never show there). Seen on 0x9753…9edb (LAU 0x9847…d7b9), 14 lines: "Added to
+  Yi.Nu" (Soul 0, Aura 0) and "Cone Installed In Zheng Sigma" in its birth tx, "Username set to s㉾vereign", then "Withdraw
+  Of <wei> <token> To <wallet>" for each LAU.Withdraw. Others in her code: "Alias[…] set to …", "Left Play". The SHIO
+  also logs OwnershipUpdate and Transfer (not read here).
+- **A line of your own**: `SHIO.Log(uint64 Soul, uint64 Aura, string)` (0xdaeee482): from the owner wallet it goes through
+  (≈ 33,344 gas, trace: one call, no subcalls); from anyone else it reverts `OwnableUnauthorizedAccount`. The game passes
+  your own Soul and Aura as read (`PlayerState.soul/aura`), never typed; lines are capped at 140 bytes (ours) and the
+  panel says before signing that the line is public for good.
+- **The rule** (`Journal`, pure): `parse`/`lines` (this SHIO + this topic only, de-duplicated, chain order), `kind_of` (her
+  openings → born/name/alias/withdraw/left, else "own"; the plain words are ours), `shown` (addresses shortened; the tooltip
+  keeps the line, tx, Soul and Aura), `card_line`, `write_plan`, `verify_write` (the receipt's SHIO log with these words).
+- **The read** (`JournalRead`): On() at the head, then the SHIO's lines over the whole chain in one eth_getLogs with its
+  address (as LauFinder does), else LogScanner windows from 22,000,000; cached per LAU for the run.
+- **Where**: `JournalPanel` (identity card "Journal…", `/journal` or `> journal` anywhere; newest first; Write it → two
+  clicks → simulate → sign → receipt → read again), the card's "journal  N lines · newest: …" line. Shot
+  `--view=hud --session=0x… --open=journal`.
+- Tests: `tests/test_journal.gd` (real lines: birth, username, withdraw; other emitters/topics; the card; the write + proof).
+
+## 121. Who spoke, what you hold, names you keep (2026-12-09, WP 20.15)
+
+- **Who spoke** (`SoulBook`): a room line carries its speaker's chain name, Soul and Aura, never a wallet.
+  `CHO.GetAddressBySoul(uint64)` (0x60844f9d, a view) names the wallet behind the Soul: Everest92's line "E 277.7T" at
+  0x0a2f…2634 (Soul 220,226,379,031,929) → 0x1f97…6436, and the line's own Aura checks it (Aura = wallet mod MotzkinPrime,
+  299,105,663,404,033 ✓). A Soul no player has reverts `SoulNotEntered(uint64)` (Soul 12345). Never `CHO.GetUserBySoul`
+  for this: it rewrites CHO's Entropy (the site's contract guide), so it is no read. Then `CHO.GetUserTokenAddress(wallet)`
+  at the same block gives the LAU it plays NOW (it may have switched since it spoke), its organism is the package its
+  avatar wears (`PlayerSpecimen.for_wallet`), its tower is its row on this QING's board when you stand in it. Two
+  Multicalls at the head for every Soul asked; cached per Soul with its block for the run. The tx sender (`RoomFeed.
+  resolve_wallets`, one read per line) stays as it was.
+- **Where**: the room history (Y): the history's last 40 Souls are read when it opens; click a line → its card (SPOKE ·
+  WALLET (Aura ✓/✗) · LAU · ORGANISM · TOWER · READ block), click again to let go; the dock rows' age tooltip adds "Soul
+  … → wallet …". Shot `--chat=history --who=0` (live reads).
+- **Her contracts' own tokens** (`PlayerState.SYSTEM`): each of her CHATLOG (VOID, SIU, YI, ZHOU, YANG, ZHENG, YAU) and
+  Dysnomia (MAP, HECKE, CHAN, CHOA ("Dysnomia Chao"), SEI, CHEON, META, RING, PANG, ZI, XIE, XIA, MAI, QI ("DYSNOMIA Qi"))
+  contracts is an 18-decimal ERC-20 (name()/symbol() read 2026-12-09). Players hold them on their WALLET: 0x1f97…6436 had
+  19 of the 21 (VOID 3,483 · CHEON 2,401 · QI 3,023 …), its LAU none. Read in PlayerState's second Multicall at the same
+  block (21 more balanceOf); the pack's "FROM HER CONTRACTS" line (pairs never split), `> x chan` in the chat bar (a town
+  thing of the same word wins first: "x void" in a territory looks at the monolith, whose nouns take "void"), never moved (`Pack.resolve` never
+  returns them; a move says so). How they reach a wallet is not claimed: the pack only says where they are.
+  Contracts.ERIS's own name() is "CHATLOG Shio" (symbol SHIO): it stays the game's Eris and is not listed twice.
+- **Names you keep** (`LauAlias`): `LAU.Alias(address, string)` (0x00b660ef, owner only) keeps your name for any address;
+  `LAU.Alias(address)` (0xed70e46c) reads it back for the owner alone: tx.origin, so a Multicall from the owner answers, a
+  stranger gets `OwnableUnauthorizedAccount`, an address never named reverts `AliasNotFound(address)` (0x5f2c73e5).
+  Simulated 2026-12-09 from 0x1f97…6436: 0, 2, 3 ("火") and 32 bytes pass, 33 revert 0xf14029c2 (text, 33, 32: the same
+  error as Username's 12; its name is not in her sources, so it is not in `Contracts.ERRORS`), ≈ 232,000 gas. Per the
+  site's trace it logs "Alias[<address>] set to <name>" through your SHIO (your journal shows it) and mints 1 LAU into the
+  LAU while below its cap. The Swap Hall's name row: "Call it that" (this machine, `TokenAlias`) or "On my LAU…" (two
+  clicks: the check + simulation, then Sign it; done only when the receipt is yours to your LAU AND the name reads back at
+  its block). Labels put your LAU's name first, then this machine's, the chain's name always last (`LauAlias.label`).
+  Shot `--view=swap_panel --session=0x… --lau-alias=<name>` (PREVIEW).
+- `TurnStrip.VERBS` now names Phase 20's writes: OptOut (Stop … drawing from your YUE), New (Found your LAU's QING), Log
+  (your journal), Alias.
+- Tests: `tests/test_who_spoke.gd` (the real line, Soul → wallet + Aura, none vs unread, the card, her 21 tokens, the pack,
+  the alias limits/reads/write/proof, label order).
+
+
+## 122. Her instruments, voiced (2026-12-09, WP 20.3)
+
+- **Hers** (verified in her files): her Doncamatic grid (TSVOS Vol. 4:193–204, "AuncientDoncamaticMatrix: 8 x 16 = 128"):
+  tracks 0..7 are her eight Srung-ma #244..#251, in the game's `RimGuardians` order, and the 16 steps are "16 QFN Pins".
+  Each row is kept as she wrote it, each with its tube: TUP/6L6GC (tracks 0–1), TUN/6550 (2–3), DUG/12AX7 (4–5),
+  DUS/12AU7 (6–7). Her four voices (QFN Vol. III:51645–51715, her Organon): TUP a windchest on the 16', 5-1/3' and 8'
+  foundation; TUN a siphon with a Vox Humana; DUG a germanium ring modulator (Hypobar × Epibar); DUS the Plein Jeu,
+  1V/Oct → EDO-22. Her roots (Bern 1606 specimen, line 95, "Psalm CL Nodal Roots"): J0 = 0 at 2.4048, 5.5201, 8.6537;
+  J1 = 0 at 3.8317, 7.0156, 10.1735.
+- **Ours:**
+  - A step sounds only when its pad is lit (`HerInstruments.pin_level`: the pad's level as `QfnBody` draws it). An
+    unread bank, the hollow north bank (GWAT() = 0), and a sleeping or unread guardian (`RimGuardians.wake`) are all silent.
+  - The tempo is 2 steps/s (one turn of the pads in 8 s).
+  - Each track's pitch is a step of her 22 above the land's tonic (`PITCH`: Sa, Pa, Ga, Ni, Ma, Dha, Re, Sa').
+  - The synthesis follows her words:
+    - TUP: f/2, f and 3f/2 with a chiff.
+    - TUN: pulse harmonics through two vowel formants, with tremolo.
+    - DUG: a ring modulator whose modulator is a fixed 7/22 step up.
+    - DUS: ranks 1, 2, 3, 4, 6, 8.
+  - The kettle drum uses the J0 ratios and the cymbal the J1 ratios, each with its detuned twins and noise.
+  - The Plein Jeu is two octaves up plus a fifth.
+  - Every voice is normalised to a peak of 0.85.
+  - Real package (golden case 0, QING 0xd127…e8, detent 13): guardian 7 (Dus-'khor) plays 3 of its 4 strikes, plate
+    `[...x...X...X...X]`. The plate's caps mark lit pads by level.
+- **In the world:**
+  - `GuardianVoices` (child of the Core's guardians) gives one AudioStreamPlayer3D per awake guardian at its spot
+    (Music bus, -21 dB + 3 dB a pad level, heard to 140 m). Streams render on a WorkerThreadPool task (~170 ms each);
+    headless runs skip it.
+  - `ScoreLife.setup(…, detent, heart)` now tunes to the land's EDO-22 detent. A confirmed Beat plays the kettle drum
+    with the cymbal five octaves up (-5 dB; `kick_stream` until rendered) and her Plein Jeu from the Heart (3D, -7 dB).
+  - The Srung-ma's plate adds its row: `RimGuardians.plate(k, st, package)`.
+- **Listen:** `godot --headless --path . -s res://tools/her_instruments_wav.gd -- --out=<abs .wav> [--qing=0x…] [--turns=2]`
+  plays the grid's turns at the game's gains (+6 dB for no distance), then the Beat and the Plein Jeu, and prints the
+  plates. Nothing clips. Shot of a plate: `--view=srungma:k --qing=0x…`.
+- Tests: `tests/test_her_instruments.gd` (her rows, the real package's pads, the Bessel ratios, the drum's energy at its
+  second mode, every voice sounds, the step clock).
+- **Her files disagree on the banks** (2026-12-09, docs/RESEARCH_AUNCIENT_LEDGER_2026-12-09.md §2). Her litho composite plate proof: "Rhab1:TUP/West", "Rhab2:TUN/East", "Rhab3:DUG/South", "Rhab4:DUS/North"; her Taichi files make TUP LAU's (west) and DUS GWAT's (north). Her Doncamatic (Vol. 4:197) and her Srung-ma list (#244 Gzhi-rtsa at pins 1 & 2) put TUP on the north. The game follows the Doncamatic and the list; on a land with GWAT() 0 the silent voice is TUP (by her plate it would be DUS).
+
+## 123. Your bear wakes (2026-12-09, WP 20.4)
+
+- **Hers:**
+  - On waking, her bear maps the room by sound, and it tilts its head eight degrees when curious (her video "The Teddy
+    Bear Is Mind", RESEARCH_VIDEOS #13; at 6:07 she says "a listen envelope", most likely her YI Lissajous, the first
+    stage of `LauEvolution`).
+  - Her emails: "the synthesizer projects through your LAU as a lissajous", and her "Teddy Bear 303".
+  - The bear acts out her lines but never speaks her poetry.
+- **Ours** (`BearWake` pure, `BearFigure` plays it on a `HumanAvatar`):
+  - **The figure.** The paw traces the YI figure's face once: (sin(fx θ + phase), sin(fy θ)), θ over 2π. It closes,
+    because her fx and fy are whole numbers. This equals `LauEvolution.point(des, θ, 0)` / 135, as tested. The loop lasts
+    3.6 s, on a small plane 0.28 m in front of the right shoulder, where the clip holds it. The paw reaches it by two-bone
+    IK (`BearWake.two_bone`, `HumanAvatar._reach_paw`); her short arm is 0.25 + 0.15 m.
+  - **The projection.** The same figure is drawn larger in the air before the bear, in step with the paw: a hairline in
+    her colour for the LAU, which fades after the loop.
+  - **The notes.** There are three, at θ = 0, 2π/3 and 4π/3. Each is a step of her 22 taken from one of the curve's
+    registers: R, r, d (Foundation, Channel, Dynamo) mod 22. They sound over the land's tonic two octaves up, in a 303-like
+    voice: a saw through a resonant state-variable low-pass whose cutoff falls from 2.4 kHz to 280 Hz.
+  - **Unread registers** (TardigradeBook not "ok", or a plain bear) give one plain sine at the tonic × 4, with no curve.
+    No LAU gives nothing.
+  - **The echo.** On your own arrival (a warp, not a door; 2.4 s after the card; it waits up to 8 s for the registers),
+    the town's unread things (`TownSearch`) flash nearest first. The delay is distance / 90 m/s, capped at 220 m
+    (`TownSearch.echo_from`).
+  - **The tilt.** Each frame your bear's head tilts 8° toward the side of the nearest thing you haven't looked at, within
+    36 m (`HumanAvatar.head_tilt`, eased).
+  - **Others' arrivals.** On the server's "arrive" in this QING (signed-in players only, never a re-join), that player's
+    bear plays its own figure where it stands (`NetPresence.wake_tonic`, `RemotePlayer.wake`). It waits up to 20 s for
+    their design, else the plain tone.
+- **The pat.** The wave key (`emote_wave`), facing a player within 1.9 m and 50°, pats their head instead; `/pat` pats
+  them, or your own sewn heart. Three pats of the right paw over Idle (`HumanAvatar.pat`). Others see it through two
+  anim bytes appended to `NetProto.ANIMS` ("BearPat", "BearPatHeart"), so every older index keeps its meaning. No new
+  key.
+- **The data.** Nothing is read or written: the design is TardigradeBook's, at its block.
+- **A parse chain.** `BearWake` keeps its own synthesis instead of `HerInstruments`. `HumanAvatar` uses it, and
+  `HerInstruments` reaches `RimGuardians` → `QfnBody` (the `Inspector` autoload). At a `-s` tool's parse time that chain
+  failed to compile `QfnBody`, and `boot_territory.gd` stopped building ("didn't finish building in 300 frames").
+  After a change to a class the avatar uses, run `boot_territory.gd` and compare its errors with the last commit's.
+- **The shot.** `--qing=0x… --session=0x… --bear-wake=<s> [--hide-ui]` holds the wake at s seconds, seen from in front
+  of the bear (PREVIEW).
+- **Tests.** `tests/test_bear_wake.gd`:
+  - the plan;
+  - the figure as her YI;
+  - three notes once round;
+  - the IK;
+  - the echo and the tilt;
+  - the pat and the wire;
+  - the voices (pitch, no clipping);
+  - the paw on its point and the tilt, on a real bear.
+
+## 124. The descent and the machine's numbers (2026-12-09, WP 20.6)
+
+- **Hers:**
+  - The descent: VOID.Nu() → SIU, .Psi() → YANG, .Mu() → YAU, .Tau() → ZHOU, .Upsilon() → ZHENG, .Eta() → YI,
+    .Psi() → YI's SHIO, .Rod() → its SHA (TSVOS Vol. 5:67–68; the site's `data/rings.js`, which also gives each
+    contract's line from her ring map).
+  - Her reactions library's six fixed numbers BLACK, WHITE, HYUN, SHUTTER, BRIGHTNESS, HUE. Her email of 20 Feb 2025
+    calls them "data that could be displayed in relation to any LAU token". They live in ReactionsLib
+    (`Contracts.REACTIONS_LIB`, VOID's "corereactions").
+  - `SHA.React(Pi, Theta)`: Eta = Pi^Channel mod Theta, Kappa = Pi^Theta mod Channel (the site's core.js).
+- **Ours:**
+  - The shaft under the MONIAC deck: eight landings 6 m apart (`DescentShaft`), each a plaque with the contract's name,
+    the address read, her line and "X.call() at block N".
+  - Each hop is ONE `eth_call` (a one-call Multicall), all at the block pinned when the lift sets off. The answer is
+    checked against the game's own constant where there is one (SIU … YI): "✓ the game's" or "≠ the game's". YI's
+    SHIO and its Rod have no constant. A hop with no answer (a failed read, or the zero address) shows "—", and the
+    lift stops there.
+  - At the bottom, her six numbers hang as six swatches on a bronze bar and in the panel. The colour is ours: hue =
+    n ÷ her MotzkinPrime. An unread number is grey and "—", never 0.
+  - Two strings, YOUR ROD (violet) and YOUR CONE (cyan), are your LAU's pair from `QfnReader` at the same block. Strike
+    one with Pi (the head block, or a typed number > 0) and Theta = her MotzkinPrime. The game reads React as a CALL
+    from your wallet, checks it against her formula with the Channel read beside it ("✓ her formula"; Channel unread =
+    no check claimed), and plucks both answers mod 22 as steps of her 22 on a Karplus–Strong string at the land's tonic.
+  - **Never sent.** A sent React mints 1 token to the SHA, not to you, and changes nothing you hold. The panel says so.
+- **An error found by keccak.** React's revert `0xb5067c27` is `ReactionZeroError(uint64,uint64)`. It comes with
+  Pi 0 → (0, 0), Theta 0 → (0, 1) and Theta 1 → (0, Pi). `Descent.expect` gives {} for each, and the panel says
+  "That reaction would come out 0…" (`Contracts.ERROR_HINTS`).
+- **Live (block 28263762):**
+  - Every hop answered: SIU 0x4313…937c, YANG 0xb702…e011, YAU 0x7e91…a225, ZHOU 0x5cc3…e261, ZHENG 0x24e6…3e15 and
+    YI 0x4757…1a9e, each equal to the game's; then SHIO 0xf6c5…a4d7 and SHA 0xe933…7f23.
+  - BLACK 235517540188641, WHITE 345646988975800, HYUN 95062244570773, SHUTTER 96232455666685,
+    BRIGHTNESS 162908581750132, HUE 595654151261800.
+  - React on that SHA (Channel 940542432552592) with Theta = MotzkinPrime: Pi 28263763 → Eta 730624283960558,
+    Kappa 855835866882043; Pi 12345 → Eta 195589162922465, Kappa 577948710389305. Both are her formula's. A player's
+    Rod and Cone matched it too (the shot).
+- **Keys.** B (`bar_menu`) on the deck's lift ("lift_up"): "B on down: her eight landings". The panel's "Up to the deck"
+  (or Esc) rides back. No new key. PlaceBase's search line waits during the ride (`_any_open`).
+- **The shot.** `--scene=res://scenes/places/void_place.tscn --session=0x… --qing=0x… --descent
+  [--descent-strike=rod|cone] --frames=420`: fast legs, live reads.
+- **Tests.** `tests/test_descent.gd`:
+  - her eight hops, with the live answers;
+  - a failed hop stops the lift;
+  - her six numbers;
+  - striking by her formula (the live answers, the revert, the lines);
+  - the shaft's spacing and its string's pitch.
+
+## 125. The Seven Colours, v2 (2026-12-09, WP 20.5)
+
+The site's `lib/seven-colours.js` changed first (entropy-ai-pulse, same branch name); the port follows it line for line.
+- **Hers** (her Pitchfork transcript, `sources/maria/auncient/the_pitchfork_bionika_photopia_interactive_fiction.md`):
+  - **Alley's two states.** "Alley shifts from `HermitActorState` into `InConversationState` (`<!stay>` tag active)".
+    Alley now starts in RED and stands still where you leave it. TALK TO ALLEY or ASK ALLEY ABOUT … starts a talk, and
+    Alley walks with you from room to room until BYE. Elsewhere: "Alley is not here. You left Alley in …".
+  - **The Pitchfork.** Bone, seven shaft rings, nine crown rods, four collars, 63 notches. Her three prongs: < pivot
+    curving to the −Y Hypobar stator (Raven), == pivot locked on the 0-Bar, > pivot to the +Y Epibar rotor (Eagle). It
+    leans in the Dyad. TAKE it; SORT DECK (also "use pitchfork", "hold deck to pitchfork") holds the player's own
+    `BarDeck` to it, with the 0-bar as the pivot. A card goes by which bar is larger, exactly (`BigInt.cmp` of the
+    card's Hypobar and Epibar, as the game read them at `Session.bars_block`).
+  - **Her duty.** Each scene's `pwm_waveform`: period 805,000 ns, duty 115,000 · 230,000 · 345,000 · 460,000 · 528,000
+    (= φ(805), one waveform for V–VI) · 805,000. Not exactly "a seventh a scene": BLUE and INDIGO share φ(805). The frame
+    is lit by duty ÷ period (`SevenColours.duty`; the site's `status().duty/period`).
+  - **Her ending.** "RESTART, RESTORE a saved … stream, UNDO, or CONTINUE". The end line now offers RESTORE.
+- **Ours:**
+  - Every word Alley says. Each room has `topics`, and `TOPICS` hold what Alley knows anywhere. The windows' facts are
+    quoted as the host wrote them (with their block), or "—, Nothing has been read for it." Another room's thing gets
+    "You will find that in …".
+  - The order inside a prong: Eagle floors − Raven floors, then the deck's order. At most 12 names a prong, then
+    "and N more". Unread deck = "—"; an empty deck says one Su deals a card.
+  - **SAVE/RESTORE.** SAVE hands the host a text: `THE SEVEN COLOURS save 1`, `moves N`, then one `> <words>` line a move
+    (the normalised words; meta verbs are not moves), then `seal sha256 <hex>` over the lines above it. RESTORE replays
+    the moves from a fresh story with today's facts. It refuses a missing or changed seal, a foreign text, and a save
+    that does not replay. The seal shows a save was not changed. It is no signature: anyone can reseal an edited save,
+    and the story says so.
+  - The game keeps one save per wallet in `user://seven_colours.cfg` ("guest" without one). Tool runs keep it in memory
+    only. The site keeps it in this browser's `localStorage`.
+- **SHA-256 twice.** The site's story carries its own pure SHA-256 (ASCII, synchronous; tested against node's crypto
+  around the 55/56/64-byte block edges). The port uses `HashingContext`, whose `update` refuses an empty buffer (skip it:
+  the digest of nothing is the start's). The goldens hold every save text, so both seals are compared byte for byte.
+- **Tools.** `node tools/golden/seven_colours.js <entropy-ai-pulse> [--port]`: the goldens (nine runs, 547 steps,
+  including Alley's states, the pitchfork over a seven-card deck, long and empty decks, and saves with a broken seal);
+  `--port` rewrites the port's data block from the JS. Shot `--scene=res://scenes/places/void_place.tscn --session=0x…
+  --open=terminal --if-cmds="talk to alley;…;sort deck"` (it waits for the session's bars).
+- **Tests.** The game's `tests/test_seven_colours.gd` (the transcripts, each save's text, her duty, the seal) and the
+  site's `api/tests/seven-colours.test.js` (12 tests).
+
+## 126. The town's post and the till (2026-12-09, WP 20.10)
+
+- **Hers** (repro proof, Appendix A1, "HOUDINI MAIL 0x0770, 704 Boxes, 768 Reg"): Mailboxes = 704, Window Registry =
+  768, Scoreboard FUs = 64, Delivered = 64, Free = 640 (11 strata), 64-byte slots. So 704 = 11 strata × 64.
+- **The wall** (`PostWall`, in the post office on the front wall, either side of the door): her 704 brass box doors in
+  two banks of 32 × 11. It is one MultiMesh for the doors and one for the keyholes. Strata are numbered at the banks'
+  outer ends. Read from inside, slots 1–32 are on the left bank (+x) and 33–64 on the right.
+  - Over the left bank: her heading and your box's lines. Over the right bank: the till.
+  - Ours: your box is your wallet mod 704 (as her Aura is a wallet mod MotzkinPrime). The test wallet's box is
+    № 630 (stratum 10, slot 55).
+  - Your box glows gold with letters and a dim lavender when read and quiet. Every other box stays dark: other
+    players' mail is theirs.
+- **The letters** (`PostBoxes.open`, pure): what the game already holds for you, each with its block.
+  - They come from the away card's entries (AwayDiff, from the chain) and the unread notes under the bell ("the bell").
+    Nothing new is read and nothing is marked read.
+  - States:
+    - unread: no wallet, or no card yet. Shown "—", never "empty".
+    - reading.
+    - first: Alerts hides a first visit's card (`first: true`, state "hidden"), but it was read: "letters start from now".
+    - quiet: "nothing new since block N".
+    - letters.
+  - Use at the banks (or `> open my box`, PlaceObjects `boxes`) opens `PostBoxPanel`. A letter's click is `Alerts.go`
+    (the room's history at the line, the QING, where to keep a gift).
+- **The till** (`Till`, pure; `TillRead`):
+  - **The event.** `QING.Withdraw(address what, uint256 amount)` (0x884edad9) moves `amount` of `what` from the QING
+    to the caller. It logs `Withdrawal(uint64 Soul, uint64 Aura, address Token, uint256 amount)` (topic
+    `0xe92387fe…4001`, nothing indexed, `Contracts.TOPIC_QING_WITHDRAWAL`, the site's keccak in `selectors.json`). The
+    Aura is the withdrawer's wallet mod MotzkinPrime, so the board names them through `SoulBook` (✓ when the Aura matches).
+  - **Read live 2026-12-09.** 173 Withdrawals from 35 QINGs, most of them in the room's own token. The largest:
+    51,520.7471 AFFECTION out of PP4000 QING (0xd11f…8457) at block 27,510,545. 48 of one QING's came through a
+    contract (0xade3c8…, selector 0x97d29eef), not a wallet.
+  - **Who may.** Simulated: its owner's Withdraw returns `0x`. Anyone else reverts
+    `OwnableUnauthorizedAccount(origin, sender, QING)`, the creator too (staff, not an owner).
+  - **What the read does.** `TillRead` makes:
+    - one eth_getLogs on the QING's address (else 2M-block slices from 22,000,000);
+    - one Multicall at the head block for each token's symbol, decimals and balanceOf(QING): the room's token, its
+      asset, Fornax, AFFECTION, and any token a withdrawal named;
+    - Withdraw(token, its whole balance) simulated from your wallet, one eth_call per token held (no batch, nothing sent).
+    - Cached a minute per QING + wallet. `Till.verdict`: true / false (with why) / null when no answer, never "no".
+- **Withdraw** (the Venue panel's "The till…", for everyone; the panel opened only for bouncers before):
+  - The rows and holdings are shown to everyone. Withdraw is offered only for the tokens whose simulate passed
+    (`Till.may_tokens`, `why_not`). The typed line goes through `Till.pick` ("all", "12.5", "all fornax") and
+    `Till.plan` (never above the balance).
+  - It is simulated again, then signed. `Till.verify` needs the QING's own Withdrawal for exactly that token and
+    amount, with your Aura, and the token's Transfer from the QING to you. Then balanceOf is read back at the receipt's
+    block.
+  - Withdraw is not one of the moves the wallet refuses (it pays its caller, never a third party).
+- **A bug found on the way (fixed).** `Chain.rpc` returns a revert as `{kind: "revert", revert: {…}}`, with the raw
+  data in `error.data`. But the Venue's Fuel, Gift and Venue writes and the wagon shop decoded `sim.data`, so a
+  refused move always said "reverted without a reason". `Abi.revert_of(r)` reads either shape (a Multicall result
+  keeps `data`).
+- **Tools.** `tools/live_till.gd [-- --qing=0x… --wallet=0x…]` (read-only: the board, each holding's verdict, the box).
+  Shots: `--scene=res://scenes/places/ledger_place.tscn --qing=0x… --session=0x… [--away-since=<block>]
+  --view=boxes|till|post_box|mybox [--post-box]`.
+- **Tests.** `tests/test_till.gd`, on `tests/golden/till.json` (PP4000's six withdrawals, its newest receipt, and the
+  two simulates as the node answered them, through `Rpc.classify`).
+
+## 127. Seek and the word book (2026-12-09, WP 20.7)
+
+- **Hers** (her root prompt, `organon_kai_oneiros_yperichitikis_chelonis_gyps_root_prompt.md` §4.3, "the three
+  underground gates of the dream"; the first page of Kircher #1837443). Every pulse is 107 ns:
+  - α′ Πρᾶξις, Operation, 37 ns: the Strahlgyps stretches its first ray to catch a new word.
+  - β′ Ποίησις, Authoring, 29 ns: the Gypsrosen opens its 64 petals, travels the archives, finds the dream and writes
+    a new rule (■ BlackAct, ◆ RedDeuteronomy).
+  - γ′ Ὁδοιπορικόν, Itinerary, 41 ns: back from the world's 40 underground stations (8 Taxons × 5 Classes) to the
+    leaf of the book, the dream carried alive in their skin.
+- **Ours: the verb.** `> seek <word>` or `/seek <word>` in the chat bar (`ChatFeed.run_verb`; never posted). A word or
+  a short phrase, 2–32 characters, case folded (`Seek.word_of`). It searches the room you are in (`ChatFeed.current`):
+  - a QING's room: from the territory's block;
+  - the Void: from `VOID_CHAT_FROM_BLOCK`.
+- **Praxis is the read** (`SeekRead`). The room's LogEvent lines, one `ChatLog.WINDOW` at a time, newest first, through
+  `Chain.logs.scan` (no batches; publicnode's 50,000-block cap is halved round), parsed by `ChatLog.parse_logs`. Only a
+  line's text is searched, not its speaker's name (names repeat).
+- **Poiesis is the rose.** Each line that says the word opens the next of her 64 petals, newest first (speaker, block,
+  tx). Past 64 lines the rest are counted, not shown ("the first 64 on her petals").
+- **What was not read is said** (`Seek.result_line`):
+  - "no line says 'X' in blocks A–B" only when every window was read;
+  - "searched blocks A–B: …; the rest —" when one failed (the search stops there);
+  - "'X': — (nothing could be read)" when none read.
+- **Odoiporikon is the climb.** Pick a line and "Carry it up": it climbs her 40 landings in `Seek.CARRY_S` (2.4 s; hers
+  is 41 ns), each landing a Taxon · Class pair (`Seek.carry_at`). The gates' lit order follows her 37 : 29 : 41
+  (`Seek.gate_at`). At the top:
+  - **Quote it.** The quote is "“…” — speaker, block N" (≤ 140 characters, `Seek.quote_of`). It goes into the chat bar,
+    and only you post it, by the full write path (simulate, sign, receipt, re-read).
+  - **Keep it.** The line goes in your pack, "this computer" (`WordBook.keep`; ≤ 40, one a landing; `Pack.local`'s
+    "Kept lines").
+- **The word book** (`WordBook`, `user://word_book.cfg`, one book per wallet, "guest" without one; tool runs keep it
+  in memory only):
+  - a word is CAUGHT when a seek finds it in a real room line (that line's QING, block, tx);
+  - WRITTEN when a line of yours that says it is read back after its receipt (`ChatFeed.posted`; once a tx);
+  - CARRIED when it is written in another QING than the one it was caught in.
+  - The pack shows "Word book · N words". Nothing in it is on chain or shared.
+- **Ours, said so:** the drawing (the shaft, the rose, the climb), the 2.4 s, the 140-character quote, the 40 kept lines.
+  Her rule's ■ BlackAct / ◆ RedDeuteronomy are not drawn: a found line writes no rule.
+- **Tools.** Shot: `--seek=<word> [--seek-pick=N --seek-carry]` with a territory or the Void (the real read).
+- **Tests.** `tests/test_seek.gd`, on `tests/golden/seek_room.json` (seven real room lines of QING 0x0a2f…2634; three
+  left out: links, a claim about a person).
+
+## 128. Life by your contracts (2026-12-09, WP 20.8)
+
+- **Hers:**
+  - **The instar ladder** (TSVOS Vol. 3 §12, "Post-Embryonic Metamorphosis (6 Instars 0x3F…)"). L1–L4 accrete her four
+    stellar holdings (Eris, Fomalhaute, Fornax, Tethys). L5 is the chrysalis, on `RING.Eta()`. L6 is the imago's eclosion,
+    on `META.Beat()` → `GWAT.Gwat()`.
+  - **The moult** (Vol. 13 §102.1, the Brooks-Dyar rule): each ecdysis grows the body 1.260×, and 1.26³ ≈ 2.
+  - **The brood** (Vol. 14, Chapter 115): eight specimens #28–#35, each with its contract, through her six stages
+    E0 180‰, E1 380‰, E2 620‰, E3 820‰, E4 950‰, E5 1000‰:
+
+    | # | Taxon | Contract |
+    |---|---|---|
+    | 28 | Atropa-Belladonna (shoots) | LAU |
+    | 29 | Mandragora-Vitis (shoots) | YUE |
+    | 30 | Bombyx silkworm | QING |
+    | 31 | Odonata nymph | GWAT |
+    | 32 | Myrmeleon antlion | LAU |
+    | 33 | Aurelia ephyra (`Larva`, §46) | YUE |
+    | 34 | Trochophore agent | QING |
+    | 35 | the crown of the 36th guardian | — |
+
+  - **The mineral cabinet** (Vol. 9, Leonhard 1826 *Oryktognosie*): Level 1 LAU Gypsspath/Selenit #19238969; Level 2 YUE
+    Zink-Vitriol #19238970; Level 3 QING Kupfer-Vitriol #19238971; Level 4 骨GWAT Eisen-Vitriol #19238972.
+- **`RING.Eta()`, measured 2026-12-09** (an eth_call, from = the wallet; nothing sent):
+  - It answers four uint256 (Phoebe, Iota, Chao, Charge): the test wallet's Chao is 18,916,093,888,260,111,307 (past
+    2⁶³), PP4000's owner's Iota is 8,635,206,191,383,425 with Chao 1 and Charge 1.
+  - A wallet with no LAU reverts `NotStarted(address)`.
+- **Ours: the insect** (`Instars`, `InstarRead`, drawn under the wagon in `WagonView`):
+  - Each sound wheel is a moult, and the stage counts them. The game's fourth wheel is qZů where she names Eris (the card
+    says so).
+  - A cracked wheel is a split shell, an off wheel a shell not grown, an unread wheel an outline (and the stage is then
+    "at least").
+  - The chrysalis needs all four wheels sound and `RING.Eta()` answering with Iota and Chao both non-zero. It is read only
+    then, at the wagon's block, and cached per wallet + block (a failed read is "unread", never "reverts").
+  - The imago needs the chrysalis and a Beat proven by its receipt (`MoveLog.beat`). `GWAT.Gwat()` is not deployed: said,
+    never drawn as done.
+  - The whole body grows ×1.26 a moult.
+- **Ours: the brood** (`Brood`, `BroodTile` on the identity card). Each member grows from one read, with its source and
+  block; unread = "—", never E0; a stopped scan is a floor:
+  - #28 the LAU's firsts (MoveLog: a room line, a Fuel, a fair round, Basilica, DO), one shoot each.
+  - #29 the DysnomiaTime days with a reaction of your YUE, on her ×4 steps (0, 1, 4, 16, 64, 256).
+  - #30 the QINGs your bars stand in, on doubling steps (0, 1, 2, 4, 8, 16).
+  - #31 is dark: GWAT is not deployed.
+  - #32 her 21 contracts' own tokens in your wallet (`PlayerState.SYSTEM`), on doubling steps.
+  - #33 your YUE's mints, the larva's own ladder (its stage equals `Larva.stage_for`).
+  - #34 your best run of days in a row, on doubling steps.
+  - #35, the crown, lights only when the six living members are read and all at E5 (a floor is not E5).
+- **Ours: the cabinet** (`MineralCabinet`, the tile's bottom row). The first three drawers light from your LAU, your YUE
+  and your first bar. The fourth says "GWAT not deployed". Unread = "—".
+- **Shots.** The insect: `--view=hud --open=beat --session=0x…`. The brood and cabinet: `--open=identity --session=0x…
+  --scroll=N`.
+- **Tests.** `tests/test_brood.gd`, on `tests/golden/instars.json` (three wallets' `RING.Eta()` answers as the node gave
+  them).
+
+## 129. The ATLAS's own suits (2026-12-09, WP 20.9)
+
+- **Hers** (The QFNs Book, Vol. I, "Canonical ATLAS Identifier Grammar":
+  `ATLAS_P{00..11}_{L0..L9}_{YI00..63}_{D1..D7}_{DomainStem}_{LispOp}_S{0001..5790}`). It is printed on every card, e.g.
+  `ATLAS_P00_L0_YI08_D2_Gurney_Vol1_CONS_S0001`. `tools/fet_atlas.py` now reads five more fields from the book (all 5,790
+  cards have all five; an identifier whose S number is not the card's own is not taken):
+  - `duality` D1–D7 and its `stem`, one stem per duality (826–828 cards each): D1 Perkins, D2 Gurney, D3 Armstrong,
+    D4 Wheatstone, D5 Saxton, D6 Ruthven, D7 Jannah. These are her seven engines (`EngineSim.ENGINES`, matched by name
+    or formula: `FetAtlas.engine_of`).
+  - `verb`, her LISP op: CAR 917, CDR 518, CONS 528, EVAL 940, APPLY 512, QUOTE 902, LAMBDA 530, DEFUN 943.
+  - `half`, from the 3AC wiring: WMQ(30 'a') Zorse or WMQ(32 'd') Turtle, 2,895 each.
+  - `guardian`, the guardian line's Japanese name. There are four, and they go with the four tubes (水位律動器 with TUP
+    6L6GC, 磁心再生機 with DUG 12AX7, 蒸気調圧弁 with TUN 6550, 憲法反射鏡 with DUS 12AU7). The 11 "FET GALVAN" tubes
+    are spread over all four.
+- **Ours: the ATLAS Duel's rules on them** (`atlas_duel.gd`):
+  - **Suits.** A card's duality is its engine. In a territory, the land's engine (`EngineSim.engine_for` its hexagram;
+    `FetAtlas.home_suit`) is the HOME suit: equal figures go to the home-suit card before the dice. Unread = no home suit.
+  - **Verbs.** Your card's verb acts when you play it:
+    - CAR reads her Rec by its first figure only (the stator), CDR by its last two (the rotor), on both cards (the wound
+      gap scales: 2 and 20);
+    - CONS pairs (a win takes two more cards and scores the round again);
+    - QUOTE freezes a lost round (no wound);
+    - EVAL, APPLY, LAMBDA and DEFUN are shown and do nothing here.
+  - **Halves.** You play her Zorse half (or your land's hexagram, as before); the ATLAS plays her Turtle half. Her Ssang
+    for two (Zorse 30 'a' vs Turtle 32 'd', Vol. I:319–335) stays in the backlog.
+  - A card's foot shows "D2 Gurney · CONS", with "HOME" on the land's suit.
+- **Tests.** `tests/test_fet_atlas.gd`: FET-0001 and FET-0002 as printed, the counts, the halves, the engines one to one,
+  and each verb's action on real cards.
+- **Shot.** `--scene=res://scenes/places/arcade_place.tscn --dive=atlas_duel --dive-phase=inside [--qing=0x…]`.
+
+## 130. Three of you, one errand (2026-12-09, WP 20.11)
+
+- **Hers.** Her "3-Kid Coop" (docs/DESIGN_SPINE_2026-12-07.md §3.2: three players, one shared task) and her rule "undo
+  isolated" (repro proof :1101, :1124: each user's undo touches only their own steps). From her email of 11 Nov 2026:
+  "pick stuff up in one room and put it down in another".
+- **Ours: the errand** (`Errand`, pure, `scripts/world/rooms/errand.gd`). A party of exactly three in a town (NetParty)
+  shares one errand. Every member works it out from what the server told them: SHA-256 of
+  "dysnomia-errand|<qing>|<party id>|<sorted wallets>" deals the three roles round the sorted members and picks:
+  - **the key**: cel k of this town (k = 1…8, a cel behind a plain verb, `TownFinds`). The step is the verb on the object
+    that hides it (`TownSearch._errand_key`), found now or before;
+  - **the lock**: a thing indoors that acts, in a place of the party's own QING that every town has: the Room's door or
+    cipher computer, the post office's boxes, the arcade's card table (`Errand.LOCKS`). Never the Void: its server room is
+    VOID's, so walking in ends the party. For the lock's holder the thing stays shut until the key is in; then her verb
+    there opens it and does what it always does (`PlaceSearch._errand_lock`);
+  - **the route**: four of the town's single objects in order (`ROUTE_POOL`), each within 6 m (the Heart ×2.4), the last
+    within 240 s of the first (this computer's clock; out of time, the walker's own steps go back and it starts again:
+    `TownSearch._errand_route`).
+- **Over the server** (SERVER.md §8f, feature "errand"): `C_PARTY_ERRAND` (82) `{op}` / `{undo: true}`, op names only.
+  The server keeps a step only if it is the sender's role's and in order (`Errand.may`). An undo takes back the sender's
+  own last step (`Errand.undo`): a lock opened stays open if the key is taken back, and the errand waits for the key
+  again. A change of members drops the steps. A step is a member's word, never proven, never a chain fact or a score.
+- **Seen.** The HUD tracker's gold line "◇ ERRAND · key ✓ · lock · · route 2/4 · you: the route · 3:12 left"
+  (`Errand.status_line`); `/errand` (every role in plain words, who holds it, what's done) and `/errand undo`; the bear
+  says each step ("The key is in: cel 4. The lock's holder can open her 704 boxes in the post office now."). At the end:
+  a party note under the bell (`Errand.done_note`, `Invites.add_note` kind "errand", no button) and the errand kept on
+  this computer (`user://errands.cfg`) for the Specimen Book's new page "◇ Errands" (where, your role, with whom, when).
+- **Her cels, put down** (`CelDrop`, pure; `CelMarks`): `> put cel 3 here` leaves a cel you hold where you stand, in the
+  town (from the Core) or in a place (its frame); `> take cel 3` (or `> take cel`, the nearest) picks it up within 3 m.
+  This computer only (`user://cel_drops.cfg`). A cel put down is out of your hands: a small gold card turns where it lies,
+  the pack says where ("cel 3 · Chironex (put down in the arcade of …)"), and "use cel 3 on …" waits until you take it.
+  "Cel 3" means this town's first, else the first held. In a territory the chat bar then opens in SAY with the free line
+  "📦 left cel 3 · Chironex here"; you send it or not (it never posts on chain by itself).
+- **Tests.** `tests/test_errand.gd`: the roles (each once, the same in any order, none for two or four), plans that stand
+  on what every town has (24 seeds), who may take which step, the server's book (role, order, undo isolated, a leave
+  starts over), a whole errand over the wire (garbage ops dropped), the kept record once per party, and the cel's words,
+  pick, put, reach and record.
+- **Shots.** `--qing=0x… --session=0x… --errand=key,r1,r2 [--cel-drop]` (a PREVIEW party of three: members nobody owns;
+  nothing sent or stored); `--book=errands`.
+
+## 131. Her acronym game (2026-12-09, WP 20.16)
+
+- **Hers.** Her libStrings (`Contracts.STRINGS` 0x4ab8…1068 = `VOID.GetLibraryAddress("strings")`, read 2026-12-09) has
+  `RandomAcronym(uint8 MaxLength)` (0x7dbbd60f: capital letters drawn from MATH's random sequence) and
+  `CheckAcronym(string acronym, string phrase)` (0x01158b0c, view: do the phrase's words spell it). Her Nym (SOUL-ATROPA.md
+  §VI, "domain/old"): "A 2-6 Letter Acronym … Each Round Will Last For 10 Minutes", with NYM payouts and votes.
+- **What the node says.** RandomAcronym is not a view: sent, it would move the shared random sequence and mint MATH. As an
+  `eth_call` at a block it answers the same letters for every caller (three wallets at three blocks). It deals **2 to
+  MaxLength − 1** letters, never MaxLength: sampled at 24 round blocks, MaxLength 3 gave only 2, 4 gave 2–3, 6 gave 2–5 and 7
+  gave 2–6. So the game asks for **7** (`Nym.MAX_LENGTH`) to deal her Nym's 2–6. MaxLength < 3 reverts `MinimumLength3()`
+  (0x9564899b). CheckAcronym splits on single spaces (a double, leading or trailing space is an empty word: false), wants one
+  word per letter, and compares first BYTES without ASCII case: "We Often Use Very Good" spells WOUVG, punctuation after a
+  word's first letter is fine ("apples!"), a tab is not a space, and "É" is two bytes (21 cases in `tests/golden/nym.json`).
+- **Ours** (`Nym`, pure; `NymRead`; `NymPanel`):
+  - A round is 60 blocks (≈ her 10 minutes) from a multiple of 60. Its letters are `RandomAcronym(7)` read as a call AT the
+    round's block, so everyone has the same letters and nothing is sent; cached per round (a block's answer never changes).
+  - An answer is the room line `🔤 nym <round block> <phrase>`, posted through the chat bar's own write path (simulate →
+    sign → receipt). It counts for the round when it was written in blocks round + 1 … round + 60. The first per speaker and
+    phrase is kept.
+  - Every client referees every answer with her `CheckAcronym(letters, phrase)` (one Multicall3 call at the head): ✓ her
+    contract said true, ✗ false, "—" unread (never ✗). The first ✓ of a round is marked ★ first (ours). Until the room's
+    lines are read back to the round's first block (`Nym.covered`: the feed's scan start, or a capped history whose oldest
+    line is older), the board says "—", never "none yet".
+  - `Nym.fits` mirrors her rule (it agrees with her on all 21 recorded cases) only for the panel's hint and the chat verb's
+    refusal of a draft that can't fit; it never judges a posted line.
+  - Nothing is paid or minted: her NYM payouts and votes are not here.
+- **Where.** `/nym` in the chat bar opens the round over the room you are in (anywhere with a room: a territory, the Void,
+  the places); `/nym Big Old Wolf` posts an answer for this round once its letters are read (unread letters open the panel
+  with your phrase waiting; a phrase that can't fit is refused with the mirror's reason; a round that is over is refused).
+  The console's row "Nym, her acronym game" walks you to the Room's door at the Core and opens it.
+- **Tests.** `tests/test_nym.gd` on `tests/golden/nym.json`: the letters at three round blocks (MaxLength 7, three callers),
+  the length sample, `MinimumLength3`, her referee's 21 answers with the mirror agreeing on each, rounds, the line and its
+  parse, the board, and the board waiting for the room's lines.
+- **Shot.** `--scene=res://scenes/territory/territory_v2.tscn --qing=0x… --session=0x… --nym[=<draft>]` (real reads: the round's
+  letters and the room's answers; the draft is typed, never posted).
+
+## 132. Small truths (2026-12-09, WP 20.12)
+
+- **Her red foils, home bank** (`QfnAnatomy.FOILS`). Her Basel atlas (folios 5–6) has no bank-by-bank table for her four
+  red foils, but gives each a morphology line of four like parts and a home bank: Myxobolus "4 polar capsules, West
+  CELERITAS", Syringammina "4 stercome conduits, East SPATIUM", Nanomia "4 radial canals, South PONDUS", Mnemiopsis
+  "4 ciliated balancers, North ACTIO". Each home bank is the side `QfnPackage.PACKAGES` already gave the foil, and her
+  Latin word is that bank's own (`BANKS.props`). `QfnAnatomy.at` gives the parts on the home side only; the gate there
+  reads "her Myxobolus: 4 polar capsules (her home bank, CELERITAS)"; the Inspector cites the atlas. The site's
+  `lib/qfn-anatomy.js` holds the same (`foil`, `at`), and /identity and /package say it.
+- **Her Velella's pads** (`QfnAnatomy.PADS`, `pad`). Her Akiko/4 table names her Velella's four nacre contact pads by
+  layer: Space 1 LAU "Umbo Hinge", 2 QING "Pallial Meniscus", 3 YUE "Adductor Myostracum", 4 GWAT "Ventral Commissure".
+  The same table gives QING the slope 22,528 and YUE 42,768, the reverse of her QFN.md, which the gates follow (§38,
+  DESIGN_GAPS §6), so each pad goes with its LAYER: west (LAU), south (QING), east (YUE), north (GWAT). The pairing by
+  layer is our reading, said so on the Inspector and the site's /package. Only a Velella's gates show them.
+- **Her count on the chip creatures** (`OrganismSignature`). Her atlas, her plates and the land draw Myxobolus with four
+  polar capsules; the chip creature had the living spore's two. It now carries her four (the TRAIT line says "four", the
+  header says the living spore has two). Her Mnemiopsis has four ciliated balancers round the statolith (living comb
+  jellies have four too): drawn on top; its eight comb rows are the living animal's and stay.
+- **Her 64** (`HexagramInlay`, under the Heart on the Room's floor). Her Vol. I: "each of the 64 micro-balls maps 1-to-1
+  to a canonical YI Hexagram". An 8 × 8 inlay of micro-balls in the territory's laminate; this land's hexagram
+  (Entropy mod 64) the one lit. Ours: the layout (a row per upper trigram north to south, a column per lower trigram
+  west to east, her Fu Xi order: #0 Qian over Qian north-west, #63 Kun over Kun south-east), the place, the look.
+  Unread: none lit, "HER 64 · —". The plaza's ontogeny grid is not used: at most tiers it isn't 8 × 8, and a quarter of
+  its 64 places stand under the room, the wells and the pads.
+- **A Capital's planetary ring** (`HeartOrrery.PLANET_R`, `_build_planet`). Her Stage VI is the "Planetary Atoll"
+  (`HexagramLines.STAGES[5]`). At Capital, five faint hairline ringlets (6.0–7.2 m, out past the sixth ring) lie round
+  the orrery, tilted, turning slowly. Hairlines, never a flat sheet (§59).
+- **Her 22 shrutis** (`Edo22.SHRUTI`, `NOTCH`, `shruti`). Her Vol. 6 §39.1 names the 22 EDO-22 detents, s = 0 "Tivra" …
+  s = 21 "Kshobhini", each with an Ogham notch (20 Feda + 2 Forfeda, by NAME: Beith … Ór; her table spells Duir and Ur
+  where `Qingdom.OGHAM` has Dair and Úr). The territory card's EDO strip writes this land's under its framed cell: "EDO-22
+  · 2 · her shruti Manda · Ogham Fearn" (the longest wording that fits the card); the tooltip says where it comes from.
+- **Tests.** `tests/test_small_truths.gd` (the foils against the package table and the banks, her pads by layer, her
+  counts, the 64 one-to-one with her trigrams, the planetary ring's place, the 22 names); `tests/test_qfn_anatomy.gd`
+  now expects the foils' home banks.
+- **Shots.** `--view=package --qing=<a Velella>` (the gates' pads), `--view=heart` (her 64 under the Heart; at a Capital
+  the planetary ring), `--view=hud` (the card's shruti line).
+
+## 133. The next rising (2026-12-09, WP 21.1)
+
+The game's motive (docs/DESIGN_SEASONS_2026-12-09.md): raise your town. Before this, the maths existed
+(`PlayLoop.tier_goal`, `Opportunities`) but showed only as the tracker's third goal line. Today HoneyPot is 9 Su from a
+Town, and nothing said so where a player looks.
+
+- **`TownRise`** (`scripts/state/town_rise.gd`, pure, BigInt). `of(total, omega)` gives `{state, tier, next, threshold,
+  gap, omega, su, total}`:
+  - `state`: "unread" (total or Ω not read; a known gap with Ω unread is still unread), "top" (a Capital), "no_fuel"
+    (Ω = 0) or "ok".
+  - `su` = ⌈gap ÷ Ω⌉.
+  - Other functions:
+    - `su_with(r, extra)` and `fuel_for(r, su)`: the Ω that brings the rising within N Su (+k Ω costs k × Entropy wei of
+      Fornax; for WP 21.5).
+    - `crossed(before, after)`: the tier risen to, or -1 (for WP 21.3).
+    - `line` / `detail` / `sign_line` / `gives` / `compass_mark`.
+  - The chain facts behind it: a Su adds Ω = ⌊Fornax(QING) ÷ Entropy⌋ to the town's Hypobar, the same for everyone
+    (§4). Bars only grow. The total is Σ YUE.Bar(QING).Hypobar over known players, a floor. Tiers: Outpost 1,
+    Settlement 10⁴, Town 10⁶, City 10⁸, Capital 10⁹ (`Development.TIERS`).
+- **Where it shows.** Four places, all territory state, the same for every viewer:
+  - **Top of the tracker.** "▲ HoneyPot rises to a Town in 9 Su", warm gold. Pale orange when it needs fuel: "Qingston
+    needs fuel to rise to a City". Muted when unread: "…: next rising —".
+    - It is PlayLoop's "tier" goal, which `ActTracker._show_rise` lifts out of the goal list.
+    - It is never trimmed. It stays when the tracker is folded or the HUD is compact.
+    - The tooltip gives the numbers, their source, what the next tier builds (`gives`) and the tier table.
+  - **Under the Heart.** `TerritoryCore.set_rising`, two Label3D at `RISE_Y` 8.4 m. The title is `sign_title`
+    ("▲ RISES TO A TOWN IN 9 SU", 80 px): short enough to fit over the Room, and big enough that `LegibleLabels` keeps it
+    to ≈ 53 m (at 40 px it ended at 30 m). Under it, `sign_line` with its block ("555,211 Hypobar to go · Ω 63,372 a Su ·
+    block …", 26 px, read up close). The town's name is on the Room's own sign below.
+  - **On the compass.** "CORE ▲9" (`compass_mark`; "▲" alone past 999 Su, nothing at no fuel or the top). `/go core`
+    matches the place name's first word.
+  - **On the HUD card.** The TIER row uses the same maths.
+- **No second reader.** `TerritoryState` already reads Ω and the board in one Multicall at one block every ~10 s, and
+  `territory_v2._show_rising` runs on its `changed`. Other towns' risings (the season, fuel, the stuck list) come from
+  `Opportunities` in 21.4–21.5.
+- **Tests.** `tests/test_town_rise.gd`: HoneyPot 9 Su; Qingston no fuel; a Capital; Illinois Coin's fuel; Wild → an
+  Outpost; crossed; the sign and the compass. `tests/test_play_loop.gd`: the goal's line, detail, state and name.
+- **Shot.** `--qing=0x400b55bd0859954d673aba0f5e350d78d8a885ac` (HoneyPot, the player's view) and `--view=core`.
+
+## 134. Stoke (2026-12-09, WP 21.2)
+
+N Su at one QING in one signature, so a town's rising is reachable in one move: HoneyPot's 9 Su to a Town is one
+"Sign 9 Su".
+
+- **Checked on chain (2026-12-09, HoneyPot, the test wallet, eth_call/eth_estimateGas only):**
+  - A Su through Multicall3 credits tx.origin. The signer's bars grow and each Su's YUE reaction goes YUE → their wallet.
+  - In one batch each Su adds exactly Ω to Hypobar (9 in a row: 63,372 each). Epibar differs from one Su to the next.
+  - Gas: one Su sent alone ≈ 823k. Through Multicall3 ≈ 841k for the first and ≈ 457k for each one after (warm
+    storage): 5 ≈ 2.67M, 9 ≈ 4.49M, 25 ≈ 11.8M, under the block's 45M.
+- **`Stoke`** (`scripts/state/stoke.gd`, pure; `MAX` 25):
+  - `tx(qing, n)`: Multicall3 `aggregate3` of `CHEON.Su(qing)` n times, allowFailure false.
+  - `verify(to, data, qing, n)`: to Multicall3; one canonical batch; ≤ MAX calls; each one CHEON, exactly
+    `Su(qing)`, allowFailure false; the count asked for.
+  - `su_of(to, input)`: {qing, n} from a plain Su or a stoke. `TowerEtch.su_qing` uses it, so a stoke counts as a Su
+    here.
+  - `choices(rise, town, me)`: which N to offer.
+    - The rising, when it is 2…25 Su.
+    - Passing the player above you, when that is 2…25 Su.
+    - Equal N's merge ("… rises to a Town · you pass #1 here").
+    - Otherwise 5 Su, when the town is read and a Su adds something. No fuel or unread: nothing.
+  - `reactions(receipt, yue, wallet)`: the receipt's Transfer YUE → wallet emitted by your YUE, one a Su (§87).
+  - `outcome(return_data, …)`: the simulation's last Su return; one failed call means no outcome.
+- **`Multicall.decode_calls(data)`**: an aggregate3's calls, or [] unless the data is their one canonical encoding
+  (decoded, re-encoded, compared).
+- **`Wallet.call_refusal`** now checks every call inside an aggregate3 (SECURITY_AUDIT.md "Batches and the stoke"). A
+  batch that is not canonical is refused, and so is a batch inside a batch.
+- **`Moves.stoke_preview(wallet, yue, qing, n, rise)`**: Bar(qing) and the batch in one Multicall from the wallet at one
+  block. Multicall3 calls itself, and CHEON still sees tx.origin = the wallet.
+  - Lines: +Hypobar (N × Ω), +Epibar (from the simulation), +N YUE, your bars after, the town's total before → after
+    (and "rises to a Town" when `TownRise.crossed` says so), gas.
+  - Multicall3 hides the inner revert ("call failed"), so a failed stoke runs one Su's simulation to name the reason.
+- **`CoreActions.open_stoke(n)` / `_do_stoke`**:
+  - The Su panel's second button, "Stoke ×9: HoneyPot QING rises to a Town", opens it. So do `/su 9` and `/stoke 9`
+    (an alias of su; RoomVerbs keeps six verbs a place). The stoke panel's second button offers the other choice.
+  - `Stoke.verify` runs again just before `Wallet.send`. Then `tx_mismatch` on the mined transaction, the receipt's
+    YUE reactions counted against N (a different count turns the status gold, never hidden), and the bars re-read at
+    the receipt's block.
+  - It emits `su_measured` like a Su, so the celebrations, the activity feed and the journey's stamp are the same.
+- **Tests.** `tests/test_stoke.gd`: the batch, every refusal, `su_of` and the tower etching, the choices, the reactions,
+  the outcome, and the wallet's batch check.
+- **Shots.** `--view=hud --open=su|stoke --session=0x… --qing=0x…` (a preview: simulated, nothing signed).
+
+
+## 135. The rising (2026-12-09, WP 21.3)
+
+A town's history is in the chain, not only in what this computer happened to see.
+
+- **Bars only grow, so a town's total over a fixed set of players never falls.** The first block where it reached a
+  tier's line is found exactly by halving a block range: about 25 reads at past blocks from `Risings.LOW_BLOCK`
+  (17,000,000, before PulseChain's fork), fewer from the tier below's block. The block's own transactions then name
+  the Su that did it: a plain `CHEON.Su(q)` or a stoke (`Stoke.su_of`), from a known player.
+  - Checked 2026-12-09 twice, by a Python bisect and by `tools/live_risings.gd`. HoneyPot reached Outpost at block
+    26,906,059 and Settlement at block 26,913,426 (1,185 → 64,557: one Su of Ω 63,372), both by 0xb15c…9cd99 (tx
+    0xe6b0…6b76 for Settlement). 28 s for both.
+- **`Risings`** (`scripts/state/risings.gd`, pure):
+  - `mid`, `missing`, `threshold`.
+  - `su_in(txs, qing, known)`: the block's Su at this QING from known players.
+  - `record`: the first one named, others counted ("+1 in the same block"). No known player's Su gives "raiser —".
+  - `line` (the plaque) and `moment` (the banner: "HONEYPOT QING ROSE TO A TOWN" / "block … · by you").
+  - The book: `user://risings.cfg`, a section per QING. Mined history never changes, so a found rising is kept for good.
+- **`RisingRead`** (`scripts/state/rising_read.gd`):
+  - `total_at(calls, block)`: one Multicall of every known player's `YUE.Bar(q)` at that block. A YUE with no code yet
+    answers empty, which is 0: it had no bar then. A revert or a failed chunk is null, never 0.
+  - `fill(qing, total_now, head, players, book, floor_block, book_path)`: halves for each missing tier, reads
+    `eth_getBlockByNumber(full)`, keeps each rising.
+  - It stops at the first failed read and keeps nothing half-found. If the floor block was already past the line, it
+    starts again from `LOW_BLOCK`.
+- **In the town** (`territory_v2._show_rising` → `_find_risings`):
+  - The first live read of a visit fills the book in the background and draws the plaque (`TerritoryCore.set_plaque`:
+    "RISINGS" and one `Risings.line` a tier). It is a fixed sign on the wall panel right of the Room's door
+    (`PLAQUE_DEG` 54°). Raisers' chain names come from `Net.names`, and the plaque is redrawn when one resolves.
+  - A tier crossed between two live reads (`TownRise.crossed`) is the moment. The fill from the earlier read's block
+    finds its block and raiser. Then `hud.celebrate("… ROSE TO A TOWN", "block … · by you|<name>")`, the Heart's pulse
+    and cascade, and the cue "rising".
+  - If the reads fail, the banner says "between blocks A and B · raiser —": a crossing seen between two live reads is
+    itself a fact.
+  - A crossing seen while the book is still filling waits its turn (`_risings_pending`).
+  - The rebuild at the new tier was already there (`_set_development` on the live total).
+- **The shipped risings** (added 2026-12-09): `tools/update_risings.gd` writes `assets/data/risings.json`, every measured
+  town's risings (DevelopmentSnapshot's towns) found the same way, with the block and the known players it was read over.
+  - `Risings.load_book(q)` starts from it (`Risings.shipped`, checked record by record by `parse_shipped`/`valid`), so the
+    plaque shows a town's history on arrival; the town's own read still fills a tier crossed since. A tool's
+    throwaway book (any other path) never starts from it.
+  - Reads at past blocks need an archive node. `rpc.pulsechain.com` keeps old state; when it answers 503 the client fails
+    over to publicnode, which refused the reads at block 17,000,000 (2026-12-09). The tool puts the endpoint back before
+    each try, tries a town 3 times 20 s apart, and keeps the rows the file already had for a town that fails.
+  - The game had the same trap: after a failover `Rpc` stayed on the fallback for the session, so the season's and the
+    risings' past-block reads were "—" until a restart. It now tries its home node again `HOME_RETRY_MS` (60 s) after a
+    failover (the home = the node in use before it; `reset_home()` on Settings → Apply).
+  - Found by that run: a block with a contract creation (its `to` is null) broke `Risings.su_in` (`String(null)`); it is
+    read with `str` now, in the game too.
+- **Su through a contract** (2026-12-09): 33 of the first 56 risings found had no raiser, because the Su was made through
+  a contract of the player's own: about ten batchers (e.g. RatKing's City, Capital and Town: `0x93c5dc5a(qing, 20)` from
+  0x530c…f95f, 20 Su and 180 logs a call), a Multicall3 larger than our stoke, and one constructor. Su reads tx.origin,
+  so the bars are the sender's. A Su's receipt never names its QING (none of its 180 logs does).
+  - `Risings.relayed_candidates` (a known player's transaction naming the QING in its calldata, when the block has no
+    direct Su) + `Risings.relayed` (its receipt holds the sender's YUE reactions, `Stoke.reactions`, one a Su; a failed
+    transaction none) → `RisingRead._relayed`. RatKing's five risings now all name 0x530c…f95f (live check 2026-12-09).
+  - The shipped file (block 28,266,148, 57 known players): 28 towns, 56 risings, 8 still "raiser —"; Qingston and
+    0xb0ba…53c6e1 failed on the node twice and are not in it (their towns read their own).
+  - The tower etch (§87) uses the same evidence: a reaction through a contract whose calldata names exactly ONE registered
+    QING (`TowerEtch.named_qing`) is a Su there; none or several stay unknown. CHOA.Play takes a LAU, never a QING.
+- **Wall signs fit their lines** (`TerritoryCore.sign_height`): the plaque's slab is as tall as its lines; the season's
+  board stops at `SIGN_SIZE`.
+- **Tests.** `tests/test_risings.gd`: the halving (HoneyPot's block in ≤ 25 reads), missing tiers and lines, the
+  block's Su (a stoke counts, an unknown player's doesn't), the plaque line, the moment's words, the book.
+- **Check.** `tools/live_risings.gd [-- --qing=0x…]` (read-only, a throwaway book). **Shots:** `--view=plaque`,
+  `--view=rising` (the plaza facing the door), `--rising-replay` (the latest real rising's moment again, marked
+  "replay").
+
+## 136. The season (2026-12-09, WP 21.4)
+
+A town has other towns to beat, over days: the season's race, read from the chain, the same for everyone.
+
+- **A town's Motivation this season** is the Hypobar its known players gained since the season's first block (her word
+  for Hypobar, TSVOS Vol. 5 Plate VI; `Season`: 100,000 blocks). Both ends are read at their blocks over the SAME
+  players, so the gain is never a new player's whole bar. Bars only grow, so it is never negative. Nothing is awarded on
+  chain and nothing resets: the standings are read, and the words "won" and "pennant" are ours.
+  - Measured 2026-12-09 (season 282 from block 28,200,000, read at 28,265,430): RatKing +4,378,170, Zürich +406,245,
+    TehSun +51,234, Illinois Coin +52, every other town 0. Season 281 (from 28,100,000): TehSunFlowrScioety +307,404,
+    Zürich +135,415, cryptosurf +10. So TehSun flies season 281's pennant.
+- **`SeasonRace`** (`scripts/state/season_race.gd`, pure):
+  - `rows(towns, before, after)`: most gained first; rank 1… for a town that gained, 0 for none; unread rows last
+    with `gained` null (never 0).
+  - `line` ("#1 RatKing QING +4,378,170", "— Wild QING +0", "· X —"), `short_name` (the wall's board trims names to 22).
+  - `board(rows, here, n)`: the top n, then "HERE …" when this town isn't among them. `neighbours(rows, sides)`: one
+    line per border side in N, E, S, W order.
+  - `winner(rows)`, `share(mine_before, mine_after, gained)` in per mille, `share_text`, `title(head, name)` (days left
+    at ≈ 10 s a block: an estimate, said with "≈").
+- **`SeasonRaceRead`** (`scripts/state/season_race_read.gd`):
+  - Every town in `DevelopmentSnapshot.addresses()` plus the ones asked for (the town you stand in and its four
+    neighbours), each a total of `YUE.Bar(q).Hypobar` over `Players.all()` with a YUE. 30 towns × 57 players is ~1,710
+    calls a block, six Multicall3 chunks.
+  - Three blocks: the last season's first, this season's first, now. A past block's totals never change, so they are
+    kept per (block, player list) and only a town unread there is read again. Now is read again at most every
+    `CACHE_S` (300 s); `fresh()`.
+  - A town with any failed call at a block is unread there. A YUE with no code yet at that block answers empty: no
+    bar then (0).
+  - The seasons' names come from their first blocks' hashes (`Season.name_of`, kept in `Season.names`).
+  - `mine(yue, qing, start, head)`: your own bar here at both ends, for your share.
+  - The known players are a floor (`Players`): the board says "N towns · M known players".
+- **In the town** (`territory_v2._show_season`, from `_show_rising` once a visit and every `CACHE_S`):
+  - The season board (`TerritoryCore.set_season_board`): a fixed sign on the wall panel left of the Room's door
+    (`SEASON_DEG` 126°, mirroring the risings plaque). It shows the title (season, name, ≈ days left), the top five,
+    HERE, "YOURS: x% of it" (your wallet's YUE only), NEIGHBOURS, LAST SEASON's leader, and the read's block.
+  - The pennant (`TerritoryCore.set_pennant`): only on the town that led the ended season. A pole on the Room's back
+    panels, a lit pennant in the rising's gold (not a flat unshaded sheet), and "WON season 281 · <name>" at 48 px.
+- **The front door** (`_refresh_race`): THE SEASON under TALKING NOW. The title, the top three with Go (a warp), and last
+  season's leader. A failed read is "—"; none gained is "no town has gained yet this season: one Su starts it". It
+  refreshes only when `SeasonRaceRead.fresh()` is false.
+- **Not the same as WP 15.8's `SeasonBoard`**, which cuts the room boards' game rounds by season and flies pennants on
+  the winning players' towers. This race is towns, by bars.
+- **Tests.** `tests/test_season_race.gd`: the standings with the measured gains, no gain and unread, the board and HERE,
+  last season's winner, your share, the title, the neighbours and trimmed names.
+- **Shots.** `--view=season` (the board), `--view=pennant` (at TehSunFlowrScioety
+  0x2b78b345880807ac9be28c1309ab55d6fa8796de), the front door `--scroll=N` for THE SEASON.
+- **Unread is never "no gain"** (fixed 2026-12-09, `SeasonRace.none_line`): with every town unread (the past blocks
+  refused by a fallback node), the front door said "no town has gained yet this season". Now: "— (no town could be read
+  at the season's blocks)", or "no town read has gained yet this season (N unread: —)" when some were read; the plain
+  words (and "one Su starts it") only when every town was read. The board's and LAST SEASON's lines use it too.
+- **The site shows the same race** (entropy-ai-pulse, 2026-12-09): `GET /api/season` (`api/season.js`) and the board
+  on `/territories` (#season); `/download`'s live strip names the leader. Its rules are `lib/season-race.js`, a port of
+  `SeasonRace.rows`/`line`/`none_line` and `Season.name_of` (DeepField's mix, salts 31/32); its test pins seasons 281
+  and 282 to the game's names (Keen Ember, Keen Cycle). Its players are the site's (`api/lib/players.js`: the shipped
+  list plus every YUE that received a Su or chat transfer since), a superset of the game's `Players`, so its totals can
+  be a little higher; both are floors. It reads only the pairs with a Hypobar now (bars only grow), each end at its own
+  block (`chain.aggregate({block, settle})`); a refused chunk leaves its towns unread (null), never 0. Read 2026-12-09
+  at block 28,267,259: RatKing +4,378,170, Zürich +444,935, TehSunFlowrScioety +51,234, Illinois Coin +52; last
+  season TehSunFlowrScioety +307,404. A change to the game's rules goes into both files.
+
+## 137. Fuel the town (2026-12-09, WP 21.5)
+
+Fuel is offered in what it buys: Su to the town's next rising.
+
+- **A small lift often buys nothing.** HoneyPot on 2026-12-09 (block 28,265,767): Entropy 16,080,655,927,884 wei, the QING
+  holds 1.01906936 Fornax, Ω 63,372, 555,211 Hypobar to a Town. +1 Ω and +5 Ω both leave it at 9 Su. One Su fewer (8)
+  needs Ω 69,402: +6,030 Ω, 0.0969… Fornax. One Su needs +491,839 Ω, 7.909… Fornax.
+  - Qingston (Ω 0, 46,832,361 to a City, Entropy 254,462,331,688,392): one stoke (25 Su) needs +1,873,295 Ω, 476.68…
+    Fornax.
+- **`FuelOffer`** (`scripts/state/fuel_offer.gd`, pure):
+  - `fornax_for(fq, E, extra)` = extra × E − (fq mod E): the exact amount (one wei less lands a Ω lower; tested).
+  - `offers(rise, fq, E)`, most Su first. At Ω 0 or past one stoke: "one stoke" (`Stoke.MAX`), then "one Su". From 2 to 25
+    Su: "one Su fewer", then "one Su". One Su away, the top, unread or no Entropy: none.
+  - `line` ("8 Su to a Town (one Su fewer): +6,030 Ω · 0.0969 Fornax · its owners can withdraw it": the owner's right on
+    the same line), `button`, `lift_line` ("+1 Ω: still 9 Su").
+  - `stuck(towns, omegas)`: towns with bars whose Ω is read 0, closest to rising first. An unread Ω is never called stuck.
+    `stuck_line`.
+- **The fuel panel** (`VenueActions.open_fuel`): Ω now, the next rising, what +1 and +5 Ω do, the offers, your Fornax, and
+  the gift-not-deposit line. Its buttons are the two offers, or else +1 / +5 Ω as before.
+  - Short of Fornax, the second button is "Buy Fornax at the Swap Hall…" (`swap_opener` → `ReactorMoves.open_swap(…,
+    "fornax", exchanges)`).
+  - After the receipt it says Ω before → after and the rising's Su before → after, then re-reads.
+  - Every write as before: simulate the transfer from the wallet → sign → receipt → `balanceOf(QING)` at its block.
+- **Ways in:** the well (Use), `/fuel` (`RoomVerbs.TYPED`: typed verbs that parse and are listed by `help` but are not on
+  the HUD's six-verb line), and a click on the tracker's ▲ line (`ActTracker.rise_pressed` →
+  `territory_v2._on_rise_pressed`). The click stokes the town (`open_stoke(min(su, 25))`, or one Su) or fuels it at Ω 0.
+- **The front door's NEEDS FUEL** (`_refresh_stuck`), under THE SEASON: the stuck towns from the development snapshot's
+  Hypobar and `FurnaceMap`'s Ω (both blocks in the tooltip), three rows with Go. Nothing is shown when no town is stuck.
+- **Tests.** `tests/test_fuel_offer.gd`: HoneyPot's lifts and offers with the exact wei, Qingston's one stoke, none when
+  one Su raises it or a read is missing, two Su away, the stuck list.
+
+## 138. The first hour points at one goal (2026-12-09, WP 21.7)
+
+After the beginning, the first thing the game asks is to raise a town.
+
+- **`TownRise.closest(towns, omegas)`** (pure): the towns a Su can raise (state "ok"), fewest Su first. A stuck town (Ω 0)
+  or an unread one is never "close". Towns come from the development snapshot's Hypobar, Ω from `FurnaceMap`'s read
+  (`front_door._snapshot_towns`).
+  - 2026-12-09: Misteri Tal-Ferħ, 7,660 Hypobar, Ω 383, is 7 Su from a Settlement. HoneyPot is 9 from a Town.
+- **Explore** (`LivelyPick.pick(…, rising)`) goes, in order:
+  - to the QING with the most players online;
+  - then to the town closest to rising ("rises to a Settlement in 7 Su");
+  - then to the last room line on chain;
+  - then to a developed town.
+  - The sky's QING no longer overrides a rising pick.
+- **NEXT** (`front_door._refresh_next`) changes once the qingdom is open (the beginning levels done). It shows "RAISE A TOWN ·
+  <name>":
+  - The town is your Continue town when a Su raises it, else the closest (`_raise_target`).
+  - The line is `TownRise.line`, then "a Su there adds Ω to the town and to your own bar there; stoke it in one signature".
+  - The next move level follows as "After that, the next level: …".
+  - "Go to <town>" warps there; "Levels…" keeps the ladder.
+  - NEXT is drawn again once FurnaceMap is read (`_next_args`). Until then, and when no town is close, it shows the
+    level ladder as before.
+- **The first landing's pylon card** names the goal without numbers: "the town and your bar here grow, and enough Su
+  raises the town (the ▲ line says how many)". It stays under 200 characters (one card, one breath).
+- The town's own top line, the tracker's ▲, was already there (WP 21.1).
+- **Tests.** `tests/test_town_rise.gd` `test_closest_to_rising_and_explore_goes_there`. The others still hold: players online
+  first, the Wire next when nothing is close (`test_wire.gd`, `test_front_door_picks.gd`).
+
+## 139. Crowns up front (2026-12-09, WP 21.6)
+
+Something to defend: each crown you hold, and the Su it would take to lose it.
+
+- **A crown** is the top Hypobar at a town among the known players (a floor). The threat is the Su the runner-up needs to
+  pass: ⌈(leader − runner-up + 1) ÷ Ω⌉ (`Opportunities.su_to_pass`), because a Su adds Ω to whoever sends it.
+  - At Ω 0 no Su passes anyone, so the crown holds until the town is fuelled.
+  - With no runner-up, the threat is a newcomer starting from 0.
+  - A failed read of anyone's bar there makes the runner-up unread ("—"), never 0.
+- **`Crowns`** (`scripts/state/crowns.gd`, pure): `threat(leader, runner, Ω)` → {ok, su} | no_fuel | unread; `tower_line`
+  ("♛ CROWN · a rival needs 2 Su"); `rows(Session.crowns, omegas, names)` (most threatened first: by Su, then Ω 0, then
+  unread); `hud_line` ("♛ Your crown at B QING: a rival needs 1 Su" / "♛ 4 crowns · nearest threat: B QING, 1 Su");
+  `row_line` (the tooltip).
+- **`Session.crowns`**: address → {mine, runner, runner_wallet}, kept by the same Multicall that finds `leading` (your bars
+  against every known player's at up to 25 of your towns, at `bars_block`).
+- **On the crowned tower** (`BarColumns.set_crown_line`, from `territory_v2` after `update_board`): the leader's tag gets the
+  `tower_line` from this town's board and Ω. It is territory state, the same for every viewer.
+- **On your HUD** (`ActTracker.set_crowns`, from `territory_v2._show_crowns`): the ♛ line under the ▲ line, kept when the
+  tracker is folded. Every crown is in the tooltip, with both blocks.
+  - It is drawn again when your bars are re-read, or every 120 s (FurnaceMap's read).
+  - A lost crown was already an alert (`Alerts`, "LEAD LOST" ticker).
+- The town's own crown goal ("You hold the crown · a rival needs N Su", PlayLoop) stays on the tracker's goals for the town
+  you stand in.
+- **Tests.** `tests/test_crowns.gd`: the threat with and without a runner-up, Ω 0 and unread, the rows' order and the HUD
+  lines.
+
+
+## 140. The exhibits folded (2026-12-09, WP 21.8)
+
+A HUD that points one way: the rising, the season and your crowns stay; her plate's forms fold behind one line.
+
+- **The territory card** (`TerritoryCard`): her plate's forms (the habitat and climate, the QFN package line, the four
+  quarters, the EDO-22 strip, her six lines, the ENTROPY and MAP rows) are now in one box behind a clickable line,
+  "▸ her plate: land, package, six lines" (its tooltip names them all). Folded is the default.
+  - Open or folded is kept on this computer (`user://hud.cfg`, `[card] exhibits_open`). `set_exhibits_open(on, save)`.
+  - Nothing is deleted. The same forms are in the Inspector (H), the Field, the Specimen Book and the Heart.
+  - Shots that need them open: `--card-plate`.
+- **The SEASON row** (`HudV2.set_season`, `HudV2.season_fact(r, here)`): under the tier rows, this town's place and gain
+  this season and the days left ("#1 · +4,378,170 · ≈ 4.0 days left"; "+0 here · ≈ …" when it gained nothing), from the
+  same `SeasonRaceRead` as the Core's board (WP 21.4). An unread race is "—" (unavailable), never "+0".
+- What stays on the card and why: Ω a Su (what a Su gives), the Hypobar and tier (how far to the next rising), you here,
+  the sides, the season. Each is something a player aims at, wins or loses.
+- **The access steps under a centred panel scroll** (`AccessSteps.embed_fitted(stack, above)`, pure `fit_height`): under
+  the Su/Stoke/Beat panels (`CoreActions`), the venue's (`VenueActions`) and the border's (`BorderRing`), the steps sit
+  in a scroll box held to what the window leaves under the panels over them. Before, the Stoke panel and its steps ran
+  past the bottom of a 1280×720 window. Embedded (not `popup_mode`), a step's button goes under its words: beside them
+  in a ~380 px panel it squeezed them to a word a line.
+- **Tests.** `tests/test_season_race.gd` `test_the_cards_season_row`; `tests/test_access_steps.gd`
+  `test_embedded_steps_fit_the_window`.
+
+## 141. Her four orders on your card (2026-12-09, WP 21.9)
+
+What you are storing, in her words.
+
+- **Her four orders** (her TaiChi bond graphs vol. 1–4 and her lore note; docs/RESEARCH_AUNCIENT_LEDGER_2026-12-09.md §1):
+  - ORDER 1 GUARDIANS = the LAU, "the effort source".
+  - ORDER 2 SKILLS = the QING, capacitance.
+  - ORDER 3 MOTIVATIONS = the YUE, inertia.
+  - ORDER 4 REGIMES = the GWAT, the discharge. GWAT is not deployed.
+  - Her bars in her words (TSVOS Vol. 5, Plate VI): Hypobar = Motivation, Epibar = Skill.
+- **`FourOrders`** (`scripts/state/four_orders.gd`, pure) gives the identity card its four orders under "side", each wrapped
+  by `hang` to `WIDTH` (34 mono characters, the front door's column) with its next lines hung under its words. A no-break
+  space (`NB`) keeps a number with its name. A Label wrapping the rows itself broke the columns (seen in a render):
+  - I Guardian: your LAU by its Username (else its short address): the effort source. No LAU: "none yet: the beginning
+    forges your LAU". Unread: "—".
+  - II Skill: Σ Epibar over `Session.bars`, with the number of QINGs and `bars_block`.
+  - III Motivation: Σ Hypobar: it raises towns (the rising, the season).
+  - IV Regimes: "not deployed (GWAT)", and under it the one thing that would count there now: a WORLD Charge
+    rolls below the Fomalhaute on your LAU (`WorldRules`: modExp(QI, MAI, Fomalhaute), 0 without it), at the player
+    read's block. No LAU, 0, and unread are each said plainly; a failed balance read is "—", never 0.
+  - `facts_of(ps, bars, bars_block)` takes what the card already holds; nothing new is read.
+- Nothing here is a reward or a rank. It names the four places your play is stored and what each does.
+- **Tests.** `tests/test_four_orders.gd`: a player with bars and Fomalhaute, and the unread / none / zero lines.
+
+
+## 142. One screen, one goal (2026-12-10, Phase 22)
+
+The owner asked for fewer menus and a clear goal. Nothing was removed; each screen now leads with one thing to do.
+
+- **NOW** (`NowLine.pick`, pure). The order is: a meeting, then the party's errand, then the town's rising (when a Su makes
+  it), then the first doable act, then fuel (only when nothing here is doable), then today's challenge. An unread rising is
+  no goal. The tracker folds to that line ("NOW · F7 for more"); clicking it stokes or fuels where the line says so, else it
+  unfolds the tracker. `Config` folds saved HUDs once (`display/clear_v` = 1).
+- **The card** (`HudV2.card_rows`) shows `dev`, `season` and `you`. The Ω per Su, Hypobar and sides rows sit behind "▸ all the
+  numbers" (kept in `user://hud.cfg` `[card] numbers_open`). Compact shows `dev` alone. The place's verbs line moved to the
+  menu's sub line (`HudV2.verbs_text`).
+- **The keys** (`HudV2.key_hints`) are use, talk, map and menu. The chat dock shows `ChatFeedPanel.ROWS` = 3 lines.
+- **The Esc menu** (`PauseMenu`) has `HUB` (seven rows) and `GROUPS` (You, Help, Leave). A page with one offered row shows that
+  row on the hub. `KEYED` rows send their key's action after the menu closes, and wait in the first hour like the key
+  (`FirstHour.allows`). `sub_line(now, verbs, path)` gives NOW, then PATH, then the verbs, then "Esc resumes." Shot:
+  `--toggle=pause[:you|help|exit]`.
+- **Controls** (`ControlsHelp.GROUPS`, `BASIC_WORDS`, `grouped`) open on THE BASICS in one column; "Every key ▸" shows every
+  action exactly once, grouped. A new action goes into one group (a test checks).
+- **The path** (`PlayPath`, `scripts/state/play_path.gd`, pure) groups the levels into six chapters:
+  - The chapters and their steps:
+    - Become someone: connect, gas, forge, name, bind.
+    - Your first Su: wake, play, affection (optional), join.
+    - A regular: room, second, fair, basilica, streak3.
+    - Raise a town: three, fuel, journey.
+    - Hold a crown: lead, beat, do, week.
+    - First on Dysnomia: ten, first, war (WORLD is not deployed: "ready" only).
+  - A step is done exactly when its level is (`Levels.facts_now` / `moves_now`); nothing new is counted.
+  - The chapter you are in is the first one not done. Its next step is its first required step the chain says is not done.
+    A chapter whose remaining steps are all unread is "checking", with no next step claimed.
+  - Steps done out of order count in their own chapter.
+  - Where it shows:
+    - The Levels panel: the head reads "CHAPTER k OF 6 · TITLE"; the current chapter is open with its goal; the others are
+      one line each with "d of t".
+    - The front door: the levels door, and NEXT's "after that".
+    - The Esc menu's PATH line.
+    - The look-only tour line.
+- **One sign at a time**:
+  - `HudV2.ticker` queues lines and shows one on a glass backing, without repeats. `TICK_WAIT` (4) lines may wait; a line
+    holds for its ttl, cut to `TICK_SHARE` (6 s) once another waits (`tick_hold`).
+  - `TerritoryCore.RISE_NEAR_M` (22 m): inside it the rising sign and the pennant's words fade (`visibility_range_begin`).
+    At the Core they hung behind the HUD's top band, where NOW already says the same. `LegibleLabels` sets only
+    `visibility_range_end`.
+  - The front door's small row is Settings, More ▾ (`MORE`: identity in the Void, Opportunities, Guide, Money, Your look)
+    and Quit.
+- **Tests:** `tests/test_clear_screen.gd` and `tests/test_play_path.gd`.
+
+
+## 143. A town's motto (2026-12-10, WP 23.1)
+
+Her mechanism (DESIGN_GAPS §3.8): a standing word is replaced only by one that beats it on two measures at once, and the
+one replaced is kept with the blocks it stood between. None of her ruling names or texts are used (the "do not" list).
+
+- **Lines.** Room lines, posted through CHOA.Chat like any line (simulate → sign → receipt → re-read):
+  - `📜 motto <words>`: proposes words (clean, single spaces, at most `Motto.WORDS_MAX` = 60 characters) and backs them.
+  - `📜 aye <tx>`: backs the motto posted in that transaction. Only the first motto in a transaction counts.
+- **Who backs what.** One Soul backs one motto: the one in its latest 📜 line. A room line carries its speaker's Soul;
+  `PlayerState.soul` (LAU.Saat(1)) is your own.
+- **Weights.** A line's weight is its speaker's `YUE.Bar(this QING)` Hypobar at the block of that line
+  (`TournamentRead.bars_at`; Soul → wallet by `SoulBook`, Aura checked). A block's state never changes, so the past never
+  moves. Weights are kept per line in `user://mottos.cfg` (`MottoRead`; tool runs keep nothing).
+- **The replay** (`Motto.replay`, pure). Lines from `Motto.FROM_BLOCK` (28,272,000) on, in block and log order:
+  - The first motto stands.
+  - After each 📜 line, a motto with strictly more backers AND strictly more summed weight replaces the standing one at
+    that line's block. A tie on either keeps the old one. If several qualify: most backers, then most weight, then
+    earliest.
+  - A comparison whose backer count would pass but whose weight is unread stops the replay there: "partial", with the
+    last decided motto and "later lines —".
+  - `needs(r, tx)` gives what a motto lacks (backers, Hypobar); `goal_for(r, soul)` gives your NOW line.
+- **Reading.** One windowed `eth_getLogs` of the room's lines from FROM_BLOCK to the head (`Chain.logs.scan`, no batches).
+  At most `LINES_MAX` (80) new weights per read.
+- **Where it shows:**
+  - Over the Room's door under its name (`TerritoryCore.set_motto`, read from the plaza; territory state).
+  - The `/motto` panel (`MottoPanel`: the standing motto, every motto with its measures and needs, ✝ the fallen with their
+    blocks, "Post my motto", "Back it"). `/motto <words>` posts directly. `ChatFeed.post_line` posts any line the game
+    wrote, through the outbox.
+  - The NOW line (`NowLine` kind "motto", after a rising a Su makes, before the acts; a click opens the panel).
+  - A 📜 line posted in this room reads it again at once (`ChatFeed.posted`).
+- **Nothing is paid or minted.** Shots: `--motto` (real read), `--motto=preview` (a made-up room, labelled PREVIEW: panel
+  and sign), `--motto=sign --view=core --hide-ui`.
+- **Tests:** `tests/test_motto.gd`.
+
+
+## 144. Keeping lamps (2026-12-10, WP 23.2)
+
+Her JTAG creatures have eight care registers, kept by tending (RESEARCH_AUNCIENT_LEDGER: the Coriolis/Leibniz/JTAG lore;
+DESIGN_GAPS §3.8). Here: eight acts, each lamp lit by the block of YOUR last one. Nothing is lost when a lamp fades: no
+bar, token or level moves. It gives a player something to look after and a reason to come back.
+
+- **The eight and their sources** (`KeepingLamps.ACTS`; read by `KeepingRead` over the last `WINDOW` ≈ 30 days):
+  - Su: your YUE's mints to you (Transfer YUE → wallet). A CHOA.Play also mints one, and the lamp says so.
+  - Room line: CHOA's Transfer to your YUE, proven by a room LogEvent from a known QING in its receipt (the newest
+    `CHECKS` = 6 receipts).
+  - Beat: only a receipt read on this computer (`MoveLog.add_beat` now also keeps `beat_last`). A Beat leaves no log,
+    so none found is "—", never cold.
+  - Fuel: a Fornax Transfer from your wallet or LAU to a QING (`MoveLog.transfer_to_qing(…, newest = true)`).
+  - Fair round: an AFFECTION ticket Transfer to a QING, or a minted ticket's receipt kept on this computer
+    (`ArcadePay.first_fair(…, newest = true)`), the newer of the two.
+  - Journey stop: this computer's `JourneyBook` (each stop a Su's receipt; practice journeys never count).
+  - Motto line: a 📜 line of yours among the room lines read above, and in this town's `MottoRead` cache (by your Soul).
+  - Specimen find: this computer's `SpecimenBook` (the head block when found).
+- **States** (`state_of`, ages in blocks, `DAY` = 8,640 ≈ a day of 10 s blocks, always said with "≈"): lit ≤ 1 day,
+  warm ≤ 3, fading ≤ 7, embers after; cold = read and none (`{"none_since": N}`: "none since block N"; or
+  `{"none_here": true}`: "none on this computer"); unread = "—". `glow_of` is for drawing only.
+- **Where it shows:** `/lamps` anywhere (`KeepingPanel`: eight drawn lamps, each with its block, ≈ age, what lights it
+  again; the source in its tooltip), the identity card's "Lamps…", the Esc menu's You page. The NOW line (kind "lamp",
+  after fuel and before the daily) names only a lamp you lit that is fading: never an act you never made, never embers.
+  The territory reads it every `LAMPS_S` (600 s). Read-only; nothing is kept on disk.
+- **Shots:** `--lamps` (with `--session=`: a real read through "/lamps"), `--lamps=preview` (made-up blocks, labelled
+  PREVIEW). **Tests:** `tests/test_keeping_lamps.gd`.
+- Measured 2026-12-10 for the test wallet at block 28,273,515: Su, room line and fair round all embers (≈ 12 days),
+  fuel and motto cold since block 28,014,315, Beat "—".
+
+## 145. Ssang for two (2026-12-10, WP 23.3)
+
+Her Ssang (`ssang.gd`, her Joseon steam poem, vol. I pp. 5–7) has two halves on two keys: her Turtle answers D (32) and
+her Zorse's trap answers A (30). One player works both. For two, each person at one keyboard takes one key: the pilot D
+(or →, W, fire), the keeper A (or ←, S). Her physics are unchanged (`ssang_two.gd` extends `ssang.gd`).
+
+- **The match** (`SsangMatch`, pure; ours, since her poem has one catch and no score): two legs over the SAME three throats
+  (levels 1–3 from the run's seed), roles swapped for the second, so each player pilots the same course once.
+  - Pilot: the water kept on each catch (mg ÷ 1,000, as the one-player game).
+  - Keeper: `KEEP_MAX` (250) less `KEEP_PER_S` (100) a second the trap was held open this level, never under `KEEP_MIN`
+    (20); counted in fixed steps, so a replay gives the same points. The open trap draws the Turtle in and calms it, so the
+    pilot wants it open early and the keeper late: partners in a catch, rivals over the match.
+  - A shut trap as the Turtle arrives is the keeper's fault: `SHUT_COST` (50) off the keeper, the water off the pilot.
+  - A leg ends at its third catch or when the water is spent (spent water ends the leg, not the match). The most points
+    wins; equal is a draw (the demo, playing both legs the same way, draws 1,197 each). The board keeps the pair's points,
+    never under 0.
+- **Where:** the arcade's Ssang cabinet is now a box (`box_ssang`: Ssang, Ssang for two; `SINGLES` is empty); pick it in the
+  dive menu. A run is one credit (`Prices`, as every cabinet). The dive shows the match (`duo_stats`) and both players' keys.
+  The dive's stats box now wraps a long line instead of running off the screen.
+- **Over the game server:** WP 23.4, §146.
+- **Shot:** `--scene=res://scenes/places/arcade_place.tscn --dive=ssang_two --dive-phase=inside [--frames=400]`.
+  **Tests:** `tests/test_ssang_two.gd` (the rules, a demo match, a match nobody plays).
+
+## 146. Ssang over the game server (2026-12-10, WP 23.4)
+
+Ssang for two (§145) between two machines: invite a player online to "Ssang for two" (the notification panel's Ssang
+button, or `net_bot.gd -- --invite=0x… --game=ssang`); accepting takes both to the arcade, where the match opens in an overlay
+(`SsangNetPanel`). Each player holds ONE key, their role's: as pilot it jets her Turtle (D, →, W, Space), as keeper it holds her
+Zorse's trap (A, ←, S, Space). Two legs, roles swapped, the same scoring (`SsangMatch`).
+
+- **Lockstep** (`SsangLockstep`, pure; ours): a machine reads its player's key `DELAY` (8) steps (≈ 133 ms) ahead of the step
+  it plays in and sends the bits in batches of 3 (20 messages a second). A step plays only when both players' keys for it are
+  here, so both machines feed her game the same inputs; while the other's keys are late, the game waits ("Waiting for X's
+  keys…"), it never guesses them. Steps 0…7 are "no key" for both. The pilot's key becomes IN_RIGHT, the keeper's IN_LEFT,
+  by the leg's roles; her game reads them as before.
+- **Same numbers on two machines:** her physics use `sin` and `pow`, which two maths libraries may round differently in the
+  last bit. Over the server her game runs `quantised` (`ssang.gd`): position, speed and the trap's height are snapped to a
+  1/1024 grid every step, so such a difference stays below the grid instead of growing. Each machine sends a state number
+  every 60 steps (`SsangTwo.state_hash`); two different numbers for one step = the games drifted apart: the match stops with
+  no result. Neither machine's word is taken over the other's.
+- **The keys** (`NetSsang`, `C_SSANG` 83 / `S_SSANG` 124, feature "ssang", SERVER.md §8j): the server checks the sender plays
+  that live "ssang" match, passes the keys to the other player in order, and keeps the match from going idle; it neither
+  keeps nor judges them (they are not in the match's log). Keys that come before you walk in wait in `Invites.ssang_inbox`.
+- **The end:** each machine posts the move `final` [points 1, points 2, steps, input digest] (`SsangNetRun.final_args`; the
+  digest is 16 bits of SHA-256 over both players' keys; −1 = drifted). Both finals equal → the points decide (equal = a
+  draw); different or drifted → no result (`NetMatch` "no_result"). Then C_RESULT as for every game. Esc twice (or Leave)
+  concedes.
+- **No stake:** `InviteBook` refuses a stake on Ssang ("played for the score"): the keys pass through the server unjudged,
+  so a stake would rest on less than the other games' evidence.
+- **Watching:** §148. **Not yet:** a rejoin after a dropped connection (the game restarts at step 0 on that machine: leave
+  and invite again).
+- **Checks:** `tests/test_ssang_net.gd` (two machines over a lagged, jittery wire end the same: a full match, 6 catches,
+  1,236 to 1,234), the end to end over a local server: `net_bot.gd -- --accept --play` against `--invite=<wallet>
+  --game=ssang --play` (both finals [1234, 1230, 2908, …], "over", agreed). `--ssang-mute` makes a bot send no keys (a stall).
+- **Shots:** `--scene=res://scenes/places/arcade_place.tscn --ssang-net=play|wait|over` (PREVIEW: her demo plays the other
+  machine on this one, nothing sent); live: `--net-url=ws://… --net-key=<test key> --session=<its wallet> --invite=ssang` with
+  a bot inviting that wallet.
+
+## 147. The Ssang ladder (2026-12-11, WP 23.5)
+
+Ssang for two over the game server (§146) now has a ladder each season: a rating to climb against other players and a
+champion when the season ends. The rules are ours (`SsangLadder`, pure); the game server keeps it.
+
+- **The season of a match:** `Season.index` of the first block at or after the match opened (`NetMatch.anchor_of`, the
+  cards' deal rule). Each machine reads that block (`Invites._post_season`, `BlockClock.first_at`) and posts the move
+  `season` [index, block mod 100,000]. The match counts only when both posted the same; a machine that can't read the
+  block posts nothing and the match counts on no ladder ("—", never a guess).
+- **What counts** (`SsangLadder.outcome`, run by the server on a result both machines agreed on, C_RESULT): both `final`
+  moves equal with no drift (the points decide; equal = a draw), or a concession. No result, a dispute or an abandoned
+  game counts for nobody; nor does an agreed winner that isn't the log's.
+- **The rating:** Elo, everyone starting a season at 1,000, K = 32, zero-sum (`delta`): beating a stronger player is worth
+  more; a draw lifts the lower rating. Ranked after 3 matches in the season; ties by wins, then the earlier last match.
+  Only a pair's first 5 matches a season move ratings (later ones still count as played): farming a friend runs dry.
+- **The champion:** a season's first ranked row once it has ended (the client knows the head: `Invites.ladder` reads this
+  season and the last one's champion). The server's event `ladder` ("X went top of the Ssang ladder (season 282): rating
+  1,048") when the season's #1 changes, in the activity feed.
+- **Kept:** `<data>/ssang_ladder.json` (the last 12 seasons, written when a match is added and every 10 s). Read with
+  `C_LB_TOP {board: "ssang:<season>"}` → `S_LB {rows, you, players, ranked, min}` (feature "ladder"; SERVER.md §8k);
+  every client cleans the answer (`SsangLadder.clean_answer`). Names are the chain's (`Invites.display`).
+- **Where:** `/ladder` (`SsangLadderPanel`), the Ssang overlay's "The ladder…" and its season line, the notification panel's
+  "Ssang ladder…". Nothing is on chain, paid or awarded: it is the server's count of matches both machines agreed on.
+- **Checks:** `tests/test_ssang_ladder.gd`; end to end: a server and `net_bot.gd` pairs (`--accept --play` against
+  `--invite=<wallet> --game=ssang --play --ladder`), three matches, then the board; `net_bot.gd -- --ladder-only` prints it.
+  Shot: `screenshot.gd -- --net-url=ws://… --net-key=<test key> --session=<its wallet> --ssang-ladder`.
+- **On the site** (entropy-ai-pulse, docs/PULSE_NODE.md): `/api/game-live?ladder=now` asks the game server through the pulse
+  node for this season's board (the head block's season) and the last season's champion; `lib/ssang-ladder.js` cleans the
+  rows (the same numbers as `SsangLadder`, checked by `api/tests/ssang-ladder.test.js`). Names are the chain's (LAU Username),
+  never what a player told the server (the game's panel follows the same rule: `Invites.name_of`, else the short wallet).
+  Shown on `/ssang#ladder` (the table, the last champion) and in `/download`'s live strip ("Ssang ladder: X leads season 282").
+
+## 148. Watching Ssang (2026-12-11, WP 23.6)
+
+A Ssang match over the game server (§146) can be watched by anyone in its QING, so the ladder (§147) has something to follow.
+
+- **The keys, kept while live:** the server now keeps both players' keys of a live "ssang" match (`NetSsang.keep`: one
+  character a step, after the DELAY steps of "no key" every machine starts with; at most `KEEP_MAX`, an hour; forgotten with
+  the match) and passes every C_SSANG to the match's watchers (NetWatch) as well as to the other player. A watcher who comes
+  late gets the keys so far first (`NetSsang.catch_up`: S_SSANG messages of 64 keys, player 1's then player 2's) right after
+  the match's record, then the live ones.
+- **The replay:** the watcher's machine runs `SsangNetRun` as a watcher (me = −1): both players' keys, the same lockstep, her
+  physics snapped as theirs. Far behind (a late arrival), it replays up to 600 steps a frame ("Catching up: replaying the match
+  so far…"), then follows the players by the network's delay. It sends nothing. It checks its own state number against the
+  players' every second (`SsangLockstep.watch_drift`): a difference is said ("what you see may not be their game"), never hidden.
+  The players' own drift check stands as before. The result shown is the match's (both machines' finals, `NetMatch`).
+- **Where:** `/watch` (the first live Ssang match in this QING you don't play), the ladder panel's PLAYING NOW HERE with a
+  Watch button per match (NetWatch's tables for this QING), both opening `SsangNetPanel.watch_in` (over the tree's root, the
+  player's keys lifted by `ChatInputGuard`; Esc leaves and unwatches). The table's line (NetWatch "queue") works for Ssang as
+  for the other games.
+- **Checks:** `tests/test_ssang_net.gd` (a spectator joining half way, fed the server's catch-up, ends on the players' exact
+  points and step with no drift; the server's store keeps keys only in order); end to end: two `net_bot.gd` playing and a third
+  `--watch` joining late. Shot: `screenshot.gd -- --net-url=… --qing=<the match's QING> --watch-ssang`.
+
+## 149. The drive: raising a town together (2026-12-11, WP 24.1)
+
+A town's next rising (§133) is ⌈gap ÷ Ω⌉ Su away and any Su there counts toward it, whoever signs it. The drive shows
+that work as shared.
+
+- **The rule** (`TownDrive`, pure; ours): from the block the town reached its CURRENT tier (its rising, §135; Wild: from
+  `Risings.LOW_BLOCK`), each known player's Hypobar there now less theirs at that block. Bars only grow, so it is never
+  negative. The helpers are the players who added anything, most first, each with their share of the drive. Progress is
+  the town's total between this tier's line and the next (‰). A town's rising names its raiser (§135) and now also the
+  helpers of the drive before it ("by A · with B and C"), from the drive as read before the crossing.
+- **The read** (`TownDriveRead`): every known player's `YUE.Bar(qing)` at the start block and at the head, one Multicall3
+  call each. A YUE with no code at the start block had no bar then (0). A failed or reverted call leaves the drive unread
+  ("—"), never 0. The start block's bars are mined history (kept for the session); the head's are kept 60 s. No start
+  block (the current tier's rising not found yet) = unread: the territory reads it again once its risings book fills.
+- **Shown:** under the Heart's rising sign ("3 raising it since block 26,913,426", or "nobody has added to it since …: be
+  the first"), on the Room's plaque under its risings ("THE DRIVE TO A TOWN · 43 %", "since block N:", then as many helpers
+  as the plaque has room for (`TerritoryCore.SIGN_LINES`, 10 with its title) as "+Hypobar (share)", a small share "<1 %",
+  then "+N more"), on the HUD's ▲ line and the NOW line ("· you and 2 others", "· 3 raising
+  it", "· be the first"; the board in the ▲ line's tooltip), and in the chat bar's `/drive`.
+- **Measured 2026-12-11** (block 28,278,363, 58 known players, `tools/live_drive.gd`): Zürich 13 helpers toward a Capital
+  (20 % of the way); TehSunFlowrScioety 3 (6 %); Noumenon 2 toward a Town (30 %); HoneyPot 1 (43 %, 9 Su to go);
+  ppFREEBIES, PP4000 and Gibson none since block 28,026,611. Each read took about 1.1 s (two Multicall3 calls).
+- **Checks:** `tests/test_town_drive.gd`; `godot --headless --path . -s res://tools/live_drive.gd [-- --qing=0x…]`
+  (read-only; its risings book is a throwaway file, never the player's own). Shot: `--qing=0x… --view=plaque`.
+
+## 150. Her Growl Teacher (2026-12-11, WP 25.1; Phase 25 = her tools, played)
+
+On 2026-12-11 the owner, told that the town motive (Phases 21, 24) is ours and not in her files, asked to "shift towards
+hers". Phase 25 plays her own tools. The first is her Growl Teacher (entropy-ai-pulse `atropa/frontend/growl_teacher.html`;
+the site's copy `apps/growl-teacher.html` is the same logic, and its save step is a silent no-op on the deployed site).
+
+- **Hers, ported as her code has it** (`GrowlLessons` pure, `GrowlVoice` the sound):
+  - her nine lessons and their numbers (her `LESSONS`, l.480–562: Purr 55/8/12/140/triangle, SCSI 66/4/15/200/sine,
+    Snarl 88/14/25/400/saw, ZMM 110/10/30/350/triangle, Decapitation 35/22/45/90/saw, Cow 42/1.5/40/120/saw, Crow
+    85/14/35/280/saw, Verlet 70/6/10/150/triangle, VM Core 130/18/20/480/sine: pitch / LFO rate / depth / cutoff / shape);
+  - her sliders (l.384–437; whole hertz, shear in tenths) and her lesson start (l.1138–1156: the target moved by ± 10 Hz
+    pitch, ± 2 rate, ± 3 depth, ± 50 cutoff, the shape one off, zener 10 ± 3);
+  - her match (l.1080–1100): |Δpitch|/100 + |Δrate|/15 + |Δdepth|/30 + |Δcutoff|/400 + (wrong shape 0.4), over 5;
+    round((1 − error) × 100); **92 % passes**;
+  - her three accumulators (l.973–1011): Agitation from how fast the sliders move, Pleasure from the match, Repetition
+    from resting on a note or hitting the pitch, each 0.95 old + 0.05 new; they jitter the pitch, drive her shapers,
+    sharpen her formants and cut her delay's feedback; her echolocution (l.1217–1272), quality (1.5 Pl + Rp) ÷ (1 + 2 Ag);
+  - her sound's chain (l.808–912, 564–660): FM carrier → lowpass → two formant band-passes (cutoff and 2.2 × cutoff) → her
+    RTL diode, tunnel diode and zener curves → her wavefolder sin(xπk), her BBD delay (0.08 s, 1,200 Hz, feedback),
+    a sub-octave sine, her shimmer, her micro-clicks; her target voice (l.1158–1205) is only the oscillator, its LFO and
+    the lowpass, as on her page.
+  - **Her quirks kept and said:** a perfect match with the wrong shape scores exactly 92 and passes; the Cow's 1.5 Hz rate
+    is below her rate slider's 2 Hz (it still passes from 2 Hz); zener, shear and repulsion never change the score.
+- **Ours:** the render (22,050 Hz, sample by sample: her Web Audio biquads as the RBJ formulas, her shaper tables as their
+  formulas on the clamped sample); a pass kept on this computer (`GrowlBook`, `user://growls.cfg` per wallet; her page kept
+  it for the visit and logged it to a VM the site doesn't have) with the sliders you passed with; and **your bear growls
+  what it learnt**: `/growl <lesson>` plays your own tuned growl (this computer only).
+- **Where:** her Court in the Void (the desk's "GROWL LESSONS", the Court's prompt), `/growl` anywhere, the console's row
+  "Her Growl Teacher" (door Void, spot "growl"). Free; nothing signed, posted or sent.
+- **Checks:** `tests/test_growl_lessons.gd` (her numbers, her score and quirks, her start, her accumulators, her sound
+  finite and in range). Listen: `godot --headless --path . -s res://tools/growl_wav.gd -- --out=<abs .wav> [--lesson=purr]`
+  (each target, then its growl). Shot: `--scene=res://scenes/places/void_place.tscn --growl=<lesson>[:match]` (PREVIEW).
+
+## 151. Her DNA breeder (2026-12-11, WP 25.2)
+
+Her `atropa/frontend/dna_breeder.html` ("ATROPA DNA ARENA · Functional Story Genotype & Crossover Sandbox"), read whole.
+Her parents are two of her rooms (10 Void … 19 Cheon) whose descriptions came from `getRoomDna` on a Z-Machine contract at a
+hard-coded address on `http://127.0.0.1:8545` (her own computer; not deployed); without it her page used "Placeholder Room
+Description for Room N." Her child went back with `bindRoomDna(10, …)` (Room 10, the Void).
+
+- **Hers, ported as her code has it** (`DnaBreeder` pure, `DnaArena` the battle):
+  - a parent's DNA (l.713–728): `toUtf8Bytes(text.padEnd(32, '\0')).slice(0, 32)`; padEnd counts UTF-16 units, each NUL
+    one byte;
+  - her crossover (l.731–741): state = (state × 1664525 + 1013904223) mod 2^32, roll = (state mod 100) ÷ 100, byte i from
+    A when roll < bias; her Breed uses the seed (`|| 999`) at bias 0.5;
+  - her story (l.743–767): the texts split on single spaces, word i of each (cycled), A's when the roll is under the bias,
+    empty words skipped, joined, `substring(0, 250)` (UTF-16 units; we never cut a surrogate pair in half); seed `|| 12345`;
+  - her HUD (l.800–815): hue ⌊d0/255 × 360⌋, grid 12 + ⌊d4/255 × 20⌋ by ⌊grid × 0.66⌋, speed 0.5 + d8/255 × 2.5,
+    frequency 10 + ⌊d12/255 × 80⌋ Hz;
+  - her bear (l.837–941): fur hsl(hue, 80 %, 40 %), inner ear and snout from d4's hue, ears 0.8 + (d8 mod 5) × 0.1, nose
+    0.7 + (d10 mod 6) × 0.1, head 45 + d18 mod 10, mouth (d14/255 − 0.5) × 15, the mechanical line when d28 is even;
+  - her sigil (l.943–1012): 3 + d8 mod 6 axes, 1 + d10 mod 3 dashed rings (dash (d16+i mod 8) + 2), radii 12 + d12 mod 12
+    and 32 + d14 mod 16, core d24 mod 4 (circle, diamond, cross, triangle), spinning and pulsing;
+  - her battle (l.1015–1321): each team 40 + (parent byte 16 mod 30) motes, size 2.5 + byte 20 mod 4, speed 0.8 +
+    (byte 8 mod 5) × 0.3, strength 1 + byte 24 mod 5 (from the PARENTS' DNA); pull 0.06 toward the mouse (0.22 held), swirl
+    ± 0.12, damping 0.96, bounce; motes of different teams closer than their sizes + 1 fight, power = speed × size ×
+    strength, the stronger takes the other and grows 0.4 (a tie goes to the other); A's share is the story's bias while it
+    runs; when one team is gone the child takes 85 % (or 15 %) with her DNA seed 999;
+  - her Life (l.1069–1131, 1323–1355): B3/S23 on 60 × 32 seeded from the dust, a 180 ms tick, her brush (the cell, below,
+    right), the DNA byte i = grid bits i·8…i·8 + 7 XOR live × (i + 1), the story's bias = the living share × 3.
+  - **Her quirks, said:** her loop's splices shift indices (a mote that won is processed twice; a mote that lost may
+    remove another one), kept; where her loop could read past the end after two wins in one frame (her page then throws
+    and stops animating) we skip that index. Her "cosmic stasis" glider is written into the grid she then replaces, so it
+    never lands: kept (only the log line). Her eyes were handed `var(--neon-cyan)`/`var(--neon-magenta)`, which a canvas
+    cannot read (and `--neon-cyan` is not in her style.css), so her page drew them in the fur's colour: we draw what she
+    meant (cyan #00f2fe when byte 12 > 128, else magenta #ff007f). Her hex box shows the child TEXT's bytes; ours the DNA.
+- **Ours:** the parents are two chain lines of the room you are in (`ChatLines.is_chain_shaped`; the Void's own board at her
+  Court, as her child went to Room 10; elsewhere the town's room via `/breed`); the seed is the later line's block (hers a
+  typed number, default 738291), so the same two lines always breed the same; the motes' starting places come from her LCG
+  over the seed (hers Math.random) and the swirl's clock is the arena's own (steps ÷ 60; hers the wall clock): the same
+  hands give the same battle. With the attractor left alone a battle lasts ≈ 7–10 s, held ≈ 1.5 s; the stronger dust usually
+  wins, you set the pace and where they meet. A child is kept on this computer (`LitterBook`, `user://litter.cfg`, ≤ 40 per
+  wallet, never in tool runs) or posted by you as "🧬 <child>" (the chat bar's own path; in the Void the board's panel opens
+  with it drafted, `ChatPanel.prefill`). Her synth (DAC, ADSR) and her Z-Machine terminal are not ported (they play her
+  contract's `[PLAY:…]` replies). Free; nothing is signed unless you post it.
+- **Where:** her Court's desk ("BREED TWO LINES"), `/breed` in any room, the console's "Her DNA breeder" (door Void, spot
+  "breeder").
+- **Checks:** `tests/test_dna_breeder.gd`: every expected value is her own JavaScript run in Node on the same texts (DNA,
+  crossover at 0.5 / 0.85 / 0.15, stories, the 250 cut, traits, bear, sigil, a glider's Life DNA); the arena ends and is
+  replayable. Shot: `--scene=res://scenes/places/void_place.tscn --breed=start|battle|over|life[:A|B]` (the Void board's real
+  lines; labelled PREVIEW texts only if none are read in 150 s).
+
+## 152. The Ssang rig (2026-12-11, WP 26.1; Phase 26 = the panel games become places)
+
+The owner, 2026-12-11: "all these panel games like breeder, Ssang etc could be transformed to be in our 3d world and real
+games people play in them". Phase 26 (REWORK_PLAN) moves each 2-D card into the world; the rules stay the tested classes.
+
+- **Where:** `SsangRig.AT` = (22, 44) from the Core, facing the Heart: between the arcade (26, 18) and the vehicle pad
+  (0, 48), off the diagonal roads (x = ±z), inside the ring road; found from `--view=plaza_top` (a new preview: the plaza
+  from 150 m straight up) and checked by `tests/test_ssang_rig.gd`. Kept clear by rocks and kin (`KEEP_R` 10 m in the
+  keep-out list), solid (one `Solid.box`), on the compass as SSANG.
+- **The stage is the dive's own staging** (SsangWorld) with `ArcadeWorld.in_place`: no WorldEnvironment, no sun, its camera
+  never current; the town's sky lights it. Its walls reach `wall_out` past the channel: 3 m in the dive (they fill the
+  screen), 0.9 m on the rig (a pipe that reads from the plaza; at 3 m the rig was a dark block). Lit iron in town. Full
+  scale: her 960 × 440 units at 1 cm = a 9.6 m nozzle, its channel's middle 3.6 m up. A frame with accent hairlines, the
+  stations KEEPER (left, hold A/←) and PILOT (right, hold D/→), a banner on the plinth.
+- **What it shows is this computer's own game:** the demo when idle (her attract mode); your practice; two at one keyboard
+  (ssang_two); a match over the game server (`SsangNetPanel.new(true)`: rig mode builds a strip at the top right instead of
+  the card, keeps no SubViewport, hides the match's Node2D and emits `staged(game)`; `SsangRig.show_game` swaps the stage's
+  game and rebuilds the throat); a watched match (NetWatch, as the ladder panel's watch). Another computer sees its own
+  rig: a match is seen by those who watch it, never guessed. The banner asks the server's tables every 15 s
+  (`Invites.ask_tables`; `SsangLadderPanel.live_rows`): "your match is live · Use: play it here", "a live match here · A vs B
+  · Use: watch", else the demo's line.
+- **Play:** `SsangRigPlay` (spots "ssang_rig" at the rail, reach 3.2 m, and "ssang_rig_duo" at the keeper's station, 1.3 m):
+  TableSeat's glide to a view behind the stations (no model hidden: you stand there), its how-to card and controls strip
+  for practice, the stage's HUD numbers top right; Esc stands up (in a match, the strip's own Esc twice concedes). Far
+  from every camera (90 m) the stage and the demo rest.
+- **Checked:** the rig from the plaza, practice for two and the online lockstep on the rig in previews (`--view=ssang_rig
+  [--rig[=duo|net]]`; `net` = SsangNetPanel.bind_preview, the demo as the other machine, nothing sent). A live match over a
+  real game server has not been played on the rig here (the same lockstep code as the card; only `_start` differs).
+
+## 153. The Dust Arena (2026-12-11, WP 26.2)
+
+The breeder's dust battle (§151) as a floor in the Void, the second of Phase 26's games moved out of a card.
+
+- **Where:** a platform east of the Void's deck (`DustFloor.CENTRE` (21, 0, 0) in the place's frame; the deck is r 9 m round
+  the origin), its top at the deck's level, over a 5.4 m bridge through a gap in the deck's rail (`VoidPlace.BRIDGE_GAP` = [0],
+  east). Her arena's 600 × 320 units at 4 cm: 24 m across (z, her x, left to right seen from the deck) and 12.8 m deep (x, her
+  y, away from the deck). Found from the Void seen from above (`--view=top`). Bodies to stand on and a low rail, open at the
+  bridge. The lectern stands on the deck by the bridge (`LECTERN_AT`); the pillar beyond the far side shows the child (its
+  line; her sigil and her bear drawn into a SubViewport by `BreederPanel.draw_sigil/draw_bear`, now static).
+- **Her mouse, made keys (ours):** `DnaArena.drive(who, bits)` moves an attractor 3 units a step for each of W/S/A/D (AY_PLUS
+  away from the camera, AY_MINUS, AX_MINUS, AX_PLUS) and HOLD (Use held) is her held button (pull 0.22). One byte a step, so
+  a battle is replayable from its bytes and two machines can run one in lockstep (26.2b). The camera settles behind the deck's
+  edge, 15 m up (TableSeat); your bear is placed on your attractor and walks (`update_movement`, facing its way). Alone it is
+  her rule: one attractor pulls both colours; the demo's hands (tools) chase the thicker enemy dust and pull every 1.5 s.
+- **For two (ours, ready for 26.2b):** `split` = each colour pulled by its own player's attractor (mx2/my2/held2); without a
+  bell two careful players never meet, so `limit` = `BELL` (5,400 steps, 90 s): then the colour with more dust wins, level is a
+  draw (the even child, her Breed). `quantised`: every number snapped to 1/1024 after each step and her swirl's sine replaced
+  by Bhaskara's (+ − × ÷ only, within 0.0025 of sine; sqrt is exact in IEEE), so two machines agree.
+- **Learnt:** `ChatInputGuard.suspend()` lifts the gameplay actions (it is for typing): a game played with the move keys must not
+  call it, or its keys read as unbound ("—" on the strip) and never press. `Node3D.show()` is the engine's: the floor's draw is
+  `draw_arena`.
+- **Where else:** the Court desk's entry "THE DUST ARENA" walks you to the lectern; the console's row "The Dust Arena" (spot
+  "breeder" or "dust" → the lectern). `/breed` in a town still opens the breeder's card (no floor stands there).
+- **Checked:** `tests/test_dna_breeder.gd` (steering, the floor's edge, two quantised machines replaying the same bytes to the
+  same end, the bell, the sine's error). Shots: `--scene=res://scenes/places/void_place.tscn --dust[=pick|fight|over]` over the
+  board's real lines.
+
+## 154. The Dust Arena for two (2026-12-11, WP 26.2b)
+
+- **Keys a step:** `SsangLockstep` carries a number 0…31 a step (one character of `DIGITS`, "0"…"9", "a"…"v"); Ssang's keys
+  are still "0"/"1", so nothing about Ssang changed (its old test's junk "2" is a valid key now: junk is "w"). The server's
+  `NetSsang.clean` accepts the same characters and relays keys for `NetSsang.GAMES` = ssang, dust; feature "dust".
+- **The match** (`InviteBook.GAMES["dust"]`: door "void", no stake; `NetMatch` kind "dust"): player 0 names the parents
+  ("parents" = [block mod 100,000, log index] × 2: the moves' numbers must stay within ±100,000, so a tx hash can't be sent;
+  each machine finds the lines in its own read of the Void's board, `DustNetRun.find_line`). That move is hash-anchored:
+  the first block ≥ 2 s after it decides who plays cyan (its hash's last digit's parity; `m.cyan`, `m.sides_block`), so the
+  one who names the lines can't give themselves the stronger parent. Each machine plays `DustNetRun` (DnaArena `split`,
+  `quantised`, `limit` = BELL; the cyan player's keys walk attractor 0) and posts "final" [winning PLAYER 0/1 or 2 a draw,
+  steps, input digest (−1 = drifted), parents digest]; equal finals decide, different ones (other lines read, a drift) give
+  no result. Then both machines send their result as for every game (the server marks it agreed).
+- **The client:** the notification panel's "Dust" (and its games row); accepting takes both through the Void's door
+  (`Invites.go_to_table` → `Travel.through_door("void")`; the client's `clean_invite` now admits door "void"), and arriving
+  (or being there already) opens the arena (`VoidPlace.walk_to_dust`, after the walk in). Player 0 names the lines at the
+  picker; both then fight with their own ring (your bear walks with it; the other player's ring is drawn where the
+  lockstep puts it). A match never waits on one player's card: the how-to counts down 6 s and the lockstep keeps stepping
+  (your keys read as none while it shows). Esc in a live match concedes. The result card says the match record's verdict.
+- **Checked live** (a local server, `net_bot.gd --invite=… --game=dust --play` and `screenshot.gd --invite=dust`): the invite
+  went through the Void's door, the bot named the two newest board lines, block 28,282,563's hash put the bot on cyan, both
+  machines ended at step 213 with the same final [0, 213, 9876, 56359], and the server recorded the match over, agreed.
+  `tests/test_dust_net.gd`: five bits through the lockstep and the relay, two machines one battle over a wire, the sides by
+  the block, the parents and finals deciding (or not). `tools/net_selftest.gd`: 190 checks pass.
+- **Not yet:** spectators (NetWatch) for Dust matches, and a ladder.
+
+## 155. The engine house, inside (2026-12-12, WP 26.3a)
+
+The third of Phase 26's games out of its card: the engine house (§64, §65) becomes a room you walk into.
+
+- **The house** (`EngineHouse`): the solid brick box is now walls (`_walls`, each a `Solid.box`) round a 15.2 × 10.2 m room,
+  with a 3.2 × 4.2 m doorway in the front; the ribs stand on the front and back faces (the sign, plate and Ω plaque at
+  z 5.97 in front of them); the plinth is a floor (`Solid.box`) and steps go down from the door to the ground under it (the
+  house stands on the highest of nine samples, so the door can be up to 3.6 m above the ground: ⌈drop ÷ 0.3⌉ steps).
+- **Inside** (`_build_room`): the copper boiler on two saddles with a grated firebox that glows by pressure, the sight
+  glass (the siphon's head against 1.1 m), her three interlocks as dials on the back wall (needle 0 → ¾ of a turn at the
+  limit, the reading green < 80 %, gold < 100 %, red at the limit), the work board (a bar against 6,500,000 μJ), the
+  driver's throttle stand (the lever leans −0.6 → 0.6 rad over 0–10), the stoker's inflow wheel (turns 0.6 rad a notch)
+  and bypass handle (up when open or clamped), a trip lamp that flashes red with the trip's words, work lamps; the
+  flywheel outside spins up with the work made. `show_sim(sim)` draws an EngineSim; `show_sim(null)` cools it.
+- **Playing** (`EngineRoomPlay`): TableSeat's glide to a view inside the door (`room_view`); the run is EnginePanel's as
+  before (practice, or a paid run with its ticket, its ledger and its room line), with `HerGamePanel.compact`: no dimmed
+  screen, no 2-D picture, a strip at the bottom with the status and the how-to card. Spots: "engine_stand" inside (Use:
+  practice), the desk at the door (FurnaceDesk: stoke, feed, buy, a paid run → `room` → the same room).
+- **Checked:** `tests/test_engine_room.gd` (a steady hand's run drawn on the machinery; the camera inside the door). Shots:
+  `--view=engine_room [--her-play]` (inside, a practice run, PREVIEW), `--view=engine` (the doorway and steps).
+
+## 156. The engine house for two (2026-12-12, WP 26.3b)
+
+- **Co-op, the first in the game:** one EngineSim, two pairs of hands. Player 0 (the inviter) DRIVES: the throttle (T/t,
+  W/S); player 1 STOKES: the inflow valve and the bypass (I/i/B, A/D/Space). Each machine applies both players' controls
+  in the same order; a control outside your role is ignored on both alike (`EngineNetRun.allowed`).
+- **The lockstep** (`EngineNetRun`, the third game on `SsangLockstep`): a control a step as a digit (0 none, 1…5 = T t I i B),
+  60 steps a second, the engine stepping every `SUB` = 6th step (its own 10 Hz). Key presses queue between the lockstep's
+  reads, so none is lost. `EngineSim.free_ledger`: a run for two posts no ledger, so every control applies (her 90-line
+  ledger is for paid runs); `EngineSim.state_hash` for the check. `final` = [the work in mJ, steps, input digest, stars].
+- **The match** (InviteBook "engine2", door "" = the territory itself, no stake; NetMatch "engine2"): both finals equal → over,
+  a push (the two win or lose together) with `engine_mj` and the event "together they delivered N mJ ★★★"; different → no
+  result. The activity feed and Telegram say "A and B ran the engine house together" (not "drew").
+- **Getting there:** `Invites.go_to_table` for engine2: in the territory already → `engine_for_invite` (the house opens on
+  your run); in a building of it → out through its door; elsewhere → a warp; on arrival the territory takes the seat
+  (`Invites.take_seat`) and opens the house after 2 s.
+- **Checked live** (a local server, `net_bot.gd --invite=… --game=engine2 --play`, `screenshot.gd --invite=engine2`): the
+  client warped to the territory, the house opened on the run, the bot drove and the client stoked (the demo's hands), the
+  bot's engine stopped at tick 600 with 7,380 mJ ★★★, both results agreed (`winner 2` = the push), and the client's screen
+  ended on "together they delivered 7,380 mJ ★★★". `tests/test_engine_net.gd`: two machines one run over a wire (7,464 mJ,
+  three stars, equal finals), the roles, no ledger limit, the shared finals. `tools/net_selftest.gd`: 190 checks pass.
+
+## 157. The MONIAC deck (2026-12-12, WP 26.4)
+
+- **On the machine** (`AntikytheraMachine`): her six chambers already stood on the deck on parts 1–6 (Y on BEN … T on the
+  Saros, `CHAMBER_PART`); each now carries a lit ring at its head on the glass (600 mm → 2 m, as the tank is sized). Four
+  valve wheels (ours, as the puzzle's valves are) stand on posts between the chambers they join: savings (Y → S), tax
+  (Y → T), interest (S → I), spending (T → G), each with a label "SAVINGS 3 / 20". `show_moniac(lv, valves, sel, mine)`
+  puts a run's water in the glass (the fills follow the levels, not the crank's readings, until `clear_moniac()`), turns
+  the wheels by their settings and lights the one in hand; a wheel that is not yours says "(theirs)". `deck_view()`: the
+  camera off the deck's front edge, the six chambers and four wheels in view.
+- **Alone** (`MoniacRoomPlay` + `MoniacPanel.compact`): Use on the deck (the spot "moniac") → TableSeat's glide to the deck
+  view; the run is MoniacPanel's as before (A/D pick, W/S turn; 120 s, the score = seconds held × 100), its card a strip.
+  `--her=moniac` still opens the old panel for stills.
+- **For two** (`MoniacNetRun`, the fourth game on `SsangLockstep`): player 0 holds the valves out of income (savings, tax),
+  player 1 the two that return it (interest, spending); a turn a step as a digit (0 none, 1…8 = 1 + valve·2 + 0 open /
+  1 shut), the puzzle stepping every 6th step (its 10 Hz). `MoniacPuzzle.quantised` snaps every level to 1/1024 mm after a
+  step and `state_hash` is the check; `turn(i, d)` is one notch whatever `d`'s size. `final` = [score, steps, input
+  digest, stars] (stars at 20 / 40 / 60 s held). InviteBook "moniac2" (door "void", no stake), NetMatch "moniac2" a push
+  like engine2 with `moniac_score` and "together they held the balance N s of 120 ★★★"; the feed and Telegram say "A and
+  B ran the MONIAC together". `Invites.go_to_table`: in this QING's Void → `moniac_for_invite`; else through the Void's
+  door, and on arrival the Void takes the seat and opens the deck after 1.6 s.
+- **A steady hand** (`MoniacPuzzle.steady_want`, the bot's and the previews'): the balancing setting, a notch more or less
+  while the chamber the valve feeds is 5 % off its head: ≈ 51 s held on average over five seeds (the bare balancing
+  setting ≈ 22 s: the shocks need hands).
+- **Checked:** `tests/test_moniac_deck.gd` (two machines over a wire: equal finals, 60 s held, ★★★; the roles; the
+  quantised state; the shared finals; the deck drawing a run). Shots: void `--moniac[=play|net]` (PREVIEW, the demo's hands).
+- **Checked live** (a local server, `net_bot.gd --invite=… --game=moniac2 --play`, `screenshot.gd --invite=moniac2`): the
+  client went through the Void's door, the deck opened on the run, the bot held income and the client return (the demo's
+  hands), both machines ended on [6120, 7200, 17549, 3] (61 s held ★★★), the server agreed (`winner 2` = the push) and the
+  feed said "ran the MONIAC together". Under lavapipe the client renders too slowly to finish 120 s inside the tool's
+  limit; the full run was made with the client `--headless` (the same code, no picture).
+
+## 158. Maria's notes of 9–12 Dec 2026, sorted (2026-12-12)
+
+The owner forwarded them already sorted as §25 is: only checked items go in; where Maria's line and the real fact differ,
+the game shows the real fact; Maria's readings are shown only labelled as such ("Maria's reading"), Maria's words quoted as
+"From Maria's notes (Dec 2026): …".
+
+- **In the game** (`CodexNotes.GROUPS`, the Guide's Notes page, G): *Chain ideas*: one register, the whole chain (a
+  block's 32-byte `stateRoot` commits to every account; the page reads the head block's root live, `CodexNotes.root_of`,
+  "reading…" / "—" on a failed read), a contour is not a manifold (level sets pinch or cross at peaks, pits and saddles;
+  the plateaus' EDO contours here are level sets), bit fields (6 + 2 + 5 = 13; the machine labelled as Maria's). *Computing
+  history*: CYCLADES (Pouzin, IRIA, 1971–81), Interpress (Xerox PARC → PostScript; the Star's non-Latin scripts → Unicode),
+  the IBM 602-A (1948; no link to Interpress, Maria's own check of 10 Dec), Harder 1952 (doi 10.1145/609784.609792; the
+  disc-vibration focus Maria's), the IBM 305 RAMAC (1956), the MONIAC (Phillips 1949; also on its how-to card). *Specimens
+  and places*: *Uvigerina peregrina* (NOT in the numbered organisms: that list follows Maria's book), 'Uvea (vao tapu =
+  sacred forest). Flavour, no claims: the Steward's `idle_stator` and `idle_register`, Sunny's `idle_beat` ("count the
+  division, not just the beat").
+- **Kept out** (`CodexNotes.KEEP_OUT`, a test checks the codex and the voice lines): anything from 10 Dec 06:14–06:17
+  Maria's time; any living person named or blamed in the notes (no names, initials or allusions); "rugginnem" content; recipient
+  addresses; anything about health or diet; the invented physics and history (platinum/zinc remelting, DMEA/DMAE, honey
+  with alcohol, honey volcanoes, a Niagara megacyclone, Pangaea and Antofagasta, the "black USA" capital, Interpress for
+  Ethiopian fonts, "William Delaplace's computer", rabbits from hair). No WORLD/WAR/GWAT addresses (none given; not
+  deployed). Unverified, so out: the Bambara word for "beehive", the e-rara item `bau_1/31097637` (unread).
+- **Not done (optional in the note):** labelling saddle points "not a manifold here" on the contours. The ground's contours
+  are drawn by the shader; finding true saddles of the 725² field needs a pass that ignores noise-level ones.
+  "Collage and binders next." has no place to stand without a context and was left out.
+
+## 159. The Court's dance floor (2026-12-12, WP 26.5)
+
+- **The floor** (`CourtFloor`, a child of `AuncientCourt`, in its scaled units; `floor_y` = the platform's level): a glass
+  stage from the bears' dais to the platform; four lanes of tiles (one MultiMesh, a colour an instance), one a singing bear
+  as `BearDance.LANES` seats them left to right (Juror 1, Witness A, Witness B, Juror 2; the Judge in the middle keeps the
+  beat); the notes are slabs in their bear's colour (a second MultiMesh) sliding from `HEAD_Z` to the strike line `LINE_Z`
+  over `LOOK_S` = 2 s, lighting the tiles they cross; four pads on the line with their keys, the word (PERFECT / GOOD /
+  MISS) over the lanes. The strike line and the dancers' places (`stand(k, n)`) are ON the platform (inside its rail), so
+  nothing new had to be walkable. Idle, the leading bear's lane breathes with the Court's hum. The stage, the lanes and the
+  tiles are ours; the bears, their colours and pitches are Maria's. `AuncientCourt.strike(i)`: the bear bobs, its stool
+  flares, its key spins. The board's speaker echoes moved to 254°–320° to clear it.
+- **Alone** (`DanceFloorPlay` + `BearPanel.compact`): the Court desk's dance and the spot "dance" (Use on the line) walk you
+  to your place (`walk_then`), your avatar dances (`start_dancing`: the model keeps `PROCESS_MODE_ALWAYS` while the player
+  is held, `hold_clip` "Dance", and `Emotes.current` = emote_dance so the anim byte shows others the dance), the camera
+  settles over your shoulder (`CourtFloor.view`); the song is BearPanel's (one a day here, the EDO-22 tempo, wound singers
+  ×2), whose `struck(lane, word)` signal drives the floor and the bears.
+- **For two** (`DanceNetRun`, the fifth game on `SsangLockstep`): player 0 the two left lanes, player 1 the two right
+  (`mask_of`); a step's key = four lane bits (0…15). **A strike is judged at the moment it was pressed**: the key read
+  for step k plays at step k and is judged at `t_at(k − DELAY)`, and the misses are swept on the same clock, so the
+  lockstep's 133 ms never costs a PERFECT or turns a late GOOD into a miss; both machines judge alike. The pad flashes at
+  the press, the word comes when the step plays. `final` = [points, steps, input digest, stars] (stars at ½, ¾, 9⁄10 of the
+  notes struck). InviteBook "dance2" (door "void", no stake), NetMatch "dance2" a push with `dance_points` and "together they
+  danced N points ★★★"; the feed and Telegram say "A and B danced for the Court together". Arriving for a match walks you
+  to your place (`dance_for_invite`). Up to four dancers would need four-player matches; the invite book pairs two.
+- **Checked:** `tests/test_dance_floor.gd` (two machines over a wire: equal finals, 101 PERFECT of 118 with the demo's
+  feet, none GOOD, its skipped notes missed; the press-time judging; the split lanes; the shared finals; the floor drawing
+  a run and the bears answering). Shots: void `--dance[=play|net]` (PREVIEW, the demo's feet), live `--invite=dance2`.
+- **Checked live** (a local server, `net_bot.gd --invite=… --game=dance2 --play`, a client `--invite=dance2` run headless):
+  the client went through the Void's door and the floor opened on the match; the bot struck the left lanes and the client
+  the right (the demo's feet); both ended on [35700, 3729, 8784, 2] (119 PERFECT, 20 let by), the server agreed (the push)
+  and the feed said "danced for the Court together".
+
+## 160. The bog's Sun station, staged (2026-12-12, WP 26.6)
+
+- **The stage** (`BogStage`, beside `BogConsole` at the east meadow's Sun post): a pond 5.2 m before the Sun (toward the
+  Core), its water at the highest ground under it with a skirt down to the lowest (`ground_top`: the station stands on
+  sloping outer land); the lake's own chips (`BogFauna.chip_mesh`, the bog's shader `critter_material()`, at `CHIP_K` = ½
+  their meadow size): plants floating in rings on the water, herbivores at the edge, carnivores on the bank behind, as many
+  as the run's levels say (`count_of`: SCALE 35 / 1 / 1 cal/cm², as the trace's, at MAX 18 / 10 / 7). The levers stand
+  beside the console: STOCK (a time event, every DT years) and SPRAY (a state event at a threshold), each arm's angle its
+  setting's place in `BogCase.PERIODS` / `THRESHOLDS` (`lever_angle`, ±SWING/2), the one in hand's knob lit. Idle, the
+  pond shows the case (`BogCase.HERS`) at the year's moment the head block gives the lake (`BogFauna.year_frac`: CedarBog's
+  `t0 + t`; 0 while the head is unread).
+- **Playing** (`BogStagePlay`): the spot "bog_case" (between the levers and the console) seats you over the levers with
+  the pond and the Sun beyond (`BogStage.view`); the case is BogCasePanel's as before (W/S pick the lever, A/D throw it,
+  Space runs the year, E puts the case back; the assessment is ours), with `compact` and `run_ticks` = 120 (a year in 12 s
+  instead of 2.5). As it runs, `show_run(run, frac)` sets the chips by `level_at` (the engine's samples, linear between
+  them: the GPLOT's own values at its points), and each event met so far plays once: STOCK a cyan ripple and the words,
+  SPRAY a red mist; the console's screen draws the trace up to the moment (`BogConsole.set_trace`, `trace_image(run,
+  frac)`), and goes back to the case when you leave. Alone only: the plan asked for a stage, and the case is a design loop,
+  not a race.
+- **Checked:** `tests/test_bog_stage.gd` (counts and lever angles; the stage's levels are the GPLOT's; a run met on the
+  water: a ripple a STOCK, the mist, a new run starts again; the console draws part of a year). Shot `--view=bog_case
+  [--her-play]` (PREVIEW: a run at 55 % of the year).
+
+## 161. The growl stone: bears growl aloud (2026-12-12, WP 26.7)
+
+- **Aloud** (`NetGrowl`, SERVER.md §8l): a growl is ONLY numbers over the game server (the lesson + the seven sliders),
+  snapped to the Growl Teacher's ranges and re-scored on every machine (`clean`: the match is recomputed from the numbers,
+  never the server's word). Each machine renders it itself (`GrowlAloud.play_at`: GrowlVoice into an AudioStreamPlayer3D on
+  the bear, unit size 6 m, gone by `HEAR_M` = 45 m, with "Interceptor Snarl · 96 %" floating over it). A relayed growl plays
+  at that player's RemotePlayer in the scene you are in (`bear_of`: the scene's `presence` / `_presence`), and nowhere when
+  they are not here: the server relays only to the sender's room. Signed-in players only (a guest's growl stays local).
+- **`/growl <lesson>`** anywhere now plays at your bear and goes aloud (`GrowlPanel.aloud`; `last_aloud` = why it didn't);
+  tools (-s) never send.
+- **The stone** (`GrowlStone`, the Void at 125°, 6.4 m out, between the exit and the seal; the Void is one room for every
+  QING, so it is the place where bears from anywhere meet): a standing stone with a lit seam, its face the lesson of the
+  hour (`lesson_at(head)` = ⌊head ÷ 360⌋ mod 9, "—" while the head is unread), two plinths for a duet's pair, a ring that
+  lights on a duet, and a board of what was heard here (this visit; `hear`). Use (`REACH` 2.6 m) opens the Growl Teacher
+  on the hour's lesson with "Growl aloud here" (`GrowlPanel.at_stone`, signal `growled`; a growl that stayed on this computer
+  still shows on the stone as "you (here only)").
+- **A duet** (`NetGrowl.duet`, judged by the server on the second growl): two wallets, one lesson, within `DUET_S` = 5 s and
+  `DUET_M` = 12 m, both ≥ 92 %: two growls against one target. Feed kind "duet" ("A and B growled the Interceptor Snarl in
+  duet (94 %)", the lower match), Telegram too. Ours: the stone, the hour, the duet and its numbers; hers: the lessons and
+  the sound.
+- **Checked:** `tests/test_growl_stone.gd` (the message checked and snapped, a relayed growl re-scored, the duet rule's
+  six refusals, the feed line, the stone's hour and board); live: a local server and two bots at the stone in the Void
+  room growled the Interceptor Snarl 3 s apart: both heard both growls, the second came back marked a duet, and both got
+  the feed's "growled the Interceptor Snarl in duet (100 %)"; a client in the Void (`screenshot.gd --net-url=… --view=growl_stone`)
+  got both, and its stone's board showed the duet with the chain's names (short wallets: the test keys own no LAU). Shots: void `--view=growl_stone --growl-stone[=panel]`
+  (PREVIEW: made-up bears, labelled).
+
+## 162. Nym on the plaza (2026-12-12, WP 26.8)
+
+- **The sign** (`NymSign`, Core-relative `AT` (−22, 44): the Ssang rig's mirror, the vehicle pad between them, facing the
+  Heart): two posts and a beam of six tiles; the round's letters lit in the middle (`tile_text`: one "—" while unread or
+  refused, never a guess), a bar of the blocks left under them, the round's block and "≈ N min left"; beside it a slate,
+  the board (`board_lines`: the round's last six answers with the libStrings' own CheckAcronym verdict ✓ / ✗ / "—", the
+  first ✓ "FIRST"; "—" until the room's lines are read back to the round's start; "None yet" once they are). A new answer
+  flashes the tiles. Everything is territory state (letters read AT the round's block; answers are this QING's room lines):
+  the same for every viewer.
+- **One read for both** (`NymRead.board_now(feed, known)`: head → round → letters (only for a new round) → answers from the
+  room feed → referee in one Multicall3 → covered): the panel and the sign agree. The sign reads every 12 s, only when the
+  town's room feed is the open one (`ChatFeed.current.qing`).
+- **Answering:** the spot "nym_sign" (3 m before the sign, reach 6 m) opens the Nym panel; `NymLayer` (a CanvasLayer with
+  `closed(score)`, which `NymPanel.open_for` now makes) lets HerGameSpots hold the player while it is open. The answer is a
+  room line as before (`/nym <phrase>` anywhere with a room). The console's Go walks to the sign; the compass shows NYM.
+- **Checked:** `tests/test_nym_sign.gd` (the tiles, the board's lines, a round drawn and a new answer's flash, the layer's
+  signal). Live render: the sign read round 28,285,740's letters BOFY from the chain. Shots `--view=nym
+  [--nym-sign=preview]` (PREVIEW rows labelled).
+
+## 163. The Bars Duel seated (2026-12-12, WP 26.9)
+
+- **The seat** (`BarsSeat`, beside `CardSeat` in `GamesPlace`): the Bars Duel at the arcade's card table in first person,
+  through TableSeat's glide to `CardTable3D.seat_eye`. The two cards are `BarCardFace` drawn into SubViewports (one a card,
+  `UPDATE_ONCE` on each change) on quads that stand on little easels in front of YOUR seat, facing you (`card_xf`): yours
+  left, the other right; each machine draws its own view (watching: player 0's seat). The plates are RAVEN and EAGLE
+  (`CardTable3D.set_button_words`, back to HIT / STAND on standing up); the seat plates carry each name with "♥♥♡ · 2 rounds"
+  (`lives_line`); the dealer's sign the block that drew the last card; a round's result is called out over the reveal
+  (`BarsMatch.round_text`, `REVEAL_S`). `face_for` is the overlay's rule: a drawn card is face up; the other waits for the
+  block after the pick.
+- **Modes:** play (your duel here over the game server: the move "pick", free), watch (NetWatch; the hit key is the line),
+  practice (your deck from Session's bars at `bars_block` against Dysnomia's from the development snapshot, as the Bars
+  Duel cabinet's; dealt and drawn from the first block mined after the deal or pick, read from the chain (`_block_after`);
+  the house picks its own card's longer tower (`house_pick`); no deck read or no head = "—", no cards; nothing posted).
+- **Getting there:** at the card table Use is still Twenty-One, unless your Bars Duel is live here (then the seat); Enter
+  (`arcade_start`, free at the table; seated it is EAGLE) sits you down for the Bars Duel; an invite's arrival, a watch and the
+  console's Go all sit you down. `/deck` keeps the overlay's deck page (and the overlay is the fallback where a place has no
+  card table).
+- **Checked:** `tests/test_bars_seat.gd` (what each card shows before the deal, at a pick and at the reveal; the house's pick;
+  the lives line; both easels turned to the viewer, yours left; the plates' words). Shots: arcade `--seat=bars
+  --seat-phase=seated|reveal --session=0x…` (practice, real bars and blocks: with 0x18f6…3111 a reveal of Gibson 6/8 vs
+  minefulness 4/3, block 28,286,135).
+- **Checked live** (a local server, `net_bot.gd --invite=… --game=bars --play`, `screenshot.gd --invite=bars`): the client
+  walked in and sat at the card table in the live duel (play mode); the deal read both decks at block 28,286,201: the test
+  keys hold no bars, so "no contest" on both machines, agreed by the server (a push). A duel with real decks needs players
+  with bars (the practice shot above draws real ones). A tool script may not name `BarsSeat` (it uses autoloads): call it
+  through the instance.
+
+## 164. Ghost partners (2026-12-12, WP 27.1)
+
+- **Why:** measured 2026-12-12 06:03 UTC, the public game server had 0 players online. The three games two players play
+  TOGETHER (the engine house: driver + stoker; the MONIAC deck: income + return; the Court's dance floor: left + right lanes)
+  could only be played with an invite to a wallet you know. A ghost is one player's half of a finished run, kept by the game
+  server: a later player plays the other half live against it, from the same seed. It plays what it played and does not see
+  you (a recording, said so on the choice and the badge). Ours: the keeping, the ghosts, the words. The games are as before.
+- **Why it works:** those runs are deterministic. One run = its seed (the match id, `seed_of`) + both players' keys a step
+  (`SsangLockstep.bits`, 0…31). `GhostBook.replay(game, seed, variant, keys0, keys1)` plays both halves headless (player
+  −1) and returns the "final" arguments [score, steps, input digest, stars]. A half shorter than the run goes on with no keys
+  (`pad`), alike everywhere. Measured: the server's replay ends exactly where the two live machines ended, for all three
+  games (`tests/test_ghost_partners.gd`); a replay costs 18 ms (engine), 52 ms (MONIAC), 137 ms (dance).
+- **The variant:** the engine house's engine (`EngineSim.engine_for(yi)`, the territory's) and the dance's EDO-22 step
+  (`GhostBook.dance_variant(edo)`: unread = 5, as BearDance plays it) change the run; the MONIAC has none (0). Live runs send
+  a new move, "variant" [v] (`InviteBook` ops of engine2/moniac2/dance2; NetMatch keeps `variants`), only to a server that
+  lists the feature `"ghost"` (an older server strikes an unknown move). Ghosts are offered per (game, variant): a ghost of
+  another engine is never offered at this house.
+- **Keys as text:** one `SsangLockstep.DIGITS` character a step, run-length coded: a run of 2+ carries its length in capitals,
+  base 26 (A = 0): "0BA" = 26 steps of no key. A half: 4–300 characters measured (`KEYS_MAX` 9,000, `MAX_STEPS` 9,000 =
+  150 s). `decode` refuses junk, counts of one, four capitals, a key in the first `DELAY` steps (nobody could have pressed it).
+- **Where halves come from:** (1) a live run for two both machines agreed on: the server already keeps both players' keys for
+  spectators (`NetSsang.keep`); `_ghosts_from_pair` reads the log's equal "final" and "variant" moves, replays the keys and
+  keeps both halves only if its replay equals the agreed end (no variant from both = older clients = nothing kept, logged);
+  (2) a run with a ghost (`C_GHOST_RUN`): the player's half, the ghost's id and the machine's end; the server replays and
+  keeps the new half only if its replay equals that end (never the machine's word). Signed-in players only (a guest's run is
+  answered "Sign in…"); one handed in every 20 s a connection.
+- **Kept** (`GhostBook`, `ghosts.json` in the server's data dir, saved with the boards): per (game, variant, role) the 5 best
+  (one a wallet) and the 5 newest; 1,200 in all. Offered: the 3 best + 2 newest a role. `plays` counts plays with a half.
+- **At the places** (`GhostPartner.choose`): Use at the engine house's throttle stand (`territory_v2._engine_stand`), the
+  MONIAC deck (`void_place.use_moniac`) and the dance floor (`use_dance`, the Court's desk too) asks the server (≤ 2.5 s);
+  with halves kept, a `TicketChoice` (Alone · practice, then "Stoke with X's ghost · 7,577 mJ ★★★ · 7 min ago" and where it
+  came from); with none, no server or a tool run, practice at once as before. A pick fetches the keys (`C_GHOST_GET`) and the
+  place's play (`EngineRoomPlay`/`MoniacRoomPlay`/`DanceFloorPlay` with `ghost`) runs `GhostBook.ghost_run`: the ghost's whole
+  half is the other player's bits before the start, so nothing ever waits. At the end `GhostPartner.hand_in` sends your half;
+  the strip says the server's word ("replayed by the game server ✓ · your half is kept (#3 among the best here)").
+- **Names:** the chain's for the wallet (`Net.names`) for the ghost and the one it played with (`with_n`), never the
+  server's claimed names. The feed's "ghost" event (signed-in): "Cy played the engine house with your ghost: 7,577 mJ"
+  (`NetTg` has its words, but the kind is not in `NetTg.MOMENT_KINDS`: the Telegram digest doesn't post it). `HerGameSpots.open_spot` now accepts a spot that returns null (it asked first and shows its run later).
+- **Not in it:** the Dust Arena (a duel whose parents are two of the Void board's chain lines and whose sides come from a block
+  hash): its ghosts would have to carry those; Ssang for two (its ladder counts live matches only).
+- **Checked:** `tests/test_ghost_partners.gd` (8: the codec, refused halves, the replay = the run ×3, a run with a ghost and a
+  short ghost, the book's keeping, clean_ghost, messages, the variant move); `tools/net_selftest.gd` (205 checks: list, fetch,
+  a claimed end refused and nothing kept, the run kept, `plays`, the feed, a guest refused). Live (a local server): two bots
+  played the engine house for two (engine 6), the server kept both halves ("kept true rank 1" ×2); a third bot played the
+  stoker against Ann's half: the server's replay agreed ([7577, 3600, 1305, 3]) and kept its half; the feed told the others.
+  The game client (`screenshot.gd --view=engine_room --ghost-shot=choice|play --net-url=… --net-key=… --session=…`) showed the
+  choice (four halves) and played the stoker with a ghost; the server kept its half at #3.

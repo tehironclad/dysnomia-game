@@ -13,7 +13,7 @@ const RINGS := [
 	{"n": "IV", "title": "sky, tang and the YUE vault", "names": ["CHAN", "SEI", "YUE", "CHOA", "CHEON", "RING", "META"]},
 	{"n": "V", "title": "the outer canopy", "names": ["WORLD", "WAR", "VITUS", "H2O"]},
 ]
-const SOURCE := "after the author's TSVOS handbook, Vol. 5 (her ring table; read, not verified as structure)"
+const SOURCE := "after the author's TSVOS handbook, Vol. 5 (the ring table; read, not verified as structure)"
 
 
 ## Pure: "live" | "latent" for a name. Latent = one of WORLD_ADDRESSES with no verified address yet.

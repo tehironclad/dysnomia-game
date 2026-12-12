@@ -4,7 +4,8 @@ extends Node
 ## (TerritoryScore, static by design) three sounds come from live state only:
 ## - a note per new block, its pitch from the block's hash (SkyWeather.block_seen);
 ## - a chord swell when bars move here (TerritoryState.bars_moved);
-## - a kick on a confirmed Beat (CoreActions.beat_confirmed).
+## - on a confirmed Beat (CoreActions.beat_confirmed): her kettle drum and cymbal on her Bessel roots, and her Plein Jeu
+##   at the Heart (WP 20.3, HerInstruments), tuned to the land's EDO-22 detent.
 ## Each is rendered once per pitch and cached; nothing is synthesised per frame.
 ## Music bus (the player's music volume), under the player's own jukebox.
 
@@ -17,17 +18,53 @@ const SCALE := [0, 4, 7, 9, 13, 16, 20, 22]
 var root := 110.0
 var _cache := {}
 var _last_hash := ""
+var _heart: Node3D
+var _beat: AudioStreamWAV       ## her drum + cymbal (rendered off the main thread at setup)
+var _plein: AudioStreamWAV      ## her Plein Jeu
+var _task := -1
 
 
-func setup(params: Dictionary, entropy_decimal: String, weather: Node, state: Node, actions: Node) -> void:
-	var vs := TerritoryScore.voices(params, entropy_decimal)
+## `detent`: the land's EDO-22 detent (QfnPackage.of(q).edo; null = not read: the drone's key from Entropy); `heart`:
+## where her Plein Jeu sounds.
+func setup(params: Dictionary, entropy_decimal: String, weather: Node, state: Node, actions: Node, detent = null, heart: Node3D = null) -> void:
+	var vs := TerritoryScore.voices(params, entropy_decimal, detent)
 	root = float(vs[0]["freq"]) * 2.0 if not vs.is_empty() else 110.0
+	_heart = heart
 	if weather and weather.has_signal("block_seen"):
 		weather.block_seen.connect(_on_block)
 	if state and state.has_signal("bars_moved"):
 		state.bars_moved.connect(func(_d, _b): _play(swell_stream(root), -8.0))
 	if actions and actions.has_signal("beat_confirmed"):
-		actions.beat_confirmed.connect(func(_b): _play(kick_stream(root * 0.25), -4.0))
+		actions.beat_confirmed.connect(func(_b): _on_beat())
+		if DisplayServer.get_name() != "headless":
+			var tonic := root * 0.5
+			_task = WorkerThreadPool.add_task(func():
+				_beat = HerInstruments.beat_stream(tonic)
+				_plein = HerInstruments.plein_jeu_stream(tonic))
+
+
+## A confirmed Beat: her kettle drum and cymbal here, her Plein Jeu from the Heart.
+func _on_beat() -> void:
+	if _task >= 0:
+		WorkerThreadPool.wait_for_task_completion(_task)
+		_task = -1
+	_play(_beat if _beat != null else kick_stream(root * 0.25), -5.0)
+	if _plein == null or _heart == null or not _heart.is_inside_tree() or DisplayServer.get_name() == "headless":
+		return
+	var p := AudioStreamPlayer3D.new()
+	p.bus = "Music" if AudioServer.get_bus_index("Music") >= 0 else "Master"
+	p.stream = _plein
+	p.volume_db = -7.0
+	p.unit_size = 18.0
+	_heart.add_child(p)
+	p.finished.connect(p.queue_free)
+	p.play()
+
+
+func _exit_tree() -> void:
+	if _task >= 0:
+		WorkerThreadPool.wait_for_task_completion(_task)
+		_task = -1
 
 
 ## Pure: the note's frequency for a block hash: a step of the ladder, one or two octaves up.

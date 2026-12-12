@@ -131,7 +131,7 @@ func test_sky_constellation_is_the_organism() -> void:
 func test_the_inspector_says_what_is_hers_and_ours() -> void:
 	var pl := QingdomLand.plan(Registry.get_territory("0xd127839b83cbf537c29b7d268c135f745a0da2e8"))
 	var t := DeepFieldTerrain.explain(pl)
-	check(t.contains("Hers:") and t.contains("Ours:"), "both labelled")
+	check(t.contains("From Maria's work:") and t.contains("Ours:"), "both labelled")
 	check(t.contains(String(pl.organism)), "names the organism")
 	for x in pl.quarters:
 		if x.form != null:

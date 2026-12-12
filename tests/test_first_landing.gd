@@ -42,7 +42,8 @@ func test_what_to_do_folds() -> void:
 	var t := ActTracker.new()
 	(Engine.get_main_loop() as SceneTree).root.add_child(t)
 	t.set_folded(true)
-	check(t._head.visible and t._head.text.begins_with("WHAT TO DO HERE") and t._head.text.contains("▸"), "the title stays, with its key")
+	check(t._head.visible and t._head.text.begins_with("NOW") and t._head.text.contains(ControlsHelp.key_of("act_tracker")), "the title stays, with its key")
+	check(t._now.visible, "folded: the NOW line shows (WP 22.1)")
 	for c in t._body:
 		check(not (c as Control).visible, "%s hidden while folded" % c.name)
 	t.set_folded(false)

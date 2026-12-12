@@ -13,6 +13,13 @@ extends RefCounted
 ##   bars   the Bars Duel across the table (BarsMatch, WP 17.4): the deal block's hash
 ##          and both players' decks read AT that block (BarsRead: needs_decks →
 ##          give_decks); a pick is [stat] and draws the other card from its block.
+##   dust   the Dust Arena on the Void's floor (WP 26.2): player 0 names the parents ("parents" [block mod 100,000, log
+##          index] × 2: two Void board lines), and the first block ≥ 2 s after that move decides who plays cyan (its hash's
+##          last digit's parity: unknowable when the lines are named); both machines play DnaArena in lockstep (keys over
+##          NetSsang); each posts "final" [winning player 0/1, 2 draw, steps, input digest, parents digest]. Equal finals decide.
+##   ssang  her Turtle and Zorse in lockstep (WP 23.4): the keys go between the machines (NetSsang), not into the log;
+##          each machine posts "final" [points 0, points 1, steps, input digest] when its game ends. Both finals equal:
+##          the points decide (equal = a push); different, or a digest of −1 (the machines drifted apart): no result.
 ## Pure (no autoloads: the bot and the server's tests use it too): block hashes are passed in. `m` has the shape of a TableBook match, so
 ## the tables (PoolSeat, CardSeat, GamesPlace) draw it like any other game, plus
 ## {net: true, names, seated, stake_state, stake_ok, end_t, moves}.
@@ -52,7 +59,32 @@ func _init(record: Dictionary = {}) -> void:
 		"seated": [false, false], "stake_ok": [false, false], "stake_state": "proposed" if stake != "" else "none",
 		"end_t": -1, "moves": 0, "room": NetProto.str_of(record.get("room", "")), "door": NetProto.str_of(record.get("door", "arcade"))}
 	_last_move_t = NetProto.int_of(record.get("created", 0))
-	m["game"] = EightBall.new() if m["kind"] == "pool" else (BarsMatch.new() if m["kind"] == "bars" else Duel21.new())
+	if not InviteBook.stakes_ok(String(m["kind"])) and stake != "":  # a score-only game: a stake in the record is none
+		m["stake"] = BigInt.zero()
+		m["stake_text"] = ""
+		m["status"] = "playing"
+		m["stake_state"] = "none"
+	match String(m["kind"]):
+		"pool":
+			m["game"] = EightBall.new()
+		"bars":
+			m["game"] = BarsMatch.new()
+		"ssang":
+			m["game"] = null  # played on each machine (SsangNetRun); the log holds its finals
+			m["finals"] = [[], []]
+			m["seasons"] = [[], []]
+			m["season"] = -1  # the ladder's season (WP 23.5): both machines read the same block, or -1
+		"engine2", "moniac2", "dance2":
+			m["game"] = null  # played on each machine (EngineNetRun); the log holds the finals
+			m["finals"] = [[], []]
+			m["variants"] = [-1, -1]  # WP 27.1: each machine's engine / EDO step (GhostBook): the server's replay needs it
+		"dust":
+			m["game"] = null  # played on each machine (DustNetRun); the log holds the parents and the finals
+			m["finals"] = [[], []]
+			m["parents"] = []  # [a block mod 100,000, a log index, b block mod 100,000, b log index], from player 0
+			m["cyan"] = -1     # the player who plays cyan (parent A): the parents' block hash decides, never the namer
+		_:
+			m["game"] = Duel21.new()
 	if m["status"] == "playing":
 		_begin(_last_move_t)
 
@@ -201,6 +233,10 @@ func give_decks(deck0: Array, deck1: Array) -> bool:
 
 ## The unix second whose first block draws a card for log entry `e`, or -1 if it draws none.
 func hash_anchor(e: Dictionary) -> int:
+	if m["kind"] == "dust":  # WP 26.2: the parents' block decides who plays cyan (unknowable when they are named)
+		if NetProto.str_of(e.get("op", "")) != "parents" or NetProto.int_of(e.get("by", -1)) != 0 or not (m["parents"] as Array).is_empty():
+			return -1
+		return anchor_of(NetProto.int_of(e.get("t", 0)))
 	if m["kind"] == "bars":
 		var b: BarsMatch = m["game"]
 		var by := NetProto.int_of(e.get("by", -1))
@@ -302,6 +338,117 @@ func apply(e: Dictionary, block: Dictionary = {}) -> Dictionary:
 			else:
 				_finish(g.winner, t, g.why)
 		return {"ok": true}
+	if m["kind"] == "ssang" and op == "season" and a.size() == 2:
+		if not (m["seasons"][who] as Array).is_empty():
+			return {"ok": false, "why": "season already given"}
+		m["seasons"][who] = [int(a[0]), int(a[1])]
+		var s0: Array = m["seasons"][0]
+		var s1: Array = m["seasons"][1]
+		if not s0.is_empty() and not s1.is_empty():
+			if s0 == s1 and int(s0[0]) >= 0:
+				m["season"] = int(s0[0])
+				m["events"].append("season %d (block …%05d)" % [int(s0[0]), int(s0[1])])
+			else:
+				m["events"].append("the two machines read different seasons: this match counts on no ladder")
+		return {"ok": true}
+	if m["kind"] in ["engine2", "moniac2", "dance2"] and op == "variant" and a.size() == 1:
+		if int(m["variants"][who]) >= 0:
+			return {"ok": false, "why": "variant already given"}
+		m["variants"][who] = maxi(0, int(a[0]))  # WP 27.1: kept for the server's ghosts; nothing changes in the run
+		return {"ok": true}
+	if m["kind"] in ["engine2", "moniac2", "dance2"] and op == "final" and a.size() == 4:
+		if not (m["finals"][who] as Array).is_empty():
+			return {"ok": false, "why": "final already given"}
+		m["finals"][who] = [int(a[0]), int(a[1]), int(a[2]), int(a[3])]
+		_last_move_t = t
+		var e0: Array = m["finals"][0]
+		var e1: Array = m["finals"][1]
+		if e0.is_empty() or e1.is_empty():
+			m["events"].append("%s's engine stopped" % name_of(who))
+			return {"ok": true}
+		m["status"] = "over"
+		m["push"] = true  # the two win or lose together: no winner between them
+		m["end_t"] = t
+		if e0 != e1 or int(e0[2]) < 0:
+			m["no_result"] = true
+			m["events"].append("the two machines' runs ended differently: no result")
+		elif m["kind"] == "dance2":  # WP 26.5: one song, one score
+			m["dance_points"] = int(e0[0])
+			m["events"].append("together they danced %s points %s" % [TokenFormat.group(str(int(e0[0]))), "★".repeat(int(e0[3])) + "☆".repeat(3 - int(e0[3]))])
+		elif m["kind"] == "moniac2":  # WP 26.4: the score is the seconds held × 100
+			m["moniac_score"] = int(e0[0])
+			m["events"].append("together they held the balance %d s of 120 %s" % [int(e0[0]) / 100, "★".repeat(int(e0[3])) + "☆".repeat(3 - int(e0[3]))])
+		else:
+			m["engine_mj"] = int(e0[0])
+			m["events"].append("together they delivered %s mJ %s" % [TokenFormat.group(str(int(e0[0]))), "★".repeat(int(e0[3])) + "☆".repeat(3 - int(e0[3]))])
+		return {"ok": true}
+	if m["kind"] == "dust" and op == "parents" and a.size() == 4:
+		if who != 0:
+			return {"ok": false, "why": "player 0 names the parents"}
+		if not (m["parents"] as Array).is_empty():
+			return {"ok": false, "why": "parents already named"}
+		var hh := NetProto.str_of(block.get("hash", ""))
+		if hash_anchor(e) < 0 or not (hh.begins_with("0x") and hh.length() == 66):
+			return {"ok": false, "why": "no block for the sides"}
+		m["parents"] = [int(a[0]), int(a[1]), int(a[2]), int(a[3])]
+		m["cyan"] = ("0123456789abcdef".find(hh.right(1).to_lower())) % 2
+		m["sides_block"] = NetProto.int_of(block.get("number", -1))
+		_last_move_t = t
+		m["events"].append("%s named the parents; block %d's hash: %s plays cyan" % [name_of(who), int(m["sides_block"]), name_of(int(m["cyan"]))])
+		return {"ok": true}
+	if m["kind"] == "dust" and op == "final" and a.size() == 4:
+		if not (m["finals"][who] as Array).is_empty():
+			return {"ok": false, "why": "final already given"}
+		m["finals"][who] = [int(a[0]), int(a[1]), int(a[2]), int(a[3])]
+		_last_move_t = t
+		var g0: Array = m["finals"][0]
+		var g1: Array = m["finals"][1]
+		if g0.is_empty() or g1.is_empty():
+			m["events"].append("%s's battle ended" % name_of(who))
+			return {"ok": true}
+		if g0 != g1 or int(g0[2]) < 0:
+			m["status"] = "over"
+			m["push"] = true
+			m["end_t"] = t
+			m["no_result"] = true
+			m["events"].append("the two machines' battles ended differently: no result")
+			return {"ok": true}
+		if int(g0[0]) == 2:
+			m["status"] = "over"
+			m["push"] = true
+			m["end_t"] = t
+			m["events"].append("a draw at the bell")
+		else:
+			_finish(int(g0[0]), t, "%s survived" % ("cyan" if int(g0[0]) == int(m.get("cyan", 0)) else "magenta"))
+		return {"ok": true}
+	if m["kind"] == "ssang" and op == "final" and a.size() == 4:
+		if not (m["finals"][who] as Array).is_empty():
+			return {"ok": false, "why": "final already given"}
+		m["finals"][who] = [int(a[0]), int(a[1]), int(a[2]), int(a[3])]
+		_last_move_t = t
+		var f0: Array = m["finals"][0]
+		var f1: Array = m["finals"][1]
+		if f0.is_empty() or f1.is_empty():
+			m["events"].append("%s's game ended" % name_of(who))
+			return {"ok": true}
+		if f0 != f1 or int(f0[3]) < 0:
+			m["status"] = "over"
+			m["push"] = true
+			m["end_t"] = t
+			m["no_result"] = true
+			m["events"].append("the two machines' games drifted apart (step %d): no result" % int(f0[2]) if f0 == f1
+				else "the two machines' games ended differently: no result")
+			return {"ok": true}
+		m["ssang_pts"] = [int(f0[0]), int(f0[1])]
+		if int(f0[0]) == int(f0[1]):
+			m["status"] = "over"
+			m["push"] = true
+			m["end_t"] = t
+			m["events"].append("a draw: %d each" % int(f0[0]))
+		else:
+			var w := 0 if int(f0[0]) > int(f0[1]) else 1
+			_finish(w, t, "%d to %d" % [int(f0[w]), int(f0[1 - w])])
+		return {"ok": true}
 	if m["kind"] == "cards" and (op == "hit" or op == "stand"):
 		var d: Duel21 = m["game"]
 		var r: Dictionary
@@ -357,6 +504,8 @@ func digest() -> String:
 		state = str(Array((m["game"] as EightBall).sim.snapshot()))
 	elif m["kind"] == "bars":
 		state = str((m["game"] as BarsMatch).state())
+	elif m["kind"] in ["ssang", "dust", "engine2", "moniac2", "dance2"]:
+		state = str(m["finals"])
 	else:
 		state = str((m["game"] as Duel21).hands)
 	return ("%s|%s|%d|%s" % [m["id"], m["status"], winner_index(), state]).sha256_text().left(32)

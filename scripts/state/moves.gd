@@ -47,6 +47,60 @@ static func su_preview(wallet: String, yue: String, qing: String) -> Dictionary:
 	return p
 
 
+## Stoke (WP 21.2): `n` CHEON.Su(qing) in one Multicall3 transaction. Bar(qing) before and the batch itself, simulated
+## from the wallet in one Multicall at one block (the batch is Multicall3 calling itself: CHEON still sees tx.origin =
+## the wallet, as in the real transaction). The calldata is Stoke.tx, checked by Stoke.verify before it is returned.
+## `rise` is TownRise.of for this town at the same state, for the line on what it does to the town ({} = unread).
+static func stoke_preview(wallet: String, yue: String, qing: String, n: int, rise: Dictionary = {}) -> Dictionary:
+	var t := Stoke.tx(qing, n)
+	var bad := Stoke.verify(t["to"], t["data"], qing, int(t["n"]))
+	if bad != "":
+		return {"ok": false, "message": "The game built a bad stoke (%s); nothing was sent." % bad}
+	var head := await Chain.refresh_head()
+	if head < 0:
+		return {"ok": false, "message": "chain head unavailable"}
+	var calls := [
+		Multicall.make_call(yue, "Bar(address)", [qing]),
+		{"target": t["to"], "data": t["data"], "allow_failure": true},
+	]
+	var res: Array = await Chain.multicall.run(calls, wallet, head)
+	if res[0].has("chunk_error"):
+		return {"ok": false, "message": "the simulation did not run (RPC)"}
+	if not res[1]["ok"]:
+		# Multicall3 hides the inner reason ("call failed"): a single Su's simulation names it.
+		var one: Dictionary = await su_preview(wallet, yue, qing)
+		return {"ok": false, "message": "The stoke would revert%s" % ((": " + String(one["message"]).trim_prefix("Su would revert: ")) if not one["ok"] else
+			" (a single Su would pass: try fewer)"), "revert": one.get("revert", {})}
+	var before = Multicall.value(res[0], ["uint256", "uint256"])
+	if before == null:
+		return {"ok": false, "message": "unexpected return data"}
+	var hb := BigInt.from_hex(before[0])
+	var eb := BigInt.from_hex(before[1])
+	var o := Stoke.outcome(String(res[1]["data"]), hb, eb)
+	if not o["ok"] or int(o["n"]) != int(t["n"]):
+		return {"ok": false, "message": "unexpected return data"}
+	var k := int(t["n"])
+	var p := {"ok": true, "block": head, "to": t["to"], "data": t["data"], "n": k,
+		"values": {"hypo_before": hb, "epi_before": eb, "hypo_after": o["hypo_after"], "epi_after": o["epi_after"],
+			"d_hypo": o["d_hypo"], "d_epi": o["d_epi"]}}
+	p["lines"] = [
+		"%d × CHEON.Su here in one signature (Multicall3; all or none)" % k,
+		"+%s Hypobar  (%d × Ω, the same for everyone)" % [TokenFormat.group(BigInt.to_decimal(o["d_hypo"])), k],
+		"+%s Epibar  (your Fornax ÷ your entropy)" % TokenFormat.group(BigInt.to_decimal(o["d_epi"])),
+		"+%d YUE to your wallet" % k,
+		"Your bars after: %s Hypobar · %s Epibar" % [TokenFormat.group(BigInt.to_decimal(o["hypo_after"])), TokenFormat.group(BigInt.to_decimal(o["epi_after"]))],
+	]
+	if String(rise.get("state", "")) in ["ok", "top"]:
+		var after := BigInt.add(BigInt.coerce(rise["total"]), o["d_hypo"])
+		var up := TownRise.crossed(rise["total"], after)
+		p["rises_to"] = up
+		p["lines"].append("The town: %s → %s Hypobar%s" % [TokenFormat.group(BigInt.to_decimal(rise["total"])),
+			TokenFormat.group(BigInt.to_decimal(after)), (": " + TownRise.a_tier(up)) if up >= 0 else ""])
+	p["gas"] = await gas_quote(wallet, t["to"], t["data"])
+	p["lines"].append(p["gas"]["line"])
+	return p
+
+
 ## Pure: the deltas of a Su from Bar(before) = [hypo, epi] and Su's return
 ## [charge, hypo_after, epi_after] (hex strings).
 static func su_delta(before: Array, after: Array) -> Dictionary:

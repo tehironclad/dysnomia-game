@@ -6,11 +6,15 @@ extends SceneTree
 ##   godot --headless --path . -s res://tools/net_bot.gd -- --url=ws://127.0.0.1:8787
 ##       [--qing=0x…] [--name=Bob] [--head=fox] [--say="…"] [--seconds=60] [--key=0x…]
 ## Games (invites, docs/SERVER.md §8b):
-##       [--invite=0x<wallet> --game=pool|cards|bars --stake=2 --invite-delay=S]  invite that wallet once it is online
+##       [--invite=0x<wallet> --game=pool|cards|bars|ssang|dust --stake=2 --invite-delay=S]  invite that wallet once it is online
 ##       [--accept]   accept the first invite it gets
 ##       [--play]     play its turns: confirm the stake, sit, pool shots at the nearest ball, Twenty-One
 ##                    hits below --hit-below=15 then stands (cards read their blocks from the chain)
 ##       [--concede-after=N]  concede after N of its own game moves (0 = never)
+##                    Ssang for two (--game=ssang, WP 23.4): plays its role with her demo's keys over the lockstep
+##                    (SsangNetRun, NetSsang), posts its "final", prints both ends; [--ssang-mute] sends no keys (a stall);
+##                    it posts the match's season (the first block at or after it opened, WP 23.5) and, with
+##                    [--ladder], prints that season's Ssang ladder after each match ([--ladder-only]: print it and stop)
 ## It replays each game with NetMatch, like the game, and reports its result to the server.
 ## Names and the activity feed (NetEvents):
 ##       [--guest]          stay a guest (no sign-in): others must see "guest"
@@ -30,7 +34,8 @@ extends SceneTree
 ##                          .csv beside it (arrival unix ms, sender id, seq) for latency / loss / jitter
 ##       [--stats]          print its byte counters every 10 s and at the end
 ## Spectators (NetWatch, docs/SERVER.md §8g):
-##       [--watch]          ask for this QING's live tables every 3 s and watch the first game it sees (prints its moves)
+##       [--watch]          ask for this QING's live tables every 3 s and watch the first game it sees (prints its moves;
+##                          a Ssang match: replays both players' keys from step 0 and prints where it ends)
 ##       [--queue=pool|cards]  wait in that table's line (prints its place and any offer of the seat)
 ##       [--take-offer]     on an offer, invite the first player it names (an ordinary invite)
 ## The party's pull (NetParty C_PARTY_FINDS, docs/SERVER.md §8f):
@@ -43,6 +48,15 @@ extends SceneTree
 ## Telegram (a server with the bridge, docs/SERVER.md §8d):
 ##       [--tg-say="…"]     after signing in, send one line to the server's Telegram group (C_TG)
 ##       [--tg-delay=S]     …S seconds after joining (default 1); it prints every Telegram line it gets
+## Growls aloud (NetGrowl, WP 26.7, docs/SERVER.md §8l):
+##       [--growl=purr]     once joined, stand at --at=x,y,z and growl that lesson with its target's sliders (a pass), after
+##                          [--growl-at=S] seconds (default 3); prints every growl it hears and any duet. The Void's room is
+##                          --qing=<VOID address>/void.
+## Ghost partners (NetGhost, WP 27.1, docs/SERVER.md §8m):
+##       [--ghost=engine2|moniac2|dance2 --ghost-v=N]  once signed in, list the halves kept for that game and variant (the
+##                          engine / the EDO step / 0), fetch the first, play the other half against it with the demo's hands
+##                          (as fast as it can: nobody waits on a ghost), hand its half in and print the server's word.
+##                          Its runs for two (--game=engine2|moniac2|dance2 --play) send the "variant" move to such a server.
 ## It prints every event it gets ("[bot] event: …", in the feed's words) and every peer's
 ## name tag as this game would draw it ("[bot] tag: …"): the chain's LAU name for the
 ## verified wallet (read-only), the short wallet, or "guest".
@@ -58,6 +72,10 @@ var my_moves := 0
 var play := false
 var hit_below := 15
 var concede_after := 0
+var ssang_runs := {}  # match id → its SsangNetRun (WP 23.4)
+var ssang_mute := false
+var ladder_print := false
+var ladder_only := false
 var acting := {}
 var stake_sent := {}
 
@@ -89,6 +107,10 @@ func _run() -> void:
 	var start_delay := 0.0
 	var after_peer := false
 	var wander := 0.0
+	var growl := ""
+	var growl_at := 3.0
+	var ghost := ""
+	var ghost_v := 0
 	var at := Vector3.INF
 	var talk := ""
 	var talk_after := 0.0
@@ -118,6 +140,9 @@ func _run() -> void:
 			"invite-delay": invite_delay = float(v)
 			"accept": accept = true
 			"play": play = true
+			"ssang-mute": ssang_mute = true
+			"ladder": ladder_print = true
+			"ladder-only": ladder_only = true
 			"hit-below": hit_below = int(v)
 			"concede-after": concede_after = int(v)
 			"guest": guest = true
@@ -129,6 +154,10 @@ func _run() -> void:
 			"start-delay": start_delay = float(v)
 			"after-peer": after_peer = true
 			"wander": wander = float(v)
+			"growl": growl = v.to_lower()
+			"growl-at": growl_at = float(v)
+			"ghost": ghost = v
+			"ghost-v": ghost_v = int(v)
 			"at":
 				var xyz := v.split(",")
 				if xyz.size() == 3:
@@ -170,12 +199,20 @@ func _run() -> void:
 			await process_frame
 		print("[bot] signed in as ", c.wallet)
 	c.join(qing, {"name": nm if not guest else "", "head": head, "acc": [], "body": "male"})
+	if ladder_only:
+		await _print_ladder()
+		quit()
+		return
 	if daily > 0:
 		await _daily(daily, key)
 	if after_peer:
 		while c.peers.is_empty() and Time.get_ticks_msec() - t0 < secs * 1000.0:
 			await process_frame
 		print("[bot] a player is here: acting")
+	if growl != "":
+		_growl_bot.call_deferred(growl, growl_at, at)
+	if ghost != "":
+		_ghost_bot.call_deferred(ghost, ghost_v)
 	if tg_say != "":
 		c.tg_status.connect(func(d): print("[bot] telegram %s: %s" % [d["what"], "ok" if d["ok"] else d["error"]]))
 		c.tg_line.connect(func(l): print("[bot] telegram line: %s: %s" % [NetTg.speaker(l), l["text"]]))
@@ -288,7 +325,7 @@ func _run() -> void:
 		if not invited and Time.get_ticks_msec() - t0 > invite_delay * 1000.0:
 			if online[0]:
 				invited = true
-				c.invite(invite_to, game, stake, qing)
+				c.invite(invite_to, game, stake, qing, String(InviteBook.GAMES.get(game, {}).get("door", "arcade")))
 				print("[bot] invited %s to %s%s" % [invite_to, game, (" stake " + stake) if stake != "" else ""])
 			elif Time.get_ticks_msec() - asked_at > 2000:
 				asked_at = Time.get_ticks_msec()
@@ -469,6 +506,18 @@ func _on_match(rec: Dictionary) -> void:
 		print("[bot] match %s: %s %s vs %s, stake '%s'" % [id, rec["game"], rec["players"][0], rec["players"][1], rec["stake"]])
 		if play and n.index_of(c.wallet) >= 0:  # a game it only watches: no moves
 			c.send_move(id, "sit")
+			if String(rec["game"]) == "ssang":
+				_play_ssang(id, n.index_of(c.wallet))
+			elif String(rec["game"]) == "dust":
+				_play_dust(id, n.index_of(c.wallet))
+			elif String(rec["game"]) == "engine2":
+				_play_engine2(id, n.index_of(c.wallet))
+			elif String(rec["game"]) == "moniac2":
+				_play_moniac2(id, n.index_of(c.wallet))
+			elif String(rec["game"]) == "dance2":
+				_play_dance2(id, n.index_of(c.wallet))
+		elif n.index_of(c.wallet) < 0 and String(rec["game"]) == "ssang":
+			_watch_ssang(id)  # WP 23.6: a Ssang match it watches: replay both players' keys from step 0
 	else:
 		var mine: Array = n.rec["log"]
 		var theirs: Array = rec.get("log", [])
@@ -511,7 +560,7 @@ func _replay(id: String) -> void:
 		if anchor >= 0:
 			blk = await bc.first_at(anchor)
 		var r := n.apply(e, blk)
-		if r["ok"] and e["op"] in ["shot", "hit", "stand", "pick", "concede"]:
+		if r["ok"] and e["op"] in ["shot", "hit", "stand", "pick", "concede", "final"]:
 			print("[bot] %s · %s" % [id, String(n.m["events"][-1]) if not n.m["events"].is_empty() else e["op"]])
 	replaying[id] = false
 	if n.over() and not reported.has(id):
@@ -587,6 +636,225 @@ func _act(id: String) -> void:
 
 
 
+## The match's season: the first block at or after it opened (as the game's Invites._post_season), posted as a move.
+func _post_season(id: String) -> void:
+	var n: NetMatch = nms.get(id)
+	if n == null:
+		return
+	var b: Dictionary = await load("res://scripts/net/block_clock.gd").first_at(NetMatch.anchor_of(int(n.rec.get("created", 0))))
+	if not b.get("ok", false):
+		print("[bot] %s: the season's block can't be read: — (no ladder for this match)" % id)
+		return
+	var blk := int(b["number"])
+	var args: Array = load("res://scripts/net/ssang_ladder.gd").season_args(blk)
+	c.send_move(id, "season", args)
+	print("[bot] %s: season %d (block %d)" % [id, args[0], blk])
+
+
+## Prints this season's Ssang ladder (C_LB_TOP "ssang:<season>"): the head block's season.
+func _print_ladder() -> void:
+	var head: Dictionary = await load("res://scripts/net/block_clock.gd").first_at(int(Time.get_unix_time_from_system()) - 30)
+	if not head.get("ok", false):
+		print("[bot] ladder: the head can't be read: —")
+		return
+	var season := int(head["number"]) / 100000
+	var r: Dictionary = await c.lb_top("ssang:%d" % season, 10)
+	if not r.get("ok", false):
+		print("[bot] ladder season %d: %s" % [season, r.get("error", "—")])
+		return
+	print("[bot] ladder season %d: %d players, %d ranked (after %d matches)" % [season, int(r.get("players", 0)), int(r.get("ranked", 0)), int(r.get("min", 0))])
+	for row in r.get("rows", []):
+		print("[bot]   %s %s · %d · %d–%d–%d (%d)" % [("%d." % int(row["rank"])) if int(row["rank"]) > 0 else "—", String(row["wallet"]),
+			int(row["rating"]), int(row["w"]), int(row["d"]), int(row["l"]), int(row["matches"])])
+	if r.get("you") is Dictionary and not (r["you"] as Dictionary).is_empty():
+		print("[bot]   you: rank %d, rating %d" % [int(r["you"]["rank"]), int(r["you"]["rating"])])
+
+
+## Watching a Ssang match: a watcher's SsangNetRun fed the server's catch-up and then the live keys; prints its end.
+func _watch_ssang(id: String) -> void:
+	var run = load("res://scripts/arcade/ssang_net_run.gd").new(id, -1)
+	var got := [0]
+	c.ssang_keys.connect(func(b):
+		if String(b["match"]) == id:
+			got[0] += String(b["bits"]).length()
+			run.receive(b))
+	print("[bot] %s: watching Ssang for two" % id)
+	var last := Time.get_ticks_usec()
+	var told_caught := false
+	var t0 := Time.get_ticks_msec()
+	while not run.finished and Time.get_ticks_msec() - t0 < 600000:
+		await process_frame
+		var now := Time.get_ticks_usec()
+		run.tick((now - last) / 1000000.0, func(): return false, func(_b): pass)
+		last = now
+		if not told_caught and run.ls.step > 0 and not run.catching_up():
+			told_caught = true
+			print("[bot] %s: caught up at step %d (%d keys received so far)" % [id, run.ls.step, got[0]])
+	var mt = run.game.match_
+	print("[bot] %s: watched to step %d: %s · catches %d · pts %s · watch drift %d" % [id, run.ls.step, mt.verdict(), mt.log.size(),
+		str(mt.pts), run.ls.watch_drift])
+
+
+## Ssang for two over the game server: this bot's machine, her demo at its key, in lockstep with the other player's.
+func _play_ssang(id: String, me: int) -> void:
+	var run = load("res://scripts/arcade/ssang_net_run.gd").new(id, me)  # by path: its game's class reads autoloads
+	ssang_runs[id] = run
+	c.ssang_keys.connect(func(b):
+		if String(b["match"]) == id:
+			run.receive(b))
+	print("[bot] %s: Ssang for two, player %d (leg 1: %s)" % [id, me + 1, run.role()])
+	_post_season(id)
+	var last := Time.get_ticks_usec()
+	var leg := -1
+	var told_stall := false
+	while not run.finished:
+		await process_frame
+		var n: NetMatch = nms.get(id)
+		if n != null and n.over():
+			print("[bot] %s: the match ended before this machine's game did" % id)
+			return
+		var now := Time.get_ticks_usec()
+		run.tick((now - last) / 1000000.0, run.demo_key, func(b):
+			if not ssang_mute:
+				c.send_ssang(id, b))
+		last = now
+		if int(run.game.match_.leg) != leg and not run.game.match_.over():
+			leg = int(run.game.match_.leg)
+			print("[bot] %s: leg %d, %s (step %d)" % [id, leg + 1, run.role(), run.ls.step])
+		if run.stalled() and not told_stall and run.stalled_s > 3.0:
+			told_stall = true
+			print("[bot] %s: waiting for the other machine's keys at step %d" % [id, run.ls.step])
+	var mt = run.game.match_
+	print("[bot] %s: its game ended at step %d: %s · catches %d · final %s" % [id, run.ls.step, mt.verdict(), mt.log.size(), str(run.final_args)])
+	c.send_move(id, "final", run.final_args)
+	if ladder_print:
+		await create_timer(3.0).timeout  # both results in: the server has put it on the ladder
+		await _print_ladder()
+
+
+## WP 26.3b: the engine house for two: its half of the controls with the demo's steady hand (the territory's engine:
+## YI # mod 7, read from the snapshot's record of the match's room).
+func _play_engine2(id: String, me: int) -> void:
+	var n: NetMatch = nms.get(id)
+	var room := String(n.m.get("room", "")) if n else ""
+	var reg := root.get_node("Registry")
+	var yi = load("res://scripts/qfn/qfn_package.gd").of(reg.get_territory(room)).get("hexagram") if reg.has_territory(room) else null
+	var engine_i: int = load("res://scripts/games/her/engine_sim.gd").engine_for(yi)
+	var run = load("res://scripts/games/her/engine_net_run.gd").new(id, me, engine_i)
+	c.ssang_keys.connect(func(b):
+		if String(b["match"]) == id:
+			run.receive(b))
+	print("[bot] %s: the engine house for two, the %s, engine %d" % [id, ["driver", "stoker"][me], engine_i])
+	if c.features.has("ghost"):
+		c.send_move(id, "variant", [engine_i])  # WP 27.1
+	var last := Time.get_ticks_usec()
+	while not run.finished:
+		await process_frame
+		if n.over():
+			print("[bot] %s: the match ended before this machine's run did" % id)
+			return
+		var now := Time.get_ticks_usec()
+		run.tick((now - last) / 1000000.0, run.demo_code, func(b): c.send_ssang(id, b))
+		last = now
+	print("[bot] %s: its engine stopped at tick %d: %s mJ, %d stars, final %s" % [id, run.sim.t, run.sim.score_mj(), run.sim.stars(), str(run.final_args)])
+	c.send_move(id, "final", run.final_args)
+
+
+## WP 26.5: the Court's dance for two: its two lanes, the demo's feet, in lockstep (the song's tempo is the room's EDO).
+func _play_dance2(id: String, me: int) -> void:
+	var n: NetMatch = nms.get(id)
+	var room := String(n.m.get("room", "")) if n else ""
+	var reg := root.get_node("Registry")
+	var edo = load("res://scripts/qfn/qfn_package.gd").of(reg.get_territory(room)).get("edo") if reg.has_territory(room) else null
+	var run = load("res://scripts/games/her/dance_net_run.gd").new(id, me, edo)
+	c.ssang_keys.connect(func(b):
+		if String(b["match"]) == id:
+			run.receive(b))
+	print("[bot] %s: the Court's dance for two, the %s lanes, %d beats a minute" % [id, ["left", "right"][me], int(run.sim.bpm)])
+	if c.features.has("ghost"):
+		c.send_move(id, "variant", [clampi(int(edo), 0, 21) if edo != null else 5])  # WP 27.1 (GhostBook.dance_variant)
+	var last := Time.get_ticks_usec()
+	while not run.finished:
+		await process_frame
+		if n.over():
+			print("[bot] %s: the match ended before this machine's dance did" % id)
+			return
+		var now := Time.get_ticks_usec()
+		run.tick((now - last) / 1000000.0, run.demo_code, func(b): c.send_ssang(id, b))
+		last = now
+	print("[bot] %s: its dance ended: %d points, %s, final %s" % [id, run.sim.score(), str(run.sim.counts), str(run.final_args)])
+	c.send_move(id, "final", run.final_args)
+
+
+## WP 26.4: the MONIAC for two: its half of the valves, the demo's hands, in lockstep.
+func _play_moniac2(id: String, me: int) -> void:
+	var n: NetMatch = nms.get(id)
+	var run = load("res://scripts/games/her/moniac_net_run.gd").new(id, me)
+	c.ssang_keys.connect(func(b):
+		if String(b["match"]) == id:
+			run.receive(b))
+	print("[bot] %s: the MONIAC for two, holding %s" % [id, run.ROLES[me]])
+	if c.features.has("ghost"):
+		c.send_move(id, "variant", [0])  # WP 27.1
+	var last := Time.get_ticks_usec()
+	while not run.finished:
+		await process_frame
+		if n.over():
+			print("[bot] %s: the match ended before this machine's run did" % id)
+			return
+		var now := Time.get_ticks_usec()
+		run.tick((now - last) / 1000000.0, run.demo_code, func(b): c.send_ssang(id, b))
+		last = now
+	print("[bot] %s: its run ended at tick %d: held %d s, score %d, final %s" % [id, run.sim.t, run.sim.held / 10, run.sim.score(), str(run.final_args)])
+	c.send_move(id, "final", run.final_args)
+
+
+## WP 26.2: the Dust Arena for two. As player 0 it names the parents: the two newest lines of the Void's board (read from
+## the chain); either way it finds the named lines in its own read and plays DustNetRun with the demo's hands.
+func _play_dust(id: String, me: int) -> void:
+	var head: int = await root.get_node("Chain").refresh_head()
+	var h: Dictionary = await load("res://scripts/state/chat_log.gd").void_history(head, 100)
+	var lines: Array = h.get("lines", [])
+	if lines.size() < 2:
+		print("[bot] %s: the Void's board can't be read here: —" % id)
+		return
+	var Run = load("res://scripts/games/her/dust_net_run.gd")
+	if me == 0:
+		var args: Array = Run.parents_args(lines[-1], lines[-2])
+		c.send_move(id, "parents", args)
+		print("[bot] %s: named the parents %s" % [id, str(args)])
+	var n: NetMatch = nms.get(id)
+	while n != null and int(n.m.get("cyan", -1)) < 0 and not n.over():  # the parents and the block that sets the sides
+		await process_frame
+	if n == null or n.over():
+		return
+	var pa: Array = n.m["parents"]
+	var la: Dictionary = Run.find_line(lines, int(pa[0]), int(pa[1]))
+	var lb: Dictionary = Run.find_line(lines, int(pa[2]), int(pa[3]))
+	if la.is_empty() or lb.is_empty():
+		print("[bot] %s: the named lines aren't in its read: —" % id)
+		return
+	var seed := maxi(int(la["block"]), int(lb["block"]))
+	var run = Run.new(id, me, String(la["text"]), String(lb["text"]), seed, int(n.m["cyan"]))
+	c.ssang_keys.connect(func(b):
+		if String(b["match"]) == id:
+			run.receive(b))
+	print("[bot] %s: the Dust Arena for two, player %d (%s), parents '%s' × '%s', seed %d" % [id, me + 1, "cyan" if run.team == 0 else "magenta",
+		String(la["text"]).left(30), String(lb["text"]).left(30), seed])
+	var last := Time.get_ticks_usec()
+	while not run.finished:
+		await process_frame
+		if n.over():
+			print("[bot] %s: the match ended before this machine's battle did" % id)
+			return
+		var now := Time.get_ticks_usec()
+		run.tick((now - last) / 1000000.0, run.demo_bits, func(b): c.send_ssang(id, b))
+		last = now
+	print("[bot] %s: its battle ended at step %d: %s · cyan %d · magenta %d · final %s" % [id, run.ls.step, run.arena.winner,
+		run.arena.count_a, run.arena.count_b, str(run.final_args)])
+	c.send_move(id, "final", run.final_args)
+
+
 func _names() -> Node:
 	var net := root.get_node_or_null("Net")
 	return net.names if net else null
@@ -618,3 +886,64 @@ func _on_peer(id: int, info: Dictionary) -> void:
 	var rec: Dictionary = n.record(w)
 	print("[bot] tag: peer %d '%s' (chain read: %s, block %s; claimed name '%s')" % [id, NetNames.tag(w, false, rec), rec.get("state", "—"),
 		rec.get("block", "—"), info.get("name", "")])
+
+
+## WP 27.1: plays the other half against the first ghost kept for (game, v) and hands its half in.
+func _ghost_bot(game: String, v: int) -> void:
+	var gb = load("res://scripts/net/ghost_book.gd")
+	var got := {}
+	c.ghost_list.connect(func(d): got["list"] = d)
+	c.ghost_got.connect(func(d): got["ghost"] = d)
+	c.ghost_result.connect(func(d): got["result"] = d)
+	if not c.send_ghost(NetGhost.list_msg(game, v)):
+		print("[bot] ghost: not asked (a server without ghosts)")
+		return
+	var t0 := Time.get_ticks_msec()
+	while not got.has("list") and Time.get_ticks_msec() - t0 < 5000:
+		await process_frame
+	var rows: Array = got.get("list", {}).get("rows", [])
+	print("[bot] ghost: %d halves kept for %s v%d: %s" % [rows.size(), game, v, str(rows.map(func(r): return "%s role %d %s score %d (%s, plays %d)" % [
+		r.id, r.role, NetProto.short_wallet(r.w), r.score, r.src, r.plays]))])
+	if rows.is_empty():
+		return
+	c.send_ghost(NetGhost.get_msg(String(rows[0].id)))
+	while not got.has("ghost") and Time.get_ticks_msec() - t0 < 10000:
+		await process_frame
+	var g: Dictionary = got.get("ghost", {}).get("ghost", {})
+	if g.is_empty():
+		print("[bot] ghost: not fetched: %s" % str(got.get("ghost", {})))
+		return
+	var run = gb.ghost_run(g)
+	print("[bot] ghost: playing the %s half against %s's (%d steps of keys)" % [["first", "second"][run.me], NetProto.short_wallet(g.w), gb.decode(g["keys"]).size()])
+	var guard := 0
+	while not run.finished and guard < 100000:
+		guard += 1
+		run.tick(1.0 / 60.0, run.demo_code, func(_b): pass)
+	print("[bot] ghost: its run ended at step %d: final %s" % [run.ls.step, str(run.final_args)])
+	c.send_ghost(NetGhost.run_msg(String(g.id), gb.encode(gb.my_half(run)), run.final_args))
+	while not got.has("result") and Time.get_ticks_msec() - t0 < 20000:
+		await process_frame
+	print("[bot] ghost result: %s" % str(got.get("result", "no answer")))
+
+
+## WP 26.7: stands at `at` and growls `lesson` once (its target's sliders: a pass), printing what it hears.
+func _growl_bot(lesson: String, after: float, at: Vector3) -> void:
+	var gl = load("res://scripts/games/her/growl_lessons.gd")
+	var i: int = gl.index_of(lesson)
+	if i < 0:
+		print("[bot] no lesson '%s'" % lesson)
+		return
+	c.growl_heard.connect(func(d):
+		var du: Dictionary = d.get("duet", {})
+		print("[bot] growl heard: id %d %s %s %d %%%s" % [int(d["id"]), NetProto.short_wallet(String(d["w"])), d["lesson"], int(d["acc"]),
+			(" · DUET with %s (%d %%)" % [NetProto.short_wallet(String(du["w"])), int(du["acc"])]) if not du.is_empty() else ""]))
+	var spot := at if at != Vector3.INF else Vector3.ZERO
+	var t_end := Time.get_ticks_msec() + int(after * 1000.0)
+	while Time.get_ticks_msec() < t_end:
+		c.send_state(spot, 0.0, NetProto.F_ON_FLOOR, 0)
+		await create_timer(0.2).timeout
+	print("[bot] growls the %s at %s: %s" % [lesson, str(spot), "sent" if c.send_growl(lesson, gl.target(i)) else "not sent (no growl feature)"])
+	for k in 50:  # keep standing there
+		c.send_state(spot, 0.0, NetProto.F_ON_FLOOR, 0)
+		await create_timer(0.2).timeout
+

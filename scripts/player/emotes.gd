@@ -1,7 +1,8 @@
 class_name Emotes
 extends Node
 ## Emotes (IDEAS 2026-11-29 §4): wave, dance, sit, talk, on the number keys
-## 5–8. A wave is a one-shot (the rig's "Interact" clip); dance, sit and talk are
+## 5–8. A wave is a one-shot (the rig's "Interact" clip); facing a player right in front of you (BearWake.PAT_M) the
+## same key pats them instead (WP 20.4), and `/pat` pats them or your own sewn heart; dance, sit and talk are
 ## held until you move, jump or fly. Others online see them: the held clip goes
 ## out as the state's anim byte (NetProto.ANIMS; NetPresence asks `anim_index`).
 ## Nothing here touches the chain.
@@ -84,7 +85,7 @@ static func motions_for(kept: Dictionary) -> Array:
 func motion() -> void:
 	var learned := motions_for(BasinRecord.kept(Session.wallet))
 	if learned.is_empty():
-		get_tree().call_group("hud", "show_prompt", "%s  her motions: clear a basin at the arcade to learn one" % ControlsHelp.key_of("emote_motion"))
+		get_tree().call_group("hud", "show_prompt", "%s  the motions: clear a basin at the arcade to learn one" % ControlsHelp.key_of("emote_motion"))
 		return
 	_motion_i = (_motion_i + 1) % learned.size()
 	var m: Dictionary = learned[_motion_i]
@@ -103,9 +104,45 @@ func motion() -> void:
 			model.react(String(m["clip"]))
 
 
+## WP 20.4: a pat, on the player in front (BearWake.pat_for) or on your own sewn heart. Returns what it patted.
+func pat() -> String:
+	if model == null or not model.has_method("pat"):
+		return ""
+	var kind := String(BearWake.pat_for(_xz(player.global_position), _facing(), _others()).get("kind", BearWake.PAT_HEART))
+	if current != "":
+		stop()
+	if model.has_method("react"):
+		model.react("")
+	_one_shot_t = BearWake.PAT_S
+	_one_shot_clip = kind
+	model.pat(kind)
+	return kind
+
+
+static func _xz(v: Vector3) -> Vector2:
+	return Vector2(v.x, v.z)
+
+
+func _facing() -> Vector2:
+	var f := model.global_basis.z if model else -player.global_basis.z  # the model's +Z is its front
+	return Vector2(f.x, f.z)
+
+
+func _others() -> Array:
+	var out: Array = []
+	for r in get_tree().get_nodes_in_group("remote_player"):
+		if r is Node3D and (r as Node3D).visible:
+			out.append(_xz((r as Node3D).global_position))
+	return out
+
+
 func trigger(action: String) -> void:
 	var k: Dictionary = KINDS.get(action, {})
 	if k.is_empty() or model == null:
+		return
+	if action == "emote_wave" and model.has_method("pat") and \
+			String(BearWake.pat_for(_xz(player.global_position), _facing(), _others()).get("kind", "")) == BearWake.PAT_BEAR:
+		pat()
 		return
 	if bool(k["hold"]):
 		if current == action:

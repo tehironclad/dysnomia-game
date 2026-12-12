@@ -60,6 +60,7 @@ var t := 0.0  ## simulated seconds since start / attract
 var recording := false  ## keep this run's input log (rec_start + one byte of bits per step)
 var rec_start := 0
 var rec_steps := PackedByteArray()
+var external_clock := false  ## a driver calls step() itself (Ssang over the game server: SsangNetRun's lockstep)
 var rng := RandomNumberGenerator.new()
 var ai_rng := RandomNumberGenerator.new()  ## the demo player's own dice (attract only)
 
@@ -129,6 +130,8 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
+	if external_clock:
+		return
 	if playing or attract_mode:
 		_acc = minf(_acc + delta, DT * MAX_SUBSTEPS)
 		while _acc >= DT and (playing or attract_mode):

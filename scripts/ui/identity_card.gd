@@ -22,6 +22,9 @@ var _body_row: HBoxContainer
 var _body_title: Label
 var _body_text: Label
 var _sigil_lau := ""
+var brood_view: BroodTile  ## WP 20.8: her brood #28–#35 and her mineral cabinet
+var _brood_box: VBoxContainer
+var _brood_text: Label
 var name_view: NameTurtleTile  ## WP 17.8: your LAU's Username drawn by her S# turtle (NameTurtle)
 var _name_box: VBoxContainer
 var _name_title: Label
@@ -45,6 +48,8 @@ var _connect: Button
 var _keep: Button
 var _holdings: HoldingsPanel  ## "Where to keep it": unfolds below (LEARNINGS §35)
 var _mints: Button  ## Basilica & DO (LEARNINGS §103): its own overlay
+var _journal: Button  ## WP 20.14: your journal (JournalPanel)
+var _lamps: Button  ## WP 23.2: your keeping lamps (KeepingPanel)
 const BODY_KINDS := ["male", "female"]
 
 
@@ -150,7 +155,7 @@ func _init() -> void:
 	# Your printed plate (WP 17.6, LEARNINGS §107): this package as one page to print, read again at one block.
 	var print_btn := Button.new()
 	print_btn.text = "Print my plate…"
-	print_btn.tooltip_text = "Your LAU's specimen plate on one page (PNG, A4 at 300 dpi), with her colophon and a seal anyone can recompute. A keepsake: never money, no key, no claim."
+	print_btn.tooltip_text = "Your LAU's specimen plate on one page (PNG, A4 at 300 dpi), with the colophon and a seal anyone can recompute. A keepsake: never money, no key, no claim."
 	print_btn.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	print_btn.pressed.connect(func(): PlatePanel.open(get_tree().root, _pkg_lau, _pkg_wallet))
 	pcol.add_child(print_btn)
@@ -195,6 +200,23 @@ func _init() -> void:
 	_name_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_name_box.add_child(_name_text)
 	_name_box.visible = false
+	# Your brood (WP 20.8, LEARNINGS §128): her plates #28–#35 grown by your contracts' reads, and her mineral cabinet.
+	_brood_box = VBoxContainer.new()
+	_brood_box.add_theme_constant_override("separation", 4)
+	col.add_child(_brood_box)
+	var btitle := Label.new()
+	btitle.theme_type_variation = "MonoLabel"
+	btitle.add_theme_font_size_override("font_size", DeepFieldTheme.FS_CAPTION)
+	btitle.text = "YOUR BROOD · PLATES #28–#35 · MINERAL CABINET"
+	_brood_box.add_child(btitle)
+	brood_view = BroodTile.new()
+	_brood_box.add_child(brood_view)
+	_brood_text = Label.new()
+	_brood_text.theme_type_variation = "MutedLabel"
+	_brood_text.add_theme_font_size_override("font_size", DeepFieldTheme.FS_CAPTION)
+	_brood_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_brood_box.add_child(_brood_text)
+	_brood_box.visible = false
 	var hrow := HBoxContainer.new()
 	col.add_child(hrow)
 	var hl := Label.new()
@@ -253,6 +275,20 @@ func _init() -> void:
 	_mints.visible = false
 	_mints.pressed.connect(func(): LauMintsLayer.open(self))
 	keep_row.add_child(_mints)
+	_journal = Button.new()
+	_journal.text = "Journal…"
+	_journal.tooltip_text = "Every line your contracts wrote about you (your SHIO's log), and a line of your own (public). /journal anywhere."
+	_journal.custom_minimum_size = Vector2(100, 32)
+	_journal.visible = false
+	_journal.pressed.connect(func(): JournalPanel.open_for(get_tree()))
+	keep_row.add_child(_journal)
+	_lamps = Button.new()
+	_lamps.text = "Lamps…"
+	_lamps.tooltip_text = "Your keeping lamps: eight acts, each lit by the block of your last one, fading over days. Nothing is lost. /lamps anywhere."
+	_lamps.custom_minimum_size = Vector2(100, 32)
+	_lamps.visible = false
+	_lamps.pressed.connect(func(): KeepingPanel.open_for(get_tree()))
+	keep_row.add_child(_lamps)
 	_holdings = HoldingsPanel.new()
 	_holdings.visible = false
 	col.add_child(_holdings)
@@ -288,6 +324,61 @@ func _fill_heads(w: String, ps: PlayerState) -> void:
 
 
 signal holdings_toggled(open: bool)
+
+var _lq_asking := ""  ## the LAU whose MAP.New lookup is on its way (WP 20.13)
+var _lq_failed: Dictionary = {}  ## the last lookup that did not answer (shown as "—")
+
+
+## "QING   your LAU's: Name (MAP, block N)" from LauQingRead's cache; the first time, asks MAP and draws again.
+func _lau_qing_line(ps: PlayerState) -> String:
+	if not ps.has_lau():
+		return "QING   — (made over a LAU: none yet)"
+	var l := LauQingRead.cached(ps.lau)
+	if not l.is_empty():
+		return LauQing.card_line(l, String(Registry.get_territory(String(l.get("qing", ""))).get("name", "")))
+	if String(_lq_failed.get("lau", "")) == ps.lau.to_lower():
+		return LauQing.card_line(_lq_failed)  # "QING   — (why)": asked again from Basilica & DO…
+	if _lq_asking != ps.lau:
+		_lq_asking = ps.lau
+		_ask_lau_qing(ps.wallet, ps.lau)
+	return "QING   your LAU's: asking MAP…"
+
+
+var _jr_asking := ""  ## the LAU whose journal is being read (WP 20.14)
+var _jr_failed: Dictionary = {}
+
+
+## "journal  14 lines · newest: … (block N)" from JournalRead's cache; the first time, reads it and draws again.
+func _journal_line(ps: PlayerState) -> String:
+	if not ps.has_lau():
+		return "journal  — (kept by a LAU's SHIO: none yet)"
+	var r := JournalRead.cached(ps.lau)
+	if not r.is_empty():
+		return Journal.card_line(r)
+	if String(_jr_failed.get("lau", "")) == ps.lau.to_lower():
+		return Journal.card_line(_jr_failed)
+	if _jr_asking != ps.lau:
+		_jr_asking = ps.lau
+		_ask_journal(ps.wallet, ps.lau)
+	return Journal.card_line({})
+
+
+func _ask_journal(wallet: String, lau: String) -> void:
+	var r: Dictionary = await JournalRead.read(wallet, lau)
+	_jr_asking = ""
+	if not bool(r.get("ok", false)):
+		_jr_failed = r.duplicate()
+		_jr_failed["lau"] = lau.to_lower()
+	if is_inside_tree() and visible and Session.player != null and Session.player.lau == lau:
+		refresh()
+
+
+func _ask_lau_qing(wallet: String, lau: String) -> void:
+	var l: Dictionary = await LauQingRead.read(wallet, lau)
+	_lq_asking = ""
+	_lq_failed = l if String(l["state"]) == "unread" else {}
+	if is_inside_tree() and visible and Session.player != null and Session.player.lau == lau:
+		refresh()
 
 
 ## Unfolds (or folds) the holdings panel under the card; `on` forces a state (tool shots).
@@ -342,6 +433,7 @@ func refresh() -> void:
 		_pkg_row.visible = false
 		_body_row.visible = false
 		_name_box.visible = false
+		_brood_box.visible = false
 		_name_for = "~"
 		for k in _bodies:
 			_bodies[k]["detail"].text = "—"
@@ -353,6 +445,8 @@ func refresh() -> void:
 		_connect.visible = true
 		_keep.visible = false
 		_mints.visible = false
+		_journal.visible = false
+		_lamps.visible = false
 		_holdings.visible = false
 		return
 	emblem.visible = true
@@ -360,6 +454,8 @@ func refresh() -> void:
 	_keep.visible = true
 	_mints.visible = true
 	var ps: PlayerState = Session.player
+	_journal.visible = ps != null and ps.has_lau()
+	_lamps.visible = true
 	_show_emblem(w, ps)
 	if ps == null:
 		_name.text = "READING…"
@@ -372,10 +468,12 @@ func refresh() -> void:
 	_load_package(ps)
 	_load_body(ps)
 	_load_name(ps)
+	_load_brood(ps)
 	var mo = Moiety.of_bars(Session.bars, Session.bars_block)
 	var side_line := "side   —" if mo == null else "side   %s%s\n       Σ Hypobar %s vs Σ Epibar %s, block %d" % [Moiety.label(mo.side),
 		(" (" + String(Moiety.WHAT[mo.side]) + ")") if String(mo.side) != "" else "", TokenFormat.group(BigInt.to_decimal(mo.hypo)),
 		TokenFormat.group(BigInt.to_decimal(mo.epi)), mo.block]
+	side_line += "\n" + "\n".join(FourOrders.lines(FourOrders.facts_of(ps, Session.bars, Session.bars_block)))  # WP 21.9
 	var rec: PlayerRecord = Session.record
 	var spec := PlayerSpecimen.for_wallet(w)
 	var tr := OrganismSignature.trait_of(int(spec.get("k", 0)))
@@ -387,6 +485,8 @@ func refresh() -> void:
 	var trail_line := Journey.card_line(JourneyBook.current(w), JourneyBook.past(w), ControlsHelp.key_of("journey"))
 	trail_line += "\n" + _season_line(w, ps.block)
 	trail_line += "\n" + LauMints.card_line(ps)
+	trail_line += "\n" + _lau_qing_line(ps)
+	trail_line += "\n" + _journal_line(ps)
 	_lines.text = "wallet %s\nLAU    %s\nYUE    %s\nSoul %s · Aura %s\n%s\n%s\n%s\n%s\nblock %d" % [
 		AccessGates.short(w), AccessGates.short(ps.lau) if ps.has_lau() else "— (none registered)", AccessGates.short(ps.yue) if ps.has_yue() else "— (not started)",
 		ps.soul if ps.soul != "" else "—", ps.aura if ps.aura != "" else DeepField.aura(w), side_line, trait_line, larva_line, trail_line, ps.block]
@@ -478,6 +578,27 @@ func _load_body(ps: PlayerState) -> void:
 
 ## Your name, drawn (WP 17.8): the Username your LAU returned at the player read's block, walked by her turtle. A
 ## LAU with no Username (or none read) draws nothing.
+## WP 20.8: her brood and cabinet from what Session has read (no reads here; each row says its source and block).
+func _load_brood(ps: PlayerState) -> void:
+	var b := Brood.of(Brood.facts_from(ps, Session.record, Session.moves, Session.bars, Session.bars_block))
+	var names := {}
+	for q in Session.bars:
+		var t: Dictionary = Registry.get_territory(String(q))
+		if not t.is_empty():
+			names[q] = String(t.get("name", ""))
+	var d := MineralCabinet.of(ps, Session.bars, Session.bars_block, names)
+	brood_view.show_brood(b, d)
+	var lines: PackedStringArray = [String(b["line"])]
+	for e in b["members"]:
+		lines.append(Brood.row_line(e))
+	lines.append("Cabinet (Leonhard 1826 Oryktognosie, TSVOS Vol. 9):")
+	for e in d:
+		lines.append(MineralCabinet.line_of(e))
+	lines.append("From Maria's work: the eight specimens and their stages (E0 180‰ … E5 1000‰), the four minerals. Ours: which read grows each, the thresholds, the drawings.")
+	_brood_text.text = "\n".join(lines)
+	_brood_box.visible = true
+
+
 func _load_name(ps: PlayerState) -> void:
 	_name_box.visible = ps.has_lau()
 	if not ps.has_lau():
@@ -498,10 +619,10 @@ func show_name(m: Dictionary, why: String = "—") -> void:
 		_name_title.text = "YOUR NAME, DRAWN · —"
 		_name_text.text = why
 		return
-	_name_title.text = "YOUR NAME, DRAWN · her S# turtle plate"
+	_name_title.text = "YOUR NAME, DRAWN · the S# turtle plate"
 	_name_text.text = "“%s”: your LAU's Username, block %s · METAFONT paths, tension 22/10, no shear · 2,352 vertices in 6 stalks × 392, kept as κ/τ + the first frame and drawn from them%s" % [
 		String(m["text"]), TokenFormat.group(str(int(m["block"]))),
-		(" · %d not in the turtle's font: her die mark ◇" % int(m["missing"])) if int(m["missing"]) > 0 else ""]
+		(" · %d not in the turtle's font: the die mark ◇" % int(m["missing"])) if int(m["missing"]) > 0 else ""]
 
 
 ## Shows a design (or {} with the book's state: reading / failed / none).
@@ -514,7 +635,7 @@ func show_body(des: Dictionary, state: String = "") -> void:
 		return
 	body_view.apply(des)
 	_body_title.text = "YOUR BODY · your teddy bear, grown from your LAU's curve"
-	_body_text.text = "R %d · r %d · d %d · block %d\nHer timeline: a YI from your registers becomes your LAU's curve, then your bear: her plush, the curve stitched on its back, your Shio in its sewn heart." % [
+	_body_text.text = "R %d · r %d · d %d · block %d\nTimeline: a YI from your registers becomes your LAU's curve, then your bear: the plush, the curve stitched on its back, your Shio in its sewn heart." % [
 		int(des["R"]), int(des["r"]), int(des["d"]), int(des.get("block", -1))]
 	_body_title.add_theme_color_override("font_color", des.get("color", Color.WHITE))
 
@@ -525,7 +646,7 @@ func show_package(d: Dictionary, note: String = "") -> void:
 	if d.is_empty() or not bool(d.get("measured", false)):
 		_pkg_title.text = "YOUR PACKAGE · —"
 		_pkg_lanes.text = note if note != "" else "—"
-		package_view.tooltip_text = "Your LAU's reactor pair as her QFN-16 package: — (%s)" % (note if note != "" else "not read yet")
+		package_view.tooltip_text = "Your LAU's reactor pair as the QFN-16 package: — (%s)" % (note if note != "" else "not read yet")
 		return
 	var lam := {"gold": "gold", "platinum": "platinum", "copper": "copper-rose"}[String(d.material)] as String
 	var organism: String = ("%s %s" % [d.id, d.pkg.name]) if int(d.pkg.k) else "ORIGO, the bare die"
@@ -534,12 +655,12 @@ func show_package(d: Dictionary, note: String = "") -> void:
 	_pkg_title.add_theme_color_override("font_color", QfnPackage.FOIL[String(d.material)][1])
 	_pkg_lanes.text = QfnReader.lanes_line(d) + (("\n" + note) if note != "" else "")
 	package_view.tooltip_text = ("Your LAU's Shio %s, its Rod and Cone (SHIO.Rho()), both SHA.View()s and Dynamo()s read at block %d, " +
-		"laid on her QFN-16 pin map (QFN.md §5.1): north Signal · Channel, east Element · Dynamo, south Chin · Monopole, " +
+		"laid on the QFN-16 pin map (QFN.md §5.1): north Signal · Channel, east Element · Dynamo, south Chin · Monopole, " +
 		"west Secret · Coordinate (Rod in, Rod out, Cone in, Cone out); Pin 0 Base · Identity · Foundation.\n" +
 		"Each check is redone here in exact integer maths, P = 953,467,954,114,363. A pad lights by its number's two low bits.\n" +
-		"The organism is the first of her 18 primes dividing (LAU address mod P), as the site draws it; the laminate is gold when " +
-		"the rotor pads (north + east) outshine the stator (south + west), else copper-rose. Drawn as her specimen plate (lib/qfn.js " +
-		"svg(), ported: SpecimenPlate). The pin map and the plate are hers; the organism rule, the pad lighting and the laminate rule " +
+		"The organism is the first of the 18 primes dividing (LAU address mod P), as the site draws it; the laminate is gold when " +
+		"the rotor pads (north + east) outshine the stator (south + west), else copper-rose. Drawn as the specimen plate (lib/qfn.js " +
+		"svg(), ported: SpecimenPlate). The pin map and the plate are Maria's; the organism rule, the pad lighting and the laminate rule " +
 		"are the site's; the kingdom sigils on the banks are ours.") % [
 		String(d.shio), int(d.block)]
 

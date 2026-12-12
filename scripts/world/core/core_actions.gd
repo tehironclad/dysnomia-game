@@ -65,7 +65,7 @@ func setup(q: Dictionary, p_state: TerritoryState, p_core: TerritoryCore, p_hud:
 	wp.visible = false
 	stack.add_child(wp)
 	wagon_view.fix.connect(_fix_wheel)
-	access = AccessSteps.embed(stack)
+	access = AccessSteps.embed_fitted(stack, [action, wp])  # scrolls rather than running off the window
 	access.custom_minimum_size = Vector2(560, 0)
 	action.closed.connect(_on_closed)
 	action.closed.connect(func(): access.visible = false)
@@ -144,6 +144,9 @@ func open_su() -> void:
 	var sb := _signer_blocker()
 	action.set_status(sb)
 	action.set_primary("Sign Su", sb == "", _do_su.bind(p))
+	var ch := stoke_choices()  # WP 21.2: the rising (or a rank) in one signature
+	if not ch.is_empty():
+		action.set_secondary("Stoke ×%d: %s" % [ch[0]["n"], ch[0]["why"]], true, open_stoke.bind(int(ch[0]["n"])))
 	access.update_for(sb, "su", {"qing": qing, "title": "Su at %s" % _tname()})
 
 
@@ -185,6 +188,99 @@ func _do_su(p: Dictionary) -> void:
 		var fx: Array = await BarLever.read_fornax(Session.wallet, ps.lau, qing, int(res["block"]))
 		if action.is_open():
 			action.set_body("\n".join(BarLever.card(_tname(), int(res["block"]), [lever[0], lever[1]], [lever[2], lever[3]], fx[0], fx[1])))
+
+
+# --- Stoke (WP 21.2) -------------------------------------------------------------
+
+## The town's next rising from this territory's state (TownRise; unread → state "unread").
+func _rise() -> Dictionary:
+	return TownRise.of(BigInt.coerce(state.total_hypobar.value) if state.total_hypobar.has_value() else null,
+		BigInt.coerce(state.omega.value) if state.omega.has_value() else null)
+
+
+## The stoke's N's worth offering here now (Stoke.choices: the rising, passing the player above you), best first.
+func stoke_choices() -> Array:
+	var me := {}
+	if Session.wallet != "" and state.total_hypobar.has_value() and state.omega.has_value():
+		me = PlayLoop.rank_of(state.board, Session.wallet.to_lower(), BigInt.coerce(state.omega.value))
+	return Stoke.choices(_rise(), _tname(), me)
+
+
+## N Su in one signature: simulated from your wallet (Moves.stoke_preview), then Sign. n < 0: the first choice.
+func open_stoke(n: int = -1) -> void:
+	var ch := stoke_choices()
+	if n < 0:
+		n = int(ch[0]["n"]) if not ch.is_empty() else Stoke.FEW
+	n = clampi(n, 1, Stoke.MAX)
+	_open_action("STOKE · %d Su at %s" % [n, _tname()])
+	action.set_secondary("", false, Callable())
+	var ib := _identity_blocker(true)
+	if ib != "":
+		action.set_body("A stoke is %d Su here in one signature.\n\n%s" % [n, ib])
+		access.update_for(ib, "su", {"qing": qing, "title": "Stoke at %s" % _tname()})
+		return
+	var ps: PlayerState = Session.player
+	var p: Dictionary = await Moves.stoke_preview(Session.wallet, ps.yue, qing, n, _rise())
+	if not action.is_open():
+		return
+	if not p["ok"]:
+		action.set_body(p["message"] + _hint(p))
+		return
+	var why := ""
+	for c in ch:
+		if int(c["n"]) == n:
+			why = "Why %d: %s.\n" % [n, c["why"]]
+	action.set_body(why + "\n".join(p["lines"]) + "\n\nSimulated from your wallet at block %d." % p["block"])
+	var sb := _signer_blocker()
+	action.set_status(sb)
+	action.set_primary("Sign %d Su" % n, sb == "", _do_stoke.bind(p))
+	action.set_secondary("One Su instead", true, open_su)
+	for c in ch:  # the next other choice, one click away
+		if int(c["n"]) != n:
+			action.set_secondary("×%d: %s" % [c["n"], c["why"]], true, open_stoke.bind(int(c["n"])))
+			break
+	access.update_for(sb, "su", {"qing": qing, "title": "Stoke at %s" % _tname()})
+
+
+func _do_stoke(p: Dictionary) -> void:
+	if _busy:
+		return
+	var n := int(p["n"])
+	var bad := Stoke.verify(String(p["to"]), String(p["data"]), qing, n)  # checked again right before the wallet sees it
+	if bad != "":
+		action.set_status("Refused before your wallet saw it: %s (the game's bug, not yours)." % bad, Color("#ff7a7a"))
+		return
+	_busy = true
+	action.set_primary("Sign %d Su" % n, false, Callable())
+	action.set_secondary("", false, Callable())
+	var label := "Stoke ×%d at %s" % [n, _tname()]
+	action.track(label)
+	var res: Dictionary = await Wallet.send(label, p["to"], p["data"])  # the mined tx must equal this request (Wallet.tx_mismatch)
+	_busy = false
+	if not res["ok"]:
+		return
+	var ps: PlayerState = Session.player
+	var k := Stoke.reactions(res.get("receipt", {}), ps.yue, Session.wallet)
+	var r: Dictionary = await Chain.rpc.call_decoded(ps.yue, "Bar(address)", [qing], ["uint256", "uint256"], "", res["block"])
+	var proof := "%d Su: %d YUE reaction%s in the receipt" % [n, k, "" if k == 1 else "s"]
+	if r["ok"]:
+		var hb := BigInt.from_hex(r["values"][0])
+		var eb := BigInt.from_hex(r["values"][1])
+		var v: Dictionary = p["values"]
+		var dh := BigInt.sub(hb, v["hypo_before"]) if BigInt.cmp(hb, v["hypo_before"]) >= 0 else PackedInt64Array()
+		var de := BigInt.sub(eb, v["epi_before"]) if BigInt.cmp(eb, v["epi_before"]) >= 0 else PackedInt64Array()
+		action.set_status("Confirmed in block %d (%s). Your bars here, read at that block: %s Hypobar (+%s) · %s Epibar (+%s)." % [
+			res["block"], proof, TokenFormat.group(BigInt.to_decimal(hb)), TokenFormat.group(BigInt.to_decimal(dh)),
+			TokenFormat.group(BigInt.to_decimal(eb)), TokenFormat.group(BigInt.to_decimal(de))], Color("#64e3a8") if k == n else Color("#ffd27a"))
+		hud.ticker("YOUR STOKE · %d Su · +%s Hypobar · block %d" % [n, TokenFormat.group(BigInt.to_decimal(dh)), res["block"]], Color("#64e3a8"))
+		su_measured.emit(v["hypo_before"], hb, de, int(res["block"]))
+	else:
+		action.set_status("Mined in block %d (status 1, %s), but the bar re-read failed: —. It will show on the next refresh." % [res["block"], proof], Color("#ffd27a"))
+	core.cascade(1.0)
+	Cues.play(self, "cascade")
+	_stamp_journey(res)
+	state.refresh()
+	Session.refresh()
 
 
 ## The journey (WP 13.3): this Su's receipt stamps the next stop when this QING is it.
@@ -247,13 +343,31 @@ func open_beat() -> void:
 
 ## The wagon under the Beat panel, from what Session has read (one probe, one block).
 func _show_wagon() -> void:
-	wagon_view.show_wagon(Wagon.of(Session.readiness, Session.player, Session.wallet))
+	var w := Wagon.of(Session.readiness, Session.player, Session.wallet)
+	wagon_view.show_wagon(w)
 	wagon_view.get_parent().visible = true
+	_show_insect(w)
 
 
 func _on_session_wagon() -> void:
 	if action.is_open() and wagon_view.get_parent().visible:
-		wagon_view.show_wagon(Wagon.of(Session.readiness, Session.player, Session.wallet))
+		var w := Wagon.of(Session.readiness, Session.player, Session.wallet)
+		wagon_view.show_wagon(w)
+		_show_insect(w)
+
+
+## WP 20.8: her instar ladder on the wheels (Instars). RING.Eta() is read (from your wallet, at the wagon's block) only
+## when all four wheels are sound: below that it decides nothing.
+func _show_insect(w: Dictionary) -> void:
+	var beat = Session.moves.beat if Session.moves != null else null
+	var wallet := Session.wallet
+	var b := int(w.get("block", -1))
+	var eta := InstarRead.cached(wallet, b)
+	wagon_view.show_insect(Instars.of(w, eta, beat))
+	if eta.is_empty() and wallet != "" and Wagon.count(w.get("wheels", []))["sound"] == 4:
+		eta = await InstarRead.read(wallet, b)
+		if is_inside_tree() and Session.wallet == wallet:
+			wagon_view.show_insect(Instars.of(w, eta, beat))
 
 
 ## A wheel's fix: the game's own panels, preset to the token (ReactorMoves); they keep the write rule.

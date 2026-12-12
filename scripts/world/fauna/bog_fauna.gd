@@ -17,6 +17,7 @@ const NEAR_M := 170.0  ## animate only within this of a meadow
 
 var address := ""
 var lake: Dictionary = {}
+var _critter_mat: ShaderMaterial
 var counts: Array = [0, 0, 0, 0, 0]
 var patches := {}  ## "n" | "s" | "w" | "e" → Vector2 (or absent: no clear ground)
 var _height: Callable
@@ -143,6 +144,7 @@ func setup(addr: String, height_fn: Callable, avoid: Array, head_fn: Callable) -
 			patches[side] = c
 	var mat := ShaderMaterial.new()
 	mat.shader = load("res://assets/shaders/bog_critter.gdshader")
+	_critter_mat = mat
 	for kind in 3:
 		var mm := MultiMesh.new()
 		mm.transform_format = MultiMesh.TRANSFORM_3D
@@ -270,7 +272,7 @@ func _refresh() -> void:
 		var v := "—" if y.is_empty() else ("%.2f" % float(y[l[1]]) if side != "s" else "%.3f · %.3f" % [float(y[1]), float(y[2])])
 		_signs[side].text = "%s\nher Cedar Bog model · %s cal/cm²" % [l[0], v]
 	Inspector.register(self, "Cedar Bog Lake",
-		"%s\nHers: the model and its start (her HASP / GASP IV proof p. 7, after Pritsker's Cedar Bog Lake) and her four chips (Sun with rays, Plant with green blades, Herbivore, Carnivore with a red triangle). The engine is the site's (RKF45 under GASP IV's step rule, golden-checked against lib/gasp4.js). Ours: one model year is one season (%s blocks), each territory starts its season at its own point of her year (from its address: %.3f), plants stand in the north quarter, herbivores and carnivores in the south, the ooze in the west, her Sun in the east, %s plants, %s herbivores, %s carnivores and %s ooze mounds per cal/cm². Scenery from her model, not chain data: only the block is the chain's." % [
+		"%s\nHers: the model and its start (the HASP / GASP IV proof p. 7, after Pritsker's Cedar Bog Lake) and the four chips (Sun with rays, Plant with green blades, Herbivore, Carnivore with a red triangle). The engine is the site's (RKF45 under GASP IV's step rule, golden-checked against lib/gasp4.js). Ours: one model year is one season (%s blocks), each territory starts its season at its own point of the year (from its address: %.3f), plants stand in the north quarter, herbivores and carnivores in the south, the ooze in the west, the Sun in the east, %s plants, %s herbivores, %s carnivores and %s ooze mounds per cal/cm². Scenery from the model, not chain data: only the block is the chain's." % [
 			CedarBog.describe(lake), TokenFormat.group(str(CedarBog.YEAR_BLOCKS)), CedarBog.phase(address),
 			CedarBog.PER[0], CedarBog.PER[1], CedarBog.PER[2], CedarBog.PER[4]])
 	_sync_plants()
@@ -412,3 +414,16 @@ func _place_beasts(_dt: float) -> void:
 		_mm[kind].set_instance_custom_data(i, Color(1.0 if float(b["blink"]) < 0.0 else 0.0, 0.0, 0, 0))
 	for kind in [1, 2]:
 		_mm[kind].visible_instance_count = n[kind]
+
+
+## WP 26.6: the chips' material (BogStage shares it).
+func critter_material() -> ShaderMaterial:
+	return _critter_mat
+
+
+## WP 26.6: where in the model's year the lake stands at the head block (0…1); 0 while the head is unread.
+func year_frac() -> float:
+	if lake.is_empty():
+		return 0.0
+	return fposmod(float(lake.get("t0", 0.0)) + float(lake.get("t", 0.0)), 1.0)
+

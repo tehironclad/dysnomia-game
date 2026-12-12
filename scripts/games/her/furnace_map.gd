@@ -90,13 +90,13 @@ static func color_of(om) -> Color:
 ## The line for a QING's card: "HER FURNACE  Ω 875,634 a stoke (block N)" or "—" / "cold".
 static func card_line(address: String) -> String:
 	if _cache.is_empty():
-		return "HER FURNACE  Ω — a stoke (not read yet: the Furnace colour reads it)"
+		return "FURNACE  Ω — a stoke (not read yet: the Furnace colour reads it)"
 	var om = omega_at(address)
 	if om == null:
-		return "HER FURNACE  Ω — a stoke (this QING's Fornax did not answer, block %d)" % int(_cache.get("block", -1))
+		return "FURNACE  Ω — a stoke (this QING's Fornax did not answer, block %d)" % int(_cache.get("block", -1))
 	if BigInt.is_zero(om):
-		return "HER FURNACE  cold: Ω 0 a stoke (no Fornax held here, block %d): Fuel lights it" % int(_cache.get("block", -1))
-	return "HER FURNACE  Ω %s Hypobar a stoke · #%d of %d lit · block %d" % [TokenFormat.group(BigInt.to_decimal(om)),
+		return "FURNACE  cold: Ω 0 a stoke (no Fornax held here, block %d): Fuel lights it" % int(_cache.get("block", -1))
+	return "FURNACE  Ω %s Hypobar a stoke · #%d of %d lit · block %d" % [TokenFormat.group(BigInt.to_decimal(om)),
 		rank_of(address), lit_count(), int(_cache.get("block", -1))]
 
 

@@ -26,7 +26,7 @@ const TIP_S := 5.5
 ## Lore and how-to, curated (LEARNINGS §12, the game's own rules). Nothing chain-shaped.
 const TIPS := [
 	"You stand on Dysnomia, Eris's moon at the edge of the solar system. Eris fills the sky; the sun is just another star.",
-	"Every territory's ground is her specimen in relief: its organism's die is the large form, and each quarter holds a chain of four segments, sized by its pins.",
+	"Every territory's ground is the specimen in relief: its organism's die is the large form, and each quarter holds a chain of four segments, sized by its pins.",
 	"Exploration is not about combat, it is about presence.",
 	"Nothing is wiped clean. Entropy only increases. Your history is your substance.",
 	"Rod and Cone, the twin pylons at every Core, are paired SHAs that must mirror, or the transaction reverts.",

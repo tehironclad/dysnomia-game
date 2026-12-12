@@ -128,8 +128,10 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func snapshot() -> Dictionary:
 	var feed: RoomFeed = ChatFeed.feeds.get(qing)
-	return PlaySnapshot.build(state, Session.wallet, Session.player, Session.readiness, Session.record,
+	var s := PlaySnapshot.build(state, Session.wallet, Session.player, Session.readiness, Session.record,
 		Session.bars, Session.bars_block, feed, border.sides if border else {}, _extras)
+	s["name"] = String(territory.get("name", ""))  # the town's own name, for its rising line (WP 21.1)
+	return s
 
 
 func _refresh() -> void:

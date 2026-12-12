@@ -33,8 +33,13 @@ signal refused(what: String, error: String)       # S_REFUSED: an invite, answer
 signal bump_received(from_id: int, target_id: int, yaw: float, level: int)  # NetBump
 signal event(ev: Dictionary)                      # NetEvents.S_EVENT, cleaned (the activity feed)
 signal song_requested(wallet: String, name: String, text: String)  # NetJukebox.S_SONG, cleaned
+signal growl_heard(d: Dictionary)  # NetGrowl.S_GROWL, cleaned (WP 26.7): {id, w, lesson, p, acc, duet}
+signal ghost_list(d: Dictionary)   # NetGhost.S_GHOST_LIST, cleaned (WP 27.1): {game, v, rows}
+signal ghost_got(d: Dictionary)    # NetGhost.S_GHOST, cleaned: {ghost} with its keys, or {id, error}
+signal ghost_result(d: Dictionary) # NetGhost.S_GHOST_RUN, cleaned: {id, ok, final, why, kept, rank, ghost}
 signal dj_state(state: Dictionary)  # NetJukebox.S_DJ, cleaned (WP 15.11)
 signal party_changed(party: Dictionary)  # NetParty.S_PARTY, cleaned; {} = no party (or not one we are in)
+signal ssang_keys(body: Dictionary)  # NetSsang.S_SSANG, cleaned: the other player's keys {match, by, from, bits, h}
 signal watch_update(body: Dictionary)  # NetWatch.S_WATCH, cleaned: tables, watching, queue, offer, error
 signal tg_line(line: Dictionary)                  # NetTg.S_TG: one Telegram line (an edit replaces its id), cleaned
 signal tg_history(lines: Array)                   # NetTg.S_TG_HISTORY: the last lines, after the welcome
@@ -496,10 +501,26 @@ func _handle(m: PackedByteArray) -> void:
 			party_changed.emit(pt)
 		NetWatch.S_WATCH:
 			watch_update.emit(NetWatch.clean(NetProto.json_body(m)))
+		NetSsang.S_SSANG:
+			var sk := NetSsang.clean(NetProto.json_body(m))
+			if sk.has("by"):
+				ssang_keys.emit(sk)
 		NetJukebox.S_DJ:
 			var dj := NetJukebox.clean_dj(NetProto.json_body(m))
 			if not dj.is_empty():
 				dj_state.emit(dj)
+		NetGhost.S_GHOST_LIST:
+			var gl := NetGhost.clean_list(NetProto.json_body(m))
+			if not gl.is_empty():
+				ghost_list.emit(gl)
+		NetGhost.S_GHOST:
+			ghost_got.emit(NetGhost.clean_got(NetProto.json_body(m)))
+		NetGhost.S_GHOST_RUN:
+			ghost_result.emit(NetGhost.clean_result(NetProto.json_body(m)))
+		NetGrowl.S_GROWL:
+			var gr := NetGrowl.clean(NetProto.json_body(m))
+			if not gr.is_empty():
+				growl_heard.emit(gr)
 		NetJukebox.S_SONG:
 			var sr := NetJukebox.clean_song(NetProto.json_body(m))
 			if not sr.is_empty():
@@ -578,7 +599,7 @@ static func clean_invite(d) -> Dictionary:
 	var room := NetProto.clean_room(NetProto.str_of(d.get("room", "")))
 	if id == "" or id.length() > 16 or not NetProto.is_hex(id) or from == "" or to == "" or not InviteBook.game_ok(game):
 		return {}
-	if not InviteBook.STATES.has(state) or room == "" or not (door in ["", "room", "arcade"]):
+	if not InviteBook.STATES.has(state) or room == "" or not (door in ["", "room", "arcade", "void"]):
 		return {}
 	var stake := InviteBook.clean_stake(NetProto.str_of(d.get("stake", "")))
 	var mid := NetProto.str_of(d.get("match", ""))
@@ -696,6 +717,25 @@ func send_party_finds(seen: Array, cels: int) -> bool:
 	return _send(NetParty.finds_msg(seen, cels))
 
 
+## True when this server keeps a party's errand (S_WELCOME "errand", WP 20.11).
+func has_errand() -> bool:
+	return has_party() and features.has("errand")
+
+
+## An errand step's name (Errand.OPS), or undo = take your own last step back.
+func send_party_errand(op: String, undo: bool = false) -> bool:
+	if not has_errand() or wallet == "":
+		return false
+	return _send(NetParty.errand_msg(op, undo))
+
+
+## Ssang's keys to the other player of a live "ssang" match (NetSsang; `body` = SsangLockstep.outgoing()).
+func send_ssang(match_id: String, body: Dictionary) -> bool:
+	if not is_online() or wallet == "" or not features.has("ssang"):
+		return false
+	return _send(NetSsang.msg(match_id, body))
+
+
 ## True when this server keeps spectators and table lines (S_WELCOME "watch", NetWatch).
 func has_watch() -> bool:
 	return is_online() and features.has("watch")
@@ -725,6 +765,20 @@ func send_dj(op: String, p_room: String, booth: String, link: String = "", title
 
 
 ## A song request to the players in QING `p_room` (signed-in only: the server checks).
+## WP 27.1: ghost partners (NetGhost): the halves kept for a place, one of them, a run played with one.
+func send_ghost(msg: PackedByteArray) -> bool:
+	if not is_online() or not features.has("ghost"):
+		return false
+	return _send(msg)
+
+
+## WP 26.7: your bear growls aloud in the room you stand in (NetGrowl). False when it can't go.
+func send_growl(lesson: String, p: Dictionary) -> bool:
+	if not is_online() or wallet == "" or not features.has("growl") or GrowlLessons.index_of(lesson) < 0:
+		return false
+	return _send(NetGrowl.growl_msg(lesson, p))
+
+
 func send_song(text: String, p_room: String) -> bool:
 	text = NetProto.clean_text(text, NetJukebox.TEXT_MAX)
 	if text == "" or not has_jukebox() or wallet == "":

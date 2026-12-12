@@ -328,10 +328,10 @@ func night() -> float:
 
 
 func _explain(_params: Dictionary) -> void:
-	var con := "The faint figure to the north-west: %s %s, this territory's organism, her die drawn as a constellation in its laminate's colour (hers: the organism and its drawing; ours: drawing it in the sky). The ground underfoot is the same specimen in relief." % [
+	var con := "The faint figure to the north-west: %s %s, this territory's organism, the die drawn as a constellation in its laminate's colour (Maria's: the organism and its drawing; ours: drawing it in the sky). The ground underfoot is the same specimen in relief." % [
 		String(_plan.get("id", "")), String(_plan.get("organism", ""))] if not _plan.is_empty() else "No constellation: the territory's record was not given."
 	Inspector.register(self, "Sky",
-		"Stars: hashed per direction, seeded from the territory's address. No air: no clouds, no nebula, no blue; the sky is clear unless the chain rolls a storm (see Weather).\nHer night: her book's night ground (#05020c).\n%s\nEris: fixed (Dysnomia is tidally locked), %.2f° across (radius ~1,163 km at ~37,350 km)." % [
+		"Stars: hashed per direction, seeded from the territory's address. No air: no clouds, no nebula, no blue; the sky is clear unless the chain rolls a storm (see Weather).\nNight: the book's night ground (#05020c).\n%s\nEris: fixed (Dysnomia is tidally locked), %.2f° across (radius ~1,163 km at ~37,350 km)." % [
 			con, ERIS_ANGULAR_DIAMETER_DEG])
 
 

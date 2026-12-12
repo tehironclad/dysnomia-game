@@ -35,6 +35,27 @@ static func decode(return_data: String) -> Array:
 	return out
 
 
+## Pure: the calls inside aggregate3 calldata ([{target, allow_failure, data}]), or [] when `data` is not an
+## aggregate3 call in its one canonical encoding (decoded, re-encoded and compared byte for byte). What the game checks
+## before it asks a wallet to sign a batch (Wallet.call_refusal, Stoke.verify).
+static func decode_calls(data: String) -> Array:
+	var d := data.strip_edges().to_lower()
+	var sel := Contracts.selector("aggregate3((address,bool,bytes)[])").to_lower()
+	if not d.begins_with(sel) or d.length() <= sel.length():
+		return []
+	var dec := Abi.decode(["(address,bool,bytes)[]"], "0x" + d.substr(sel.length()))
+	if dec.is_empty() or not (dec[0] is Array):
+		return []
+	var out: Array = []
+	for t in dec[0]:
+		if not (t is Array) or t.size() != 3:
+			return []
+		out.append({"target": String(t[0]).to_lower(), "allow_failure": bool(t[1]), "data": String(t[2]).to_lower()})
+	if out.is_empty() or encode(out).to_lower() != d:
+		return []
+	return out
+
+
 ## Runs every call; `from` matters for tx.origin-keyed reads. `block` may be a
 ## {"blockHash": …} pin so all chunks read the same state.
 func run(calls: Array, from: String = "", block = "latest") -> Array:

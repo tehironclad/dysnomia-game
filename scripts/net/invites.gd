@@ -20,6 +20,7 @@ signal notes_changed
 signal note_added(note: Dictionary)
 signal match_changed(id: String)
 signal online_changed
+signal ssang_keys(id: String)  ## the other player's Ssang keys came for match `id` (WP 23.4): ssang_take(id)
 signal tables_changed(room: String)  ## NetWatch: a QING's live tables, or your place in a line, changed
 
 const AUTO_TAKE_S := 120     # a game opened this recently takes both players to the table
@@ -30,6 +31,8 @@ const MAX_NOTES := 200
 var notes: Array = []        # newest last: {n, kind, text, at, read, ref, game}
 var invites := {}            # id → the invite as the server last sent it
 var matches := {}            # id → NetMatch
+var ssang_inbox := {}        # match id → [NetSsang bodies] not taken yet
+const SSANG_INBOX_MAX := 4000
 var online: Array = []       # rows from S_ONLINE
 var online_state := ""       # "" | "loading" | "ok" | an error
 var pending_seat := {}       # {match, kind, room}: sit down at this table on arrival
@@ -49,6 +52,7 @@ var _check_at := {}
 var _checking := {}
 var _ended_note := {}
 var _result_sent := {}
+var _season_sent := {}  # Ssang matches whose season this machine posted (WP 23.5)
 var _taken := {}
 var _sat := {}
 var _bound := false
@@ -82,6 +86,7 @@ func _bind() -> void:
 	c.match_update.connect(_on_match)
 	c.match_move.connect(_on_move)
 	c.watch_update.connect(_on_watch)
+	c.ssang_keys.connect(_on_ssang_keys)
 	c.online_list.connect(_on_online)
 	c.refused.connect(_on_refused)
 	c.status_changed.connect(_on_status)
@@ -93,6 +98,105 @@ func _bind() -> void:
 		c.signer_wallet = EthSign.address_of_private(_test_key)
 		var key := _test_key
 		c.signer = func(message: String) -> String: return EthSign.sign_personal(message, key)
+
+
+# --- Ssang's keys (WP 23.4) and its season (WP 23.5) ----------------------------------------------
+
+## Reads the first block at or after the match opened and posts its season (the ladder's; SsangLadder). Once per
+## match; never when this machine's season move is already in the log; nothing when the block can't be read ("—").
+func _post_season(id: String) -> void:
+	var nm: NetMatch = matches.get(id)
+	if nm == null or _season_sent.has(id):
+		return
+	var mine := nm.index_of(me())
+	for e in nm.rec["log"]:
+		if NetProto.int_of(e.get("by", -1)) == mine and NetProto.str_of(e.get("op", "")) == "season":
+			_season_sent[id] = true
+			return
+	_season_sent[id] = true
+	var b: Dictionary = await BlockClock.first_at(NetMatch.anchor_of(NetProto.int_of(nm.rec.get("created", 0))))
+	if not b.get("ok", false):
+		nm.m["season_note"] = "the season's block can't be read: —"
+		match_changed.emit(id)
+		return
+	nm.m["season_block"] = NetProto.int_of(b.get("number", -1))
+	send_move(id, "season", SsangLadder.season_args(int(nm.m["season_block"])))
+	match_changed.emit(id)
+
+
+## This season's Ssang ladder (and the last one's champion) from the game server: {ok, season, rows, you, …, last} or
+## {ok: false, error}. `season` < 0 = the season of the head block.
+func ladder(season: int = -1) -> Dictionary:
+	var net := get_node_or_null("/root/Net")
+	if net == null or not net.is_online():
+		return {"ok": false, "error": "offline: the ladder is kept by the game server"}
+	if not net.client.features.has("ladder"):
+		return {"ok": false, "error": "this game server keeps no Ssang ladder"}
+	if season < 0:
+		var head: int = await Chain.refresh_head()
+		if head < 0:
+			return {"ok": false, "error": "the head block can't be read: —"}
+		season = Season.index(head)
+	var raw: Dictionary = await net.top("ssang:%d" % season, 10)
+	if not raw.get("ok", false):
+		return {"ok": false, "error": NetProto.str_of(raw.get("error", "—"))}
+	var r := SsangLadder.clean_answer(raw)
+	r["ok"] = true
+	r["season"] = season
+	var last: Dictionary = await net.top("ssang:%d" % (season - 1), 1) if season > 0 else {}
+	var lrows: Array = SsangLadder.clean_answer(last)["rows"] if last.get("ok", false) else []
+	r["last"] = lrows[0] if not lrows.is_empty() and int(lrows[0]["rank"]) == 1 else {}
+	r["last_season"] = season - 1
+	return r
+
+## The other player's keys wait here until the game's overlay takes them (they may come before you walk in).
+func _on_ssang_keys(body: Dictionary) -> void:
+	var id := String(body["match"])
+	if not matches.has(id):
+		return
+	var q: Array = ssang_inbox.get(id, [])
+	if q.size() < SSANG_INBOX_MAX:
+		q.append(body)
+	ssang_inbox[id] = q
+	ssang_keys.emit(id)
+
+
+## The keys waiting for match `id` (taken: the caller feeds them to its SsangNetRun).
+func ssang_take(id: String) -> Array:
+	var q: Array = ssang_inbox.get(id, [])
+	ssang_inbox.erase(id)
+	return q
+
+
+## Your keys to the other player (SsangNetRun's sender).
+func ssang_send(id: String, body: Dictionary) -> bool:
+	var c := _client()
+	return c != null and c.send_ssang(id, body)
+
+
+## Your live Ssang match here, or {} (the arcade opens its overlay on it).
+func ssang_match(qing: String) -> Dictionary:
+	return table_match(qing, "ssang", me())
+
+
+## Your live engine house run for two here, or {} (WP 26.3b: the engine house plays it).
+func engine_match(qing: String) -> Dictionary:
+	return table_match(qing, "engine2", me())
+
+
+## Your live Court dance for two here, or {} (WP 26.5: the Void's dance floor plays it).
+func dance_match(qing: String) -> Dictionary:
+	return table_match(qing, "dance2", me())
+
+
+## Your live MONIAC run for two here, or {} (WP 26.4: the Void's deck plays it).
+func moniac_match(qing: String) -> Dictionary:
+	return table_match(qing, "moniac2", me())
+
+
+## Your live Dust Arena match here, or {} (WP 26.2: the Void's lectern plays it on the floor).
+func dust_match(qing: String) -> Dictionary:
+	return table_match(qing, "dust", me())
 
 
 func _on_refused(what: String, err: String) -> void:
@@ -311,6 +415,18 @@ func invite(wallet: String, game: String, stake_text: String) -> String:
 	var st := InviteBook.clean_stake(stake_text)
 	if st == "!":
 		return "The stake is a number of Ⓐ, like 5 or 0.25 (or empty for none)."
+	if st != "" and not InviteBook.stakes_ok(game):
+		return "%s is played for the score, not a stake: clear the stake to invite." % InviteBook.title_of(game)
+	if game == "ssang" and not _client().features.has("ssang"):
+		return "This game server doesn't play Ssang for two yet."
+	if game == "engine2" and not _client().features.has("engine2"):
+		return "This game server doesn't play the engine house for two yet."
+	if game == "dance2" and not _client().features.has("dance2"):
+		return "This game server doesn't play the Court's dance for two yet."
+	if game == "moniac2" and not _client().features.has("moniac2"):
+		return "This game server doesn't play the MONIAC for two yet."
+	if game == "dust" and not _client().features.has("dust"):
+		return "This game server doesn't play the Dust Arena for two yet."
 	var room := String(get_node("/root/GameManager").territory_address).to_lower()
 	if NetProto.clean_room(room) == "":
 		return "Go to a territory first: the game is played at its %s." % ("arcade" if InviteBook.GAMES[game]["door"] == "arcade" else "table")
@@ -558,6 +674,8 @@ func _on_match(rec: Dictionary) -> void:
 		nm.m["agreed"] = true
 	match_changed.emit(id)
 	_replay(id)
+	if nm.m["kind"] == "ssang" and st == "live" and nm.index_of(me()) >= 0:
+		_post_season(id)
 	if fresh and st == "live" and nm.index_of(me()) >= 0:
 		var age := Time.get_unix_time_from_system() * 1000.0 - NetProto.num_of(rec.get("created", 0))
 		if age < AUTO_TAKE_S * 1000.0 and not _taken.has(id):
@@ -921,6 +1039,30 @@ func go_to_table(id: String) -> void:
 	var cs := tree.current_scene
 	if cs is GamesPlace and String(cs.qing) == room:
 		cs.seat_for_invite()
+		return
+	if kind == "engine2":  # WP 26.3b: in the territory itself: there, out of a building, or a warp; then the engine house
+		var gm0 := get_node("/root/GameManager")
+		var path0 := String(cs.scene_file_path) if cs else ""
+		var here := String(gm0.territory_address).to_lower() == room
+		if here and path0 == Travel.TERRITORY_SCENE and cs.has_method("engine_for_invite"):
+			pending_seat = {}
+			cs.call("engine_for_invite")
+		elif here and path0 in [Travel.HALL_SCENE, Travel.ARCADE_SCENE, Travel.PUB_SCENE, Travel.VOID_SCENE, Travel.LEDGER_SCENE, Travel.ARENA_SCENE]:
+			Travel.out_door(tree, Travel.door_of_scene(path0))
+		else:
+			Warp.to(tree, room)
+		return
+	if kind == "dance2" and cs and cs.has_method("dance_for_invite") and String(get_node("/root/GameManager").territory_address).to_lower() == room:
+		pending_seat = {}
+		cs.call("dance_for_invite")  # already in this QING's Void: to the floor
+		return
+	if kind == "moniac2" and cs and cs.has_method("moniac_for_invite") and String(get_node("/root/GameManager").territory_address).to_lower() == room:
+		pending_seat = {}
+		cs.call("moniac_for_invite")  # already in this QING's Void: the deck opens
+		return
+	if kind == "dust" and cs and cs.has_method("open_dust") and String(get_node("/root/GameManager").territory_address).to_lower() == room:
+		pending_seat = {}
+		cs.call("walk_to_dust")  # already in this QING's Void: to the lectern
 		return
 	var reg := get_node("/root/Registry")
 	if not reg.has_territory(room):

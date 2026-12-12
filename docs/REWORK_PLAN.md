@@ -559,6 +559,15 @@ P15 [x] 15.1 [x] 15.2 [x] 15.3 [x] 15.4 [x] 15.5 [x] 15.6 [x] 15.7 [x] 15.8 [x] 
 P16 [x] 16.1 [x] 16.2 [x] 16.3 [x] 16.4   (2026-12-08; finish the loops)
 P17 [x] 17.1 [x] 17.2 [x] 17.3 [x] 17.4 [x] 17.5 [x] 17.6 [ ] 17.7 [x] 17.8 [x] 17.9 [x] 17.10   (2026-12-08; her forms, played: docs/DESIGN_HER_FORMS_2026-12-08.md)
 P18 [x] 18.1 [x] 18.2 [x] 18.3 [x] 18.4 [x] 18.5 [x] 18.6   (2026-12-09; the "Not yet"s of Phases 15–17, by what they give players)
+P19 [x] 19.1   (2026-12-09; her six lines = the six tiers, from the Whisper hearing: docs/RESEARCH_WHISPER_2026-12-09.md)
+P20 [x] 20.1 [x] 20.2 [x] 20.3 [x] 20.4 [x] 20.5 [x] 20.6 [x] 20.7 [x] 20.8 [x] 20.9 [x] 20.10 [x] 20.11 [x] 20.12 [x] 20.13 [x] 20.14 [x] 20.15 [x] 20.16 [x]   (proposed 2026-12-09; what her files still hold: docs/DESIGN_GAPS_2026-12-09.md)
+P21 [ ] 21.0 [x] 21.1 [x] 21.2 [x] 21.3 [x] 21.4 [x] 21.5 [x] 21.6 [x] 21.7 [x] 21.8 [x] 21.9 [x]   (proposed 2026-12-09; the town rises, a motive from the chain: docs/DESIGN_SEASONS_2026-12-09.md)
+P22 [x] 22.1 [x] 22.2 [x] 22.3 [x] 22.4 [x] 22.5 [x]   (2026-12-10; one screen, one goal: the owner asked for fewer menus and a clear goal)
+P23 [ ] 23.1 [x] 23.2 [x] 23.3 [x] 23.4 [x] 23.5 [x] 23.6 [x] 23.7 [ ]   (2026-12-10; gameplay from her files, ranked by what it gives a player)
+P24 [ ] 24.1 [x]   (2026-12-11; raising a town together: the town motive with company)
+P25 [ ] 25.1 [x] 25.2 [x]   (2026-12-11; her tools, played: the owner asked to shift towards hers)
+P26 [x] 26.1 [x] 26.2 [x] 26.3 [x] 26.4 [x] 26.5 [x] 26.6 [x] 26.7 [x] 26.8 [x] 26.9 [x]   (2026-12-11; the panel games become places people play together: the owner's call)
+P27 [ ] 27.1 [x] 27.2 [ ] 27.3 [ ] 27.4 [ ] 27.5 [ ] 27.6 [ ]   (proposed 2026-12-12; someone to play with, any time: 0 players online when measured)
 MT  [x] plays minted, not spent   (2026-12-09, the user's call; LEARNINGS §115: a ticket = the wallet's AFFECTION.Upsilon(code, false), gas only)
 ```
 
@@ -963,6 +972,279 @@ The same rules: nothing invented, unread is "—", ours labelled ours.
   member has looked at here and a count of cels; the server keeps them per member while in the party; `NetParty.pull`
   gives what none has looked at, lit gold (`search_mote.gdshader`, custom a) once another member has said; `/look` says
   "Your party: N things here none of you has looked at" and what each member has seen.
+
+### Phase 19 — her narration, heard (proposed 2026-12-09; docs/RESEARCH_WHISPER_2026-12-09.md) **[L]**
+
+The owner's Whisper translations of 16 of her explainers give the first narration of the three videos we had as slides
+only. Nothing built is contradicted. One link is new.
+
+- **19.1 The hexagram grows** [x] (landed 2026-12-09, LEARNINGS §116: `HexagramLines` with her six stage names, the
+  Heart's split rings, the card's `HexagramGlyph` row; shot `--view=heart`). Her Taiji narration (1:59): "the six [lines] in the Taiji's 64 hexagrams correspond
+  exactly to the six stages of the system's biological expansion". The game has six tiers and every territory's YI
+  hexagram (Entropy mod 64).
+  - Pure `HexagramLines`: the six lines from her two trigrams (lower = lines 1–3, upper = 4–6); in her Fu Xi order,
+    bit 2 of a trigram's index is its bottom line and a set bit is broken (ours, stated). Tier + 1 lines are lit.
+    Unread is "—".
+  - The Heart's rings (already tier + 1) close for a solid line and split for a broken one.
+  - The territory card shows the six bars with both sources and blocks.
+  - The joining is hers; the drawing is ours.
+- Touch, optional: Scheuchzer's "Perkins" line ends on her restore ("… as if you never chose it", Taiji 5:31).
+
+### Phase 20 — what her files still hold (proposed 2026-12-09; docs/DESIGN_GAPS_2026-12-09.md) **[L]**
+
+Seven readers went through her notebook, TSVOS books, QFN books, Auncient files, videos and emails again, and the
+deployed contracts' unused calls, for what the game lacks. Order: 20.1, 20.13, 20.2, 20.14, 20.15, 20.3, 20.4, 20.6,
+20.5, 20.10, 20.7, 20.8, 20.9, 20.11, 20.16 (20.12 alongside); the design doc has the sources, hers vs ours, and the backlog.
+
+- **20.1 Keys to your YUE** [x] (2026-12-09: `YueKeys`, `YueKeysRead`, `YueKeysView` under the holdings; the in-play You
+  card scrolls; your own wallet's key has no Stop; LEARNINGS §117). `CHAN.OptedIn(yue, c)` (the YUE first: checked live) for every contract in your opt-in
+  logs and in `Contracts`, at one block ("none may draw from it" or the list); CHAN's `NewSpenderContractOptIn` logs
+  (nothing indexed: filter the data) for the history; **opt out only** (`OptIn(c, false)`: simulate → sign → receipt
+  → re-read), never an Allow button. Moving a LAU to a new wallet stays on the site (irreversible). New selectors +
+  goldens; SECURITY_AUDIT.md gets the rule.
+- **20.2 The Wire** [x] (2026-12-09: `Wire`, `WireRead`; TALKING NOW, Explore, the offline radar; the backup node refuses
+  it: "—"; LEARNINGS §119). One `eth_getLogs` for room lines with no address filter, chunked, kept only for emitters in
+  the registry; the front door's "TALKING NOW"; Explore and the radar's DYSNOMIA mode when no server answers. "—" on a
+  failed read, never "quiet".
+- **20.3 Her instruments, voiced** [x] (LEARNINGS §122). Her Doncamatic grid (TSVOS Vol. 4:197–204) on the eight Srung-ma, a step per
+  pad, sounding only when the pad is lit; her four tube voices (TUP/TUN/DUG/DUS, her Organon); the Beat's kettle drum
+  and a cymbal on her Bessel roots, tuned to the land's detent; her Plein Jeu at the Heart on a confirmed Beat.
+- **20.4 Your bear wakes** [x] (LEARNINGS §123). The paw traces its YI Lissajous on arrival with three EDO-22 notes, the motes flash
+  nearest first; an 8° tilt toward the nearest unread thing; other bears' figures on "arrive"; a pat emote. Unread
+  registers: one plain tone.
+- **20.5 Seven Colours, v2** [x] (LEARNINGS §125). ASK ALLEY ABOUT (her conversation states; topics = objects + read facts with blocks);
+  the Pitchfork sorting your BarDeck; SAVE/RESTORE with a SHA-256 seal. The site's `lib/seven-colours.js` first, then
+  the port and its golden.
+- **20.6 The descent and the machine's numbers** [x] (LEARNINGS §124). Eight landings under the Void's deck (VOID.Nu … SHIO.Rod, one
+  `eth_call` each, the block pinned); her reactions library's six fixed numbers as a plate; strike your Rod/Cone with
+  `SHA.React` as a call only (never sent).
+- **20.7 Seek** [x] (LEARNINGS §127). `> seek <word>` over the room's history (Praxis · Poiesis · Odoiporikon, her 40 = 8 × 5 landings);
+  quote a found line (full write path) or keep it; a word book on this computer.
+- **20.8 Life by your contracts** [x] (LEARNINGS §128). First her instar ladder on the wagon (wheels moult the insect, ×1.26; chrysalis
+  on `RING.Eta()`, imago on a proven Beat); then her brood (plates 28–35, a companion per contract, stage from a real
+  read, GWAT dark); her mineral cabinet's drawers.
+- **20.9 The ATLAS's own suits** [x] (LEARNINGS §129). Extract her identifier grammar's duality, verb, guardian and half into
+  `fet_atlas.json`; suits = her engines, verbs as card actions, Zorse/Turtle decks.
+- **20.10 The town's post and the till** [x] (2026-12-09: `PostBoxes`, `PostWall`, `PostBoxPanel`, `Till`, `TillRead`, the
+  Venue's "The till…"; LEARNINGS §126). Her 704 boxes, yours glowing for what the away card and alerts hold;
+  the QING's Withdrawal logs on the town board; Withdraw in the Venue panel only when a simulate passes.
+- **20.11 Three of you, one errand** [x] (2026-12-09: `Errand`, `C_PARTY_ERRAND` 82, `CelDrop`, `CelMarks`, the tracker's
+  line, `/errand`, the book's Errands page; LEARNINGS §130). Three roles for a party of three (key · lock · timed route),
+  undo isolated, op names over the server; `> put cel 3 here`.
+- **20.12 Small truths** [x] (2026-12-09: `QfnAnatomy.FOILS`/`PADS`, `OrganismSignature`, `HexagramInlay`, the Heart's
+  planetary ring, `Edo22.SHRUTI`; LEARNINGS §132). The red foils' morphology lines and home banks (correcting `QfnAnatomy`'s header);
+  `OrganismSignature` her count or biology, said which; this land's hexagram ball lit; a Capital's planetary ring;
+  the shruti names; her Velella pad names.
+- **20.13 Your LAU's QING** [x] (2026-12-09: `LauQing`, `LauQingRead`, a section in Basilica & DO… and the card's
+  QING line; LEARNINGS §118). `MAP.New(lau)` as a call reverts `QingAlreadyExists(token, qing)` when one exists: the
+  identity card's line names it (block); without one, "Found it" (simulate → sign → receipt → `NewQing` → registry →
+  re-read). Then `DO.Take` and the founder's venue panel open.
+- **20.14 Your journal** [x] (2026-12-09: `Journal`, `JournalRead`, `JournalPanel`, `/journal`, the card's line;
+  LEARNINGS §120). Your SHIO's own `LogEvent` lines from the LAU's birth block (`LauFinder`), each with block
+  and tx, on the identity card and `> journal`; "write a line" = `SHIO.Log(Soul, Aura, line)` (public, said so).
+- **20.15 Who spoke, what you hold, names you keep** [x] (2026-12-09: `SoulBook`, `PlayerState.SYSTEM` + `Pack.system`,
+  `LauAlias`; LEARNINGS §121). `CHO.GetAddressBySoul` for room speakers (cached with its block, checked by the line's
+  Aura); her system tokens in the pack at the same block; `LAU.Alias` kept on chain on request.
+- **20.16 Her acronym game** [x] (2026-12-09: `Nym`, `NymRead`, `NymPanel`, `/nym`, the console's row; LEARNINGS §131).
+  libStrings `RandomAcronym` read at a named block (never sent; MaxLength 7 deals her 2–6), `🔤 nym` room lines,
+  `CheckAcronym` as every client's referee.
+
+### Phase 21 — the town rises: a motive from the chain (proposed 2026-12-09; docs/DESIGN_SEASONS_2026-12-09.md) **[L]**
+
+The owner: the game has no gameplay motive yet. Her files hold none (every Auncient file read: docs/RESEARCH_AUNCIENT_LEDGER_2026-12-09.md),
+but the chain gives one: a town's tier is its Hypobar total, a Su adds the town's Ω (27 of 943 towns have any), Su can share
+one signature, and several towns are under 20 Su from rising. Her words: Hypobar = Motivation, Epibar = Skill. Every WP says
+what it gives a player to aim for, win or lose. Order: 21.0, 21.1, 21.2, 21.3, 21.4, 21.5, 21.7, 21.6, 21.8, 21.9.
+
+- **21.0 Her corrections** [x] (2026-12-09). The msr/rsm calls labelled ours (hers: `VOID.Enter`, "CHO:Join"); her files' disagreement on
+  TUP/DUS's banks recorded (her litho plate: TUP west; her Doncamatic + Srung-ma list: TUP at #244, pins 1–2, north; kept).
+- **21.1 The next rising** [x] (2026-12-09, LEARNINGS §133). `TownRise` (pure: tier, next threshold, gap, Ω, Su needed, fuel
+  that would cut it, "no fuel"); read by `TerritoryState` (no second reader); the Heart's sign, the tracker's top line, the
+  compass's "CORE ▲9". A goal in every town.
+- **21.2 Stoke** [x] (2026-12-09, LEARNINGS §134). N `CHEON.Su(q)` in one Multicall3 transaction (allowFailure false, N ≤ 25, nothing else in it): simulate →
+  sign → receipt (N YUE mints to the wallet) → re-read. A goal reachable in one move.
+- **21.3 The rising** [x] (2026-12-09, LEARNINGS §135; a shipped snapshot of every town's risings is left for later). A tier crossed after your stoke rebuilds the town in front of you; risings recorded with block and
+  raiser (yours from the receipt; others' by bisecting totals and the block's Su); the Core's plaque.
+- **21.4 The season** [x] (2026-12-09, LEARNINGS §136). `SeasonRace`: every town's Motivation (Hypobar gained since the season's first block, both reads at
+  their blocks), your share, the neighbours' line, the pennant on an ended season's winner; the Core's board, the front door.
+- **21.5 Fuel the town** [x] (2026-12-09, LEARNINGS §137). Fuel offered from the rising sign and the stuck list, with what it buys in Su and the owner's
+  right to withdraw on the same line.
+- **21.6 Crowns up front** [x] (2026-12-09, LEARNINGS §139). Your crowns and the Su that threaten them on the HUD and your tower.
+- **21.7 The first hour points at one goal** [x] (2026-12-09, LEARNINGS §138). After the beginning: "raise this town"; Explore picks a town close to rising.
+- **21.8 Fold the exhibits** [x] (2026-12-09, LEARNINGS §140). Her plate's forms on the territory card fold behind one line (kept, never
+  deleted); the card gains the SEASON row beside the rising and the crowns.
+- **21.9 Her four orders on the card** [x] (2026-12-09, LEARNINGS §141). Guardian (LAU), Skill (Epibar), Motivation (Hypobar), Regimes (WORLD, not
+  deployed; a Charge rolls below the Fomalhaute on your LAU).
+
+### Phase 22 — one screen, one goal (2026-12-10) **[M]**
+
+The owner: "We need to cleanup the menus and the controls making everything easier to use, to many menus makes it hard to see
+where a clear goal or instruction is … also keep building in the files and gaming structure to the game". Nothing is taken
+away: every panel and key stays, but each screen leads with one thing to do. LEARNINGS §142.
+
+- **22.1 NOW** [x]. `NowLine` (pure) picks the one goal (a meeting, the party's errand, the town's rising, the first doable act,
+  fuel, today's challenge). The tracker folds to that single NOW line. The territory card shows three rows (tier, season, you);
+  the rest is behind "all the numbers". The HUD shows four keys (use, talk, map, menu), and the chat dock three lines.
+- **22.2 One menu hub** [x]. Esc opens seven rows (Resume · Play · You ▸ · Map · Help ▸ · Settings · Leave ▸) with pages. The
+  panels that had only a key are rows (KEYED: the same action, sent once the menu closes). The sub line leads with NOW.
+- **22.3 Controls, basics first** [x]. `ControlsHelp.GROUPS` and `BASIC_WORDS`: the basics in plain words, then every key grouped.
+- **22.4 The path** [x]. `PlayPath` (pure): the 24 levels as six chapters (Become someone, Your first Su, A regular, Raise a town,
+  Hold a crown, First on Dysnomia). It is shown in the Levels panel (the current chapter open), on the front door's door and NEXT,
+  and as the menu's PATH line.
+- **22.5 One sign at a time** [x]. The ticker shows one line at a time on a glass backing. The rising sign and the pennant's words
+  fade inside 22 m of the Core (the NOW line says it there). The front door's seven small buttons are now three: Settings, More ▾, Quit.
+
+### Phase 23 — gameplay from her files (2026-12-10) **[M]**
+
+The owner asked whether her files hold more gameplay. They hold a backlog (DESIGN_GAPS §3.8), none of it built until now.
+Ranked by what each gives a player to aim for, win or lose (the motive-first rule):
+
+- **23.1 A town's motto** [x] (LEARNINGS §143). Her mechanism, without her names: a standing word is replaced only by one
+  that beats it on two measures at once, and the replaced one is kept with the blocks it stood between. The measures here
+  are backers (Souls; one motto each, their latest 📜 line) and their Hypobar here, each counted at the block of the
+  backer's own line. The lines are room lines (`📜 motto <words>`, `📜 aye <tx>`). It shows over the Room's door, in
+  `/motto` (`MottoPanel`), and on the NOW line when yours is losing. *Gives:* your words over a town; people to rally;
+  a reason to stoke before you back; something to lose.
+- **23.2 Keeping lamps** [x] (her eight care registers; LEARNINGS §144): eight acts (Su, a room line, a Beat, fuel, a fair
+  round, a journey stop, a motto line, a Specimen Book find), each lamp lit by the block of your last one and fading over
+  days (lit, warm, fading, embers; cold = none read; "—" unread). No penalty. Last-act blocks come from logs (the YUE
+  mints, room lines, Transfer logs); a Beat only from a receipt read here; the journey and the book from this computer.
+  `KeepingLamps` (pure) + `KeepingRead` → `/lamps` (`KeepingPanel`), the identity card, the Esc menu's You page, and the
+  NOW line for a lamp you lit that is fading. *Gives:* a reason to come back, and something to look after.
+- **23.3 Ssang for two** [x] hot-seat (her Zorse 30 'a' vs Turtle 32 'd'; LEARNINGS §145): two at one keyboard, one key each;
+  two legs over the same three throats, roles swapped; the pilot scores the water kept, the keeper a late but safe
+  opening, a shut trap costs the keeper (`SsangMatch`, `ssang_two.gd`, the Ssang box). *Gives:* a game against a person.
+- **23.4 Ssang over the game server** [x] (LEARNINGS §146): invite a player online; each at their own machine holds one key;
+  lockstep with an 8-step input delay (`SsangLockstep`, keys over `NetSsang` C 83 / S 124), her physics snapped to a grid so
+  two machines agree, a state number each second (drift = no result), both machines' `final` moves decide; no stake.
+  `SsangNetPanel` at the arcade. *Gives:* the same game against a person who isn't in the room.
+- **23.5 The Ssang ladder** [x] (LEARNINGS §147): each season's ratings for Ssang played online (Elo from 1,000, ranked
+  after 3 matches, a pair's first 5 a season count), kept by the game server from matches both machines agreed on (or a
+  concession); the season = the first block at or after the match opened, posted by both machines. `/ladder`, the overlay,
+  the notification panel; a feed line for a new #1; the champion when the season ends; on the site (`/ssang#ladder`, the
+  download page's strip, `/api/game-live?ladder=now`). *Gives:* a ladder to climb against people, and a title each season.
+- **23.6 Watching Ssang** [x] (LEARNINGS §148): the server keeps a live match's keys and passes them to its watchers (a late
+  watcher gets the keys so far first); the watcher's machine replays both players' keys from step 0 and checks its game against
+  theirs. `/watch`, the ladder panel's PLAYING NOW HERE. *Gives:* matches to follow, and the ladder something to watch.
+- **23.7 The rest, when sourced** [ ]: her Cedar Bog's 999 days, the six thinkers' toys, a dichotomous key in the
+  Specimen Book, growl lessons, a breeding table as a keepsake. "A stop of the day from her 81" waits until its source
+  is found again: the gaps doc names no file for it.
+
+### Phase 24 — raising a town together (2026-12-11) **[M]**
+
+Phase 21 gave every town a goal (the next rising) and a move (stoke). Measured 2026-12-11 (block 28,278,343): HoneyPot was
+still 9 Su from a Town two days on, and every rising so far was one or two wallets' work. Phase 24 makes the goal shared:
+whose Su is in a town's climb, and the credit for it.
+
+- **24.1 The drive** [x] (LEARNINGS §149): since the block a town reached its current tier, each known player's Hypobar
+  added there (read at both blocks: `TownDrive` pure + `TownDriveRead`). Under the Heart's rising sign ("3 raising it since
+  block N"), on the Room's plaque under its risings (THE DRIVE TO A TOWN · %, each helper's share as room allows), on the ▲
+  and NOW lines ("· you and 2 others", "· be the first"), in the rising's moment ("by A · with B and C"), and `/drive`.
+  Measured: Zürich has 13 raising it toward a Capital, Noumenon 2, HoneyPot 1; ppFREEBIES, PP4000 and Gibson none.
+  *Gives:* company in a town's climb, and credit for your Su even when another's crosses the line.
+
+### Phase 25 — her tools, played (2026-12-11) **[M]**
+
+The owner asked whether the town motive came from her files (it does not: ours, on the chain's facts) and said "Shift
+towards hers". Phase 25 builds from her own tools and files, still saying what each gives a player.
+
+- **25.1 Her Growl Teacher** [x] (LEARNINGS §150): her nine lessons, her sliders, her synth chain, her match and its 92 %
+  pass, her accumulators and echolocution (`GrowlLessons`, `GrowlVoice`); at her Court and `/growl`. Ours: a pass kept on
+  this computer and your bear growls it (`/growl <lesson>`). *Gives:* a skill to learn by ear, and a voice for your bear.
+- **25.2 Her breeder** [x] (LEARNINGS §151): her `dna_breeder.html`: a text's first 32 bytes as its DNA, her LCG crossover
+  and word crossover, her traits, her bear and her sigil, her dust battle (the child takes 85 % after the survivor) and her
+  Life mode (`DnaBreeder`, `DnaArena`, `BreederPanel`); at her Court, `/breed` in any room, the console. Changed from the
+  plan when her code was read: her parents are TEXTS (her rooms' descriptions), not bears, so ours are two real lines of
+  the room you are in; her seed is a number fed to her LCG, so ours is the later line's block (the same two lines always
+  breed the same). Ours: a child kept on this computer (`LitterBook`) or posted by you as "🧬 …". *Gives:* a child of two
+  things people said, won in a fight you steer, to keep or to say.
+- Later, each sourced: her Cedar Bog over 999 days (her eight keyframes, four stages), her Kircher ship (specimen 11).
+
+### Phase 26 — the panel games become places (2026-12-11) **[L]**
+
+The owner: "all these panel games like breeder, Ssang etc could be transformed to be in our 3d world and real games
+people play in them". Today they open as 2-D cards over the world (HerGamePanel, the breeder, the growl desk, Ssang
+online, the Bars Duel, Nym). Each becomes a thing standing in a town or a place: you walk up, the camera settles on it
+(TableSeat's glide), you play it with your hands on its controls, others walking by see it run and can join or watch.
+The rules stay the pure, tested classes they are (only the stage changes, as ArcadeWorld only reads a 2-D game's
+state); the card stays only where nothing in 3-D stands yet. Ordered by how many players each brings together.
+
+- **26.1 The Ssang rig** [x] (LEARNINGS §152): a full-size steam nozzle (9.6 × 4.4 m, SsangWorld's staging, no camera or sky of its own)
+  standing outside the arcade in every town, with two stations: the pilot's and the keeper's. Idle, the demo plays it.
+  Use: your live online match here is played on the rig (SsangNetPanel's lockstep and result, its card shrunk to a
+  strip); someone else's live match here is watched on it; else practice alone or two at one keyboard. *Gives:* a
+  match people see from the plaza, and a reason to stop and watch.
+- **26.2 The dust arena** [x] (LEARNINGS §153, §154; alone and for two over the game server): the breeder's battle as a round floor in the Void: you walk on it and your body is the
+  attractor; two players each steer their own colour (ours: the original has one attractor), over the game server in
+  lockstep; the child's line rises on a pillar. *Gives:* a two-player game of positions anyone can learn in seconds.
+- **26.3 The engine house, inside** [x] (LEARNINGS §155, §156; walk in and run it; two hands over the game server): the furnace, the valves and the gauges as things you work with Use; two hands
+  (stoker and driver). **26.4 The MONIAC deck** [x] (LEARNINGS §157): the chambers as glass tanks with lit heads, the valves as wheels;
+  alone, or two hands over the game server (income and return; two, not three: the puzzle has four valves).
+- **26.5 The Court's dance floor** [x] (LEARNINGS §159): the lanes as lit tiles before the five bears, your avatar dances;
+  alone, or two dancers over the game server, two lanes each (four would need four-player matches).
+- **26.6 The bog's Sun station** [x] (LEARNINGS §160): the lake staged with its chips in a pond; STOCK and SPRAY as levers.
+- **26.7 The growl stone** [x] (LEARNINGS §161): your bear growls aloud where it stands (the settings go over the server,
+  everyone near hears it); a duet: two growls against one target. The stone stands in the Void (one room for every QING).
+- **26.8 Nym on the plaza** [x] (LEARNINGS §162): the round's letters on a sign on the plaza (the Ssang rig's mirror); answers
+  are room lines, the board beside it.
+- **26.9 The Bars Duel seated** [x] (LEARNINGS §163) at the arcade's card table, as Twenty-One is (`BarsSeat`).
+
+### Phase 27 — someone to play with, any time (proposed 2026-12-12) **[M]**
+
+Measured 2026-12-12 06:03 UTC (the site's `/api/game-live`, the game server's own counts): 0 players online, 0 rooms, only
+the site's bridge connected; four boards with one row each, the newest daily board 7 Dec. Phase 26 put eight games for two
+in the world (pool, Twenty-One, the Bars Duel, Ssang, the dust arena, the engine house, the MONIAC deck, the dance floor) and
+the growl duet. Every one starts with an invite to a wallet you already know, or the line for a table, which moves only when
+a game running there ends (`NetWatch.offer`; two players waiting at a free table are never paired). With nobody else online
+they are games for one; with two strangers online they still don't meet. Phase 27 finds a player a partner across time first
+(another player's recorded half), then at the same time (an open seat), and gives pairs something to beat. All of it is ours
+(the server's keeping, the ghosts, the records); the games under it are as before, several of them Maria's.
+
+- **27.1 Ghost partners** [x] (2026-12-12, LEARNINGS §164: the engine house, the MONIAC deck, the dance floor; the dust
+  arena left out: a duel whose parents are the Void board's lines and whose sides come from a block hash. Halves come from
+  agreed runs for two (the server replays the keys it keeps for spectators, with each machine's new "variant" move) and
+  from runs with a ghost; the server's replay decides; signed-in only. As planned below otherwise.) (first: it works with
+  nobody online). The co-op games are deterministic sims stepped by both
+  players' keys (`EngineNetRun`, `MoniacNetRun`, `DanceNetRun`; `DustNetRun` as a duel): a finished run's own half is a
+  per-step key list (`SsangLockstep.bits`). It goes to the game server with the seed and the role, run-length coded; the
+  server replays it against the house's demo hands in the other role (as `DailyReplay` replays a daily run) and keeps it
+  only if it plays out (refused: longer than the game, a key outside the role). Use at the engine house, the MONIAC deck,
+  the dance floor or the dust arena offers "play with a ghost": the server sends a kept half (the season's best, or a recent
+  one), and your machine plays your role live against its keys from the same seed; the result names both ("with A's ghost").
+  The keys don't go on chain: a run's keys rarely fit a 280-character room line. *Gives:* a partner at 3 a.m. with nobody
+  online, and a reason to leave a good half behind, because someone will play with it. L.
+- **27.2 Records for two, each season** [ ] (with 27.1): the server keeps each season's best agreed result per game for
+  two, live pairs and ghost pairs apart (engine mJ, MONIAC seconds held, dance points, dust wins, growl duets): boards
+  `pair:<game>:<season>` through `C_LB_TOP`, as the Ssang ladder's; names are the chain's for the server-verified wallets. At
+  each place (the engine house's work board, the deck, the floor, the stone), a feed line for a new best pair, and on the
+  site (`/api/game-live`). The server's word, said so; nothing awarded on chain. *Gives:* a target for two, and names on a
+  wall. M.
+- **27.3 The open seat** [ ]: at any game for two, Use with no live game of yours → "wait here for a partner" (`NetWatch`'s
+  line, which exists). The server pairs the first two waiting at one (room, game) with no live game there, through the
+  normal invite (from the first to the second: accepting stays theirs). The waiting player shows at the place (a lit stool,
+  plinth or lectern with their chain name, on every machine in the room) and can walk off; a note comes when someone joins
+  the line. *Gives:* a game with a stranger without knowing their wallet. S–M.
+- **27.4 Who is waiting, anywhere** [ ]: `S_INFO` adds open seats per QING and game (counts, no wallets) → the front door's
+  WAITING NOW, Explore ("someone waits at the dust arena in …"), the compass mark on a waiting seat in this town, the
+  radar's DYSNOMIA mode. *Gives:* a reason to go somewhere now. S.
+- **27.5 Phase 26 at High, measured** [ ]: `tools/perf.gd --quality=3` in a town (the rig, the sign, the bog stage, the
+  engine house) and in the Void (the dance floor, the stone, the deck, the dust arena); DetailCull ranges on the new props;
+  the Bars cards' SubViewports drawn only on change; fix whatever breaks the budgets (docs/BUILDING.md). *Gives:* the new
+  places without a cost in frame rate. S–M.
+- **27.6 Maria's sourced leftovers, placed** [ ] (from 23.7 and Phase 25's "Later", each with its file): her Cedar Bog over
+  999 days on the Sun station's pond (her eight keyframes, her four stages "Hint · Sprout · Synced · Complete", her pyramid;
+  a season = her 999 days, labelled "her model, day N"; `auncient_gsap_cedar_bog_999d.pdf`); the three-question key in the
+  Specimen Book (her dichotomous key, [000]…[111]); her six thinkers' toys on the plaza (a ball thrown on a carousel curves in
+  your seat's frame; a cycloid bowl where every marble arrives together; `machine.html`). S–M each. *Gives:* things of hers
+  to find and play with in the world.
+
+Owner steps that decide whether any of Phases 26–27 reaches players: run the updated game server (Phase 26's online games
+need its features `dust`, `engine2`, `moniac2`, `dance2` and `growl`; which version the public one runs can't be read from
+here) and release v0.10.0 (the open pull requests).
+
+Decisions (defaults in bold): ghosts and pair records kept by **the game server** (its word, labelled), or posted as room
+lines (proved by the chain, but most runs' keys don't fit one); **signed-in players only** leave ghosts and wait in open
+seats (as invites); 27.6 **after** 27.1–27.4, or interleaved.
 
 ## 6. Verification
 

@@ -69,6 +69,11 @@ var _windows_hers: Label3D   ## hers
 var _letters_by_tx := {}   ## your letters here (PostWindows.letters by tx)
 var _lines_now: Array = []
 var _pending_t := 0.0
+var post_wall: PostWall      ## WP 20.10: her 704 boxes on the front wall, the till over the right bank
+var _box: Dictionary = {}    ## PostBoxes.open(…)
+var _till: Dictionary = {}   ## TillRead.read(…)
+var _till_whos := {}
+var _box_panel: PostBoxPanel
 
 
 func _ready() -> void:
@@ -88,6 +93,11 @@ func _ready() -> void:
 	add_child(statue)
 	statue.build()
 	_boards()
+	post_wall = PostWall.new()
+	post_wall.name = "PostWall"
+	post_wall.position = Vector3(0.0, 0.0, FRONT_Z - 0.06)
+	add_child(post_wall)
+	post_wall.build()
 	exit_at = Vector3(0.0, 0.0, FRONT_Z - 1.2)
 	setup_player(Vector3(0.0, 0.1, 4.6), 0.0)
 	add_door("slide", 2.0, 2.9, Vector3(0.0, 0.0, FRONT_Z - 0.05), BOOTH)
@@ -101,6 +111,13 @@ func _ready() -> void:
 	var cf := get_node_or_null("/root/ChatFeed")
 	if cf and cf.get("outbox"):
 		cf.outbox.changed.connect(_refresh_pending)
+	var al := get_node_or_null("/root/Alerts")
+	if al:
+		al.away_changed.connect(_refresh_box)
+	var inv := get_node_or_null("/root/Invites")
+	if inv:
+		inv.notes_changed.connect(_refresh_box)
+	Session.changed.connect(_refresh_box)
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--ledger-preview="):
 			_preview = a.substr(17)
@@ -109,6 +126,8 @@ func _ready() -> void:
 	_refresh_ledger()
 	_refresh_pending()
 	_read_tally()
+	_refresh_box()
+	_read_till()
 	_apply_view()
 
 
@@ -516,7 +535,7 @@ func _tag(c: Dictionary, i: int) -> void:
 
 func _draw_spool(want: Array) -> void:
 	var f: RoomFeed = chat_ctl.feed if chat_ctl else null
-	var t := "THE SPOOL · this room's last %d letters (hers: NNQ = 7), front first\n\n" % NNQ
+	var t := "THE SPOOL · this room's last %d letters (Maria's: NNQ = 7), front first\n\n" % NNQ
 	if want.is_empty():
 		if f == null or not f.is_loaded():
 			t += "Reading this room's lines from its own logs…"
@@ -820,6 +839,8 @@ func _offer_spot() -> void:
 		s = "counter"
 	elif Vector2(p.x - STATUE_AT.x, p.z - STATUE_AT.z).length() < 2.6:
 		s = "statue"
+	elif p.z > FRONT_Z - 2.4 and absf(p.x) > 2.0:
+		s = "boxes"
 	if s == _spot:
 		return
 	_spot = s
@@ -827,10 +848,16 @@ func _offer_spot() -> void:
 	match s:
 		"counter": PromptFade.set_text(prompt_label, "%s  post a letter: say a line in this room (a write: Scheuchzer lights his lamps)" % key)
 		"statue": PromptFade.set_text(prompt_label, "%s  ask Cardinal Scheuchzer about your last write" % key)
+		"boxes": PromptFade.set_text(prompt_label, "%s  open your box: %s" % [key, PostBoxes.status_line(_box)])
 		_: PromptFade.set_text(prompt_label, "")
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if _box_open():
+		if event.is_action_pressed("ui_cancel"):
+			get_viewport().set_input_as_handled()
+			_close_box()
+		return
 	if event.is_action_pressed("interact") and _spot != "" and not _near_exit and not panel_open() \
 			and chat_ctl != null and not chat_ctl.is_open() and not DoorSequence.active_in(self):
 		get_viewport().set_input_as_handled()
@@ -843,8 +870,90 @@ func _unhandled_input(event: InputEvent) -> void:
 				if ledger and ledger.lamps:
 					ledger.lamps.show_record(rec if not rec.is_empty() else {"label": "no write yet", "done": true})
 				info_label.text = Scheuchzer.line_of(rec)
+			"boxes":
+				open_box()
 		return
 	super._unhandled_input(event)
+
+
+# --- WP 20.10: her 704 boxes and the till ---------------------------------------------------------
+
+## Your box from what the game already holds (the away card, the unread notes); nothing is read for it.
+func _refresh_box() -> void:
+	if not is_inside_tree():
+		return
+	var al := get_node_or_null("/root/Alerts")
+	var inv := get_node_or_null("/root/Invites")
+	_box = PostBoxes.open(Session.wallet, String(al.away_state) if al else "hidden", al.away_card if al else {},
+		inv.notes if inv else [])
+	if post_wall:
+		post_wall.show_model(_box)
+	if _spot == "boxes":
+		_spot = ""  # the prompt's line follows the box
+	if is_instance_valid(_box_panel) and _box_open():
+		_box_panel.show_model(_box)
+
+
+func open_box() -> void:
+	PromptFade.set_text(prompt_label, "")
+	player.process_mode = Node.PROCESS_MODE_DISABLED
+	var p := PostBoxPanel.open_on(_panels, _box)
+	_box_panel = p
+	p.letter_picked.connect(func(go: Dictionary):
+		_close_box()
+		var al := get_node_or_null("/root/Alerts")
+		if al and String(go.get("to", "")) != "":
+			al.go(go))
+	var layer := _panels.get_node("PostBoxLayer")
+	layer.tree_exited.connect(func():
+		if is_inside_tree() and player:
+			player.process_mode = Node.PROCESS_MODE_INHERIT
+			Input.set_mouse_mode(Input.MOUSE_MODE_CAPTURED))
+
+
+func _box_open() -> bool:
+	return _panels != null and _panels.get_node_or_null("PostBoxLayer") != null
+
+
+func _close_box() -> void:
+	var layer := _panels.get_node_or_null("PostBoxLayer") if _panels else null
+	if layer:
+		layer.queue_free()
+
+
+## PlaceBase's search line waits while your box is open.
+func _any_open() -> bool:
+	return _box_open()
+
+
+func _read_till() -> void:
+	if qing == "":
+		_till = {"ok": false, "error": "no QING"}
+		post_wall.set_till(Till.board_text(_till, String(territory.get("name", "")), {}, PostWall.TILL_ROWS, true))
+		return
+	var r: Dictionary = await TillRead.read(qing, String(territory.get("asset", "")), Session.wallet)
+	if not is_inside_tree():
+		return
+	_till = r
+	_draw_till()
+	var pairs: Array = []
+	for row in r.get("rows", []):
+		pairs.append([String(row["soul"]), String(row["aura"])])
+	if pairs.is_empty():
+		return
+	await SoulBook.resolve(pairs.slice(0, Till.ROWS_SHOWN))
+	if is_inside_tree():
+		_draw_till()
+
+
+func _draw_till() -> void:
+	_till_whos = {}
+	for row in _till.get("rows", []):
+		var e := SoulBook.cached(String(row["soul"]))
+		if String(e.get("state", "")) == "known":
+			_till_whos[String(row["soul"])] = "→ %s%s" % [AccessGates.short(String(e["wallet"])),
+				" ✓" if e["aura_ok"] == true else (" ✗ Aura" if e["aura_ok"] == false else "")]
+	post_wall.set_till(Till.board_text(_till, String(territory.get("name", "")), _till_whos, PostWall.TILL_ROWS, true))
 
 
 # --- Views for tools/screenshot.gd ---------------------------------------------------------------
@@ -857,6 +966,9 @@ const VIEWS := {
 	"book": [Vector3(-3.0, 2.5, 3.6), Vector3(-7.9, 2.5, 4.0)],
 	"spool": [Vector3(-3.2, 2.5, -3.8), Vector3(-7.9, 2.5, -3.8)],
 	"windows": [Vector3(0.0, 2.3, 1.8), Vector3(0.0, 2.9, -7.2)],
+	"boxes": [Vector3(0.0, 2.35, 1.8), Vector3(0.0, 2.2, 7.0)],
+	"till": [Vector3(-4.5, 2.9, 3.0), Vector3(-4.5, 3.25, 7.0)],
+	"post_box": [Vector3(4.5, 2.9, 3.0), Vector3(4.5, 3.0, 7.0)],
 }
 
 
@@ -865,13 +977,25 @@ func _apply_view() -> void:
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--view="):
 			view = a.substr(7)
+	if view == "mybox" and int(_box.get("box", -1)) >= 0:
+		var at := post_wall.to_global(PostWall.box_pos(int(_box["box"])))
+		var c := Camera3D.new()
+		c.fov = 50.0
+		add_child(c)
+		c.look_at_from_position(at + Vector3(0.0, 0.25, -1.7), at + Vector3(0.0, 0.1, 0.0))
+		c.current = true
+		return
 	if not VIEWS.has(view):
 		return
 	var cam := Camera3D.new()
-	cam.fov = 64.0
+	cam.fov = 80.0 if view == "boxes" else 64.0
 	add_child(cam)
 	cam.look_at_from_position(VIEWS[view][0], VIEWS[view][1])
 	cam.current = true
+	if view in ["boxes", "till", "post_box"] and player:
+		player.global_position = Vector3(-6.6, 0.1, -3.0)  # out of the front wall's views (the views only)
+	if "--post-box" in OS.get_cmdline_user_args():
+		open_box.call_deferred()
 
 
 ## This room's verbs (RoomVerbs, WP 13.5).
@@ -879,9 +1003,21 @@ func room_verbs() -> String:
 	return "ledger"
 
 
-## WP 18.4: the things in here (PlaceObjects "post"): JOE's window, Scheuchzer's statue, the tally wall.
+## WP 18.4: the things in here (PlaceObjects "post"): JOE's window, Scheuchzer's statue, the tally wall; WP 20.10 her
+## boxes (the left bank from inside) and the till (over the right bank).
 func search_anchors() -> Dictionary:
-	return {"window": Vector3(0, 1.9, COUNTER_Z + 0.7), "statue": STATUE_AT + Vector3(0, 2.4, 0), "tally": Vector3(TALLY_X - 0.7, 2.2, 0.7)}
+	return {"window": Vector3(0, 1.9, COUNTER_Z + 0.7), "statue": STATUE_AT + Vector3(0, 2.4, 0), "tally": Vector3(TALLY_X - 0.7, 2.2, 0.7),
+		"boxes": Vector3(4.5, 1.7, FRONT_Z - 0.4), "till": Vector3(-4.5, 3.4, FRONT_Z - 0.4)}
+
+
+## WP 20.10: Use's own action for "open the boxes" (PlaceObjects act:box).
+func place_act(key: String) -> String:
+	if key == "box":
+		if int(_box.get("box", -1)) < 0:
+			return "Your box is your wallet mod 704: connect a wallet first."
+		open_box()
+		return ""
+	return super.place_act(key)
 
 
 ## Their lines, from what this room read: the queue and the windows from its lines, the lamps from your book, the tally
@@ -895,13 +1031,13 @@ func place_fact(key: String) -> Dictionary:
 			var n := mini(_lines_now.size(), NNQ)
 			if n == 0:
 				return {"text": "JOE's window: nobody in the queue; no letters read.", "source": "QING room lines (LogEvent)", "block": f.head_seen}
-			return {"text": "JOE's window: %d letter%s in the queue, this room's last lines, oldest at the front (her queue is %d long)." % [n,
+			return {"text": "JOE's window: %d letter%s in the queue, this room's last lines, oldest at the front (the queue is %d long)." % [n,
 				"" if n == 1 else "s", NNQ], "source": "QING room lines (LogEvent)", "block": int(_lines_now[_lines_now.size() - 1].get("block", -1))}
 		"windows":
 			var o := PostWindows.open_now(_lines_now)
 			if int(o.get("block", -1)) < 0:
 				return {"text": "The windows: one open (no letter read to open the others).", "source": "PostWindows (the room's lines)"}
-			return {"text": "The windows: %d open. The newest letter's transaction carried %d line%s; several in one opens her side windows." % [
+			return {"text": "The windows: %d open. The newest letter's transaction carried %d line%s; several in one opens the side windows." % [
 				int(o["windows"]), int(o["lines"]), "" if int(o["lines"]) == 1 else "s"], "source": "PostWindows (the room's lines)", "block": int(o["block"])}
 		"lamps":
 			var ledger := get_node_or_null("/root/Ledger")
@@ -919,4 +1055,18 @@ func place_fact(key: String) -> Dictionary:
 			return {"text": "The tally wall: %d AFFECTION payment%s into this QING in blocks %s–%s; the QING keeps the foil, the payer the stock." % [
 				_tally_rows.size(), "" if _tally_rows.size() == 1 else "s", TokenFormat.group(str(span[0])), TokenFormat.group(str(span[1]))],
 				"source": "AFFECTION Transfer logs (TallyBook)", "block": int(span[1])}
+		"boxes":
+			var src := "PostBoxes (the away card, the bell)"
+			if int(_box.get("block", -1)) >= 0:
+				return {"text": "704 boxes. " + PostBoxes.status_line(_box) + ".", "source": src, "block": int(_box["block"])}
+			return {"text": "704 boxes. " + PostBoxes.status_line(_box) + ".", "source": src}
+		"till":
+			if _till.is_empty():
+				return {"text": "The till: reading the QING's Withdrawal logs…", "source": "QING Withdrawal logs"}
+			if not bool(_till.get("ok", false)):
+				return {"text": "The till: — (%s)." % String(_till.get("error", "not read")), "source": "QING Withdrawal logs"}
+			var rs: Array = _till.get("rows", [])
+			var newest := (" The newest: " + Till.row_line(rs[0], _till.get("meta", {}), qing) + ".") if not rs.is_empty() else ""
+			return {"text": "The till: %d withdrawal%s from this QING, by its owners.%s" % [rs.size(), "" if rs.size() == 1 else "s", newest],
+				"source": "QING Withdrawal logs (Till)", "block": int(_till.get("block", -1))}
 	return {}

@@ -27,6 +27,8 @@ var _target: OptionButton
 var _amount: LineEdit
 var _slip: OptionButton
 var _alias: LineEdit  ## your own name for the selected token (WP 9.15)
+var _keep_b: Button  ## WP 20.15: keep that name on your LAU (LauAlias), two clicks: check, then sign
+var _keep_armed := ""  ## "address|name" checked by the first click
 var _plate: SpecimenPlate  ## Phase 11: the selected token's package (an artifact: Qingdom.contract)
 var _plate_line: Label
 var _approve_b: Button
@@ -82,15 +84,18 @@ func setup(p_qing: String, p_place: String, asset: String) -> void:
 	r2.add_child(_slip)
 	var r3 := row()
 	var nl := Label.new()
-	nl.text = "Your name for it"
+	nl.text = "Your name"
 	r3.add_child(nl)
 	_alias = LineEdit.new()
 	_alias.placeholder_text = "this machine only; the chain's name stays beside it"
-	_alias.custom_minimum_size = Vector2(320, 0)
+	_alias.custom_minimum_size = Vector2(190, 0)
 	_alias.max_length = TokenAlias.MAX_LEN
 	_alias.text_submitted.connect(func(_t): _set_alias())
 	r3.add_child(_alias)
 	button("Call it that", _set_alias, r3)
+	_keep_b = button("On my LAU…", _keep_alias, r3)
+	_alias.text_changed.connect(func(_t): _disarm())
+	_keep_b.tooltip_text = LauAlias.NOTE
 	# Phase 11: the selected token as an artifact, drawn as its package (Qingdom.contract: its address mod P)
 	var r4 := row()
 	_plate = SpecimenPlate.new()
@@ -192,12 +197,14 @@ func _on_change() -> void:
 	_swap_b.disabled = true
 	_approve_b.visible = false
 	result.text = ""
-	info.text = token_card(board, _sel, reader(), _alias_of_sel())
+	info.text = token_card(board, _sel, reader(), _alias_of_sel(), _chain_alias_of_sel())
+	_disarm()
+	_read_chain_alias()
 	if _plate and _sel >= 0 and _sel < board["tokens"].size():
 		var addr := String(board["tokens"][_sel]["address"])
 		var art = Qingdom.contract(addr)
 		_plate.apply(art)
-		_plate_line.text = "Its package: %s · %s\n(the token's address mod P picks her organism, as the site's /mirror draws a contract; the kingdoms on the banks are ours)" % [
+		_plate_line.text = "Its package: %s · %s\n(the token's address mod P picks the organism, as the site's /mirror draws a contract; the kingdoms on the banks are ours)" % [
 			SpecimenPlate.short_line(art), SpecimenPlate.quarters_line(art)]
 		_plate.tooltip_text = SpecimenPlate.how(art, "The token %s" % addr, "its address mod P")
 	if _alias:
@@ -207,12 +214,13 @@ func _on_change() -> void:
 
 
 ## The selected token's facts: pools, reserves with their block, your balances.
-## `alias`: the player's own name for it (TokenAlias, WP 9.15), shown before the chain's, never instead.
-static func token_card(b: Dictionary, i: int, wallet: String, alias: String = "") -> String:
+## `alias`: the player's own name for it (TokenAlias, WP 9.15), shown before the chain's, never instead; `chain_alias`: the
+## name their LAU keeps for it (LauAlias, WP 20.15), which comes first.
+static func token_card(b: Dictionary, i: int, wallet: String, alias: String = "", chain_alias: String = "") -> String:
 	if b.is_empty() or i < 0:
 		return "—"
 	var t: Dictionary = b["tokens"][i]
-	var lines: Array = ["%s · %s (symbol() %s, decimals() %s)" % [TokenAlias.label(alias, String(t["name"])), t["address"], t["symbol"], str(t["decimals"]) if t["decimals"] >= 0 else "—"]]
+	var lines: Array = ["%s · %s (symbol() %s, decimals() %s)" % [LauAlias.label(chain_alias, alias, String(t["name"])), t["address"], t["symbol"], str(t["decimals"]) if t["decimals"] >= 0 else "—"]]
 	if t["pools"].is_empty():
 		lines.append("No pool on PulseX: getPair(WPLS, token) is 0x0 on both factories at %s. No price is shown." % blk(b["block"]))
 	for v in PulseX.VERSIONS:
@@ -468,5 +476,101 @@ func _set_alias() -> void:
 		return
 	var a := TokenAlias.set_alias(String(board["tokens"][_sel]["address"]), _alias.text)
 	_alias.text = a
-	info.text = token_card(board, _sel, reader(), a)
+	info.text = token_card(board, _sel, reader(), a, _chain_alias_of_sel())
 	say(("Saved on this machine: you'll see “%s” beside its on-chain name." % a) if a != "" else "Cleared: just its on-chain name again.")
+
+
+# --- WP 20.15: the name your LAU keeps (LauAlias) ---------------------------------------------------------
+
+func _my_lau() -> String:
+	var ps: PlayerState = Session.player
+	return ps.lau if ps != null and ps.ok and Wallet.address != "" and ps.wallet == Wallet.address.to_lower() else ""
+
+
+## Back to the first click: a new token or new words are checked again before anything is signed.
+func _disarm() -> void:
+	_keep_armed = ""
+	if _keep_b:
+		_keep_b.text = "On my LAU…"
+		_keep_b.disabled = false
+
+
+func _chain_alias_of_sel() -> String:
+	if board.is_empty() or _sel < 0 or _my_lau() == "":
+		return ""
+	var c := LauAlias.cached(_my_lau(), String(board["tokens"][_sel]["address"]))
+	return String(c.get("alias", "")) if String(c.get("state", "")) == "set" else ""
+
+
+## Reads your LAU's name for the selected token (once per token this run) and redraws the card with it.
+func _read_chain_alias() -> void:
+	var lau := _my_lau()
+	if board.is_empty() or _sel < 0 or lau == "":
+		return
+	var addr := String(board["tokens"][_sel]["address"])
+	if not LauAlias.cached(lau, addr).is_empty():
+		return
+	var sel := _sel
+	await LauAlias.read(Wallet.address, lau, addr)
+	if sel == _sel and is_inside_tree():
+		info.text = token_card(board, _sel, reader(), _alias_of_sel(), _chain_alias_of_sel())
+
+
+## Two clicks: the first checks the name and simulates the call from your wallet, the second signs it. Done only when
+## the receipt is yours and the name reads back from your LAU at the receipt's block.
+func _keep_alias() -> void:
+	if busy or board.is_empty() or _sel < 0:
+		return
+	var lau := _my_lau()
+	var addr := String(board["tokens"][_sel]["address"])
+	var text := _alias.text.strip_edges()
+	var plan := LauAlias.write_plan(lau, addr, text, LauAlias.cached(lau, addr))
+	if Wallet.address == "":
+		say("Connect a wallet first: the name is kept on your LAU.", BAD)
+		return
+	if not plan["ok"]:
+		say(String(plan["error"]), BAD)
+		return
+	var data := Abi.encode_call(String(plan["sig"]), plan["args"])
+	var key := "%s|%s" % [addr, text]
+	if _keep_armed != key:
+		busy = true
+		var sim: Dictionary = await Chain.rpc.eth_call(String(plan["to"]), data, Wallet.address)
+		busy = false
+		if not sim["ok"]:
+			say("Not sent: the simulation says it would fail: %s" % String(sim.get("revert", {}).get("message", sim.get("error", {}).get("message", "the call failed"))), BAD)
+			return
+		_keep_armed = key
+		_keep_b.text = "Sign it"
+		say("Checked (simulated from your wallet): your LAU would keep “%s” for %s. %s Click “Sign it” to send it." % [text, short(addr), LauAlias.NOTE], WARN)
+		return
+	_keep_armed = ""
+	_keep_b.text = "On my LAU…"
+	busy = true
+	track(String(plan["label"]))
+	var res: Dictionary = await Wallet.send(String(plan["label"]), String(plan["to"]), data)
+	if not res["ok"]:
+		busy = false
+		return  # the status line already says where it stopped
+	LauAlias.forget(lau, addr)
+	var rr := await LauAlias.read(Wallet.address, lau, addr, int(res["block"]))
+	busy = false
+	var v := LauAlias.verify(res["receipt"], Wallet.address, lau, rr, text)
+	if v["ok"]:
+		say("Kept, verified: the receipt (block %d, tx %s) and your LAU reads back “%s” for %s at that block." % [res["block"], short(res["hash"]), text, short(addr)], OK)
+	else:
+		say("Mined in block %d, but not verified: %s." % [res["block"], v["why"]], BAD)
+	info.text = token_card(board, _sel, reader(), _alias_of_sel(), _chain_alias_of_sel())
+
+
+## PREVIEW (screenshot --lau-alias=<name>): the card as if your LAU kept `nm` for the selected token, and the first click's
+## message. Nothing is read, simulated or sent.
+func preview_lau_alias(nm: String) -> void:
+	if board.is_empty() or _sel < 0:
+		return
+	var addr := String(board["tokens"][_sel]["address"])
+	info.text = token_card(board, _sel, reader(), _alias_of_sel(), nm)
+	_alias.text = nm
+	_keep_b.text = "Sign it"
+	_keep_b.disabled = true
+	say("PREVIEW: checked from your wallet, your LAU would keep “%s” for %s. %s Click “Sign it” to send it." % [nm, short(addr), LauAlias.NOTE], WARN)

@@ -319,6 +319,22 @@ func submit(text: String) -> String:
 
 ## A typed verb ("/su", "/go void"): the room's own table (RoomVerbs). "" when done (the bar closes), else why not. The
 ## panels everyone has (journey, card, history) open here; the rest go to the scene's handler. Nothing is posted.
+func _growl(id: String) -> void:
+	var why: String = await GrowlPanel.growl_once(get_tree(), id)
+	if why != "":
+		bear_say([why])
+	else:
+		var t := String(GrowlLessons.LESSONS[GrowlLessons.index_of(id)]["title"])
+		bear_say(["(your bear growls the %s, as you tuned it%s)" % [t, ", aloud: everyone near hears it" if GrowlPanel.last_aloud == "" else
+			". " + GrowlPanel.last_aloud]])
+
+
+func _watch_first(id: String) -> void:
+	var why: String = await SsangNetPanel.watch_in(get_tree(), id)
+	if why != "":
+		Invites.add_note("refused", "Couldn't watch #%s: %s" % [id, why], id)
+
+
 func run_verb(text: String) -> String:
 	text = text.strip_edges()
 	if text.begins_with(">"):  # "> take fornax from lau" is the same verb as "/take fornax from lau"
@@ -329,12 +345,83 @@ func run_verb(text: String) -> String:
 		return String(n.call("leave_party")) if n != null and n.has_method("leave_party") else "Not online: no party."
 	if said == "/meet" or said.begins_with("/meet "):  # WP 15.2: anywhere with a room
 		return call_meeting(text)
+	if said == "/motto" or said.begins_with("/motto "):  # WP 23.1: the town's motto, in the room you are in
+		var mw := Motto.clean(text.substr(6))
+		if mw == "":
+			if current == null or current.mode == "void":
+				return "No town's room here: a motto belongs to a QING's room (—)."
+			MottoPanel.open_for.call_deferred(get_tree())
+			return ""
+		if current == null or current.mode == "void":
+			return "No town's room here: a motto belongs to a QING's room (—)."
+		return post_line(Motto.line_for(mw), text)
 	if said == "/games" or said == "/console":  # WP 17.5: every game in the town, anywhere
 		ConsoleGo.open.call_deferred(get_tree())  # after the chat bar has closed (and given the keys back)
 		return ""
 	if said == "/plate":  # WP 17.6: your printed plate, anywhere
 		PlatePanel.open_for.call_deferred(get_tree())
 		return ""
+	if said == "/pat":  # WP 20.4: a pat, on the player in front or on your own sewn heart
+		var me := get_tree().get_first_node_in_group("player")
+		var em = me.get_node_or_null("Emotes") if me else null
+		if em == null or not em.has_method("pat"):
+			return "Nobody to pat here."
+		return "You pat %s." % ("them" if String(em.call("pat")) == BearWake.PAT_BEAR else "your sewn heart")
+	if said == "/growl" or said.begins_with("/growl "):  # WP 25.1: her Growl Teacher, or your bear growls a lesson you passed
+		var gid := text.strip_edges().substr(6).strip_edges().to_lower()
+		if gid == "":
+			GrowlPanel.open_for.call_deferred(get_tree())
+			return ""
+		_growl(gid)
+		return ""
+	if said == "/breed":  # WP 25.2: her DNA breeder over the lines of the room you are in
+		var sc := get_tree().current_scene
+		var rf: RoomFeed = sc.call("room_feed") if sc and sc.has_method("room_feed") else current
+		BreederPanel.open_for.call_deferred(get_tree(), rf)
+		return ""
+	if said == "/drive":  # WP 24.1: who is raising this town toward its next tier (the territory's last read)
+		var sc := get_tree().current_scene
+		if sc == null or not sc.has_method("drive_lines"):
+			return "The drive is a town's: go to a territory (it shows under the Heart and on the Room's plaque)."
+		return "\n".join(sc.drive_lines())
+	if said == "/watch":  # WP 23.6: watch a Ssang match being played in this QING now (the first you don't play)
+		var here := String(GameManager.territory_address).to_lower()
+		var rows := SsangLadderPanel.live_rows(Invites.tables.get(here, []), Invites.me()) if here != "" else []
+		if rows.is_empty():
+			if here != "":
+				Invites.ask_tables(here)
+			return "No Ssang match is being played here right now (asked the game server again: try /watch in a moment, or /ladder)."
+		_watch_first.call_deferred(String(rows[0]["id"]))
+		return "Watching #%s…" % rows[0]["id"]
+	if said == "/ladder":  # WP 23.5: this season's Ssang ladder (the game server's), anywhere
+		SsangLadderPanel.open_for.call_deferred(get_tree())
+		return ""
+	if said == "/lamps" or said == "/lamp":  # WP 23.2: your keeping lamps, anywhere
+		KeepingPanel.open_for.call_deferred(get_tree())
+		return ""
+	if said == "/journal":  # WP 20.14: every line your contracts wrote about you, anywhere
+		JournalPanel.open_for.call_deferred(get_tree())
+		return ""
+	if said == "/seek" or said.begins_with("/seek "):  # WP 20.7: a word over this room's history
+		var sw := Seek.word_of(text)
+		if sw == "":
+			return "Seek what? /seek <word> (%d–%d letters): every line of this room that says it." % [Seek.WORD_MIN, Seek.WORD_MAX]
+		if current == null:
+			return "No room here to seek in."
+		SeekView.open_for.call_deferred(get_tree(), sw)
+		return ""
+	if said == "/nym" or said.begins_with("/nym "):  # WP 20.16: her acronym game, in the room you are in
+		if said == "/nym":
+			if current == null:
+				return "No room here: Nym is played in a QING's room (—)."
+			NymPanel.open_for.call_deferred(get_tree())
+			return ""
+		return call_nym(text.substr(5))
+	if said == "/errand" or said.begins_with("/errand "):  # WP 20.11: your party's errand, anywhere in its town
+		return run_errand(said)
+	var cd := CelDrop.parse(text)  # WP 20.11: "> put cel 3 here", "> take cel 3": her cels put down and picked up
+	if not cd.is_empty():
+		return run_cel(cd)
 	var place := verb_place if verb_handler.is_valid() else ""
 	if said == "/dj" or said.begins_with("/dj "):  # WP 15.11: the booth of the place you are in
 		var booth := String(NetJukebox.BOOTH_OF_PLACE.get(place, ""))
@@ -368,7 +455,7 @@ func run_verb(text: String) -> String:
 		if ps != null:
 			return "Nothing here answers to “%s”. Here: %s." % [String(hv["noun"]), PlaceObjects.names(String(ps.place), ps.present_ids())]
 		return ("Nothing here answers to “%s”. In the town: %s." % [String(hv["noun"]), ", ".join(TownObjects.OBJECTS.map(func(o): return String(o["nouns"][0])))]) \
-			if ts != null else "Her verbs work on the town's things; here: look, exits, who."
+			if ts != null else "The verbs work on the town's things; here: look, exits, who."
 	if String(p.get("verb", "")) == "":
 		return String(p.get("why", ""))
 	match String(p["verb"]):
@@ -385,6 +472,65 @@ func run_verb(text: String) -> String:
 				hud.feed.toggle_history()
 				return ""
 	return String(verb_handler.call(String(p["verb"]), String(p["noun"])))
+
+
+## WP 20.11: "/errand" (the whole errand, who holds what) and "/errand undo" (your own last step back: her "undo isolated").
+func run_errand(said: String) -> String:
+	var n := net()
+	if n == null or not n.has_method("errand_plan"):
+		return "Not online: no party, no errand."
+	var pt: Dictionary = n.get("party") if n.get("party") is Dictionary else {}
+	var q := String(pt.get("qing", ""))
+	if said.strip_edges() == "/errand undo":
+		var why: String = n.errand_undo()
+		return why if why != "" else "Your last step of the errand goes back (only yours)."
+	var p: Dictionary = n.errand_plan(q)
+	var names := {}
+	for m in pt.get("members", []):
+		names[String(m["w"])] = String(m["n"])
+	var lines: Array = Errand.lines(p, n.errand_ops(), String(n.errand_me()), names)
+	bear_say(lines.map(func(t): return {"text": String(t), "source": "your party (the game server)"}))
+	return String(lines[0]) if p.is_empty() else ""
+
+
+## WP 20.11: put one of her cels down where you stand (town or place), or take one back; this computer only. A put offers
+## the free line "📦 left …" in the chat bar (SAY; you send it or not).
+func run_cel(cd: Dictionary) -> String:
+	if cd.has("why"):
+		return String(cd["why"])
+	var ts = _town_search()
+	var ps = _place_search()
+	var sc := get_tree().current_scene if is_inside_tree() else null
+	var pl = sc.get("player") if sc else null
+	if (ts == null and ps == null) or not (pl is Node3D):
+		return "Nowhere to put a cel down here: the town and its places keep them."
+	var q := String(ts.qing) if ts != null else String(ps.qing)
+	var where := "town" if ts != null else String(ps.place)
+	var at := (pl as Node3D).global_position
+	if ts != null:
+		at -= (sc.get("core") as Node3D).global_position  # the town's cels lie from the Core
+	var w := Session.wallet
+	var left := CelDrop.load_left(w)
+	if String(cd["op"]) == "take":
+		var e := CelDrop.nearest(left, q, where, Vector2(at.x, at.z), int(cd["n"]))
+		if e.is_empty():
+			return "No cel of yours lies within %d m here." % int(CelDrop.TAKE_M)
+		if not Levels.tool_run():
+			CelDrop.save_left(w, CelDrop.take(left, e))
+		get_tree().call_group("cel_marks", "refresh")
+		bear_say([{"text": "You pick up %s. It's in your pack again (%s)." % [String(e["name"]), ControlsHelp.key_of("pack")], "source": "this computer"}])
+		return ""
+	var c := CelDrop.pick(TownFinds.all_found(w), left, int(cd["n"]), ts.qing if ts != null else q)
+	if c.has("why"):
+		return String(c["why"])
+	if not Levels.tool_run():
+		CelDrop.save_left(w, CelDrop.put(left, c, q, where, at, int(Time.get_unix_time_from_system())))
+	get_tree().call_group("cel_marks", "refresh")
+	bear_say([{"text": "You put %s down here. It lies here until you take it (“> take cel %d”)." % [String(c["name"]), int(c["n"])], "source": "this computer"}])
+	if "say" in modes() and hud != null and bar_allowed():  # the free line, never a room line on chain unless you post it
+		set_mode("say")
+		hud.bar.open.call_deferred(CelDrop.line_of(c))
+	return ""
 
 
 ## WP 17.2: the town's TownSearch when the scene in play has one (the territory), else null.
@@ -464,6 +610,9 @@ func run_pack(pk: Dictionary) -> String:
 	if verb == "examine":
 		return Pack.examine(String(pk["item"]), Session.player, finds)
 	var key := Pack.resolve(String(pk["item"]), finds)
+	if key == "" and Pack.system_key(String(pk["item"])) != "":
+		return "%s is the contract's own token: in your pack to look at (> x %s), not to move." % [Pack.system_key(String(pk["item"])),
+			Pack.system_key(String(pk["item"])).to_lower()]
 	if key == "":
 		return "No “%s” in your pack to move: %s." % [String(pk["item"]), ", ".join(HoldingsMoves.MOVABLE.values())]
 	if not Pack.movable(key):
@@ -487,6 +636,20 @@ func run_pack(pk: Dictionary) -> String:
 	return ""
 
 
+## A line the game wrote for you (a motto, an aye), posted to the room you are in through the outbox (simulate → sign →
+## receipt → re-read), whatever the bar's mode. `typed` is what to remember in the bar's history. "" or why not.
+func post_line(line: String, typed := "") -> String:
+	if current == null:
+		return "No room here: —"
+	var why := ChatDraft.reject_reason(line)
+	if why != "":
+		return why.capitalize() + "."
+	draft.remember(typed if typed != "" else line)
+	outbox.add(line, current.qing)
+	_pump()
+	return ""
+
+
 ## WP 15.2: "/meet in 30 tea at the Heart" → the room line "📅 meet <block> tea at the Heart", posted to the room you
 ## are in like any line (the outbox: simulate → sign → receipt → re-read), whatever the bar's mode. "" or why not.
 func call_meeting(text: String) -> String:
@@ -503,6 +666,41 @@ func call_meeting(text: String) -> String:
 	outbox.add(line, current.qing)
 	_pump()
 	return ""
+
+
+## WP 20.16: "/nym Big Old Wolf" → the room line "🔤 nym <round> Big Old Wolf" for this round (Nym), posted to the room you
+## are in through the outbox (simulate → sign → receipt). Only on letters read at the round's block; her CheckAcronym judges
+## it once mined (the panel), our mirror only says why a draft can't fit. Unread letters open the panel with the draft.
+func call_nym(phrase: String) -> String:
+	if current == null:
+		return "No room here: Nym is played in a QING's room (—)."
+	var head := Chain.head_block
+	var rnd := Nym.round_of(head)
+	if rnd <= 0:
+		return "The chain's head isn't read yet, so there is no round (—)."
+	if Nym.blocks_left(rnd, head) <= 0:
+		return "This round is over at block %d: the next one opens with its own letters." % head
+	var lt := NymRead.cached_letters(rnd)
+	if String(lt.get("state", "")) != "read":
+		_open_nym.call_deferred(phrase)  # after the chat bar has closed: the panel reads the letters, your phrase waits
+		return ""
+	var hint := Nym.hint(String(lt["letters"]), phrase)
+	if hint != "":
+		return "%s: %s." % [Nym.spaced(String(lt["letters"])), hint]
+	if phrase.length() > Nym.PHRASE_MAX:
+		return "That phrase is longer than a room line keeps (%d characters)." % Nym.PHRASE_MAX
+	var line := Nym.line_of(rnd, phrase)
+	var why := ChatDraft.reject_reason(line)
+	if why != "":
+		return why.capitalize() + "."
+	draft.remember("/nym " + phrase)
+	outbox.add(line, current.qing)
+	_pump()
+	return ""
+
+
+func _open_nym(phrase: String) -> void:
+	NymPanel.open_for(get_tree()).set_draft(phrase)
 
 
 ## The scene in play offers its room's verbs (territory_v2, the places).
@@ -595,6 +793,11 @@ func _send(batch: Array) -> void:
 	if ledger:
 		ledger.tag(String(res["hash"]), {"room": qing, "lines": batch.size()})  # the Post Office's windows (PostWindows)
 	posted.emit(mine, res)
+	if not mine.is_empty():  # WP 20.7: a caught word written in a line of yours (read back after its receipt)
+		var wb := WordBook.load_for(Session.wallet)
+		var nb := WordBook.on_posted(wb, mine)
+		if nb != wb:
+			WordBook.save_for(Session.wallet, nb)
 	Acts.set_flag(Session.wallet, "door")
 
 

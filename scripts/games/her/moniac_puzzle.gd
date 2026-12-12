@@ -23,6 +23,7 @@ var t := 0
 var held := 0
 var shocks: Array = []      ## [{t, what}] from the seed
 var last_shock := ""
+var quantised := false      ## WP 26.4: two machines in lockstep: every level snapped to 1/1024 mm after a step
 
 
 func _init(seed: int) -> void:
@@ -78,6 +79,9 @@ func step() -> void:
 	lv.I += s_out - i_out
 	lv.T += to_t - t_out
 	lv.G += t_out - g_out
+	if quantised:
+		for k in ORDER:
+			lv[k] = roundf(float(lv[k]) * 1024.0) / 1024.0
 	if balanced():
 		held += 1
 	t += 1
@@ -98,3 +102,29 @@ func done() -> bool:
 ## Seconds held at her balance × 100.
 func score() -> int:
 	return held * 10
+
+
+## A number for the run's state (two machines compare it: SsangLockstep's check).
+func state_hash() -> int:
+	var h := 2166136261
+	var vals: Array = [t, held] + valve
+	for k in ORDER:
+		vals.append(int(roundf(float(lv[k]) * 1024.0)))
+	for v in vals:
+		h = ((h ^ int(v)) * 16777619) & 0x7fffffff
+	return h
+
+
+## A valve one notch open (+1) or shut (−1), within its range.
+func turn(i: int, d: int) -> void:
+	if i >= 0 and i < 4:
+		valve[i] = clampi(int(valve[i]) + signi(d), 0, int(VALVES[i][1]))
+
+
+## A steady hand for valve `i` (the bot, tests, previews): the setting at which the heads balance, a notch more or less
+## while the chamber it feeds is 5 % off its head (savings → S, tax → T, interest → I, spending → G).
+func steady_want(i: int) -> int:
+	var k: String = ["S", "T", "I", "G"][i]
+	var e := (float(lv[k]) - float(HEADS[k])) / float(HEADS[k])
+	return clampi(int(SOLUTION[i]) + (1 if e < -0.05 else (-1 if e > 0.05 else 0)), 0, int(VALVES[i][1]))
+

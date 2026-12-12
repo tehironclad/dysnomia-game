@@ -70,7 +70,9 @@ const F_FIRST_PERSON := 32
 ## Held animation (u8): 0 = follow movement; else a clip HumanAvatar knows.
 const ANIMS := ["", "Driving", "Sitting_Idle", "Sitting_Talking", "Idle_Talking", "Dance", "Interact",  # Interact = a wave (Emotes)
 	# her basins' BaryonMotions (Emotes.MOTIONS), appended so older indices keep their meaning
-	"Fixing_Kneeling", "Push", "Idle_Torch", "Spell_Simple_Idle", "Roll", "Jump_Start", "Walk_Formal", "Spell_Simple_Shoot"]
+	"Fixing_Kneeling", "Push", "Idle_Torch", "Spell_Simple_Idle", "Roll", "Jump_Start", "Walk_Formal", "Spell_Simple_Shoot",
+	# WP 20.4: a pat (BearWake.PAT_BEAR, PAT_HEART): no clip, the paw over Idle (HumanAvatar.pat)
+	"BearPat", "BearPatHeart"]
 
 ## Positions are int32 centimetres (±21 km); yaw is u16 over a full turn.
 const POS_SCALE := 100.0
@@ -186,6 +188,12 @@ static func size_ok(msg: PackedByteArray) -> bool:
 		return NetJukebox.size_ok(msg)  # song requests: their own section (net_jukebox.gd)
 	if NetWatch.SIZES.has(t):
 		return NetWatch.size_ok(msg)  # spectators and the next line: their own section (net_watch.gd)
+	if NetSsang.SIZES.has(t):
+		return NetSsang.size_ok(msg)  # Ssang's keys between two players: their own section (net_ssang.gd)
+	if NetGrowl.SIZES.has(t):
+		return NetGrowl.size_ok(msg)  # growls aloud (WP 26.7): their own section (net_growl.gd)
+	if NetGhost.SIZES.has(t):
+		return NetGhost.size_ok(msg)  # ghost partners (WP 27.1): their own section (net_ghost.gd)
 	return MAX_SIZE.has(t) and msg.size() <= int(MAX_SIZE[t]) and msg.size() >= int(MIN_SIZE.get(t, 1))
 
 

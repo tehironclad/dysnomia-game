@@ -594,6 +594,7 @@ func _build_hud(root: Control) -> void:
 	_hud_stats = _label(tr, 22, GOLD)
 	_hud_stats.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	_hud_stats.custom_minimum_size = Vector2(380, 0)
+	_hud_stats.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART  # a long line wraps inside the box, never off the screen
 	_hud_center = _label(_hud, 64, GOLD, "DisplayLabel")
 	_place(_hud_center, Control.PRESET_CENTER, Vector2(-500, -200), Vector2(1000, 90))
 	_hud_center.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER

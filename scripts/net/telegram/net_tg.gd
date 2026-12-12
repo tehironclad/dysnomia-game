@@ -291,6 +291,12 @@ static func moment(ev: Dictionary, ctx: Dictionary = {}) -> String:
 	match k:
 		"result":
 			var b: String = who.call(w2)
+			if String(ev.get("game", "")) == "engine2":  # WP 26.3b: a run for two, together
+				return "%s and %s ran the engine house together" % [a, b]
+			if String(ev.get("game", "")) == "moniac2":  # WP 26.4
+				return "%s and %s ran the MONIAC together" % [a, b]
+			if String(ev.get("game", "")) == "dance2":  # WP 26.5
+				return "%s and %s danced for the Court together" % [a, b]
 			if NetProto.flag_of(ev.get("push", false)):
 				return "%s and %s drew at %s" % [a, b, game.call(String(ev.get("game", "")))]
 			var st := ""
@@ -308,6 +314,14 @@ static func moment(ev: Dictionary, ctx: Dictionary = {}) -> String:
 				" ✓" if NetProto.flag_of(ev.get("verified", false)) else ""]
 		"join":
 			return "%s is on the way to join %s at %s" % [a, who.call(w2), where.call(room)]
+		"ghost":  # WP 27.1
+			if w2 == "":
+				return ""
+			return "%s played %s with %s's ghost" % [a, GhostBook.TITLES.get(String(ev.get("game", "")), "a game for two"), who.call(w2)]
+		"duet":  # WP 26.7
+			if w2 == "":
+				return ""
+			return "%s and %s growled the %s in duet" % [a, who.call(w2), neutralise(NetGrowl.title(String(ev.get("game", ""))))]
 		"arrive":
 			return "%s arrived in %s" % [a, where.call(room)]
 		"place":

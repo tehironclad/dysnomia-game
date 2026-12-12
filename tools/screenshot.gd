@@ -3,10 +3,10 @@ extends SceneTree
 ## run under xvfb-run with Vulkan, e.g. lavapipe; see CLAUDE.md).
 ##   godot --path . -s res://tools/screenshot.gd -- --out=/abs/shot.png
 ##       [--scene=<the main scene: the front door>] [--qing=0x…] [--frames=90] [--quality=0..3]
-##       [--session=0x…] [--open=su|beat|world|steward|fuel|venue|holdings|mints] (with --view=hud: a move's panel, previewed only)
+##       [--session=0x…] [--open=su|beat|world|steward|fuel|venue|holdings|mints|journal] (with --view=hud: a move's panel, previewed only)
 ##       [--photo] (a territory, no --view: photo mode, its frame and controls strip)
 ##       [--controls] (a territory: Settings with the Controls… key remapper open)
-##       [--compact] (the compact HUD) · [--weather-board] (the front door: read this window's weather across the QINGs)
+##       [--compact] (the compact HUD) · [--card-plate] (the card with her plate's forms open, WP 21.8) · [--weather-board] (the front door: read this window's weather across the QINGs)
 ##       [--toggle=guide|money|help|pause] (with --view=hud: show that panel; money = the Guide's Money page; pause = the Esc menu)
 ##       (the front door: --open=void|identity|guide|money|opps shows that panel on the right); --scroll=<px> scrolls its column
 ##       [--update=x.y.z] (the front door: the "new version" notice as if the site named x.y.z, labelled PREVIEW)
@@ -16,7 +16,7 @@ extends SceneTree
 ##       dive into that cabinet; the attract demo plays, nothing is paid)
 ##       [--watch-table=pool|cards[:seated]] (an arcade place + --net-url= with a live game at that table: the watch
 ##                     prompt, or seated watching it; WP 15.5)
-##       [--seat=pool|cards --seat-phase=aim|roll|overhead|seated|enter] (an arcade place or the pub:
+##       [--seat=pool|cards|bars --seat-phase=aim|roll|overhead|seated|reveal|enter] (an arcade place or the pub:
 ##       sit at that table in first person, practice mode; nothing is posted or signed)
 ##       [--near=<arcade catalog id> --near-back=<m>] (stand in front of that cabinet: its floating title shows)
 ##       [--golf=aim|swing|fly|green|hole|result|howto|wide [--golf-at=arcade|tower]] (Galactic Golf: the tower's sky deck where one stands,
@@ -35,7 +35,8 @@ extends SceneTree
 ##       invite; seated: accept → the walk to the table → seated, the bot's first move replayed; play: then this
 ##       side's shot from the seat, through the server, rolling; result: accept,
 ##       confirm the stake, play to the end (this side stands), the panel over the table with the wager's
-##       chain check. Nothing is signed on chain or paid)
+##       chain check. [--growl[=<lesson>[:match]]] (her Growl Teacher, PREVIEW; WP 25.1). [--breed[=start|battle|over|life][:A|B]] (her DNA breeder over the place's room lines, waits ≤ 150 s for two, else labelled PREVIEW texts; nothing kept; WP 25.2). [--watch-ssang] (with --net-url: watch the first live Ssang match here; WP 23.6). [--ssang-ladder] (with --net-url: the Ssang ladder panel, read live; WP 23.5). ssang: accept the bot's Ssang for two (WP 23.4), walk in, play ~10 s of the match in
+##       its overlay (this side's key = her demo's) against the bot's machine. Nothing is signed on chain or paid)
 ##       [--tg=dock|history|bar|tv --tg-text=…] (the Telegram bridge, with --net-url of a server pointed at
 ##       tools/tg_mock.gd: wait for its Telegram lines, then the chat dock's Telegram tab, its history, the bar in
 ##       Telegram mode (needs --net-key) or the pub's TV (with --view=tv). Nothing is sent)
@@ -65,6 +66,7 @@ var _quality := -1
 var _warp := ""
 var _session := ""
 var _open := ""
+var _lau_qing := ""  ## --lau-qing=none|blocked: the mints panel's LAU-QING section previewed in that state (WP 20.13)
 var _scroll := 0  ## --scroll=<px>: the front door's right column scrolled down (to see the lower panels)
 var _toggle := ""
 var _head := ""
@@ -81,17 +83,27 @@ var _fair_phase := "play"
 var _golf := ""  ## --golf=aim|swing|fly|green|hole|result|howto|wide (with a developed QING: the tower's deck)
 var _fair_codes: Array = []
 var _chat := ""  # bar | history: the chat bar open (with --chat-text) or the history panel
+var _who := -1  ## --who=N (with --chat=history): the N-th line from the newest clicked: who spoke (SoulBook, WP 20.15), read live
+var _lau_alias := ""  ## --lau-alias=<name> (with --view=swap_panel): PREVIEW of a name your LAU keeps (WP 20.15); nothing read or sent
 var _chat_text := ""
 var _siege := -1  # --siege=<n>: the siege panel over the war table, a PREVIEW party with n PREVIEW proven turns
 var _world_board := false  # --world-board: PREVIEW pillars and a keep on the WORLD lattice (nothing read)
 var _muster := ""  # --muster=<di>,<dj>: a PREVIEW party here whose mark is that cell (the war table; nothing sent)
 var _party := ""  # --party=<name>,<name>: a PREVIEW party in the dock + its room line (no server, nothing sent)
+var _errand := "-"  # WP 20.11: --errand[=<op>,<op>…]: a PREVIEW party of three here with those steps taken (the tracker's line, /errand's
+                    # words); --cel-drop: a PREVIEW cel card put down in front of you (nothing stored, nothing sent)
+var _cel_drop := false
 var _chat_replay := 0  # replay the room's last N real lines as new (bubbles, echoes rising, feed rows)
 var _field_search := ""
 var _field_filter: Array = []
 var _access := ""
 var _access_fee := ""
 var _invite := ""  # panel | seated | result
+var _ghost_shot := ""  # WP 27.1: choice | play (the engine house's stand, with --view=engine_room and --net-url / --net-key)
+var _breed := ""  # --breed[=start|battle|over|life][:A|B]: her DNA breeder (WP 25.2), PREVIEW: nothing kept, no sound
+var _growl := ""  # --growl[=<lesson>[:match]]: her Growl Teacher (WP 25.1), PREVIEW: nothing kept, no sound
+var _watch_ssang := false  # --watch-ssang: watch the first live Ssang match here (WP 23.6; with --net-url)
+var _ladder := false  # --ssang-ladder: the Ssang ladder panel, read live from --net-url (WP 23.5)
 var _activity := 0  # wait for this many activity feed lines (online play: --net-url + bots)
 var _update := ""  # the front door: preview the update notice for this version
 var _move := ""  # dolly | orbit | crane | pan: a camera move over the last --frames frames
@@ -111,6 +123,12 @@ var _levels := false  ## --levels: the beginning levels panel (WP 12.1), for thi
 var _search := ""  ## --search=<object>[:<typed line>]: WP 17.2, stand facing a town object (its mote, prompt); a line runs her verb
 var _console := "-"  ## --console[=<group|row id|search words>]: the console (WP 17.5), over whatever scene is shown
 var _plate := false  ## --plate: the printed plate panel (WP 17.6)
+var _seek := ""  ## --seek=<word> [--seek-pick=N] [--seek-carry]: Seek over the room you are in (WP 20.7; a real read)
+var _seek_pick := -1
+var _seek_carry := false
+var _lamps := "-"  ## --lamps[=preview]: your keeping lamps (WP 23.2): "/lamps" on a real read, or a PREVIEW read
+var _motto := "-"  ## --motto[=preview|sign]: the town's motto (WP 23.1): its panel on a real read, or a PREVIEW read (panel + sign; sign only)
+var _nym := "-"  ## --nym[=<draft>]: her acronym game's panel on the room you are in (WP 20.16; real reads, a draft never posted)
 var _pack := ""  ## --pack[=<typed line>]: your pack (F11; WP 17.1), or a typed pack verb's result (e.g. --pack="> put 1 fornax in lau")
 var _report := false  ## --report: your report card (F9): Iris, Thistle, Report Card (real reads with --session=0x…)
 var _guide := ""  ## --guide=acts|money|cascade|notes: the territory's Guide on that page (cascade reads with --session)
@@ -164,6 +182,10 @@ func _initialize() -> void:
 			_near_back = float(a.substr(12))
 		elif a.begins_with("--chat="):
 			_chat = a.substr(7)
+		elif a.begins_with("--who="):
+			_who = int(a.substr(6))
+		elif a.begins_with("--lau-alias="):
+			_lau_alias = a.substr(12)
 		elif a.begins_with("--chat-text="):
 			_chat_text = a.substr(12)
 		elif a.begins_with("--guide="):
@@ -180,6 +202,10 @@ func _initialize() -> void:
 			_alias = a.substr(8)
 		elif a.begins_with("--party="):
 			_party = a.substr(8)
+		elif a == "--errand" or a.begins_with("--errand="):
+			_errand = a.substr(9) if a.begins_with("--errand=") else ""
+		elif a == "--cel-drop":
+			_cel_drop = true
 		elif a.begins_with("--muster="):
 			_muster = a.substr(9)
 		elif a.begins_with("--siege="):
@@ -200,6 +226,16 @@ func _initialize() -> void:
 			_activity = int(a.substr(11))
 		elif a.begins_with("--invite="):
 			_invite = a.substr(9)
+		elif a.begins_with("--ghost-shot="):
+			_ghost_shot = a.substr(13)
+		elif a == "--ssang-ladder":
+			_ladder = true
+		elif a == "--watch-ssang":
+			_watch_ssang = true
+		elif a == "--breed" or a.begins_with("--breed="):
+			_breed = a.substr(8) if a.begins_with("--breed=") else "over"
+		elif a == "--growl" or a.begins_with("--growl="):
+			_growl = a.substr(8) if a.begins_with("--growl=") else "purr"
 		elif a.begins_with("--daily="):
 			_daily = a.substr(8)
 			if _daily == "play":
@@ -230,6 +266,18 @@ func _initialize() -> void:
 			_console = "" if a == "--console" else a.substr(10)
 		elif a == "--plate":
 			_plate = true
+		elif a.begins_with("--seek="):
+			_seek = a.substr(7)
+		elif a.begins_with("--seek-pick="):
+			_seek_pick = int(a.substr(12))
+		elif a == "--seek-carry":
+			_seek_carry = true
+		elif a == "--lamps" or a.begins_with("--lamps="):
+			_lamps = a.substr(8) if a.begins_with("--lamps=") else ""
+		elif a == "--motto" or a.begins_with("--motto="):
+			_motto = a.substr(8) if a.begins_with("--motto=") else ""
+		elif a == "--nym" or a.begins_with("--nym="):
+			_nym = a.substr(6) if a.begins_with("--nym=") else ""
 		elif a == "--pack" or a.begins_with("--pack="):
 			_pack = "> i" if a == "--pack" else a.substr(7)
 		elif a.begins_with("--journey="):
@@ -264,6 +312,8 @@ func _initialize() -> void:
 			_open = a.substr(7)
 		elif a.begins_with("--scroll="):
 			_scroll = int(a.substr(9))
+		elif a.begins_with("--lau-qing="):
+			_lau_qing = a.substr(11)
 		elif a.begins_with("--warp="):
 			_warp = a.substr(7)
 		elif a.begins_with("--quality="):
@@ -323,14 +373,45 @@ func _run() -> void:
 					break
 		elif _open in ["fuel", "venue"] and current_scene and current_scene.get("venue"):
 			current_scene.venue.call("open_" + _open)  # VenueActions: fuel the land / the bouncers' panel (read-only previews)
+		elif _open == "journal" and current_scene:
+			load("res://scripts/ui/journal_panel.gd").open_for(self)  # WP 20.14: read live for --session (nothing can be signed)
 		elif _open == "mints" and current_scene:
 			# Basilica & DO (LEARNINGS §103): read live for --session (view only: nothing can be signed)
-			load("res://scripts/ui/lau_mints_layer.gd").open(current_scene)
+			var ml = load("res://scripts/ui/lau_mints_layer.gd").open(current_scene)
+			if _lau_qing != "":  # --lau-qing=none|blocked: WP 20.13's section as that lookup (PREVIEW; nothing sent)
+				for i in 60:
+					await process_frame
+				var ps = root.get_node("Session").player
+				ml.panel.show_lq_preview({"state": _lau_qing, "lau": String(ps.lau).to_lower() if ps else "", "qing": "",
+					"block": int(ps.block) if ps else -1, "why": "ForbiddenToken: the token's owner has barred it on MAP" if _lau_qing == "blocked" else ""})
 		elif _open == "holdings" and current_scene and current_scene.has_method("_open_you"):
 			current_scene.call("_open_you")  # the Esc menu's You, with "Where to keep it" unfolded (HoldingsPanel)
 			for i in 10:
 				await process_frame
 			current_scene.get("_you").toggle_holdings(1)
+			if _scroll > 0:  # --scroll=<px>: down the You column to WP 20.1's keys (under the holdings), once read
+				var you: Node = current_scene.get("_you")
+				var kv: Control = null
+				for i in 1500:
+					await process_frame
+					kv = null
+					for c in you.find_children("*", "VBoxContainer", true, false):
+						if c.get_script() and (c.get_script() as Script).get_global_name() == &"YueKeysView":
+							kv = c
+							break
+					if kv and not (kv.get("_read") as Dictionary).is_empty():
+						break
+				for i in 30:
+					await process_frame
+				var n: Node = kv
+				while n != null and not (n is ScrollContainer):
+					n = n.get_parent()
+				if n and kv:
+					var sc := n as ScrollContainer
+					sc.scroll_vertical = int(kv.global_position.y - sc.global_position.y) + sc.scroll_vertical - 40
+				elif n:
+					(n as ScrollContainer).scroll_vertical = _scroll
+				_scroll = 0
 		elif acts and acts.has_method("open_" + _open):
 			acts.call("open_" + _open)
 		elif acts:
@@ -399,6 +480,10 @@ func _run() -> void:
 	if _toggle == "money" and current_scene and current_scene.get("guide") != null:
 		current_scene.get("guide").cycle()  # the acts
 		current_scene.get("guide").cycle()  # → Money
+	elif _toggle.begins_with("pause") and current_scene and current_scene.has_method("_open_pause"):
+		current_scene._open_pause()  # the host's own sub line (WP 22.2: the NOW line); --toggle=pause:you shows a page
+		if _toggle.contains(":"):
+			current_scene.get("pause").show_page(_toggle.get_slice(":", 1))
 	elif _toggle != "" and current_scene and current_scene.get(_toggle) != null:
 		current_scene.get(_toggle).toggle()
 	if _dive != "":
@@ -496,6 +581,81 @@ func _run() -> void:
 			await process_frame
 	if _invite != "":
 		await _invite_preview()
+	if _ghost_shot != "":
+		await _ghost_preview()
+	if _growl != "":  # WP 25.1: her Growl Teacher (PREVIEW: her offsets seeded, nothing kept, no sound)
+		var parts := _growl.split(":")
+		var gp = load("res://scripts/games/her/growl_panel.gd").open_for(self, parts[0], true)
+		for i in 10:
+			await process_frame
+		if parts.size() > 1 and parts[1] == "match":
+			var GL = load("res://scripts/games/her/growl_lessons.gd")
+			var t: Dictionary = GL.target(gp.lesson)
+			t["pitch"] = float(t["pitch"]) + 3.0
+			gp.p = t
+			gp._set_controls()
+			gp._after_move()
+		for i in 10:
+			await process_frame
+	if _breed != "":  # WP 25.2: her DNA breeder over this place's room lines (PREVIEW: nothing kept, no sound)
+		var bparts := _breed.split(":")
+		var rf = null
+		var tb := Time.get_ticks_msec()
+		while Time.get_ticks_msec() - tb < 150000:
+			var sc = current_scene
+			rf = sc.call("room_feed") if sc and sc.has_method("room_feed") else root.get_node("ChatFeed").current
+			if rf == null:
+				await process_frame
+				continue
+			var n := 0
+			for l in rf.lines:
+				if int(l.get("block", -1)) > 0 and String(l.get("source", "chain")) != "say":
+					n += 1
+			if n >= 2:
+				break
+			await process_frame
+		var bp = load("res://scripts/games/her/breeder_panel.gd").open_for(self, rf, true)
+		for i in 6:
+			await process_frame
+		match bparts[0]:
+			"battle":
+				bp.preview_run(60, bparts[1] if bparts.size() > 1 else "A")
+			"over":
+				bp.preview_run(20000, bparts[1] if bparts.size() > 1 else "A")
+			"life":
+				bp.preview_life(6)
+		for i in 10:
+			await process_frame
+	if _watch_ssang:  # WP 23.6: the first live Ssang match here, watched (the server's catch-up, then the live keys)
+		var net2 = root.get_node("Net")
+		var inv = root.get_node("Invites")
+		var gm = root.get_node("GameManager")
+		var tw := Time.get_ticks_msec()
+		var rows: Array = []
+		while Time.get_ticks_msec() - tw < 90000 and rows.is_empty():
+			if net2.is_online() and Engine.get_process_frames() % 120 == 0:
+				inv.ask_tables(String(gm.territory_address))
+			rows = load("res://scripts/ui/ssang_ladder_panel.gd").live_rows(inv.tables.get(String(gm.territory_address).to_lower(), []), inv.me())
+			await process_frame
+		if rows.is_empty():
+			print("[shot] watch-ssang: no live Ssang match here")
+		else:
+			var why: String = await load("res://scripts/ui/ssang_net_panel.gd").watch_in(self, String(rows[0]["id"]))
+			var pnl = root.get_node_or_null("SsangWatchLayer")
+			while why == "" and pnl != null and Time.get_ticks_msec() - tw < 150000 and (pnl.run == null or pnl.run.catching_up() or pnl.run.ls.step < 200):
+				await process_frame
+			print("[shot] watch-ssang: %s" % (why if why != "" else "step %d, pts %s, catching up %s" % [pnl.run.ls.step, str(pnl.run.game.match_.pts), str(pnl.run.catching_up())]))
+	if _ladder:  # WP 23.5: the ladder, read from the game server (online first, then the read)
+		var net = root.get_node("Net")
+		var tl := Time.get_ticks_msec()
+		while Time.get_ticks_msec() - tl < 60000 and not (net.is_online() and net.signed_wallet() != ""):
+			await process_frame
+		var lp = load("res://scripts/ui/ssang_ladder_panel.gd").open_for(self)
+		while Time.get_ticks_msec() - tl < 90000 and lp.state.is_empty():
+			await process_frame
+		print("[shot] ladder: ", JSON.stringify(lp.state).left(400))
+		for i in 20:
+			await process_frame
 	if _activity > 0:
 		await _activity_preview()
 	if _daily != "":
@@ -507,7 +667,7 @@ func _run() -> void:
 			await process_frame
 		if current_scene and current_scene.has_method("preview_update"):
 			current_scene.preview_update(_update)
-	if _guide != "" or _rings or _cipher > -2 or _lever or _alias != "":
+	if _guide != "" or _rings or _cipher > -2 or _lever or _alias != "" or _lau_alias != "":
 		await _phase9_preview()
 	var cam: Camera3D = null
 	var from := Transform3D()
@@ -527,6 +687,16 @@ func _run() -> void:
 			await process_frame
 	if _away or _alert_replay > 0 or _alert_panel or _levels or _radar != "" or _book != "" or _journey != "" or _report or _pack != "":
 		await _alerts_preview()
+	if _seek != "":
+		await _seek_preview()
+	if _nym != "-":
+		await _nym_preview()
+	if _motto != "-":
+		await _motto_preview()
+	if _lamps != "-":
+		await _lamps_preview()
+	if _errand != "-" or _cel_drop:
+		await _errand_preview()
 	if _console != "-":
 		await _console_preview()
 	if _plate:
@@ -671,7 +841,165 @@ func _chat_preview() -> void:
 		cf.hud.bar.open(_chat_text)
 	elif _chat == "history":
 		cf.hud.feed.toggle_history()
+		if _who >= 0 and cf.current and not cf.current.lines.is_empty():
+			var l: Dictionary = cf.current.lines[maxi(0, cf.current.lines.size() - 1 - _who)]
+			cf.hud.feed.show_who(load("res://scripts/state/chat_lines.gd").key(l))
+			var SB = load("res://scripts/state/soul_book.gd")
+			var t1 := Time.get_ticks_msec()
+			while SB.cached(String(l.get("soul", ""))).is_empty() and Time.get_ticks_msec() - t1 < 90000:
+				await process_frame
+			print("[shot] who spoke: ", SB.cached(String(l.get("soul", ""))))
+			for i in 6:
+				await process_frame
 
+
+## WP 20.7: `/seek <word>` through the chat bar's own verb path, the read waited for, then a line picked and carried up.
+func _seek_preview() -> void:
+	for i in 60:
+		await process_frame
+	var said: String = root.get_node("ChatFeed").call("submit", "/seek " + _seek)
+	print("[shot] seek: %s" % (said if said != "" else "the view opened"))
+	var v: Node = null
+	for i in 3000:
+		await process_frame
+		var layer := root.get_node_or_null("SeekLayer")
+		v = layer.get_child(0) if layer and layer.get_child_count() > 0 else null
+		if v and bool((v.get("state") as Dictionary).get("done", false)):
+			break
+	if v == null:
+		print("[shot] seek: no view")
+		return
+	var seek = load("res://scripts/state/seek.gd")
+	print("[shot] seek: %s" % seek.result_line(v.get("state")))
+	if _seek_pick >= 0:
+		v.call("_pick", _seek_pick)
+		if _seek_carry:
+			v.call("_start_carry")
+			for i in int(seek.CARRY_S * 60.0) + 40:
+				await process_frame
+	for i in 20:
+		await process_frame
+
+
+## WP 23.1: the town's motto. "" = "/motto" through the chat bar's verb path and a real read of this room's 📜 lines;
+## "preview" = a made-up room (labelled PREVIEW) run through Motto.replay: the sign over the Room's door and the panel;
+## "sign" = that sign alone. Nothing is posted.
+func _motto_preview() -> void:
+	for i in 60:
+		await process_frame
+	var M: Script = load("res://scripts/state/motto.gd")
+	if _motto == "":
+		var said: String = root.get_node("ChatFeed").call("submit", "/motto")
+		print("[shot] motto: %s" % (said if said != "" else "the panel opened"))
+		for i in 1800:
+			await process_frame
+			var layer := root.get_node_or_null("MottoLayer")
+			var p: Node = layer.get_child(0) if layer and layer.get_child_count() > 0 else null
+			if p and not (p.get("read") as Dictionary).is_empty() and not bool(p.get("_busy")):
+				print("[shot] motto: %s" % str((p.get("read") as Dictionary).get("result", {}).get("standing", {})))
+				break
+		for i in 20:
+			await process_frame
+		return
+	var B := int(M.get("FROM_BLOCK"))
+	var tx := func(n: int) -> String: return "0x" + ("%064x" % (0xa11ce000 + n))
+	var lines := [
+		{"tx": tx.call(1), "block": B + 1200, "log_index": 0, "soul": "11", "name": "Sunny", "text": "📜 motto we keep the lamps lit"},
+		{"tx": tx.call(2), "block": B + 1800, "log_index": 0, "soul": "12", "name": "Everest92", "text": "📜 aye " + tx.call(1)},
+		{"tx": tx.call(3), "block": B + 2400, "log_index": 0, "soul": "13", "name": "PulsePunk", "text": "📜 motto every Su a brick"},
+		{"tx": tx.call(4), "block": B + 2600, "log_index": 0, "soul": "14", "name": "Striker", "text": "📜 aye " + tx.call(3)},
+		{"tx": tx.call(5), "block": B + 3100, "log_index": 0, "soul": "15", "name": "Entropy", "text": "📜 aye " + tx.call(3)},
+		{"tx": tx.call(6), "block": B + 3900, "log_index": 0, "soul": "16", "name": "RatKing", "text": "📜 motto the bog remembers"},
+	]
+	var hy := {"11": 4200, "12": 900, "13": 2100, "14": 2600, "15": 700, "16": 300}
+	var w := {}
+	for l in lines:
+		w[M.call("key_of", l)] = BigInt.from_int(int(hy[l["soul"]]))
+	var r: Dictionary = M.call("replay", lines, w)
+	var read := {"ok": true, "head": B + 4000, "lines": lines, "result": r}
+	var t: Array = M.call("sign_text", r, true)
+	var core = current_scene.get("core") if current_scene else null
+	for i in 1200:  # the live read first (it would hang its own sign over this one), then hold it off
+		if current_scene == null or not bool(current_scene.get("_motto_busy")):
+			break
+		await process_frame
+	if current_scene:
+		current_scene.set("_motto_busy", true)
+	if core and core.has_method("set_motto"):
+		core.call("set_motto", String(t[0]), String(t[1]) + " · PREVIEW")
+	print("[shot] motto PREVIEW: %s · %s" % [t[0], t[1]])
+	if _motto == "preview":
+		var layer := CanvasLayer.new()
+		layer.layer = 96
+		layer.name = "MottoLayer"
+		var p: Control = load("res://scripts/ui/motto_panel.gd").new()
+		layer.add_child(p)
+		root.add_child(layer)
+		p.call("show_state", String(current_scene.get("territory").get("name", "—")) if current_scene and current_scene.get("territory") is Dictionary else "—", read, "13")
+	for i in 20:
+		await process_frame
+
+
+## WP 23.2: your keeping lamps. "" = "/lamps" through the chat bar's verb path and a real read (with --session=);
+## "preview" = made-up blocks (labelled PREVIEW), one lamp in each state. Nothing is posted.
+func _lamps_preview() -> void:
+	for i in 60:
+		await process_frame
+	var K: Script = load("res://scripts/state/keeping_lamps.gd")
+	if _lamps == "":
+		var said: String = root.get_node("ChatFeed").call("submit", "/lamps")
+		print("[shot] lamps: %s" % (said if said != "" else "the panel opened"))
+		for i in 3600:
+			await process_frame
+			var layer := root.get_node_or_null("KeepingLayer")
+			var p: Node = layer.get_child(0) if layer and layer.get_child_count() > 0 else null
+			if p and not (p.get("read") as Dictionary).is_empty():
+				print("[shot] lamps: %s" % K.call("line", (p.get("read") as Dictionary).get("lamps", {})))
+				for l in (p.get("read") as Dictionary).get("lamps", {}).get("lamps", []):
+					print("[shot]   %s: %s · %s" % [l["id"], l["state"], l["text"]])
+				break
+		for i in 20:
+			await process_frame
+		return
+	var D := int(K.get("DAY"))
+	var H := 26000000
+	var lasts := {"su": {"block": H - 400, "tx": "0x01"}, "room": {"block": H - D * 2}, "beat": {"block": H - D * 5},
+		"fuel": {"none_since": H - int(K.get("WINDOW"))}, "fair": {"block": H - D * 12}, "journey": {"none_here": true},
+		"motto": {"block": H - D * 4}}
+	var layer := CanvasLayer.new()
+	layer.layer = 96
+	layer.name = "KeepingLayer"
+	var p: Control = load("res://scripts/ui/keeping_panel.gd").new()
+	layer.add_child(p)
+	root.add_child(layer)
+	p.call("show_state", {"ok": true, "head": H, "lasts": lasts, "lamps": K.call("of", lasts, H)})
+	print("[shot] lamps PREVIEW: %s" % K.call("line", K.call("of", lasts, H)))
+	for i in 20:
+		await process_frame
+
+
+## WP 20.16: "/nym" through the chat bar's verb path; the round's letters (RandomAcronym at the round's block) and this
+## room's answers read for real, then --nym's draft typed into the line (the mirror's hint). Nothing is posted.
+func _nym_preview() -> void:
+	for i in 60:
+		await process_frame
+	var said: String = root.get_node("ChatFeed").call("submit", "/nym")
+	print("[shot] nym: %s" % (said if said != "" else "the panel opened"))
+	var p: Node = null
+	for i in 1800:
+		await process_frame
+		var layer := root.get_node_or_null("NymLayer")
+		p = layer.get_child(0) if layer and layer.get_child_count() > 0 else null
+		if p and not String((p.get("letters") as Dictionary).get("state", "")) in ["", "reading"] and not bool(p.get("_busy")):
+			break
+	if p == null:
+		print("[shot] nym: no panel")
+		return
+	if _nym != "":
+		p.call("set_draft", _nym)
+	print("[shot] nym: round %d · head %d · letters %s · %d answers" % [int(p.get("rnd")), int(p.get("head")), str(p.get("letters")), (p.get("rows") as Array).size()])
+	for i in 20:
+		await process_frame
 
 
 ## "While you were away" and the alerts (Alerts): waits for the card (read from the chain:
@@ -783,6 +1111,53 @@ func _hall_react_preview() -> void:
 	current_scene.react(current_scene.chat_ctl.lines[-1])
 	print("[shot] hall-react: replayed the newest line, block %d" % int(current_scene.chat_ctl.lines[-1]["block"]))
 	for i in _hall_react:
+		await process_frame
+
+
+## WP 20.11: a PREVIEW party of three in this town (you + two members nobody owns), the steps in --errand taken by whoever
+## holds them; the tracker's line and /errand's words through the chat bar's verb path. --cel-drop: a PREVIEW cel card
+## ahead of you, to the right. Nothing is sent or stored.
+func _errand_preview() -> void:
+	for i in 40:
+		await process_frame
+	var net = root.get_node("Net")
+	var me := String(root.get_node("Session").wallet)
+	me = me.to_lower() if me != "" else "0x" + "0".repeat(40)
+	var q := String(root.get_node("GameManager").territory_address).to_lower()
+	if _errand != "-":
+		var ws := [me, "0x" + "01".repeat(20), "0x" + "02".repeat(20)]  # PREVIEW members: not wallets anyone owns
+		var E = load("res://scripts/world/rooms/errand.gd")
+		var r: Dictionary = E.roles(q, "preview", ws)
+		var ops := {}
+		for w in ws:
+			ops[w] = []
+		for op in _errand.split(",", false):
+			for w in r:
+				if op in (E.OPS_OF[String(r[w])] as Array):
+					(ops[w] as Array).append(op)
+		var ms: Array = []
+		var names := ["you", "friend", "friend 2"]
+		for i in 3:
+			ms.append({"w": ws[i], "n": names[i], "ops": ops[ws[i]]})
+		net.party = {"id": "preview", "qing": q, "members": ms}
+		net.party_changed.emit(net.party)
+		if "r1" in _errand.split(","):
+			net.route_resume()
+		print("[shot] errand: you are the %s · %s" % [String(r.get(me, "—")), E.status_line(E.plan(q, "preview", ws), ops, me)])
+		root.get_node("ChatFeed").call("submit", "/errand")
+	if _cel_drop and current_scene and current_scene.get("player") is Node3D:
+		var pl: Node3D = current_scene.get("player")
+		var marks = current_scene.find_child("CelMarks", true, false)
+		if marks:
+			var fwd := -pl.global_transform.basis.z
+			fwd = Vector3(fwd.x, 0.0, fwd.z).normalized()
+			var at := pl.global_position + fwd * 4.0 + fwd.cross(Vector3.UP) * 1.6  # ahead and to the right: clear of you
+			var parent := marks.get_parent() as Node3D
+			if parent:
+				at -= parent.global_position
+			marks.call("_card", {"n": 3, "name": "PREVIEW · cel 3 · Chironex", "x": at.x, "y": at.y, "z": at.z})
+			print("[shot] cel-drop: a PREVIEW card at %s" % str(at))
+	for i in 60:
 		await process_frame
 
 
@@ -917,6 +1292,46 @@ func _activity_preview() -> void:
 ## Game invites over a game server (Invites): waits for the bot's invite, then
 ## shows the panel, or accepts and follows the walk to the table, or plays the
 ## game out and opens the panel over the table with the wager line.
+## WP 27.1: Use at the engine house's throttle stand with the game server's ghosts: the choice; with "play", the first
+## ghost picked and the run played on the demo's hands (fast: a ghost never waits), handed in, the server's word shown.
+func _ghost_preview() -> void:
+	var net = root.get_node("Net")
+	net.start()
+	var t0 := Time.get_ticks_msec()
+	while not (net.ghosts_here() and net.client.wallet != "") and Time.get_ticks_msec() - t0 < 30000:
+		await process_frame
+	print("[shot] ghosts here: %s, signed in: %s" % [str(net.ghosts_here()), net.client.wallet])
+	if not current_scene.has_method("_engine_stand"):
+		return
+	current_scene._engine_stand()
+	var tc = null
+	while tc == null and Time.get_ticks_msec() - t0 < 40000:
+		tc = load("res://scripts/ui/ticket_choice.gd").current()
+		await process_frame
+	print("[shot] ghost choice: %s" % ("open, %d buttons" % tc.buttons.size() if tc else "none (no ghosts kept)"))
+	if tc == null or _ghost_shot == "choice":
+		await create_timer(1.0).timeout
+		return
+	tc.buttons[1].pressed.emit()
+	var ep = null
+	while ep == null and Time.get_ticks_msec() - t0 < 60000:
+		for ch in root.get_children():
+			if ch is CanvasLayer and ch.get("gp") != null:
+				ep = ch
+		await process_frame
+	if ep == null:
+		print("[shot] ghost: no run opened")
+		return
+	ep.auto_key = true
+	while not ep.run.finished:
+		ep.run.tick(1.0 / 60.0, ep._my_code, func(_b): pass)
+	while ep.gp.result.is_empty() and ep.gp.sent in ["", "sent"] and Time.get_ticks_msec() - t0 < 90000:
+		await process_frame
+	for i in 20:
+		await process_frame
+	print("[shot] ghost run: final %s · %s" % [str(ep.run.final_args), ep.gp.verdict()])
+
+
 func _invite_preview() -> void:
 	var inv = root.get_node("Invites")
 	var t0 := Time.get_ticks_msec()
@@ -942,6 +1357,111 @@ func _invite_preview() -> void:
 	while mid == "" and Time.get_ticks_msec() - t0 < 120000:
 		mid = String(inv.invites[pending].get("match", ""))
 		await process_frame
+	if _invite == "engine2":  # WP 26.3b: the warp to the territory, the engine house opens, the run (the demo's hands here)
+		var ep = null
+		while Time.get_ticks_msec() - t0 < 280000:
+			ep = root.find_child("EngineRoomPlay*", true, false)
+			if ep == null:
+				for ch in root.get_children():
+					if ch is CanvasLayer and ch.get("run") != null and ch.get("house") != null:
+						ep = ch
+			if ep != null and is_instance_valid(ep) and ep.get("run") != null:
+				ep.auto_key = true
+				if ep.run.finished and ep.get("_final_sent") and String(inv.match_dict(mid).get("status", "")) == "over":
+					break
+			await process_frame
+		if ep != null and is_instance_valid(ep) and ep.get("run") != null:
+			var m4: Dictionary = inv.match_dict(mid)
+			print("[shot] engine2: me %d, tick %d, %s mJ, final %s, match %s %s" % [ep.me, ep.run.sim.t, ep.run.sim.score_mj(), str(ep.run.final_args),
+				String(m4.get("status", "")), str(m4.get("events", []).slice(-1))])
+		else:
+			print("[shot] engine2: no run")
+		return
+	if _invite == "dance2":  # WP 26.5: through the Void's door, the walk to the line, the dance (the demo's feet here)
+		var dp2 = null
+		while Time.get_ticks_msec() - t0 < 840000:
+			dp2 = current_scene.get("_dance") if current_scene else null
+			if dp2 != null and is_instance_valid(dp2) and dp2.get("run") != null:
+				dp2.auto_key = true
+				if dp2.run.finished and dp2.get("_final_sent") and String(inv.match_dict(mid).get("status", "")) == "over":
+					break
+			await process_frame
+		if dp2 != null and is_instance_valid(dp2) and dp2.get("run") != null:
+			var m6: Dictionary = inv.match_dict(mid)
+			print("[shot] dance2: me %d, %d points, %s, final %s, match %s %s" % [dp2.me, dp2.run.sim.score(), str(dp2.run.sim.counts),
+				str(dp2.run.final_args), String(m6.get("status", "")), str(m6.get("events", []).slice(-1))])
+		else:
+			print("[shot] dance2: no run")
+		return
+	if _invite == "bars":  # WP 26.9: the walk to the card table, seated for the Bars Duel; this side picks its card's longer tower
+		var bs = null
+		while Time.get_ticks_msec() - t0 < 150000:
+			bs = current_scene.get("bars_seat") if current_scene else null
+			if bs != null and bs.is_active() and bs.seat.is_inside():
+				break
+			await process_frame
+		print("[shot] bars: seated ", bs != null and bs.is_active(), " mode ", bs.mode if bs else "—", " match ", mid)
+		var mb: Dictionary = inv.match_dict(mid)
+		if mb.get("status") == "confirm":
+			inv.confirm_stake(mid, true)
+		var me_b: int = (mb.get("players", []) as Array).find(inv.me())
+		while Time.get_ticks_msec() - t0 < 260000 and mb.get("status") != "over":
+			var gb = mb.get("game")
+			if bs and gb != null and gb.get("dealt") and not gb.over() and int(gb.turn) == me_b and bs._my_pick():
+				bs._act(bs.house_pick(gb.card_of(me_b)))
+			await create_timer(0.3).timeout
+		var gl = mb.get("game")
+		print("[shot] bars: %s · %s · %s" % [String(mb.get("status", "")), gl.why if gl else "—", str(mb.get("events", []).slice(-1))])
+		await create_timer(3.0).timeout
+		return
+	if _invite == "moniac2":  # WP 26.4: through the Void's door, the deck opens, the run (the demo's hands here)
+		var mp = null
+		while Time.get_ticks_msec() - t0 < 840000:  # 120 s of play, at lavapipe's pace
+			mp = current_scene.get("_moniac") if current_scene else null
+			if mp != null and is_instance_valid(mp) and mp.get("run") != null:
+				mp.auto_key = true
+				if mp.run.finished and mp.get("_final_sent") and String(inv.match_dict(mid).get("status", "")) == "over":
+					break
+			await process_frame
+		if mp != null and is_instance_valid(mp) and mp.get("run") != null:
+			var m5: Dictionary = inv.match_dict(mid)
+			print("[shot] moniac2: me %d, tick %d, held %d s, final %s, match %s %s" % [mp.me, mp.run.sim.t, mp.run.sim.held / 10, str(mp.run.final_args),
+				String(m5.get("status", "")), str(m5.get("events", []).slice(-1))])
+		else:
+			print("[shot] moniac2: no run")
+		return
+	if _invite == "dust":  # WP 26.2: through the Void's door, the walk to the lectern, then the battle (the demo's keys here)
+		var dp = null
+		while Time.get_ticks_msec() - t0 < 240000:
+			dp = current_scene.get("_dust") if current_scene else null
+			if dp != null and is_instance_valid(dp):
+				dp.auto_key = true
+				if dp.run != null and dp.run.finished and dp.get("_final_sent"):
+					var m2: Dictionary = inv.match_dict(mid)
+					if String(m2.get("status", "")) == "over":
+						break
+			await process_frame
+		if dp != null and is_instance_valid(dp) and dp.run != null:
+			var m3: Dictionary = inv.match_dict(mid)
+			print("[shot] dust: step %d, me %d, winner %s, final %s, match %s %s" % [dp.run.ls.step, dp.me, dp.run.arena.winner, str(dp.run.final_args),
+				String(m3.get("status", "")), str(m3.get("events", []).slice(-2))])
+		else:
+			print("[shot] dust: no battle")
+		return
+	if _invite == "ssang":  # WP 23.4: the overlay opens after the walk in; this side's key is her demo's (a picture)
+		var pnl = null
+		while Time.get_ticks_msec() - t0 < 200000:
+			pnl = current_scene.get("ssang_panel") if current_scene else null
+			if pnl != null and is_instance_valid(pnl) and pnl.run != null:
+				pnl.auto_key = true
+				if pnl.run.ls.step > 600 or pnl.run.finished:
+					break
+			await process_frame
+		if pnl != null and is_instance_valid(pnl) and pnl.run != null:
+			print("[shot] ssang: step %d, role %s, pts %s, stalled %.1f s" % [pnl.run.ls.step, pnl.run.role(), str(pnl.run.game.match_.pts), pnl.run.stalled_s])
+		else:
+			print("[shot] ssang: no overlay")
+		return
 	# the walk through the door, then seated
 	var seat = null
 	while Time.get_ticks_msec() - t0 < 150000:
@@ -1007,8 +1527,14 @@ func _phase9_preview() -> void:
 		var t0 := Time.get_ticks_msec()
 		while _guide == "cascade" and String(sc.guide.get("_cascade").get("error", "")) == "reading…" and Time.get_ticks_msec() - t0 < 90000:
 			await process_frame
+		while _guide == "notes" and (sc.guide.get("_root") as Dictionary).is_empty() and Time.get_ticks_msec() - t0 < 30000:
+			await process_frame  # the head block's stateRoot (CodexNotes)
 		for i in 20:
 			await process_frame
+		if _scroll > 0:  # --scroll=<px>: further down the page
+			(sc.guide.get("_scroll") as ScrollContainer).scroll_vertical = _scroll
+			for i in 10:
+				await process_frame
 	if _rings and sc and sc.get("_rings") != null:
 		sc._rings.toggle()
 		for i in 30:
@@ -1055,6 +1581,19 @@ func _phase9_preview() -> void:
 			for i in 10:
 				await process_frame
 		DirAccess.remove_absolute(ProjectSettings.globalize_path(TA.path))
+	if _lau_alias != "":
+		var t2 := Time.get_ticks_msec()
+		var sp2 = null
+		while sp2 == null and Time.get_ticks_msec() - t2 < 90000:
+			for n in root.find_children("*", "", true, false):
+				if n.has_method("preview_lau_alias") and n.visible and not (n.get("board") as Dictionary).is_empty() and int(n.get("_sel")) >= 0:
+					sp2 = n
+					break
+			await process_frame
+		if sp2:
+			sp2.preview_lau_alias(_lau_alias)
+			for i in 10:
+				await process_frame
 
 
 ## A PREVIEW practice journey: the first suggested route, its first two stops "reached" at real blocks (their real hashes

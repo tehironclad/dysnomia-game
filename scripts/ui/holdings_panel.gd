@@ -4,7 +4,8 @@ extends VBoxContainer
 ## block: Session.player), the Yuan weight each place carries, plain-words advice (HoldingsMoves.advice,
 ## every line from a rule), and a move: token · direction · amount → the write rule (simulate → sign →
 ## receipt → the token's own Transfer log → Session.refresh re-reads everything at the receipt's block).
-## A move to the YUE is one way: the button asks twice. Nothing here is written from a preview.
+## A move to the YUE is one way: the button asks twice. Nothing here is written from a preview. Below: who may draw from
+## your YUE (YueKeysView, WP 20.1).
 
 signal moved(block: int)
 
@@ -19,6 +20,7 @@ var _status: Label
 var _cells := {}
 var _busy := false
 var _armed := false  ## a one-way move's second click
+var keys: YueKeysView  ## WP 20.1: who may draw from your YUE (LEARNINGS §117)
 
 
 func _init() -> void:
@@ -82,6 +84,9 @@ func _init() -> void:
 	_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_status.custom_minimum_size = Vector2(400, 0)
 	add_child(_status)
+	add_child(HSeparator.new())
+	keys = YueKeysView.new()
+	add_child(keys)
 
 
 ## Selects a token (HoldingsMoves.MOVABLE key) and a direction (HoldingsMoves.DIRECTIONS index): her places open it

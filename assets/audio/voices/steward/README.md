@@ -24,5 +24,7 @@ the same list, and a test checks that this file names every line.
 | `idle_numbers.ogg` | Every number here names its source. Press H and it tells you. | Now and then, to the plaza |
 | `idle_towers.ogg` | Each tower is a player's bar. The tallest leads. | Now and then, to the plaza |
 | `idle_block.ogg` | Another block. The towers felt it. | Now and then, to the plaza |
+| `idle_stator.ogg` | The stator is the part that stands still. Stationery is the paper. Mind the letter. | Now and then, to the plaza |
+| `idle_register.ogg` | No register holds the whole chain, but one root commits to all of it. The Guide's notes show this block's. | Now and then, to the plaza |
 
 Tips: a calm, even voice; one breath per line; 44.1 kHz mono OGG at a modest bitrate is plenty.

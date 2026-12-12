@@ -74,14 +74,20 @@ const GAMES := [
 	},
 	{
 		"id": "atlas_duel", "title": "ATLAS Duel",
-		"blurb": "Her 5,790 FET cards. Pick EDO, YI or REC, beat the ATLAS.",
+		"blurb": "5,790 FET cards. Pick EDO, YI or REC, beat the ATLAS.",
 		"script": "res://scripts/arcade/atlas_duel.gd",
 		"world": "res://scripts/arcade/dive/folklore_duel_world.gd",
 	},
 	{
 		"id": "ssang", "title": "Ssang",
-		"blurb": "Her Joseon steam poem: jet the Turtle through the nozzle, open the Zorse's trap. Spill nothing.",
+		"blurb": "Joseon steam poem: jet the Turtle through the nozzle, open the Zorse's trap. Spill nothing.",
 		"script": "res://scripts/arcade/ssang.gd",
+		"world": "res://scripts/arcade/dive/ssang_world.gd",
+	},
+	{
+		"id": "ssang_two", "title": "Ssang for two",
+		"blurb": "Two at one keyboard: one jets the Turtle (D), one keeps the Zorse's trap (A). Swap seats; the most points wins.",
+		"script": "res://scripts/arcade/ssang_two.gd",
 		"world": "res://scripts/arcade/dive/ssang_world.gd",
 	},
 ]
@@ -94,13 +100,13 @@ const GAMES := [
 const SITE_BASE := "https://enterdysnomia.com"
 const SITE := [
 	{"id": "site_star_castle", "title": "Star Castle", "path": "/apps/star-castle.html", "cover": "star-castle.webp",
-		"blurb": "Her port of the 1980 vector shooter on an emulated XY monitor: break the rings, hit the core."},
+		"blurb": "A port of the 1980 vector shooter on an emulated XY monitor: break the rings, hit the core."},
 	{"id": "site_gauntlet", "title": "Gauntlet", "path": "/apps/gauntlet.html", "cover": "gauntlet.webp",
-		"blurb": "Her port of the 1985 dungeon crawl on a vector CRT: fight, find keys, keep your health up."},
+		"blurb": "A port of the 1985 dungeon crawl on a vector CRT: fight, find keys, keep your health up."},
 	{"id": "site_hardball", "title": "Hardball Stadium", "path": "/apps/hardball.html", "cover": "hardball.webp",
 		"blurb": "Commodore 64 style baseball played by command: pitch, bat and field."},
 	{"id": "site_teddy", "title": "Teddy Bear Tournament", "path": "/games/teddy_bear_tournament_3d.html", "cover": "teddy-tournament.webp",
-		"blurb": "Teddy bears fight through a 3D bracket: an early build, as it is in her repo."},
+		"blurb": "Teddy bears fight through a 3D bracket: an early build, as it is in the repo."},
 	{"id": "site_quaternion", "title": "Quaternion Spaceflight", "path": "/apps/quaternion-fighter.html", "cover": "quaternion-fighter.webp",
 		"blurb": "Six-degrees-of-freedom flight with quaternion rotation, an autopilot and live telemetry."},
 	{"id": "site_bear_space", "title": "Bear Space Flight", "path": "/apps/bear-space.html", "cover": "bear-space.webp",
@@ -124,7 +130,7 @@ const STUDIO := [
 	{"id": "site_super8", "title": "Tiger Super8", "path": "/apps/tiger-super8.html", "cover": "tiger-super8.webp",
 		"blurb": "A planar mesh editor: warp brush, mirror symmetry, USDA export."},
 	{"id": "site_biorhythm", "title": "Biorhythms", "path": "/apps/biorhythm.html", "cover": "biorhythm.webp",  # spine §6: no third-party names in the game's text
-		"blurb": "Physical, emotional and intellectual cycles with her Auncient VM's integer sines."},
+		"blurb": "Physical, emotional and intellectual cycles with the Auncient VM's integer sines."},
 ]
 const SITE_COVERS := "res://assets/arcade/site/"
 
@@ -155,28 +161,28 @@ static func _site_rows(rows: Array) -> Array:
 ## No 3-D world: they dive into the cabinet's screen. All eight, in her order.
 const BASINS := [
 	{"id": "basin_wason", "title": "Basin 0 · Memory", "basin": 0,
-		"blurb": "Her Wason selection: turn only the cards that could break the rule.",
+		"blurb": "Wason selection: turn only the cards that could break the rule.",
 		"script": "res://scripts/arcade/basins/basin_wason.gd"},
 	{"id": "basin_linda", "title": "Basin 1 · Decision", "basin": 1,
-		"blurb": "Her Linda: pick the more probable claim; A and B is never likelier than A.",
+		"blurb": "Linda: pick the more probable claim; A and B is never likelier than A.",
 		"script": "res://scripts/arcade/basins/basin_linda.gd"},
 	{"id": "basin_frame", "title": "Basin 2 · Perception", "basin": 2,
-		"blurb": "Her framing: kept or lost, a count or a share; same fact or different?",
+		"blurb": "Framing: kept or lost, a count or a share; same fact or different?",
 		"script": "res://scripts/arcade/basins/basin_frame.gd"},
 	{"id": "basin_iowa", "title": "Basin 3 · Intention", "basin": 3,
-		"blurb": "Her Iowa gambling: four decks, sixty draws; learn which pay over time.",
+		"blurb": "Iowa gambling: four decks, sixty draws; learn which pay over time.",
 		"script": "res://scripts/arcade/basins/basin_iowa.gd"},
 	{"id": "basin_stroop", "title": "Basin 4 · Action", "basin": 4,
-		"blurb": "Her Stroop: answer the ink's colour, not the word, by its bank's direction.",
+		"blurb": "Stroop: answer the ink's colour, not the word, by its bank's direction.",
 		"script": "res://scripts/arcade/basins/basin_stroop.gd"},
 	{"id": "basin_rotate", "title": "Basin 5 · Reflex", "basin": 5,
-		"blurb": "Her mental rotation: is the shape turned, or mirrored?",
+		"blurb": "Mental rotation: is the shape turned, or mirrored?",
 		"script": "res://scripts/arcade/basins/basin_rotate.gd"},
 	{"id": "basin_hanoi", "title": "Basin 6 · Equilibrium", "basin": 6,
-		"blurb": "Her Tower of Hanoi: move the stack to the right rod, never a bigger disc on a smaller.",
+		"blurb": "Tower of Hanoi: move the stack to the right rod, never a bigger disc on a smaller.",
 		"script": "res://scripts/arcade/basins/basin_hanoi.gd"},
 	{"id": "basin_pact", "title": "Basin 7 · Seal", "basin": 7,
-		"blurb": "Her Prisoner's Dilemma: opt in or out against six automata; both in pays 3 each.",
+		"blurb": "Prisoner's Dilemma: opt in or out against six automata; both in pays 3 each.",
 		"script": "res://scripts/arcade/basins/basin_pact.gd"},
 ]
 
@@ -226,13 +232,15 @@ static func find(id: String) -> Dictionary:
 const GAME_BOXES := [
 	{"id": "box_runners", "title": "Void Runners", "blurb": "Steer, catch and dodge: four games of flight through the Void.",
 		"ids": ["entropy_drift", "void_lanes", "qing_orbit", "yue_courier"]},
-	{"id": "box_numbers", "title": "Number Games", "blurb": "Bars, primes and pacts: three games of her numbers.",
+	{"id": "box_numbers", "title": "Number Games", "blurb": "Bars, primes and pacts: three games of the numbers.",
 		"ids": ["bar_raiser", "motzkin_sieve", "pact_forge"]},
-	{"id": "box_cards", "title": "Card Duels", "blurb": "Pick a figure, beat the house: your own bars, the NoNukes folklore deck or her FET ATLAS.",
+	{"id": "box_cards", "title": "Card Duels", "blurb": "Pick a figure, beat the house: your own bars, the NoNukes folklore deck or the FET ATLAS.",
 		"ids": ["bars_duel", "folklore_duel", "atlas_duel"]},
+	{"id": "box_ssang", "title": "Ssang", "blurb": "Joseon steam poem: jet the Turtle, open the Zorse's trap. Alone, or two at one keyboard.",
+		"ids": ["ssang", "ssang_two"]},
 ]
-## Games that keep a cabinet of their own.
-const SINGLES := ["ssang"]
+## Games that keep a cabinet of their own (WP 23.3: Ssang's became a box, alone or for two).
+const SINGLES := []
 
 
 ## A box entry: {id, kind "box", title, blurb, games: [entries]} (games in the given order; ids not found are skipped).
@@ -265,10 +273,10 @@ static func hall() -> Array:
 			out.append(e)
 	var carts := games().filter(func(e): return e["kind"] == "cartridge")
 	if not carts.is_empty():
-		out.append(make_box("box_carts", "Folklore 6502", "Her cartridges on the Folklore CPU: the games take credits, the art plays free.", carts))
-	out.append(make_box("box_basins", "Her Eight Basins", "Memory · Decision · Perception · Intention · Action · Reflex · Equilibrium · Seal: her TAXON experiments.", basins()))
-	out.append(make_box("box_site", "On the Site", "Her ported games on enterdysnomia.com: pick one, it opens in your browser. Free.", site()))
-	out.append(make_box("box_studio", "Her Studios", "Her sound, art and tools on enterdysnomia.com: pick one, it opens in your browser. Free.", studio()))
+		out.append(make_box("box_carts", "Folklore 6502", "Cartridges on the Folklore CPU: the games take credits, the art plays free.", carts))
+	out.append(make_box("box_basins", "Eight Basins", "Memory · Decision · Perception · Intention · Action · Reflex · Equilibrium · Seal: the TAXON experiments.", basins()))
+	out.append(make_box("box_site", "On the Site", "Ported games on enterdysnomia.com: pick one, it opens in your browser. Free.", site()))
+	out.append(make_box("box_studio", "Studios", "Sound, art and tools on enterdysnomia.com: pick one, it opens in your browser. Free.", studio()))
 	return out
 
 

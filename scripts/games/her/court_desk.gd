@@ -13,13 +13,15 @@ signal beat_done(block: int)
 var court: AuncientCourt
 var waat := ""            ## the Waat Beat is sent for (decimal): this territory's, else Phobos's
 var open_dance: Callable  ## the free dance (BearPanel)
+var open_growl: Callable  ## her Growl Teacher (WP 25.1, GrowlPanel)
+var open_breeder: Callable  ## her DNA breeder (WP 25.2, BreederPanel)
 var hold: Callable        ## func(closed: Signal): the place pauses its player until an overlay this opens is closed
 var _preview: Dictionary = {}
 var _busy := false
 
 
 func _init() -> void:
-	title = "HER COURT · THE JUDGE'S BEAT"
+	title = "COURT · THE JUDGE'S BEAT"
 	accent = Color("#ef4444")
 
 
@@ -44,7 +46,7 @@ func _fill() -> void:
 	if not _preview.is_empty():
 		_fill_preview()
 		return
-	fact("The Judge keeps the Beat. Her four singers are wound by the four holdings META.Beat needs; a bear whose holding fails sits still and silent.", true)
+	fact("The Judge keeps the Beat. The four singers are wound by the four holdings META.Beat needs; a bear whose holding fails sits still and silent.", true)
 	if Session.wallet == "":
 		fact("Your holdings: — (connect a wallet: they are read from it, its LAU and its YUE).")
 	elif rd == null:
@@ -77,8 +79,15 @@ func _fill() -> void:
 	move("THE JUDGE'S BEAT  ·  META.Beat",
 		"Simulated from your wallet first (Dione, Charge, Deimos, your range Yeo); you sign; the receipt is read. Beat reacts at Phobos: your bars there grow." if ready
 			else "Wind all four singers first: Beat reverts (0x12) while a holding is missing.", _beat, ready and not _busy)
+	if open_growl.is_valid():
+		move("GROWL LESSONS  ·  free  ·  the Growl Teacher", "Nine lessons: hear each target, tune your growl until the match reaches 92 %%. %s" % (
+			"Passed: " + GrowlBook.line(GrowlBook.passed(Session.wallet)) + "." if not GrowlBook.passed(Session.wallet).is_empty() else "A pass is kept here and your bear can growl it."), _growl)
+	if open_breeder.is_valid():
+		var n := LitterBook.load_for(Session.wallet).size()
+		move("THE DUST ARENA  ·  free  ·  the DNA breeder", "Two lines said on the Void's board are the parents; fight for one on the floor east of the deck; the child gets the bear and the sigil. %s" % (
+			("Your litter: %d (this computer)." % n) if n > 0 else "Keep a child here, or post it as your line."), _breeder)
 	if open_dance.is_valid():
-		move("DANCE WITH THEM  ·  free", "Her four singers' lanes to the Judge's beat; wound bears sing twice as loud (double points). Nothing is signed.", _dance)
+		move("DANCE WITH THEM  ·  free", "The four singers' lanes to the Judge's beat; wound bears sing twice as loud (double points). Nothing is signed.", _dance)
 
 
 ## Pure: Readiness in a few words.
@@ -99,7 +108,7 @@ func _fill_preview() -> void:
 		fact(String(l))
 	var sb := signer_blocker()
 	move("SIGN THE BEAT", sb if sb != "" else "Your wallet asks you to sign META.Beat; the receipt is then read from the chain.", _sign, sb == "" and not _busy)
-	move("BACK", "To her Court.", func():
+	move("BACK", "To the Court.", func():
 		_preview = {}
 		refill())
 
@@ -136,7 +145,7 @@ func _sign() -> void:
 	_busy = true
 	refill()
 	say("Waiting for your wallet…")
-	var res: Dictionary = await Wallet.send("The Judge's Beat (her Court)", _preview["to"], _preview["data"])
+	var res: Dictionary = await Wallet.send("The Judge's Beat (the Court)", _preview["to"], _preview["data"])
 	_busy = false
 	if not is_inside_tree():
 		return
@@ -151,7 +160,7 @@ func _sign() -> void:
 	Acts.set_flag(Session.wallet, "beat")
 	Session.refresh()
 	refill()
-	say("The Judge's Beat: mined in block %d, status 1. Her Court sings." % int(res["block"]), Color("#7dffb0"))
+	say("The Judge's Beat: mined in block %d, status 1. The Court sings." % int(res["block"]), Color("#7dffb0"))
 	beat_done.emit(int(res["block"]))
 
 
@@ -169,6 +178,16 @@ func _place(key: String) -> void:
 	var l := ReactorMoves.open_holdings(host, key)
 	if hold.is_valid():
 		hold.call(l.closed)
+
+
+func _growl() -> void:
+	close()
+	open_growl.call()
+
+
+func _breeder() -> void:
+	close()
+	open_breeder.call()
 
 
 func _dance() -> void:
