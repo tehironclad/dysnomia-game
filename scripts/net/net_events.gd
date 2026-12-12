@@ -34,7 +34,7 @@ const ROOF_FEATURE := "place_roof"
 const SIZES := {C_PLACE: 160, C_CLAIM: 160}
 
 ## What the server sends.
-const SERVER_KINDS := ["online", "offline", "arrive", "guest", "place", "match", "join", "result", "record", "claim", "daily_record", "ladder", "duet", "ghost"]
+const SERVER_KINDS := ["online", "offline", "arrive", "guest", "place", "match", "join", "result", "record", "claim", "daily_record", "ladder", "duet", "ghost", "pair_record"]
 ## What a machine adds from its own chain reads (shown to that player only).
 const LOCAL_KINDS := ["fair", "hypobar", "paid", "rocket", "invite", "song", "gift"]  # gift: a receipt read here (Gift.proof)  # song: a request relayed to this room (NetJukebox)
 ## Places a player can say they walked into (PlaceBase kinds) and how a line names them.
@@ -243,6 +243,12 @@ static func format(ev: Dictionary, ctx: Dictionary = {}) -> String:
 			return "%s set a new #1 on %s: %s%s" % [a, bt, grouped(int(ev.get("score", 0))), " ✓" if ev.get("verified", false) else ""]
 		"claim", "rocket":
 			return "%s unlocked the Upsilon Rocket at %s" % [a, where.call(room)]
+		"pair_record":  # WP 27.2: a new #1 on a season's board for two (the server's replay)
+			var gt: String = GhostBook.TITLES.get(String(ev.get("game", "")), "a game for two")
+			if String(ev.get("check", "")) == "ghost":
+				return "%s and %s ghost set this season's best with a ghost at %s: %s" % [a, "your" if b == "you" else b + "'s", gt,
+					GhostBook.score_words(String(ev.get("game", "")), int(ev.get("score", 0)))]
+			return "%s and %s set this season's best at %s: %s" % [a, b, gt, GhostBook.score_words(String(ev.get("game", "")), int(ev.get("score", 0)))]
 		"ghost":  # WP 27.1: a run played with a kept half (the server's replay agreed)
 			return "%s played %s with %s ghost: %s" % [a, GhostBook.TITLES.get(String(ev.get("game", "")), "a game for two"), "your" if b == "you" else b + "'s",
 				GhostBook.score_words(String(ev.get("game", "")), int(ev.get("score", 0)))]

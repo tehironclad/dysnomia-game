@@ -154,6 +154,7 @@ func _net_process(delta: float) -> void:
 	_strip.text = "%s · %s · %s" % ["YOU DRIVE" if me == 0 else "YOU STOKE", last, _verdict()]
 	if run.finished and not _final_sent:
 		_final_sent = true
+		get_tree().call_group("pair_board", "refresh_soon")  # WP 27.2: the season's board may have moved
 		if gp:
 			gp.hand_in(get_tree())
 		else:
@@ -184,6 +185,8 @@ func _process(_d: float) -> void:
 
 
 func _on_closed(score: int) -> void:
+	if run != null and run.finished:
+		get_tree().call_group("pair_board", "refresh_soon")
 	if _leaving:
 		return
 	_leaving = true

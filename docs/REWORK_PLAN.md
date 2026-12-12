@@ -567,7 +567,7 @@ P23 [ ] 23.1 [x] 23.2 [x] 23.3 [x] 23.4 [x] 23.5 [x] 23.6 [x] 23.7 [ ]   (2026-1
 P24 [ ] 24.1 [x]   (2026-12-11; raising a town together: the town motive with company)
 P25 [ ] 25.1 [x] 25.2 [x]   (2026-12-11; her tools, played: the owner asked to shift towards hers)
 P26 [x] 26.1 [x] 26.2 [x] 26.3 [x] 26.4 [x] 26.5 [x] 26.6 [x] 26.7 [x] 26.8 [x] 26.9 [x]   (2026-12-11; the panel games become places people play together: the owner's call)
-P27 [ ] 27.1 [x] 27.2 [ ] 27.3 [ ] 27.4 [ ] 27.5 [ ] 27.6 [ ]   (proposed 2026-12-12; someone to play with, any time: 0 players online when measured)
+P27 [ ] 27.1 [x] 27.2 [x] 27.3 [ ] 27.4 [ ] 27.5 [ ] 27.6 [ ]   (proposed 2026-12-12; someone to play with, any time: 0 players online when measured)
 MT  [x] plays minted, not spent   (2026-12-09, the user's call; LEARNINGS §115: a ticket = the wallet's AFFECTION.Upsilon(code, false), gas only)
 ```
 
@@ -1213,7 +1213,9 @@ they are games for one; with two strangers online they still don't meet. Phase 2
   one), and your machine plays your role live against its keys from the same seed; the result names both ("with A's ghost").
   The keys don't go on chain: a run's keys rarely fit a 280-character room line. *Gives:* a partner at 3 a.m. with nobody
   online, and a reason to leave a good half behind, because someone will play with it. L.
-- **27.2 Records for two, each season** [ ] (with 27.1): the server keeps each season's best agreed result per game for
+- **27.2 Records for two, each season** [x] (2026-12-12, LEARNINGS §165: the three games played together, per engine /
+  tempo; live and ghost tables; the season from the server's own head read; boards on the walls of the three places, the
+  ghost choice, the feed. Not done: dust (a duel), growl duets, and the site, which can ask the same `C_LB_TOP` board.) (with 27.1): the server keeps each season's best agreed result per game for
   two, live pairs and ghost pairs apart (engine mJ, MONIAC seconds held, dance points, dust wins, growl duets): boards
   `pair:<game>:<season>` through `C_LB_TOP`, as the Ssang ladder's; names are the chain's for the server-verified wallets. At
   each place (the engine house's work board, the deck, the floor, the stone), a feed line for a new best pair, and on the

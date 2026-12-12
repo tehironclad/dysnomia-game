@@ -81,6 +81,7 @@ var lb: Leaderboards
 var _ssang_keys := {}            # live Ssang match id → [player 0's keys, player 1's] ("0"/"1" a step), for spectators (WP 23.6)
 var ladder: SsangLadder        # the Ssang ladder (WP 23.5): each season's ratings from agreed matches
 var ghosts: GhostBook          # ghost partners (WP 27.1): kept halves of runs for two, each replayed here first
+var pairs: PairRecords         # records for two (WP 27.2): each season's best pairs, from results replayed here
 var daily: DailyServer         # the daily challenge (NetDaily): attempts, replays, its boards
 var weather: WeatherLog        # the week's weather, so far (WP 16.3): window hashes read from the chain, 7 days kept
 var weather_on := false        # server_main turns it on (a test server never reads the chain)
@@ -191,6 +192,7 @@ func start() -> bool:
 	daily = DailyServer.new(self, data_dir.path_join("daily.json"))
 	ladder = SsangLadder.new(data_dir.path_join("ssang_ladder.json"))
 	ghosts = GhostBook.new(data_dir.path_join("ghosts.json"))
+	pairs = PairRecords.new(data_dir.path_join("pair_records.json"))
 	weather = WeatherLog.new(self, data_dir.path_join("weather_week.json"), weather_on)
 	_load_tokens()
 	_start_telegram()
@@ -222,6 +224,8 @@ func stop() -> void:
 		ladder.save()
 	if ghosts:
 		ghosts.save()
+	if pairs:
+		pairs.save()
 	if weather:
 		weather.save()
 	if telegram:
@@ -318,6 +322,8 @@ func _process(delta: float) -> void:
 			ladder.save()
 		if ghosts:
 			ghosts.save()
+		if pairs:
+			pairs.save()
 		_expire_tokens()
 		if _tokens_dirty:
 			_save_tokens()
@@ -585,6 +591,13 @@ func _handle(p: Peer, msg: PackedByteArray, now: float) -> void:
 				lad["board"] = board
 				lad["error"] = ""
 				_send(p, NetProto.json_msg(NetProto.S_LB, lad))
+				return
+			var pb := PairRecords.parse_board(board)
+			if not pb.is_empty() and pairs:  # "pair:<game>.<v>:<season>": records for two (WP 27.2)
+				var ans := pairs.board(int(pb["season"]), String(pb["game"]), int(pb["v"]), NetProto.int_of(b.get("n", 10)))
+				ans.merge({"req": NetProto.int_of(b.get("req", 0)), "ok": true, "board": board, "error": "",
+					"now": season_now()})
+				_send(p, NetProto.json_msg(NetProto.S_LB, ans))
 				return
 			if SeasonBoard.server_board(board) != {}:  # "<qing>/season:<game>": read from the room's lines (WP 15.8)
 				_season_top(p, NetProto.int_of(b.get("req", 0)), board, NetProto.int_of(b.get("n", 10)))
@@ -1551,6 +1564,33 @@ func _ghosts_from_pair(mr: Dictionary) -> void:
 		var kept := ghosts.add(g)
 		log_line("ghosts: match %s role %d kept %s rank %d" % [mr["id"], who, str(kept["kept"]), int(kept["rank"])])
 	ghosts.save()
+	_pair_record(game, v, "live", mr["players"][0], mr["players"][1], r, -1, String(mr["id"]), [mr["names"][0], mr["names"][1]])
+
+
+## WP 27.2: the season (Season.index) of the head this server read itself (WeatherLog); −1 = no head read (no records).
+func season_now() -> int:
+	return Season.index(weather.head) if weather and weather.head > 0 else -1
+
+
+## WP 27.2: a result the server's replay reached, onto its season's board for two. {season, rank, first, board} ({} when
+## no season is known: nothing kept). A new #1 goes to the feed.
+func _pair_record(game: String, v: int, kind: String, a: String, b: String, r: Array, ghost_of: int, ref: String,
+		names: Array) -> Dictionary:
+	var season := season_now()
+	if season < 0 or pairs == null:
+		log_line("pairs: %s %s not on a board: the server has read no chain head (no season)" % [game, ref])
+		return {}
+	var res := pairs.add(season, game, v, kind, {"a": a, "b": b, "score": int(r[0]), "stars": int(r[3]), "at": _unix_ms(),
+		"ghost_of": ghost_of, "ref": ref})
+	pairs.save()
+	var id := PairRecords.board_id(game, v, season)
+	log_line("pairs: %s %s %s rank %d%s" % [id, kind, ref, int(res["rank"]), " (new #1)" if res["first"] else ""])
+	if res["first"]:
+		var live_w := a if ghost_of != 0 else b  # with a ghost, the feed names the one who played first
+		var other := b if live_w == a else a
+		_event({"k": "pair_record", "w": live_w, "n": names[0] if live_w == a else names[1], "w2": other,
+			"n2": names[1] if live_w == a else names[0], "game": game, "score": int(r[0]), "board": id, "check": kind}, "signed")
+	return {"season": season, "rank": int(res["rank"]), "first": res["first"], "board": id}
 
 
 func _ghost_id() -> String:
@@ -1609,8 +1649,12 @@ func _ghost_run(p: Peer, b: Dictionary) -> void:
 	var kept := ghosts.add(mine)
 	ghosts.save()
 	log_line("ghost run %s by %s with %s: %s kept %s rank %d" % [g["id"], p.wallet, g["w"], str(r), str(kept["kept"]), int(kept["rank"])])
+	var gr := int(g["role"])
+	var rec := _pair_record(String(g["game"]), int(g["v"]), "ghost", String(g["w"]) if gr == 0 else p.wallet,
+		p.wallet if gr == 0 else String(g["w"]), r, gr, String(mine["id"]), [g["n"], p.name] if gr == 0 else [p.name, g["n"]])
 	reply.call(true, "", {"final": r, "kept": mine["id"] if kept["kept"] else "", "rank": int(kept["rank"]),
-		"ghost": GhostBook.row_of(mine)})
+		"ghost": GhostBook.row_of(mine), "season": int(rec.get("season", -1)), "season_rank": int(rec.get("rank", 0)),
+		"board": String(rec.get("board", ""))})
 	if p.wallet != String(g["w"]):
 		_event({"k": "ghost", "w": p.wallet, "n": p.name, "w2": g["w"], "n2": g["n"], "game": g["game"], "score": int(r[0])}, "signed")
 
@@ -1733,7 +1777,7 @@ func _event(ev: Dictionary, scope: String, room: String = "", except_id: int = -
 		_ev_wallet[subject] = b
 	# Games, results, records and joins have their own limits (invites, moves, scores): the
 	# per-subject bucket is for comings and goings, which a player could otherwise repeat.
-	var chatty := not String(ev.get("k", "")) in ["match", "result", "record", "join", "daily_record", "ladder", "ghost"]
+	var chatty := not String(ev.get("k", "")) in ["match", "result", "record", "join", "daily_record", "ladder", "ghost", "pair_record"]
 	if not _ev_server.take(now) or (chatty and not b.take(now)):
 		stats["events_dropped"] = int(stats.get("events_dropped", 0)) + 1
 		return false

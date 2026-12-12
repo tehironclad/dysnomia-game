@@ -96,6 +96,13 @@ func _ready() -> void:
 	machine = AntikytheraMachine.new()
 	add_child(machine)
 	machine.build(QfnPackage.of(Registry.get_territory(GameManager.territory_address)).get("edo"))
+	# WP 27.2: this season's best pairs beside the dance floor (this song's tempo) and on the MONIAC's deck.
+	var dv := GhostBook.dance_variant(QfnPackage.of(Registry.get_territory(GameManager.territory_address)).get("edo"))
+	PairBoard.hang(court_floor, "dance2", dv, "%d beats a minute" % (90 + 2 * dv),
+		Vector3(-4.9, court_floor.floor_y + 1.5, -0.8), Vector3(0.0, court_floor.floor_y + 2.6, CourtFloor.STAND_Z + 3.4),
+		Vector2(2.7, 2.2))
+	PairBoard.hang(machine, "moniac2", 0, "", Vector3(3.3, AntikytheraMachine.DECK_Y + 1.0, 3.4),
+		Vector3(0.0, AntikytheraMachine.DECK_Y + 2.3, 9.0), Vector2(2.2, 1.7))
 	_build_descent()
 	Session.changed.connect(_wind_court)
 	_wind_court()

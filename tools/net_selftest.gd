@@ -831,6 +831,11 @@ func _ghosts(a: Node, b: Node, g: Node) -> void:
 	ok(a.features.has("ghost"), "the welcome lists the ghost feature")
 	if server == null:
 		return
+	server.ghosts.ghosts.clear()  # a clean book (the test server's data folder outlives a run)
+	server.pairs.seasons.clear()
+	var head0: int = server.weather.head
+	if head0 <= 0:
+		server.weather.head = 28286000  # the server's own chain read, fed by hand (WeatherLog.live is off here)
 	var gb = load("res://scripts/net/ghost_book.gd")
 	var pair := [gb.make_run("moniac2", "nselftst", 0, 0), gb.make_run("moniac2", "nselftst", 1, 0)]
 	while not (pair[0].finished and pair[1].finished):
@@ -875,6 +880,21 @@ func _ghosts(a: Node, b: Node, g: Node) -> void:
 	ok(not kept.is_empty() and kept["w"] == a.wallet and int(kept["role"]) == 1 and kept["src"] == "ghost" and kept["with"] == b.wallet,
 		"A's half: its wallet, the other role, from a run with B's ghost")
 	ok(int(server.ghosts.get_ghost("gselftst").get("plays", 0)) == 1, "B's half was played with once")
+	# WP 27.2: the run's place on the season's board for two (the server's head: its own season)
+	var season: int = server.season_now()
+	ok(season >= 0 and int(r.get("season", -1)) == season and int(r.get("season_rank", 0)) == 1 and String(r.get("board", "")) == PairRecords.board_id("moniac2", 0, season),
+		"the run is #1 on season %d's board for two with a ghost: %s" % [season, str([r.get("season"), r.get("season_rank"), r.get("board")])])
+	var top: Dictionary = await a.lb_top(PairRecords.board_id("moniac2", 0, season), 5)
+	var pa := PairRecords.clean_answer(top)
+	ok(top.get("ok", false) and pa.get("ghost", []).size() == 1 and pa["ghost"][0]["a"] == b.wallet and pa["ghost"][0]["b"] == a.wallet
+		and int(pa["ghost"][0]["ghost_of"]) == 0 and pa.get("live", [1]).is_empty(), "C_LB_TOP serves the board: B's ghost and A, the live table empty: %s" % str(pa))
+	ok(await wait_until(func(): return not got_ev("B", "pair_record").is_empty(), 3.0), "the feed tells of the new #1")
+	var saved_head: int = server.weather.head
+	server.weather.head = -1
+	ok(server._pair_record("moniac2", 0, "live", a.wallet, b.wallet, [1, 2, 3, 0], -1, "x", ["", ""]).is_empty(),
+		"with no chain head read, no season: nothing kept")
+	server.weather.head = saved_head
+	server.pairs.seasons.clear()
 	ok(await wait_until(func(): return got_ev("B", "ghost").size() > b_ev0, 3.0), "the feed tells B that A played with its ghost")
 	var gr := []
 	g.ghost_result.connect(func(d): gr.append(d))
@@ -883,6 +903,11 @@ func _ghosts(a: Node, b: Node, g: Node) -> void:
 		"a guest's run is not kept (sign in): %s" % str(gr))
 	ok(server.ghosts.ghosts.size() == 2, "two halves kept in all")
 	server.ghosts.ghosts.clear()
+	server.ghosts.dirty = true
+	server.ghosts.save()
+	server.pairs.dirty = true
+	server.pairs.save()
+	server.weather.head = head0
 	a.ghost_list.disconnect(cbs[0])
 	a.ghost_got.disconnect(cbs[1])
 	a.ghost_result.disconnect(cbs[2])

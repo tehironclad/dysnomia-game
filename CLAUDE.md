@@ -629,6 +629,10 @@
   Use: practice at once, or a `TicketChoice` of kept halves; `hand_in`; `verdict`). engine2/moniac2/dance2 only; their runs for two
   send the move "variant" [engine | EDO step | 0] to such a server, which keeps both halves of an agreed run if its replay agrees.
   Bot `net_bot.gd -- --ghost=engine2 --ghost-v=N`; shot `--view=engine_room --ghost-shot=choice|play` (with `--net-url`, `--net-key`).
+  Records for two (WP 27.2, LEARNINGS §165, SERVER.md §8n): `PairRecords` (pure: per season × game.variant, live and ghost tables,
+  one row a pair, top 10; boards `pair:<game>.<v>:<season>` over `C_LB_TOP`, feature "pairs", event "pair_record"); the server's
+  season = `Season.index` of its own head read (`season_now`; none = nothing kept); `PairBoard` on the walls (engine house,
+  dance floor, MONIAC deck; group "pair_board"). Shot `--pair-boards` (with `--net-url`) in those places.
 - Keeping lamps (WP 23.2, LEARNINGS §144): `KeepingLamps` (pure: eight acts, each lit by the block of your last one; lit ≤ 1 day,
   warm ≤ 3, fading ≤ 7, embers; cold = read and none; "—" unread; no penalty) + `KeepingRead` (≈ 30 days of your YUE mints, CHOA
   Transfers to your YUE + their receipts, Fornax/AFFECTION from you; a Beat, the journey and the book from this computer) →

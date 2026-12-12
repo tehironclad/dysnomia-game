@@ -146,6 +146,7 @@ func _net_process(delta: float) -> void:
 	_show_net()
 	if run.finished and not _final_sent:
 		_final_sent = true
+		get_tree().call_group("pair_board", "refresh_soon")  # WP 27.2: the season's board may have moved
 		if gp:
 			gp.hand_in(get_tree())
 		else:
@@ -203,6 +204,8 @@ func preview_net(ticks: int) -> void:
 
 
 func _on_closed(score: int) -> void:
+	if run != null and run.finished:
+		get_tree().call_group("pair_board", "refresh_soon")
 	if _leaving:
 		return
 	_leaving = true

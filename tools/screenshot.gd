@@ -99,6 +99,7 @@ var _field_filter: Array = []
 var _access := ""
 var _access_fee := ""
 var _invite := ""  # panel | seated | result
+var _pair_boards := false  # WP 27.2: --pair-boards (with --net-url): the place's boards for two read from the server
 var _ghost_shot := ""  # WP 27.1: choice | play (the engine house's stand, with --view=engine_room and --net-url / --net-key)
 var _breed := ""  # --breed[=start|battle|over|life][:A|B]: her DNA breeder (WP 25.2), PREVIEW: nothing kept, no sound
 var _growl := ""  # --growl[=<lesson>[:match]]: her Growl Teacher (WP 25.1), PREVIEW: nothing kept, no sound
@@ -226,6 +227,8 @@ func _initialize() -> void:
 			_activity = int(a.substr(11))
 		elif a.begins_with("--invite="):
 			_invite = a.substr(9)
+		elif a == "--pair-boards":
+			_pair_boards = true
 		elif a.begins_with("--ghost-shot="):
 			_ghost_shot = a.substr(13)
 		elif a == "--ssang-ladder":
@@ -583,6 +586,17 @@ func _run() -> void:
 		await _invite_preview()
 	if _ghost_shot != "":
 		await _ghost_preview()
+	if _pair_boards:
+		var net = root.get_node("Net")
+		net.start()
+		var t0 := Time.get_ticks_msec()
+		while not net.is_online() and Time.get_ticks_msec() - t0 < 30000:
+			await process_frame
+		await create_timer(1.0).timeout
+		get_nodes_in_group("pair_board").map(func(b): b.refresh())
+		await create_timer(4.0).timeout
+		for b in get_nodes_in_group("pair_board"):
+			print("[shot] pair board %s.%d: %s" % [b.game, b.v, JSON.stringify(b.state)])
 	if _growl != "":  # WP 25.1: her Growl Teacher (PREVIEW: her offsets seeded, nothing kept, no sound)
 		var parts := _growl.split(":")
 		var gp = load("res://scripts/games/her/growl_panel.gd").open_for(self, parts[0], true)

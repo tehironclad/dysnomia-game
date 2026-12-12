@@ -5802,3 +5802,38 @@ the game shows the real fact; Maria's readings are shown only labelled as such (
   stoker against Ann's half: the server's replay agreed ([7577, 3600, 1305, 3]) and kept its half; the feed told the others.
   The game client (`screenshot.gd --view=engine_room --ghost-shot=choice|play --net-url=… --net-key=… --session=…`) showed the
   choice (four halves) and played the stoker with a ghost; the server kept its half at #3.
+
+## 165. Records for two, each season (2026-12-12, WP 27.2)
+
+- **What:** the best result two players made TOGETHER at the engine house, the MONIAC deck and the Court's dance floor,
+  per game and variant (the engine; the dance's EDO-22 step, i.e. its tempo; the MONIAC 0), per season, two tables: pairs
+  who played live, and a live player with a ghost (WP 27.1). One row a pair (two different wallets, either order): its best.
+  Ten a table; six seasons kept. Ours: the boards and the seasons' cut; nothing on chain, nothing awarded.
+- **Only what the server's replay reached:** a live run counts when both machines agreed and the server's replay of the keys
+  it kept (the WP 27.1 path, `_ghosts_from_pair`) ends there; a run with a ghost when the server's replay of the two halves
+  equals the machine's end. So a record needs clients that send the "variant" move.
+- **The season** (`GameServer.season_now`) = `Season.index` of the head block the server read itself (WeatherLog polls it
+  every 20 s; the public server reads the chain). No head read (a test server, the node down) = no season = nothing kept,
+  logged. A run near a season's end counts where the server's head was: its word, said so.
+- **Boards** (`PairRecords`, `pair_records.json`): `pair:<game>.<v>:<season>` over `C_LB_TOP` (the S_LB answer carries
+  `live`, `ghost` and `now` = the server's season); `PairRecords.clean_answer` on the client. A new #1 (another pair, or the
+  leaders bettering themselves) is the feed event "pair_record" ("You and Bea set this season's best at the engine house:
+  7,352 mJ"; with a ghost: "Cy and your ghost set this season's best with a ghost at …"; not in Telegram's MOMENT_KINDS).
+  `S_GHOST_RUN` carries the run's `season`, `season_rank` and `board`. Feature `"pairs"` (beside "ghost").
+- **In the places** (`PairBoard`, a framed board of Label3D, the chain's names via `Net.names`): the engine house's back
+  wall right of the sight glass, under the work board (its engine's name); the Void beside the dance floor, left of the
+  bears (the song's tempo); the MONIAC's deck, front right. Read on arrival, a minute apart while in view, and 1.5 s after
+  a run there ends (group "pair_board", `refresh_soon`). States said: "reading the game server…", "—  offline: …", "—  this
+  game server keeps no records for two yet", "none yet this season". The client's season is `Season.index(Chain.head_block)`.
+  The ghost choice adds "This season's best with a ghost here: …" (or "Nobody has set … yet"); a ghost run's end line adds
+  "#N this season with a ghost (a new best)".
+- **Not in it:** the dust arena (a duel) and growl duets (not a score); the site's `/api/game-live` doesn't ask for these
+  boards yet (entropy-ai-pulse unchanged: the pulse node can ask `C_LB_TOP` for a `pair:` board as it asks the ladder's).
+- **Checked:** `tests/test_pair_records.gd` (5: ids, one row a pair and the best kept, a new #1, the tables apart, top ten,
+  old seasons, kept across a restart, the client's cleaning, the board's words); `tools/net_selftest.gd` (209 checks: a ghost
+  run is #1 on its season's ghost table, `C_LB_TOP` serves it, the feed's new #1, no head = nothing kept). Live (a local
+  server reading the chain head, season 282): two bot pairs (engine house, engine 6; dance floor, EDO step 13) each set
+  #1 on their live table; a third bot's run with Ann's ghost set the engine's ghost table; every bot saw the three feed lines;
+  renders of the three places with `--pair-boards` showed each board reading the server ("none yet this season" on the
+  MONIAC's). Shots: `screenshot.gd -- --scene=… --view=engine_room | --dance=play | --moniac=play --net-url=… --net-key=…
+  --session=… --pair-boards`.

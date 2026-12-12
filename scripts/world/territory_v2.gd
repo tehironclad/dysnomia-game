@@ -436,6 +436,9 @@ func _ready() -> void:
 	engine_house.build(territory, core, rel_h, func(x, z): return RockField.road_distance(roads.field, cxz.x + x, cxz.y + z))
 	engine_house.set_omega(state.omega)
 	state.changed.connect(func(): if engine_house: engine_house.set_omega(state.omega))
+	# WP 27.2: this season's best pairs at this engine, on the back wall under the work board, right of the sight glass.
+	PairBoard.hang(engine_house, "engine2", engine_house.engine_i, String(EngineSim.ENGINES[engine_house.engine_i].name),
+		Vector3(6.35, 3.05, -5.04), Vector3(6.35, 3.05, 0.0), Vector2(2.4, 2.6))
 	# Her furnace fires on what was measured: a Su's re-read bars (near the house, or started at its desk), a Fuel's receipt.
 	actions.su_measured.connect(func(_a, _b, _c, _d): _read_etch.call_deferred(true))  # your tower's "SU <block>" (TowerEtch)
 	actions.su_measured.connect(func(_a, _b, _c, _d):

@@ -66,6 +66,13 @@ Every town on the moon rises through tiers as its players' Su add up. This relea
   your run agrees with your machine's, and its player hears in the feed that you played with them. Alone · practice is
   always the first choice.
 
+## Records for two
+
+- **This season's best pairs** hang on the wall at the engine house (for its engine), beside the Court's dance floor (for
+  its tempo) and on the MONIAC's deck: pairs who played together, and players with a ghost, in two tables. The game server
+  counts a run only when its own replay of the run agrees, and takes the season from its own read of the chain. A new
+  best goes to the activity feed. Nothing is on chain or awarded: the server's word, and the boards say so.
+
 ## A town's motto
 
 - **Your words over a town:** post `/motto <words>` in a town's room. The first motto stands over the Room's door. Another

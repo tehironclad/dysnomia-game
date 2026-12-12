@@ -20,7 +20,7 @@ const C_GHOST_RUN := 87
 const S_GHOST_LIST := 126
 const S_GHOST := 127
 const S_GHOST_RUN := 128
-const FEATURES := ["ghost"]
+const FEATURES := ["ghost", "pairs"]  ## pairs: records for two (WP 27.2, PairRecords over C_LB_TOP)
 const SIZES := {C_GHOST_LIST: 96, C_GHOST_GET: 64, C_GHOST_RUN: GhostBook.KEYS_MAX + 240}
 const SENDER_RATE := 1.0    ## asks a second (a run handed in costs a replay: see RUN_RATE)…
 const SENDER_BURST := 4.0
@@ -101,7 +101,9 @@ static func clean_result(b: Dictionary) -> Dictionary:
 	var g := GhostBook.clean_ghost(b.get("ghost"))
 	return {"id": NetProto.str_of(b.get("id", "")).left(16), "ok": b.get("ok") == true, "final": f,
 		"why": NetProto.clean_text(NetProto.str_of(b.get("why", "")), 160), "kept": NetProto.str_of(b.get("kept", "")).left(16),
-		"rank": clampi(NetProto.int_of(b.get("rank", 0)), 0, 99), "ghost": g}
+		"rank": clampi(NetProto.int_of(b.get("rank", 0)), 0, 99), "ghost": g,
+		"season": NetProto.int_of(b.get("season", -1), -1), "season_rank": clampi(NetProto.int_of(b.get("season_rank", 0)), 0, 99),
+		"board": Leaderboards.clean_board(NetProto.str_of(b.get("board", "")))}  # WP 27.2: the run's place on the season's board
 
 
 ## Pure: a kept half as an offer at its place, in plain words ("stoke with Ann's driving · 5,200 mJ ★★ · 3 h ago").

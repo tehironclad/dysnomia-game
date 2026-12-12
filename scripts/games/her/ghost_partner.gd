@@ -72,8 +72,10 @@ func verdict() -> String:
 	if not result.get("ok", false):
 		return head + " · " + String(result.get("why", "not counted"))
 	var rank := int(result.get("rank", 0))
-	return head + " · replayed by the game server ✓ · your half is kept%s for the next player" % (
-		(" (#%d among the best here)" % rank) if rank > 0 else "")
+	var sr := int(result.get("season_rank", 0))
+	var season := "" if sr <= 0 else " · #%d this season with a ghost%s" % [sr, " (a new best)" if sr == 1 else ""]
+	return head + " · replayed by the game server ✓%s · your half is kept%s for the next player" % [season,
+		(" (#%d among the best here)" % rank) if rank > 0 else ""]
 
 
 ## The place's Use: practice at once, or a choice of the ghosts kept for (game, variant). `practice` takes nothing;
@@ -115,7 +117,21 @@ static func choose(host: Node, game: String, v: int, title: String, practice: Ca
 			"do": func(): _fetch_then(host, String(row.id), practice, play)})
 	TicketChoice.popup(host, title.to_upper() + " · WITH A GHOST?",
 		"A ghost is another player's half of a run, kept by the game server: it plays what it played and doesn't see you. "
-		+ "Signed in, your half is kept too, for the next player.", options)
+		+ "Signed in, your half is kept too, for the next player." + await _best_line(host, game, v), options)
+
+
+## WP 27.2: " This season's best with a ghost here: Cy & Ann's ghost · 7,577 mJ." ("" when nothing is known).
+static func _best_line(host: Node, game: String, v: int) -> String:
+	var net := host.get_tree().root.get_node_or_null("Net")
+	if net == null or not net.client.features.has("pairs") or Chain.head_block <= 0:
+		return ""
+	var ans: Dictionary = await net.top(PairRecords.board_id(game, v, Season.index(Chain.head_block)), 1)
+	var c := PairRecords.clean_answer(ans) if ans.get("ok", false) else {}
+	var rows: Array = c.get("ghost", [])
+	if rows.is_empty():
+		return " Nobody has set this season's best with a ghost here yet."
+	var line := PairRecords.row_words(game, rows[0], func(w): return String(net.names.display(w)))
+	return " This season's best with a ghost here: %s." % line.substr(line.find(" ") + 1)
 
 
 static func _fetch_then(host: Node, id: String, practice: Callable, play: Callable) -> void:

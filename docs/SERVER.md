@@ -781,3 +781,13 @@ Bots: `net_bot.gd -- --ghost=engine2 --ghost-v=6` (list, fetch the first, play t
 (`--game=engine2|moniac2|dance2 --play`) send the variant. Shots: `screenshot.gd -- --scene=res://scenes/territory/
 territory_v2.tscn --view=engine_room --net-url=ws://… --net-key=<test key> --session=<its wallet> --ghost-shot=choice|play`.
 
+## 8n. Records for two (for developers)
+
+`PairRecords` (WP 27.2, LEARNINGS §165), feature `"pairs"`, kept in `<data dir>/pair_records.json`. Each result the server's
+own replay reached (an agreed engine2/moniac2/dance2 run, or a run handed in with a ghost) goes onto the board of its
+season: `Season.index` of the chain head the server read itself (WeatherLog); with no head read nothing is kept. Ask with
+`C_LB_TOP {board: "pair:<game>.<v>:<season>", n}` → `S_LB {req, ok, board, season, game, v, live: rows, ghost: rows, now}`,
+rows `{rank, a, b, score, stars, at, ghost_of}` (a plays role 0, b role 1; `ghost_of` = the role a ghost played). One row a
+pair, ten a table, six seasons. A new #1 is a signed-in event `{"k": "pair_record", w, w2, game, score, board, check: "live" |
+"ghost"}`. `S_GHOST_RUN` adds `season`, `season_rank`, `board`.
+
