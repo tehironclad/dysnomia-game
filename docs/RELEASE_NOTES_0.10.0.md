@@ -66,6 +66,14 @@ Every town on the moon rises through tiers as its players' Su add up. This relea
   your run agrees with your machine's, and its player hears in the feed that you played with them. Alone · practice is
   always the first choice.
 
+## The open seat
+
+- **Wait for a partner.** At the engine house, the MONIAC deck or the Court's dance floor, Use offers "Wait here for a
+  partner": everyone in the town sees that you wait (a lit ring and your name at the place), and when someone joins you
+  ("Join Ann, who waits for a partner here"), the game opens for you both. Type `/wait pool` (or cards, bars, ssang, dust,
+  engine, moniac, dance) for any game for two, `/wait` to see who waits in this town, `/wait stop` to stop. You keep your
+  place while you walk about the town. Signed-in players only, no stake.
+
 ## Records for two
 
 - **This season's best pairs** hang on the wall at the engine house (for its engine), beside the Court's dance floor (for

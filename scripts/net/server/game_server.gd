@@ -791,6 +791,13 @@ func _join(p: Peer, b: Dictionary) -> void:
 	_announce_arrival(p, room)
 	if p.wallet != "":
 		_party_tell(party.join(p.wallet, p.name, room, _now()))
+		for k in watch.leave_other_rooms(p.wallet, room.get_slice("/", 0)):  # WP 27.3: gone to another QING: out of its lines
+			_queue_tell(String(k).get_slice("|", 0), String(k).get_slice("|", 1))
+			_open_tell(String(k).get_slice("|", 0))
+			_to_wallets([p.wallet], NetProto.json_msg(NetWatch.S_WATCH, watch.queue_notice(String(k).get_slice("|", 0),
+				String(k).get_slice("|", 1), p.wallet)))
+	_send(p, NetProto.json_msg(NetWatch.S_WATCH, {"open": {"room": room.get_slice("/", 0), "rows": watch.open_rows(matches,
+		room.get_slice("/", 0), _now())}}))  # WP 27.3: who waits for a partner here
 
 
 func _leave_room(p: Peer) -> void:
@@ -1245,7 +1252,9 @@ func _watch(p: Peer, raw: Dictionary) -> void:
 		return
 	match String(b["op"]):
 		"tables":
-			_send(p, NetProto.json_msg(NetWatch.S_WATCH, watch.tables(matches, b["room"])))
+			var tb := watch.tables(matches, b["room"])
+			tb["open"] = {"room": String(b["room"]).to_lower(), "rows": watch.open_rows(matches, b["room"], _now())}  # WP 27.3
+			_send(p, NetProto.json_msg(NetWatch.S_WATCH, tb))
 		"watch":
 			var mr: Dictionary = matches.get(b["match"], {})
 			if mr.is_empty():
@@ -1270,10 +1279,54 @@ func _watch(p: Peer, raw: Dictionary) -> void:
 				_send(p, NetProto.json_msg(NetWatch.S_WATCH, {"error": r["error"]}))
 				return
 			_queue_tell(b["room"], b["game"])
+			_try_pair(b["room"], b["game"])  # WP 27.3: two waiting at a free table: the open seat pairs them
+			_open_tell(b["room"])
 		"unqueue":
 			if p.wallet != "" and watch.leave(b["room"], b["game"], p.wallet):
 				_queue_tell(b["room"], b["game"])
 				_to_wallets([p.wallet], NetProto.json_msg(NetWatch.S_WATCH, watch.queue_notice(b["room"], b["game"], p.wallet)))
+				_open_tell(b["room"])
+
+
+## WP 27.3: the first two waiting at a table with no live game are paired: an ordinary invite from the first to the
+## second (no stake: accepting stays the second's), both out of the line and told who they were paired with.
+func _try_pair(room: String, game: String) -> void:
+	if not NetWatch.table_free(matches, room, game):
+		return
+	var pr := watch.pair_free(room, game)
+	if pr.is_empty():
+		return
+	var a: Dictionary = pr["first"]
+	var b: Dictionary = pr["second"]
+	for w in [a["w"], b["w"]]:
+		_to_wallets([w], NetProto.json_msg(NetWatch.S_WATCH, watch.queue_notice(room, game, w)))  # out of the line
+	if _peers_of(String(a["w"])).is_empty() or _peers_of(String(b["w"])).is_empty():
+		return  # one of them left meanwhile: nobody is paired (the other waits again if they ask)
+	var id := Crypto.new().generate_random_bytes(4).hex_encode()
+	var na := _name_of(String(a["w"]))
+	var nb := _name_of(String(b["w"]))
+	var r := invites.create(id, a["w"], na if na != "" else String(a["n"]), b["w"], nb if nb != "" else String(b["n"]), game, "",
+		room, String(InviteBook.GAMES[game]["door"]), int(Time.get_unix_time_from_system()))
+	if not r["ok"]:
+		log_line("open seat %s/%s: %s and %s not paired: %s" % [room, game, a["w"], b["w"], r["error"]])
+		_to_wallets([a["w"], b["w"]], NetProto.json_msg(NetWatch.S_WATCH, {"error": "The open seat couldn't pair you: %s." % r["error"]}))
+		return
+	stats["invites"] += 1
+	stats["open_pairs"] = int(stats.get("open_pairs", 0)) + 1
+	var inv: Dictionary = r["invite"]
+	log_line("open seat %s/%s: %s and %s paired (invite %s)" % [room, game, a["w"], b["w"], id])
+	_to_wallets([a["w"], b["w"]], NetProto.json_msg(NetProto.S_INVITE, {"invite": inv}))
+	_to_wallets([a["w"]], NetProto.json_msg(NetWatch.S_WATCH, {"paired": {"room": room, "game": game, "with": b, "invite": id, "role": "from"}}))
+	_to_wallets([b["w"]], NetProto.json_msg(NetWatch.S_WATCH, {"paired": {"room": room, "game": game, "with": a, "invite": id, "role": "to"}}))
+
+
+## WP 27.3: everyone in the QING (any of its rooms) hears who waits for a partner there now.
+func _open_tell(room: String) -> void:
+	room = room.to_lower()
+	var msg := NetProto.json_msg(NetWatch.S_WATCH, {"open": {"room": room, "rows": watch.open_rows(matches, room, _now())}})
+	for q in _peers.values():
+		if q.room != "" and q.room.get_slice("/", 0) == room:
+			_send(q, msg)
 
 
 ## Everyone waiting at a table hears the line as it is now (and their place in it).
@@ -1293,12 +1346,15 @@ func _to_watchers(mr: Dictionary, msg: PackedByteArray) -> void:
 func _table_free(mr: Dictionary, winner: int) -> void:
 	var o := watch.offer(mr, winner)
 	if o.is_empty():
+		_try_pair(String(mr["room"]), String(mr["game"]))  # WP 27.3: nobody next for the winner: two still waiting pair up
+		_open_tell(String(mr["room"]))
 		return
 	var to := String(o["to"])
 	o.erase("to")
 	_to_wallets([to], NetProto.json_msg(NetWatch.S_WATCH, {"offer": o}))
 	_to_wallets([to], NetProto.json_msg(NetWatch.S_WATCH, watch.queue_notice(o["room"], o["game"], to)))
 	_queue_tell(o["room"], o["game"])
+	_open_tell(o["room"])
 	log_line("table %s/%s: the seat offered to %s" % [o["room"], o["game"], to])
 
 
@@ -1394,6 +1450,7 @@ func _answer(p: Peer, b: Dictionary) -> void:
 		_to_wallets(mr["players"], NetProto.json_msg(NetProto.S_MATCH, {"match": mr}))
 		_event({"k": "match", "w": inv["from"], "n": mr["names"][0], "w2": inv["to"], "n2": mr["names"][1], "game": inv["game"],
 			"stake": inv["stake"], "room": inv["room"]}, "signed")
+		_open_tell(String(inv["room"]))  # WP 27.3: the table is taken: its waiters wait for the next game, not a partner
 	else:
 		_to_wallets([inv["from"], inv["to"]], NetProto.json_msg(NetProto.S_INVITE, {"invite": inv}))
 	log_line("invite %s %s by %s" % [id, inv["state"], p.wallet])
@@ -1972,6 +2029,7 @@ func _events_housekeeping(now: float) -> void:
 				_party_tell(party.leave(w, now), "")  # offline past the grace: out of the party
 				for k in watch.leave_all(w):  # and out of every table's line
 					_queue_tell(String(k).get_slice("|", 0), String(k).get_slice("|", 1))
+					_open_tell(String(k).get_slice("|", 0))
 	party.tick(now)
 	if _ev_wallet.size() > 2000:
 		_ev_wallet.clear()

@@ -791,3 +791,13 @@ rows `{rank, a, b, score, stars, at, ghost_of}` (a plays role 0, b role 1; `ghos
 pair, ten a table, six seasons. A new #1 is a signed-in event `{"k": "pair_record", w, w2, game, score, board, check: "live" |
 "ghost"}`. `S_GHOST_RUN` adds `season`, `season_rank`, `board`.
 
+## 8o. The open seat (for developers)
+
+`NetWatch` (WP 27.3, LEARNINGS §166), feature `"open_seat"`. `C_WATCH {op: "queue", room, game}` at a table with no live
+match is waiting for a partner. When a second wallet queues there the server pairs the first two: an ordinary `S_INVITE`
+from the first to the second (no stake), both out of the line (`S_WATCH queue` with `you: 0`), and `S_WATCH paired {room, game,
+with: {w, n}, invite, role: "from" | "to"}` to each. `S_WATCH open {room, rows: [{game, w, n, age_s}]}` (who waits at a free
+table) goes to every connection in that QING's rooms whenever it changes, to a joiner of one of its rooms, and with every
+`tables` answer. Waiters leave on `unqueue`, offline past the grace, or joining a room of another QING. Bots:
+`net_bot.gd -- --wait=engine2 [--accept] [--play]`.
+

@@ -593,6 +593,7 @@ func _run() -> void:
 		while not net.is_online() and Time.get_ticks_msec() - t0 < 30000:
 			await process_frame
 		await create_timer(1.0).timeout
+		root.get_node("Invites").ask_tables(String(root.get_node("GameManager").territory_address))  # WP 27.3: the open seats
 		get_nodes_in_group("pair_board").map(func(b): b.refresh())
 		await create_timer(4.0).timeout
 		for b in get_nodes_in_group("pair_board"):

@@ -12,6 +12,12 @@ extends RefCounted
 ##   seat: a note with one button that sends an ordinary invite to the winner (both players after a push, a dispute or
 ##   an abandoned game). Taking the offer removes them from the line; the others move up and are told their place.
 ## Nothing here is a chain fact or a payment: watching sends nothing, the queue is a courtesy, wagers stay as they are.
+## The open seat (WP 27.3, LEARNINGS §166, SERVER.md §8o): the same line at a table with NO live game is "waiting for a
+## partner". When a second player joins it, the server pairs the first two (`pair_free`) with an ordinary invite from the
+## first to the second (no stake; accepting stays the second's), and both leave the line. Everyone in the QING (any of its
+## rooms) hears its open seats (`open_rows`: who waits where, by the server-verified wallet; names shown are the chain's).
+## A waiter who goes offline (past the grace) or into another QING leaves every line there.
+##   S_WATCH also: open?: {room, rows: [{game, w, n, age_s}]}, paired?: {room, game, with: {w, n}, invite, role: from|to}
 ##
 ##   C_WATCH (client → server) [65] json {op: tables|watch|unwatch|queue|unqueue, room?, match?, game?}
 ##   S_WATCH (server → client) [123] json {tables?: {room, rows: [{id, game, names, watchers, moves, next}]},
@@ -23,7 +29,7 @@ extends RefCounted
 const C_WATCH := 65
 const S_WATCH := 123
 ## Listed in S_WELCOME "features".
-const FEATURES := ["watch"]
+const FEATURES := ["watch", "open_seat"]  ## open_seat: a line at a free table pairs (WP 27.3)
 const SIZES := {C_WATCH: 256}
 const OPS := ["tables", "watch", "unwatch", "queue", "unqueue"]
 
@@ -224,6 +230,77 @@ func tables(matches: Dictionary, room: String) -> Dictionary:
 	return {"tables": {"room": room, "rows": rows}}
 
 
+# --- The open seat (WP 27.3) ------------------------------------------------------------------------------------------
+
+## True when `room`'s `game` table has no live game (from the server's match records).
+static func table_free(matches: Dictionary, room: String, game: String) -> bool:
+	room = room.to_lower()
+	for mr in matches.values():
+		if String(mr.get("room", "")) == room and String(mr.get("game", "")) == game and String(mr.get("status", "")) == "live":
+			return false
+	return true
+
+
+## The first two in line at a free table, taken out of it: {first: {w, n}, second: {w, n}}; {} when fewer than two wait.
+func pair_free(room: String, game: String) -> Dictionary:
+	var k := key(room, game)
+	var q: Array = queues.get(k, [])
+	if q.size() < 2:
+		return {}
+	var a: Dictionary = q.pop_front()
+	var b: Dictionary = q.pop_front()
+	if q.is_empty():
+		queues.erase(k)
+	return {"first": {"w": a["w"], "n": a["n"]}, "second": {"w": b["w"], "n": b["n"]}}
+
+
+## Who waits for a partner in `room` (lines at tables with no live game), first in each line first.
+func open_rows(matches: Dictionary, room: String, now: float) -> Array:
+	room = room.to_lower()
+	var rows: Array = []
+	for k in queues.keys():
+		var r := String(k).get_slice("|", 0)
+		var game := String(k).get_slice("|", 1)
+		if r != room or not table_free(matches, r, game):
+			continue
+		for e in queues[k]:
+			rows.append({"game": game, "w": e["w"], "n": e["n"], "age_s": maxi(0, int(now - float(e["at"])))})
+	return rows
+
+
+## Out of every line in a QING other than `room` (a waiter who went elsewhere); the keys that changed.
+func leave_other_rooms(w: String, room: String) -> Array:
+	var out: Array = []
+	for k in queues.keys():
+		var r := String(k).get_slice("|", 0)
+		if r != room.to_lower() and leave(r, String(k).get_slice("|", 1), w):
+			out.append(k)
+	return out
+
+
+## Pure: an open seat's words ("Ann waits for a partner at pool · 2 min"); `shown` = the chain's name for the wallet.
+static func open_words(row: Dictionary, shown: String) -> String:
+	var age := int(row.get("age_s", 0))
+	return "%s waits for a partner at %s · %s" % [shown, game_words(String(row.get("game", ""))),
+		"just now" if age < 60 else ("%d min" % (age / 60) if age < 3600 else "%d h" % (age / 3600))]
+
+
+## Pure: a game's name in a line ("pool", "the engine house"…).
+static func game_words(game: String) -> String:
+	return {"pool": "pool", "cards": "Twenty-One", "bars": "the Bars Duel", "ssang": "Ssang", "dust": "the Dust Arena",
+		"engine2": "the engine house", "moniac2": "the MONIAC", "dance2": "the Court's dance floor"}.get(game, game)
+
+
+## Pure: what `/wait <word>` names: an InviteBook game, or "".
+static func game_of_word(word: String) -> String:
+	word = word.strip_edges().to_lower()
+	var aliases := {"pool": "pool", "8ball": "pool", "cards": "cards", "21": "cards", "twenty-one": "cards", "bars": "bars",
+		"deck": "bars", "ssang": "ssang", "dust": "dust", "arena": "dust", "engine": "engine2", "engine2": "engine2",
+		"moniac": "moniac2", "moniac2": "moniac2", "dance": "dance2", "dance2": "dance2", "court": "dance2"}
+	var g := String(aliases.get(word, ""))
+	return g if InviteBook.GAMES.has(g) else ""
+
+
 # --- The client's side -------------------------------------------------------------------------------------------------
 
 ## A received S_WATCH body, cleaned. Keys present only when they were valid.
@@ -281,6 +358,31 @@ static func clean(b: Dictionary) -> Dictionary:
 			var game := NetProto.str_of(o["game"])
 			out["offer"] = {"room": room, "game": game, "door": String(InviteBook.GAMES[game]["door"]), "against": against,
 				"match": NetProto.str_of(o.get("match", "")).left(16)}
+	var op = b.get("open")
+	if op is Dictionary:
+		var room := NetProto.clean_wallet(NetProto.str_of(op.get("room", "")))
+		var rows: Array = []
+		if room != "" and op.get("rows") is Array:
+			for r in (op["rows"] as Array).slice(0, 64):
+				if not (r is Dictionary) or not InviteBook.GAMES.has(NetProto.str_of(r.get("game", ""))):
+					continue
+				var w := NetProto.clean_wallet(NetProto.str_of(r.get("w", "")))
+				if w != "":
+					rows.append({"game": NetProto.str_of(r["game"]), "w": w,
+						"n": NetProto.clean_text(NetProto.str_of(r.get("n", "")), NetProto.NAME_MAX_CHARS),
+						"age_s": maxi(0, NetProto.int_of(r.get("age_s", 0)))})
+		if room != "":
+			out["open"] = {"room": room, "rows": rows}
+	var pd = b.get("paired")
+	if pd is Dictionary and InviteBook.GAMES.has(NetProto.str_of(pd.get("game", ""))):
+		var room := NetProto.clean_wallet(NetProto.str_of(pd.get("room", "")))
+		var wv = pd.get("with")
+		var w := NetProto.clean_wallet(NetProto.str_of(wv.get("w", ""))) if wv is Dictionary else ""
+		var role := NetProto.str_of(pd.get("role", ""))
+		if room != "" and w != "" and role in ["from", "to"]:
+			out["paired"] = {"room": room, "game": NetProto.str_of(pd["game"]), "with": {"w": w,
+				"n": NetProto.clean_text(NetProto.str_of(wv.get("n", "")), NetProto.NAME_MAX_CHARS)},
+				"invite": NetProto.str_of(pd.get("invite", "")).left(16), "role": role}
 	if b.has("error"):
 		out["error"] = NetProto.clean_text(NetProto.str_of(b.get("error", "")), 160)
 	return out

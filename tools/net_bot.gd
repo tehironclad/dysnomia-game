@@ -57,6 +57,9 @@ extends SceneTree
 ##                          engine / the EDO step / 0), fetch the first, play the other half against it with the demo's hands
 ##                          (as fast as it can: nobody waits on a ghost), hand its half in and print the server's word.
 ##                          Its runs for two (--game=engine2|moniac2|dance2 --play) send the "variant" move to such a server.
+## The open seat (NetWatch, WP 27.3, docs/SERVER.md §8o):
+##       [--wait=engine2|moniac2|dance2|pool|…]  once in its QING, wait for a partner at that game (prints who waits here and
+##                          any pairing); with --accept it takes the pairing's invite, with --play it plays the match.
 ## It prints every event it gets ("[bot] event: …", in the feed's words) and every peer's
 ## name tag as this game would draw it ("[bot] tag: …"): the chain's LAU name for the
 ## verified wallet (read-only), the short wallet, or "guest".
@@ -111,6 +114,7 @@ func _run() -> void:
 	var growl_at := 3.0
 	var ghost := ""
 	var ghost_v := 0
+	var wait_game := ""
 	var at := Vector3.INF
 	var talk := ""
 	var talk_after := 0.0
@@ -157,6 +161,7 @@ func _run() -> void:
 			"growl": growl = v.to_lower()
 			"growl-at": growl_at = float(v)
 			"ghost": ghost = v
+			"wait": wait_game = v
 			"ghost-v": ghost_v = int(v)
 			"at":
 				var xyz := v.split(",")
@@ -213,6 +218,18 @@ func _run() -> void:
 		_growl_bot.call_deferred(growl, growl_at, at)
 	if ghost != "":
 		_ghost_bot.call_deferred(ghost, ghost_v)
+	if wait_game != "":
+		c.watch_update.connect(func(d):
+			if d.has("open"):
+				print("[bot] open seats in %s: %s" % [NetProto.short_wallet(String(d["open"]["room"])), str((d["open"]["rows"] as Array).map(
+					func(r): return "%s at %s" % [NetProto.short_wallet(String(r["w"])), r["game"]]))])
+			if d.has("paired"):
+				print("[bot] paired (%s) with %s at %s, invite %s" % [d["paired"]["role"], NetProto.short_wallet(String(d["paired"]["with"]["w"])),
+					d["paired"]["game"], d["paired"]["invite"]])
+			if d.has("error"):
+				print("[bot] watch error: ", d["error"]))
+		await create_timer(1.0).timeout
+		print("[bot] waits for a partner at %s: %s" % [wait_game, "sent" if c.send_watch("queue", {"room": qing, "game": wait_game}) else "not sent"])
 	if tg_say != "":
 		c.tg_status.connect(func(d): print("[bot] telegram %s: %s" % [d["what"], "ok" if d["ok"] else d["error"]]))
 		c.tg_line.connect(func(l): print("[bot] telegram line: %s: %s" % [NetTg.speaker(l), l["text"]]))

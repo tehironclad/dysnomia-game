@@ -335,6 +335,38 @@ func _watch_first(id: String) -> void:
 		Invites.add_note("refused", "Couldn't watch #%s: %s" % [id, why], id)
 
 
+## WP 27.3: "/wait" = who waits here and where you wait; "/wait <game>" = wait there (or join who waits); "/wait stop".
+func run_wait(arg: String) -> String:
+	var here := String(GameManager.territory_address).to_lower()
+	if here == "":
+		return "The open seat is a town's: go to a territory first."
+	var mine: Array = Invites.waiting_games(here)
+	if arg == "" or arg == "?":
+		var lines: Array = []
+		for r in Invites.open_seats.get(here, []):
+			lines.append(NetWatch.open_words(r, "you" if String(r["w"]) == Invites.me() else Invites.name_of(String(r["w"]))))
+		if lines.is_empty():
+			lines.append("Nobody waits for a partner here now." if Invites.open_seat_here() else "—  this game server doesn't pair players at a free table.")
+		lines.append("/wait pool | cards | bars | ssang | dust | engine | moniac | dance: wait for a partner there (or join who waits); /wait stop.")
+		return "\n".join(lines)
+	if arg == "stop" or arg == "off":
+		if mine.is_empty():
+			return "You aren't waiting anywhere here."
+		for g in mine:
+			Invites.stop_waiting(here, g)
+		return "You stopped waiting (%s)." % ", ".join(mine.map(func(g): return NetWatch.game_words(g)))
+	var game := NetWatch.game_of_word(arg)
+	if game == "":
+		return "Wait for which game? pool, cards, bars, ssang, dust, engine, moniac or dance."
+	var them: Array = Invites.open_at(here, game).filter(func(r): return String(r["w"]) != Invites.me())
+	var why := Invites.wait_for_partner(here, game)
+	if why != "":
+		return why
+	if not them.is_empty():
+		return "Joining %s at %s: the table opens for you both." % [Invites.name_of(String(them[0]["w"])), NetWatch.game_words(game)]
+	return "You wait for a partner at %s. Anyone in this town sees it; when someone joins, the game opens for you both (/wait stop)." % NetWatch.game_words(game)
+
+
 func run_verb(text: String) -> String:
 	text = text.strip_edges()
 	if text.begins_with(">"):  # "> take fornax from lau" is the same verb as "/take fornax from lau"
@@ -393,6 +425,8 @@ func run_verb(text: String) -> String:
 			return "No Ssang match is being played here right now (asked the game server again: try /watch in a moment, or /ladder)."
 		_watch_first.call_deferred(String(rows[0]["id"]))
 		return "Watching #%s…" % rows[0]["id"]
+	if said == "/wait" or said.begins_with("/wait "):  # WP 27.3: the open seat: wait for a partner at a game here
+		return run_wait(said.substr(5).strip_edges())
 	if said == "/ladder":  # WP 23.5: this season's Ssang ladder (the game server's), anywhere
 		SsangLadderPanel.open_for.call_deferred(get_tree())
 		return ""

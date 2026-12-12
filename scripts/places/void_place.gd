@@ -103,6 +103,9 @@ func _ready() -> void:
 		Vector2(2.7, 2.2))
 	PairBoard.hang(machine, "moniac2", 0, "", Vector3(3.3, AntikytheraMachine.DECK_Y + 1.0, 3.4),
 		Vector3(0.0, AntikytheraMachine.DECK_Y + 2.3, 9.0), Vector2(2.2, 1.7))
+	# WP 27.3: who waits for a partner on the floor (the second dancer's place) and on the deck.
+	OpenSeatMark.place(court_floor, "dance2", Vector3(CourtFloor.stand_x(1, 2), court_floor.floor_y, CourtFloor.STAND_Z))
+	OpenSeatMark.place(machine, "moniac2", Vector3(-1.6, AntikytheraMachine.DECK_Y, 6.2))
 	_build_descent()
 	Session.changed.connect(_wind_court)
 	_wind_court()

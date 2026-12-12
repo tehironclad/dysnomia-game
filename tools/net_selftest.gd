@@ -203,6 +203,7 @@ func _run() -> void:
 	await _songs(a, b, g)
 	await _dj(a, b, g)
 	await _ghosts(a, b, g)
+	await _open_seat(a, b, g)
 	var b_in0: int = b.counters["state_bytes_in"]
 	var a_out0: int = a.counters["state_bytes_out"]
 	var t0 := Time.get_ticks_msec()
@@ -911,6 +912,55 @@ func _ghosts(a: Node, b: Node, g: Node) -> void:
 	a.ghost_list.disconnect(cbs[0])
 	a.ghost_got.disconnect(cbs[1])
 	a.ghost_result.disconnect(cbs[2])
+
+
+## The open seat (WP 27.3): a line at a table with no live game is waiting for a partner; everyone in the QING hears it;
+## a second player in the line pairs the two with an ordinary invite from the first; a guest can't wait.
+func _open_seat(a: Node, b: Node, g: Node) -> void:
+	ok(a.features.has("open_seat"), "the welcome lists the open seat")
+	var got := {"a": [], "b": [], "g": []}
+	var inv := {"a": [], "b": []}
+	var cbs := [func(d): got["a"].append(d), func(d): got["b"].append(d), func(d): got["g"].append(d)]
+	var icb := [func(i): inv["a"].append(i), func(i): inv["b"].append(i)]
+	a.watch_update.connect(cbs[0])
+	b.watch_update.connect(cbs[1])
+	g.watch_update.connect(cbs[2])
+	a.invite_update.connect(icb[0])
+	b.invite_update.connect(icb[1])
+	var open_of := func(k: String) -> Array:
+		var rows: Array = []
+		for d in got[k]:
+			if d.has("open") and d["open"]["room"] == ROOM:
+				rows = d["open"]["rows"]
+		return rows
+	a.send_watch("queue", {"room": ROOM, "game": "engine2"})
+	ok(await wait_until(func(): return open_of.call("b").size() == 1, 3.0), "B, in the QING, hears that A waits for a partner")
+	ok(not open_of.call("b").is_empty() and open_of.call("b")[0]["w"] == a.wallet and open_of.call("b")[0]["game"] == "engine2",
+		"…at the engine house, by A's verified wallet: %s" % str(open_of.call("b")))
+	ok(await wait_until(func(): return open_of.call("g").size() == 1, 3.0), "a guest in the room sees it too")
+	ok(not g.send_watch("queue", {"room": ROOM, "game": "engine2"}), "a guest's game doesn't ask to wait")
+	g._send(NetWatch.msg("queue", {"room": ROOM, "game": "engine2"}))  # past the client's own check
+	ok(await wait_until(func(): return got["g"].any(func(d): return String(d.get("error", "")).begins_with("Sign in")), 3.0),
+		"a guest can't wait for a partner (sign in)")
+	b.send_watch("queue", {"room": ROOM, "game": "engine2"})
+	ok(await wait_until(func(): return got["a"].any(func(d): return d.has("paired")) and got["b"].any(func(d): return d.has("paired")), 3.0),
+		"B joins the line: the open seat pairs them")
+	var pa: Dictionary = got["a"].filter(func(d): return d.has("paired")).back()["paired"] if got["a"].any(func(d): return d.has("paired")) else {}
+	var pb: Dictionary = got["b"].filter(func(d): return d.has("paired")).back()["paired"] if got["b"].any(func(d): return d.has("paired")) else {}
+	ok(pa.get("role", "") == "from" and pa.get("with", {}).get("w", "") == b.wallet and pb.get("role", "") == "to"
+		and pb.get("with", {}).get("w", "") == a.wallet, "A asked, B to answer: %s / %s" % [str(pa), str(pb)])
+	var is_it := func(i: Dictionary) -> bool:
+		return i["from"] == a.wallet and i["to"] == b.wallet and i["game"] == "engine2" and i["state"] == "pending" and String(i["stake"]) == ""
+	ok(await wait_until(func(): return inv["b"].any(is_it), 3.0), "an ordinary invite from A to B, no stake, pending: B's to accept")
+	ok(await wait_until(func(): return open_of.call("b").is_empty(), 3.0), "nobody waits any more")
+	var iid := String(pb.get("invite", ""))
+	b.answer_invite(iid, "decline")
+	await wait_s(0.4)
+	a.watch_update.disconnect(cbs[0])
+	b.watch_update.disconnect(cbs[1])
+	g.watch_update.disconnect(cbs[2])
+	a.invite_update.disconnect(icb[0])
+	b.invite_update.disconnect(icb[1])
 
 
 ## Song requests (NetJukebox): a signed-in player's request reaches the room as words, a

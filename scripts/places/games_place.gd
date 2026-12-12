@@ -683,8 +683,19 @@ var _pending_watch := {}     ## {kind, id, until}: sit down once the watched gam
 func _table_words(kind: String, idle: String) -> String:
 	var row := _watchable(kind)
 	if row.is_empty():
-		return idle
+		return idle + open_hint(kind)
 	return NetWatch.watch_words(row, [Invites.name_of(row["players"][0]), Invites.name_of(row["players"][1])])
+
+
+## WP 27.3: " · Ann waits for a partner: /wait pool" (or that you wait) at a table with no live game; "" otherwise.
+func open_hint(kind: String) -> String:
+	var rows: Array = Invites.open_at(qing, kind)
+	if rows.is_empty():
+		return ""
+	var word: String = {"pool": "pool", "cards": "cards", "bars": "bars", "ssang": "ssang"}.get(kind, kind)
+	if String(rows[0]["w"]) == Invites.me():
+		return "  ·  you wait for a partner here (/wait stop)"
+	return "  ·  %s waits for a partner: /wait %s" % [Invites.name_of(String(rows[0]["w"])), word]
 
 
 func _watchable(kind: String) -> Dictionary:

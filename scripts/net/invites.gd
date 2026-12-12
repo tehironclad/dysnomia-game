@@ -22,6 +22,7 @@ signal match_changed(id: String)
 signal online_changed
 signal ssang_keys(id: String)  ## the other player's Ssang keys came for match `id` (WP 23.4): ssang_take(id)
 signal tables_changed(room: String)  ## NetWatch: a QING's live tables, or your place in a line, changed
+signal open_changed(room: String)    ## WP 27.3: who waits for a partner in a QING changed (open_seats)
 
 const AUTO_TAKE_S := 120     # a game opened this recently takes both players to the table
 const CHECK_FIRST_S := 30.0  # wager checks: every 30 s for 10 minutes, then every 2 minutes
@@ -42,6 +43,8 @@ var tables := {}             # room → [{id, game, names, players, moves, watch
 var watching := ""           # the game you watch ("" none); its NetMatch is in `matches` like your own
 var lines := {}              # "room|game" → {names, you}
 var watch_error := ""        # the server's last word on a watch or a line ("" none)
+var open_seats := {}         # WP 27.3: room → [{game, w, n, age_s}]: who waits for a partner there (the server's word)
+var _joined_open := {}       # WP 27.3: "room|game" → true: you asked to wait there (a pairing's invite to you is accepted)
 const ONLINE_POLL_S := 30.0  # who is online, asked again this often while signed in (the feed's header)
 var _online_at := -1000000
 
@@ -959,6 +962,53 @@ func line_place(room: String, game: String) -> int:
 	return int(lines.get(NetWatch.key(room, game), {}).get("you", 0))
 
 
+# --- The open seat (WP 27.3) ------------------------------------------------------------------------------------
+
+## True when this server pairs players waiting at a free table.
+func open_seat_here() -> bool:
+	var c := _watch_client()
+	return c != null and c.features.has("open_seat")
+
+
+## Who waits for a partner at `room`'s `game` (the server's word; wallets verified), first first.
+func open_at(room: String, game: String) -> Array:
+	return (open_seats.get(room.to_lower(), []) as Array).filter(func(r): return String(r["game"]) == game)
+
+
+## Wait at `room`'s `game` for a partner (or join whoever waits: the server pairs the first two). "" or why not.
+func wait_for_partner(room: String, game: String) -> String:
+	var c := _watch_client()
+	if c == null or not c.features.has("open_seat"):
+		return "This game server doesn't pair players at a free table yet."
+	if c.wallet == "":
+		return "Sign in to wait for a partner (F2 · Online): invites are between wallets."
+	if line_place(room, game) > 0:
+		return ""
+	watch_error = ""
+	_joined_open[NetWatch.key(room, game)] = true
+	c.send_watch("queue", {"room": room.to_lower(), "game": game})
+	return ""
+
+
+## Out of the line at `room`'s `game`. "" or why not.
+func stop_waiting(room: String, game: String) -> String:
+	var c := _watch_client()
+	if c == null or line_place(room, game) <= 0:
+		return "You aren't waiting there."
+	_joined_open.erase(NetWatch.key(room, game))
+	c.send_watch("unqueue", {"room": room.to_lower(), "game": game})
+	return ""
+
+
+## The games you wait at in `room` (open seats or the next line).
+func waiting_games(room: String) -> Array:
+	var out: Array = []
+	for k in lines.keys():
+		if String(k).get_slice("|", 0) == room.to_lower():
+			out.append(String(k).get_slice("|", 1))
+	return out
+
+
 ## Into the line for the table, or out of it. "" or why not.
 func toggle_line(room: String, game: String) -> String:
 	var c := _watch_client()
@@ -989,6 +1039,26 @@ func _on_watch(d: Dictionary) -> void:
 	if d.has("error"):
 		watch_error = String(d["error"])
 		tables_changed.emit("")
+	if d.has("open"):  # WP 27.3
+		var op: Dictionary = d["open"]
+		open_seats[String(op["room"])] = op["rows"]
+		open_changed.emit(String(op["room"]))
+	if d.has("paired"):  # WP 27.3: the open seat paired you (an ordinary invite from the one who waited first)
+		var pd: Dictionary = d["paired"]
+		var k := NetWatch.key(pd["room"], pd["game"])
+		var who := _who(String(pd["with"]["w"]), String(pd["with"]["n"]))
+		if String(pd["role"]) == "to":
+			if _joined_open.has(k) and String(pd["invite"]) != "":
+				answer(String(pd["invite"]), "accept")  # you asked to play there: joining was your yes
+				_note("seat", "The open seat: %s was waiting at %s at %s. You joined: the table opens for you both." % [who,
+					NetWatch.game_words(pd["game"]), place_name(pd["room"])], String(pd["invite"]), String(pd["game"]), false)
+			else:
+				_note("seat", "The open seat: %s waits for you at %s at %s: accept their invite to play." % [who,
+					NetWatch.game_words(pd["game"]), place_name(pd["room"])], String(pd["invite"]), String(pd["game"]), false)
+		else:
+			_note("seat", "The open seat: %s joined you at %s at %s. The table opens when their game accepts." % [who,
+				NetWatch.game_words(pd["game"]), place_name(pd["room"])], String(pd["invite"]), String(pd["game"]), false)
+		_joined_open.erase(k)
 	if d.has("offer"):
 		var o: Dictionary = d["offer"]
 		var who: Array = []

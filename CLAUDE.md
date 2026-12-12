@@ -633,6 +633,11 @@
   one row a pair, top 10; boards `pair:<game>.<v>:<season>` over `C_LB_TOP`, feature "pairs", event "pair_record"); the server's
   season = `Season.index` of its own head read (`season_now`; none = nothing kept); `PairBoard` on the walls (engine house,
   dance floor, MONIAC deck; group "pair_board"). Shot `--pair-boards` (with `--net-url`) in those places.
+  The open seat (WP 27.3, LEARNINGS §166, SERVER.md §8o): NetWatch's line at a table with no live game pairs its first two
+  (`pair_free`: an ordinary invite first → second, no stake; S_WATCH `paired`; the joiner's game accepts) and `open_rows` go to
+  everyone in the QING (S_WATCH `open`, also with "tables"); feature "open_seat". `Invites.open_seats/open_at/wait_for_partner/
+  stop_waiting`; `/wait [game|stop]`; `GhostPartner.choose` = "ALONE OR FOR TWO?"; `OpenSeatMark` at the three co-op places;
+  `GamesPlace.open_hint`. Bot `--wait=<game> [--accept] [--play]`.
 - Keeping lamps (WP 23.2, LEARNINGS §144): `KeepingLamps` (pure: eight acts, each lit by the block of your last one; lit ≤ 1 day,
   warm ≤ 3, fading ≤ 7, embers; cold = read and none; "—" unread; no penalty) + `KeepingRead` (≈ 30 days of your YUE mints, CHOA
   Transfers to your YUE + their receipts, Fornax/AFFECTION from you; a Beat, the journey and the book from this computer) →

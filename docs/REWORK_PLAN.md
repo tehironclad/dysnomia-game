@@ -567,7 +567,7 @@ P23 [ ] 23.1 [x] 23.2 [x] 23.3 [x] 23.4 [x] 23.5 [x] 23.6 [x] 23.7 [ ]   (2026-1
 P24 [ ] 24.1 [x]   (2026-12-11; raising a town together: the town motive with company)
 P25 [ ] 25.1 [x] 25.2 [x]   (2026-12-11; her tools, played: the owner asked to shift towards hers)
 P26 [x] 26.1 [x] 26.2 [x] 26.3 [x] 26.4 [x] 26.5 [x] 26.6 [x] 26.7 [x] 26.8 [x] 26.9 [x]   (2026-12-11; the panel games become places people play together: the owner's call)
-P27 [ ] 27.1 [x] 27.2 [x] 27.3 [ ] 27.4 [ ] 27.5 [ ] 27.6 [ ]   (proposed 2026-12-12; someone to play with, any time: 0 players online when measured)
+P27 [ ] 27.1 [x] 27.2 [x] 27.3 [x] 27.4 [ ] 27.5 [ ] 27.6 [ ]   (proposed 2026-12-12; someone to play with, any time: 0 players online when measured)
 MT  [x] plays minted, not spent   (2026-12-09, the user's call; LEARNINGS §115: a ticket = the wallet's AFFECTION.Upsilon(code, false), gas only)
 ```
 
@@ -1221,7 +1221,10 @@ they are games for one; with two strangers online they still don't meet. Phase 2
   each place (the engine house's work board, the deck, the floor, the stone), a feed line for a new best pair, and on the
   site (`/api/game-live`). The server's word, said so; nothing awarded on chain. *Gives:* a target for two, and names on a
   wall. M.
-- **27.3 The open seat** [ ]: at any game for two, Use with no live game of yours → "wait here for a partner" (`NetWatch`'s
+- **27.3 The open seat** [x] (2026-12-12, LEARNINGS §166: the line at a free table pairs its first two with an ordinary
+  invite, the joiner's game accepts it; who waits goes to everyone in the town; "ALONE OR FOR TWO?" at the engine house, the
+  MONIAC deck and the dance floor with marks there; `/wait <game>` for every game for two, the arcade's prompts name who
+  waits. Marks at the arcade's tables, the rig and the dust arena not done.): at any game for two, Use with no live game of yours → "wait here for a partner" (`NetWatch`'s
   line, which exists). The server pairs the first two waiting at one (room, game) with no live game there, through the
   normal invite (from the first to the second: accepting stays theirs). The waiting player shows at the place (a lit stool,
   plinth or lectern with their chain name, on every machine in the room) and can walk off; a note comes when someone joins

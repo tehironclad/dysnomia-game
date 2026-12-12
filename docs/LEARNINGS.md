@@ -5837,3 +5837,37 @@ the game shows the real fact; Maria's readings are shown only labelled as such (
   renders of the three places with `--pair-boards` showed each board reading the server ("none yet this season" on the
   MONIAC's). Shots: `screenshot.gd -- --scene=… --view=engine_room | --dance=play | --moniac=play --net-url=… --net-key=…
   --session=… --pair-boards`.
+
+## 166. The open seat (2026-12-12, WP 27.3)
+
+- **What:** at a game for two with no live game in this QING, a signed-in player can wait for a partner; anyone in the town
+  sees it; when a second player joins the wait, the game opens for both. Before this, the table's line (NetWatch, WP 15.5)
+  moved only when a game there ended, so two strangers at a free table never met. All of it is ours; nothing on chain.
+- **The rule** (`NetWatch.pair_free`, `table_free`): the line at (QING, game) with no live match there pairs its first two:
+  the server makes an ordinary invite (InviteBook.create, no stake) from the first to the second, takes both out of the line
+  and tells each (`S_WATCH paired {room, game, with, invite, role: from|to}`). The joiner's game accepts it (`Invites`
+  `_joined_open`: you asked to play there; a bot's `--accept` does the same); a pairing you didn't ask for (never, today) would
+  stay yours to accept. Then the normal match flow takes both to the table (`go_to_table`). A table's game ending with
+  nobody next for the winner pairs two still waiting (`_table_free`).
+- **Who waits, everywhere in the town:** `NetWatch.open_rows` (waiters at tables with no live game; at a busy table it is
+  the next line, as before) goes to every connection in the QING's rooms (`_open_tell`: on a wait, a stop, a pairing, a
+  match opening or ending, a waiter going offline past the grace or to another QING) and with every "tables" answer; the
+  joiner of a room gets it at once. `Invites.open_seats` → `open_changed`. Names shown are the chain's (`Invites.name_of`).
+- **Leaving:** "/wait stop", the choice's "Stop waiting…", offline past `NetEvents.OFFLINE_GRACE_S`, or joining a room of
+  another QING (`leave_other_rooms`). Walking about the town keeps your place.
+- **Where you see it:** the engine house's throttle stand, the MONIAC deck and the dance floor: Use opens "ALONE OR FOR TWO?"
+  (`GhostPartner.choose`, asking the server afresh first, ≤ 1 s): Alone · practice; "Wait here for a partner" / "Join Ann,
+  who waits for a partner here" / "Stop waiting…"; then any ghosts. `OpenSeatMark` (a lit ring and a line: "Ann waits for
+  a partner · Use: join them", "You wait for a partner here") inside the engine house's door, at the second dancer's place
+  on the floor, on the MONIAC deck. Every game for two (pool, cards, bars, ssang, dust, engine, moniac, dance): `/wait` (who
+  waits here), `/wait <game>`, `/wait stop` (`ChatFeed.run_wait`, `NetWatch.game_of_word`); the arcade's table prompts add
+  "· Ann waits for a partner: /wait pool" (`GamesPlace.open_hint`). Feature `"open_seat"` (beside "watch").
+- **Not in it:** marks at the arcade's tables, the Ssang rig and the dust arena (their prompts and `/wait` say it); counts for
+  other towns (27.4).
+- **Checked:** `tests/test_open_seat.gd` (4: the first two paired in order, a third waits on; free tables and open rows,
+  a busy table's line is no open seat, each QING its own, leaving for another QING; the messages and words; the mark's line);
+  `tools/net_selftest.gd` (219: B hears A wait, a guest sees it but can't wait, B joins → paired from/to, an ordinary
+  invite A → B with no stake, nobody waits after). Live (a local server, bots `--wait=engine2 --play` and `--wait=engine2
+  --accept --play`): paired, accepted, both drove the engine run and the server agreed it; renders of the engine house's choice
+  ("Join 0x7e5f…5bdf, who waits for a partner here") and the dance floor's mark for a bot waiting there. In a `-s` tool run
+  the client joins no room, so the shot asks "tables" (`--pair-boards`, `--ghost-shot`) to hear the open seats.
