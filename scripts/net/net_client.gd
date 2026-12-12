@@ -34,6 +34,9 @@ signal bump_received(from_id: int, target_id: int, yaw: float, level: int)  # Ne
 signal event(ev: Dictionary)                      # NetEvents.S_EVENT, cleaned (the activity feed)
 signal song_requested(wallet: String, name: String, text: String)  # NetJukebox.S_SONG, cleaned
 signal growl_heard(d: Dictionary)  # NetGrowl.S_GROWL, cleaned (WP 26.7): {id, w, lesson, p, acc, duet}
+signal ghost_list(d: Dictionary)   # NetGhost.S_GHOST_LIST, cleaned (WP 27.1): {game, v, rows}
+signal ghost_got(d: Dictionary)    # NetGhost.S_GHOST, cleaned: {ghost} with its keys, or {id, error}
+signal ghost_result(d: Dictionary) # NetGhost.S_GHOST_RUN, cleaned: {id, ok, final, why, kept, rank, ghost}
 signal dj_state(state: Dictionary)  # NetJukebox.S_DJ, cleaned (WP 15.11)
 signal party_changed(party: Dictionary)  # NetParty.S_PARTY, cleaned; {} = no party (or not one we are in)
 signal ssang_keys(body: Dictionary)  # NetSsang.S_SSANG, cleaned: the other player's keys {match, by, from, bits, h}
@@ -506,6 +509,14 @@ func _handle(m: PackedByteArray) -> void:
 			var dj := NetJukebox.clean_dj(NetProto.json_body(m))
 			if not dj.is_empty():
 				dj_state.emit(dj)
+		NetGhost.S_GHOST_LIST:
+			var gl := NetGhost.clean_list(NetProto.json_body(m))
+			if not gl.is_empty():
+				ghost_list.emit(gl)
+		NetGhost.S_GHOST:
+			ghost_got.emit(NetGhost.clean_got(NetProto.json_body(m)))
+		NetGhost.S_GHOST_RUN:
+			ghost_result.emit(NetGhost.clean_result(NetProto.json_body(m)))
 		NetGrowl.S_GROWL:
 			var gr := NetGrowl.clean(NetProto.json_body(m))
 			if not gr.is_empty():
@@ -754,6 +765,13 @@ func send_dj(op: String, p_room: String, booth: String, link: String = "", title
 
 
 ## A song request to the players in QING `p_room` (signed-in only: the server checks).
+## WP 27.1: ghost partners (NetGhost): the halves kept for a place, one of them, a run played with one.
+func send_ghost(msg: PackedByteArray) -> bool:
+	if not is_online() or not features.has("ghost"):
+		return false
+	return _send(msg)
+
+
 ## WP 26.7: your bear growls aloud in the room you stand in (NetGrowl). False when it can't go.
 func send_growl(lesson: String, p: Dictionary) -> bool:
 	if not is_online() or wallet == "" or not features.has("growl") or GrowlLessons.index_of(lesson) < 0:

@@ -758,6 +758,26 @@ Teacher's slider ranges (`clean_params`), scores it against the lesson (`GrowlLe
 itself at that player's bear (`GrowlAloud`); only numbers travel. One growl every 3 s a connection (a burst of 2).
 A duet (`NetGrowl.duet`): the room's last growl and this one are by two different wallets, the same lesson, within 5 s and
 12 m, both ≥ 92 %: the second's `duet` names the first, the room's last growl is cleared, and a room event `{"k": "duet",
-w, w2, game: lesson, score: the lower match}` goes to the feed (and to Telegram's digest). Clients re-score from the numbers
+w, w2, game: lesson, score: the lower match}` goes to the feed (not to Telegram's digest: "duet" is not in `NetTg.MOMENT_KINDS`). Clients re-score from the numbers
 and never take the server's `acc`. Bots: `net_bot.gd -- --qing=<VOID>/void --growl=snarl --growl-at=S --at=x,y,z`.
+
+## 8m. Ghost partners (for developers)
+
+`NetGhost` + `GhostBook` (WP 27.1, LEARNINGS §164), feature `"ghost"`. The server keeps halves of the runs for two that
+two players play together (engine2, moniac2, dance2) in `<data dir>/ghosts.json`.
+
+- `C_GHOST_LIST` [85] `{game, v}` → `S_GHOST_LIST` [126] `{game, v, rows}`: the 3 best and 2 newest halves of each role
+  for that game and variant (the engine / the EDO-22 step / 0), without their keys. Anyone connected may ask.
+- `C_GHOST_GET` [86] `{id}` → `S_GHOST` [127] `{ghost}` with its keys (run-length coded), or `{id, error}`.
+- `C_GHOST_RUN` [87] `{id, keys, final: [score, steps, digest, stars]}` → `S_GHOST_RUN` [128] `{id, ok, final, why, kept,
+  rank, ghost}`. Signed-in only. The server replays the ghost's half and the sender's (`GhostBook.replay`, 18–137 ms on the
+  main thread) and counts the run, keeps the new half and sends the feed event `{"k": "ghost", w, w2: the ghost's wallet,
+  game, score}` only when its replay equals `final`. One run every 20 s a connection; lists and fetches 1 a second (burst 4).
+- Runs for two leave both halves: when both machines' results agree on an engine2/moniac2/dance2 match, the server replays
+  the keys it kept for spectators with the match's "variant" move (each client sends it to a server that lists "ghost")
+  and keeps each half if the replay ends where the log's "final" moves do.
+
+Bots: `net_bot.gd -- --ghost=engine2 --ghost-v=6` (list, fetch the first, play the other half, hand it in); runs for two
+(`--game=engine2|moniac2|dance2 --play`) send the variant. Shots: `screenshot.gd -- --scene=res://scenes/territory/
+territory_v2.tscn --view=engine_room --net-url=ws://… --net-key=<test key> --session=<its wallet> --ghost-shot=choice|play`.
 

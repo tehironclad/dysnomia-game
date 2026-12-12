@@ -39,13 +39,15 @@ const GAMES := {
 	"dust": {"title": "Dust Arena for two", "ops": ["final", "parents"], "door": "void", "stake": false},
 	# WP 26.3b: the engine house for two in the territory itself (door ""): player 0 drives (throttle), player 1 stokes
 	# (inflow, bypass); keys over NetSsang. "final" = [work mJ, steps, input digest (−1 = drifted), stars]: one run, shared.
-	"engine2": {"title": "Engine house for two", "ops": ["final"], "door": "", "stake": false},
+	"engine2": {"title": "Engine house for two", "ops": ["final", "variant"], "door": "", "stake": false},
 	# WP 26.4: the MONIAC on the Void's deck: player 0 holds the valves out of income (savings, tax), player 1 the two that
 	# return it (interest, spending); keys over NetSsang. "final" = [score, steps, input digest (−1 = drifted), stars].
-	"moniac2": {"title": "MONIAC for two", "ops": ["final"], "door": "void", "stake": false},
+	"moniac2": {"title": "MONIAC for two", "ops": ["final", "variant"], "door": "void", "stake": false},
 	# WP 26.5: the Court's dance floor in the Void: player 0 strikes the two left lanes, player 1 the two right; keys over
 	# NetSsang, each strike judged at the time it was pressed. "final" = [points, steps, input digest (−1 = drifted), stars].
-	"dance2": {"title": "Court dance for two", "ops": ["final"], "door": "void", "stake": false},
+	"dance2": {"title": "Court dance for two", "ops": ["final", "variant"], "door": "void", "stake": false},
+	# WP 27.1: "variant" = [the engine / EDO step / 0] the run plays, sent only to a server that lists "ghost": the server
+	# replays an agreed run's kept keys with it and keeps each half as a ghost partner (GhostBook).
 }
 ## Moves every game takes: sit (I'm at the table), the stake confirmations,
 ## concede, and claim (the waiting player claims a game idle for NetMatch.IDLE_CLAIM_MS).

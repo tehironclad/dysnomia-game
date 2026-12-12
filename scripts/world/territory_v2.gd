@@ -477,7 +477,7 @@ func _ready() -> void:
 			return engine_room(p))
 	# WP 26.3: inside the house, between the throttle stand and the inflow wheel: run the engine (practice).
 	her_spots.add("engine_stand", engine_house.stand_spot(), 2.2, "run the %s (practice; a paid run at the desk by the door)" % String(EngineSim.ENGINES[engine_house.engine_i].name),
-		func(): return her_spots.spots.filter(func(sp): return sp.id == "engine_practice")[0].open.call())
+		func(): return _engine_stand())
 	if Invites.take_seat(String(territory["address"])) == "engine2":  # WP 26.3b: arrived for a run for two
 		get_tree().create_timer(2.0).timeout.connect(engine_for_invite)
 	# Nym on the plaza (WP 26.8): Use before the sign answers the round (the Nym panel; the line goes through the chat bar).
@@ -1646,6 +1646,23 @@ func engine_for_invite() -> void:
 	r.hide_layers = [hud] if hud is CanvasLayer else []
 	print("[Engine] your run for two: the engine house opens")
 	her_spots.show_panel(r)
+
+
+## WP 26.3 / 27.1: Use at the throttle stand: practice, or (with ghosts kept by the game server for this engine) a choice
+## of practice or a run with a ghost partner. null = the choice is open (it shows the run itself).
+func _engine_stand() -> CanvasLayer:
+	var practice := func() -> CanvasLayer: return her_spots.spots.filter(func(sp): return sp.id == "engine_practice")[0].open.call()
+	if not Net.ghosts_here():
+		return practice.call()
+	GhostPartner.choose(self, "engine2", engine_house.engine_i, "The engine house",
+		func(): her_spots.show_panel(practice.call()),
+		func(g: Dictionary):
+			var r := EngineRoomPlay.new()
+			r.house = engine_house
+			r.ghost = g
+			r.hide_layers = [hud] if hud is CanvasLayer else []
+			her_spots.show_panel(r))
+	return null
 
 
 ## WP 26.3: a run of the engine (practice or paid, an EnginePanel) played inside its house, the camera within.

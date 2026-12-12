@@ -314,6 +314,10 @@ static func moment(ev: Dictionary, ctx: Dictionary = {}) -> String:
 				" ✓" if NetProto.flag_of(ev.get("verified", false)) else ""]
 		"join":
 			return "%s is on the way to join %s at %s" % [a, who.call(w2), where.call(room)]
+		"ghost":  # WP 27.1
+			if w2 == "":
+				return ""
+			return "%s played %s with %s's ghost" % [a, GhostBook.TITLES.get(String(ev.get("game", "")), "a game for two"), who.call(w2)]
 		"duet":  # WP 26.7
 			if w2 == "":
 				return ""

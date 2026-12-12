@@ -5755,3 +5755,50 @@ the game shows the real fact; Maria's readings are shown only labelled as such (
   with bars (the practice shot above draws real ones). A tool script may not name `BarsSeat` (it uses autoloads): call it
   through the instance.
 
+## 164. Ghost partners (2026-12-12, WP 27.1)
+
+- **Why:** measured 2026-12-12 06:03 UTC, the public game server had 0 players online. The three games two players play
+  TOGETHER (the engine house: driver + stoker; the MONIAC deck: income + return; the Court's dance floor: left + right lanes)
+  could only be played with an invite to a wallet you know. A ghost is one player's half of a finished run, kept by the game
+  server: a later player plays the other half live against it, from the same seed. It plays what it played and does not see
+  you (a recording, said so on the choice and the badge). Ours: the keeping, the ghosts, the words. The games are as before.
+- **Why it works:** those runs are deterministic. One run = its seed (the match id, `seed_of`) + both players' keys a step
+  (`SsangLockstep.bits`, 0…31). `GhostBook.replay(game, seed, variant, keys0, keys1)` plays both halves headless (player
+  −1) and returns the "final" arguments [score, steps, input digest, stars]. A half shorter than the run goes on with no keys
+  (`pad`), alike everywhere. Measured: the server's replay ends exactly where the two live machines ended, for all three
+  games (`tests/test_ghost_partners.gd`); a replay costs 18 ms (engine), 52 ms (MONIAC), 137 ms (dance).
+- **The variant:** the engine house's engine (`EngineSim.engine_for(yi)`, the territory's) and the dance's EDO-22 step
+  (`GhostBook.dance_variant(edo)`: unread = 5, as BearDance plays it) change the run; the MONIAC has none (0). Live runs send
+  a new move, "variant" [v] (`InviteBook` ops of engine2/moniac2/dance2; NetMatch keeps `variants`), only to a server that
+  lists the feature `"ghost"` (an older server strikes an unknown move). Ghosts are offered per (game, variant): a ghost of
+  another engine is never offered at this house.
+- **Keys as text:** one `SsangLockstep.DIGITS` character a step, run-length coded: a run of 2+ carries its length in capitals,
+  base 26 (A = 0): "0BA" = 26 steps of no key. A half: 4–300 characters measured (`KEYS_MAX` 9,000, `MAX_STEPS` 9,000 =
+  150 s). `decode` refuses junk, counts of one, four capitals, a key in the first `DELAY` steps (nobody could have pressed it).
+- **Where halves come from:** (1) a live run for two both machines agreed on: the server already keeps both players' keys for
+  spectators (`NetSsang.keep`); `_ghosts_from_pair` reads the log's equal "final" and "variant" moves, replays the keys and
+  keeps both halves only if its replay equals the agreed end (no variant from both = older clients = nothing kept, logged);
+  (2) a run with a ghost (`C_GHOST_RUN`): the player's half, the ghost's id and the machine's end; the server replays and
+  keeps the new half only if its replay equals that end (never the machine's word). Signed-in players only (a guest's run is
+  answered "Sign in…"); one handed in every 20 s a connection.
+- **Kept** (`GhostBook`, `ghosts.json` in the server's data dir, saved with the boards): per (game, variant, role) the 5 best
+  (one a wallet) and the 5 newest; 1,200 in all. Offered: the 3 best + 2 newest a role. `plays` counts plays with a half.
+- **At the places** (`GhostPartner.choose`): Use at the engine house's throttle stand (`territory_v2._engine_stand`), the
+  MONIAC deck (`void_place.use_moniac`) and the dance floor (`use_dance`, the Court's desk too) asks the server (≤ 2.5 s);
+  with halves kept, a `TicketChoice` (Alone · practice, then "Stoke with X's ghost · 7,577 mJ ★★★ · 7 min ago" and where it
+  came from); with none, no server or a tool run, practice at once as before. A pick fetches the keys (`C_GHOST_GET`) and the
+  place's play (`EngineRoomPlay`/`MoniacRoomPlay`/`DanceFloorPlay` with `ghost`) runs `GhostBook.ghost_run`: the ghost's whole
+  half is the other player's bits before the start, so nothing ever waits. At the end `GhostPartner.hand_in` sends your half;
+  the strip says the server's word ("replayed by the game server ✓ · your half is kept (#3 among the best here)").
+- **Names:** the chain's for the wallet (`Net.names`) for the ghost and the one it played with (`with_n`), never the
+  server's claimed names. The feed's "ghost" event (signed-in): "Cy played the engine house with your ghost: 7,577 mJ"
+  (`NetTg` has its words, but the kind is not in `NetTg.MOMENT_KINDS`: the Telegram digest doesn't post it). `HerGameSpots.open_spot` now accepts a spot that returns null (it asked first and shows its run later).
+- **Not in it:** the Dust Arena (a duel whose parents are two of the Void board's chain lines and whose sides come from a block
+  hash): its ghosts would have to carry those; Ssang for two (its ladder counts live matches only).
+- **Checked:** `tests/test_ghost_partners.gd` (8: the codec, refused halves, the replay = the run ×3, a run with a ghost and a
+  short ghost, the book's keeping, clean_ghost, messages, the variant move); `tools/net_selftest.gd` (205 checks: list, fetch,
+  a claimed end refused and nothing kept, the run kept, `plays`, the feed, a guest refused). Live (a local server): two bots
+  played the engine house for two (engine 6), the server kept both halves ("kept true rank 1" ×2); a third bot played the
+  stoker against Ann's half: the server's replay agreed ([7577, 3600, 1305, 3]) and kept its half; the feed told the others.
+  The game client (`screenshot.gd --view=engine_room --ghost-shot=choice|play --net-url=… --net-key=… --session=…`) showed the
+  choice (four halves) and played the stoker with a ghost; the server kept its half at #3.

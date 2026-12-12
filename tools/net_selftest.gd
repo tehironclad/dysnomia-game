@@ -202,6 +202,7 @@ func _run() -> void:
 	await _events(url, a, b, g)
 	await _songs(a, b, g)
 	await _dj(a, b, g)
+	await _ghosts(a, b, g)
 	var b_in0: int = b.counters["state_bytes_in"]
 	var a_out0: int = a.counters["state_bytes_out"]
 	var t0 := Time.get_ticks_msec()
@@ -824,6 +825,69 @@ class GameServerLimits:
 
 
 ## The activity feed's events (NetEvents) over the server.
+## Ghost partners (WP 27.1, NetGhost): a half kept on the server is listed and fetched by anyone; a signed-in player's
+## run against it is replayed and kept only when the replay agrees; a guest's is not kept; the feed says so.
+func _ghosts(a: Node, b: Node, g: Node) -> void:
+	ok(a.features.has("ghost"), "the welcome lists the ghost feature")
+	if server == null:
+		return
+	var gb = load("res://scripts/net/ghost_book.gd")
+	var pair := [gb.make_run("moniac2", "nselftst", 0, 0), gb.make_run("moniac2", "nselftst", 1, 0)]
+	while not (pair[0].finished and pair[1].finished):
+		for i in 2:
+			pair[i].tick(1.0 / 60.0, pair[i].demo_code, func(body):
+				var d: Dictionary = body.duplicate()
+				d["match"] = "nselftst"
+				d["by"] = i
+				pair[1 - i].receive(d))
+	server.ghosts.add({"id": "gselftst", "game": "moniac2", "v": 0, "role": 0, "seed": "nselftst", "w": b.wallet, "n": "B",
+		"keys": gb.encode(gb.my_half(pair[0])), "score": int(pair[0].final_args[0]), "stars": 1, "at": 1000, "src": "pair"})
+	var got := {"list": [], "ghost": [], "result": []}
+	var cbs := [func(d): got["list"].append(d), func(d): got["ghost"].append(d), func(d): got["result"].append(d)]
+	a.ghost_list.connect(cbs[0])
+	a.ghost_got.connect(cbs[1])
+	a.ghost_result.connect(cbs[2])
+	ok(a.send_ghost(NetGhost.list_msg("moniac2", 0)), "A asks for the MONIAC's ghosts")
+	ok(await wait_until(func(): return not got["list"].is_empty(), 3.0), "…and gets the list")
+	var rows: Array = got["list"][0]["rows"] if not got["list"].is_empty() else []
+	ok(rows.size() == 1 and rows[0]["id"] == "gselftst" and not rows[0].has("keys"), "one half, listed without its keys: %s" % str(rows))
+	a.send_ghost(NetGhost.get_msg("gselftst"))
+	ok(await wait_until(func(): return not got["ghost"].is_empty(), 3.0), "A fetches it")
+	var gh: Dictionary = got["ghost"][0].get("ghost", {}) if not got["ghost"].is_empty() else {}
+	ok(gh.has("keys") and gb.decode(gh["keys"]) == gb.my_half(pair[0]), "with its keys, as kept")
+	var run = gb.ghost_run(gh)
+	while not run.finished:
+		run.tick(1.0 / 60.0, run.demo_code, func(_b): pass)
+	var bad: Array = run.final_args.duplicate()
+	bad[0] = int(bad[0]) + 100
+	a.send_ghost(NetGhost.run_msg("gselftst", gb.encode(gb.my_half(run)), bad))
+	ok(await wait_until(func(): return not got["result"].is_empty(), 4.0), "a run with a claimed end is answered")
+	ok(not got["result"].is_empty() and not got["result"][0]["ok"] and server.ghosts.ghosts.size() == 1,
+		"an end the server's replay doesn't reach is not counted, and nothing is kept: %s" % str(got["result"]))
+	var b_ev0 := got_ev("B", "ghost").size()
+	server._peers[a.my_id].b_ghost_run = TokenBucket.new(NetGhost.RUN_RATE, NetGhost.RUN_BURST)
+	a.send_ghost(NetGhost.run_msg("gselftst", gb.encode(gb.my_half(run)), run.final_args))
+	ok(await wait_until(func(): return got["result"].size() >= 2, 4.0), "the run as played is answered")
+	var r: Dictionary = got["result"][1] if got["result"].size() >= 2 else {}
+	ok(r.get("ok", false) and String(r.get("kept", "")) != "" and r.get("final", []) == run.final_args,
+		"replayed by the server, ending where A's machine did; A's half kept: %s" % str(r))
+	var kept: Dictionary = server.ghosts.get_ghost(String(r.get("kept", "")))
+	ok(not kept.is_empty() and kept["w"] == a.wallet and int(kept["role"]) == 1 and kept["src"] == "ghost" and kept["with"] == b.wallet,
+		"A's half: its wallet, the other role, from a run with B's ghost")
+	ok(int(server.ghosts.get_ghost("gselftst").get("plays", 0)) == 1, "B's half was played with once")
+	ok(await wait_until(func(): return got_ev("B", "ghost").size() > b_ev0, 3.0), "the feed tells B that A played with its ghost")
+	var gr := []
+	g.ghost_result.connect(func(d): gr.append(d))
+	g._send(NetGhost.run_msg("gselftst", gb.encode(gb.my_half(run)), run.final_args))
+	ok(await wait_until(func(): return not gr.is_empty(), 3.0) and not gr[0]["ok"] and String(gr[0]["why"]).begins_with("Sign in"),
+		"a guest's run is not kept (sign in): %s" % str(gr))
+	ok(server.ghosts.ghosts.size() == 2, "two halves kept in all")
+	server.ghosts.ghosts.clear()
+	a.ghost_list.disconnect(cbs[0])
+	a.ghost_got.disconnect(cbs[1])
+	a.ghost_result.disconnect(cbs[2])
+
+
 ## Song requests (NetJukebox): a signed-in player's request reaches the room as words, a
 ## guest's is dropped, a malformed one is a strike, and a second one inside 30 s is throttled.
 func _songs(a: Node, b: Node, g: Node) -> void:

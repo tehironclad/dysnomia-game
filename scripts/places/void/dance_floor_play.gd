@@ -15,6 +15,8 @@ var panel: BearPanel
 var hide_layers: Array = []
 var seat: TableSeat
 var match_id := ""
+var ghost: Dictionary = {}  ## WP 27.1: a dance with a ghost partner (GhostPartner: its half is the other dancer's strikes)
+var gp: GhostPartner
 var edo = null
 var run: DanceNetRun
 var me := -1
@@ -32,7 +34,7 @@ func _ready() -> void:
 	seat = TableSeat.new()
 	seat.name = "DanceSeat"
 	floor3.add_child(seat)
-	if match_id != "":
+	if match_id != "" or not ghost.is_empty():
 		_start_net()
 		return
 	panel.compact = true
@@ -50,13 +52,21 @@ func _ready() -> void:
 
 
 func _start_net() -> void:
-	var m := Invites.match_dict(match_id)
-	me = (m.get("players", []) as Array).find(Invites.me())
-	if m.is_empty():
-		me = 0  # a tool's preview (PREVIEW: no match, nothing sent)
+	var m := {}
+	if not ghost.is_empty():
+		gp = GhostPartner.new(ghost)
+		run = gp.run
+		me = run.me
 	else:
-		Invites.sat_down(match_id)
-	run = DanceNetRun.new(match_id, me, edo)
+		m = Invites.match_dict(match_id)
+		me = (m.get("players", []) as Array).find(Invites.me())
+		if m.is_empty():
+			me = 0  # a tool's preview (PREVIEW: no match, nothing sent)
+		else:
+			Invites.sat_down(match_id)
+			if get_node_or_null("/root/Net") and Net.ghosts_here():
+				Invites.send_move(match_id, "variant", [GhostBook.dance_variant(edo)])  # WP 27.1: for the server's replay
+		run = DanceNetRun.new(match_id, me, edo)
 	var box := PanelContainer.new()
 	box.theme = DeepFieldTheme.get_theme()
 	var sb := DeepFieldTheme.panel_style(Color("#ef4444"))
@@ -85,9 +95,13 @@ func _start_net() -> void:
 	var them := Invites.display(String(m["players"][1 - me])) if me >= 0 and not m.is_empty() else "the other dancer"
 	seat.title.text = "THE COURT'S DANCE FLOOR FOR TWO"
 	seat.enter(floor3.view(), 62.0, null, hide_layers)
-	seat.set_badge(("PREVIEW · the demo's feet on both sides, nothing sent" if m.is_empty() else "LIVE DANCE #%s" % match_id) +
-		" · you strike the %s lanes, %s the %s · one song, one score together" % ["left" if me == 0 else "right", them,
-		"right" if me == 0 else "left"], true)
+	if gp:
+		seat.set_badge("WITH A GHOST · you strike the %s lanes, %s's ghost the %s · its half of a dance kept by the game server: it strikes what it struck" % [
+			"left" if me == 0 else "right", gp.who(), "right" if me == 0 else "left"], true)
+	else:
+		seat.set_badge(("PREVIEW · the demo's feet on both sides, nothing sent" if m.is_empty() else "LIVE DANCE #%s" % match_id) +
+			" · you strike the %s lanes, %s the %s · one song, one score together" % ["left" if me == 0 else "right", them,
+			"right" if me == 0 else "left"], true)
 	seat.howto.setup(_howto_net())
 	if not auto_key:
 		seat.howto.open_card(GameHowto.Mode.COUNTDOWN, 6.0)  # never waits on one player's card
@@ -100,7 +114,8 @@ func _howto_net() -> Dictionary:
 			"You strike the %s two lanes, the other dancer the %s. Right on the line is PERFECT, near it GOOD; a note let by breaks the combo for both of you." % [
 				"left" if me == 0 else "right", "right" if me == 0 else "left"],
 			"Each strike counts at the moment you pressed it, whatever the network's delay.",
-			"Both machines dance the same song from both players' strikes; both post the end, and it counts only when they agree. No stake."]),
+			"Both machines dance the same song from both players' strikes; both post the end, and it counts only when they agree. No stake." if gp == null else
+			"The other lanes are %s's ghost: a dance it once danced, struck as it struck them. At the end your half goes to the game server, which replays the dance; only if it agrees is your half kept for the next dancer." % gp.who()]),
 		"controls": _controls_net(), "verb": "wind them up", "esc": "leave (ends the dance)"}
 
 
@@ -114,7 +129,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if event.is_action_pressed("ui_cancel"):
 		get_viewport().set_input_as_handled()
-		if not run.finished:
+		if not run.finished and gp == null:
 			Invites.send_move(match_id, "concede")
 		_on_closed(0)
 		return
@@ -139,13 +154,17 @@ func _my_code() -> int:
 
 
 func _net_process(delta: float) -> void:
-	for body in Invites.ssang_take(match_id):
-		run.receive(body)
-	run.tick(delta, _my_code, func(b): Invites.ssang_send(match_id, b))
+	if gp == null:
+		for body in Invites.ssang_take(match_id):
+			run.receive(body)
+	run.tick(delta, _my_code, (func(_b): pass) if gp else func(b): Invites.ssang_send(match_id, b))
 	_show_net()
 	if run.finished and not _final_sent:
 		_final_sent = true
-		Invites.send_move(match_id, "final", run.final_args)
+		if gp:
+			gp.hand_in(get_tree())
+		else:
+			Invites.send_move(match_id, "final", run.final_args)
 
 
 func _show_net() -> void:
@@ -162,6 +181,8 @@ func _show_net() -> void:
 
 
 func _verdict() -> String:
+	if gp and run.finished:
+		return gp.verdict() + " · %s: leave" % ControlsHelp.key_of("ui_cancel")
 	if not run.finished:
 		return "%d s left" % maxi(0, int(BearDance.SONG_S - maxf(run.now(), 0.0)))
 	var m := Invites.match_dict(match_id)

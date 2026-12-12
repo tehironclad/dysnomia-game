@@ -15,6 +15,8 @@ var panel: MoniacPanel
 var hide_layers: Array = []
 var seat: TableSeat
 var match_id := ""
+var ghost: Dictionary = {}  ## WP 27.1: a run with a ghost partner (GhostPartner: its half is the other player's keys)
+var gp: GhostPartner
 var run: MoniacNetRun
 var me := -1
 var sel := 0
@@ -30,7 +32,7 @@ func _ready() -> void:
 	seat = TableSeat.new()
 	seat.name = "MoniacSeat"
 	machine.add_child(seat)
-	if match_id != "":
+	if match_id != "" or not ghost.is_empty():
 		_start_net()
 		return
 	panel.compact = true
@@ -42,13 +44,21 @@ func _ready() -> void:
 
 
 func _start_net() -> void:
-	var m := Invites.match_dict(match_id)
-	me = (m.get("players", []) as Array).find(Invites.me())
-	if m.is_empty():
-		me = 0  # a tool's preview (PREVIEW: no match, nothing sent)
+	var m := {}
+	if not ghost.is_empty():
+		gp = GhostPartner.new(ghost)
+		run = gp.run
+		me = run.me
 	else:
-		Invites.sat_down(match_id)
-	run = MoniacNetRun.new(match_id, me)
+		m = Invites.match_dict(match_id)
+		me = (m.get("players", []) as Array).find(Invites.me())
+		if m.is_empty():
+			me = 0  # a tool's preview (PREVIEW: no match, nothing sent)
+		else:
+			Invites.sat_down(match_id)
+			if get_node_or_null("/root/Net") and Net.ghosts_here():
+				Invites.send_move(match_id, "variant", [0])  # WP 27.1: the server keeps this run's halves as ghosts
+		run = MoniacNetRun.new(match_id, me)
 	sel = MoniacNetRun.ROLE_VALVES[maxi(me, 0)][0]
 	var box := PanelContainer.new()
 	box.theme = DeepFieldTheme.get_theme()
@@ -73,8 +83,12 @@ func _start_net() -> void:
 	var them := Invites.display(String(m["players"][1 - me])) if me >= 0 and not m.is_empty() else "the other player"
 	seat.title.text = "THE MONIAC FOR TWO"
 	seat.enter(machine.deck_view(), 68.0, null, hide_layers)
-	seat.set_badge(("PREVIEW · the demo's hands on both sides, nothing sent" if m.is_empty() else "LIVE RUN #%s" % match_id) + " · you hold %s, %s holds %s · one economy together; your turns go to their machine and theirs come here" % [
-		MoniacNetRun.ROLES[maxi(me, 0)], them, MoniacNetRun.ROLES[1 - maxi(me, 0)]], true)
+	if gp:
+		seat.set_badge("WITH A GHOST · you hold %s, %s's ghost holds %s · its half of a run kept by the game server: it plays what it played" % [
+			MoniacNetRun.ROLES[me], gp.who(), MoniacNetRun.ROLES[1 - me]], true)
+	else:
+		seat.set_badge(("PREVIEW · the demo's hands on both sides, nothing sent" if m.is_empty() else "LIVE RUN #%s" % match_id) + " · you hold %s, %s holds %s · one economy together; your turns go to their machine and theirs come here" % [
+			MoniacNetRun.ROLES[maxi(me, 0)], them, MoniacNetRun.ROLES[1 - maxi(me, 0)]], true)
 	seat.howto.setup(_howto_net())
 	if not auto_key:
 		seat.howto.open_card(GameHowto.Mode.COUNTDOWN, 6.0)  # never waits on one player's card
@@ -85,8 +99,10 @@ func _howto_net() -> Dictionary:
 	return {"title": "The MONIAC for two", "tag": "the chambers under the Antikythera", "accent": Color("#5fd3ff"),
 		"rules": PackedStringArray(["One economy, two pairs of hands. All the water starts in the Income Reservoir Y; bring every chamber to its lit head: Y 600 mm, C 450, S 150, I 150, G 100, T 100.",
 			"One of you holds the valves out of income (the savings rate, the tax rate), the other the two that return it (the interest throttle from S into I, the spending tap from T into G).",
-			"You hold %s. Shocks come from the seed: say what you need in the chat (T)." % MoniacNetRun.ROLES[maxi(me, 0)],
-			"Both machines run the same water from both players' turns; both post their end, and the run counts only when they agree. No stake."]),
+			("You hold %s. Shocks come from the seed: say what you need in the chat (T)." % MoniacNetRun.ROLES[maxi(me, 0)]) if gp == null else
+			("You hold %s; %s's ghost turns the other two as it once turned them: it can't hear you, so work to its hands." % [MoniacNetRun.ROLES[me], gp.who()]),
+			"Both machines run the same water from both players' turns; both post their end, and the run counts only when they agree. No stake." if gp == null else
+			"At the end your half goes to the game server; it replays the run, and only if its replay agrees is your half kept for the next player."]),
 		"controls": _controls(), "verb": "open the header", "esc": "leave (ends the run)"}
 
 
@@ -100,7 +116,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if event.is_action_pressed("ui_cancel"):
 		get_viewport().set_input_as_handled()
-		if not run.finished:
+		if not run.finished and gp == null:
 			Invites.send_move(match_id, "concede")
 		_on_closed(0)
 		return
@@ -123,13 +139,17 @@ func _my_code() -> int:
 
 
 func _net_process(delta: float) -> void:
-	for body in Invites.ssang_take(match_id):
-		run.receive(body)
-	run.tick(delta, _my_code, func(b): Invites.ssang_send(match_id, b))
+	if gp == null:
+		for body in Invites.ssang_take(match_id):
+			run.receive(body)
+	run.tick(delta, _my_code, (func(_b): pass) if gp else func(b): Invites.ssang_send(match_id, b))
 	_show_net()
 	if run.finished and not _final_sent:
 		_final_sent = true
-		Invites.send_move(match_id, "final", run.final_args)
+		if gp:
+			gp.hand_in(get_tree())
+		else:
+			Invites.send_move(match_id, "final", run.final_args)
 
 
 func _show_net() -> void:
@@ -141,6 +161,8 @@ func _show_net() -> void:
 
 
 func _verdict() -> String:
+	if gp and run.finished:
+		return gp.verdict() + " · %s: leave" % ControlsHelp.key_of("ui_cancel")
 	if not run.finished:
 		return "held at the balance %d s of 120" % (run.sim.held / 10)
 	var m := Invites.match_dict(match_id)

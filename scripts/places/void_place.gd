@@ -393,7 +393,7 @@ func open_court_desk() -> CourtDesk:
 	_desk = CourtDesk.new()
 	_desk.court = court
 	_desk.waat = String(q.get("waat", "")) if String(q.get("waat", "")) != "" else BigInt.to_decimal(BigInt.from_hex(Contracts.PHOBOS_WAAT))
-	_desk.open_dance = func(): open_dance_floor()  # WP 26.5: on the floor before the bears
+	_desk.open_dance = func(): use_dance()  # WP 26.5: on the floor before the bears (WP 27.1: or with a ghost)
 	_desk.open_growl = func(): open_growl()
 	_desk.open_breeder = func(): walk_then(DustFloor.LECTERN_AT, 1.2, func(): open_dust(), "the Dust Arena")  # WP 26.2: the breeder stands on the floor
 	_desk.hold = _hold_until
@@ -508,7 +508,20 @@ func open_dust(still := false) -> DustPlay:
 
 ## WP 26.5: the Court's dance floor: walk to your place on the strike line, then dance (alone: BearPanel's song; for two:
 ## your match, DanceNetRun). `walk`: false for tools (the player is put there).
-func open_dance_floor(match_id := "", walk := true) -> DanceFloorPlay:
+## WP 27.1: Use on the floor: dance alone, or (with ghosts kept by the game server for this song) with a ghost partner.
+func use_dance() -> void:
+	var q: Dictionary = Registry.get_territory(GameManager.territory_address)
+	var v := GhostBook.dance_variant(QfnPackage.of(q).get("edo") if not q.is_empty() else null)
+	GhostPartner.choose(self, "dance2", v, "The Court's dance floor", func(): open_dance_floor(),
+		func(g: Dictionary): open_dance_floor("", true, g))
+
+
+## WP 27.1: Use on the deck: the MONIAC alone, or with a ghost partner.
+func use_moniac() -> void:
+	GhostPartner.choose(self, "moniac2", 0, "The MONIAC deck", func(): open_moniac(), func(g: Dictionary): open_moniac("", g))
+
+
+func open_dance_floor(match_id := "", walk := true, ghost: Dictionary = {}) -> DanceFloorPlay:
 	if court_floor == null or (_dance != null and is_instance_valid(_dance)):
 		return _dance
 	var q: Dictionary = Registry.get_territory(GameManager.territory_address)
@@ -517,9 +530,10 @@ func open_dance_floor(match_id := "", walk := true) -> DanceFloorPlay:
 	d.place = self
 	d.floor3 = court_floor
 	d.match_id = match_id
+	d.ghost = ghost
 	d.edo = QfnPackage.of(q).get("edo") if not q.is_empty() else null
 	d.hide_layers = [hud_layer] if hud_layer else []
-	if match_id == "":
+	if match_id == "" and ghost.is_empty():
 		var b := BearPanel.new()
 		b.title = "CLOCKWORK BEARS"
 		b.accent = Color("#ef4444")
@@ -538,6 +552,9 @@ func open_dance_floor(match_id := "", walk := true) -> DanceFloorPlay:
 		var m := Invites.match_dict(match_id)
 		n = 2
 		k = maxi(0, (m.get("players", []) as Array).find(Invites.me()))
+	elif not ghost.is_empty():
+		n = 2
+		k = 1 - int(ghost.get("role", 0))
 	var at := court_floor.stand(k, n)
 	var go := func():
 		start_dancing(at, court_floor.facing())
@@ -612,15 +629,16 @@ func _tool_dance(phase: String) -> void:
 
 
 ## WP 26.4: the MONIAC worked on its deck: the camera off the deck's edge, the water in her chambers' glass, the wheels.
-func open_moniac(match_id := "") -> MoniacRoomPlay:
+func open_moniac(match_id := "", ghost: Dictionary = {}) -> MoniacRoomPlay:
 	if machine == null or (_moniac != null and is_instance_valid(_moniac)):
 		return _moniac
 	var addr := String(Registry.get_territory(GameManager.territory_address).get("address", "")).to_lower()
 	var r := MoniacRoomPlay.new()
 	r.machine = machine
 	r.match_id = match_id
+	r.ghost = ghost
 	r.hide_layers = [hud_layer] if hud_layer else []
-	if match_id == "":
+	if match_id == "" and ghost.is_empty():
 		var m := MoniacPanel.new()
 		m.title = "MONIAC"
 		m.accent = Color("#5fd3ff")
@@ -1008,10 +1026,10 @@ func _unhandled_input(event: InputEvent) -> void:
 			"lift_down": _start_ride(true, true)
 			"lift_up": _start_ride(false, true)
 			"lift_call": _start_ride(not machine.lift_down, false)
-			"moniac": open_moniac()
+			"moniac": use_moniac()
 			"court": open_court_desk()
 			"dust": open_dust()
-			"dance": open_dance_floor()
+			"dance": use_dance()
 			"growl_stone": open_growl_stone()
 		return
 	super._unhandled_input(event)

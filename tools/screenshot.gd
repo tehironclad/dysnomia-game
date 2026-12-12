@@ -99,6 +99,7 @@ var _field_filter: Array = []
 var _access := ""
 var _access_fee := ""
 var _invite := ""  # panel | seated | result
+var _ghost_shot := ""  # WP 27.1: choice | play (the engine house's stand, with --view=engine_room and --net-url / --net-key)
 var _breed := ""  # --breed[=start|battle|over|life][:A|B]: her DNA breeder (WP 25.2), PREVIEW: nothing kept, no sound
 var _growl := ""  # --growl[=<lesson>[:match]]: her Growl Teacher (WP 25.1), PREVIEW: nothing kept, no sound
 var _watch_ssang := false  # --watch-ssang: watch the first live Ssang match here (WP 23.6; with --net-url)
@@ -225,6 +226,8 @@ func _initialize() -> void:
 			_activity = int(a.substr(11))
 		elif a.begins_with("--invite="):
 			_invite = a.substr(9)
+		elif a.begins_with("--ghost-shot="):
+			_ghost_shot = a.substr(13)
 		elif a == "--ssang-ladder":
 			_ladder = true
 		elif a == "--watch-ssang":
@@ -578,6 +581,8 @@ func _run() -> void:
 			await process_frame
 	if _invite != "":
 		await _invite_preview()
+	if _ghost_shot != "":
+		await _ghost_preview()
 	if _growl != "":  # WP 25.1: her Growl Teacher (PREVIEW: her offsets seeded, nothing kept, no sound)
 		var parts := _growl.split(":")
 		var gp = load("res://scripts/games/her/growl_panel.gd").open_for(self, parts[0], true)
@@ -1287,6 +1292,46 @@ func _activity_preview() -> void:
 ## Game invites over a game server (Invites): waits for the bot's invite, then
 ## shows the panel, or accepts and follows the walk to the table, or plays the
 ## game out and opens the panel over the table with the wager line.
+## WP 27.1: Use at the engine house's throttle stand with the game server's ghosts: the choice; with "play", the first
+## ghost picked and the run played on the demo's hands (fast: a ghost never waits), handed in, the server's word shown.
+func _ghost_preview() -> void:
+	var net = root.get_node("Net")
+	net.start()
+	var t0 := Time.get_ticks_msec()
+	while not (net.ghosts_here() and net.client.wallet != "") and Time.get_ticks_msec() - t0 < 30000:
+		await process_frame
+	print("[shot] ghosts here: %s, signed in: %s" % [str(net.ghosts_here()), net.client.wallet])
+	if not current_scene.has_method("_engine_stand"):
+		return
+	current_scene._engine_stand()
+	var tc = null
+	while tc == null and Time.get_ticks_msec() - t0 < 40000:
+		tc = load("res://scripts/ui/ticket_choice.gd").current()
+		await process_frame
+	print("[shot] ghost choice: %s" % ("open, %d buttons" % tc.buttons.size() if tc else "none (no ghosts kept)"))
+	if tc == null or _ghost_shot == "choice":
+		await create_timer(1.0).timeout
+		return
+	tc.buttons[1].pressed.emit()
+	var ep = null
+	while ep == null and Time.get_ticks_msec() - t0 < 60000:
+		for ch in root.get_children():
+			if ch is CanvasLayer and ch.get("gp") != null:
+				ep = ch
+		await process_frame
+	if ep == null:
+		print("[shot] ghost: no run opened")
+		return
+	ep.auto_key = true
+	while not ep.run.finished:
+		ep.run.tick(1.0 / 60.0, ep._my_code, func(_b): pass)
+	while ep.gp.result.is_empty() and ep.gp.sent in ["", "sent"] and Time.get_ticks_msec() - t0 < 90000:
+		await process_frame
+	for i in 20:
+		await process_frame
+	print("[shot] ghost run: final %s · %s" % [str(ep.run.final_args), ep.gp.verdict()])
+
+
 func _invite_preview() -> void:
 	var inv = root.get_node("Invites")
 	var t0 := Time.get_ticks_msec()

@@ -36,6 +36,9 @@ signal telegram_changed
 signal telegram_status(ok: bool, text: String)
 ## A song request from a player in this QING's room (NetJukebox), cleaned; the name is the chain's.
 signal song_requested(wallet: String, name: String, text: String)
+signal ghost_list(d: Dictionary)    ## WP 27.1: the halves kept for a place (NetGhost.clean_list; rows' n = the chain's names)
+signal ghost_got(d: Dictionary)     ## WP 27.1: one half with its keys, or {id, error}
+signal ghost_result(d: Dictionary)  ## WP 27.1: the server's word on a run played with a ghost
 signal growl_heard(d: Dictionary)  ## WP 26.7: a growl aloud in this room (NetGrowl.clean + n / duet.n: the chain's names)
 signal dj_changed(state: Dictionary)  ## a DJ booth here changed (WP 15.11): {room, booth, w, n (the chain's name), link, title, start, offset_ms}
 ## Your party changed (NetParty, her 3-Kid Coop): `party` = {id, qing, members: [{w, n}]} with the chain's names, {} = none.
@@ -113,6 +116,18 @@ func _ready() -> void:
 	client.tg_status.connect(_on_tg_status)
 	client.song_requested.connect(_on_song_requested)
 	client.growl_heard.connect(_on_growl_heard)
+	client.ghost_list.connect(func(d: Dictionary):
+		for r in d["rows"]:
+			r["n"] = names.display(String(r["w"]))  # the chain's names, never the claimed ones
+			r["with_n"] = names.display(String(r["with"])) if NetProto.clean_wallet(String(r["with"])) != "" else ""
+		ghost_list.emit(d))
+	client.ghost_got.connect(func(d: Dictionary):
+		if d.has("ghost"):
+			d["ghost"]["n"] = names.display(String(d["ghost"]["w"]))
+			var wi := String(d["ghost"]["with"])
+			d["ghost"]["with_n"] = names.display(wi) if NetProto.clean_wallet(wi) != "" else ""
+		ghost_got.emit(d))
+	client.ghost_result.connect(func(d: Dictionary): ghost_result.emit(d))
 	client.dj_state.connect(_on_dj_state)
 	client.party_changed.connect(_on_party)
 	client.signer = _wallet_signer
@@ -775,6 +790,28 @@ func request_song(text: String) -> String:
 	if NetProto.clean_text(text, NetJukebox.TEXT_MAX) == "":
 		return "Nothing to send."
 	return "" if client.send_song(text, _room) else "Not sent (the connection dropped)."
+
+
+## WP 27.1: true when this game server keeps ghost partners (listing and fetching need no sign-in; keeping a run does).
+func ghosts_here() -> bool:
+	return client != null and is_online() and client.features.has("ghost")
+
+
+func ghost_ask(game: String, v: int) -> bool:
+	return ghosts_here() and client.send_ghost(NetGhost.list_msg(game, v))
+
+
+func ghost_fetch(id: String) -> bool:
+	return ghosts_here() and client.send_ghost(NetGhost.get_msg(id))
+
+
+## Your half of a run played with ghost `id`, and where your machine says it ended. "" = sent; else why not.
+func ghost_hand_in(id: String, keys: String, final: Array) -> String:
+	if not ghosts_here():
+		return "Not online: your run stays on your computer."
+	if client.wallet == "":
+		return "Sign in to keep a run with a ghost (Settings · Online & voice): this one stays on your computer."
+	return "" if client.send_ghost(NetGhost.run_msg(id, keys, final)) else "Not sent (the connection dropped)."
 
 
 ## WP 26.7: your bear growls aloud where you stand (the players in this room hear it). "" = sent; else why not.

@@ -16,6 +16,8 @@ var hide_layers: Array = []
 var seat: TableSeat
 var _leaving := false
 var match_id := ""          ## a run for two over the game server ("" = an EnginePanel run here)
+var ghost: Dictionary = {}  ## WP 27.1: a run with a ghost partner (GhostPartner: its half is the other player's keys)
+var gp: GhostPartner
 var run: EngineNetRun
 var me := -1
 var auto_key := false       ## tools in a live run (screenshot.gd --invite=engine2): this side's hands are the demo's
@@ -29,7 +31,7 @@ func _ready() -> void:
 	seat = TableSeat.new()
 	seat.name = "EngineSeat"
 	house.add_child(seat)
-	if match_id != "":
+	if match_id != "" or not ghost.is_empty():
 		_start_net()
 		return
 	panel.compact = true
@@ -42,10 +44,18 @@ func _ready() -> void:
 
 
 func _start_net() -> void:
-	var m := Invites.match_dict(match_id)
-	me = (m.get("players", []) as Array).find(Invites.me())
-	Invites.sat_down(match_id)
-	run = EngineNetRun.new(match_id, me, house.engine_i)
+	var m := {}
+	if not ghost.is_empty():
+		gp = GhostPartner.new(ghost)
+		run = gp.run
+		me = run.me
+	else:
+		m = Invites.match_dict(match_id)
+		me = (m.get("players", []) as Array).find(Invites.me())
+		Invites.sat_down(match_id)
+		run = EngineNetRun.new(match_id, me, house.engine_i)
+		if get_node_or_null("/root/Net") and Net.ghosts_here():
+			Invites.send_move(match_id, "variant", [house.engine_i])  # WP 27.1: the server's replay of this run needs it
 	var box := PanelContainer.new()
 	box.theme = DeepFieldTheme.get_theme()
 	var sb := DeepFieldTheme.panel_style(Color("#ffb347"))
@@ -67,10 +77,14 @@ func _start_net() -> void:
 	_strip.custom_minimum_size = Vector2(760, 0)
 	box.add_child(_strip)
 	var them := Invites.display(String(m["players"][1 - me])) if me >= 0 and not m.is_empty() else "—"
-	seat.title.text = "ENGINE HOUSE FOR TWO · " + String(EngineSim.ENGINES[house.engine_i].name).to_upper()
+	seat.title.text = "ENGINE HOUSE FOR TWO · " + String(EngineSim.ENGINES[run.sim.engine_i].name).to_upper()
 	seat.enter(house.room_view(), 62.0, null, hide_layers)
-	seat.set_badge("LIVE RUN #%s · you %s, %s %s · one run together; your controls go to their machine and theirs come here" % [
-		match_id, "DRIVE (the throttle)" if me == 0 else "STOKE (the inflow and the bypass)", them, "stokes" if me == 0 else "drives"], true)
+	if gp:
+		seat.set_badge("WITH A GHOST · you %s, %s's ghost %s · its half of a run kept by the game server: it plays what it played" % [
+			"DRIVE (the throttle)" if me == 0 else "STOKE (the inflow and the bypass)", gp.who(), "stokes" if me == 0 else "drives"], true)
+	else:
+		seat.set_badge("LIVE RUN #%s · you %s, %s %s · one run together; your controls go to their machine and theirs come here" % [
+			match_id, "DRIVE (the throttle)" if me == 0 else "STOKE (the inflow and the bypass)", them, "stokes" if me == 0 else "drives"], true)
 	seat.howto.setup(_howto_net())
 	if not auto_key:
 		seat.howto.open_card(GameHowto.Mode.COUNTDOWN, 6.0)  # never waits on one player's card
@@ -81,8 +95,10 @@ func _howto_net() -> Dictionary:
 	return {"title": "The engine house for two", "tag": String(EngineSim.ENGINES[house.engine_i].name), "accent": Color("#ffb347"),
 		"rules": PackedStringArray(["One engine, two pairs of hands: the driver works the throttle, the stoker the inflow valve and the bypass.",
 			"Deliver the card's 6,500,000 μJ in 60 seconds without tripping the interlocks: 12 MPa, 1.1 m of head, 2 g of condensate. A dry boiler arcs.",
-			"You are the %s. Say what you need in the chat (T): the other's hands are theirs." % ("DRIVER" if me == 0 else "STOKER"),
-			"Both machines run the same engine from both players' controls; both post their end, and the run counts only when they agree. No stake."]),
+			("You are the %s. Say what you need in the chat (T): the other's hands are theirs." % ("DRIVER" if me == 0 else "STOKER")) if gp == null else
+			("You are the %s; %s's ghost plays the other half as it once played it: it can't hear you, so work to its hands." % ["DRIVER" if me == 0 else "STOKER", gp.who()]),
+			"Both machines run the same engine from both players' controls; both post their end, and the run counts only when they agree. No stake." if gp == null else
+			"At the end your half goes to the game server; it replays the run, and only if its replay agrees is your half kept for the next player."]),
 		"controls": _controls_net(), "verb": "fire it up", "esc": "leave (ends the run)"}
 
 
@@ -98,7 +114,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if event.is_action_pressed("ui_cancel"):
 		get_viewport().set_input_as_handled()
-		if not run.finished:
+		if not run.finished and gp == null:
 			Invites.send_move(match_id, "concede")
 		_on_closed(0)
 		return
@@ -127,9 +143,10 @@ func _my_code() -> int:
 
 
 func _net_process(delta: float) -> void:
-	for body in Invites.ssang_take(match_id):
-		run.receive(body)
-	run.tick(delta, _my_code, func(b): Invites.ssang_send(match_id, b))
+	if gp == null:
+		for body in Invites.ssang_take(match_id):
+			run.receive(body)
+	run.tick(delta, _my_code, (func(_b): pass) if gp else func(b): Invites.ssang_send(match_id, b))
 	house.show_sim(run.sim)
 	var e := run.sim
 	seat.stats.text = "%d s left%s" % [(EngineSim.TICKS - e.t) / 10, "\nwaiting for the other machine…" if run.stalled() else ""]
@@ -137,10 +154,15 @@ func _net_process(delta: float) -> void:
 	_strip.text = "%s · %s · %s" % ["YOU DRIVE" if me == 0 else "YOU STOKE", last, _verdict()]
 	if run.finished and not _final_sent:
 		_final_sent = true
-		Invites.send_move(match_id, "final", run.final_args)
+		if gp:
+			gp.hand_in(get_tree())
+		else:
+			Invites.send_move(match_id, "final", run.final_args)
 
 
 func _verdict() -> String:
+	if gp and run.finished:
+		return gp.verdict() + " · %s: leave" % ControlsHelp.key_of("ui_cancel")
 	if not run.finished:
 		return "work %s of 6,500,000 μJ" % TokenFormat.group(str(run.sim.score()))
 	var m := Invites.match_dict(match_id)

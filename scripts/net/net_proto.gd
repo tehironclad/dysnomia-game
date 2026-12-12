@@ -192,6 +192,8 @@ static func size_ok(msg: PackedByteArray) -> bool:
 		return NetSsang.size_ok(msg)  # Ssang's keys between two players: their own section (net_ssang.gd)
 	if NetGrowl.SIZES.has(t):
 		return NetGrowl.size_ok(msg)  # growls aloud (WP 26.7): their own section (net_growl.gd)
+	if NetGhost.SIZES.has(t):
+		return NetGhost.size_ok(msg)  # ghost partners (WP 27.1): their own section (net_ghost.gd)
 	return MAX_SIZE.has(t) and msg.size() <= int(MAX_SIZE[t]) and msg.size() >= int(MIN_SIZE.get(t, 1))
 
 

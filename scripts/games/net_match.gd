@@ -77,6 +77,7 @@ func _init(record: Dictionary = {}) -> void:
 		"engine2", "moniac2", "dance2":
 			m["game"] = null  # played on each machine (EngineNetRun); the log holds the finals
 			m["finals"] = [[], []]
+			m["variants"] = [-1, -1]  # WP 27.1: each machine's engine / EDO step (GhostBook): the server's replay needs it
 		"dust":
 			m["game"] = null  # played on each machine (DustNetRun); the log holds the parents and the finals
 			m["finals"] = [[], []]
@@ -349,6 +350,11 @@ func apply(e: Dictionary, block: Dictionary = {}) -> Dictionary:
 				m["events"].append("season %d (block …%05d)" % [int(s0[0]), int(s0[1])])
 			else:
 				m["events"].append("the two machines read different seasons: this match counts on no ladder")
+		return {"ok": true}
+	if m["kind"] in ["engine2", "moniac2", "dance2"] and op == "variant" and a.size() == 1:
+		if int(m["variants"][who]) >= 0:
+			return {"ok": false, "why": "variant already given"}
+		m["variants"][who] = maxi(0, int(a[0]))  # WP 27.1: kept for the server's ghosts; nothing changes in the run
 		return {"ok": true}
 	if m["kind"] in ["engine2", "moniac2", "dance2"] and op == "final" and a.size() == 4:
 		if not (m["finals"][who] as Array).is_empty():

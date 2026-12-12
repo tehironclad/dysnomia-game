@@ -52,6 +52,11 @@ extends SceneTree
 ##       [--growl=purr]     once joined, stand at --at=x,y,z and growl that lesson with its target's sliders (a pass), after
 ##                          [--growl-at=S] seconds (default 3); prints every growl it hears and any duet. The Void's room is
 ##                          --qing=<VOID address>/void.
+## Ghost partners (NetGhost, WP 27.1, docs/SERVER.md §8m):
+##       [--ghost=engine2|moniac2|dance2 --ghost-v=N]  once signed in, list the halves kept for that game and variant (the
+##                          engine / the EDO step / 0), fetch the first, play the other half against it with the demo's hands
+##                          (as fast as it can: nobody waits on a ghost), hand its half in and print the server's word.
+##                          Its runs for two (--game=engine2|moniac2|dance2 --play) send the "variant" move to such a server.
 ## It prints every event it gets ("[bot] event: …", in the feed's words) and every peer's
 ## name tag as this game would draw it ("[bot] tag: …"): the chain's LAU name for the
 ## verified wallet (read-only), the short wallet, or "guest".
@@ -104,6 +109,8 @@ func _run() -> void:
 	var wander := 0.0
 	var growl := ""
 	var growl_at := 3.0
+	var ghost := ""
+	var ghost_v := 0
 	var at := Vector3.INF
 	var talk := ""
 	var talk_after := 0.0
@@ -149,6 +156,8 @@ func _run() -> void:
 			"wander": wander = float(v)
 			"growl": growl = v.to_lower()
 			"growl-at": growl_at = float(v)
+			"ghost": ghost = v
+			"ghost-v": ghost_v = int(v)
 			"at":
 				var xyz := v.split(",")
 				if xyz.size() == 3:
@@ -202,6 +211,8 @@ func _run() -> void:
 		print("[bot] a player is here: acting")
 	if growl != "":
 		_growl_bot.call_deferred(growl, growl_at, at)
+	if ghost != "":
+		_ghost_bot.call_deferred(ghost, ghost_v)
 	if tg_say != "":
 		c.tg_status.connect(func(d): print("[bot] telegram %s: %s" % [d["what"], "ok" if d["ok"] else d["error"]]))
 		c.tg_line.connect(func(l): print("[bot] telegram line: %s: %s" % [NetTg.speaker(l), l["text"]]))
@@ -734,6 +745,8 @@ func _play_engine2(id: String, me: int) -> void:
 		if String(b["match"]) == id:
 			run.receive(b))
 	print("[bot] %s: the engine house for two, the %s, engine %d" % [id, ["driver", "stoker"][me], engine_i])
+	if c.features.has("ghost"):
+		c.send_move(id, "variant", [engine_i])  # WP 27.1
 	var last := Time.get_ticks_usec()
 	while not run.finished:
 		await process_frame
@@ -758,6 +771,8 @@ func _play_dance2(id: String, me: int) -> void:
 		if String(b["match"]) == id:
 			run.receive(b))
 	print("[bot] %s: the Court's dance for two, the %s lanes, %d beats a minute" % [id, ["left", "right"][me], int(run.sim.bpm)])
+	if c.features.has("ghost"):
+		c.send_move(id, "variant", [clampi(int(edo), 0, 21) if edo != null else 5])  # WP 27.1 (GhostBook.dance_variant)
 	var last := Time.get_ticks_usec()
 	while not run.finished:
 		await process_frame
@@ -779,6 +794,8 @@ func _play_moniac2(id: String, me: int) -> void:
 		if String(b["match"]) == id:
 			run.receive(b))
 	print("[bot] %s: the MONIAC for two, holding %s" % [id, run.ROLES[me]])
+	if c.features.has("ghost"):
+		c.send_move(id, "variant", [0])  # WP 27.1
 	var last := Time.get_ticks_usec()
 	while not run.finished:
 		await process_frame
@@ -869,6 +886,44 @@ func _on_peer(id: int, info: Dictionary) -> void:
 	var rec: Dictionary = n.record(w)
 	print("[bot] tag: peer %d '%s' (chain read: %s, block %s; claimed name '%s')" % [id, NetNames.tag(w, false, rec), rec.get("state", "—"),
 		rec.get("block", "—"), info.get("name", "")])
+
+
+## WP 27.1: plays the other half against the first ghost kept for (game, v) and hands its half in.
+func _ghost_bot(game: String, v: int) -> void:
+	var gb = load("res://scripts/net/ghost_book.gd")
+	var got := {}
+	c.ghost_list.connect(func(d): got["list"] = d)
+	c.ghost_got.connect(func(d): got["ghost"] = d)
+	c.ghost_result.connect(func(d): got["result"] = d)
+	if not c.send_ghost(NetGhost.list_msg(game, v)):
+		print("[bot] ghost: not asked (a server without ghosts)")
+		return
+	var t0 := Time.get_ticks_msec()
+	while not got.has("list") and Time.get_ticks_msec() - t0 < 5000:
+		await process_frame
+	var rows: Array = got.get("list", {}).get("rows", [])
+	print("[bot] ghost: %d halves kept for %s v%d: %s" % [rows.size(), game, v, str(rows.map(func(r): return "%s role %d %s score %d (%s, plays %d)" % [
+		r.id, r.role, NetProto.short_wallet(r.w), r.score, r.src, r.plays]))])
+	if rows.is_empty():
+		return
+	c.send_ghost(NetGhost.get_msg(String(rows[0].id)))
+	while not got.has("ghost") and Time.get_ticks_msec() - t0 < 10000:
+		await process_frame
+	var g: Dictionary = got.get("ghost", {}).get("ghost", {})
+	if g.is_empty():
+		print("[bot] ghost: not fetched: %s" % str(got.get("ghost", {})))
+		return
+	var run = gb.ghost_run(g)
+	print("[bot] ghost: playing the %s half against %s's (%d steps of keys)" % [["first", "second"][run.me], NetProto.short_wallet(g.w), gb.decode(g["keys"]).size()])
+	var guard := 0
+	while not run.finished and guard < 100000:
+		guard += 1
+		run.tick(1.0 / 60.0, run.demo_code, func(_b): pass)
+	print("[bot] ghost: its run ended at step %d: final %s" % [run.ls.step, str(run.final_args)])
+	c.send_ghost(NetGhost.run_msg(String(g.id), gb.encode(gb.my_half(run)), run.final_args))
+	while not got.has("result") and Time.get_ticks_msec() - t0 < 20000:
+		await process_frame
+	print("[bot] ghost result: %s" % str(got.get("result", "no answer")))
 
 
 ## WP 26.7: stands at `at` and growls `lesson` once (its target's sliders: a pass), printing what it hears.

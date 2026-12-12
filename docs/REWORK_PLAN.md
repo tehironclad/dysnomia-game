@@ -567,7 +567,7 @@ P23 [ ] 23.1 [x] 23.2 [x] 23.3 [x] 23.4 [x] 23.5 [x] 23.6 [x] 23.7 [ ]   (2026-1
 P24 [ ] 24.1 [x]   (2026-12-11; raising a town together: the town motive with company)
 P25 [ ] 25.1 [x] 25.2 [x]   (2026-12-11; her tools, played: the owner asked to shift towards hers)
 P26 [x] 26.1 [x] 26.2 [x] 26.3 [x] 26.4 [x] 26.5 [x] 26.6 [x] 26.7 [x] 26.8 [x] 26.9 [x]   (2026-12-11; the panel games become places people play together: the owner's call)
-P27 [ ] 27.1 [ ] 27.2 [ ] 27.3 [ ] 27.4 [ ] 27.5 [ ] 27.6 [ ]   (proposed 2026-12-12; someone to play with, any time: 0 players online when measured)
+P27 [ ] 27.1 [x] 27.2 [ ] 27.3 [ ] 27.4 [ ] 27.5 [ ] 27.6 [ ]   (proposed 2026-12-12; someone to play with, any time: 0 players online when measured)
 MT  [x] plays minted, not spent   (2026-12-09, the user's call; LEARNINGS §115: a ticket = the wallet's AFFECTION.Upsilon(code, false), gas only)
 ```
 
@@ -1200,7 +1200,11 @@ they are games for one; with two strangers online they still don't meet. Phase 2
 (another player's recorded half), then at the same time (an open seat), and gives pairs something to beat. All of it is ours
 (the server's keeping, the ghosts, the records); the games under it are as before, several of them Maria's.
 
-- **27.1 Ghost partners** [ ] (first: it works with nobody online). The co-op games are deterministic sims stepped by both
+- **27.1 Ghost partners** [x] (2026-12-12, LEARNINGS §164: the engine house, the MONIAC deck, the dance floor; the dust
+  arena left out: a duel whose parents are the Void board's lines and whose sides come from a block hash. Halves come from
+  agreed runs for two (the server replays the keys it keeps for spectators, with each machine's new "variant" move) and
+  from runs with a ghost; the server's replay decides; signed-in only. As planned below otherwise.) (first: it works with
+  nobody online). The co-op games are deterministic sims stepped by both
   players' keys (`EngineNetRun`, `MoniacNetRun`, `DanceNetRun`; `DustNetRun` as a duel): a finished run's own half is a
   per-step key list (`SsangLockstep.bits`). It goes to the game server with the seed and the role, run-length coded; the
   server replays it against the house's demo hands in the other role (as `DailyReplay` replays a daily run) and keeps it

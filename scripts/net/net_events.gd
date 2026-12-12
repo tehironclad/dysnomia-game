@@ -34,7 +34,7 @@ const ROOF_FEATURE := "place_roof"
 const SIZES := {C_PLACE: 160, C_CLAIM: 160}
 
 ## What the server sends.
-const SERVER_KINDS := ["online", "offline", "arrive", "guest", "place", "match", "join", "result", "record", "claim", "daily_record", "ladder", "duet"]
+const SERVER_KINDS := ["online", "offline", "arrive", "guest", "place", "match", "join", "result", "record", "claim", "daily_record", "ladder", "duet", "ghost"]
 ## What a machine adds from its own chain reads (shown to that player only).
 const LOCAL_KINDS := ["fair", "hypobar", "paid", "rocket", "invite", "song", "gift"]  # gift: a receipt read here (Gift.proof)  # song: a request relayed to this room (NetJukebox)
 ## Places a player can say they walked into (PlaceBase kinds) and how a line names them.
@@ -243,6 +243,9 @@ static func format(ev: Dictionary, ctx: Dictionary = {}) -> String:
 			return "%s set a new #1 on %s: %s%s" % [a, bt, grouped(int(ev.get("score", 0))), " ✓" if ev.get("verified", false) else ""]
 		"claim", "rocket":
 			return "%s unlocked the Upsilon Rocket at %s" % [a, where.call(room)]
+		"ghost":  # WP 27.1: a run played with a kept half (the server's replay agreed)
+			return "%s played %s with %s ghost: %s" % [a, GhostBook.TITLES.get(String(ev.get("game", "")), "a game for two"), "your" if b == "you" else b + "'s",
+				GhostBook.score_words(String(ev.get("game", "")), int(ev.get("score", 0)))]
 		"duet":  # WP 26.7: two growls against one lesson, both passing
 			return "%s and %s growled the %s in duet (%d %%)" % [a, b, NetGrowl.title(String(ev.get("game", ""))), int(ev.get("score", 0))]
 		"daily_record":  # NetDaily: a replayed run took #1 on today's board

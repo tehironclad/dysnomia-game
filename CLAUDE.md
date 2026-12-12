@@ -623,6 +623,12 @@
   RAVEN/EAGLE plates via `CardTable3D.set_button_words`; play / watch / practice vs Dysnomia's deck from later blocks); Enter at the
   card table (`arcade_start`), invites, watches and Go sit you there; `/deck` keeps the overlay. Shots `--seat=bars
   --seat-phase=seated|reveal --session=0x…`, live `--invite=bars`.
+- Ghost partners (WP 27.1, LEARNINGS §164, SERVER.md §8m; Phase 27 = someone to play with, any time): `GhostBook` (pure: a
+  half's keys run-length coded, `replay` = both halves headless → the "final" args, `ghost_run`, the server's book: 5 best + 5
+  newest per (game, variant, role)) + `NetGhost` (C 85–87 / S 126–128, feature "ghost") + `GhostPartner` (`choose` at the place's
+  Use: practice at once, or a `TicketChoice` of kept halves; `hand_in`; `verdict`). engine2/moniac2/dance2 only; their runs for two
+  send the move "variant" [engine | EDO step | 0] to such a server, which keeps both halves of an agreed run if its replay agrees.
+  Bot `net_bot.gd -- --ghost=engine2 --ghost-v=N`; shot `--view=engine_room --ghost-shot=choice|play` (with `--net-url`, `--net-key`).
 - Keeping lamps (WP 23.2, LEARNINGS §144): `KeepingLamps` (pure: eight acts, each lit by the block of your last one; lit ≤ 1 day,
   warm ≤ 3, fading ≤ 7, embers; cold = read and none; "—" unread; no penalty) + `KeepingRead` (≈ 30 days of your YUE mints, CHOA
   Transfers to your YUE + their receipts, Fornax/AFFECTION from you; a Beat, the journey and the book from this computer) →

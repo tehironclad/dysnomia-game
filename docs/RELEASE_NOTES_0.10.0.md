@@ -57,6 +57,15 @@ Every town on the moon rises through tiers as its players' Su add up. This relea
 - **Controls:** the controls card opens on the basics in plain words; "Every key" shows them all, grouped.
 - **Front door:** three small buttons (Settings, More ▾, Quit) instead of seven.
 
+## Ghost partners
+
+- **Someone to play with, when nobody is online.** The engine house, the MONIAC deck and the Court's dance floor are
+  games for two. When two players finish a run together, the game server keeps each one's half. Later, Use at the throttle
+  stand, the deck or the floor offers those halves: play your role against another player's recorded hands, from the same
+  start. A ghost plays what it played and can't hear you. Signed in, your own half is kept too, once the server's replay of
+  your run agrees with your machine's, and its player hears in the feed that you played with them. Alone · practice is
+  always the first choice.
+
 ## A town's motto
 
 - **Your words over a town:** post `/motto <words>` in a town's room. The first motto stands over the Room's door. Another
