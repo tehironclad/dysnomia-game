@@ -92,6 +92,13 @@ Every town on the moon rises through tiers as its players' Su add up. This relea
   specimens and places. Each note says whether it is a checked fact or Maria's reading, and where it comes from.
 - **"One register, the whole chain"** shows this chain's real stateRoot for the newest block, read when you open the page.
 
+## Nym on the plaza
+
+- **The acronym game has a sign in every town**, beside the vehicle pad: the round's letters light up on its tiles (the
+  same for everyone, read from the chain at the round's block), with the time left. The board beside it lists the round's
+  answers as they come in, each checked by the contract (✓ or ✗), the first right answer marked. Walk up and press Use to
+  answer: your phrase is posted as a line in the town's room.
+
 ## The growl stone
 
 - **Your bear growls aloud.** `/growl <lesson>` (a lesson you passed at the Growl Teacher) now growls where your bear

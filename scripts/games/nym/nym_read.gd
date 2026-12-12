@@ -55,3 +55,27 @@ static func referee(letters_t: String, phrases: Array) -> Dictionary:
 			out[ask[i]] = bool(v[0])
 			_verdicts["%s|%s" % [letters_t, ask[i]]] = bool(v[0])
 	return out
+
+
+## WP 26.8: the round as it stands now, for the panel and the plaza's sign alike: {head, rnd, letters, rows, covered}.
+## `known` = what the caller already holds ({rnd, letters}): the letters are read again only for a new round.
+## Not pure (Chain); a head that isn't read gives rnd −1 and letters unread ("—").
+static func board_now(feed: RoomFeed, known: Dictionary = {}) -> Dictionary:
+	var head: int = await Chain.refresh_head()
+	var rnd := Nym.round_of(head)
+	var lt: Dictionary = known.get("letters", {}) if int(known.get("rnd", -2)) == rnd else {}
+	if lt.is_empty() or String(lt.get("state", "")) in ["", "reading", "unread"]:
+		lt = await letters(rnd)
+	var ans := Nym.answers(feed.lines if feed != null else [], rnd)
+	var verdicts := {}
+	if String(lt.get("state", "")) == "read" and not ans.is_empty():
+		verdicts = await referee(String(lt["letters"]), ans.map(func(a): return String(a["phrase"])))
+	var oldest := -1
+	if feed != null:
+		for l in feed.lines:
+			var b := int(l.get("block", -1))
+			if b >= 0 and (oldest < 0 or b < oldest):
+				oldest = b
+	return {"head": head, "rnd": rnd, "letters": lt, "rows": Nym.board(ans, verdicts),
+		"covered": feed != null and Nym.covered(feed.loaded_limit > 0 and not feed.loading, feed.scanned_from, feed.capped, oldest, rnd)}
+

@@ -136,7 +136,7 @@ static func entries() -> Array:
 		"the bears · our bracket", "arena", "desk", "free", "Free. The bracket posts as one room line (gas only), and anyone can replay it.", "", true, "the arena · the stage desk"))
 	out.append(_row("nym", "Nym, the acronym game", "hers", "libStrings deals 2–6 letters at a round's block, the same for everyone; answer with a phrase whose words spell them. CheckAcronym judges every answer.",
 		"Maria's", "", "nym", "free", "Free to play. An answer is a room line on chain (gas only); nothing is paid or minted.", "", true,
-		"the Room's door at the Core (/nym anywhere with a room)"))
+		"its sign on the plaza, beside the vehicle pad (/nym anywhere with a room)"))
 	# Her site's games (open the browser at the constant site).
 	for s in ArcadeCatalog.site():
 		out.append(_row(String(s["id"]), String(s["title"]), "site", String(s.get("blurb", "")), "Maria's (on the site)", "arcade", "cab:" + String(s["id"]),

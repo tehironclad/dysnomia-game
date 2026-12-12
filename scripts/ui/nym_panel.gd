@@ -137,14 +137,9 @@ static func open_for(tree: SceneTree) -> NymPanel:
 	var old := tree.root.get_node_or_null("NymLayer")
 	if old:
 		old.queue_free()
-	var layer := CanvasLayer.new()
-	layer.layer = 96
-	layer.name = "NymLayer"
-	var p := NymPanel.new()
-	layer.add_child(p)
+	var layer := NymLayer.new()  # WP 26.8: a layer with closed(score), which the plaza's sign holds the player on
 	tree.root.add_child(layer)
-	p.begin()
-	return p
+	return layer.panel
 
 
 func begin() -> void:
@@ -184,32 +179,17 @@ func _read() -> void:
 	if preview or _busy or not is_inside_tree():
 		return
 	_busy = true
-	head = await Chain.refresh_head()
-	if not is_inside_tree():
-		return
-	var r := Nym.round_of(head)
-	if r != rnd:
-		rnd = r
+	if rnd < 0:
 		letters = {"state": "reading"}
 		_refresh()
-		letters = await NymRead.letters(rnd)
-		if not is_inside_tree():
-			return
-	var feed: RoomFeed = ChatFeed.current
-	var ans := Nym.answers(feed.lines if feed != null else [], rnd)
-	var verdicts := {}
-	if String(letters.get("state", "")) == "read" and not ans.is_empty():
-		verdicts = await NymRead.referee(String(letters["letters"]), ans.map(func(a): return String(a["phrase"])))
-		if not is_inside_tree():
-			return
-	rows = Nym.board(ans, verdicts)
-	var oldest := -1
-	if feed != null:
-		for l in feed.lines:
-			var b := int(l.get("block", -1))
-			if b >= 0 and (oldest < 0 or b < oldest):
-				oldest = b
-	covered = feed != null and Nym.covered(feed.loaded_limit > 0 and not feed.loading, feed.scanned_from, feed.capped, oldest, rnd)
+	var now: Dictionary = await NymRead.board_now(ChatFeed.current, {"rnd": rnd, "letters": letters})  # WP 26.8: shared with the sign
+	if not is_inside_tree():
+		return
+	head = int(now["head"])
+	rnd = int(now["rnd"])
+	letters = now["letters"]
+	rows = now["rows"]
+	covered = bool(now["covered"])
 	_busy = false
 	_fill()
 	_refresh()
@@ -289,6 +269,8 @@ func close() -> void:
 	Input.set_mouse_mode(_mouse_before)
 	var layer := get_parent()
 	if layer and layer.name == "NymLayer":
+		if layer is NymLayer:
+			(layer as NymLayer).closed.emit(0)
 		layer.queue_free()
 	else:
 		queue_free()

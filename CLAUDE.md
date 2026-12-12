@@ -616,6 +616,9 @@
   re-scored; `duet` rule judged by the server, feed kind "duet") + `GrowlAloud` (3-D at a bear: `play_at`, `bear_of`, `hear`
   from `Net.growl_heard`) + `GrowlStone` (the Void at 125°: the hour's lesson, plinths, ring, board) + `GrowlPanel.at_stone`;
   `/growl <lesson>` goes aloud. Bot `--growl=<lesson> --growl-at=S --at=x,y,z --qing=<VOID>/void`; shot `--view=growl_stone --growl-stone`.
+  Nym on the plaza (WP 26.8, LEARNINGS §162): `NymSign` (Core-relative (−22, 44): letters on tiles, the blocks left, the board
+  of answers with CheckAcronym's verdicts) + `NymRead.board_now` (shared with `NymPanel`) + `NymLayer` (closed signal); spot
+  "nym_sign", compass NYM, console Go. Shot `--view=nym [--nym-sign=preview]`.
 - Keeping lamps (WP 23.2, LEARNINGS §144): `KeepingLamps` (pure: eight acts, each lit by the block of your last one; lit ≤ 1 day,
   warm ≤ 3, fading ≤ 7, embers; cold = read and none; "—" unread; no penalty) + `KeepingRead` (≈ 30 days of your YUE mints, CHOA
   Transfers to your YUE + their receipts, Fornax/AFFECTION from you; a Beat, the journey and the book from this computer) →

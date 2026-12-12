@@ -45,6 +45,7 @@ var tour: FirstLanding  # the first landing: a walk to the spots that matter (sc
 var photo: PhotoMode    # F10: a free camera and a framed PNG (scripts/ui/photo_mode.gd)
 var plaza: PlazaLife    # ambient visitors who walk to where the activity is (scripts/world/npc/)
 var bog: BogFauna       # her Cedar Bog Lake's chips in the quarters (scripts/world/fauna/)
+var nym_sign: NymSign  # WP 26.8: Nym on the plaza
 var bog_stage: BogStage  # WP 26.6: the case staged at the Sun station (the pond, STOCK and SPRAY as levers)
 var bog_console: BogConsole  # her GASP IV console at the Sun station (WP 17.9: her combined case)
 var _you: IdentityCard  # the Esc menu's "You": identity, holdings, look
@@ -266,6 +267,12 @@ func _ready() -> void:
 	ssang_rig.qing = String(territory["address"]).to_lower()
 	ssang_rig.position = Vector3(SsangRig.AT.x, terrain.get_height_at(core.global_position.x + SsangRig.AT.x, core.global_position.z + SsangRig.AT.y) - core_y, SsangRig.AT.y)
 	ssang_rig.look_at(core.global_position + Vector3(0.0, ssang_rig.global_position.y - core.global_position.y, 0.0), Vector3.UP, true)
+	nym_sign = NymSign.new()  # WP 26.8: the acronym game's round on the plaza, the Ssang rig's mirror
+	core.add_child(nym_sign)
+	nym_sign.qing = String(territory["address"]).to_lower()
+	nym_sign.position = Vector3(NymSign.AT.x, terrain.get_height_at(core.global_position.x + NymSign.AT.x, core.global_position.z + NymSign.AT.y) - core_y, NymSign.AT.y)
+	nym_sign.build(0.0)
+	nym_sign.look_at(core.global_position + Vector3(0.0, nym_sign.global_position.y - core.global_position.y, 0.0), Vector3.UP, true)
 	var props := PlazaProps.new()  # the plaza furnished: streetlamps round the kerb, benches facing the Heart
 	plaza_props = props
 	core.add_child(props)
@@ -473,6 +480,11 @@ func _ready() -> void:
 		func(): return her_spots.spots.filter(func(sp): return sp.id == "engine_practice")[0].open.call())
 	if Invites.take_seat(String(territory["address"])) == "engine2":  # WP 26.3b: arrived for a run for two
 		get_tree().create_timer(2.0).timeout.connect(engine_for_invite)
+	# Nym on the plaza (WP 26.8): Use before the sign answers the round (the Nym panel; the line goes through the chat bar).
+	if nym_sign:
+		var ns := nym_sign.global_transform * Vector3(0, 0, 3.0)
+		her_spots.add("nym_sign", Vector2(ns.x, ns.z), NymSign.REACH, "answer the round: one word for each letter (a room line, judged by the contract)",
+			func(): return NymLayer.new())
 	# The Ssang rig (WP 26.1): Use at its rail plays (your match, a match to watch, or practice); at the keeper's station, two at one keyboard.
 	if ssang_rig:
 		her_spots.add("ssang_rig", ssang_rig.spot(SsangRig.PLAY_SPOT), 3.2, "Ssang on the rig: your match, a match to watch, or practise",
@@ -832,6 +844,17 @@ func _frame(view: String) -> void:
 		camera.fov = 62.0
 		if view == "engine_desk":  # her furnace's desk; with --her-play, her engine's practice run (PREVIEW)
 			her_spots.open_spot.call_deferred("engine_practice" if OS.get_cmdline_user_args().has("--her-play") else "engine")
+	elif view == "nym" and nym_sign:  # WP 26.8: the sign and its board from the plaza (read live; --nym-sign=preview: PREVIEW rows)
+		var f := nym_sign.global_transform * Vector3(1.6, 2.6, 12.0)
+		camera.position = f
+		camera.look_at(nym_sign.global_transform * Vector3(1.6, 3.2, 0.0))
+		camera.fov = 58.0
+		if OS.get_cmdline_user_args().has("--nym-sign=preview"):
+			nym_sign.preview = true
+			nym_sign.show_now({"head": 28285470, "rnd": 28285440, "covered": true, "letters": {"state": "read", "letters": "BOW"},
+				"rows": [{"mark": "✓", "first": true, "phrase": "Big Old Wolf", "who": "PREVIEW · bear A"},
+					{"mark": "✗", "first": false, "phrase": "Bears on a wire", "who": "PREVIEW · bear B"},
+					{"mark": "—", "first": false, "phrase": "Blue Owl Wings", "who": "PREVIEW · bear C"}]})
 	elif view.begins_with("ssang_rig") and ssang_rig:  # WP 26.1: the rig from the plaza; --rig[=solo|duo] plays it (PREVIEW)
 		var eye := ssang_rig.global_transform * Vector3(-7.0, 4.5, 22.0)
 		camera.global_position = eye
@@ -1709,6 +1732,8 @@ func _compass_places() -> Array:
 		out.append({"name": "ENGINE", "at": engine_house.door})
 	if ssang_rig:
 		out.append({"name": "SSANG", "at": ssang_rig.spot(SsangRig.PLAY_SPOT)})
+	if nym_sign:  # WP 26.8
+		out.append({"name": "NYM", "at": Vector2(nym_sign.global_position.x, nym_sign.global_position.z)})
 	out.append_array(_book_places())
 	if rally:
 		out = rally.places() + out  # a running rally's next checkpoint comes first
@@ -2269,8 +2294,8 @@ func _library_spot(spot: String) -> Dictionary:
 			var front := landmark.lobby_front()
 			var on_in := func() -> void: _walk_to("the glass lift", Vector2(lift.x, lift.z), Callable(), 1.4)
 			return {"at": Vector2(front.x, front.z), "near": 2.0, "then": on_in}
-		"nym":  # WP 20.16: her acronym game, at the Room's door (its room is this QING's)
-			var d := core.to_global(Vector3(0.0, 0.0, TerritoryCore.ROOM_RADIUS + 3.0))
+		"nym":  # WP 26.8: the acronym game's sign on the plaza (its room is this QING's); the Room's door if there is none
+			var d := nym_sign.global_transform * Vector3(0, 0, 3.0) if nym_sign else core.to_global(Vector3(0.0, 0.0, TerritoryCore.ROOM_RADIUS + 3.0))
 			return {"at": Vector2(d.x, d.z), "near": 2.0, "then": func() -> void: NymPanel.open_for(get_tree())}
 		"pad":
 			return {} if garage == null else {"at": c + Vector2(garage.position.x, garage.position.z), "near": 8.0}

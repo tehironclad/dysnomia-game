@@ -5708,3 +5708,22 @@ the game shows the real fact; Maria's readings are shown only labelled as such (
   got both, and its stone's board showed the duet with the chain's names (short wallets: the test keys own no LAU). Shots: void `--view=growl_stone --growl-stone[=panel]`
   (PREVIEW: made-up bears, labelled).
 
+## 162. Nym on the plaza (2026-12-12, WP 26.8)
+
+- **The sign** (`NymSign`, Core-relative `AT` (−22, 44): the Ssang rig's mirror, the vehicle pad between them, facing the
+  Heart): two posts and a beam of six tiles; the round's letters lit in the middle (`tile_text`: one "—" while unread or
+  refused, never a guess), a bar of the blocks left under them, the round's block and "≈ N min left"; beside it a slate,
+  the board (`board_lines`: the round's last six answers with the libStrings' own CheckAcronym verdict ✓ / ✗ / "—", the
+  first ✓ "FIRST"; "—" until the room's lines are read back to the round's start; "None yet" once they are). A new answer
+  flashes the tiles. Everything is territory state (letters read AT the round's block; answers are this QING's room lines):
+  the same for every viewer.
+- **One read for both** (`NymRead.board_now(feed, known)`: head → round → letters (only for a new round) → answers from the
+  room feed → referee in one Multicall3 → covered): the panel and the sign agree. The sign reads every 12 s, only when the
+  town's room feed is the open one (`ChatFeed.current.qing`).
+- **Answering:** the spot "nym_sign" (3 m before the sign, reach 6 m) opens the Nym panel; `NymLayer` (a CanvasLayer with
+  `closed(score)`, which `NymPanel.open_for` now makes) lets HerGameSpots hold the player while it is open. The answer is a
+  room line as before (`/nym <phrase>` anywhere with a room). The console's Go walks to the sign; the compass shows NYM.
+- **Checked:** `tests/test_nym_sign.gd` (the tiles, the board's lines, a round drawn and a new answer's flash, the layer's
+  signal). Live render: the sign read round 28,285,740's letters BOFY from the chain. Shots `--view=nym
+  [--nym-sign=preview]` (PREVIEW rows labelled).
+
