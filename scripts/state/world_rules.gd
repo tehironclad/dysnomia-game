@@ -204,8 +204,10 @@ static func ladder(L: Dictionary, caude: String) -> Array:
 
 
 ## Pure: WORLD.Tail(Caude, Position): the credit at a ladder position (0 past the end or for another QING's coder).
+## Positions count from 1 (WP 14.7, the launch kit's bug 13: Maria's Tail reads `_creation[lat][Position - 1]`, so 0
+## underflows there and reads 0 in the kit's copies); ladder index i is position i + 1.
 static func tail(L: Dictionary, caude: String, position: int) -> PackedInt64Array:
 	var l := ladder(L, caude)
-	if position < 0 or position >= l.size():
+	if position < 1 or position > l.size():
 		return PackedInt64Array()
-	return l[position]["buzz"]
+	return l[position - 1]["buzz"]

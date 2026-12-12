@@ -4,8 +4,10 @@ extends RefCounted
 ## verified as wired (World.address_of("WORLD")); before launch nothing here runs and the war table stays PREVIEW.
 ## One Multicall3 call at one block reads:
 ##   Bun(lat, lon, QING) for the 9 × 9 board (the cell's value; 0 = never taken),
-##   Buzz(lat, YUE, QING) for each board latitude (your creator credit there),
-##   Tail(QING, 0 … LADDER_MAX − 1) (the creator ladder a raid aims at; 0 = no creator at that place).
+##   Buzz(lat, coder, QING) for each board latitude (your creator credit there; the coder is your YUE for Maria's WORLD,
+##   your wallet for Entropy World: WorldFlavour.coder, WP 14.7),
+##   Tail(QING, 1 … LADDER_MAX) (the creator ladder a raid aims at; 0 = no creator at that place). Positions count from 1
+##   (WP 14.7): `ladder[i]` is position i + 1.
 ## Who took a cell last is not stored on chain. It comes from Code transactions: the site's /api/world-claims lists the
 ## latest Code per cell (an accelerator), and a cell is shown as taken by someone only when that tx's receipt holds VITUS's
 ## mint to their YUE (`capture_in`). Unread is "—", never 0.
@@ -96,7 +98,7 @@ static func calls_for(world: String, qing: String, c: Array, yue: String) -> Arr
 	for di in range(-h, h + 1):
 		out.append(Multicall.make_call(world, "Buzz(int256,address,address)", [signed_add(c[0], di), yue if yue != "" else "0x" + "0".repeat(40), qing]))
 	for i in LADDER_MAX:
-		out.append(Multicall.make_call(world, "Tail(address,uint256)", [qing, "0x%x" % i]))
+		out.append(Multicall.make_call(world, "Tail(address,uint256)", [qing, "0x%x" % (i + 1)]))  # positions from 1
 	return out
 
 
@@ -163,7 +165,7 @@ static func read(world: String, vitus: String, qing: String, lat_word: String, l
 func _captures(vitus: String, qing: String) -> void:
 	if vitus == "":
 		return
-	var ix: Dictionary = await WorldClaims.refresh(world_addr, vitus)
+	var ix: Dictionary = await WorldClaims.refresh(world_addr, vitus, World.deployed_block())
 	if ix.get("ok", false):
 		var last := WorldClaims.latest(WorldClaims.rows(), qing)
 		for k in last:

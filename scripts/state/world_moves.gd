@@ -46,14 +46,14 @@ static func code_tx(world: String, centre: Array, di: int, dj: int, qing: String
 		"text": "WORLD.Code(%s, %s, %s)" % [_dec(a[0]), _dec(a[1]), q]}
 
 
-## Pure: the raid on ladder place `position` of this QING. {to, data, text}.
+## Pure: the raid on ladder place `position` of this QING (counted from 1: WorldCells.ladder[i] is position i + 1). {to, data, text}.
 static func faa_tx(war: String, qing: String, position: int) -> Dictionary:
 	var q := qing.to_lower()
 	return {"to": war.to_lower(), "data": Abi.encode_call("Faa(address,uint256)", [q, str(position)]),
 		"text": "WAR.Faa(%s, %d)" % [q, position]}
 
 
-## Pure: the first ladder place at or after `from` that holds a creator (a raid's target); -1 when none.
+## Pure: the first ladder INDEX at or after `from` that holds a creator (a raid's target; its position is index + 1); -1 when none.
 static func next_target(ladder: Array, from: int = 0) -> int:
 	var n := ladder.size()
 	for k in n:
@@ -78,11 +78,12 @@ static func minted(receipt: Dictionary, token: String, to: String) -> PackedInt6
 	return sum
 
 
-## Pure: what a take's receipt proves. Status 1 to WORLD; VITUS minted to YOUR YUE = "taken" (the cell grew by your
-## Hypobar); no mint = "no take" (your roll was below the cell, or 0: Su and Beat still ran). A mint to another YUE is
-## not yours: refused. OPEN (LEARNINGS §81): a take with Dione 0 may mint nothing; then it reads "no take" and the board's
-## re-read (the cell's value) is what tells.
-static func take_verdict(receipt: Dictionary, world: String, vitus: String, yue: String) -> Dictionary:
+## Pure: what a take's receipt proves. Status 1 to WORLD; VITUS minted to YOU = "taken" (the cell grew by your Hypobar);
+## no mint = "no take" (your roll was below the cell, or 0: Su and Beat still ran). `targets` = who "you" is for this
+## WORLD (WorldFlavour.mint_targets, WP 14.7: your wallet and your YUE for Maria's; your wallet for Entropy World). A mint
+## to anyone else is not yours: refused. OPEN (LEARNINGS §81): a take with Dione 0 may mint nothing; then it reads "no
+## take" and the board's re-read (the cell's value) is what tells.
+static func take_verdict(receipt: Dictionary, world: String, vitus: String, targets: Array) -> Dictionary:
 	if String(receipt.get("status", "")) != "0x1":
 		return {"ok": false, "why": "the receipt's status is not 1"}
 	if String(receipt.get("to", "")).to_lower() != world.to_lower():
@@ -91,43 +92,59 @@ static func take_verdict(receipt: Dictionary, world: String, vitus: String, yue:
 	var cap := WorldCells.capture_in(receipt, vitus)
 	if cap.is_empty():
 		return {"ok": true, "result": "no take", "block": block, "vitus": PackedInt64Array()}
-	if String(cap["yue"]) != yue.to_lower():
-		return {"ok": false, "why": "VITUS was minted to YUE %s, not yours" % String(cap["yue"])}
-	return {"ok": true, "result": "taken", "block": block, "vitus": minted(receipt, vitus, yue)}
+	var to := String(cap["yue"])
+	if not targets.has(to):
+		return {"ok": false, "why": "VITUS was minted to %s, not to you" % to}
+	return {"ok": true, "result": "taken", "block": block, "vitus": minted(receipt, vitus, to), "to": to}
 
 
-## Pure: what a raid's receipt proves. Status 1 to WAR; H2O minted to your YUE = "struck"; none = "dry" (no creator
-## there, or your roll did not beat its mark).
-static func raid_verdict(receipt: Dictionary, war: String, h2o: String, yue: String) -> Dictionary:
+## Pure: what a raid's receipt proves. Status 1 to WAR; H2O minted to you (`targets`, as a take's) = "struck"; none =
+## "dry" (no creator there, or your roll did not beat its mark).
+static func raid_verdict(receipt: Dictionary, war: String, h2o: String, targets: Array) -> Dictionary:
 	if String(receipt.get("status", "")) != "0x1":
 		return {"ok": false, "why": "the receipt's status is not 1"}
 	if String(receipt.get("to", "")).to_lower() != war.to_lower():
 		return {"ok": false, "why": "the receipt is not a call to WAR"}
 	var block := String(receipt.get("blockNumber", "0x0")).hex_to_int()
-	var got := minted(receipt, h2o, yue)
+	var got := PackedInt64Array()
+	for t in targets:
+		var m := minted(receipt, h2o, String(t))
+		if not m.is_empty():
+			got = m if got.is_empty() else BigInt.add(got, m)
 	return {"ok": true, "result": "dry" if got.is_empty() else "struck", "block": block, "h2o": got}
 
 
-## Pure: the purse's calls: VITUS and H2O in your YUE, WAR's CO2 (one counter for everyone). Missing addresses are left
-## out; `purse_take` keeps the order.
-static func purse_calls(vitus: String, h2o: String, war: String, yue: String) -> Array:
+## Pure: the purse's calls: your VITUS and H2O wherever this WORLD mints them (`holders`: WorldFlavour.holders, your
+## wallet and/or your YUE), WAR's CO2 (one counter for everyone). Missing addresses are left out; `purse_take` keeps
+## the order and adds a token's holders together.
+static func purse_calls(vitus: String, h2o: String, war: String, holders: Array) -> Array:
 	var out: Array = []
-	if vitus != "" and yue != "":
-		out.append(["vitus", Multicall.make_call(vitus, "balanceOf(address)", [yue])])
-	if h2o != "" and yue != "":
-		out.append(["h2o", Multicall.make_call(h2o, "balanceOf(address)", [yue])])
+	for hd in holders:
+		if vitus != "" and String(hd) != "":
+			out.append(["vitus", Multicall.make_call(vitus, "balanceOf(address)", [String(hd)])])
+	for hd in holders:
+		if h2o != "" and String(hd) != "":
+			out.append(["h2o", Multicall.make_call(h2o, "balanceOf(address)", [String(hd)])])
 	if war != "":
 		out.append(["co2", Multicall.make_call(war, "CO2()")])
 	return out
 
 
-## Pure: the purse from the multicall's results. A failed or absent read stays absent ("—"), never 0.
+## Pure: the purse from the multicall's results: each token summed over its holders. A failed or absent read of any of
+## a token's holders leaves that token absent ("—"), never 0 and never a part.
 static func purse_take(calls: Array, results: Array, block: int) -> Dictionary:
 	var out := {"block": block}
+	var failed := {}
 	for i in calls.size():
+		var k := String(calls[i][0])
 		var v = Multicall.value(results[i], ["uint256"]) if i < results.size() else null
-		if v != null:
-			out[String(calls[i][0])] = BigInt.from_hex(v[0])
+		if v == null:
+			failed[k] = true
+			continue
+		var b := BigInt.from_hex(v[0])
+		out[k] = b if not out.has(k) else BigInt.add(out[k], b)
+	for k in failed:
+		out.erase(k)
 	return out
 
 

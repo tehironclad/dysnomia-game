@@ -1,0 +1,8 @@
+{
+  "note": "WP 14.7: the Entropy World (eWORLD) pin. Empty until our copy of WORLD is deployed (entropy-ai-pulse contracts/world-launch). Fill in the addresses the deploy page reports and the WORLD's creation block; the game believes them only if each contract's runtime code is the reviewed build (WorldFlavour.ENTROPY_RUNTIME) and it is wired to the live CHEON/META/MAP.",
+  "world": "",
+  "war": "",
+  "gwat": "",
+  "by": "",
+  "block": -1
+}

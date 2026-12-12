@@ -66,37 +66,53 @@ static func _mint(token: String, to: String, wei: int) -> Dictionary:
 
 func test_what_a_receipt_proves() -> void:
 	var r := {"status": "0x1", "to": WORLD, "blockNumber": "0x64", "transactionHash": "0xabc", "logs": [_mint(VITUS, YUE, 5)]}
-	var v := WorldMoves.take_verdict(r, WORLD, VITUS, YUE)
+	var v := WorldMoves.take_verdict(r, WORLD, VITUS, [YUE])
 	eq(v["result"], "taken", "VITUS to your YUE")
 	eq(BigInt.to_decimal(v["vitus"]), "5", "how much")
 	eq(int(v["block"]), 100, "at its block")
-	check(not WorldMoves.take_verdict(r, WORLD, VITUS, YUE2)["ok"], "a mint to another YUE is not yours")
+	check(not WorldMoves.take_verdict(r, WORLD, VITUS, [YUE2])["ok"], "a mint to another YUE is not yours")
 	r["logs"] = []
-	eq(WorldMoves.take_verdict(r, WORLD, VITUS, YUE)["result"], "no take", "no mint: no take (Su and Beat still ran)")
+	eq(WorldMoves.take_verdict(r, WORLD, VITUS, [YUE])["result"], "no take", "no mint: no take (Su and Beat still ran)")
 	r["to"] = WAR
-	check(not WorldMoves.take_verdict(r, WORLD, VITUS, YUE)["ok"], "not a call to WORLD")
+	check(not WorldMoves.take_verdict(r, WORLD, VITUS, [YUE])["ok"], "not a call to WORLD")
 	r["to"] = WORLD
 	r["status"] = "0x0"
-	check(not WorldMoves.take_verdict(r, WORLD, VITUS, YUE)["ok"], "reverted")
+	check(not WorldMoves.take_verdict(r, WORLD, VITUS, [YUE])["ok"], "reverted")
 	var rr := {"status": "0x1", "to": WAR, "blockNumber": "0x65", "logs": [_mint(H2O, YUE, 2), _mint(H2O, YUE, 3), _mint(H2O, YUE2, 50)]}
-	var rv := WorldMoves.raid_verdict(rr, WAR, H2O, YUE)
+	var rv := WorldMoves.raid_verdict(rr, WAR, H2O, [YUE])
 	eq(rv["result"], "struck", "H2O to your YUE")
 	eq(BigInt.to_decimal(rv["h2o"]), "5", "only yours, summed")
+	# WP 14.7: the launch kit's copies mint to the WALLET
+	var rw := {"status": "0x1", "to": WORLD, "blockNumber": "0x66", "logs": [_mint(VITUS, W1, 4)]}
+	var vw := WorldMoves.take_verdict(rw, WORLD, VITUS, WorldFlavour.mint_targets(WorldFlavour.ENTROPY, W1, YUE))
+	eq([vw["result"], vw["to"], BigInt.to_decimal(vw["vitus"])], ["taken", W1, "4"], "Entropy World: VITUS to your wallet")
+	check(not WorldMoves.take_verdict(rw, WORLD, VITUS, WorldFlavour.mint_targets(WorldFlavour.ENTROPY, W2, YUE))["ok"], "another wallet's")
+	eq(WorldMoves.take_verdict(rw, WORLD, VITUS, WorldFlavour.mint_targets(WorldFlavour.OFFICIAL, W1, YUE))["result"], "taken",
+		"Maria's WORLD with the kit's fix: the wallet counts too")
+	var rh := {"status": "0x1", "to": WAR, "blockNumber": "0x67", "logs": [_mint(H2O, W1, 2), _mint(H2O, YUE, 3)]}
+	eq(BigInt.to_decimal(WorldMoves.raid_verdict(rh, WAR, H2O, WorldFlavour.mint_targets(WorldFlavour.OFFICIAL, W1, YUE))["h2o"]), "5", "wallet + YUE")
+	eq(BigInt.to_decimal(WorldMoves.raid_verdict(rh, WAR, H2O, WorldFlavour.mint_targets(WorldFlavour.ENTROPY, W1, YUE))["h2o"]), "2", "Entropy: the wallet's only")
 	rr["logs"] = [_mint(VITUS, YUE, 9)]
-	eq(WorldMoves.raid_verdict(rr, WAR, H2O, YUE)["result"], "dry", "another token's mint is not water")
+	eq(WorldMoves.raid_verdict(rr, WAR, H2O, [YUE])["result"], "dry", "another token's mint is not water")
 
 
 func test_the_purse_keeps_unread_apart() -> void:
-	var calls := WorldMoves.purse_calls(VITUS, H2O, WAR, YUE)
+	var calls := WorldMoves.purse_calls(VITUS, H2O, WAR, [YUE])
 	eq(calls.map(func(c): return c[0]), ["vitus", "h2o", "co2"], "three reads")
-	eq(WorldMoves.purse_calls("", "", WAR, YUE).size(), 1, "before VITUS/H2O are known: CO2 only")
-	eq(WorldMoves.purse_calls(VITUS, H2O, "", "").size(), 0, "a guest without WAR: nothing")
+	eq(WorldMoves.purse_calls("", "", WAR, [YUE]).size(), 1, "before VITUS/H2O are known: CO2 only")
+	eq(WorldMoves.purse_calls(VITUS, H2O, "", []).size(), 0, "a guest without WAR: nothing")
 	var word := func(n: int) -> Dictionary: return {"ok": true, "data": "0x" + "%064x" % n}
 	var p := WorldMoves.purse_take(calls, [word.call(7), {"ok": false, "data": "0x"}, word.call(0)], 42)
 	eq(BigInt.to_decimal(p["vitus"]), "7", "VITUS read")
 	check(not p.has("h2o"), "a failed read stays absent (—), never 0")
 	eq(BigInt.to_decimal(p["co2"]), "0", "a real zero")
 	eq(int(p["block"]), 42, "its block")
+	# WP 14.7: two holders (Maria's WORLD: wallet and YUE) are added together; one unread leaves the token unread
+	var c2 := WorldMoves.purse_calls(VITUS, H2O, WAR, [W1, YUE])
+	eq(c2.map(func(c): return c[0]), ["vitus", "vitus", "h2o", "h2o", "co2"], "each token at each holder")
+	var p2 := WorldMoves.purse_take(c2, [word.call(7), word.call(5), word.call(1), {"ok": false, "data": "0x"}, word.call(0)], 43)
+	eq(BigInt.to_decimal(p2["vitus"]), "12", "wallet + YUE")
+	check(not p2.has("h2o"), "half read is unread")
 
 
 static func _take(from: String, yue: String, lat: String, lon: String, q: String, block: int, index: int, h: String) -> Array:

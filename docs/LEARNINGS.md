@@ -5871,3 +5871,43 @@ the game shows the real fact; Maria's readings are shown only labelled as such (
   --accept --play`): paired, accepted, both drove the engine run and the server agreed it; renders of the engine house's choice
   ("Join 0x7e5f…5bdf, who waits for a partner here") and the dance floor's mark for a bot waiting there. In a `-s` tool run
   the client joins no room, so the shot asks "tables" (`--pair-boards`, `--ghost-shot`) to hear the open seats.
+
+## 167. WORLD: either launch path (2026-12-12, WP 14.7)
+
+Source: entropy-ai-pulse branch `claude/world-launch-kit` (a80c520, 12 Dec 2026, not merged): `contracts/world-launch/`
+(README, fixed sources, simulations against live state with `eth_simulateV1`, a browser deploy page) and
+`docs/dysnomia-game/WORLD_LAUNCH_REVIEW.md` §1a–1d. Nothing in it was sent to the chain. What the game takes from it:
+- **Maria will not launch the official contracts** (said in person, 2026-12-11, per the review). Only the Dysnomia
+  deployer can (VITUS's and H2O's constructors call `CHAN.addOwner`, which needs a CHAN owner as `tx.origin`).
+- **Her published WORLD and WAR revert on deploy, even from the deployer** (VITUS's and H2O's constructors call back into
+  a WORLD/WAR that has no code yet), `Code` never records land (`_cauda`), `Faa` never stores its mark, and her GWAT never
+  spawns. The kit fixes 21 bugs; some fixes (10, 15, 16, 18) are its design, not hers.
+- **Two launchable versions:** her contracts fixed (`*_fixed.sol`, Type "WORLD", still the deployer's key; the kit's
+  addresses for nonces 712/713/714: WORLD `0x61df…d0b7`, WAR `0xa571…1384`, GWAT `0xff22…b778`, the same as this game's
+  `deployer_creates.json`), and the kit's own copy (`*_entropy.sol`: "Entropy World" eWORLD/eVITUS/eWAR/eH2O/eGWAT, Type
+  "EWORLD"/"EWAR", any wallet deploys it on the live CHEON/META/MAP; ~13.5M gas). In both, VITUS and H2O are minted to
+  the player's WALLET (`tx.origin`), not the YUE. Land credit (`_creators`, read by `Buzz`) is keyed by the YUE in the fixed
+  official copy and by the WALLET in ours. Maria's published code mints to the YUE.
+- **What changed in the game (`WorldFlavour`):** a take or raid is proven by a mint to your wallet or YUE (Maria's) / your
+  wallet (Entropy); the board reads `Buzz` under your YUE / wallet; the purse adds wallet + YUE / reads the wallet. World
+  watch reads every WORLD's `Type()`; with no WORLD from the deployer it reads the pin `assets/data/world_launch.json`
+  (shipped empty) and believes each pinned contract only if `keccak256(eth_getCode)` equals the kit build's `runtimeHash`
+  (`WorldFlavour.ENTROPY_RUNTIME`, from `deploy/artifacts.js`, built 2026-12-12T20:49:23Z) AND it is wired (eWORLD to
+  CHEON/META/MAP and naming itself EWORLD, eWAR's `World()`, eGWAT's `War()`). The headline and the war table's badge say
+  "ENTROPY WORLD … not Maria's". The claims index starts at the pin's block. Checked against the real build: a read-only
+  `eth_simulateV1` of the eWORLD deploy on live state (4,408,164 gas) returned 10,790 bytes of runtime (the kit's
+  `runtimeBytes`), which `WorldFlavour.code_ok("WORLD", …)` accepts and refuses with one byte changed.
+- **Ladder positions count from 1.** Maria's `Tail` reads `_creation[lat][Position − 1]` (position 0 underflows, Panic
+  0x11; the kit returns 0 there). The game read `Tail(QING, 0 … 31)` and aimed `Faa` at index 0: now `Tail(QING, 1 … 32)`,
+  `WorldCells.ladder[i]` = position i + 1, the war table raids `_raid_pos + 1` and names it so, `WorldRules.tail` is 1-based.
+- **WORLD's axes:** `WORLD.Code` reads `HECKE.Compliment`'s pair as (Latitude, Longitude), but HECKE names it (Longitude,
+  Latitude): WORLD's Latitude is MAP's longitude (not fixed in the kit; a question for Maria). The war board draws WORLD's
+  own cells around the centre `LaunchSmoke.centre_args` gives, so nothing in the game mixes the two grids.
+- **Facts for play, from the kit's simulations:** a GWAT spawn needs the parent QING to have ≥ 777 tokens of supply (283 of
+  374 live QINGs on 12 Dec); land credit (`Deimos` from `META.Beat`) is often 0 (one player, 90 QINGs: 83 gave none); range
+  (`Yeo`) at a QING came from holding that QING's token (one QING tested); `Distribute` pays by spending land credit.
+- **Still by hand at launch:** the smoke (`tools/world_launch_smoke.gd`, now flavour-aware: it reads `Type()`, refuses an
+  EWORLD that isn't the reviewed build, reads VITUS where it landed, credit under the flavour's coder, positions from 1),
+  then `WorldRules.LAUNCH`. For Entropy World, also fill in `assets/data/world_launch.json` (addresses + creation block).
+- **Checked:** `tests/test_world_flavour.gd` (3), `tests/test_world_kit.gd` (wallet mints, both flavours, the summed purse),
+  `tests/test_world_rules.gd` (positions from 1); the live smoke today: deployer nonce 712, nothing to smoke.

@@ -11,6 +11,9 @@ extends SceneTree
 ##   H2O between), noop (Code with Fomalhaute's storage emptied by a state override, so the LAU holds 0). The answers go into WorldRules.LAUNCH by hand,
 ##   with this run's block, after a person has read them.
 ## Before launch it prints World watch's headline and exits 0: nothing to smoke.
+## WP 14.7: it reads the WORLD's Type() (Maria's "WORLD" or the launch kit's "EWORLD", believed only as the reviewed build),
+## then reads VITUS/H2O where that flavour mints them (wallet and/or YUE) and land credit under its coder (YUE or wallet);
+## ladder positions count from 1.
 
 var _w := "0x18f621662d6a1f23700ea32d146b32195dc33111"  # all four wheels on (LEARNINGS §81 live sample)
 var _q := ""
@@ -82,7 +85,8 @@ func _run() -> void:
 	var report := {"block": head, "world": _world, "war": _war, "wallet": _w}
 	# Wiring, read from the addresses themselves.
 	var wire: Array = await chain.multicall.run([mc.make_call(_world, "Cheon()"), mc.make_call(_world, "Meta()"),
-		mc.make_call(_world, "Map()"), mc.make_call(_world, "Vitus()")] + ([mc.make_call(_war, "World()"), mc.make_call(_war, "Water()")] if _war != "" else []), "", head)
+		mc.make_call(_world, "Map()"), mc.make_call(_world, "Vitus()")] + ([mc.make_call(_war, "World()"), mc.make_call(_war, "Water()")] if _war != "" else [])
+		+ [mc.make_call(_world, "Type()")], "", head)
 	var wired: bool = _addr(wire[0]) == C.CHEON and _addr(wire[1]) == C.META and _addr(wire[2]) == C.MAP
 	var vitus := String(_addr(wire[3]))
 	var water := String(_addr(wire[5])) if _war != "" else ""
@@ -91,6 +95,20 @@ func _run() -> void:
 		print("Stop: this WORLD is not wired to CHEON/META/MAP. Nothing more is read.")
 		quit(1)
 		return
+	# WP 14.7: which WORLD this is. "EWORLD" = the launch kit's copy, believed only as the reviewed build.
+	var WF = load("res://scripts/state/world_flavour.gd")
+	var ty = mc.value(wire[wire.size() - 1], ["string"])
+	var flavour: String = WF.of_type(String(ty[0])) if ty != null else ""
+	if flavour == "":
+		flavour = WF.OFFICIAL
+	if flavour == WF.ENTROPY:
+		var code: Dictionary = await chain.rpc.get_code(_world, head)
+		if not code.get("ok", false) or not WF.code_ok("WORLD", String(code["result"])):
+			print("Stop: this WORLD names itself EWORLD but its code is not the reviewed build. Nothing more is read.")
+			quit(1)
+			return
+	report["flavour"] = flavour
+	print("flavour %s · %s" % [flavour, WF.label(flavour)])
 	if _war != "" and _addr(wire[4]) != _world:
 		print("WAR.World() is %s, not this WORLD: the raid steps are skipped." % _addr(wire[4]))
 		_war = ""
@@ -120,31 +138,41 @@ func _run() -> void:
 	report["order"] = order
 	print("order   %s  · %s" % [order["answer"] if order["answer"] != "" else "—", order["why"]])
 	var c: Array = LS.centre_args(String(order["answer"]), lat_w, lon_w)
-	# 2. push: Code at the centre, then the ledger, in one call.
-	var seq: Array = await _sequence([
-		mc.make_call(vitus, "balanceOf(address)", [ps.yue]),
+	# 2. push: Code at the centre, then the ledger, in one call. WP 14.7: VITUS may land in the wallet or the YUE (the
+	# holder whose balance moved is the one read), credit is keyed by the flavour's coder, the ladder starts at 1.
+	var holders: Array = WF.holders(flavour, _w, ps.yue)
+	var coder: String = WF.coder(flavour, _w, ps.yue)
+	var nh := holders.size()
+	var steps: Array = holders.map(func(h): return mc.make_call(vitus, "balanceOf(address)", [h])) + [
 		mc.make_call(_world, "Code(int256,int256,address)", [c[0], c[1], _q]),
 		mc.make_call(_world, "Bun(int256,int256,address)", [c[0], c[1], _q]),
-		mc.make_call(_world, "Buzz(int256,address,address)", [c[0], ps.yue, _q]),
-		mc.make_call(_world, "Tail(address,uint256)", [_q, "0x0"]),
-		mc.make_call(vitus, "balanceOf(address)", [ps.yue]),
-	], head)
+		mc.make_call(_world, "Buzz(int256,address,address)", [c[0], coder, _q]),
+		mc.make_call(_world, "Tail(address,uint256)", [_q, "0x1"]),
+	] + holders.map(func(h): return mc.make_call(vitus, "balanceOf(address)", [h]))
+	var seq: Array = await _sequence(steps, head)
 	var push: Dictionary
-	if seq.size() < 6:
+	if seq.size() < steps.size():
 		push = {"answer": "", "why": "the sequence did not run (RPC)"}
-	elif not seq[1]["ok"]:
-		push = LS.push({"ok": false, "why": abi.decode_revert(seq[1]["data"])["message"]})
+	elif not seq[nh]["ok"]:
+		push = LS.push({"ok": false, "why": abi.decode_revert(seq[nh]["data"])["message"]})
 	else:
-		push = LS.push({"ok": true, "vitus_before": _uint(seq[0]), "bun": _uint(seq[2]), "buzz": _uint(seq[3]),
-			"tail0": _uint(seq[4]), "vitus_after": _uint(seq[5])})
+		var hi := 0
+		for k in nh:
+			if _uint(seq[k]) != _uint(seq[nh + 4 + k]):
+				hi = k
+		report["vitus_to"] = holders[hi]
+		push = LS.push({"ok": true, "vitus_before": _uint(seq[hi]), "bun": _uint(seq[nh + 1]), "buzz": _uint(seq[nh + 2]),
+			"tail0": _uint(seq[nh + 3]), "vitus_after": _uint(seq[nh + 4 + hi])})
+		print("vitus   minted to %s (%s)" % [holders[hi], "your wallet" if holders[hi] == _w else "your YUE"])
 	report["push"] = push
 	print("push    %s  · %s" % [push["answer"] if push["answer"] != "" else "—", push["why"]])
 	# 3. mark: Code (a creator at position 0), then Faa three times with H2O between.
 	if _war != "" and water != "":
-		var calls: Array = [mc.make_call(_world, "Code(int256,int256,address)", [c[0], c[1], _q]), mc.make_call(water, "balanceOf(address)", [ps.yue])]
+		var hold: String = String(report.get("vitus_to", holders[0]))  # H2O goes where VITUS went (the same flavour's rule)
+		var calls: Array = [mc.make_call(_world, "Code(int256,int256,address)", [c[0], c[1], _q]), mc.make_call(water, "balanceOf(address)", [hold])]
 		for i in 3:
-			calls.append(mc.make_call(_war, "Faa(address,uint256)", [_q, "0x0"]))
-			calls.append(mc.make_call(water, "balanceOf(address)", [ps.yue]))
+			calls.append(mc.make_call(_war, "Faa(address,uint256)", [_q, "0x1"]))
+			calls.append(mc.make_call(water, "balanceOf(address)", [hold]))
 		var s2: Array = await _sequence(calls, head)
 		var waats: Array = []
 		var h2o: Array = []
