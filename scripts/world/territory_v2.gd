@@ -455,6 +455,7 @@ func _ready() -> void:
 			d.exchanges = exchanges
 			d.spots = her_spots
 			d.house = engine_house
+			d.room = engine_room
 			return d)
 	her_spots.add("engine_practice", engine_house.door, 0.0, "",
 		func():
@@ -465,7 +466,10 @@ func _ready() -> void:
 			p.seed = (String(territory["address"]) + str(Time.get_ticks_msec())).hash()
 			p.best_key = String(territory["address"]).to_lower()
 			p.qing = String(territory["address"]).to_lower()
-			return p)
+			return engine_room(p))
+	# WP 26.3: inside the house, between the throttle stand and the inflow wheel: run the engine (practice).
+	her_spots.add("engine_stand", engine_house.stand_spot(), 2.2, "run the %s (practice; a paid run at the desk by the door)" % String(EngineSim.ENGINES[engine_house.engine_i].name),
+		func(): return her_spots.spots.filter(func(sp): return sp.id == "engine_practice")[0].open.call())
 	# The Ssang rig (WP 26.1): Use at its rail plays (your match, a match to watch, or practice); at the keeper's station, two at one keyboard.
 	if ssang_rig:
 		her_spots.add("ssang_rig", ssang_rig.spot(SsangRig.PLAY_SPOT), 3.2, "Ssang on the rig: your match, a match to watch, or practise",
@@ -833,6 +837,11 @@ func _frame(view: String) -> void:
 		for a in OS.get_cmdline_user_args():
 			if a == "--rig" or a.begins_with("--rig="):
 				her_spots.open_spot.call_deferred({"--rig=duo": "ssang_rig_duo", "--rig=net": "ssang_rig_net"}.get(a, "ssang_rig"))
+	elif view == "engine_room" and engine_house:  # WP 26.3: inside the house; with --her-play a practice run in it (PREVIEW)
+		camera.global_transform = engine_house.room_view()
+		camera.fov = 62.0
+		if OS.get_cmdline_user_args().has("--her-play"):
+			her_spots.open_spot.call_deferred("engine_practice")
 	elif view == "bog_keeper" and her_spots:
 		her_spots.open_spot.call_deferred("bog")
 	elif view == "bog_case" and her_spots:  # WP 17.9: her combined case at the console (with --her-play: a run, PREVIEW)
@@ -1585,6 +1594,15 @@ func _read_drive(force: bool = false) -> void:
 	_show_plaque(Risings.load_book(q))
 	if hud and hud.tracker:
 		hud.tracker.set_drive(TownDrive.now_suffix(d, Session.wallet), "\n".join(TownDrive.board(d, _shown_name, Session.wallet)))
+
+
+## WP 26.3: a run of the engine (practice or paid, an EnginePanel) played inside its house, the camera within.
+func engine_room(p: EnginePanel) -> EngineRoomPlay:
+	var r := EngineRoomPlay.new()
+	r.house = engine_house
+	r.panel = p
+	r.hide_layers = [hud] if hud is CanvasLayer else []
+	return r
 
 
 ## WP 26.1: Ssang on the rig. Tools (-s) play it on the demo's hands (PREVIEW: nothing kept, nothing sent).

@@ -1176,7 +1176,7 @@ state); the card stays only where nothing in 3-D stands yet. Ordered by how many
 - **26.2 The dust arena** [x] (LEARNINGS §153, §154; alone and for two over the game server): the breeder's battle as a round floor in the Void: you walk on it and your body is the
   attractor; two players each steer their own colour (ours: the original has one attractor), over the game server in
   lockstep; the child's line rises on a pillar. *Gives:* a two-player game of positions anyone can learn in seconds.
-- **26.3 The engine house, inside** [ ]: the furnace, the valves and the gauges as things you work with Use; two hands
+- **26.3 The engine house, inside** [~] (LEARNINGS §155; walk in and run it: done; two hands online: next): the furnace, the valves and the gauges as things you work with Use; two hands
   (stoker and driver). **26.4 The MONIAC deck**: the chambers as glass tanks, the valves as wheels, up to three hands.
 - **26.5 The Court's dance floor**: the lanes as lit tiles before the five bears; up to four dancers, your avatar dances.
 - **26.6 The bog's Sun station**: the lake staged with its chips; STOCK and SPRAY as levers.

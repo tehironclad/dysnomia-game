@@ -588,6 +588,12 @@
   index; hash-anchored: the first block ≥ 2 s after it decides `cyan`) and "final" [winning player, steps, input digest,
   parents digest]. Arriving for a match opens the arena (`walk_to_dust`). Bot `net_bot.gd -- --invite=0x… --game=dust --play`;
   live shot `screenshot.gd -- --net-url=… --net-key=<test key> --session=<its wallet> --invite=dust`.
+  The engine house, inside (WP 26.3, LEARNINGS §155): `EngineHouse` is hollow (`_walls`: solid walls, a doorway, a plinth floor
+  and steps to the ground) with the machinery inside (`_build_room`: boiler + grated firebox, sight glass, her three dials, the
+  work board, the throttle stand, the inflow wheel and bypass handle, the trip lamp) drawn from a run by `show_sim(sim)`;
+  `EngineRoomPlay` = TableSeat inside (`room_view`) + the run's `EnginePanel` with `HerGamePanel.compact` (a strip, no dim, no
+  picture). Practice (spot "engine_stand" inside, "engine_practice") and paid runs (`FurnaceDesk.room`) play there. Shots
+  `--view=engine_room [--her-play]`, `--view=engine` (outside).
 - Keeping lamps (WP 23.2, LEARNINGS §144): `KeepingLamps` (pure: eight acts, each lit by the block of your last one; lit ≤ 1 day,
   warm ≤ 3, fading ≤ 7, embers; cold = read and none; "—" unread; no penalty) + `KeepingRead` (≈ 30 days of your YUE mints, CHOA
   Transfers to your YUE + their receipts, Fornax/AFFECTION from you; a Beat, the journey and the book from this computer) →

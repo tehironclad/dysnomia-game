@@ -16,6 +16,7 @@ var actions: CoreActions
 var venue: VenueActions
 var exchanges: Exchanges
 var spots: HerGameSpots
+var room: Callable  ## WP 26.3: EnginePanel → the run played inside the house (territory_v2.engine_room)
 var house: EngineHouse
 var _buying := false
 var _board_asked := false
@@ -152,7 +153,7 @@ func _paid() -> void:
 	p.ticket = {"hash": String(res["hash"]), "block": int(res["block"])}
 	close()
 	if spots:
-		spots.show_panel(p)
+		spots.show_panel(room.call(p) if room.is_valid() else p)  # WP 26.3: inside the house
 
 
 func _buy_affection() -> void:

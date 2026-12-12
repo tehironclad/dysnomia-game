@@ -5527,3 +5527,24 @@ The breeder's dust battle (§151) as a floor in the Void, the second of Phase 26
   the block, the parents and finals deciding (or not). `tools/net_selftest.gd`: 190 checks pass.
 - **Not yet:** spectators (NetWatch) for Dust matches, and a ladder.
 
+## 155. The engine house, inside (2026-12-12, WP 26.3a)
+
+The third of Phase 26's games out of its card: the engine house (§64, §65) becomes a room you walk into.
+
+- **The house** (`EngineHouse`): the solid brick box is now walls (`_walls`, each a `Solid.box`) round a 15.2 × 10.2 m room,
+  with a 3.2 × 4.2 m doorway in the front; the ribs stand on the front and back faces (the sign, plate and Ω plaque at
+  z 5.97 in front of them); the plinth is a floor (`Solid.box`) and steps go down from the door to the ground under it (the
+  house stands on the highest of nine samples, so the door can be up to 3.6 m above the ground: ⌈drop ÷ 0.3⌉ steps).
+- **Inside** (`_build_room`): the copper boiler on two saddles with a grated firebox that glows by pressure, the sight
+  glass (the siphon's head against 1.1 m), her three interlocks as dials on the back wall (needle 0 → ¾ of a turn at the
+  limit, the reading green < 80 %, gold < 100 %, red at the limit), the work board (a bar against 6,500,000 μJ), the
+  driver's throttle stand (the lever leans −0.6 → 0.6 rad over 0–10), the stoker's inflow wheel (turns 0.6 rad a notch)
+  and bypass handle (up when open or clamped), a trip lamp that flashes red with the trip's words, work lamps; the
+  flywheel outside spins up with the work made. `show_sim(sim)` draws an EngineSim; `show_sim(null)` cools it.
+- **Playing** (`EngineRoomPlay`): TableSeat's glide to a view inside the door (`room_view`); the run is EnginePanel's as
+  before (practice, or a paid run with its ticket, its ledger and its room line), with `HerGamePanel.compact`: no dimmed
+  screen, no 2-D picture, a strip at the bottom with the status and the how-to card. Spots: "engine_stand" inside (Use:
+  practice), the desk at the door (FurnaceDesk: stoke, feed, buy, a paid run → `room` → the same room).
+- **Checked:** `tests/test_engine_room.gd` (a steady hand's run drawn on the machinery; the camera inside the door). Shots:
+  `--view=engine_room [--her-play]` (inside, a practice run, PREVIEW), `--view=engine` (the doorway and steps).
+

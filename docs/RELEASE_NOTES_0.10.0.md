@@ -77,6 +77,13 @@ Every town on the moon rises through tiers as its players' Su add up. This relea
   someone else's live match here, you watch; otherwise practise alone. At the keeper's station, two players share one
   keyboard. When nobody plays, the demo runs it. The banner says when a match is live here.
 
+## The engine house, inside
+
+- **Walk into the engine house** and run the engine with your own hands: the boiler and its firebox, the sight glass, the
+  three dials of Maria's interlocks (12 MPa, 1.1 m, 2 g), the work board against the card's 6,500,000 μJ, the throttle stand
+  and the inflow wheel move as you drive (W/S throttle, A/D inflow, Space bypass). Practice inside; a paid run, bought at
+  the furnace's desk by the door, plays there too and posts its ledger as before.
+
 ## The Dust Arena
 
 - **The breeder's battle as a floor in the Void**, over a bridge east of the deck. At the lectern, pick two lines of the
