@@ -3,6 +3,8 @@ extends HerGamePanel
 ## Her clockwork bears' dance (BearDance): four lanes, one bear each (her colours, her pitches), notes falling to the
 ## line; the Judge ticks the beat. ← ↓ ↑ → (A S W D) strike the lanes.
 
+signal struck(lane: int, word: String)  ## WP 26.5: a strike ("" = nothing there): the Court's floor answers it
+
 var seed := 1
 var edo = null
 var fed: Array = [false, false, false, false]  ## per lane: its singer wound by your Beat holding (read "ok"): double points
@@ -88,6 +90,7 @@ func _input_game(event: InputEvent) -> void:
 			get_viewport().set_input_as_handled()
 			_flash[i] = 1.0
 			var j := sim.strike(i, song_t)
+			struck.emit(i, j)
 			if j != "":
 				_judge_text = j.to_upper()
 				var b: Dictionary = AuncientCourt.BEARS[BearDance.LANES[i]]

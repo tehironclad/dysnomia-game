@@ -5626,3 +5626,31 @@ the game shows the real fact; Maria's readings are shown only labelled as such (
   are drawn by the shader; finding true saddles of the 725² field needs a pass that ignores noise-level ones.
   "Collage and binders next." has no place to stand without a context and was left out.
 
+## 159. The Court's dance floor (2026-12-12, WP 26.5)
+
+- **The floor** (`CourtFloor`, a child of `AuncientCourt`, in its scaled units; `floor_y` = the platform's level): a glass
+  stage from the bears' dais to the platform; four lanes of tiles (one MultiMesh, a colour an instance), one a singing bear
+  as `BearDance.LANES` seats them left to right (Juror 1, Witness A, Witness B, Juror 2; the Judge in the middle keeps the
+  beat); the notes are slabs in their bear's colour (a second MultiMesh) sliding from `HEAD_Z` to the strike line `LINE_Z`
+  over `LOOK_S` = 2 s, lighting the tiles they cross; four pads on the line with their keys, the word (PERFECT / GOOD /
+  MISS) over the lanes. The strike line and the dancers' places (`stand(k, n)`) are ON the platform (inside its rail), so
+  nothing new had to be walkable. Idle, the leading bear's lane breathes with the Court's hum. The stage, the lanes and the
+  tiles are ours; the bears, their colours and pitches are Maria's. `AuncientCourt.strike(i)`: the bear bobs, its stool
+  flares, its key spins. The board's speaker echoes moved to 254°–320° to clear it.
+- **Alone** (`DanceFloorPlay` + `BearPanel.compact`): the Court desk's dance and the spot "dance" (Use on the line) walk you
+  to your place (`walk_then`), your avatar dances (`start_dancing`: the model keeps `PROCESS_MODE_ALWAYS` while the player
+  is held, `hold_clip` "Dance", and `Emotes.current` = emote_dance so the anim byte shows others the dance), the camera
+  settles over your shoulder (`CourtFloor.view`); the song is BearPanel's (one a day here, the EDO-22 tempo, wound singers
+  ×2), whose `struck(lane, word)` signal drives the floor and the bears.
+- **For two** (`DanceNetRun`, the fifth game on `SsangLockstep`): player 0 the two left lanes, player 1 the two right
+  (`mask_of`); a step's key = four lane bits (0…15). **A strike is judged at the moment it was pressed**: the key read
+  for step k plays at step k and is judged at `t_at(k − DELAY)`, and the misses are swept on the same clock, so the
+  lockstep's 133 ms never costs a PERFECT or turns a late GOOD into a miss; both machines judge alike. The pad flashes at
+  the press, the word comes when the step plays. `final` = [points, steps, input digest, stars] (stars at ½, ¾, 9⁄10 of the
+  notes struck). InviteBook "dance2" (door "void", no stake), NetMatch "dance2" a push with `dance_points` and "together they
+  danced N points ★★★"; the feed and Telegram say "A and B danced for the Court together". Arriving for a match walks you
+  to your place (`dance_for_invite`). Up to four dancers would need four-player matches; the invite book pairs two.
+- **Checked:** `tests/test_dance_floor.gd` (two machines over a wire: equal finals, 101 PERFECT of 118 with the demo's
+  feet, none GOOD, its skipped notes missed; the press-time judging; the split lanes; the shared finals; the floor drawing
+  a run and the bears answering). Shots: void `--dance[=play|net]` (PREVIEW, the demo's feet), live `--invite=dance2`.
+

@@ -76,6 +76,10 @@ func _ready() -> void:
 	court.scale = Vector3.ONE * 1.3
 	add_child(court)
 	court.build(DisplayServer.get_name() == "headless")
+	court_floor = CourtFloor.new()  # WP 26.5: the dance floor before the bears
+	court_floor.name = "DanceFloor"
+	court.add_child(court_floor)
+	court_floor.build(court)
 	machine = AntikytheraMachine.new()
 	add_child(machine)
 	machine.build(QfnPackage.of(Registry.get_territory(GameManager.territory_address)).get("edo"))
@@ -96,6 +100,11 @@ func _ready() -> void:
 		walk_to_dust.call_deferred()
 	elif seat_kind == "moniac2":  # WP 26.4: arrived for a MONIAC run for two
 		moniac_for_invite.call_deferred(1.6)
+	elif seat_kind == "dance2":  # WP 26.5: arrived for a dance for two
+		dance_for_invite.call_deferred(1.6)
+	for a in OS.get_cmdline_user_args():
+		if Levels.tool_run() and a.begins_with("--dance"):  # WP 26.5 stills: --dance[=play|net] (the demo's feet, PREVIEW)
+			_tool_dance.call_deferred(a.get_slice("=", 1) if a.contains("=") else "play")
 	for a in OS.get_cmdline_user_args():
 		if Levels.tool_run() and a.begins_with("--moniac"):  # WP 26.4 stills: --moniac[=play|net] (the demo's hands, PREVIEW)
 			_tool_moniac.call_deferred(a.get_slice("=", 1) if a.contains("=") else "play")
@@ -105,7 +114,7 @@ func _ready() -> void:
 		_tool_descent.call_deferred()
 	var rim: Array = []
 	for i in SpeakerEchoes.MAX:
-		var a := deg_to_rad(lerpf(225.0, 315.0, float(i) / float(SpeakerEchoes.MAX - 1)))  # clear of her crank (202°) and the Saros dial (338°)
+		var a := deg_to_rad(lerpf(254.0, 320.0, float(i) / float(SpeakerEchoes.MAX - 1)))  # clear of her crank (202°), the Court's dance floor (≈ 210°–246°, WP 26.5) and the Saros dial (338°)
 		var at := Vector3(cos(a) * (PLATFORM_R - 1.6), 0.0, sin(a) * (PLATFORM_R - 1.6))
 		rim.append(Transform3D(Basis.looking_at(-at, Vector3.UP, true), at))
 	echoes.spots = rim
@@ -352,6 +361,7 @@ func _process(delta: float) -> void:
 			"lift_call": t = "%s  call the lift" % k
 			"moniac": t = "%s  work the MONIAC's valves: bring the chambers to their heads" % k
 			"court": t = "%s  the Court: wind the bears, the Judge's Beat, dance, growl lessons" % k
+			"dance": t = "%s  dance for the Court: strike each bear's note on the line" % k
 			"dust": t = "%s  the Dust Arena: pick two lines of the board, then fight for one on the floor" % k
 		PromptFade.set_text(prompt_label, t)
 
@@ -368,7 +378,7 @@ func open_court_desk() -> CourtDesk:
 	_desk = CourtDesk.new()
 	_desk.court = court
 	_desk.waat = String(q.get("waat", "")) if String(q.get("waat", "")) != "" else BigInt.to_decimal(BigInt.from_hex(Contracts.PHOBOS_WAAT))
-	_desk.open_dance = func(): open_her_game("court")
+	_desk.open_dance = func(): open_dance_floor()  # WP 26.5: on the floor before the bears
 	_desk.open_growl = func(): open_growl()
 	_desk.open_breeder = func(): walk_then(DustFloor.LECTERN_AT, 1.2, func(): open_dust(), "the Dust Arena")  # WP 26.2: the breeder stands on the floor
 	_desk.hold = _hold_until
@@ -410,6 +420,8 @@ func open_growl() -> GrowlPanel:
 ## The Dust Arena (WP 26.2): the breeder's battle on a floor east of the deck; the lectern by the bridge opens it.
 var dust_floor: DustFloor
 var _moniac: MoniacRoomPlay
+var _dance: DanceFloorPlay
+var court_floor: CourtFloor
 var _dust: DustPlay
 
 
@@ -455,6 +467,111 @@ func open_dust(still := false) -> DustPlay:
 	get_tree().root.add_child(_dust)
 	_hold_until(_dust.closed)
 	return _dust
+
+
+## WP 26.5: the Court's dance floor: walk to your place on the strike line, then dance (alone: BearPanel's song; for two:
+## your match, DanceNetRun). `walk`: false for tools (the player is put there).
+func open_dance_floor(match_id := "", walk := true) -> DanceFloorPlay:
+	if court_floor == null or (_dance != null and is_instance_valid(_dance)):
+		return _dance
+	var q: Dictionary = Registry.get_territory(GameManager.territory_address)
+	var addr := String(q.get("address", "")).to_lower()
+	var d := DanceFloorPlay.new()
+	d.place = self
+	d.floor3 = court_floor
+	d.match_id = match_id
+	d.edo = QfnPackage.of(q).get("edo") if not q.is_empty() else null
+	d.hide_layers = [hud_layer] if hud_layer else []
+	if match_id == "":
+		var b := BearPanel.new()
+		b.title = "CLOCKWORK BEARS"
+		b.accent = Color("#ef4444")
+		b.edo = d.edo
+		b.seed = (addr + DailyChallenge.day_of(int(Time.get_unix_time_from_system()))).hash()  # one song a day here
+		var rd: Readiness = Session.readiness  # wound bears' lanes score double (LEARNINGS §65): holdings read "ok" only
+		for i in 4:
+			var key := String(ReactorMoves.SINGERS.get(BearDance.LANES[i], ""))
+			b.fed[i] = rd != null and String(rd.holdings.get(key, {}).get("verdict", "")) == "ok"
+		b.best_key = addr
+		d.panel = b
+	_dance = d
+	var k := 0
+	var n := 1
+	if match_id != "":
+		var m := Invites.match_dict(match_id)
+		n = 2
+		k = maxi(0, (m.get("players", []) as Array).find(Invites.me()))
+	var at := court_floor.stand(k, n)
+	var go := func():
+		start_dancing(at, court_floor.facing())
+		get_tree().root.add_child(d)
+		_hold_until(d.closed)
+	PromptFade.set_text(prompt_label, "")
+	if walk and player and Vector2(player.global_position.x - at.x, player.global_position.z - at.z).length() > 0.5:
+		walk_then(at, 0.35, go, "the dance floor")
+	else:
+		go.call()
+	return d
+
+
+## WP 26.5: your avatar on the line, facing the bears, dancing (held: the Dance clip goes out as the anim byte, so others
+## online see it); the player is held still, the model keeps moving.
+func start_dancing(at: Vector3, face: Vector3) -> void:
+	if player == null:
+		return
+	player.global_position = Vector3(at.x, player.global_position.y, at.z) if player.global_position.distance_to(at) < 1.0 else player.global_position
+	var model := player.get_node_or_null("PlayerModel") as Node3D
+	if model:
+		var dir := face - model.global_position
+		model.global_rotation.y = atan2(dir.x, dir.z)
+		model.process_mode = Node.PROCESS_MODE_ALWAYS
+		model.set("hold_clip", "Dance")
+	var em := player.get_node_or_null("Emotes")
+	if em:
+		em.set("current", "emote_dance")
+
+
+func stop_dancing() -> void:
+	if player == null:
+		return
+	var model := player.get_node_or_null("PlayerModel") as Node3D
+	if model:
+		model.set("hold_clip", "")
+		model.process_mode = Node.PROCESS_MODE_INHERIT
+	var em := player.get_node_or_null("Emotes")
+	if em:
+		em.set("current", "")
+
+
+## WP 26.5: your dance for two (Invites.go_to_table) opens on the floor.
+func dance_for_invite(wait_s := 0.0) -> void:
+	if wait_s > 0.0:
+		await get_tree().create_timer(wait_s).timeout  # the walk in through the door first
+	if not is_inside_tree():
+		return
+	var m := Invites.table_match(String(GameManager.territory_address), "dance2", Invites.me())
+	if m.is_empty():
+		return
+	print("[Dance] your dance for two: the floor opens")
+	open_dance_floor(String(m["id"]))
+
+
+func _tool_dance(phase: String) -> void:
+	await get_tree().create_timer(0.5).timeout
+	if player:
+		var at := court_floor.stand(0 if phase == "net" else 0, 2 if phase == "net" else 1)
+		player.global_position = Vector3(at.x, player.global_position.y, at.z)
+	if phase == "net":
+		var r := open_dance_floor("preview", false)
+		await get_tree().process_frame
+		r.preview_net(1500)
+		return
+	var r2 := open_dance_floor("", false)
+	await get_tree().process_frame
+	r2.panel.preview_run()
+	r2.panel.set_process(false)
+	r2.floor3.strike(1, "perfect")
+	r2._say("PERFECT")
 
 
 ## WP 26.4: the MONIAC worked on its deck: the camera off the deck's edge, the water in her chambers' glass, the wheels.
@@ -560,6 +677,8 @@ func _spot_at(p: Vector3) -> String:
 			return "terminal"
 		if machine and xz.distance_to(Vector2(machine.crank_at.x, machine.crank_at.z)) < AntikytheraMachine.CRANK_REACH:
 			return "crank"
+		if court_floor and xz.distance_to(Vector2(court_floor.stand(0, 1).x, court_floor.stand(0, 1).z)) < 1.4:
+			return "dance"  # WP 26.5: on the strike line
 		if xz.distance_to(Vector2(COURT_AT.x, COURT_AT.z)) < 5.5:
 			return "court"
 		if dust_floor and xz.distance_to(Vector2(DustFloor.LECTERN_AT.x, DustFloor.LECTERN_AT.z)) < DustFloor.LECTERN_REACH:
@@ -840,7 +959,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 		_start_descent()
 		return
-	if _spot in ["seal", "terminal", "crank", "lift_down", "lift_up", "lift_call", "moniac", "court", "dust"] and not _near_exit and event.is_action_pressed("interact") \
+	if _spot in ["seal", "terminal", "crank", "lift_down", "lift_up", "lift_call", "moniac", "court", "dust", "dance"] and not _near_exit and event.is_action_pressed("interact") \
 			and not panel_open() and not (chat_ctl and chat_ctl.is_open()):
 		get_viewport().set_input_as_handled()
 		match _spot:
@@ -853,6 +972,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			"moniac": open_moniac()
 			"court": open_court_desk()
 			"dust": open_dust()
+			"dance": open_dance_floor()
 		return
 	super._unhandled_input(event)
 
@@ -997,6 +1117,8 @@ func library_spot(spot: String) -> Dictionary:
 			return {"at": COURT_AT + Vector3(2.0, 0, 2.0), "near": 1.0, "act": func(): open_growl()}
 		"breeder", "dust":
 			return {"at": DustFloor.LECTERN_AT, "near": 1.2, "act": func(): open_dust()}
+		"dance":
+			return {"at": court_floor.stand(0, 1), "near": 0.35, "act": func(): open_dance_floor("", false)} if court_floor else {}
 		"moniac":
 			if machine:
 				var lc := machine.lift_centre()

@@ -92,6 +92,14 @@ Every town on the moon rises through tiers as its players' Su add up. This relea
   specimens and places. Each note says whether it is a checked fact or Maria's reading, and where it comes from.
 - **"One register, the whole chain"** shows this chain's real stateRoot for the newest block, read when you open the page.
 
+## The Court's dance floor
+
+- **Dance for the Court** in the Void: lanes of lit tiles run from the five clockwork bears to a line at the platform's
+  edge. Stand on the line (or ask at the Court's desk) and your avatar dances; each bear's note slides down its lane in its
+  colour, and when you strike it on the line the bear bobs and its key spins.
+- **Dance for two:** invite a player online (N → Dance). One of you takes the two left lanes, the other the two right; one
+  song, one score together. Every strike counts at the moment you pressed it, whatever the network's delay.
+
 ## The MONIAC deck
 
 - **Work the MONIAC on its deck** under the Antikythera (take the lift down, Use among the chambers): the camera settles

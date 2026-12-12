@@ -74,7 +74,7 @@ func _init(record: Dictionary = {}) -> void:
 			m["finals"] = [[], []]
 			m["seasons"] = [[], []]
 			m["season"] = -1  # the ladder's season (WP 23.5): both machines read the same block, or -1
-		"engine2", "moniac2":
+		"engine2", "moniac2", "dance2":
 			m["game"] = null  # played on each machine (EngineNetRun); the log holds the finals
 			m["finals"] = [[], []]
 		"dust":
@@ -350,7 +350,7 @@ func apply(e: Dictionary, block: Dictionary = {}) -> Dictionary:
 			else:
 				m["events"].append("the two machines read different seasons: this match counts on no ladder")
 		return {"ok": true}
-	if m["kind"] in ["engine2", "moniac2"] and op == "final" and a.size() == 4:
+	if m["kind"] in ["engine2", "moniac2", "dance2"] and op == "final" and a.size() == 4:
 		if not (m["finals"][who] as Array).is_empty():
 			return {"ok": false, "why": "final already given"}
 		m["finals"][who] = [int(a[0]), int(a[1]), int(a[2]), int(a[3])]
@@ -366,6 +366,9 @@ func apply(e: Dictionary, block: Dictionary = {}) -> Dictionary:
 		if e0 != e1 or int(e0[2]) < 0:
 			m["no_result"] = true
 			m["events"].append("the two machines' runs ended differently: no result")
+		elif m["kind"] == "dance2":  # WP 26.5: one song, one score
+			m["dance_points"] = int(e0[0])
+			m["events"].append("together they danced %s points %s" % [TokenFormat.group(str(int(e0[0]))), "★".repeat(int(e0[3])) + "☆".repeat(3 - int(e0[3]))])
 		elif m["kind"] == "moniac2":  # WP 26.4: the score is the seconds held × 100
 			m["moniac_score"] = int(e0[0])
 			m["events"].append("together they held the balance %d s of 120 %s" % [int(e0[0]) / 100, "★".repeat(int(e0[3])) + "☆".repeat(3 - int(e0[3]))])
@@ -495,7 +498,7 @@ func digest() -> String:
 		state = str(Array((m["game"] as EightBall).sim.snapshot()))
 	elif m["kind"] == "bars":
 		state = str((m["game"] as BarsMatch).state())
-	elif m["kind"] in ["ssang", "dust", "engine2", "moniac2"]:
+	elif m["kind"] in ["ssang", "dust", "engine2", "moniac2", "dance2"]:
 		state = str(m["finals"])
 	else:
 		state = str((m["game"] as Duel21).hands)

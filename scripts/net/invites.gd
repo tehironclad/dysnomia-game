@@ -184,6 +184,11 @@ func engine_match(qing: String) -> Dictionary:
 	return table_match(qing, "engine2", me())
 
 
+## Your live Court dance for two here, or {} (WP 26.5: the Void's dance floor plays it).
+func dance_match(qing: String) -> Dictionary:
+	return table_match(qing, "dance2", me())
+
+
 ## Your live MONIAC run for two here, or {} (WP 26.4: the Void's deck plays it).
 func moniac_match(qing: String) -> Dictionary:
 	return table_match(qing, "moniac2", me())
@@ -416,6 +421,8 @@ func invite(wallet: String, game: String, stake_text: String) -> String:
 		return "This game server doesn't play Ssang for two yet."
 	if game == "engine2" and not _client().features.has("engine2"):
 		return "This game server doesn't play the engine house for two yet."
+	if game == "dance2" and not _client().features.has("dance2"):
+		return "This game server doesn't play the Court's dance for two yet."
 	if game == "moniac2" and not _client().features.has("moniac2"):
 		return "This game server doesn't play the MONIAC for two yet."
 	if game == "dust" and not _client().features.has("dust"):
@@ -1044,6 +1051,10 @@ func go_to_table(id: String) -> void:
 			Travel.out_door(tree, Travel.door_of_scene(path0))
 		else:
 			Warp.to(tree, room)
+		return
+	if kind == "dance2" and cs and cs.has_method("dance_for_invite") and String(get_node("/root/GameManager").territory_address).to_lower() == room:
+		pending_seat = {}
+		cs.call("dance_for_invite")  # already in this QING's Void: to the floor
 		return
 	if kind == "moniac2" and cs and cs.has_method("moniac_for_invite") and String(get_node("/root/GameManager").territory_address).to_lower() == room:
 		pending_seat = {}

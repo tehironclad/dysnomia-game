@@ -20,8 +20,8 @@ extends RefCounted
 const C_SSANG := 83
 const S_SSANG := 124
 ## Listed in S_WELCOME "features".
-const FEATURES := ["ssang", "ladder", "dust", "engine2", "moniac2"]  ## ladder: the Ssang ladder (WP 23.5); dust: the Dust Arena for two (WP 26.2)
-const GAMES := ["ssang", "dust", "engine2", "moniac2"]  ## the games whose keys go through here (lockstep, never the log)
+const FEATURES := ["ssang", "ladder", "dust", "engine2", "moniac2", "dance2"]  ## ladder: the Ssang ladder (WP 23.5); dust: the Dust Arena for two (WP 26.2)
+const GAMES := ["ssang", "dust", "engine2", "moniac2", "dance2"]  ## the games whose keys go through here (lockstep, never the log)
 const SIZES := {C_SSANG: 600}
 const SENDER_RATE := 30.0   ## C_SSANG a second (twenty a second is the pace; catching up after a stall goes faster)
 const SENDER_BURST := 60.0

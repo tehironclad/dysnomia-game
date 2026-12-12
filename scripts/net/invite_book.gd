@@ -43,6 +43,9 @@ const GAMES := {
 	# WP 26.4: the MONIAC on the Void's deck: player 0 holds the valves out of income (savings, tax), player 1 the two that
 	# return it (interest, spending); keys over NetSsang. "final" = [score, steps, input digest (−1 = drifted), stars].
 	"moniac2": {"title": "MONIAC for two", "ops": ["final"], "door": "void", "stake": false},
+	# WP 26.5: the Court's dance floor in the Void: player 0 strikes the two left lanes, player 1 the two right; keys over
+	# NetSsang, each strike judged at the time it was pressed. "final" = [points, steps, input digest (−1 = drifted), stars].
+	"dance2": {"title": "Court dance for two", "ops": ["final"], "door": "void", "stake": false},
 }
 ## Moves every game takes: sit (I'm at the table), the stake confirmations,
 ## concede, and claim (the waiting player claims a game idle for NetMatch.IDLE_CLAIM_MS).

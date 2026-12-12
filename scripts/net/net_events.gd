@@ -232,6 +232,8 @@ static func format(ev: Dictionary, ctx: Dictionary = {}) -> String:
 				return "%s and %s ran the engine house together" % [a, b]
 			if String(ev.get("game", "")) == "moniac2":  # WP 26.4: one economy, together
 				return "%s and %s ran the MONIAC together" % [a, b]
+			if String(ev.get("game", "")) == "dance2":  # WP 26.5: one song, together
+				return "%s and %s danced for the Court together" % [a, b]
 			if ev.get("push", false):
 				return "%s and %s drew at %s" % [a, b, game.call(String(ev.get("game", "")))]
 			return "%s beat %s at %s%s" % [a, b, game.call(String(ev.get("game", ""))), (" (%s Ⓐ stake, honour-bound)" % stake) if stake != "" else ""]

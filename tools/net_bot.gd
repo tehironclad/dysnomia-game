@@ -493,6 +493,8 @@ func _on_match(rec: Dictionary) -> void:
 				_play_engine2(id, n.index_of(c.wallet))
 			elif String(rec["game"]) == "moniac2":
 				_play_moniac2(id, n.index_of(c.wallet))
+			elif String(rec["game"]) == "dance2":
+				_play_dance2(id, n.index_of(c.wallet))
 		elif n.index_of(c.wallet) < 0 and String(rec["game"]) == "ssang":
 			_watch_ssang(id)  # WP 23.6: a Ssang match it watches: replay both players' keys from step 0
 	else:
@@ -732,6 +734,30 @@ func _play_engine2(id: String, me: int) -> void:
 		run.tick((now - last) / 1000000.0, run.demo_code, func(b): c.send_ssang(id, b))
 		last = now
 	print("[bot] %s: its engine stopped at tick %d: %s mJ, %d stars, final %s" % [id, run.sim.t, run.sim.score_mj(), run.sim.stars(), str(run.final_args)])
+	c.send_move(id, "final", run.final_args)
+
+
+## WP 26.5: the Court's dance for two: its two lanes, the demo's feet, in lockstep (the song's tempo is the room's EDO).
+func _play_dance2(id: String, me: int) -> void:
+	var n: NetMatch = nms.get(id)
+	var room := String(n.m.get("room", "")) if n else ""
+	var reg := root.get_node("Registry")
+	var edo = load("res://scripts/qfn/qfn_package.gd").of(reg.get_territory(room)).get("edo") if reg.has_territory(room) else null
+	var run = load("res://scripts/games/her/dance_net_run.gd").new(id, me, edo)
+	c.ssang_keys.connect(func(b):
+		if String(b["match"]) == id:
+			run.receive(b))
+	print("[bot] %s: the Court's dance for two, the %s lanes, %d beats a minute" % [id, ["left", "right"][me], int(run.sim.bpm)])
+	var last := Time.get_ticks_usec()
+	while not run.finished:
+		await process_frame
+		if n.over():
+			print("[bot] %s: the match ended before this machine's dance did" % id)
+			return
+		var now := Time.get_ticks_usec()
+		run.tick((now - last) / 1000000.0, run.demo_code, func(b): c.send_ssang(id, b))
+		last = now
+	print("[bot] %s: its dance ended: %d points, %s, final %s" % [id, run.sim.score(), str(run.sim.counts), str(run.final_args)])
 	c.send_move(id, "final", run.final_args)
 
 
