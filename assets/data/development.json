@@ -1,6 +1,6 @@
 {
-	"block": 28269834,
-	"players": 57,
+	"block": 28293078,
+	"players": 59,
 	"source": "Σ YUE.Bar(QING) over known players, Multicall3 at this block",
 	"territories": {
 		"0x1299bbac80f7038c19c20843f80608bd80c14a74": {
@@ -94,10 +94,10 @@
 			"reactors": 4
 		},
 		"0xb0ba7d36b7f0505879179ece7401f24eb653c6e1": {
-			"epi": "9565238439",
-			"hypo": "287579145",
+			"epi": "16226135547",
+			"hypo": "620601075",
 			"name": "Zürich QING",
-			"reactors": 32
+			"reactors": 34
 		},
 		"0xb7ecdb308a92cf9837e677cc07da51b649a19fd6": {
 			"epi": "79264",
