@@ -5962,3 +5962,18 @@ Source: entropy-ai-pulse branch `claude/world-launch-kit` (a80c520, 12 Dec 2026,
 - **Checked:** `tests/test_land_rush.gd` (3): the last take holds (a retake, the same block by index, normalised keys), ties
   and standings, the empty board; a front door render against the live chain.
 
+## 169. The stake you can read (2026-12-13, WP 28.2)
+
+- **Why:** most players' Code roll is exactly 1 (none of the QING's token on their LAU), so they can take only empty cells,
+  and nothing said so before they paid gas. Ours.
+- **`WorldStake.summary(cells, yeo, charge, ceiling, beat_ok)`** (pure): every cell in reach on the war board (±Yeo, at most
+  the board's ±4; `WorldRules.reach_on_board`), each counted empty (value 0), now (≤ this block's roll) or ever (below the
+  ceiling for a real roll; ≤ 1 for a roll fixed at 1), the easiest held cell and its share of blocks
+  (`WorldRules.roll_share`, labelled our assumption); a missing or null cell is unread, never empty; Beat failing = nothing.
+  Lines + fixes by kind: none (no Fomalhaute on the LAU), one (put this QING's token on the LAU; more Fomalhaute raises the
+  ceiling), roll (Fomalhaute raises the ceiling; Hypobar is what a take banks).
+- **Shown:** the war table's YOUR STAKE HERE under the sheet (`WarTable._fill_stake`), with the board's block. Live at Zürich
+  QING (wallet 0x18f6…3111, block 28,294,066): reach past the board, roll fixed at 1, "only empty cells: 81 cells in reach".
+- **Checked:** `tests/test_world_stake.gd` (3): a roll of 1, a real roll (now/ever/easiest/share), no roll, reach 0, reach past
+  the board, unread and missing cells, Beat failing.
+

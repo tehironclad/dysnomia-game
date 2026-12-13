@@ -408,6 +408,7 @@ func _fill_sheet() -> void:
 		_row(_sheet, "Purse", "%s VITUS · %s H2O %s" % [_tok(purse.get("vitus")), _tok(purse.get("h2o")), _where()],
 			"VITUS / H2O balanceOf(%s) · " % _where().trim_prefix("in ") + pb)
 		_row(_sheet, "CO2", _tok(purse.get("co2")) + " (everyone's)", "WAR.CO2() · " + pb)
+	_fill_stake()
 	if d.has("beat") and not _beat_ok():
 		_text(_sheet, String(d["beat"].get("message", "Beat: —")) + " → a Code here would revert.", BAD)
 		board.note = "your reach: — (Beat fails here)"
@@ -417,6 +418,19 @@ func _fill_sheet() -> void:
 	if _beat_ok():
 		var r := WorldRules.reach_on_board(yeo)
 		board.set_reach(int(r["cells"]), bool(r["beyond"]))
+
+
+## WP 28.2: YOUR STAKE HERE: what your roll can take on this board, and what raises it (WorldStake), before you sign.
+func _fill_stake() -> void:
+	if not _live() or not (d.has("beat") or d.has("su")):
+		return
+	var st := WorldStake.summary(cells.cells, _bv("yeo") if _beat_ok() else null, _sv("charge") if _su_ok() else null,
+		d.get("fomal"), _beat_ok() or not d.has("beat"))
+	_title(_sheet, "YOUR STAKE HERE", "the board's values against your roll, block %d" % cells.block)
+	for l in st["lines"]:
+		_text(_sheet, String(l), TEXT)
+	for f in st["fixes"]:
+		_text(_sheet, "→ " + String(f), GOLD)
 
 
 func _fill_roll() -> void:

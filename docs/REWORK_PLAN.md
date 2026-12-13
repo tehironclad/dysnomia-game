@@ -568,7 +568,7 @@ P24 [ ] 24.1 [x]   (2026-12-11; raising a town together: the town motive with co
 P25 [ ] 25.1 [x] 25.2 [x]   (2026-12-11; her tools, played: the owner asked to shift towards hers)
 P26 [x] 26.1 [x] 26.2 [x] 26.3 [x] 26.4 [x] 26.5 [x] 26.6 [x] 26.7 [x] 26.8 [x] 26.9 [x]   (2026-12-11; the panel games become places people play together: the owner's call)
 P27 [ ] 27.1 [x] 27.2 [x] 27.3 [x] 27.4 [ ] 27.5 [ ] 27.6 [ ]   (proposed 2026-12-12; someone to play with, any time: 0 players online when measured)
-P28 [ ] 28.1 [x] 28.2 [ ] 28.3 [ ] 28.4 [ ]   (2026-12-13; WORLD as a goal: Entropy World is live, built into before any release: the owner's call)
+P28 [ ] 28.1 [x] 28.2 [x] 28.3 [ ] 28.4 [ ]   (2026-12-13; WORLD as a goal: Entropy World is live, built into before any release: the owner's call)
 MT  [x] plays minted, not spent   (2026-12-09, the user's call; LEARNINGS §115: a ticket = the wallet's AFFECTION.Upsilon(code, false), gas only)
 ```
 
@@ -1270,7 +1270,7 @@ The owner: no release; keep building into it. Ours, all four (Maria's files hold
   players by cells held, towns by cells, this season's takes and first claims, a wallet's standing) + `LandRushRead` (the
   chain's claims index; "not live" never cached) → the front door's THE LAND RUSH (only while WORLD is live; a town's Go warps)
   and the war table's LAND RUSH line. *Gives:* a board to climb and a reason to take the first cells now. S.
-- **28.2 The stake you can read** [ ]: before a player signs, "your roll could take N cells near you" (the board's values in
+- **28.2 The stake you can read** [x] (2026-12-13, LEARNINGS §169: `WorldStake` → the war table's YOUR STAKE HERE): before a player signs, "your roll could take N cells near you" (the board's values in
   reach against the roll's ceiling: Fomalhaute on your LAU; a roll at all only with this QING's token on your LAU, else 1),
   and the steps that raise it. *Gives:* knowing whether a Code is worth its gas. S.
 - **28.3 VITUS and H2O worth holding** [ ]: unlocks read from what the wallet holds (as `VehicleUnlocks`), never a reward
