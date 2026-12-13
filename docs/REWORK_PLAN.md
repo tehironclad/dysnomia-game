@@ -1296,6 +1296,9 @@ Phase 28 gave WORLD a board; nothing moved on it that a player could feel. Ours 
   (`WorldLattice.flare`). *Gives:* revenge one click away, and takes you can watch happen. S–M.
 - **29.3 Stand on a cell** [x] (2026-12-13, LEARNINGS §176): a held cell's pillar offers "WORLD cell (+1, −2) · held by … ·
   contest it"; Use opens the war table on it; the plinth opens the war table directly. *Gives:* the land as a place. S.
+- **29.4 The seat** [x] (2026-12-13, LEARNINGS §177): each town's centre cell (every reach covers it) is its seat: a crown
+  over the Heart names its holder ("SEAT OF …", "empty: the first Code here takes it"); the land rush counts seats.
+  *Gives:* one prize per town that anyone ready can contest, seen from the plaza. S.
 
 ## 6. Verification
 

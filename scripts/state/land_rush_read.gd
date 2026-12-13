@@ -54,5 +54,15 @@ static func _read() -> Dictionary:
 	if not ix.get("ok", false):
 		return {"ok": false, "live": true, "error": String(ix.get("why", "the claims index did not read"))}
 	var head := int(ix.get("scanned_to", -1))
-	return {"ok": true, "live": true, "board": LandRush.board(WorldClaims.rows(), head), "head": head,
+	var rows := WorldClaims.rows()
+	var reg = Engine.get_main_loop().root.get_node_or_null("/root/Registry")
+	var centres := {}  # WP 29.4: each town's seat (its centre cell)
+	for r in rows:
+		var q := String(r["qing"])
+		if reg != null and not centres.has(q):
+			var t: Dictionary = reg.get_territory(q)
+			var ck := LandRush.centre_key(String(t.get("lat_word", "")), String(t.get("lon_word", "")))
+			if ck != "":
+				centres[q] = ck
+	return {"ok": true, "live": true, "board": LandRush.board(rows, head, centres), "head": head,
 		"partial": bool(ix.get("partial", false)), "error": ""}

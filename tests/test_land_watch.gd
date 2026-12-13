@@ -112,3 +112,24 @@ func test_standing_on_a_cell() -> void:
 	eq(WorldLattice.cell_words(on, "bear"), "WORLD cell (+1, −2) · held by bear · 66 banked · the war table: contest it")
 	check(WorldLattice.cell_words(on, "you").begins_with("your WORLD cell (+1, −2)"))
 	l.free()
+
+
+func test_seats() -> void:
+	var rows := [_take(ME, Q, "0x5", "0x7", 100), _take(B, Q, "0x9", "0x9", 101), _take(ME, Q2, "0x0", "0x0", 102), _take(B, Q2, "0x0", "-0x0", 103)]
+	var centres := {Q: WorldClaims.cell_key("0x05", "0x7"), Q2: WorldClaims.cell_key("0x0", "0x0")}
+	var b := LandRush.board(rows, 200, centres)
+	var by := {}
+	for p in b["players"]:
+		by[p["wallet"]] = p["seats"]
+	eq(by, {ME: 1, B: 1}, "ME holds Q's seat; B took Q2's from ME")
+	eq(LandRush.town(b, Q)["seat"], ME)
+	eq(LandRush.town(b, Q2)["seat"], B)
+	eq(LandRush.board(rows, 200)["players"][0]["seats"], 0, "no centres: no seats counted")
+	check(LandRush.player_line(1, {"cells": 2, "towns": 2, "seats": 1}, "enteh").ends_with("· ♛ 1 seat"))
+	eq(LandRush.centre_key("", "x"), "", "unread words: no centre")
+
+
+func test_seat_words() -> void:
+	eq(WorldLattice.seat_words("Zürich QING", {}, "", ""), "SEAT OF ZÜRICH QING\nempty: the first Code here takes it")
+	eq(WorldLattice.seat_words("Zürich QING", {"block": 28294095}, "enteh", "66"), "SEAT OF ZÜRICH QING\nheld by enteh · since block 28,294,095\n66 banked")
+	check(WorldLattice.seat_words("Zürich QING", {"block": 1}, "you", "").contains("YOURS"))

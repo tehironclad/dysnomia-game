@@ -34,6 +34,7 @@ const BONE := Color("#e8dcc0")
 const FLARE_S := 9.0
 const STAND_R := 1.25  ## how near a pillar's foot counts as standing on its cell (WP 29.3)
 const LOST := Color("#ff7a6b")
+const SEAT_Y := 14.2  ## the seat's crown floats over the Heart (WP 29.4)
 
 var territory: Dictionary = {}  ## the territory record (address, lat_word, lon_word): set by territory_v2
 var cells: WorldCells = null    ## the last board read (null = not read)
@@ -49,6 +50,9 @@ var centre_mat: StandardMaterial3D
 var plinth_label: Label3D
 var _range: MeshInstance3D
 var _range_label: Label3D
+var _seat: Node3D          ## WP 29.4: the crown over the Heart (the centre cell, the town's seat)
+var _seat_label: Label3D
+var _seat_mat: StandardMaterial3D
 
 
 func build(tint: Color) -> void:
@@ -116,6 +120,7 @@ func build(tint: Color) -> void:
 	_keeps = Node3D.new()
 	_keeps.name = "GwatKeeps"
 	add_child(_keeps)
+	_build_seat()
 	_timer = Timer.new()
 	_timer.wait_time = REFRESH_S
 	_timer.timeout.connect(refresh)
@@ -290,6 +295,7 @@ func show_board(c: WorldCells, keep_list: Array) -> void:
 		k.queue_free()
 	for i in keep_list.size():
 		_keeps.add_child(_keep(keep_list[i], i, keep_list.size()))
+	show_seat(c)
 
 
 ## A PREVIEW board for screenshots (--world-board): drawn as a read board would be, labelled PREVIEW on the plinth.
@@ -477,3 +483,85 @@ func flare(di: int, dj: int, text: String, kind: String) -> void:
 	tw.tween_property(hmat, "albedo_color:a", 0.0, FLARE_S).from(0.18).set_ease(Tween.EASE_IN)
 	tw.tween_property(lbl, "modulate:a", 0.0, FLARE_S * 0.4).set_delay(FLARE_S * 0.6)
 	tw.chain().tween_callback(root.queue_free)
+
+
+# --- The seat (WP 29.4, LEARNINGS §177) ------------------------------------------------------------
+
+## The town's seat is its centre cell: the one cell every reach covers (±Yeo ≥ 0), so anyone ready for WORLD can contest
+## it. Ours: a name for a chain fact (who made the last proven take on the centre). The crown floats over the Heart.
+func _build_seat() -> void:
+	_seat = Node3D.new()
+	_seat.name = "Seat"
+	_seat.position.y = SEAT_Y
+	_seat.visible = false
+	add_child(_seat)
+	_seat_mat = _glow_mat(GOLD, 0.9)
+	var band := MeshInstance3D.new()
+	var t := TorusMesh.new()
+	t.inner_radius = 1.45
+	t.outer_radius = 1.6
+	t.rings = 40
+	t.ring_segments = 8
+	band.mesh = t
+	band.material_override = _seat_mat
+	band.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_seat.add_child(band)
+	for i in 6:  # the crown's points
+		var a := TAU * float(i) / 6.0
+		var pt := MeshInstance3D.new()
+		var pm := PrismMesh.new()
+		pm.size = Vector3(0.36, 0.9, 0.12)
+		pt.mesh = pm
+		pt.material_override = _seat_mat
+		pt.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		pt.position = Vector3(cos(a) * 1.52, 0.5, sin(a) * 1.52)
+		pt.rotation.y = -a + PI * 0.5
+		_seat.add_child(pt)
+	_seat_label = Label3D.new()
+	_seat_label.font = DeepFieldTheme.mono_font()
+	_seat_label.font_size = 48
+	_seat_label.pixel_size = 0.016
+	_seat_label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	_seat_label.modulate = GOLD
+	_seat_label.outline_size = 8
+	_seat_label.position.y = 1.7
+	_seat.add_child(_seat_label)
+	var tw := _seat.create_tween().set_loops()
+	tw.tween_property(_seat, "rotation:y", TAU, 24.0).from(0.0)
+
+
+## Pure: the seat's words. town: its name; cap: the centre cell's proven last take ({} none); holder: the chain's name of
+## its taker ("you" for yours); banked: the centre's value as text ("" unread).
+static func seat_words(town: String, cap: Dictionary, holder: String, banked: String) -> String:
+	var head := "SEAT OF %s" % town.to_upper()
+	if cap.is_empty():
+		return "%s\nempty: the first Code here takes it" % head
+	var who := "YOURS" if holder == "you" else ("held by %s" % holder if holder != "" else "held")
+	return "%s\n%s · since block %s%s" % [head, who, TokenFormat.group(str(int(cap.get("block", 0)))),
+		("\n%s banked" % banked) if banked != "" else ""]
+
+
+## Shows the seat from a board read (null or not read = hidden: never a guess).
+func show_seat(c: WorldCells) -> void:
+	if _seat == null:
+		return
+	if c == null or not c.ok:
+		_seat.visible = false
+		return
+	var k := WorldCells.key(0, 0)
+	var cap: Dictionary = c.captures.get(k, {})
+	var w := String(cap.get("wallet", "")).to_lower()
+	var holder := ""
+	if w != "":
+		if w == String(Session.wallet).to_lower():
+			holder = "you"
+		else:
+			var net := get_node_or_null("/root/Net")
+			holder = String(net.names.display(w)) if net and net.names else ""
+			if holder == "":
+				holder = NetProto.short_wallet(w)
+	var banked := TokenFormat.group(BigInt.to_decimal(BigInt.coerce(c.cells[k]))) if c.cells.has(k) else ""
+	_seat_label.text = seat_words(String(territory.get("name", "this town")), cap, holder, banked)
+	_seat_mat.emission_energy_multiplier = 0.9 if not cap.is_empty() else 0.3
+	_seat_label.modulate = GOLD if not cap.is_empty() else Color(GOLD, 0.7)
+	_seat.visible = true

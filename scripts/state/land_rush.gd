@@ -15,7 +15,9 @@ const TOP := 5
 ## index read to (its season is "this season"). → {players: [{wallet, cells, towns, since}], towns: [{qing, cells,
 ## holders, top}], takes, cells, season: {index, takes, first, takers}}. players: most cells first, a tie to who has
 ## held their newest the longest (the lower block), then the wallet; towns: most cells first, then the address.
-static func board(rows: Array, head: int) -> Dictionary:
+## WP 29.4: centres (qing → WorldClaims.cell_key of its centre cell, the cell every reach covers) adds each player's seats
+## (centres where theirs is the last take) and each town's seat holder ("" none); a QING missing from it counts no seat.
+static func board(rows: Array, head: int, centres: Dictionary = {}) -> Dictionary:
 	var last := {}   ## "qing|cell" → the newest take
 	var first := {}  ## "qing|cell" → the oldest take
 	var season := Season.index(head)
@@ -37,18 +39,23 @@ static func board(rows: Array, head: int) -> Dictionary:
 		var w := String(r["wallet"])
 		var q := String(r["qing"])
 		if not by_w.has(w):
-			by_w[w] = {"wallet": w, "cells": 0, "towns": {}, "since": -1}
+			by_w[w] = {"wallet": w, "cells": 0, "towns": {}, "since": -1, "seats": 0}
 		by_w[w]["cells"] += 1
+		var is_seat: bool = centres.has(q) and String(k) == q + "|" + String(centres[q])
+		if is_seat:
+			by_w[w]["seats"] += 1
 		by_w[w]["towns"][q] = true
 		by_w[w]["since"] = maxi(int(by_w[w]["since"]), int(r["block"]))
 		if not by_q.has(q):
-			by_q[q] = {"qing": q, "cells": 0, "holders": {}}
+			by_q[q] = {"qing": q, "cells": 0, "holders": {}, "seat": ""}
+		if is_seat:
+			by_q[q]["seat"] = w
 		by_q[q]["cells"] += 1
 		by_q[q]["holders"][w] = int(by_q[q]["holders"].get(w, 0)) + 1
 	var players: Array = []
 	for w in by_w:
 		var p: Dictionary = by_w[w]
-		players.append({"wallet": w, "cells": int(p["cells"]), "towns": (p["towns"] as Dictionary).size(), "since": int(p["since"])})
+		players.append({"wallet": w, "cells": int(p["cells"]), "towns": (p["towns"] as Dictionary).size(), "since": int(p["since"]), "seats": int(p["seats"])})
 	players.sort_custom(func(a, b): return int(a["cells"]) > int(b["cells"]) or (int(a["cells"]) == int(b["cells"])
 		and (int(a["since"]) < int(b["since"]) or (int(a["since"]) == int(b["since"]) and String(a["wallet"]) < String(b["wallet"])))))
 	var towns: Array = []
@@ -61,7 +68,7 @@ static func board(rows: Array, head: int) -> Dictionary:
 			if n > most or (n == most and String(w) < top):
 				most = n
 				top = String(w)
-		towns.append({"qing": q, "cells": int(t["cells"]), "holders": (t["holders"] as Dictionary).size(), "top": top})
+		towns.append({"qing": q, "cells": int(t["cells"]), "holders": (t["holders"] as Dictionary).size(), "top": top, "seat": String(t["seat"])})
 	towns.sort_custom(func(a, b): return int(a["cells"]) > int(b["cells"]) or (int(a["cells"]) == int(b["cells"]) and String(a["qing"]) < String(b["qing"])))
 	var s_first := 0
 	for k in first:
@@ -95,8 +102,17 @@ static func town(b: Dictionary, qing: String) -> Dictionary:
 
 ## Pure: a player's line ("1. enteh · 4 cells in 2 towns").
 static func player_line(rank: int, p: Dictionary, name: String) -> String:
-	return "%d. %s · %d cell%s in %d town%s" % [rank, name, int(p["cells"]), "" if int(p["cells"]) == 1 else "s",
-		int(p["towns"]), "" if int(p["towns"]) == 1 else "s"]
+	var seats := int(p.get("seats", 0))
+	return "%d. %s · %d cell%s in %d town%s%s" % [rank, name, int(p["cells"]), "" if int(p["cells"]) == 1 else "s",
+		int(p["towns"]), "" if int(p["towns"]) == 1 else "s", (" · ♛ %d seat%s" % [seats, "" if seats == 1 else "s"]) if seats > 0 else ""]
+
+
+## Pure (WP 29.4): a QING's centre cell key (WorldClaims.cell_key) from its registry words, for `board`'s centres; "" unknown.
+static func centre_key(lat_word: String, lon_word: String) -> String:
+	if lat_word == "" or lon_word == "":
+		return ""
+	var c := LaunchSmoke.centre_args(String(WorldRules.LAUNCH.get("order", "")), BigInt.word_to_signed_hex(lat_word), BigInt.word_to_signed_hex(lon_word))
+	return WorldClaims.cell_key(String(c[0]), String(c[1]))
 
 
 ## Pure: a town's line ("Zürich QING · 6 cells held by 3").

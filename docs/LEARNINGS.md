@@ -6094,3 +6094,15 @@ Source: entropy-ai-pulse branch `claude/world-launch-kit` (a80c520, 12 Dec 2026,
 - **Checked:** `tests/test_land_watch.gd` (8): the first look, every kind, a long absence, held/holder, the words, the alert and
   its button, the feed line, standing on a cell; `tools/live_world_goal.gd -- --wallet=0x…` prints the land watch; renders of a
   lost and a retaken cell's flare.
+
+## 177. The seat (2026-12-13, WP 29.4)
+
+- **What (ours, over a chain fact):** a town's seat is its centre cell, the one cell every reach covers (±Yeo ≥ 0), so
+  anyone ready for WORLD can contest it there. Every take on chain so far (4 by block 28,294,958) is a seat. Its holder is
+  the last proven take on the centre (WorldCells.captures at "0,0").
+- **Shown:** a slowly turning crown over the Heart (`WorldLattice._build_seat`/`show_seat`, `SEAT_Y` 14.2 m, gold emission
+  kept at 0.9: at 2.6 it bloomed into a white blob under lavapipe), its words (`seat_words`): "SEAT OF ZÜRICH QING / held by
+  enteh · since block 28,294,095 / 66 banked", "YOURS", or "empty: the first Code here takes it" (dim). An unread board hides
+  it. The land rush counts seats: `LandRush.board(rows, head, centres)` (`centre_key` from the registry's words, the
+  LAUNCH order), players' `seats`, towns' `seat`; `player_line` adds "· ♛ N seats" (front door, war table).
+- **Checked:** `tests/test_land_watch.gd` (seats, seat words); render `--view=core --world-board` (PREVIEW holder).
