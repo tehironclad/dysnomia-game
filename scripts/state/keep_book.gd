@@ -58,3 +58,44 @@ static func records(keeps: Array) -> Array:
 static func line(k: Dictionary, parent_name: String) -> String:
 	return "%s · %s · keep of %s · block %s" % [String(k.get("name", "—")), String(k.get("symbol", "—")), parent_name,
 		TokenFormat.group(str(int(k["block"])))]
+
+
+## What works at a keep (simulated on chain 2026-12-13 at enteh's Illinois Coin GWAT, from its spawner's wallet): a direct
+## CHEON.Su (so a stoke) reverts; WORLD.Code and WAR.Faa run (a Code's own Su goes through: 3 takes there at block
+## 28,294,640). So a keep is WORLD land: taken and raided from the war table; its bars grow only through a Code.
+const SU_REVERTS := "This is a keep (a QING that eGWAT made, not MAP): a Su sent straight from your wallet reverts here, so nothing is offered. WORLD's Code and WAR's raid do run here (a Code's own Su goes through): take land at a keep from the war table at the plinth; its bars grow that way."
+
+
+## Pure (WP 30.1): a Code simulated at a keep, as the war table's words. sim: {ok, revert (a message), block} or {} (not yet
+## run); an rpc or transport failure is "—", never "reverts". → {state: run|reverts|unread, line}.
+static func code_sim_words(sim: Dictionary, di: int, dj: int) -> Dictionary:
+	var at := LandWatch.offset_text(di, dj)
+	if sim.is_empty() or (not bool(sim.get("ok", false)) and String(sim.get("kind", "")) != "revert"):
+		return {"state": "unread", "line": "A Code at cell %s, simulated from your wallet: — (not read yet)" % at}
+	if bool(sim["ok"]):
+		return {"state": "run", "line": "A Code at cell %s, simulated from your wallet at block %s: it runs. The roll is drawn inside the Code; its receipt (a VITUS mint) says whether it took the cell." % [at, TokenFormat.group(str(int(sim.get("block", 0))))]}
+	return {"state": "reverts", "line": "A Code at cell %s, simulated from your wallet: it reverts (%s)." % [at, String(sim.get("revert", "no reason given"))]}
+
+
+## Pure (WP 30.1): the arrival line at a keep. parent, spawner: names ("" unknown).
+static func visit_line(rec: Dictionary, parent: String, spawner: String) -> String:
+	return "KEEP · %s · spawned%s from %s at block %s · WORLD land: Code and raids run here, a plain Su reverts · /go back" % [String(rec.get("name", "")),
+		(" by " + spawner) if spawner != "" else "", parent if parent != "" else "its town", TokenFormat.group(str(int(rec.get("block", 0)))) ]
+
+
+## Pure (WP 30.1, LEARNINGS §179): a believed keep as a registry-shaped record, so a keep can be visited as a place (Warp, the
+## town scene). words: [lon_word, lat_word] from HECKE.Compliment(Waat) (hex, with or without 0x); fields: {entropy,
+## cover_charge, bouncer_divisor} as decimal strings ("" unread). keep: true marks it: a direct CHEON.Su(keep) reverts (a keep
+## is not a QING MAP made), while WORLD's Code and WAR's raid run there (SU_REVERTS).
+static func registry_record(k: Dictionary, words: Array, fields: Dictionary) -> Dictionary:
+	var r := {"address": String(k["address"]).to_lower(), "asset": String(k["parent"]), "waat": String(k["waat"]), "block": int(k["block"]),
+		"name": String(k.get("name", "")), "symbol": String(k.get("symbol", "")), "entropy": String(fields.get("entropy", "")),
+		"gwat": true, "cover_charge": String(fields.get("cover_charge", "")), "bouncer_divisor": String(fields.get("bouncer_divisor", "")),
+		"creator": String(k.get("spawner", "")), "keep": true, "keep_of": String(k["parent"]), "tx_hash": String(k.get("tx", ""))}
+	if words.size() == 2 and String(words[0]) != "" and String(words[1]) != "":
+		r["lon_word"] = Abi.strip0x(String(words[0])).lpad(64, "0")
+		r["lat_word"] = Abi.strip0x(String(words[1])).lpad(64, "0")
+		var ll := Coords.project(r["lon_word"], r["lat_word"])
+		r["lat"] = ll[0]
+		r["lon"] = ll[1]
+	return r

@@ -24,6 +24,7 @@ const CACHE_PATH := "user://territories.json"
 var cursor_block := 0  ## every NewQing up to this block is included
 var _by_address := {}
 var _list: Array = []  ## in founding order
+var _keeps := {}  ## WP 30.1: keeps (eGWAT's spawned QINGs, KeepRead) by address: visitable, never in all()/count()/search()
 var catching_up := false
 var last_error := ""
 
@@ -41,7 +42,25 @@ func all() -> Array:
 
 
 func get_territory(address: String) -> Dictionary:
-	return _by_address.get(address.to_lower(), {})
+	var a := address.to_lower()
+	return _by_address.get(a, _keeps.get(a, {}))
+
+
+## WP 30.1: a keep's record (KeepBook.registry_record), so Warp and the town scene can open it. Keeps stay out of the MAP
+## list: a plain CHEON.Su reverts at a keep, and every list of towns (the Field, the season) is MAP's. The land rush counts a
+## keep's cells like any QING's (a Code runs there).
+func add_keep(rec: Dictionary) -> void:
+	var a := String(rec.get("address", "")).to_lower()
+	if a.length() == 42 and not _by_address.has(a):
+		_keeps[a] = rec
+
+
+func is_keep(address: String) -> bool:
+	return _keeps.has(address.to_lower())
+
+
+func keeps() -> Array:
+	return _keeps.values()
 
 
 func has_territory(address: String) -> bool:

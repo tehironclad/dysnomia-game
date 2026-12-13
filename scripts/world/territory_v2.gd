@@ -109,6 +109,7 @@ const PROMPTS := {
 	"tip": "Tip 1 Ⓐ to this tower's builder",
 }
 const TIP_REACH := 3.4
+var _keep_here := {}  ## WP 30.1: the keep pillar you stand by (WorldLattice.keep_near)
 var _cell_here := {}  ## WP 29.3: the held WORLD cell under you (WorldLattice.cell_near)
 
 
@@ -338,6 +339,9 @@ func _ready() -> void:
 	actions.lattice = lattice
 	Alerts.land_events.connect(_on_land_events)  # WP 29.2: a take here flares at its cell
 	Alerts.raid_events.connect(_on_raid_events)  # WP 29.6: a struck raid here bursts from the plinth
+	if bool(territory.get("keep", false)):  # WP 30.1: whose keep this is, and why nothing rises here
+		var parent := String(Registry.get_territory(String(territory.get("keep_of", ""))).get("name", ""))
+		hud.ticker(KeepBook.visit_line(territory, parent, _holder_words({"wallet": String(territory.get("creator", ""))})), Color("#e8dcc0"), 40.0)
 	if Config.last_note != "":
 		hud.ticker(Config.last_note, DeepFieldTheme.ICE, 14.0)
 		Config.last_note = ""
@@ -1394,6 +1398,9 @@ func _add_bog() -> void:
 ## The town's next rising (WP 21.1, TownRise) from this territory's state: the sign under the Heart and the compass's
 ## mark at the Core. The same for every viewer; unread shows "—", never a guess.
 func _show_rising() -> void:
+	if bool(territory.get("keep", false)):  # WP 30.1: a keep's bars grow only through a Code (a plain Su reverts)
+		core.set_rising("A KEEP", "WORLD land: its bars grow only through a Code (a plain Su reverts)", Color("#e8dcc0"))
+		return
 	var r := TownRise.of(BigInt.coerce(state.total_hypobar.value) if state.total_hypobar.has_value() else null,
 		BigInt.coerce(state.omega.value) if state.omega.has_value() else null)
 	var st := String(r["state"])
@@ -2310,6 +2317,12 @@ func _do_verb(verb: String, noun: String) -> String:
 			venue.open_fuel()
 			return ""
 		"go":
+			if noun in ["back", "home", "parent"] and bool(territory.get("keep", false)):  # WP 30.1: from a keep to its town
+				var par := String(territory.get("keep_of", ""))
+				if Registry.get_territory(par).is_empty():
+					return "This keep's town is not in the registry here (—)."
+				Warp.to(get_tree(), par)
+				return ""
 			var want: String = {"core": "CORE", "room": "CORE", "void": "VOID", "arcade": "ARCADE", "pub": "PUB", "post": "POST",
 				"arena": "ARENA", "swap": "SWAP", "fair": "FAIR", "pad": "PAD", "tower": "TOWER"}.get(noun, noun.to_upper())
 			for p in _compass_places():
@@ -2536,6 +2549,11 @@ func _process(delta: float) -> void:
 		var gk := guardians.near(player.global_position - core.global_position)
 		if gk >= 0:
 			z = "guardian:%d" % gk
+	if z == "" and lattice:  # WP 30.1: by a keep's bone pillars
+		var kn := lattice.keep_near(player.global_position - lattice.global_position)
+		if not kn.is_empty() and Registry.is_keep(String(kn["address"])):
+			z = "keep"
+			_keep_here = kn
 	if z == "" and lattice:  # WP 29.3: standing on a held WORLD cell
 		var lc := lattice.cell_near(player.global_position - lattice.global_position)
 		if not lc.is_empty():
@@ -2561,6 +2579,8 @@ func _process(delta: float) -> void:
 				hud.show_prompt("%s  Tip 1 Ⓐ to %s, who built this tower" % [ControlsHelp.key_of("interact"), _tip_name])
 			elif z.begins_with("guardian:"):
 				hud.show_prompt(guardians.prompt(int(z.substr(9))))
+			elif z == "keep":
+				hud.show_prompt("%s  visit the keep: %s (WORLD land of its own)" % [ControlsHelp.key_of("interact"), String(_keep_here["name"])])
 			elif z.begins_with("cell:"):
 				hud.show_prompt("%s  %s" % [ControlsHelp.key_of("interact"), WorldLattice.cell_words(_cell_here, _holder_words(_cell_here.get("cap", {})))])
 			else:
@@ -2606,6 +2626,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		hud.hide_prompt()
 		if _near.begins_with("guardian:"):
 			guardians.do_stroke(int(_near.substr(9)))
+			_near = ""
+			return
+		if _near == "keep":
+			Warp.to(get_tree(), String(_keep_here["address"]))
 			_near = ""
 			return
 		if _near.begins_with("cell:"):

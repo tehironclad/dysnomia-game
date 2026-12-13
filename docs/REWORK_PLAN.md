@@ -1305,6 +1305,12 @@ Phase 28 gave WORLD a board; nothing moved on it that a player could feel. Ours 
   feed and a geyser at the plinth; both indexes now read Multicall3 batches (22 of the first 26 takes were batched: the land
   rush had shown 4). *Gives:* raids that are seen, and a board that tells the truth. S–M.
 
+### Phase 30 — Keeps and seasons of land (2026-12-13) **[M]**
+
+- **30.1 Visit a keep** [x] (2026-12-13, LEARNINGS §179): a keep (eGWAT's spawned QING) opens as its own town (Registry's keep
+  list; Visit on the front door, Use at its bone pillars, /go back); its own land, seat and war table (a plain Su reverts there,
+  a Code runs: the table simulates the Code itself). *Gives:* "I made a QING" as a place to walk into and fight over. M.
+
 ## 6. Verification
 
 1. **Engine:** download Godot **4.6.1** (the project targets 4.6) into the session scratchpad:

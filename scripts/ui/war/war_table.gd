@@ -151,7 +151,8 @@ func _init() -> void:
 	board.picked.connect(func(di, dj):
 		_cell = Vector2i(di, dj)
 		_fill_roll()
-		_fill_muster())
+		_fill_muster()
+		_sim_keep_code())
 	mid.add_child(board)
 	# The muster (WP 14.5): your party's target, shared over the game server. Coordination only, never a claim.
 	_muster = Label.new()
@@ -219,8 +220,7 @@ func _ready() -> void:
 	_head.text = "WAR TABLE"
 	_badge.text = "PREVIEW · %s · %s" % [String(territory.get("name", "—")), World.headline()]
 	_fill_buttons()
-	_foot.text = ("Rules: the WORLD and WAR listing, read by us (WorldRules, WarRules). The argument order, the ledger's push "
-		+ "rules and the raid's high-water store are confirmed by the launch-day smoke. %s") % _code_btn.tooltip_text
+	_rules_foot()
 	_rivals()
 	_fill_sheet()
 	_fill_roll()
@@ -318,6 +318,42 @@ func load_numbers() -> void:
 	d["su"] = su
 	_fill_sheet()
 	_fill_roll()
+	_sim_keep_code()
+
+
+## The footer's rules line with the Code button's reason (refreshed after a keep's simulation; a message from a move keeps it).
+func _rules_foot() -> void:
+	_foot.text = ("Rules: the WORLD and WAR listing, read by us (WorldRules, WarRules). The argument order, the ledger's push "
+		+ "rules and the raid's high-water store are confirmed by the launch-day smoke. %s") % _code_btn.tooltip_text
+
+
+func _is_keep() -> bool:
+	return bool(territory.get("keep", false))
+
+
+## WP 30.1: at a keep, the Code at the picked cell simulated from your wallet (eth_call, nothing sent); the stake and the
+## button follow it. A transport or rpc failure stays unread.
+func _sim_keep_code() -> void:
+	if not _is_keep() or not _live() or String(Session.wallet) == "":
+		return
+	var lat_w := BigInt.word_to_signed_hex(String(territory.get("lat_word", "")))
+	var lon_w := BigInt.word_to_signed_hex(String(territory.get("lon_word", "")))
+	var tx := WorldMoves.code_tx(World.address_of("WORLD"), LaunchSmoke.centre_args(String(WorldRules.LAUNCH["order"]), lat_w, lon_w), _cell.x, _cell.y,
+		String(territory.get("address", "")))
+	var at := _cell
+	d.erase("keep_code")
+	var r: Dictionary = await Chain.rpc.eth_call(String(tx["to"]), String(tx["data"]), String(Session.wallet))
+	if not is_instance_valid(self) or at != _cell:
+		return
+	var head: int = await Chain.refresh_head()
+	if not is_instance_valid(self):
+		return
+	d["keep_code"] = {"ok": bool(r.get("ok", false)), "kind": String(r.get("kind", "")), "block": head,
+		"revert": String(Abi.revert_of(r).get("message", "")) if String(r.get("kind", "")) == "revert" else ""}
+	_fill_sheet()
+	_fill_buttons()
+	if _foot.text.begins_with("Rules:"):
+		_rules_foot()
 
 
 ## WP 29.1: who took a cell last, by the chain's name ("you" for yours).
@@ -445,7 +481,7 @@ func _fill_sheet() -> void:
 		_row(_sheet, "CO2", _tok(purse.get("co2")) + " (everyone's)", "WAR.CO2() · " + pb)
 	_fill_stake()
 	if d.has("beat") and not _beat_ok():
-		_text(_sheet, String(d["beat"].get("message", "Beat: —")) + " → a Code here would revert.", BAD)
+		_text(_sheet, String(d["beat"].get("message", "Beat: —")) + (" (a plain Beat; at a keep the Code's own runs: see above)" if _is_keep() else " → a Code here would revert."), BAD)
 		board.note = "your reach: — (Beat fails here)"
 		board.queue_redraw()
 	if d.has("su") and not _su_ok():
@@ -457,6 +493,12 @@ func _fill_sheet() -> void:
 
 ## WP 28.2: YOUR STAKE HERE: what your roll can take on this board, and what raises it (WorldStake), before you sign.
 func _fill_stake() -> void:
+	if _live() and _is_keep():  # WP 30.1: a plain Su and Beat revert at a keep; a Code simulated at the cell is the evidence
+		_title(_sheet, "YOUR STAKE HERE", "a keep: block %d" % cells.block)
+		_text(_sheet, "A plain Su and Beat from your wallet revert at a keep, so your reach and roll here are unread (—).", TEXT)
+		var w := KeepBook.code_sim_words(d.get("keep_code", {}), _cell.x, _cell.y)
+		_text(_sheet, String(w["line"]), GOOD if w["state"] == "run" else (BAD if w["state"] == "reverts" else MUTED))
+		return
 	if not _live() or not (d.has("beat") or d.has("su")):
 		return
 	var st := WorldStake.summary(cells.cells, _bv("yeo") if _beat_ok() else null, _sv("charge") if _su_ok() else null,
@@ -639,7 +681,11 @@ func _fill_buttons() -> void:
 	var g := _gate()
 	var why := String(g["why"])
 	var can := bool(g["ok"]) and not _busy
-	if can and d.has("beat") and not _beat_ok():
+	var keep_runs := _is_keep() and String(KeepBook.code_sim_words(d.get("keep_code", {}), _cell.x, _cell.y)["state"]) == "run"
+	if can and _is_keep() and not keep_runs:  # WP 30.1: at a keep only a simulated Code is evidence
+		can = false
+		why = String(KeepBook.code_sim_words(d.get("keep_code", {}), _cell.x, _cell.y)["line"])
+	if can and d.has("beat") and not _beat_ok() and not keep_runs:
 		can = false
 		why = "Your Beat fails here, so a Code would revert: " + String(d["beat"].get("message", "—"))
 	if can and _signer_blocker() != "":

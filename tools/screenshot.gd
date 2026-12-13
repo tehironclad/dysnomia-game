@@ -334,6 +334,15 @@ func _run() -> void:
 	if _quality >= 0:
 		root.get_node("Config").graphics_quality = _quality  # 0 = Low (software renderers)
 		root.get_node("Config").apply()
+	if _qing != "" and root.get_node("Registry").get_territory(_qing).is_empty():
+		# WP 30.1: not a MAP QING: maybe a keep (eGWAT's), found once World watch reads WORLD live
+		var world = root.get_node("World")
+		await world.check()
+		for i in 120:
+			if world.is_live():
+				break
+			await create_timer(0.5).timeout
+		await load("res://scripts/state/keep_read.gd").read()
 	if _qing != "":
 		var gm = root.get_node("GameManager")
 		gm.territory_address = _qing

@@ -125,8 +125,16 @@ func _identity_blocker(need_yue: bool) -> String:
 
 # --- Su ---------------------------------------------------------------------
 
+## WP 30.1: a plain Su reverts at a keep (KeepBook.SU_REVERTS; a Code's Su runs): "" elsewhere.
+func _keep_blocker() -> String:
+	return KeepBook.SU_REVERTS if bool(territory.get("keep", false)) else ""
+
+
 func open_su() -> void:
 	_open_action("SU · react with %s" % _tname())
+	if _keep_blocker() != "":
+		action.set_body(_keep_blocker())
+		return
 	var omega := state.omega.display(func(v): return TokenFormat.group(BigInt.to_decimal(BigInt.coerce(v))))
 	var ib := _identity_blocker(true)
 	if ib != "":
@@ -214,6 +222,9 @@ func open_stoke(n: int = -1) -> void:
 	n = clampi(n, 1, Stoke.MAX)
 	_open_action("STOKE · %d Su at %s" % [n, _tname()])
 	action.set_secondary("", false, Callable())
+	if _keep_blocker() != "":
+		action.set_body(_keep_blocker())
+		return
 	var ib := _identity_blocker(true)
 	if ib != "":
 		action.set_body("A stoke is %d Su here in one signature.\n\n%s" % [n, ib])

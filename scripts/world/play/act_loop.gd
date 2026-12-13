@@ -140,6 +140,9 @@ func _refresh() -> void:
 	var snap := snapshot()
 	acts = PlayLoop.acts(snap)
 	goals = PlayLoop.goals(snap)
+	if bool(territory.get("keep", false)):  # WP 30.1: a plain Su reverts at a keep: no Su acts or rising goals (land there is the war table's)
+		acts = []
+		goals = []
 	var sig := JSON.stringify([acts.map(func(a): return [a["key"], a["title"], a.get("detail", ""), a["doable"]]), goals.map(func(g): return g["text"])])
 	if sig == _sig:
 		return

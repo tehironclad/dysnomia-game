@@ -843,6 +843,8 @@
   Batches (§178): players send Codes and Faa in Multicall3 batches; `WorldClaims.calls_to`/`mints`/`take_rows` and `RaidLog.raid_rows`
   read them (the i-th call with the i-th mint, only when every call minted). `RaidLog` → feed "raid" + `WorldLattice.geyser`
   (`--raid-geyser`); `WorldStake.seat_goal` on the NOW line.
+  Keeps as places (WP 30.1, §179): `Registry.add_keep`/`is_keep` (from `KeepRead`; `get_territory` falls back, lists stay MAP's);
+  at a keep a plain Su reverts but Code and raids run (`KeepBook.SU_REVERTS`, the war table's `_sim_keep_code`); `/go back`.
   14.6: `WorldLattice` stands pillars for cells WORLD holds (read with no YUE: territory state) and GWAT bone keeps; the
   siege (`Siege`, `SiegePanel`; `NetParty.C_PARTY_TURN` 64, feature "siege": tx hashes only, each turn proven by this
   machine's read of the tx + receipt). Shots `--view=lattice --world-board`, `--open=war --siege=2`.

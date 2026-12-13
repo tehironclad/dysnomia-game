@@ -14,7 +14,7 @@ const TABLES := {
 	"territory": [
 		{"id": "su", "words": "Su at the pylon: +1 YUE, your bars here grow", "key": "interact", "nouns": []},
 		{"id": "beat", "words": "Beat the Heart (all four wheels on)", "key": "interact", "nouns": []},
-		{"id": "go", "words": "go to a room", "key": "", "nouns": ["core", "room", "void", "arcade", "pub", "post", "arena", "swap", "fair", "pad", "tower"]},
+		{"id": "go", "words": "go to a room", "key": "", "nouns": ["core", "room", "void", "arcade", "pub", "post", "arena", "swap", "fair", "pad", "tower", "back"]},  # back: from a keep to its town (WP 30.1)
 		{"id": "chat", "words": "a line in this room (on chain)", "key": "chat", "nouns": []},
 		{"id": "journey", "words": "your journey (a Su at each stop)", "key": "journey", "nouns": []},
 		{"id": "card", "words": "your report card", "key": "report_card", "nouns": []},

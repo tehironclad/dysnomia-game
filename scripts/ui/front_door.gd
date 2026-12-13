@@ -1284,7 +1284,7 @@ func _refresh_rush() -> void:
 		_race_row(LandRush.town_line(ts[i], SeasonRace.short_name(String(Registry.get_territory(q).get("name", q.left(10))), 22)), q, _rush_box)
 	if Session.wallet != "":
 		_rush_box.add_child(_label(LandRush.standing_line(LandRush.standing(b, Session.wallet)), "MonoLabel", DeepFieldTheme.FS_CAPTION))
-	# WP 28.4: THE KEEPS, QINGs spawned by a raid's roll (eGWAT's own logs; MAP never hears of them), newest first; Go = the parent
+	# WP 28.4: THE KEEPS, QINGs spawned by a raid's roll (eGWAT's own logs; MAP never hears of them), newest first; Visit = the keep
 	var kr: Dictionary = await KeepRead.read()
 	if not is_inside_tree() or not bool(kr.get("ok", false)) or (kr["keeps"] as Array).is_empty():
 		return
@@ -1297,7 +1297,9 @@ func _refresh_rush() -> void:
 	ks.reverse()
 	for i in mini(RUSH_ROWS, ks.size()):
 		var par := String(ks[i]["parent"])
-		_race_row(KeepBook.line(ks[i], SeasonRace.short_name(String(Registry.get_territory(par).get("name", par.left(10))), 18)), par, _rush_box)
+		# WP 30.1: Visit = the keep itself (its own land, Registry.add_keep); the parent is named in the line
+		_race_row(KeepBook.line(ks[i], SeasonRace.short_name(String(Registry.get_territory(par).get("name", par.left(10))), 18)),
+			String(ks[i]["address"]) if Registry.is_keep(String(ks[i]["address"])) else par, _rush_box, "Visit")
 
 
 ## WP 21.5: NEEDS FUEL: towns with bars whose QING holds too little Fornax for a Su to add anything (Ω 0), closest to rising
@@ -1360,7 +1362,7 @@ func _raise_target() -> Dictionary:
 	return close[0]
 
 
-func _race_row(text: String, addr: String, box: VBoxContainer = null) -> void:
+func _race_row(text: String, addr: String, box: VBoxContainer = null, go_text: String = "Go") -> void:
 	var h := HBoxContainer.new()
 	h.add_theme_constant_override("separation", 8)
 	(box if box != null else _race_box).add_child(h)
@@ -1371,7 +1373,7 @@ func _race_row(text: String, addr: String, box: VBoxContainer = null) -> void:
 	l.mouse_filter = Control.MOUSE_FILTER_PASS
 	h.add_child(l)
 	var b := Button.new()
-	b.text = "Go"
+	b.text = go_text
 	b.add_theme_font_size_override("font_size", DeepFieldTheme.FS_CAPTION)
 	b.pressed.connect(func(): Warp.to(get_tree(), addr))
 	h.add_child(b)

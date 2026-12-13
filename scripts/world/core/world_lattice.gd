@@ -310,6 +310,9 @@ func _keep(k: Dictionary, i: int, n: int) -> Node3D:
 	var root := Node3D.new()
 	root.name = "Keep%d" % i
 	root.position = Vector3(cos(a) * KEEP_R, 0, sin(a) * KEEP_R)
+	root.set_meta("keep", String(k.get("address", "")))  # WP 30.1: Use here visits it
+	root.set_meta("keep_name", String(k.get("name", "")))
+	root.add_to_group("keep_pillar")
 	for j in 3:  # her bone pillars round a GWAT core
 		var b := MeshInstance3D.new()
 		var cm := CylinderMesh.new()
@@ -622,3 +625,15 @@ func geyser(text: String) -> void:
 ## Pure: the words over a geyser ("STRUCK · PLACE 1\nENTEH +0.45 H2O").
 static func geyser_words(who: String, pos: int, amount: String) -> String:
 	return "STRUCK · PLACE %d\n%s +%s H2O" % [pos, who.to_upper() if who != "" else "SOMEONE", amount]
+
+
+## WP 30.1: the keep pillar you stand by ({address, name}; {} none or a PREVIEW keep): Use visits the keep. local: relative to
+## the lattice.
+func keep_near(local: Vector3, reach: float = 2.6) -> Dictionary:
+	for k in _keeps.get_children():
+		var a := String(k.get_meta("keep", ""))
+		if a == "" or k.is_queued_for_deletion():
+			continue
+		if Vector2(local.x, local.z).distance_to(Vector2(k.position.x, k.position.z)) <= reach:
+			return {"address": a, "name": String(k.get_meta("keep_name", ""))}
+	return {}

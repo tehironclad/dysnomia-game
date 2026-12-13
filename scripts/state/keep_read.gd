@@ -80,11 +80,14 @@ static func _read_keeps(chain, ks: Array, head: int) -> void:
 		calls.append(Multicall.make_call(a, "GWAT()"))
 		calls.append(Multicall.make_call(a, "Asset()"))
 		calls.append(Multicall.make_call(Contracts.HECKE, "Compliment(uint256)", [k["waat"]]))
+		calls.append(Multicall.make_call(a, "Entropy()"))
+		calls.append(Multicall.make_call(a, "CoverCharge()"))
+		calls.append(Multicall.make_call(a, "BouncerDivisor()"))
 	var res: Array = await chain.multicall.run(calls, "", head)
 	for i in ks.size():
 		var k: Dictionary = ks[i]
-		var b := i * 5
-		if res.size() < b + 5:
+		var b := i * 8
+		if res.size() < b + 8:
 			continue  # unread: read again next time
 		var nm = Multicall.value(res[b], ["string"])
 		var sy = Multicall.value(res[b + 1], ["string"])
@@ -105,3 +108,11 @@ static func _read_keeps(chain, ks: Array, head: int) -> void:
 		var t: Dictionary = await chain.rpc.request("eth_getTransactionByHash", [k["tx"]])
 		k["spawner"] = String(t["result"].get("from", "")).to_lower() if t.get("ok", false) and t["result"] is Dictionary else ""
 		_keeps[k["address"]] = k
+		# WP 30.1: the keep as a place you can visit (the Registry's keep list; never in its MAP list)
+		var dec := func(v) -> String: return BigInt.to_decimal(BigInt.from_hex(String(v[0]))) if v != null else ""
+		var rec := KeepBook.registry_record(k, [String(comp[0]), String(comp[1])] if comp != null else [],
+			{"entropy": dec.call(Multicall.value(res[b + 5], ["uint256"])), "cover_charge": dec.call(Multicall.value(res[b + 6], ["uint256"])),
+			"bouncer_divisor": dec.call(Multicall.value(res[b + 7], ["uint256"]))})
+		var reg = Engine.get_main_loop().root.get_node_or_null("/root/Registry")
+		if reg != null and reg.has_method("add_keep"):
+			reg.add_keep(rec)

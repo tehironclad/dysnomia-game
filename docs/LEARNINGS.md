@@ -6129,3 +6129,29 @@ Source: entropy-ai-pulse branch `claude/world-launch-kit` (a80c520, 12 Dec 2026,
   (held by someone else, roll ≥ its value); yours, unread or out of this block's roll: nothing (the old land goal speaks).
 - **Checked:** `tests/test_raid_log.gd` (4: a struck raid, not a raid, cursors and words, batches of raids and of takes),
   `tests/test_land_watch.gd` (the seat goal); `tools/live_world_goal.gd` prints the struck raids.
+
+## 179. Visit a keep (2026-12-13, WP 30.1)
+
+- **What a keep is, read on chain** (enteh's Illinois Coin GWAT `0x9b41…7053`, from its spawner's wallet, 2026-12-13): a QING
+  with every field a MAP QING has (name, symbol 骨ILLINOIS, Entropy 66,243,847,698,460, Asset() = its parent town, GWAT() true,
+  Waat 14, CoverCharge 0, BouncerDivisor 32). **A direct `CHEON.Su(keep)` from the wallet reverts** (no reason), so a stoke does
+  too. **But `WORLD.Code` and `WAR.Faa` run there:** three of the owner's batched Codes at block 28,294,640 targeted the keep and
+  each minted VITUS (its seat holds 182), a Code at its centre simulates fine now, and `Faa(keep, 1)` returns like the parent's.
+  So a Code's own Su goes through where a plain one does not (why is not read; CHEON's source would say). A keep is WORLD land,
+  taken and raided from the war table; its bars grow only through a Code. (A first draft of this WP blocked Code at keeps on
+  the plain Su's revert: wrong, caught by its own render showing a held seat.)
+- **The registry** (`Registry.add_keep`/`is_keep`/`keeps`): `KeepRead` now also reads Entropy, CoverCharge and BouncerDivisor and
+  hands each believed keep's `KeepBook.registry_record` (keep: true, keep_of: the parent, creator: the spawner, the Compliment
+  words as the registry keeps them) to the Registry. `get_territory` falls back to keeps, so `Warp.to`, `Travel.go` and the town
+  scene open one; `all()`/`count()`/`search()`/`has_territory` stay MAP's (the Field, the season and the towns' lists).
+- **At a keep:** the Su and stoke panels say `KeepBook.SU_REVERTS`; the play loop offers no acts or rising goals; the Heart's sign
+  says "A KEEP · WORLD land: its bars grow only through a Code"; the arrival ticker (`visit_line`) names the keep, its spawner,
+  its town and block and "/go back" (`RoomVerbs` go noun "back" → the parent). The war table simulates the Code itself at the
+  picked cell (`_sim_keep_code`: eth_call from the wallet, nothing sent; `KeepBook.code_sim_words` run / reverts / "—" for a
+  failed read) and gates the Code button on it; YOUR STAKE HERE says the plain Su and Beat revert, so reach and roll are unread.
+- **The doors:** the front door's THE KEEPS rows say Visit (the keep itself; the parent when it is not read yet); in the parent town
+  the keep's bone pillars prompt "visit the keep" (`WorldLattice.keep_near`, zone "keep"). Tools: `boot_territory.gd` and
+  `screenshot.gd` take a keep's address (they read the keeps first).
+- **Checked:** `tests/test_keep_visit.gd` (4); `boot_territory.gd -- --qing=0x9b41…7053` (card "ENTEH'S ILLINOIS COIN GWAT · VELELLA ·
+  STOCK", no script errors); renders of the keep's town (its 骨 banners, polar ice at 23.6°, the seat held by enteh) and its war
+  table ("A Code at cell (0, 0), simulated from your wallet at block 28,296,779: it runs").
