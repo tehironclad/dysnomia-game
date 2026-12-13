@@ -6172,3 +6172,19 @@ Source: entropy-ai-pulse branch `claude/world-launch-kit` (a80c520, 12 Dec 2026,
 - **Checked:** `tests/test_land_watch.gd` (the land crown: not yet closed, two seasons, land carried over, words, the rank, the
   feed line), `tests/test_world_loot.gd` (six ranks); a front door render on the live chain ("26 cells in 16 towns · ♛ 16 seats":
   the keep's seat counts since 30.1 gave the keep registry words).
+
+## 181. Raid records (2026-12-13, WP 30.3)
+
+- **The mark is readable in Entropy World:** eWAR (the launch kit's `war_entropy.sol`, CHANGE 4) stores the winning roll per
+  (QING, ladder place) in `_taan` and exposes `Taan(address,uint256)` (selector `0xb86bf4fd`, added to `Contracts.SELECTORS`,
+  `tests/golden/selectors.json` and gen.js). A raid strikes only when its roll is ABOVE the mark (`Waat > _taan`), then raises the
+  mark to it. Maria's WAR never wrote the mark, so this reads only for Entropy World (`World.flavour`).
+- **Your roll is readable too:** `Faa` returns its roll (`Waat = modExp(Phoebe, Charge, Meridians(89))`, Phoebe and Charge from
+  `RING.Eta()` by tx.origin), so an eth_call from your wallet is this block's roll, nothing sent. Read 2026-12-13 for the owner's
+  wallet: 14 at every place of both QINGs tried (Illinois Coin and its keep), and the owner's first raid at Illinois Coin's place 1
+  set the mark to 14, so that place now runs dry for them until their roll changes. The roll looks like a wallet's, not a place's.
+- **`RaidLog.holder(rows, qing, pos)`** (the latest strike there holds the record), **`verdict(roll, mark)`** (strike / dry / ""
+  unread), **`record_line`** (short: the war table's right column must fit 1280×720): "PLACE 1 · mark 14 (you, block 28,294,135) ·
+  your roll at block 28,296,952: 14 → dry: it must be above the mark". The war table reads the aimed place's mark, your simulated
+  roll and the record holder (`_read_raid`, again on ›); the generic raid sentence folds away when the record shows.
+- **Checked:** `tests/test_raid_log.gd` (raid records); a render of the war table at Illinois Coin QING from the owner's wallet.

@@ -135,3 +135,40 @@ static func _refresh(war: String, h2o: String, from_block: int) -> Dictionary:
 		_pending.pop_front()
 		_rows[h] = raid_rows(t["result"], rc["result"], war, h2o)
 	return {"ok": true, "scanned_to": _scanned_to, "partial": not _pending.is_empty(), "why": ""}
+
+
+
+# --- Raid records (WP 30.3, LEARNINGS §181) ---------------------------------------------------------
+
+## Pure: who set a ladder place's mark: eWAR raises Taan(QING, place) to the winning roll on every strike (the launch kit's
+## CHANGE 4), so the latest struck raid there holds the record. → its row, or {} (no strike seen: the mark is 0, or set by a
+## raid this index has not read).
+static func holder(all: Array, qing: String, pos: int) -> Dictionary:
+	var best := {}
+	for r in all:
+		if String(r["qing"]) != qing.to_lower() or int(r["pos"]) != pos:
+			continue
+		if best.is_empty() or int(r["block"]) > int(best["block"]) or (int(r["block"]) == int(best["block"]) and int(r["index"]) > int(best["index"])):
+			best = r
+	return best
+
+
+## Pure: a raid's outcome this block: your roll (Faa's return, simulated from your wallet) against the place's mark (Taan).
+## A strike needs the roll ABOVE the mark (Faa: `Waat > _taan`). null (unread) either way = "" (no verdict, never a guess).
+static func verdict(roll, mark) -> String:
+	if roll == null or mark == null:
+		return ""
+	return "strike" if BigInt.cmp(BigInt.coerce(roll), BigInt.coerce(mark)) > 0 else "dry"
+
+
+## Pure: the war table's raid record line (short: the right column must fit 1280×720). holder_name: "" = no strike seen;
+## "you" = yours. block: where the roll was simulated (Faa from your wallet; nothing sent).
+static func record_line(pos: int, roll, mark, holder_name: String, holder_block: int, block: int) -> String:
+	var m := "—" if mark == null else TokenFormat.group(BigInt.to_decimal(BigInt.coerce(mark)))
+	var rl := "—" if roll == null else TokenFormat.group(BigInt.to_decimal(BigInt.coerce(roll)))
+	var who := ""
+	if mark != null and not BigInt.is_zero(BigInt.coerce(mark)):
+		who = (" (%s, block %s)" % [holder_name, TokenFormat.group(str(holder_block))]) if holder_name != "" else " (a raid not read here)"
+	var v := verdict(roll, mark)
+	var out: String = {"strike": "→ a raid now strikes", "dry": "→ dry: it must be above the mark"}.get(v, "→ no verdict yet")
+	return "PLACE %d · mark %s%s · your roll at block %s: %s %s" % [pos, m, who, TokenFormat.group(str(block)), rl, out]

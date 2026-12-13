@@ -73,3 +73,18 @@ func test_a_batch_of_raids_and_takes() -> void:
 	eq(ts.map(func(r): return [r["lat"], r["lon"], r["index"], r["yue"]]), [["0x1", "-0x5", 0, ME], ["0x2", "-0x5", 1, ME]])
 	eq(WorldClaims.take_rows({"to": "0x1234567890123456789012345678901234567890", "from": ME, "input": Multicall.encode(codes)}, crc, WORLD, VITUS), [],
 		"a batch through another contract is not read")
+
+
+func test_raid_records() -> void:
+	var rows := [{"block": 10, "index": 0, "wallet": ME, "qing": Q, "pos": 1, "h2o": "0x1"},
+		{"block": 12, "index": 1000, "wallet": "0xbbbb", "qing": Q, "pos": 1, "h2o": "0x1"},
+		{"block": 13, "index": 0, "wallet": ME, "qing": Q, "pos": 2, "h2o": "0x1"}]
+	eq(String(RaidLog.holder(rows, Q.to_upper().replace("0X", "0x"), 1)["wallet"]), "0xbbbb", "the latest strike holds the mark")
+	eq(RaidLog.holder(rows, Q, 3), {}, "no strike seen there")
+	eq(RaidLog.verdict(BigInt.from_int(15), BigInt.from_int(14)), "strike")
+	eq(RaidLog.verdict(BigInt.from_int(14), BigInt.from_int(14)), "dry", "a strike needs the roll ABOVE the mark")
+	eq(RaidLog.verdict(null, BigInt.from_int(1)), "", "unread: no verdict")
+	eq(RaidLog.record_line(1, BigInt.from_int(14), BigInt.from_int(14), "enteh", 28294723, 28296900),
+		"PLACE 1 · mark 14 (enteh, block 28,294,723) · your roll at block 28,296,900: 14 → dry: it must be above the mark")
+	check(RaidLog.record_line(2, BigInt.from_int(3), BigInt.from_int(0), "", 0, 1).contains("mark 0 · your roll"), "an unset mark names nobody")
+	eq(Contracts.SELECTORS["Taan(address,uint256)"], "0xb86bf4fd")

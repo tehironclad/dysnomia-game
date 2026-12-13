@@ -154,6 +154,7 @@ const SELECTORS := {
 	"Withdraw(address,uint256)": "0x884edad9",
 	"Code(int256,int256,address)": "0x99790fb6",  # WORLD (latent)
 	"Faa(address,uint256)": "0xe24893a2",  # WAR (latent)
+	"Taan(address,uint256)": "0xb86bf4fd",  # eWAR: a ladder place's high-water mark (WP 30.3; the launch kit's CHANGE 4)
 	# reads
 	"GetUserTokenAddress(address)": "0xe80c28bf",  # CHO: wallet → LAU
 	"Yan(address)": "0x18025d89",  # CHAN: wallet → YUE

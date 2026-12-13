@@ -197,7 +197,8 @@ func _init() -> void:
 	_next_btn.disabled = true
 	_next_btn.pressed.connect(func():
 		_raid_pos = WorldMoves.next_target(cells.ladder, _raid_pos + 1) if _live() else -1
-		_fill_buttons())
+		_fill_buttons()
+		_read_raid())
 	bottom.add_child(_next_btn)
 	_foot = Label.new()
 	_foot.theme_type_variation = "MutedLabel"
@@ -327,6 +328,36 @@ func _rules_foot() -> void:
 		+ "rules and the raid's high-water store are confirmed by the launch-day smoke. %s") % _code_btn.tooltip_text
 
 
+## WP 30.3: the aimed place's mark (eWAR.Taan, the launch kit's public view), your roll this block (Faa simulated from your
+## wallet: its return value; nothing sent) and who set the mark (RaidLog: the latest strike there). Unread stays null ("—").
+func _read_raid() -> void:
+	if not _live() or _raid_pos < 0 or World.flavour != WorldFlavour.ENTROPY:
+		return  # Taan is the launch kit's (Maria's WAR keeps no readable mark)
+	var war := World.address_of("WAR")
+	var q := String(territory.get("address", "")).to_lower()
+	var pos := _raid_pos + 1
+	var head: int = await Chain.refresh_head()
+	var at = head if head > 0 else "latest"
+	var mk: Dictionary = await Chain.rpc.call_decoded(war, "Taan(address,uint256)", [q, str(pos)], ["uint256"], "", at)
+	var roll = null
+	if String(Session.wallet) != "":
+		var fr: Dictionary = await Chain.rpc.call_decoded(war, "Faa(address,uint256)", [q, str(pos)], ["uint256"], String(Session.wallet), at)
+		if bool(fr.get("ok", false)):
+			roll = BigInt.from_hex(String(fr["values"][0]))
+	var ix: Dictionary = await RaidLog.refresh(war, World.point("WAR", "h2o"), World.deployed_block())
+	if not is_instance_valid(self) or pos != _raid_pos + 1:
+		return
+	var h := RaidLog.holder(RaidLog.rows(), q, pos) if bool(ix.get("ok", false)) else {}
+	var hn := ""
+	if not h.is_empty():
+		hn = _holder_name({"wallet": String(h["wallet"])})
+		if hn == "YOU":
+			hn = "you"
+	d["raid"] = {"pos": pos, "block": head, "mark": BigInt.from_hex(String(mk["values"][0])) if bool(mk.get("ok", false)) else null, "roll": roll,
+		"holder": hn, "holder_block": int(h.get("block", 0))}
+	_fill_roll()
+
+
 func _is_keep() -> bool:
 	return bool(territory.get("keep", false))
 
@@ -408,6 +439,7 @@ func _read_cells(yue: String) -> void:
 		return
 	_fill_sheet()
 	_fill_roll()
+	_read_raid()
 
 
 ## The purse (WP 6.3): your VITUS and H2O where this WORLD mints them (WP 14.7: wallet and/or YUE), WAR's CO2, at one
@@ -637,8 +669,15 @@ func _fill_roll() -> void:
 		var mine := ""
 		if cells.credit.has(_cell.x):
 			mine = " Your credit at this latitude: %s." % _n(cells.credit[_cell.x])
-		_text(_roll, "This QING's ladder: %d of its first %d places hold a creator (block %d).%s A raid on one: H2O to you when your roll beats its mark; CO2 up for everyone." % [
-			cells.creators(), cells.ladder.size(), cells.block, mine], TEXT)
+		var rr: Dictionary = d.get("raid", {})  # WP 30.3: this place's record and your roll against it
+		var shown := not rr.is_empty() and int(rr["pos"]) == _raid_pos + 1
+		_text(_roll, "This QING's ladder: %d of its first %d places hold a creator (block %d).%s%s" % [
+			cells.creators(), cells.ladder.size(), cells.block, mine,
+			"" if shown else " A raid on one: H2O to you when your roll beats its mark; CO2 up for everyone."], TEXT)
+		if shown:
+			var v := RaidLog.verdict(rr.get("roll"), rr.get("mark"))
+			_text(_roll, RaidLog.record_line(int(rr["pos"]), rr.get("roll"), rr.get("mark"), String(rr.get("holder", "")), int(rr.get("holder_block", 0)),
+				int(rr["block"])), GOOD if v == "strike" else (GOLD if v == "dry" else MUTED))
 	else:
 		_text(_roll, "A raid aims at a place on this QING's creator ladder (someone's credit from a take). At launch the ladder is empty: Faa returns 0, nothing minted. Struck: H2O to you, CO2 up for everyone.", TEXT)
 	_title(_roll, "YOUR KEEP", "GWAT.Gwat" if World.is_live() and World.address_of("GWAT") != "" else "GWAT.Gwat · not deployed")

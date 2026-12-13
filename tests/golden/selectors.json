@@ -49,6 +49,7 @@
   "Withdraw(address,uint256)": "0x884edad9",
   "Code(int256,int256,address)": "0x99790fb6",
   "Faa(address,uint256)": "0xe24893a2",
+  "Taan(address,uint256)": "0xb86bf4fd",
   "GetUserTokenAddress(address)": "0xe80c28bf",
   "Yan(address)": "0x18025d89",
   "Username()": "0xc584460d",
