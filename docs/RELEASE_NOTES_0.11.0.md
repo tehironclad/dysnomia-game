@@ -10,6 +10,14 @@ Maria's own WORLD, which is not deployed). The game checks that the contracts on
 build before it believes them. Around every town lies a board of land cells, and this release makes fighting over it
 the game's new goal. How it works, in plain words: enterdysnomia.com/how-to-play.
 
+## Paint the land with your feet
+
+- **The land is under your feet now.** Around every Heart the town's board lies on the plaza as glowing tiles, each in
+  its holder's own colour; the empty ones wait in dim glass.
+- **Walk to claim.** Press E on an empty tile in reach and it lights amber; keep walking and every empty tile you step on
+  is painted too (up to 12). Press E again and they are all claimed in one signature. Esc clears the paint.
+- The tiles change colour the moment the chain says a cell changed hands, with a bloom where it happened.
+
 ## Take land
 
 - **The war table** stands at the plinth in every town. It shows the town's land, your roll, and what each cell holds,
