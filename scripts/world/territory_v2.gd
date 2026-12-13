@@ -239,6 +239,7 @@ func _ready() -> void:
 	venue.swap_opener = func(): ReactorMoves.open_swap(self, "fornax", exchanges)  # WP 21.5: short of Fornax
 	if hud.tracker:
 		hud.tracker.rise_pressed.connect(_on_rise_pressed)
+		hud.tracker.land_pressed.connect(open_war_table)  # WP 28.5: the NOW line's land goal
 	venue.opened.connect(func(): player.process_mode = Node.PROCESS_MODE_DISABLED)
 	venue.closed.connect(func(): if view_mode == "": player.process_mode = Node.PROCESS_MODE_INHERIT)
 	await _step("monolith+actions", "The arcade…")
@@ -1132,6 +1133,9 @@ var _motto_busy := false
 const LAMPS_S := 600.0  ## WP 23.2: your keeping lamps are read again this often (they change over days)
 var _lamps_at := -1.0e9
 var _lamps_busy := false
+const LAND_S := 90.0  ## WP 28.5: the land goal (the board, your Beat and Su previews here) is read again this often
+var _land_at := -1.0e9
+var _land_busy := false
 var _season_at := -1.0e9  ## when it was last shown (seconds)
 var _crowns_busy := false  ## WP 21.6: your crowns' line is being drawn
 var _crowns_for := -2  ## the Session.bars_block it was drawn for
@@ -1413,6 +1417,8 @@ func _show_rising() -> void:
 		_show_motto()
 	if Session.wallet != "" and Time.get_ticks_msec() / 1000.0 - _lamps_at >= LAMPS_S:
 		_show_lamps()
+	if Session.wallet != "" and World.is_live() and Time.get_ticks_msec() / 1000.0 - _land_at >= LAND_S:
+		_show_land()
 	if Session.bars_block != _crowns_for or Time.get_ticks_msec() / 1000.0 - _crowns_at >= 120.0:
 		_show_crowns()
 
@@ -1463,6 +1469,40 @@ func _show_motto(force := false) -> void:
 	if hud and hud.tracker:
 		var ps: PlayerState = Session.player
 		hud.tracker.set_motto_goal(Motto.goal_for(r.get("result", {}), ps.soul if ps != null and ps.ok else ""))
+
+
+## WP 28.5: the land WORLD lets you take here, on the NOW line: this QING's board (WorldCells) against your roll (Su) and
+## reach (Beat), both simulated from your wallet, with your Fomalhaute on the LAU as the ceiling (WorldStake.goal_for).
+## Personal: your HUD only. Nothing when WORLD is not live, you have no YUE, or a read fails (no goal is made up).
+func _show_land() -> void:
+	if _land_busy:
+		return
+	_land_busy = true
+	_land_at = Time.get_ticks_msec() / 1000.0
+	var g := await _land_goal()
+	_land_busy = false
+	if is_inside_tree() and hud and hud.tracker:
+		hud.tracker.set_land_goal(g)
+
+
+func _land_goal() -> Dictionary:
+	var ps: PlayerState = Session.player
+	var w := String(Session.wallet)
+	if w == "" or ps == null or not ps.ok or not ps.has_yue() or not World.is_live():
+		return {}
+	var q := String(territory.get("address", "")).to_lower()
+	var vitus := World.point("WORLD", "vitus")
+	var c: WorldCells = await WorldCells.read(World.address_of("WORLD"), vitus, q,
+		BigInt.word_to_signed_hex(String(territory.get("lat_word", ""))), BigInt.word_to_signed_hex(String(territory.get("lon_word", ""))), "")
+	if not is_inside_tree() or not c.ok:
+		return {}
+	var bt: Dictionary = await Moves.beat_preview(w, String(territory.get("waat", "0")))
+	var su: Dictionary = await Moves.su_preview(w, ps.yue, q)
+	if not is_inside_tree() or not bool(bt.get("ok", false)) or not bool(su.get("ok", false)):
+		return {}
+	var fomal = ps.balance("fomalhaute", "lau") if ps.has_lau() else null
+	var st := WorldStake.summary(c.cells, BigInt.from_hex(String(bt["values"]["yeo"])), su["values"]["charge"], fomal, true)
+	return WorldStake.goal_for(st)
 
 
 ## Your keeping lamps (WP 23.2): read now and then (KeepingRead), a fading one on the NOW line. Personal: your HUD only.

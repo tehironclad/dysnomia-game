@@ -55,3 +55,16 @@ func test_no_roll_no_reach_and_unread() -> void:
 	eq([bad["in_reach"], bad["now"]], [0, 0], "Beat fails: nothing can be taken")
 	check(String(bad["fixes"][0]).contains("wagon"))
 	eq(WorldStake.summary(cells, null, _n(1), _n(10), true)["lines"], ["Your reach is unread (—)."])
+
+
+func test_the_now_line_goal() -> void:
+	var one := WorldStake.summary(_board(4, 0, {"0,0": _n(500)}), _n(1), _n(1), _n(10 ** 15), true)
+	eq(WorldStake.goal_for(one)["text"], "◆ Claim land: 8 cells in reach still empty here", "a roll of 1: the empty cells")
+	var roll := WorldStake.summary(_board(4, 0, {"0,0": _n(900), "0,1": _n(300)}), _n(1), _n(400), _n(1000), true)
+	eq(WorldStake.goal_for(roll)["text"], "◆ Claim land: this block's roll takes 8 cells here", "a real roll: what it takes now")
+	var full := WorldStake.summary(_board(1, 50), _n(1), _n(1), _n(10), true)
+	eq(WorldStake.goal_for(full), {}, "a roll of 1 and no empty cell: no goal")
+	eq(WorldStake.goal_for(WorldStake.summary(_board(1, 0), _n(1), _n(0), _n(0), true)), {}, "a roll of 0: no goal")
+	eq(WorldStake.goal_for(WorldStake.summary(_board(1, 0), _n(1), _n(1), _n(10), false)), {}, "Beat fails: no goal")
+	eq(WorldStake.goal_for(WorldStake.summary(_board(1, 0), _n(1), null, _n(10), true)), {}, "an unread roll: no goal")
+

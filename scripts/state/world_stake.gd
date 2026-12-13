@@ -112,3 +112,18 @@ static func _pct(f: float) -> String:
 	if f < 0.001:
 		return "fewer than 1 in 1,000"
 	return "%d %%" % roundi(f * 100.0) if f >= 0.01 else "1 in %s" % TokenFormat.group(str(roundi(1.0 / f)))
+
+
+## Pure: the NOW line's land goal (WP 28.5) from a summary: {text, sub} when a Code here could take something, else {}.
+## A real roll that takes cells this block leads; else empty cells your roll (1 or real) can take. Nothing for a roll of 0,
+## a failed Beat or an unread roll: no goal is made up.
+static func goal_for(s: Dictionary) -> Dictionary:
+	var kind := String(s.get("kind", ""))
+	if kind == "roll" and int(s.get("now", 0)) > 0:
+		return {"text": "◆ Claim land: this block's roll takes %s here" % _plural(int(s["now"]), "cell"),
+			"sub": "click: the war table · a Code runs a Su too: the town rises with it"}
+	if kind in ["one", "roll"] and int(s.get("empty", 0)) > 0:
+		return {"text": "◆ Claim land: %s in reach still empty here" % _plural(int(s["empty"]), "cell"),
+			"sub": "click: the war table · a Code runs a Su too: the town rises with it"}
+	return {}
+

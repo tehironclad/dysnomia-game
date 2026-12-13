@@ -6018,3 +6018,17 @@ Source: entropy-ai-pulse branch `claude/world-launch-kit` (a80c520, 12 Dec 2026,
 - **Checked:** `tests/test_keep_book.gd` (2): logs from the verified eGWAT only, another emitter or event refused, believed only
   when the reads agree, the lattice's rule takes the record; `tests/test_world_loot.gd` (Keeper).
 
+## 172. Claim land on the NOW line (2026-12-13, WP 28.5)
+
+- **`WorldStake.goal_for(summary)`** (pure): "◆ Claim land: this block's roll takes N cells here" (a real roll that takes
+  something now), else "◆ Claim land: N cells in reach still empty here" (a roll of 1 or real, empty cells in reach); nothing
+  for a roll of 0, a failed Beat or an unread roll. The sub line says a Code runs a Su too, so the town rises with it.
+- **`NowLine`**: kind "land" after the party's errand and BEFORE the town's rising, because every Code runs `CHEON.Su` first
+  (WorldRules step 2): taking land is also raising the town. `ActTracker.set_land_goal` / `land_pressed` → the territory's
+  `open_war_table`.
+- **The read** (`territory_v2._show_land`, every `LAND_S` 90 s while WORLD is live and you have a YUE): this QING's board
+  (`WorldCells.read`), `Moves.beat_preview` and `Moves.su_preview` from your wallet, your Fomalhaute on the LAU → `WorldStake`.
+  Personal: your HUD only. Live at Zürich QING (block 28,294,391): "◆ Claim land: 80 cells in reach still empty here".
+- **Checked:** `tests/test_clear_screen.gd` (land after the errand, before the rising and the act), `tests/test_world_stake.gd`
+  (`goal_for` by kind); a HUD render on the live chain.
+

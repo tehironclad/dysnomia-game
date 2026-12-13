@@ -18,6 +18,13 @@ func test_now_line_order() -> void:
 	eq(String(NowLine.pick({"rise": rise_fuel, "acts": [off]})["kind"]), "fuel", "fuel when nothing here is doable")
 	eq(String(NowLine.pick({"acts": [off], "daily": "★ TODAY"})["kind"]), "daily", "today's challenge last")
 	eq(String(NowLine.pick({"rise": {"state": "unread"}})["kind"] if not NowLine.pick({"rise": {"state": "unread"}}).is_empty() else ""), "", "an unread rising is no goal")
+	# WP 28.5: land WORLD lets you take, after the errand, before the town's rising (a Code runs a Su too)
+	var land := {"text": "◆ Claim land: 81 cells in reach still empty here", "sub": "click: the war table"}
+	eq(String(NowLine.pick({"rise": rise_ok, "land": land, "acts": [su]})["kind"]), "land", "land before the rising: a Code runs a Su too")
+	eq(String(NowLine.pick({"errand": "◇ ERRAND", "land": land})["kind"]), "errand", "the party's errand before land")
+	var l := NowLine.pick({"land": land, "acts": [su], "daily": "★ TODAY"})
+	eq([String(l["kind"]), String(l["text"])], ["land", "◆ Claim land: 81 cells in reach still empty here"], "land before the next act")
+	eq(String(NowLine.pick({"land": {}, "acts": [su]})["kind"]), "act", "no land goal: the act")
 
 
 func test_card_shows_three_rows() -> void:

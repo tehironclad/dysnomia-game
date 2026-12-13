@@ -15,6 +15,7 @@ const FUEL_COLOR := Color("#ff9e6b")   # a town that needs fuel first (Ω = 0)
 const CROWN_COLOR := Color("#f5c2e7")  # your crowns (WP 21.6)
 
 signal rise_pressed  ## WP 21.5: the rising line was clicked (the territory opens the stoke, or fuel)
+signal land_pressed  ## WP 28.5: the land goal was clicked (the territory opens the war table)
 
 var _acts: VBoxContainer
 var _goals: VBoxContainer
@@ -171,6 +172,8 @@ func _ready() -> void:
 				MottoPanel.open_for(get_tree())
 			elif kind == "lamp":
 				KeepingPanel.open_for(get_tree())
+			elif kind == "land":
+				land_pressed.emit()
 			else:
 				set_folded(false, true)
 			accept_event())
@@ -324,6 +327,14 @@ func _rise_with_drive() -> Dictionary:
 	return g
 
 
+## WP 28.5: the land WORLD lets you take here ({text, sub} from WorldStake.goal_for, {} none).
+var land_goal := {}
+func set_land_goal(g: Dictionary) -> void:
+	if g != land_goal:
+		land_goal = g
+		_refresh_now()
+
+
 func set_lamp_goal(t: String) -> void:
 	if t != lamp_goal:
 		lamp_goal = t
@@ -334,7 +345,7 @@ func _refresh_now() -> void:
 	if _now == null:
 		return
 	_now_pick = NowLine.pick({"meeting": _meet.text if _meet else "", "errand": _errand.text if _errand else "",
-		"rise": _rise_with_drive(), "motto": motto_goal, "lamp": lamp_goal, "acts": _last_acts, "daily": _daily.text if _daily else ""})
+		"rise": _rise_with_drive(), "motto": motto_goal, "land": land_goal, "lamp": lamp_goal, "acts": _last_acts, "daily": _daily.text if _daily else ""})
 	if _now_pick.is_empty():
 		_now.text = "reading this territory…"
 		_now.tooltip_text = ""
