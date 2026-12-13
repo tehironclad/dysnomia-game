@@ -1,0 +1,54 @@
+# Dysnomia 0.11.0: the land rush
+
+Draft notes for the release after 0.10.0 (2026-12-13). Paste them into the GitHub release once it is built; the
+workflow's own line (download link, commit, "a community project") stays under them.
+
+## WORLD is live
+
+**Entropy World** went live on 13 December 2026: a copy of WORLD, WAR and GWAT that the community launched (it is not
+Maria's own WORLD, which is not deployed). The game checks that the contracts on the chain are exactly the reviewed
+build before it believes them. Around every town lies a board of land cells, and this release makes fighting over it
+the game's new goal. How it works, in plain words: enterdysnomia.com/how-to-play.
+
+## Take land
+
+- **The war table** stands at the plinth in every town. It shows the town's land, your roll, and what each cell holds,
+  read from the chain. The board is now 17 × 17 cells: your cells in ice, everyone else's in pink.
+- **Code** takes a cell when your roll is at least its value. A Code is also a Su, so the town grows too.
+- **Claim ×N** takes up to 12 empty cells in one signature. Each take is proven by its receipt.
+- **Your stake, before you pay:** how many cells your roll can take here now, and what would make it stronger. The
+  fixes are buttons: put this town's token or Fomalhaute on your LAU, or fix your wagon.
+- **The seat** is a town's middle cell. Its holder's name floats in a crown over the Heart. Your HUD offers the seat
+  when it is empty, or when this block's roll beats it.
+- **The land rush** on the front door: who holds the most land, the towns fought over, and your place.
+
+## The land fights back
+
+- When someone takes a cell you held, you are told at once (or at your next launch), with a **Win it back** button that
+  opens the war table on that cell.
+- When land changes hands in the town you stand in, a beam of light marks the cell. Red means it was yours.
+- Stand on a held cell's pillar to see who holds it, and contest it.
+- Every take and struck raid goes into the activity feed.
+
+## Raids, keeps and crowns
+
+- **Raids:** each place on a town's raid ladder has a high score. The war table shows it, who set it, and your roll this
+  block, so you know before you pay whether a raid would strike. A struck raid bursts from the plinth as water.
+- **Keeps:** a raid's roll can create a whole new town. You can now walk into a keep: it has its own land to fight over.
+- **The land crown:** when a season (100,000 blocks, about 11½ days) closes, whoever holds the most land wears its crown.
+  The first one, season 282, went to "⽍", who took 167 cells at Zürich QING in its last hour.
+- **Ranks** on your card: Surveyor, Claimant, Landholder, Dowser, Keeper and Land-crowned. Three moon vehicles can now
+  also be opened by playing WORLD.
+
+## What is real money
+
+The tokens you play with trade on PulseX, and moves cost gas. Your score, VITUS, H2O, seats and crowns are proof of
+play, not money: nobody buys or sells them today. Nothing in the game promises a profit.
+
+## Fixed
+
+- The game now reads batched moves (several Codes or raids in one transaction): most of the first takes were batched,
+  and the land rush had shown 4 takes where the chain held 26.
+- The game keeps what it has read of WORLD on your computer, so the land rush is ready in seconds after the first launch,
+  and it never announces old takes as news or names a crown before it has read everything.
+- Snapshots of every town, its development and its players are from block ~28,297,140.
