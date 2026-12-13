@@ -124,8 +124,8 @@ static func goal_for(s: Dictionary) -> Dictionary:
 		return {"text": "◆ Claim land: this block's roll takes %s here" % _plural(int(s["now"]), "cell"),
 			"sub": "click: the war table · a Code runs a Su too: the town rises with it"}
 	if kind in ["one", "roll"] and int(s.get("empty", 0)) > 0:
-		return {"text": "◆ Claim land: %s in reach still empty here" % _plural(int(s["empty"]), "cell"),
-			"sub": "click: the war table · a Code runs a Su too: the town rises with it"}
+		return {"text": "◆ Paint the land: %s in reach still empty here" % _plural(int(s["empty"]), "cell"),
+			"sub": "walk the glowing grid round the Heart: E paints, walk on, E again claims them all · or click: the war table"}
 	return {}
 
 
@@ -139,7 +139,7 @@ static func seat_goal(centre, holder: String, kind: String, charge, town: String
 	var v := BigInt.coerce(centre)
 	if BigInt.is_zero(v):
 		return {"text": "◆ Take the seat of %s: it is empty" % town,
-			"sub": "click: the war table · the first Code on the centre holds it · a Code runs a Su too"}
+			"sub": "stand on the tile under the Heart's crown and press E (or click: the war table) · the first Code holds it"}
 	if holder != "" and charge != null and BigInt.cmp(v, BigInt.coerce(charge)) <= 0:
 		return {"text": "◆ Take the seat of %s from %s: this block's roll beats it" % [town, holder],
 			"sub": "click: the war table · the next block rolls again"}

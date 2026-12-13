@@ -852,6 +852,9 @@
   `IndexCache` (WP 30.4, §182): the claims and raid indexes kept in `user://cache/index/`; a partial index announces nothing and names no crown.
   Claim ×N (WP 30.5, §183): `ClaimBatch` (≤ 12 Codes at EMPTY cells in one Multicall3 batch; `verify` before the wallet; the receipt's
   mints prove each); the board is 17 × 17 (`WorldRules.BOARD_HALF` 8), ice = yours, pink = others'.
+  Phase 31 (the land is the game, §184–185): `LandTiles` (the board as plaza tiles in holders' `hue_of` colours; your paint and
+  hover are overlays), `LandPaint` (pure: why_not/add/prune/prompt) + `territory_v2._paint_step`/`_claim_painted` (E paints, walk
+  paints, E claims via `ClaimRun.send`, Esc clears). Shot `--qing=0x… --session=0x… --paint=N [--view=lattice]`.
   14.6: `WorldLattice` stands pillars for cells WORLD holds (read with no YUE: territory state) and GWAT bone keeps; the
   siege (`Siege`, `SiegePanel`; `NetParty.C_PARTY_TURN` 64, feature "siege": tx hashes only, each turn proven by this
   machine's read of the tx + receipt). Shots `--view=lattice --world-board`, `--open=war --siege=2`.

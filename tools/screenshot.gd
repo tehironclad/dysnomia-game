@@ -87,6 +87,7 @@ var _who := -1  ## --who=N (with --chat=history): the N-th line from the newest 
 var _lau_alias := ""  ## --lau-alias=<name> (with --view=swap_panel): PREVIEW of a name your LAU keeps (WP 20.15); nothing read or sent
 var _chat_text := ""
 var _siege := -1  # --siege=<n>: the siege panel over the war table, a PREVIEW party with n PREVIEW proven turns
+var _paint := 0  # --paint=N: PREVIEW painting N empty cells on the plaza, the player standing on the first (WP 31.2; nothing sent)
 var _raid_geyser := false  # --raid-geyser: PREVIEW a struck raid's geyser at the WORLD plinth (WP 29.6; nothing read)
 var _land_flare := ""  # --land-flare=<kind>[:di,dj]: PREVIEW a take's flare on the WORLD lattice (WP 29.2; nothing read)
 var _world_board := false  # --world-board: PREVIEW pillars and a keep on the WORLD lattice (nothing read)
@@ -221,6 +222,8 @@ func _initialize() -> void:
 			_land_flare = a.substr(13)
 		elif a == "--raid-geyser":
 			_raid_geyser = true
+		elif a.begins_with("--paint="):
+			_paint = int(a.substr(8))
 		elif a.begins_with("--chat-replay="):
 			_chat_replay = int(a.substr(14))
 		elif a.begins_with("--field-search="):
@@ -465,6 +468,23 @@ func _run() -> void:
 		c.captures[WC.key(0, 0)] = {"yue": "", "block": 0, "tx": ""}
 		c.captures[WC.key(1, -2)] = {"yue": "", "block": 0, "tx": ""}
 		current_scene.lattice.show_preview(c, [{"address": "", "name": "PREVIEW · someone's GWAT"}])
+	if _paint > 0:
+		for i in 900:  # the lattice and its first board read (World watch checks, then WorldCells)
+			if current_scene and current_scene.get("lattice") != null and current_scene.lattice.cells != null and current_scene.lattice.cells.ok:
+				break
+			await process_frame
+	if _paint > 0 and current_scene and current_scene.get("lattice") and current_scene.lattice.cells != null and current_scene.lattice.cells.ok:
+		var lat = current_scene.lattice
+		var plan: Array = load("res://scripts/state/claim_batch.gd").plan(lat.cells.cells, 8, {}, _paint, Vector2i(-6, 2))
+		if not plan.is_empty():
+			var at: Vector2i = plan[plan.size() - 1]
+			var WLp = load("res://scripts/world/core/world_lattice.gd")
+			var pl = current_scene.player
+			pl.global_position = lat.global_position + WLp.cell_pos(at.x, at.y) + Vector3(0, 1.0, 0)
+			pl.rotation.y = PI * 0.75
+			lat.painted = plan
+			lat.redraw_tiles()
+			print("[shot] painted %d cells (PREVIEW: nothing sent)" % plan.size())
 	if _raid_geyser and current_scene and current_scene.get("lattice"):
 		current_scene.lattice.geyser("PREVIEW\n" + load("res://scripts/world/core/world_lattice.gd").geyser_words("bear", 1, "0.45"))
 	if _land_flare != "" and current_scene and current_scene.get("lattice"):

@@ -810,32 +810,18 @@ func _do_claim() -> void:
 	var plan := _claim_plan()
 	if plan.is_empty():
 		return
-	var world := World.address_of("WORLD")
-	var vitus := World.point("WORLD", "vitus")
-	var lat_w := BigInt.word_to_signed_hex(String(territory.get("lat_word", "")))
-	var lon_w := BigInt.word_to_signed_hex(String(territory.get("lon_word", "")))
-	var centre := LaunchSmoke.centre_args(String(WorldRules.LAUNCH["order"]), lat_w, lon_w)
-	var q := String(territory.get("address", "")).to_lower()
-	var t := ClaimBatch.tx(world, centre, plan, q)
-	var bad := ClaimBatch.verify(String(t.get("to", "")), String(t.get("data", "")), world, centre, q, plan.size())
-	if t.is_empty() or bad != "":
-		_say("Not sent: the claim did not check out (%s). The game's bug, not yours." % bad, BAD)
-		return
-	var label := "Claim ×%d at %s" % [plan.size(), String(territory.get("name", "a QING"))]
 	_busy = true
 	_fill_buttons()
 	_say("Checking %d Codes from your wallet, then your wallet asks you to sign once…" % plan.size(), GOLD)
-	var res: Dictionary = await Wallet.send(label, String(t["to"]), String(t["data"]))
+	var r: Dictionary = await ClaimRun.send(territory, plan)  # WP 31.2: the same claim as the plaza's painting
 	_busy = false
 	if not is_instance_valid(self):
 		return
-	if not res.get("ok", false):
-		_say(String(res.get("message", "Not sent.")), BAD)
+	if not bool(r["ok"]):
+		_say(String(r["words"]), BAD)
 		_fill_buttons()
 		return
-	var mined := {"to": String(t["to"]), "from": String(Session.wallet).to_lower(), "input": String(t["data"]), "hash": String(res["hash"])}
-	var v := ClaimBatch.verdict(mined, res["receipt"], world, vitus, plan.size())
-	_say("%s · block %d (tx %s)" % [String(v["words"]), int(res["block"]), String(res["hash"]).left(12)], GOOD if int(v["taken"]) > 0 else GOLD)
+	_say(String(r["words"]), GOOD if int(r["taken"]) > 0 else GOLD)
 	Alerts.land_poll_soon()
 	Session.refresh()
 	await _read_cells(String(Session.player.yue) if Session.player != null else "")

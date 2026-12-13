@@ -25,7 +25,7 @@ const CELL := 3.0
 const EXTENT := 25.5  ## ±8 cells of 3 m and half a cell (WP 30.5: the 17 × 17 board)
 const PLINTH_AT := Vector3(0.0, 0.0, -11.5)
 const PLINTH_H := 2.4
-const PILLAR_MAX := 14.0
+const PILLAR_MAX := 7.0  ## WP 31.1: halved: the tiles say who holds a cell, the pillar only how much it banks
 const KEEP_R := EXTENT + 3.5
 const KEEPS_MAX := 8
 const REFRESH_S := 120.0
@@ -50,6 +50,9 @@ var centre_mat: StandardMaterial3D
 var plinth_label: Label3D
 var _range: MeshInstance3D
 var _range_label: Label3D
+var land_tiles: LandTiles  ## WP 31.1: the board as tiles on the plaza
+var painted: Array = []    ## WP 31.2: the cells you have painted (LandPaint), drawn only for you
+var hover = null           ## WP 31.2: the cell under your feet (Vector2i) or null
 var _seat: Node3D          ## WP 29.4: the crown over the Heart (the centre cell, the town's seat)
 var _seat_label: Label3D
 var _seat_mat: StandardMaterial3D
@@ -115,12 +118,22 @@ func build(tint: Color) -> void:
 	_range_label.modulate = DeepFieldTheme.ICE
 	_range_label.visible = false
 	add_child(_range_label)
-	_pillars = _multi("CellPillars", _rod_mesh(), _glow_mat(GOLD, 2.2))
+	var pillar_mat := _glow_mat(GOLD, 1.4)
+	# WP 31.2: players now walk among the pillars (painting the tiles): a pillar near the camera fades out instead of
+	# filling the view with glare
+	pillar_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	pillar_mat.distance_fade_mode = BaseMaterial3D.DISTANCE_FADE_PIXEL_ALPHA
+	pillar_mat.distance_fade_min_distance = 2.0
+	pillar_mat.distance_fade_max_distance = 9.0
+	_pillars = _multi("CellPillars", _rod_mesh(), pillar_mat)
 	_rings = _multi("CellTakes", _ring_mesh(), _glow_mat(GOLD, 3.0))
 	_keeps = Node3D.new()
 	_keeps.name = "GwatKeeps"
 	add_child(_keeps)
 	_build_seat()
+	land_tiles = LandTiles.new()
+	land_tiles.name = "LandTiles"
+	add_child(land_tiles)
 	_timer = Timer.new()
 	_timer.wait_time = REFRESH_S
 	_timer.timeout.connect(refresh)
@@ -296,6 +309,7 @@ func show_board(c: WorldCells, keep_list: Array) -> void:
 	for i in keep_list.size():
 		_keeps.add_child(_keep(keep_list[i], i, keep_list.size()))
 	show_seat(c)
+	redraw_tiles()
 
 
 ## A PREVIEW board for screenshots (--world-board): drawn as a read board would be, labelled PREVIEW on the plinth.
@@ -637,3 +651,22 @@ func keep_near(local: Vector3, reach: float = 2.6) -> Dictionary:
 		if Vector2(local.x, local.z).distance_to(Vector2(k.position.x, k.position.z)) <= reach:
 			return {"address": a, "name": String(k.get_meta("keep_name", ""))}
 	return {}
+
+
+## WP 31.1: the tiles from the last board read, with your painting and the tile under you as overlays. Nothing before a read.
+func redraw_tiles() -> void:
+	if land_tiles == null:
+		return
+	if cells == null or not cells.ok:
+		land_tiles.draw_tiles([])
+		return
+	land_tiles.draw_tiles(LandTiles.tiles(cells.cells, cells.captures, painted, hover))
+
+
+## WP 31.2: the board cell under a lattice-local point (Vector2i), or null off the board. Pure on the lattice's geometry.
+static func cell_at(local: Vector3):
+	var di := roundi(local.x / CELL)
+	var dj := roundi(-local.z / CELL)
+	if absi(di) > WorldRules.BOARD_HALF or absi(dj) > WorldRules.BOARD_HALF:
+		return null
+	return Vector2i(di, dj)

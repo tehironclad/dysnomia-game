@@ -6226,3 +6226,35 @@ Source: entropy-ai-pulse branch `claude/world-launch-kit` (a80c520, 12 Dec 2026,
   HERE. Live at Zürich from the owner's wallet: 122 empty cells in reach, "Claim ×12".
 - **Checked:** `tests/test_claim_batch.gd` (3), the board-size tests rewritten in terms of `BOARD_HALF`; renders of Zürich's war
   table and its lattice (167 pillars, the seat crown "held by ⽍").
+
+## 184. The land as tiles on the plaza (2026-12-13, WP 31.1)
+
+- **Why (the owner, 2026-12-13: "not a whole lot different… it needs to be playable and super fun… addicting, great visuals"):**
+  WORLD's land lived in a panel at a plinth. Phase 31 makes it the ground you walk on.
+- **`LandTiles`** (child of `WorldLattice`): the 17 × 17 board as one MultiMesh of 3 m tiles round the Heart (`land_tile.gdshader`:
+  unshaded, additive, a hairline border, corner ticks, a faint fill and hatch; a tile whose holder changed blooms for ~3 s). A held
+  cell glows in its holder's own colour (`hue_of`: the low bytes of the wallet pick one of ten hues, none of them the paint's amber):
+  territory state, the same for every viewer (CLAUDE.md's rule), so a town's plaza is a map of who holds it. An empty cell is a faint
+  outline; an unread cell draws nothing. Two overlays only the viewer sees, as the range square: your painting and the tile under
+  your feet. `WorldLattice.redraw_tiles` after every board read; `cell_at(local)` gives the cell under a point.
+- **The pillars:** their cap halved to 7 m (the tiles say who holds a cell; the pillar only how much it banks) and their material
+  fades near the camera (`DISTANCE_FADE_PIXEL_ALPHA`, 2–9 m) with emission 1.4: walking among them no longer fills the view with glare
+  (found by a render from the player's camera).
+- Live at Zürich QING: the rival's 167 cells in one hue across the plaza, the empty cells beyond in outline.
+
+## 185. Paint the land, claim it in one signature (2026-12-13, WP 31.2)
+
+- **`LandPaint`** (pure): `why_not(cell, cells, painted, ready)` ("" or why: not read, held, outside your reach, already painted, full),
+  `add`, `prune` (a cell taken while you walked drops out), `prompt`. The rules are Claim ×N's (§183): empty cells only, in reach,
+  ≤ `ClaimBatch.MAX` 12. `ready` = `territory_v2._land_ready` from the land read (your Beat's reach and Su's roll from your wallet,
+  every 90 s): no wallet/YUE, a keep, Beat failing or a roll of 0 each say why.
+- **Play:** on an empty tile (no other prompt there) E paints it; walking on paints every empty tile you step on (a note each); E again
+  claims them all; Esc clears the painting first. `ClaimRun.send` (shared with the war table's Claim ×N): `ClaimBatch.tx` →
+  `verify` → `Wallet.send` (simulate, sign, the mined tx = the request, receipt) → `verdict`; on a take the HUD celebrates ("LAND
+  TAKEN"), the cue "take", and `Alerts.land_poll_soon` lets the town flare at each cell once the index has the takes. Nothing is held
+  until the receipt proves it: the painting is a plan on this computer, drawn only for the painter.
+- **The NOW line** says "◆ Paint the land: N cells in reach still empty here · walk the glowing grid round the Heart: E paints, walk
+  on, E again claims them all · or click: the war table".
+- **Checked:** `tests/test_land_paint.gd` (3: the rules, the prompt, the tiles); renders at Zürich from the owner's wallet: the player's
+  camera on a painted run ("E Claim 12 cells, one signature (full) · Esc clear"), the board from above. Shot
+  `--qing=0x… --session=0x… --paint=N [--view=lattice]` (PREVIEW: nothing sent). Not yet signed for real: the owner's test.

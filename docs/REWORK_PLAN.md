@@ -1321,6 +1321,15 @@ Phase 28 gave WORLD a board; nothing moved on it that a player could feel. Ours 
   the board grows to ±8 with yours and others' cells told apart and the land beyond counted. *Gives:* a human can keep pace
   with a script, and see the whole fight. M.
 
+### Phase 31 — The land is the game (2026-12-13) **[M]**
+
+The owner: "not a whole lot different… it needs to be playable and super fun… addicting, great visuals". The land leaves the panel.
+
+- **31.1 The land as tiles** [x] (2026-12-13, LEARNINGS §184): the board on the plaza in holders' colours, calmer pillars.
+- **31.2 Paint and claim** [x] (2026-12-13, LEARNINGS §185): walk over empty tiles to paint them, E claims them all in one signature.
+- **31.3 Next:** the war map on the website (every town's land, live, claimable in the browser); a siege horn when your land is hit;
+  the first-launch path straight onto the grid.
+
 ## 6. Verification
 
 1. **Engine:** download Godot **4.6.1** (the project targets 4.6) into the session scratchpad:

@@ -109,6 +109,8 @@ const PROMPTS := {
 	"tip": "Tip 1 Ⓐ to this tower's builder",
 }
 const TIP_REACH := 3.4
+var _land_ready := {}  ## WP 31.2: {ok, reach, why} from the land read (your Beat and Su here, from your wallet)
+var _claiming := false  ## WP 31.2: a painted claim is with the wallet
 var _keep_here := {}  ## WP 30.1: the keep pillar you stand by (WorldLattice.keep_near)
 var _cell_here := {}  ## WP 29.3: the held WORLD cell under you (WorldLattice.cell_near)
 
@@ -1500,7 +1502,10 @@ func _land_goal() -> Dictionary:
 	var ps: PlayerState = Session.player
 	var w := String(Session.wallet)
 	if w == "" or ps == null or not ps.ok or not ps.has_yue() or not World.is_live():
+		_land_ready = {"ok": false, "why": "connect a wallet with a YUE to paint land" if World.is_live() else "WORLD is not read as live"}
 		return {}
+	if bool(territory.get("keep", false)):
+		_land_ready = {"ok": false, "why": "at a keep, claim one cell at a time at the war table (its plain Beat reverts, so your reach is unread)"}
 	var q := String(territory.get("address", "")).to_lower()
 	var vitus := World.point("WORLD", "vitus")
 	var c: WorldCells = await WorldCells.read(World.address_of("WORLD"), vitus, q,
@@ -1510,7 +1515,13 @@ func _land_goal() -> Dictionary:
 	var bt: Dictionary = await Moves.beat_preview(w, String(territory.get("waat", "0")))
 	var su: Dictionary = await Moves.su_preview(w, ps.yue, q)
 	if not is_inside_tree() or not bool(bt.get("ok", false)) or not bool(su.get("ok", false)):
+		if is_inside_tree() and not bool(territory.get("keep", false)):
+			_land_ready = {"ok": false, "why": "your Beat fails here: fix your wagon first" if not bool(bt.get("ok", false)) else "your Su here does not simulate (—)"}
 		return {}
+	if not bool(territory.get("keep", false)):
+		var kind := WorldRules.charge_kind(su["values"]["charge"])
+		_land_ready = {"ok": kind != "none", "why": "your roll here is 0 this block: a Code would take nothing (Fomalhaute on your LAU)" if kind == "none" else "",
+			"reach": int(WorldRules.reach_on_board(BigInt.from_hex(String(bt["values"]["yeo"])))["cells"]), "block": c.block}
 	var fomal = ps.balance("fomalhaute", "lau") if ps.has_lau() else null
 	var st := WorldStake.summary(c.cells, BigInt.from_hex(String(bt["values"]["yeo"])), su["values"]["charge"], fomal, true)
 	var k0 := WorldCells.key(0, 0)  # WP 29.5: the town's seat first
@@ -2294,6 +2305,60 @@ func _on_land_crowned(c: Dictionary) -> void:
 	hud.ticker(line, Color("#ffd27a"), 30.0)
 
 
+## WP 31.2: the tile under you (Vector2i or null): the hover overlay, and while painting, each empty tile you walk onto is
+## painted (LandPaint.add: in reach, not yours, ≤ ClaimBatch.MAX) with a rising note.
+func _paint_step():
+	if lattice == null or lattice.cells == null or not lattice.cells.ok:
+		return null
+	var c = WorldLattice.cell_at(player.global_position - lattice.global_position)
+	var changed := false
+	if c != lattice.hover:
+		lattice.hover = c
+		changed = true
+	if c != null and not (lattice.painted as Array).is_empty() and not _claiming:
+		var n := (lattice.painted as Array).size()
+		lattice.painted = LandPaint.add(lattice.painted, c, lattice.cells.cells, _land_ready)
+		if (lattice.painted as Array).size() > n:
+			changed = true
+			Cues.play(self, "line")
+			_near = ""  # the prompt's count changed
+	if changed:
+		lattice.redraw_tiles()
+	return c
+
+
+## WP 31.2: claim the painted cells in one signature (ClaimRun: built, checked, signed, proven by the receipt).
+func _claim_painted() -> void:
+	if _claiming or lattice == null:
+		return
+	var cells_now: Array = LandPaint.prune(lattice.painted, lattice.cells.cells, _land_ready)
+	if cells_now.is_empty():
+		hud.ticker("Nothing left to claim: %s" % String(_land_ready.get("why", "the painted cells were taken")), WorldLattice.LOST, 10.0)
+		lattice.painted = []
+		lattice.redraw_tiles()
+		return
+	_claiming = true
+	hud.show_prompt("claiming %d cells… your wallet asks you to sign once" % cells_now.size())
+	var r: Dictionary = await ClaimRun.send(territory, cells_now)
+	_claiming = false
+	if not is_inside_tree():
+		return
+	hud.hide_prompt()
+	_near = ""
+	if bool(r["ok"]):
+		lattice.painted = []
+		lattice.redraw_tiles()
+		hud.ticker(String(r["words"]), Color("#ffd27a") if int(r["taken"]) > 0 else DeepFieldTheme.ICE, 16.0)
+		if int(r["taken"]) > 0:
+			hud.celebrate("LAND TAKEN", "%d cell%s of %s, each proven by its receipt" % [int(r["taken"]), "" if int(r["taken"]) == 1 else "s",
+				String(territory.get("name", "this town"))], Color("#ffd27a"))
+			Cues.play(self, "take")
+		Alerts.land_poll_soon(4.0)  # the town flares at each cell once the chain's index has the takes
+		Session.refresh()
+	else:
+		hud.ticker("Not claimed: " + String(r["words"]), WorldLattice.LOST, 16.0)
+
+
 ## A take's taker by the chain's name ("you" for yours; "" when unknown).
 func _holder_words(cap: Dictionary) -> String:
 	var w := String(cap.get("wallet", "")).to_lower()
@@ -2555,6 +2620,7 @@ func _process(delta: float) -> void:
 		_near = ""  # re-offered (and re-shown) once the player is free again
 		_town_focus = -2
 		return
+	var here = _paint_step()
 	var z := zone_at(player.global_position - core.global_position, monolith.global_position - core.global_position)
 	if z == "":
 		z = _tip_zone()
@@ -2572,6 +2638,10 @@ func _process(delta: float) -> void:
 		if not lc.is_empty():
 			z = "cell:%d,%d" % [int(lc["di"]), int(lc["dj"])]
 			_cell_here = lc
+	if z == "" and lattice and not _claiming:  # WP 31.2: painting the land
+		var painted: Array = lattice.painted
+		if not painted.is_empty() or (here != null and LandPaint.why_not(here, lattice.cells.cells if lattice.cells else {}, painted, _land_ready) == ""):
+			z = "paint:%d" % painted.size()
 	var tf := _town_focus_step()
 	if z == "" and tf != _town_focus:
 		_town_focus = tf
@@ -2594,6 +2664,9 @@ func _process(delta: float) -> void:
 				hud.show_prompt(guardians.prompt(int(z.substr(9))))
 			elif z == "keep":
 				hud.show_prompt("%s  visit the keep: %s (WORLD land of its own)" % [ControlsHelp.key_of("interact"), String(_keep_here["name"])])
+			elif z.begins_with("paint:"):
+				hud.show_prompt(LandPaint.prompt(lattice.painted, LandPaint.why_not(here, lattice.cells.cells, lattice.painted, _land_ready) if here != null else null,
+					ControlsHelp.key_of("interact"), ControlsHelp.key_of("ui_cancel")))
 			elif z.begins_with("cell:"):
 				hud.show_prompt("%s  %s" % [ControlsHelp.key_of("interact"), WorldLattice.cell_words(_cell_here, _holder_words(_cell_here.get("cap", {})))])
 			else:
@@ -2645,6 +2718,17 @@ func _unhandled_input(event: InputEvent) -> void:
 			Warp.to(get_tree(), String(_keep_here["address"]))
 			_near = ""
 			return
+		if _near.begins_with("paint:"):
+			if (lattice.painted as Array).is_empty():
+				var c0 = WorldLattice.cell_at(player.global_position - lattice.global_position)
+				if c0 != null:
+					lattice.painted = LandPaint.add(lattice.painted, c0, lattice.cells.cells, _land_ready)
+					lattice.redraw_tiles()
+					Cues.play(self, "line")
+			else:
+				_claim_painted()
+			_near = ""
+			return
 		if _near.begins_with("cell:"):
 			open_war_table({"di": int(_cell_here["di"]), "dj": int(_cell_here["dj"])})
 			_near = ""
@@ -2686,6 +2770,11 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event.is_action_pressed("open_field"):
 		get_viewport().set_input_as_handled()
 		Travel.field(get_tree())
+	elif event.is_action_pressed("ui_cancel") and lattice != null and not (lattice.painted as Array).is_empty() and not _claiming:
+		get_viewport().set_input_as_handled()  # WP 31.2: Esc clears the painting before anything else
+		lattice.painted = []
+		lattice.redraw_tiles()
+		_near = ""
 	elif event.is_action_pressed("ui_cancel") and _close_panels():
 		get_viewport().set_input_as_handled()
 		Input.set_mouse_mode(Input.MOUSE_MODE_CAPTURED)
