@@ -20,6 +20,7 @@ static var _rows := {}  ## tx hash → row (a proven take) or {} (read: not a ta
 static var _scanned_to := FROM_BLOCK - 1
 static var _pending: Array = []  ## mint logs found, transactions not read yet (oldest first)
 static var _key := ""  ## world|vitus the cache belongs to
+static var _busy := false  ## one refresh at a time (the land rush and the land watch both ask; WP 29.1)
 
 
 ## Pure: Code's calldata → {lat, lon, qing} (signed hex, lower-case address); {} when it is not Code.
@@ -127,6 +128,15 @@ static func rows() -> Array:
 ## Brings the index up to the head: VITUS's mint logs since the last scan, then up to MAX_TX_READS new transactions.
 ## {ok, head, scanned_to, partial, takes, why}. Before launch (no world/vitus): nothing runs.
 static func refresh(world: String, vitus: String, from_block: int = FROM_BLOCK) -> Dictionary:
+	while _busy:
+		await Engine.get_main_loop().process_frame
+	_busy = true
+	var r: Dictionary = await _refresh(world, vitus, from_block)
+	_busy = false
+	return r
+
+
+static func _refresh(world: String, vitus: String, from_block: int) -> Dictionary:
 	if world == "" or vitus == "":
 		return {"ok": false, "why": "WORLD is not deployed"}
 	var k := world.to_lower() + "|" + vitus.to_lower()

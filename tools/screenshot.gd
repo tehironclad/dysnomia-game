@@ -87,6 +87,7 @@ var _who := -1  ## --who=N (with --chat=history): the N-th line from the newest 
 var _lau_alias := ""  ## --lau-alias=<name> (with --view=swap_panel): PREVIEW of a name your LAU keeps (WP 20.15); nothing read or sent
 var _chat_text := ""
 var _siege := -1  # --siege=<n>: the siege panel over the war table, a PREVIEW party with n PREVIEW proven turns
+var _land_flare := ""  # --land-flare=<kind>[:di,dj]: PREVIEW a take's flare on the WORLD lattice (WP 29.2; nothing read)
 var _world_board := false  # --world-board: PREVIEW pillars and a keep on the WORLD lattice (nothing read)
 var _muster := ""  # --muster=<di>,<dj>: a PREVIEW party here whose mark is that cell (the war table; nothing sent)
 var _party := ""  # --party=<name>,<name>: a PREVIEW party in the dock + its room line (no server, nothing sent)
@@ -215,6 +216,8 @@ func _initialize() -> void:
 				_muster = "1,-2"
 		elif a == "--world-board":
 			_world_board = true
+		elif a.begins_with("--land-flare="):
+			_land_flare = a.substr(13)
 		elif a.begins_with("--chat-replay="):
 			_chat_replay = int(a.substr(14))
 		elif a.begins_with("--field-search="):
@@ -433,7 +436,7 @@ func _run() -> void:
 			sp.preview_proofs.append({"ok": true, "w": order[i]["w"], "kind": order[i]["kind"], "result": results[i % 4],
 				"block": 28300000 + 7 * i, "tx": "0x" + ("%02x" % (0xa0 + i)).repeat(32)})
 		sp.refresh()
-	if _world_board:
+	if _world_board or _land_flare != "":
 		for i in 900:  # the territory builds its lattice late (after development): wait for it
 			if current_scene and current_scene.get("lattice") != null:
 				break
@@ -450,6 +453,15 @@ func _run() -> void:
 		c.captures[WC.key(0, 0)] = {"yue": "", "block": 0, "tx": ""}
 		c.captures[WC.key(1, -2)] = {"yue": "", "block": 0, "tx": ""}
 		current_scene.lattice.show_preview(c, [{"address": "", "name": "PREVIEW · someone's GWAT"}])
+	if _land_flare != "" and current_scene and current_scene.get("lattice"):
+		var kind := _land_flare.get_slice(":", 0)
+		var at := _land_flare.get_slice(":", 1) if _land_flare.contains(":") else "2,1"
+		var di := int(at.get_slice(",", 0))
+		var dj := int(at.get_slice(",", 1))
+		var WLc = load("res://scripts/world/core/world_lattice.gd")
+		current_scene.lattice.flare(di, dj, "PREVIEW\n" + WLc.flare_words(kind, di, dj, "bear"), kind)
+		current_scene.hud.ticker("PREVIEW · bear took your cell %s here (a take's flare; nothing read)" % load("res://scripts/state/land_watch.gd").offset_text(di, dj),
+			WLc.LOST if kind == "lost" else Color("#ffd27a"), 30.0)
 	if _scroll > 0 and current_scene:
 		# The front door's right column (or the first scroller) scrolled down by that many pixels.
 		for i in 20:

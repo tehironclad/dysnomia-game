@@ -31,6 +31,7 @@ extends Node
 signal away_changed
 signal raised(toast: Dictionary)
 signal meetings_changed
+signal land_events(evs: Array)  ## WP 29.1: new proven takes since the last look, oldest first (LandWatch events + text, off)
 
 const WATCH_S := 30.0
 const TOTALS_S := 600.0
@@ -40,7 +41,7 @@ const SEEN_AFTER_S := 4.0  # a card on screen this long counts as seen (the arri
 const FRONT_DOOR := "res://scenes/ui/front_door.tscn"
 const MEET_EVERY_S := 5.0
 const PLACE_SCENES := [Travel.TERRITORY_SCENE, Travel.HALL_SCENE, Travel.ARCADE_SCENE, Travel.PUB_SCENE, Travel.VOID_SCENE]
-const CUES := {"mention": "mention", "invite": "alert", "arrive": "alert", "crown": "crown", "world": "crown", "meeting": "alert", "gift": "gift"}
+const CUES := {"mention": "mention", "invite": "alert", "arrive": "alert", "crown": "crown", "world": "crown", "meeting": "alert", "gift": "gift", "land": "crown"}
 
 var prefs := AlertPrefs.new()
 var gate := AlertGate.new()
@@ -54,6 +55,12 @@ var rooms: Array = []       # your rooms (AwayRead.rooms_for), watched for menti
 var my_qings := {}
 var pending_line: Dictionary = {}
 var pending_war := ""  # WP 15.1: open the war table on arrival in this QING
+var pending_war_cell := {}  # WP 29.1: …at this cell ({lat, lon}: Code's two arguments)
+const LAND_S := 60.0
+const LAND_PATH := "user://land_watch.cfg"
+var _land_t := LAND_S - 15.0  # the first look ~15 s in (World watch checks first)
+var _land_reading := false
+var _land_cursor := {}  # wallet → {block, index} (LandWatch.cursor_of): saved per wallet, never by a tool run or a view
 
 var _server := false
 var _away_for := ""
@@ -157,6 +164,10 @@ func _process(delta: float) -> void:
 	if _meet_t >= MEET_EVERY_S:
 		_meet_t = 0.0
 		_meet_tick()
+	_land_t += dt
+	if _land_t >= LAND_S:
+		_land_t = 0.0
+		land_poll()
 	_watch_t += dt
 	_totals_t += dt
 	_save_t += dt
@@ -675,6 +686,7 @@ func go(target: Dictionary) -> void:
 			if q == "":
 				return
 			pending_war = q
+			pending_war_cell = {"lat": String(target["lat"]), "lon": String(target["lon"])} if target.has("lat") and target.has("lon") else {}
 			if not (s and s.scene_file_path == Travel.TERRITORY_SCENE and GameManager.territory_address.to_lower() == q.to_lower()):
 				Warp.to(get_tree(), q)
 			_maybe_open_war()
@@ -690,7 +702,9 @@ func _maybe_open_war() -> void:
 	if s.get("is_built") == false or not s.has_method("open_war_table"):
 		return
 	pending_war = ""
-	s.open_war_table()
+	var cell := pending_war_cell
+	pending_war_cell = {}
+	s.open_war_table(cell)
 
 
 ## After a "line" click: once in that territory with its room read, the history opens at the line.
@@ -710,3 +724,90 @@ func _maybe_open_line() -> void:
 	var target := pending_line
 	pending_line = {}
 	panel.open_history_at(String(target.get("key", "")), int(target.get("block", -1)))
+
+
+# --- The land watch (WP 29.1, LEARNINGS §174) -----------------------------------------------------
+
+## Looks for new proven takes (WorldClaims: the chain's own index) since the last look, this wallet's cursor. Your losses
+## raise a "land" alert (its button: Win it back); every take goes to the activity feed; `land_events` lets the town show
+## it. The first look for a wallet only sets the cursor. Called every LAND_S, and soon after your own Code (WarTable).
+func land_poll() -> void:
+	if _server or _land_reading or not World.is_live():
+		return
+	var world := String(World.address_of("WORLD"))
+	var vitus := String(World.point("WORLD", "vitus"))
+	if world == "" or vitus == "":
+		return
+	_land_reading = true
+	var ix: Dictionary = await WorldClaims.refresh(world, vitus, World.deployed_block())
+	_land_reading = false
+	if not bool(ix.get("ok", false)):
+		return
+	var w := String(Session.wallet).to_lower()
+	if _land_cursor.is_empty():
+		_land_load()
+	var since: Dictionary = _land_cursor.get(w, {})
+	var got := LandWatch.events(WorldClaims.rows(), since, w)
+	if not (got["cursor"] as Dictionary).is_empty():
+		_land_cursor[w] = got["cursor"]
+		if not _read_only and w != "":
+			_land_save()
+	var evs: Array = got["events"]
+	if evs.is_empty():
+		return
+	LandRushRead.invalidate()
+	var net := get_node_or_null("/root/Net")
+	var name_of := func(x: String) -> String: return String(net.names.display(x)) if net and net.names else ""
+	var town_of := func(q: String) -> String: return String(Registry.get_territory(q).get("name", NetProto.short_wallet(q)))
+	for e in evs:
+		var r: Dictionary = e["row"]
+		e["off"] = land_offset(String(r["qing"]), String(r["lat"]), String(r["lon"]))
+		var off: Dictionary = e["off"]
+		e["text"] = LandWatch.line(e, name_of, town_of, LandWatch.offset_text(int(off["di"]), int(off["dj"])) if not off.is_empty() else "")
+		if net != null and net.get("activity") != null:
+			var ev := {"k": "land", "w": String(r["wallet"]), "room": String(r["qing"]), "block": int(r["block"]), "kind": String(e["kind"]),
+				"cell": LandWatch.offset_text(int(off["di"]), int(off["dj"])) if not off.is_empty() else ""}
+			if String(e["prev"]) != "":
+				ev["w2"] = String(e["prev"])
+			net.activity.add_local(ev)
+		if String(e["kind"]) == "lost" and not _read_only:
+			var q := String(r["qing"])
+			raise("land", "land", {"text": String(e["text"]), "place": town_of.call(q), "ref": q,
+				"go": {"to": "war", "qing": q, "lat": String(r["lat"]), "lon": String(r["lon"])},
+				"note": "VITUS mint, block %s" % TokenFormat.group(str(int(r["block"])))})
+	land_events.emit(evs)
+
+
+## A take's board offset at its QING ({di, dj}; {} when the QING is unknown or the cell is off its 9 × 9 board).
+static func land_offset(qing: String, lat: String, lon: String) -> Dictionary:
+	var t: Dictionary = Registry.get_territory(qing)
+	if t.is_empty() or String(t.get("lat_word", "")) == "":
+		return {}
+	var c := LaunchSmoke.centre_args(String(WorldRules.LAUNCH.get("order", "")), BigInt.word_to_signed_hex(String(t["lat_word"])),
+		BigInt.word_to_signed_hex(String(t["lon_word"])))
+	return WorldCells.offset_of(c, lat, lon)
+
+
+## Soon after your own Code: a short wait for the node to serve the mint log, then a look.
+func land_poll_soon(after_s: float = 6.0) -> void:
+	await get_tree().create_timer(after_s).timeout
+	land_poll()
+
+
+func _land_load() -> void:
+	var c := ConfigFile.new()
+	if c.load(LAND_PATH) != OK:
+		return
+	for w in c.get_section_keys("cursor") if c.has_section("cursor") else []:
+		var v := String(c.get_value("cursor", w, ""))
+		if v.contains(":"):
+			_land_cursor[w] = {"block": int(v.get_slice(":", 0)), "index": int(v.get_slice(":", 1))}
+
+
+func _land_save() -> void:
+	var c := ConfigFile.new()
+	for w in _land_cursor:
+		var k: Dictionary = _land_cursor[w]
+		if String(w) != "" and not k.is_empty():
+			c.set_value("cursor", String(w), "%d:%d" % [int(k["block"]), int(k["index"])])
+	c.save(LAND_PATH)

@@ -78,6 +78,29 @@ static func open(host: Node, p_territory: Dictionary, p_state: TerritoryState = 
 	return p
 
 
+## WP 29.1: pick the cell named by Code's two arguments (a lost cell's "Win it back", a cell you stand on); a cell off
+## this QING's 9 × 9 board leaves the pick as it was. → true when picked.
+func focus_args(lat: String, lon: String) -> bool:
+	var lat_w := BigInt.word_to_signed_hex(String(territory.get("lat_word", "")))
+	var lon_w := BigInt.word_to_signed_hex(String(territory.get("lon_word", "")))
+	if lat_w == "" or lon_w == "":
+		return false
+	var off := WorldCells.offset_of(LaunchSmoke.centre_args(String(WorldRules.LAUNCH.get("order", "")), lat_w, lon_w), lat, lon)
+	if off.is_empty():
+		return false
+	focus_cell(int(off["di"]), int(off["dj"]))
+	return true
+
+
+## WP 29.3: pick a board cell by its offset.
+func focus_cell(di: int, dj: int) -> void:
+	_cell = Vector2i(clampi(di, -WorldRules.BOARD_HALF, WorldRules.BOARD_HALF), clampi(dj, -WorldRules.BOARD_HALF, WorldRules.BOARD_HALF))
+	board.sel = _cell
+	if is_inside_tree():
+		_fill_roll()
+		_fill_muster()
+
+
 static func close_open() -> void:
 	if is_open():
 		(_ref.get_ref() as WarTable).close()
@@ -295,6 +318,18 @@ func load_numbers() -> void:
 	d["su"] = su
 	_fill_sheet()
 	_fill_roll()
+
+
+## WP 29.1: who took a cell last, by the chain's name ("you" for yours).
+func _holder_name(cap: Dictionary) -> String:
+	if not cap.has("wallet"):
+		return "YUE " + NetProto.short_wallet(String(cap.get("yue", "")))
+	var w := String(cap["wallet"]).to_lower()
+	if w == String(Session.wallet).to_lower():
+		return "YOU"
+	var net := get_node_or_null("/root/Net")
+	var n := String(net.names.display(w)) if net and net.names else ""
+	return n if n != "" else NetProto.short_wallet(w)
 
 
 ## The asset's name() and symbol() (what a keep here would be named after). Territory data, read for guests too.
@@ -520,9 +555,8 @@ func _fill_roll() -> void:
 	_roll.add_child(choose)
 	if _live():
 		var cap: Dictionary = cells.captures.get(WorldCells.key(_cell.x, _cell.y), {})
-		_text(_roll, ("last taken by %s at block %d (tx %s…)" % [("wallet " + NetProto.short_wallet(String(cap["wallet"]))) if cap.has("wallet")
-			else ("YUE " + NetProto.short_wallet(String(cap["yue"]))), int(cap["block"]), String(cap["tx"]).left(10)])
-			if not cap.is_empty() else "no take here confirmed by a receipt", MUTED)
+		_text(_roll, ("HELD BY %s · the last take, block %d (tx %s…)" % [_holder_name(cap), int(cap["block"]), String(cap["tx"]).left(10)])
+			if not cap.is_empty() else "nobody holds this cell: no take here confirmed by a receipt", GOLD if not cap.is_empty() else MUTED)
 		var hl := WorldClaims.hill_line(cells.hill)
 		if hl != "":
 			_text(_roll, hl, GOLD)
@@ -665,6 +699,7 @@ func _do_code() -> void:
 	elif v["result"] == "taken":
 		_say("TAKEN in block %d: %s VITUS to your %s; the cell banks your Hypobar here. (tx %s)" % [res["block"], _tok(v["vitus"]),
 			"wallet" if String(v.get("to", "")) == String(Session.wallet).to_lower() else "YUE", String(res["hash"]).left(12)], GOOD)
+		Alerts.land_poll_soon()  # WP 29.2: the town shows your take as soon as the chain's index has it
 	else:
 		_say("NO TAKE in block %d: no VITUS minted (your roll was below the cell, or 0). Su and Beat still ran. (tx %s)" % [res["block"], String(res["hash"]).left(12)], GOLD)
 	Session.refresh()

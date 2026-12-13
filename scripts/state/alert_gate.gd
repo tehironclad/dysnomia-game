@@ -120,6 +120,8 @@ static func text_of(t: Dictionary) -> String:
 			return "Leads lost at %d QINGs · latest: %s" % [n, text]
 		"gift":
 			return text if n == 1 else "%d gifts to your LAU · latest: %s" % [n, text]
+		"land":
+			return text if n == 1 else "%d of your WORLD cells taken · latest: %s" % [n, text]
 	return text if n == 1 else "%s (+%d more)" % [text, n - 1]
 
 
@@ -133,4 +135,5 @@ static func title_of(kind: String) -> String:
 		"world": return "WORLD"
 		"meeting": return "MEETING"
 		"gift": return "GIFT"
+		"land": return "LAND LOST"
 	return "GAME"

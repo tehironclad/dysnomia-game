@@ -16,6 +16,11 @@ static func cached() -> Dictionary:
 	return _cache
 
 
+## WP 29.1: the land watch saw a new take: the next read builds the board again.
+static func invalidate() -> void:
+	_at = -1.0e9
+
+
 static func fresh() -> bool:
 	return _reading or (not _cache.is_empty() and Time.get_ticks_msec() / 1000.0 - _at < CACHE_S)
 

@@ -100,7 +100,7 @@ const PROMPTS := {
 	"room": "enter the hall: this QING's room",
 	"beat": "Beat at the Heart",
 	"void": "step into the Void: one board for everyone",
-	"world": "WORLD: your range here (latent until deployed)",
+	"world": "WORLD: the war table (take land, raid, your keep)",
 	"arcade": "go into the arcade: cabinets, pool and cards",
 	"pub": "go into Sunny's Pub: the bar, the arcade, pool and cards",
 	"ledger": "go into the Post Office: the room's letters, Scheuchzer's lamps, the tally",
@@ -109,6 +109,7 @@ const PROMPTS := {
 	"tip": "Tip 1 Ⓐ to this tower's builder",
 }
 const TIP_REACH := 3.4
+var _cell_here := {}  ## WP 29.3: the held WORLD cell under you (WorldLattice.cell_near)
 
 
 ## The Fornax well's spot (Core-local): TerritoryCore.WELLS "fornax" at 210° on WELL_RADIUS.
@@ -335,6 +336,7 @@ func _ready() -> void:
 	core.add_child(lattice)
 	lattice.build(DeepField.to_color(terrain.params["color"]))
 	actions.lattice = lattice
+	Alerts.land_events.connect(_on_land_events)  # WP 29.2: a take here flares at its cell
 	if Config.last_note != "":
 		hud.ticker(Config.last_note, DeepFieldTheme.ICE, 14.0)
 		Config.last_note = ""
@@ -2230,11 +2232,47 @@ func open_opportunities() -> void:
 
 
 ## WP 15.1 (the WORLD launch alert's button, Alerts.go "war"): the war table here.
-func open_war_table() -> void:
+## WP 29.2: proven takes (Alerts' land watch): those in this QING flare at their cell, a line on the ticker, the board re-read.
+func _on_land_events(evs: Array) -> void:
+	if not is_built or lattice == null:
+		return
+	var q := String(territory.get("address", "")).to_lower()
+	var any := false
+	for e in evs:
+		var r: Dictionary = e["row"]
+		if String(r["qing"]) != q:
+			continue
+		any = true
+		var off: Dictionary = e.get("off", {})
+		var kind := String(e["kind"])
+		var col := WorldLattice.LOST if kind == "lost" else (Color("#ffd27a") if kind in ["mine", "won", "again", "first"] else DeepFieldTheme.ICE)
+		if not off.is_empty():
+			lattice.flare(int(off["di"]), int(off["dj"]), WorldLattice.flare_words(kind, int(off["di"]), int(off["dj"]),
+				_holder_words({"wallet": String(r["wallet"])})), kind)
+		hud.ticker(String(e.get("text", "")), col, 18.0)
+		if kind in ["mine", "won", "again"]:
+			Cues.play(self, "take")
+	if any:
+		lattice.refresh()
+
+
+## A take's taker by the chain's name ("you" for yours; "" when unknown).
+func _holder_words(cap: Dictionary) -> String:
+	var w := String(cap.get("wallet", "")).to_lower()
+	if w == "":
+		return ""
+	if w == String(Session.wallet).to_lower():
+		return "you"
+	var net := get_node_or_null("/root/Net")
+	var n := String(net.names.display(w)) if net and net.names else ""
+	return n if n != "" else NetProto.short_wallet(w)
+
+
+func open_war_table(cell: Dictionary = {}) -> void:
 	if not is_built or actions == null:
 		return
 	_close_panels()
-	actions.open_war()
+	actions.open_war(cell)
 
 
 func _do_verb(verb: String, noun: String) -> String:
@@ -2480,6 +2518,11 @@ func _process(delta: float) -> void:
 		var gk := guardians.near(player.global_position - core.global_position)
 		if gk >= 0:
 			z = "guardian:%d" % gk
+	if z == "" and lattice:  # WP 29.3: standing on a held WORLD cell
+		var lc := lattice.cell_near(player.global_position - lattice.global_position)
+		if not lc.is_empty():
+			z = "cell:%d,%d" % [int(lc["di"]), int(lc["dj"])]
+			_cell_here = lc
 	var tf := _town_focus_step()
 	if z == "" and tf != _town_focus:
 		_town_focus = tf
@@ -2500,6 +2543,8 @@ func _process(delta: float) -> void:
 				hud.show_prompt("%s  Tip 1 Ⓐ to %s, who built this tower" % [ControlsHelp.key_of("interact"), _tip_name])
 			elif z.begins_with("guardian:"):
 				hud.show_prompt(guardians.prompt(int(z.substr(9))))
+			elif z.begins_with("cell:"):
+				hud.show_prompt("%s  %s" % [ControlsHelp.key_of("interact"), WorldLattice.cell_words(_cell_here, _holder_words(_cell_here.get("cap", {})))])
 			else:
 				hud.show_prompt("%s  %s%s" % [ControlsHelp.key_of("interact"), PROMPTS[key], extra])
 
@@ -2545,11 +2590,19 @@ func _unhandled_input(event: InputEvent) -> void:
 			guardians.do_stroke(int(_near.substr(9)))
 			_near = ""
 			return
+		if _near.begins_with("cell:"):
+			open_war_table({"di": int(_cell_here["di"]), "dj": int(_cell_here["dj"])})
+			_near = ""
+			return
 		match _near:
 			"su": actions.open_su()
 			"room", "void", "arcade", "ledger", "arena": _enter_door(_near)
 			"beat": actions.open_beat()
-			"world": actions.open_world()
+			"world":
+				if World.is_live():
+					open_war_table()  # WP 29.3: WORLD is live: the plinth opens the war table itself
+				else:
+					actions.open_world()
 			"fuel": venue.open_fuel()
 			"tip": venue.open_tip(_tip_wallet, _tip_name)
 		_near = ""

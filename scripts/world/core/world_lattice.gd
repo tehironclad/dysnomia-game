@@ -17,6 +17,9 @@ extends Node3D
 ##   pillars round the lattice, only for registry QINGs that read GWAT() = true and carry this QING's keep name and
 ##   symbol (her listing: "<user>'s <asset> GWAT", 骨<SYMBOL>; OPEN until a keep exists). Walk-through: light, not walls.
 ##   Before launch nothing is read, so nothing stands. Read again every REFRESH_S while live.
+## - Land changing hands (WP 29.2, LEARNINGS §175): `flare` marks a proven take at its cell (a hairline beam into the sky,
+##   a ring running out over the lattice, the cell's square lit, the words rising), only for takes the chain's own index
+##   proved (Alerts.land_events). `cell_near` finds the pillar you stand on (WP 29.3): Use there opens the war table on it.
 
 const CELL := 3.0
 const EXTENT := 21.0
@@ -28,6 +31,9 @@ const KEEPS_MAX := 8
 const REFRESH_S := 120.0
 const GOLD := Color("#ffd27a")
 const BONE := Color("#e8dcc0")
+const FLARE_S := 9.0
+const STAND_R := 1.25  ## how near a pillar's foot counts as standing on its cell (WP 29.3)
+const LOST := Color("#ff7a6b")
 
 var territory: Dictionary = {}  ## the territory record (address, lat_word, lon_word): set by territory_v2
 var cells: WorldCells = null    ## the last board read (null = not read)
@@ -362,3 +368,112 @@ static func _glow_mat(c: Color, energy: float) -> StandardMaterial3D:
 	m.emission = c
 	m.emission_energy_multiplier = energy
 	return m
+
+
+# --- Land changing hands (WP 29.2–29.3) -----------------------------------------------------------
+
+## The pillar you stand on: {di, dj, value (Bun), cap (its receipt-proven last take, {} none)}; {} when you stand on no held
+## cell (an empty or unread cell offers nothing: the plinth's war table covers those). local: relative to the lattice.
+func cell_near(local: Vector3) -> Dictionary:
+	if cells == null or not cells.ok:
+		return {}
+	var di := roundi(local.x / CELL)
+	var dj := roundi(-local.z / CELL)
+	if absi(di) > WorldRules.BOARD_HALF or absi(dj) > WorldRules.BOARD_HALF:
+		return {}
+	if Vector2(local.x, local.z).distance_to(Vector2(di * CELL, -dj * CELL)) > STAND_R:
+		return {}
+	var k := WorldCells.key(di, dj)
+	if not cells.cells.has(k) or pillar_height(BigInt.coerce(cells.cells[k])) <= 0.0:
+		return {}
+	return {"di": di, "dj": dj, "value": cells.cells[k], "cap": cells.captures.get(k, {})}
+
+
+## Pure: the prompt's words for a held cell. holder: the chain's name of its last taker ("" unknown; "you" yours).
+static func cell_words(c: Dictionary, holder: String) -> String:
+	var off := LandWatch.offset_text(int(c["di"]), int(c["dj"]))
+	var banked := TokenFormat.group(BigInt.to_decimal(BigInt.coerce(c["value"])))
+	if holder == "you":
+		return "your WORLD cell %s · %s banked · the war table: bank more" % [off, banked]
+	if holder != "":
+		return "WORLD cell %s · held by %s · %s banked · the war table: contest it" % [off, holder, banked]
+	return "WORLD cell %s · %s banked · the war table: contest it" % [off, banked]
+
+
+## Pure: the words over a flare: "(+1, −2)\nENTEH TOOK IT", "(+1, −2)\nYOU TOOK IT", "(+1, −2)\nTAKEN FROM YOU".
+static func flare_words(kind: String, di: int, dj: int, taker: String) -> String:
+	var at := LandWatch.offset_text(di, dj)
+	if kind == "lost":
+		return "%s\nTAKEN FROM YOU" % at
+	var who := "YOU" if kind in ["mine", "won", "again"] else (taker.to_upper() if taker != "" else "SOMEONE")
+	return "%s\n%s %s" % [at, who, "BANKED MORE" if kind == "again" else "TOOK IT"]
+
+
+## A proven take, shown where it happened: kind = LandWatch's (lost reds it; yours and first claims gold; others ice).
+func flare(di: int, dj: int, text: String, kind: String) -> void:
+	var col := LOST if kind == "lost" else (GOLD if kind in ["mine", "won", "again", "first"] else DeepFieldTheme.ICE)
+	var root := Node3D.new()
+	root.name = "Flare"
+	root.position = cell_pos(di, dj)
+	add_child(root)
+	var mat := StandardMaterial3D.new()
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	mat.albedo_color = col
+	mat.no_depth_test = false
+	var beam := MeshInstance3D.new()
+	var bm := BoxMesh.new()
+	bm.size = Vector3(0.3, 60.0, 0.3)  # a line of light into the sky, seen from the plaza's edge
+	beam.mesh = bm
+	beam.position.y = 30.0
+	beam.material_override = mat
+	beam.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	root.add_child(beam)
+	var halo := MeshInstance3D.new()  # a faint sheath round the line, so it reads at a distance
+	var hm := CylinderMesh.new()
+	hm.top_radius = 0.9
+	hm.bottom_radius = 0.9
+	hm.height = 60.0
+	hm.radial_segments = 16
+	hm.cap_top = false
+	hm.cap_bottom = false
+	halo.mesh = hm
+	halo.position.y = 30.0
+	var hmat: StandardMaterial3D = mat.duplicate()
+	hmat.albedo_color = Color(col, 0.18)
+	hmat.cull_mode = BaseMaterial3D.CULL_DISABLED
+	halo.material_override = hmat
+	halo.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	root.add_child(halo)
+	var ring := MeshInstance3D.new()
+	var rm := TorusMesh.new()
+	rm.inner_radius = 0.96
+	rm.outer_radius = 1.0
+	rm.rings = 48
+	rm.ring_segments = 4
+	ring.mesh = rm
+	ring.position.y = 0.08
+	ring.material_override = mat
+	ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	root.add_child(ring)
+	var sq := _square("FlareCell", CELL * 0.5, mat, 0.09)
+	root.add_child(sq)
+	var lbl := Label3D.new()
+	lbl.font = DeepFieldTheme.mono_font()
+	lbl.font_size = 56
+	lbl.pixel_size = 0.02  # ~1.1 m letters: read from the plaza's edge
+	lbl.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	lbl.no_depth_test = true  # a moment: drawn over the pylons and towers while it lasts
+	lbl.modulate = col
+	lbl.outline_size = 10
+	lbl.text = text
+	lbl.position.y = 3.0
+	root.add_child(lbl)
+	var tw := root.create_tween().set_parallel(true)
+	tw.tween_property(ring, "scale", Vector3(9.0, 1.0, 9.0), FLARE_S * 0.6).from(Vector3(0.6, 1.0, 0.6)).set_ease(Tween.EASE_OUT)
+	tw.tween_property(lbl, "position:y", 7.5, FLARE_S).set_ease(Tween.EASE_OUT)
+	tw.tween_property(mat, "albedo_color:a", 0.0, FLARE_S).from(1.0).set_ease(Tween.EASE_IN)
+	tw.tween_property(hmat, "albedo_color:a", 0.0, FLARE_S).from(0.18).set_ease(Tween.EASE_IN)
+	tw.tween_property(lbl, "modulate:a", 0.0, FLARE_S * 0.4).set_delay(FLARE_S * 0.6)
+	tw.chain().tween_callback(root.queue_free)

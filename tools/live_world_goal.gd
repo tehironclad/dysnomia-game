@@ -3,6 +3,7 @@ extends SceneTree
 ## (LandRushRead: every proven take, the last per cell), the keeps (KeepRead: eGWAT's NewQing logs, each keep's own reads)
 ## and a wallet's loot (WorldLootRead: VITUS/H2O held, land, keeps → WorldLoot ranks). Nothing is signed or sent.
 ##   godot --headless --path . -s res://tools/live_world_goal.gd [-- --wallet=0x… --qing=0x…[,0x…]]
+## The land watch (WP 29.1): every take as news for --wallet (its kinds: first, retake, lost, won, mine, again).
 ## With --qing: what the war table's "Put this QING's token on your LAU…" would decide there (WP 28.6, WorldStake.token_check).
 
 
@@ -41,6 +42,17 @@ func _run() -> void:
 			print("  " + LR.player_line(i + 1, b["players"][i], String(b["players"][i]["wallet"])))
 		for t in b["towns"]:
 			print("  " + LR.town_line(t, String(t["qing"])) + " · most: " + String(t["top"]))
+		# WP 29.1: the land watch, as if this wallet had last looked before the first take (every take is news)
+		var LW = load("res://scripts/state/land_watch.gd")
+		var WC = load("res://scripts/state/world_claims.gd")
+		var al = root.get_node("Alerts")
+		var got: Dictionary = LW.events(WC.rows(), {"block": 0, "index": 0}, wallet)
+		print("land watch for %s: %d takes" % [wallet if wallet != "" else "(no wallet)", (got["events"] as Array).size()])
+		for e in got["events"]:
+			var r: Dictionary = e["row"]
+			var off: Dictionary = al.land_offset(String(r["qing"]), String(r["lat"]), String(r["lon"]))
+			var town := func(q: String) -> String: return String(root.get_node("Registry").get_territory(q).get("name", q))
+			print("  [%s] %s" % [String(e["kind"]), LW.line(e, Callable(), town, LW.offset_text(int(off["di"]), int(off["dj"])) if not off.is_empty() else "")])
 	var kr: Dictionary = await load("res://scripts/state/keep_read.gd").read()
 	if not bool(kr.get("ok", false)):
 		print("keeps: — (%s)" % String(kr.get("error", "")))

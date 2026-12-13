@@ -1283,6 +1283,20 @@ The owner: no release; keep building into it. Ours, all four (Maria's files hold
 - **28.6 The fixes, one click away** [x] (2026-12-13, LEARNINGS §173: `WorldStake.actions`/`token_check`, `HoldingsPanel.set_extra`): the war table's stake fixes as buttons that open "Where to keep it" preset (Fomalhaute →
   LAU; this QING's token → LAU, checked against its Eris first). *Gives:* acting on the advice. S.
 
+### Phase 29 — The land fights back (2026-12-13) **[M]**
+
+Phase 28 gave WORLD a board; nothing moved on it that a player could feel. Ours (Maria's files hold no contest).
+
+- **29.1 Land changing hands** [x] (2026-12-13, LEARNINGS §174): `LandWatch` (pure: new proven takes since a wallet's cursor,
+  each with its kind: first / retake / lost / won / mine / again) + `Alerts.land_poll` (every 60 s, and after your own take;
+  the cursor kept per wallet, so a loss while away alerts at the next launch) → the activity feed, a "LAND LOST" alert.
+  *Gives:* knowing at once when your land falls, and seeing the race move. S–M.
+- **29.2 Win it back** [x] (2026-12-13, LEARNINGS §175): the alert's button opens the war table at that QING with the lost cell
+  picked (`WarTable.focus_args`); the table names a cell's holder; a take in the town you stand in flares at its cell
+  (`WorldLattice.flare`). *Gives:* revenge one click away, and takes you can watch happen. S–M.
+- **29.3 Stand on a cell** [x] (2026-12-13, LEARNINGS §176): a held cell's pillar offers "WORLD cell (+1, −2) · held by … ·
+  contest it"; Use opens the war table on it; the plinth opens the war table directly. *Gives:* the land as a place. S.
+
 ## 6. Verification
 
 1. **Engine:** download Godot **4.6.1** (the project targets 4.6) into the session scratchpad:

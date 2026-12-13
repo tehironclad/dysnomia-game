@@ -36,7 +36,7 @@ const SIZES := {C_PLACE: 160, C_CLAIM: 160}
 ## What the server sends.
 const SERVER_KINDS := ["online", "offline", "arrive", "guest", "place", "match", "join", "result", "record", "claim", "daily_record", "ladder", "duet", "ghost", "pair_record"]
 ## What a machine adds from its own chain reads (shown to that player only).
-const LOCAL_KINDS := ["fair", "hypobar", "paid", "rocket", "invite", "song", "gift"]  # gift: a receipt read here (Gift.proof)  # song: a request relayed to this room (NetJukebox)
+const LOCAL_KINDS := ["fair", "hypobar", "paid", "rocket", "invite", "song", "gift", "land"]  # land: a proven take (WP 29.1, LandWatch)  # gift: a receipt read here (Gift.proof)  # song: a request relayed to this room (NetJukebox)
 ## Places a player can say they walked into (PlaceBase kinds) and how a line names them.
 const PLACES := {"arcade": "the arcade", "pub": "Sunny's Pub", "hall": "the QING room", "void": "the Void", "post": "the Post Office",
 	"roof": "the arcade's roof", "arena": "the bear arena"}
@@ -268,6 +268,19 @@ static func format(ev: Dictionary, ctx: Dictionary = {}) -> String:
 			return "%s Hypobar here rose by %s (block %s)" % ["Your" if a == "You" else a + "'s", String(ev.get("amount", "?")), grouped(int(ev.get("block", 0)))]
 		"paid":
 			return "%s paid %s %s Ⓐ ✓ (Transfer log, block %s)" % [a, b, stake, grouped(int(ev.get("block", 0)))]
+		"land":  # WP 29.1: a take the chain's own index proved (a VITUS mint in a Code transaction)
+			var cell := String(ev.get("cell", ""))
+			var what := ("WORLD cell %s" % cell) if cell != "" else "a WORLD cell"
+			var at := " at %s" % where.call(room)
+			var proof := " ✓ (VITUS mint, block %s)" % grouped(int(ev.get("block", 0)))
+			match String(ev.get("kind", "")):
+				"first", "mine":
+					return "%s claimed %s%s, the first to hold it%s" % [a, what, at, proof]
+				"again":
+					return "%s banked more on %s%s%s" % [a, what, at, proof]
+			if b == "":
+				return "%s took %s%s%s" % [a, what, at, proof]
+			return "%s took %s %s%s%s" % [a, "your" if b == "you" else b + "'s", what.trim_prefix("a "), at, proof]
 		"gift":  # WP 15.12: amount + recipient from the receipt this machine read, never from a line's text
 			return "🎁 %s gave %s %s ✓ (Transfer log, block %s)" % [a, String(ev.get("to", "a LAU")), String(ev.get("amount", "")), grouped(int(ev.get("block", 0)))]
 	return ""
@@ -304,6 +317,8 @@ static func color_of(k: String) -> Color:
 			return Color("#ffd27a")
 		"gift":
 			return Color("#64e3a8")
+		"land":
+			return Color("#ffd27a")
 		"record", "fair", "daily_record", "ladder":
 			return Color("#ff9be6")
 		"claim", "rocket":

@@ -13,9 +13,10 @@ const LABELS := {
 	"world": "WORLD is deployed (World watch verified it on-chain)",
 	"meeting": "A meeting called in one of your rooms is about to start (~10 min)",
 	"gift": "Someone sends your LAU AFFECTION or Fornax (its Transfer log)",
+	"land": "Someone takes a WORLD cell you held (their Code's VITUS mint)",
 }
 
-var kinds := {"mention": true, "invite": true, "arrive": true, "crown": true, "world": true, "meeting": true, "gift": true}
+var kinds := {"mention": true, "invite": true, "arrive": true, "crown": true, "world": true, "meeting": true, "gift": true, "land": true}
 var world_seen := ""  ## the WORLD address already announced on this computer (once, not every launch)
 var sound := true
 var flash := true

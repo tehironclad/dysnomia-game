@@ -6049,3 +6049,48 @@ Source: entropy-ai-pulse branch `claude/world-launch-kit` (a80c520, 12 Dec 2026,
 - **Check:** `tools/live_world_goal.gd -- --wallet=0x… --qing=0x…[,…]` prints each QING's token check. **Tests:**
   `tests/test_stake_fixes.gd` (4).
 
+
+## 174. Land changing hands (2026-12-13, WP 29.1)
+
+- **Why (ours):** Phase 28 made WORLD a board; nothing told a player when land moved. A loss you hear about is the
+  strongest reason to come back. Maria's files hold no contest: this framing is ours, over chain facts only.
+- **`LandWatch`** (pure): `events(rows, since, wallet)` over `WorldClaims.rows()` (every proven take: a VITUS mint in a Code
+  transaction), oldest first, each with the holder before it (the land rush's rule: the last proven take on the cell) and
+  a kind for the watching wallet: first / retake / lost (yours taken) / won (you took someone's) / mine (your first claim) /
+  again (you banked more on your own). A cursor is the newest take's {block, index}; `since {}` (never looked) = nothing is
+  news, as the away card's first visit. A long absence keeps the newest `MAX_EVENTS` (24). `held`, `holder_of`, `line`,
+  `offset_text` ("(+1, −2)"), `losses`.
+- **The poller** (`Alerts.land_poll`, every `LAND_S` 60 s while WORLD is live, the first ~15 s in, and `land_poll_soon` 6 s
+  after your own take from the war table): `WorldClaims.refresh` (now one at a time: the land rush and the watch share the
+  index), events since this wallet's cursor (kept in `user://land_watch.cfg`, never by a tool run or a `--session=` view), so a
+  loss while the game was closed alerts at the next launch. Each take → the activity feed (local kind "land", ✓ VITUS mint +
+  block), each loss → Alerts kind "land" ("LAND LOST", switch in Notifications), `land_events` for the town;
+  `LandRushRead.invalidate()` so boards rebuild. `Alerts.land_offset(qing, lat, lon)` = the board offset at that QING.
+- **Live** (block 28,294,958): the owner's 4 takes read as "[mine] You claimed cell (0, 0) at Zürich QING, the first to hold
+  it (VITUS mint, block 28,294,095)" and three more (Illinois Coin, RatKing, TehSunFlowrScioety): every take so far is at a
+  centre cell, the only cell a reach of ±0 covers.
+
+## 175. Win it back (2026-12-13, WP 29.2)
+
+- **The button:** `NoteAction` kind "land": "Win it back" (or "… at <town>") → `Alerts.go({to: "war", qing, lat, lon})` →
+  warp if needed → `territory_v2.open_war_table(cell)` → `CoreActions.open_war(cell)` → `WarTable.focus_args(lat, lon)` (the
+  board offset from the territory's centre words; off the 9 × 9 board = the pick unchanged) or `focus_cell(di, dj)`. Nothing
+  is signed: the war table's Code is the player's.
+- **The war table** names the picked cell's holder ("HELD BY enteh · the last take, block …", "YOU" for yours), and after a
+  take of yours asks the watch to look again.
+- **In the town** (`territory_v2._on_land_events`): a take in this QING flares at its cell (`WorldLattice.flare`: a line of
+  light 60 m up with a faint sheath, a ring running out over the lattice, the cell's square lit, the words rising over
+  everything for 9 s: red "TAKEN FROM YOU", gold for yours and first claims, ice for others'; `flare_words`), a ticker line,
+  the cue "take" for yours, and the lattice re-read. Shot: `--view=lattice --world-board --land-flare=<kind>[:di,dj]` (PREVIEW).
+
+## 176. Stand on a cell (2026-12-13, WP 29.3)
+
+- `WorldLattice.cell_near(local)`: within `STAND_R` (1.25 m) of a held cell's pillar (a value > 0 read from WORLD); empty or
+  unread cells offer nothing (the plinth covers those). The territory's zone "cell:di,dj" after the guardians; the prompt
+  (`cell_words`): "WORLD cell (+1, −2) · held by enteh · 66 banked · the war table: contest it" ("your WORLD cell … bank more"
+  for yours); Use opens the war table on that cell. The Heart's Beat keeps the centre (zone order), so the centre cell's
+  pillar is reached from the plinth.
+- The plinth's Use opens the war table itself once WORLD is live (its prompt no longer says "latent until deployed").
+- **Checked:** `tests/test_land_watch.gd` (8): the first look, every kind, a long absence, held/holder, the words, the alert and
+  its button, the feed line, standing on a cell; `tools/live_world_goal.gd -- --wallet=0x…` prints the land watch; renders of a
+  lost and a retaken cell's flare.

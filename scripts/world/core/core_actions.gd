@@ -427,10 +427,14 @@ static func _signed_dec(h: String) -> String:
 
 
 ## The war table (Phase 14.2): a siege here previewed with your real numbers; nothing is sent.
-func open_war() -> void:
+func open_war(cell: Dictionary = {}) -> void:
 	if action != null and action.is_open():
 		action.close()
-	WarTable.open(get_tree().root, territory, state)
+	var t := WarTable.open(get_tree().root, territory, state)
+	if cell.has("lat") and cell.has("lon"):  # WP 29.1: a lost cell's "Win it back"
+		t.focus_args(String(cell["lat"]), String(cell["lon"]))
+	elif cell.has("di") and cell.has("dj"):  # WP 29.3: the cell you stand on
+		t.focus_cell(int(cell["di"]), int(cell["dj"]))
 
 
 func open_world() -> void:
