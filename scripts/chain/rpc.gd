@@ -52,6 +52,19 @@ var stats := {"requests": 0, "retries": 0, "failures": 0}
 const BODY_LIMIT := 32 * 1024 * 1024
 
 
+## No network at all: the unit tests (tests/run.gd promises "no network") and `--offline`.
+## A background read that failed its TLS handshake on a CI runner raised an engine error
+## inside whichever test was running and failed it (build 0.11.0, 2026-12-13).
+static func offline() -> bool:
+	if OS.get_cmdline_user_args().has("--offline"):
+		return true
+	var args := OS.get_cmdline_args()
+	for i in args.size() - 1:
+		if (args[i] == "-s" or args[i] == "--script") and args[i + 1].ends_with("tests/run.gd"):
+			return true
+	return false
+
+
 ## Pure: may the game send requests to `url`? https:// anywhere (TLS verified), or
 ## plain http:// only to this computer (a local node or test pass-through). Anything
 ## else would let the network in between rewrite what the chain "says".
@@ -180,6 +193,8 @@ func _send_once(method: String, params: Array, url: String = "") -> Dictionary:
 func _send_raw(method: String, params: Array, url: String = "") -> Dictionary:
 	stats["requests"] += 1
 	var target := url if url != "" else endpoint
+	if offline():
+		return {"ok": false, "kind": "transport", "error": {"message": "offline (tests)"}}
 	if not url_ok(target):
 		return {"ok": false, "kind": "transport", "error": {"message": "refused a non-https RPC address (%s)" % target.left(60)}}
 	var http := HTTPRequest.new()

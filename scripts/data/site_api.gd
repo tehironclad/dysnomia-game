@@ -16,6 +16,8 @@ var enabled := true
 func get_json(path: String, query: Dictionary = {}) -> Dictionary:
 	if not enabled or base_url.is_empty():
 		return {"ok": false, "error": "site API disabled"}
+	if Rpc.offline():
+		return {"ok": false, "error": "offline (tests)"}
 	if not Rpc.url_ok(base_url):
 		return {"ok": false, "error": "site API address must be https:// (%s)" % base_url.left(60)}
 	var url := base_url.trim_suffix("/") + path
