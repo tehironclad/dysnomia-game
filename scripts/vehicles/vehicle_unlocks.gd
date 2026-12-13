@@ -46,7 +46,26 @@ static var _bars_seen := {}
 ##   board         this territory's board [{wallet, hypobar…}] sorted desc, or null (not read / failed)
 ##   board_note    "…" while loading, "—" if failed
 ##   board_block   block of the board
+## WP 28.3 (WorldLoot): the crawler, hopper and skimmer also open by WORLD play: land held here, land in 3+ towns, H2O from
+## a struck raid. `f.world` = WorldLootRead.cached(wallet, qing) ({} before WORLD is live or before the read lands).
+const WORLD_ROUTE := {"crawler": "or WORLD land here", "hopper": "or WORLD land in %d+ towns" % WorldLoot.LANDHOLDER_TOWNS,
+	"skimmer": "or H2O from a struck raid"}
+
+
 static func evaluate(kind: String, f: Dictionary) -> Dictionary:
+	var r := _evaluate(kind, f)
+	var wf: Dictionary = f.get("world", {})
+	if r["state"] == State.OPEN or wf.is_empty() or not WORLD_ROUTE.has(kind) or String(f.get("wallet", "")) == "":
+		return r
+	var w := WorldLoot.vehicle(kind, wf)
+	if not w.is_empty():
+		return _r(State.OPEN, String(w["why"]))
+	if r["state"] == State.LOCKED:
+		return _r(State.LOCKED, String(r["why"]) + " · " + String(WORLD_ROUTE[kind]))
+	return r
+
+
+static func _evaluate(kind: String, f: Dictionary) -> Dictionary:
 	var wallet := String(f.get("wallet", "")).to_lower()
 	var qing := String(f.get("qing", "")).to_lower()
 	if kind == "rover":
@@ -169,6 +188,9 @@ static func gather(qing: String, state: TerritoryState) -> Dictionary:
 		if ps.ok and ps.has_yue() and _bars_seen.has(ps.wallet):
 			f["bars"] = _bars_seen[ps.wallet]["bars"]
 			f["bars_block"] = _bars_seen[ps.wallet]["block"]
+	if World.is_live() and String(Session.wallet) != "":  # WP 28.3: WORLD play opens some vehicles too (cached; the read refreshes it)
+		f["world"] = WorldLootRead.cached(String(Session.wallet), qing)
+		WorldLootRead.read(String(Session.wallet))
 	if state != null:
 		if state.total_hypobar.has_value():
 			f["board"] = state.board

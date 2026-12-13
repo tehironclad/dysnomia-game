@@ -827,6 +827,8 @@
   Phase 28 (WORLD as a goal, LEARNINGS §168–): the land rush (`LandRush` pure + `LandRushRead`: the last proven take per cell over
   every QING → holders, towns, this season; the front door's THE LAND RUSH while WORLD is live, the war table's LAND RUSH line).
   The stake (WP 28.2, `WorldStake` pure, §169): the war table's YOUR STAKE HERE (cells your roll takes now / ever, why, the fixes).
+  The loot (WP 28.3, `WorldLoot` pure + `WorldLootRead`, §170): ranks from VITUS/H2O held and land (identity card `world`), and the
+  crawler/hopper/skimmer's WORLD route in `VehicleUnlocks` (land here, land in 3+ towns, H2O). Holdings prove play while no market is set.
   14.6: `WorldLattice` stands pillars for cells WORLD holds (read with no YUE: territory state) and GWAT bone keeps; the
   siege (`Siege`, `SiegePanel`; `NetParty.C_PARTY_TURN` 64, feature "siege": tx hashes only, each turn proven by this
   machine's read of the tx + receipt). Shots `--view=lattice --world-board`, `--open=war --siege=2`.

@@ -474,6 +474,11 @@ func refresh() -> void:
 		(" (" + String(Moiety.WHAT[mo.side]) + ")") if String(mo.side) != "" else "", TokenFormat.group(BigInt.to_decimal(mo.hypo)),
 		TokenFormat.group(BigInt.to_decimal(mo.epi)), mo.block]
 	side_line += "\n" + "\n".join(FourOrders.lines(FourOrders.facts_of(ps, Session.bars, Session.bars_block)))  # WP 21.9
+	if World.is_live():  # WP 28.3: ranks from WORLD play, read from what the chain holds (WorldLoot)
+		var wl := WorldLootRead.cached(w)
+		side_line += "\nworld  %s" % (WorldLoot.line(WorldLoot.ranks(wl)) if not wl.is_empty() else "reading…")
+		if wl.is_empty():
+			_reload_world(w)
 	var rec: PlayerRecord = Session.record
 	var spec := PlayerSpecimen.for_wallet(w)
 	var tr := OrganismSignature.trait_of(int(spec.get("k", 0)))
@@ -672,3 +677,15 @@ var _grid: GridContainer
 func _fit_grid() -> void:
 	if _grid:
 		_grid.columns = 2 if size.x >= 600.0 else 1
+
+
+## WP 28.3: read the WORLD ranks once, then redraw the card's lines (the cached read fills `world  …`).
+var _world_asked := ""
+func _reload_world(w: String) -> void:
+	if _world_asked == w:
+		return
+	_world_asked = w
+	var f: Dictionary = await WorldLootRead.read(w)
+	if is_inside_tree() and not f.is_empty():
+		refresh()
+

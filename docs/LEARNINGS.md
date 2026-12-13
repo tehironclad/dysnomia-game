@@ -5977,3 +5977,21 @@ Source: entropy-ai-pulse branch `claude/world-launch-kit` (a80c520, 12 Dec 2026,
 - **Checked:** `tests/test_world_stake.gd` (3): a roll of 1, a real roll (now/ever/easiest/share), no roll, reach 0, reach past
   the board, unread and missing cells, Beat failing.
 
+## 170. VITUS and H2O worth holding (2026-12-13, WP 28.3)
+
+- **The supply (read on chain):** eVITUS and eH2O keep their whole supply in their own contracts (2,012,909,580 eVITUS and
+  1,074 eH2O, minted to themselves at their deploys; eWORLD got 1 wei); the deployer holds none and has set no market rate
+  (4 transactions in all), so nothing sells them. VITUS leaves only in a take (Dione: 14 and 50 wei in the first two), H2O
+  only in a struck raid (≈ 0.38 and 0.45 eH2O in the first two), or a player passes theirs on. Holding them proves play,
+  until the owner opens a market (then they are bought, and these rules read the same). Amounts are dust: rules read "any".
+- **First play (2026-12-13):** the owner's wallet 0x18f6…3111 coded twice (blocks 28,294,095 and …128) and raided twice
+  (…102 and …135); the land rush read "2 takes by 1 player, 2 cells claimed for the first time · enteh · 2 cells in 2 towns".
+- **`WorldLoot`** (pure, ours): ranks Surveyor (VITUS in the wallet), Claimant (3+ cells held, `LandRush`), Landholder (land
+  in 3+ towns), Dowser (H2O in the wallet); null = unread, never false; `line`; `vehicle(kind, f)` = the WORLD route:
+  crawler ← a cell held in this town, hopper ← land in 3+ towns, skimmer ← H2O. **`WorldLootRead`**: both balances in one
+  Multicall3 run at the head + the land rush's standing, cached 90 s per wallet; `cached(wallet, qing)` adds `land_here`.
+- **Shown:** the identity card's `world` line (ranks + the next and how); `VehicleUnlocks.evaluate` opens the three by the
+  WORLD route and, when locked, says "or WORLD land here" etc. (the garage signs keep their short rule text).
+- **Checked:** `tests/test_world_loot.gd` (3): ranks and unread, the routes, VehicleUnlocks with and without WORLD facts; an
+  identity card render (Surveyor · Dowser, matching the wallet's balances) and the front door's land rush on the live chain.
+
