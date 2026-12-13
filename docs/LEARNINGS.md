@@ -1543,28 +1543,27 @@ wallet → sign → the receipt → read back.
   comes back; the button asks twice. YUE → anywhere is refused by `plan` for that reason. Amounts: `amount_wei`
   ("all", whole or decimal tokens, never over the balance).
 - **The YUE is one way by Maria's design, not ours** (checked 2026-12-13). Her TSVOS Book Vol. 2 §6.7 (it links her
-  `domain/yue.sol` and `sky/01_chan.sol`) says it: a YUE is a vault that is locked by default. Only contracts the player
+  `domain/yue.sol` and `sky/01_chan.sol`) says so: a YUE is a vault that is locked by default. Only contracts the player
   opts in with `CHAN.OptIn` may move anything out, through `CHAN.YueWithdraw` → `YUE.Withdraw(address,address,uint256)`,
   and only "game tokens": `hasMint(what)` must pass, or it reverts `OnlyGameTokens` (LAU, QING, YUE, GWAT are refused).
-  Her intended users are WORLD/WAR moving VITUS and H2O between YUEs. Her source (`dysnomia-knowledge.js` 1106, 1145)
-  mints both straight INTO the player's YUE (`Chi` = `SEI.Chi()`'s YUE): `Water.Mint(Chi, Iota)`,
-  `Vitus.Mint(Chi, Dione)`. `WorldMoves.take_verdict`/`raid_verdict` and the purse already look for them there (§114).
-  The game deploys no WORLD or WAR and routes no WORLD token to a wallet. Su's "+1 YUE to your wallet" (§4, the launch
-  review §3) is CHEON minting the YUE token itself, Maria's live code. [her source + live]
+  Her published WORLD/WAR mint VITUS and H2O INTO the player's YUE (`Chi` = `SEI.Chi()`'s YUE: `Vitus.Mint(Chi, Dione)`,
+  `Water.Mint(Chi, Iota)`). Su's "+1 YUE to your wallet" is CHEON minting the YUE token itself, Maria's live code.
   - **Live, at YUE `0x1058d2b9…3c5c`:** the code has `Withdraw` `0x9b1bfa7f`, `hasMint` `0xc1c25bc5`, `Hong`, `Hung`
-    and no `Deposit`. `hasMint` is false for AFFECTION, Fornax, Fomalhaute, qZů, CROWS, WITHOUT and Basilica, rightly:
-    none of them has a `Mint(address,uint256)` (no `0x0f6798a5` in their code). The only way out today is the market:
-    anyone may `Hong` the YUE's stock at the QING's rate, and what they pay stays in that YUE (§19).
-  - **Open, for Maria: the probe's selector has a space.** `hasMint` puts the selector `0x7a2dd71a` = keccak of
-    `"Mint(address, uint256)"` (WITH a space; her book quotes it the same way) into the calldata and `STATICCALL`s the
-    token with it (the full hash is a PUSH32 at byte 6338; the compiler writes the selector as `0x3d16eb8d << 225`).
-    Solidity signatures have no spaces, so no real function has that selector. VITUS's and H2O's ABIs declare
-    `Mint(address,uint256)` = `0x0f6798a5` (the site's `abis/all.js`). Unless they have a fallback that answers any
-    selector, the probe reverts for them, `hasMint` is false and `Withdraw` refuses them too: a YUE would then keep
-    everything, the loot it was built to release included. A `STATICCALL` to a real `Mint` would revert anyway (it
-    writes state). We have no `yue.sol`, `vitus.sol` or `h2o.sol` to check, and nothing is affected before WORLD.
-    So this is a question for her, not a fact to show players. Bytes: `eth_getCode` of the YUE, search
-    `7f7a2dd71a`.
+    and no `Deposit`. `hasMint` is false for AFFECTION, Fornax, Fomalhaute, qZů, CROWS, WITHOUT and Basilica.
+  - **`hasMint` fails for every normal token** [her source + live]. It calls the token with `0x7a2dd71a` = keccak of
+    `"Mint(address, uint256)"`, written WITH a space (PUSH32 at byte 6338; the compiler writes the selector as
+    `0x3d16eb8d << 225`). No normal function has that selector (the kit's fixed VITUS/H2O answer it with a
+    no-op on purpose); her VITUS/H2O declare `Mint(address,uint256)` =
+    `0x0f6798a5`. So `YUE.Withdraw` refuses every token, her VITUS and H2O included: whatever her WORLD/WAR mint into a
+    YUE would stay there for good. Live YUEs cannot be changed. The WORLD launch kit (entropy-ai-pulse branch
+    `claude/world-launch-kit`, `contracts/world-launch/README.md`, bug 7) found the same in her vendored source.
+  - **So WORLD's rewards go to the WALLET, by our choice.** Maria leaves deploying WORLD, WAR, GWAT, VITUS and H2O to
+    us (the owner, after meeting her on 2026-12-12). The kit's two copies (hers fixed, and Entropy World) both mint
+    VITUS, H2O and every payout to the player's wallet (`tx.origin`), never the YUE: its fix 15, for this bug among the kit's
+    reasons (its review, in entropy-ai-pulse). Don't route value into a YUE. The game follows the
+    kit in WP 14.7 (`WorldFlavour`, on branch `claude/whisper-dysnomia-translation-ecg0qe`): a take or raid is proven by
+    a mint to the wallet (or the YUE, for a WORLD that mints there), the purse adds wallet + YUE. Before it merges,
+    `WorldMoves.take_verdict`/`raid_verdict` and the purse (§114) still look only in the YUE.
 - **Check:** `tests/test_holdings.gd`; shots `--open=holdings` (the front door with `--session=`, or
   `--view=hud --session=0x… --open=holdings` in play).
 
