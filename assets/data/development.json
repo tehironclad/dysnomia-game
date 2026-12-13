@@ -1,13 +1,13 @@
 {
-	"block": 28293078,
+	"block": 28297141,
 	"players": 59,
 	"source": "Σ YUE.Bar(QING) over known players, Multicall3 at this block",
 	"territories": {
 		"0x1299bbac80f7038c19c20843f80608bd80c14a74": {
-			"epi": "400",
-			"hypo": "3960",
+			"epi": "37014",
+			"hypo": "4026",
 			"name": "MrStu QING",
-			"reactors": 3
+			"reactors": 4
 		},
 		"0x1661d42f37273f17c155fbf946c6dbc813fc8c21": {
 			"epi": "18686",
@@ -28,16 +28,16 @@
 			"reactors": 1
 		},
 		"0x2b78b345880807ac9be28c1309ab55d6fa8796de": {
-			"epi": "1251988896",
-			"hypo": "154137491",
+			"epi": "1252361042",
+			"hypo": "154188725",
 			"name": "TehSunFlowrScioety QING",
-			"reactors": 3
+			"reactors": 4
 		},
 		"0x2d013f27781672705869a1695f53f99a4d800b66": {
-			"epi": "110",
-			"hypo": "100",
+			"epi": "43292",
+			"hypo": "150",
 			"name": "PuffY-BFF QING",
-			"reactors": 1
+			"reactors": 2
 		},
 		"0x400b55bd0859954d673aba0f5e350d78d8a885ac": {
 			"epi": "36612",
@@ -46,10 +46,10 @@
 			"reactors": 1
 		},
 		"0x6152e1b78a4f428bf26348b658e7107c6bcf747c": {
-			"epi": "54",
-			"hypo": "24",
+			"epi": "30668",
+			"hypo": "30",
 			"name": "Grav QING",
-			"reactors": 2
+			"reactors": 3
 		},
 		"0x72dbc884541980e36012becb054065a57f3f0e43": {
 			"epi": "2474705",
@@ -82,28 +82,28 @@
 			"reactors": 7
 		},
 		"0xa5add4f8d0c60fd82e779e1c0505caef21df3452": {
-			"epi": "244544905",
+			"epi": "244664374",
 			"hypo": "53167639",
 			"name": "Qingston",
-			"reactors": 2
+			"reactors": 3
 		},
 		"0xae97e10b24d855c998d71beeeabae27b61e953b4": {
-			"epi": "185502762",
+			"epi": "186249221",
 			"hypo": "116688436",
 			"name": "W⓪⓪gie World",
-			"reactors": 4
+			"reactors": 5
 		},
 		"0xb0ba7d36b7f0505879179ece7401f24eb653c6e1": {
-			"epi": "16226135547",
-			"hypo": "620601075",
+			"epi": "16287953006",
+			"hypo": "628398099",
 			"name": "Zürich QING",
 			"reactors": 34
 		},
 		"0xb7ecdb308a92cf9837e677cc07da51b649a19fd6": {
-			"epi": "79264",
-			"hypo": "313544",
+			"epi": "177477",
+			"hypo": "391930",
 			"name": "Noumenon QING",
-			"reactors": 2
+			"reactors": 3
 		},
 		"0xb998396be6bf0324c46c6b489390a411d7852b40": {
 			"epi": "2681778",
@@ -118,10 +118,10 @@
 			"reactors": 1
 		},
 		"0xc4a2994e5c1ccc3db0b5a8a30f2ba349aba8f037": {
-			"epi": "40966140",
+			"epi": "41074338",
 			"hypo": "12204087",
 			"name": "Shell City",
-			"reactors": 4
+			"reactors": 5
 		},
 		"0xcaea70828578ed9dc2d68d0aa1f3755edc153385": {
 			"epi": "2124738",
@@ -142,16 +142,16 @@
 			"reactors": 2
 		},
 		"0xd127839b83cbf537c29b7d268c135f745a0da2e8": {
-			"epi": "231877",
-			"hypo": "2756",
+			"epi": "867228",
+			"hypo": "2938",
 			"name": "Illinois Coin QING",
 			"reactors": 11
 		},
 		"0xdd0118dffcccc1ce809b35b97a69dcd56a4a4a04": {
-			"epi": "70",
-			"hypo": "153",
+			"epi": "30528",
+			"hypo": "204",
 			"name": "minefullness QING",
-			"reactors": 2
+			"reactors": 3
 		},
 		"0xe39690a43c3f979a413192a8cb5965602fda826b": {
 			"epi": "45672",
@@ -160,8 +160,8 @@
 			"reactors": 1
 		},
 		"0xe4169cf239e2fdc6e6e4a3a6fa0a703058ce400b": {
-			"epi": "2673909569",
-			"hypo": "1145311757",
+			"epi": "2673981861",
+			"hypo": "1146187391",
 			"name": "RatKing QING",
 			"reactors": 12
 		},
@@ -172,10 +172,10 @@
 			"reactors": 4
 		},
 		"0xec665d480ad538df65457fdd37cd30a8ed1331ce": {
-			"epi": "32",
-			"hypo": "10",
+			"epi": "47254",
+			"hypo": "20",
 			"name": "cryptosurf QING",
-			"reactors": 1
+			"reactors": 2
 		},
 		"0xfbd0aa20acc2335bf29f6bf7f07881dc5300a391": {
 			"epi": "92671",

@@ -1,8 +1,18 @@
 {
- "generatedAt": "2026-12-13T01:17:51.245Z",
- "block": 28293066,
+ "generatedAt": "2026-12-13T12:56:47.060Z",
+ "block": 28297140,
  "count": 59,
  "players": [
+  {
+   "yue": "0x4b6133121ca87d9bed75e00ed994947b08bde6c2",
+   "wallet": "0x1f97b6e05e6a3ea09c114df4b11cabd7eba56436",
+   "last": 28295216
+  },
+  {
+   "yue": "0x59b1053f656ed839d3cd9587b6364cd7e86207dd",
+   "wallet": "0x18f621662d6a1f23700ea32d146b32195dc33111",
+   "last": 28294643
+  },
   {
    "yue": "0x39e4e6d12934aa2533c13fc1f15cdbd1ca10c539",
    "wallet": "0xe6f7bccdade1dfed6c708315a5830486a4433813",
@@ -12,11 +22,6 @@
    "yue": "0xffe06e9b304f7fd1e873d8e272ddb77a2e239654",
    "wallet": "0x4222cb19c1cac0301816389bb192202e192014dd",
    "last": 28262634
-  },
-  {
-   "yue": "0x4b6133121ca87d9bed75e00ed994947b08bde6c2",
-   "wallet": "0x1f97b6e05e6a3ea09c114df4b11cabd7eba56436",
-   "last": 28251856
   },
   {
    "yue": "0x52e4d10808fefe5c7cda3f493ca1d9b8059df2c4",
@@ -37,11 +42,6 @@
    "yue": "0x852dbb06f8049b570b4436ef722f5223578b850b",
    "wallet": "0x5d606355faf9aadc2bd8878e049030259880db9c",
    "last": 28100387
-  },
-  {
-   "yue": "0x59b1053f656ed839d3cd9587b6364cd7e86207dd",
-   "wallet": "0x18f621662d6a1f23700ea32d146b32195dc33111",
-   "last": 28026611
   },
   {
    "yue": "0xcd873645ae1f30364f281afc8331b29d78b33e59",
