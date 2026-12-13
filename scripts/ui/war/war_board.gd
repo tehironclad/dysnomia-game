@@ -1,6 +1,6 @@
 class_name WarBoard
 extends Control
-## The war table's board (Phase 14.2, LEARNINGS §81): the 9 × 9 WORLD cells round a QING's centre cell (its Compliment
+## The war table's board (Phase 14.2, LEARNINGS §81): the 17 × 17 WORLD cells round a QING's centre cell (its Compliment
 ## words), your reach (±Yeo, a square, as WORLD.Code checks it) and the cell you picked. A cell is one raw unit on each
 ## word. Cells carry no owner on chain: before launch every cell is empty (WORLD has no state yet), so they are drawn
 ## empty; after launch a cell's value comes from WORLD.Bun, never from here.
@@ -17,6 +17,8 @@ var sel := Vector2i(0, 0)
 var live := false
 var values := {}  ## "di,dj" → Bun (WorldCells, once WORLD is live); empty before launch
 var taken := {}  ## "di,dj" → a capture confirmed by its receipt
+var me := ""  ## WP 30.5: your wallet: your cells' dots are ice, everyone else's magenta
+const THEIRS := Color("#ff6fb5")
 var note := ""  ## shown under the board when the reach is unread (e.g. Beat fails here)
 var muster := Vector2i.ZERO  ## the party's marked cell (an offset), shown only when `mustered`
 var mustered := false
@@ -79,7 +81,8 @@ func _draw() -> void:
 			if live and not values.has(k):
 				draw_string(font, r.position + Vector2(3, r.size.y - 4), "—", HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color("#9aa3b5"))
 			if taken.has(k):
-				draw_circle(r.get_center(), r.size.x * 0.14, GOLD)
+				var mine := me != "" and String(taken[k].get("wallet", "")) == me
+				draw_circle(r.get_center(), r.size.x * 0.18, ICE if mine else THEIRS)
 	# The centre cell: the QING's own (its Compliment words).
 	draw_rect(_rect(0, 0).grow(-3), GOLD, false, 2.0)
 	draw_string(font, _rect(0, 0).position + Vector2(4, fs + 2), "◆", HORIZONTAL_ALIGNMENT_LEFT, -1, fs, GOLD)

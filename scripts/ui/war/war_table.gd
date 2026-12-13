@@ -9,7 +9,7 @@ extends PanelContainer
 ##   left   YOUR SHEET: reach (Yeo), roll (Su's Charge now, its kind and ceiling: Fomalhaute on your LAU), stake (your
 ##          Hypobar here after a Su: what a take banks), loot (Dione VITUS), renown (Deimos), the wagon's wheels.
 ##          Each from a simulation from your wallet at a block; unread is "—".
-##   middle the board: the 9 × 9 cells round the centre, your reach; pick a cell.
+##   middle the board: the 17 × 17 cells round the centre, your reach; pick a cell.
 ##   right  THE ROLL at that cell against an empty cell (every cell at launch) or a cell a player here took first with
 ##          their bars now (a what-if, named as one); then the raid (WAR.Faa) and your keep's name (GWAT).
 ## Opened from the World plinth (CoreActions.open_world) and `--war` in screenshot.gd.
@@ -34,6 +34,7 @@ var _head: Label
 var _badge: Label
 var _foot: Label
 var _code_btn: Button
+var _claim_btn: Button  ## WP 30.5: Claim ×N empty cells in one signature (ClaimBatch)
 var _raid_btn: Button
 var _next_btn: Button
 var _raid_pos := -1  ## the ladder place a raid aims at (WorldMoves.next_target)
@@ -79,7 +80,7 @@ static func open(host: Node, p_territory: Dictionary, p_state: TerritoryState = 
 
 
 ## WP 29.1: pick the cell named by Code's two arguments (a lost cell's "Win it back", a cell you stand on); a cell off
-## this QING's 9 × 9 board leaves the pick as it was. → true when picked.
+## this QING's 17 × 17 board leaves the pick as it was. → true when picked.
 func focus_args(lat: String, lon: String) -> bool:
 	var lat_w := BigInt.word_to_signed_hex(String(territory.get("lat_word", "")))
 	var lon_w := BigInt.word_to_signed_hex(String(territory.get("lon_word", "")))
@@ -186,6 +187,11 @@ func _init() -> void:
 	_code_btn.disabled = true
 	_code_btn.pressed.connect(_do_code)
 	bottom.add_child(_code_btn)
+	_claim_btn = Button.new()
+	_claim_btn.text = "Claim ×N (disabled)"
+	_claim_btn.disabled = true
+	_claim_btn.pressed.connect(_do_claim)
+	bottom.add_child(_claim_btn)
 	_raid_btn = Button.new()
 	_raid_btn.text = "Raid (disabled)"
 	_raid_btn.disabled = true
@@ -428,6 +434,7 @@ func _read_cells(yue: String) -> void:
 	board.live = cells.ok
 	board.values = cells.cells
 	board.taken = cells.captures
+	board.me = String(Session.wallet).to_lower()
 	board.queue_redraw()
 	_badge.text = ("LIVE%s · %s · read at block %d" % [" · ENTROPY WORLD, NOT MARIA'S" if World.flavour == WorldFlavour.ENTROPY else "",
 		String(territory.get("name", "—")), cells.block]) if cells.ok \
@@ -553,6 +560,9 @@ func _fill_stake() -> void:
 			var id := String(a["id"])
 			b.pressed.connect(func(): _open_fix(id))
 			row.add_child(b)
+	var cp := _claim_plan()  # WP 30.5: what Claim ×N would take now
+	if not cp.is_empty():
+		_text(_sheet, ClaimBatch.offer_line(cp.size()), GOOD)
 
 
 ## WP 28.6: a stake fix, opened preset. Fomalhaute → your LAU; this QING's token → your LAU after token_check (its Eris read:
@@ -638,6 +648,7 @@ func _fill_roll() -> void:
 			var rush := LandRush.board(WorldClaims.rows(), cells.block)
 			_text(_roll, "LAND RUSH · " + (LandRush.standing_line(LandRush.standing(rush, String(Session.wallet))) if String(Session.wallet) != ""
 				else LandRush.season_line(rush)), GOLD)
+			_text(_roll, _board_key(), MUTED)
 		if cells.claims_note != "":
 			_text(_roll, cells.claims_note, MUTED)
 	if unread_cell:
@@ -733,6 +744,16 @@ func _fill_buttons() -> void:
 	_code_btn.text = ("Code (%+d, %+d)" % [_cell.x, _cell.y]) if bool(g["ok"]) else "Code (disabled)"
 	_code_btn.disabled = not can
 	_code_btn.tooltip_text = why
+	# WP 30.5: Claim ×N: the same gates as Code, not at a keep (its plain Beat reverts, so the reach is unread), a roll that is
+	# not 0, and at least one empty cell in reach
+	var plan := _claim_plan()
+	var ccan := can and not _is_keep() and not plan.is_empty() and _su_ok() and WorldRules.charge_kind(_sv("charge")) != "none"
+	_claim_btn.text = ("Claim ×%d" % plan.size()) if not plan.is_empty() else "Claim ×N"
+	_claim_btn.disabled = not ccan
+	_claim_btn.tooltip_text = ClaimBatch.offer_line(plan.size()) if ccan else (why if not can else (
+		"At a keep, claim one cell at a time: its plain Beat reverts, so your reach is unread." if _is_keep()
+		else ("Your roll this block is 0: a Code would take nothing." if _su_ok() and WorldRules.charge_kind(_sv("charge")) == "none"
+		else ClaimBatch.offer_line(0))))
 	var rg := _raid_gate()
 	var rwhy := String(rg["why"])
 	var rcan := bool(rg["ok"]) and not _busy
@@ -751,6 +772,73 @@ func _fill_buttons() -> void:
 func _say(text: String, col: Color) -> void:
 	_foot.text = text
 	_foot.add_theme_color_override("font_color", col)
+
+
+## WP 30.5: the board's key, and the land held here beyond its ±8 (the claims index: the last take per cell). Pure on reads.
+func _board_key() -> String:
+	var lat_w := BigInt.word_to_signed_hex(String(territory.get("lat_word", "")))
+	var lon_w := BigInt.word_to_signed_hex(String(territory.get("lon_word", "")))
+	var centre := LaunchSmoke.centre_args(String(WorldRules.LAUNCH.get("order", "")), lat_w, lon_w)
+	var last := WorldClaims.latest(WorldClaims.rows(), String(territory.get("address", "")))
+	var off := 0
+	for k in last:
+		if WorldCells.offset_of(centre, String(last[k]["lat"]), String(last[k]["lon"])).is_empty():
+			off += 1
+	return "● ice: yours · ● pink: someone else's · gold: a value banked%s" % (
+		(" · %d cell%s held here beyond this board's ±%d" % [off, "" if off == 1 else "s", WorldRules.BOARD_HALF]) if off > 0 else "")
+
+
+## WP 30.5: the empty cells a claim would take now (ClaimBatch.plan): your reach from Beat, none of yours, the picked cell
+## first. [] while anything is unread.
+func _claim_plan() -> Array:
+	if not _live() or not _beat_ok() or _bv("yeo") == null:
+		return []
+	var mine := {}
+	var me := String(Session.wallet).to_lower()
+	for k in cells.captures:
+		if String(cells.captures[k].get("wallet", "")) == me:
+			mine[k] = true
+	return ClaimBatch.plan(cells.cells, int(WorldRules.reach_on_board(_bv("yeo"))["cells"]), mine, ClaimBatch.MAX, _cell)
+
+
+## WP 30.5: Claim ×N: one Multicall3 batch of Codes at empty cells, checked (ClaimBatch.verify) right before the wallet
+## sees it; Wallet.send simulates, signs, checks the mined tx is this one and reads the receipt; the receipt proves each
+## take (one VITUS mint a Code); the board is re-read.
+func _do_claim() -> void:
+	if _busy or not bool(_gate()["ok"]) or _signer_blocker() != "" or _is_keep():
+		return
+	var plan := _claim_plan()
+	if plan.is_empty():
+		return
+	var world := World.address_of("WORLD")
+	var vitus := World.point("WORLD", "vitus")
+	var lat_w := BigInt.word_to_signed_hex(String(territory.get("lat_word", "")))
+	var lon_w := BigInt.word_to_signed_hex(String(territory.get("lon_word", "")))
+	var centre := LaunchSmoke.centre_args(String(WorldRules.LAUNCH["order"]), lat_w, lon_w)
+	var q := String(territory.get("address", "")).to_lower()
+	var t := ClaimBatch.tx(world, centre, plan, q)
+	var bad := ClaimBatch.verify(String(t.get("to", "")), String(t.get("data", "")), world, centre, q, plan.size())
+	if t.is_empty() or bad != "":
+		_say("Not sent: the claim did not check out (%s). The game's bug, not yours." % bad, BAD)
+		return
+	var label := "Claim ×%d at %s" % [plan.size(), String(territory.get("name", "a QING"))]
+	_busy = true
+	_fill_buttons()
+	_say("Checking %d Codes from your wallet, then your wallet asks you to sign once…" % plan.size(), GOLD)
+	var res: Dictionary = await Wallet.send(label, String(t["to"]), String(t["data"]))
+	_busy = false
+	if not is_instance_valid(self):
+		return
+	if not res.get("ok", false):
+		_say(String(res.get("message", "Not sent.")), BAD)
+		_fill_buttons()
+		return
+	var mined := {"to": String(t["to"]), "from": String(Session.wallet).to_lower(), "input": String(t["data"]), "hash": String(res["hash"])}
+	var v := ClaimBatch.verdict(mined, res["receipt"], world, vitus, plan.size())
+	_say("%s · block %d (tx %s)" % [String(v["words"]), int(res["block"]), String(res["hash"]).left(12)], GOOD if int(v["taken"]) > 0 else GOLD)
+	Alerts.land_poll_soon()
+	Session.refresh()
+	await _read_cells(String(Session.player.yue) if Session.player != null else "")
 
 
 ## A take at the picked cell: Wallet.send simulates from your wallet, signs, waits for the receipt and checks the mined tx

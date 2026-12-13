@@ -1317,6 +1317,9 @@ Phase 28 gave WORLD a board; nothing moved on it that a player could feel. Ours 
 - **30.4 The indexes kept, never read half-way** [x] (2026-12-13, LEARNINGS §182): the claims and raid indexes on disk between
   launches (143 s → 11 s at 279 takes); no news and no crown from a partial read. *Gives:* a board and alerts that are right
   from the first minute. S.
+- **30.5 Claim ×N and the 17 × 17 board** [x] (2026-12-13, LEARNINGS §183): up to 12 empty cells in one signature (`ClaimBatch`);
+  the board grows to ±8 with yours and others' cells told apart and the land beyond counted. *Gives:* a human can keep pace
+  with a script, and see the whole fight. M.
 
 ## 6. Verification
 

@@ -3,7 +3,7 @@ extends RefCounted
 ## WORLD's cells round a QING, read from the chain (Phase 14.3, LEARNINGS §81). Only with a WORLD that World watch has
 ## verified as wired (World.address_of("WORLD")); before launch nothing here runs and the war table stays PREVIEW.
 ## One Multicall3 call at one block reads:
-##   Bun(lat, lon, QING) for the 9 × 9 board (the cell's value; 0 = never taken),
+##   Bun(lat, lon, QING) for the 17 × 17 board (the cell's value; 0 = never taken),
 ##   Buzz(lat, coder, QING) for each board latitude (your creator credit there; the coder is your YUE for Maria's WORLD,
 ##   your wallet for Entropy World: WorldFlavour.coder, WP 14.7),
 ##   Tail(QING, 1 … LADDER_MAX) (the creator ladder a raid aims at; 0 = no creator at that place). Positions count from 1

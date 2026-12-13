@@ -10,7 +10,7 @@ extends Node3D
 ## - The plinth behind the Room opens the range preview.
 ## - The range square is the viewer's own (±Yeo from their Beat here), so it
 ##   is an overlay shown only when they ask for it, like the HUD.
-## - The board in the world (WP 14.6, LEARNINGS §81): once World watch verifies a wired WORLD, the 9 × 9 cells round the
+## - The board in the world (WP 14.6, LEARNINGS §81): once World watch verifies a wired WORLD, the 17 × 17 cells round the
 ##   centre are read (WorldCells, territory state only: no YUE, so no viewer's credit) and every cell WORLD holds a value
 ##   for stands a pillar: a lit hairline rod, its height log-scaled from the banked Hypobar (Bun), a gold ring at its foot
 ##   where a take is confirmed by its receipt. A cell read as 0 or not read stands nothing. GWAT keeps stand as bone
@@ -22,7 +22,7 @@ extends Node3D
 ##   proved (Alerts.land_events). `cell_near` finds the pillar you stand on (WP 29.3): Use there opens the war table on it.
 
 const CELL := 3.0
-const EXTENT := 21.0
+const EXTENT := 25.5  ## ±8 cells of 3 m and half a cell (WP 30.5: the 17 × 17 board)
 const PLINTH_AT := Vector3(0.0, 0.0, -11.5)
 const PLINTH_H := 2.4
 const PILLAR_MAX := 14.0

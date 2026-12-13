@@ -19,7 +19,8 @@ extends RefCounted
 ## Charge is the dice: modExp(QI, MAI, Fomalhaute on your LAU), so a roll in [0, Fomalhaute) that changes every block;
 ## exactly 1 when you hold none of this QING's token on your LAU; 0 without Fomalhaute on the LAU (LEARNINGS §4).
 
-const BOARD_HALF := 4  ## the war table shows the 9 × 9 cells round the centre
+const BOARD_HALF := 8  ## the war table shows the 17 × 17 cells round the centre (WP 30.5: was 9 × 9; a real town's land
+## reached ±7 by 2026-12-13: 167 cells at Zürich QING in a diamond round its centre)
 ## The launch-day answers (tools/world_launch_smoke.gd, LaunchSmoke), set by hand once a person has read a run, with its
 ## block. "" = not settled: order "" means Code(lon_word, lat_word), the order CoreActions.code_call has always used.
 ## Set 2026-12-13 from the smoke's run against Entropy World (eWORLD 0xa2f3…aa9e, pinned in assets/data/world_launch.json),

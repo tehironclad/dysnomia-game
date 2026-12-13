@@ -844,7 +844,7 @@ func _crown_poll(head: int) -> void:
 	land_crowned.emit(c)
 
 
-## A take's board offset at its QING ({di, dj}; {} when the QING is unknown or the cell is off its 9 × 9 board).
+## A take's board offset at its QING ({di, dj}; {} when the QING is unknown or the cell is off its 17 × 17 board).
 static func land_offset(qing: String, lat: String, lon: String) -> Dictionary:
 	var t: Dictionary = Registry.get_territory(qing)
 	if t.is_empty() or String(t.get("lat_word", "")) == "":

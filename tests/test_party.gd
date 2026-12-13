@@ -114,7 +114,7 @@ func test_the_party_mark() -> void:
 	eq(body["party"]["mark"], {"di": 1, "dj": -2, "by": A}, "every member is told the mark")
 	var pt := NetParty.clean(body)
 	eq(pt["mark"], {"di": 1, "dj": -2, "by": A}, "the client keeps it")
-	eq(NetParty.mark_of({"di": 5, "dj": 0}), {}, "off the board")
+	eq(NetParty.mark_of({"di": NetParty.MARK_HALF + 1, "dj": 0}), {}, "off the board")
 	eq(NetParty.mark_of({"di": 0.5, "dj": 0}), {}, "not a cell")
 	eq(NetParty.mark_of({"di": "1", "dj": 0}), {}, "not a number")
 	eq(bk.mark(C, {"di": 0, "dj": 0}, 13.0), [], "a stranger marks nothing")

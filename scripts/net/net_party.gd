@@ -10,7 +10,7 @@ extends RefCounted
 ## Guests have no party (a party is between wallets the server has proved). Names are what the players' games claimed;
 ## clients show the chain's name for each wallet (LauNames), as everywhere.
 ## Nothing here is a chain fact: a party is company, never a score or a share of anything.
-## The muster (WP 14.5, LEARNINGS §81): a member marks one cell of the war table's 9 × 9 board round the party's QING
+## The muster (WP 14.5, LEARNINGS §81): a member marks one cell of the war table's 17 × 17 board round the party's QING
 ## (an offset from its centre, |di|, |dj| ≤ MARK_HALF) as the party's target; the server keeps one mark per party and
 ## tells every member. Coordination only: a mark is a word between friends, never a claim, an owner or a chain fact
 ## (a cell's only holder is the last Code's receipt). A new mark replaces the old; "clear" drops it; it ends with the party.
@@ -50,7 +50,7 @@ const S_PARTY := 122
 const FEATURES := ["party", "muster", "siege", "pull", "errand"]
 const SIZES := {C_PARTY_LEAVE: 32, C_PARTY_MARK: 64, C_PARTY_TURN: 128, C_PARTY_FINDS: 384, C_PARTY_ERRAND: 48}
 const TURNS_MAX := 12      ## reported turns kept per siege (2 × MAX turns, with room for a few out of turn)
-const MARK_HALF := 4       ## the war table's board: 9 × 9 cells round the QING's centre (WorldRules.BOARD_HALF)
+const MARK_HALF := 8       ## the war table's board: 17 × 17 cells round the QING's centre (WorldRules.BOARD_HALF)
 
 const MAX := 3             ## her 3-Kid Coop
 const WINDOW_S := 90.0     ## arrivals this close to a party's first count as together

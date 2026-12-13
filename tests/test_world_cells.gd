@@ -22,7 +22,7 @@ func test_offsets() -> void:
 	var c := ["-0x10", "0x20"]
 	eq(WorldCells.cell_args(c, 2, -1), ["-0xe", "0x1f"], "a cell's arguments")
 	eq(WorldCells.offset_of(c, "-14", "31"), {"di": 2, "dj": -1}, "decimal strings from the site's index")
-	eq(WorldCells.offset_of(c, "-16", "40"), {}, "off the board")
+	eq(WorldCells.offset_of(c, "-16", "%d" % (32 + WorldRules.BOARD_HALF + 1)), {}, "off the board")
 
 
 func test_capture_in() -> void:
@@ -45,21 +45,24 @@ func _word(n: int) -> Dictionary:
 func test_calls_and_take() -> void:
 	var c := ["0x10", "0x20"]
 	var calls := WorldCells.calls_for(WORLD, Q, c, YUE)
-	eq(calls.size(), 81 + 9 + WorldCells.LADDER_MAX, "Bun ×81, Buzz ×9, Tail ×32")
+	var side := 2 * WorldRules.BOARD_HALF + 1
+	eq(calls.size(), side * side + side + WorldCells.LADDER_MAX, "Bun ×289, Buzz ×17, Tail ×32")
+	var h := WorldRules.BOARD_HALF
+	var cells_n := side * side
 	var res: Array = []
-	for i in 81:
+	for i in cells_n:
 		res.append(_word(i))
-	for i in 9:
+	for i in side:
 		res.append(_word(100 + i))
 	for i in WorldCells.LADDER_MAX:
 		res.append(_word(7 if i < 3 else 0) if i != 1 else _word(0))
-	res[40] = {"ok": false, "data": ""}  # the centre's read failed
+	res[cells_n / 2] = {"ok": false, "data": ""}  # the centre's read failed
 	var w := WorldCells.new()
 	w.take(res, true)
-	eq(BigInt.to_int(w.cells[WorldCells.key(-4, -4)]), 0, "the first cell")
+	eq(BigInt.to_int(w.cells[WorldCells.key(-h, -h)]), 0, "the first cell")
 	eq(w.cells.has(WorldCells.key(0, 0)), false, "a failed read stays unread")
-	eq(BigInt.to_int(w.cells[WorldCells.key(4, 4)]), 80, "the last cell")
-	eq(BigInt.to_int(w.credit[0]), 104, "your credit at the centre's latitude")
+	eq(BigInt.to_int(w.cells[WorldCells.key(h, h)]), cells_n - 1, "the last cell")
+	eq(BigInt.to_int(w.credit[0]), 100 + h, "your credit at the centre's latitude")
 	eq(w.ladder.size(), WorldCells.LADDER_MAX, "the ladder")
 	eq(w.creators(), 2, "places 0 and 2 hold creators; 1 is another QING's coder")
 	var g := WorldCells.new()

@@ -44,8 +44,9 @@ func test_no_roll_no_reach_and_unread() -> void:
 	check(String(z["fixes"][0]).contains("Fomalhaute on your LAU"))
 	var c := WorldStake.summary(cells, _n(0), _n(5), _n(10), true)
 	eq([c["reach"], c["in_reach"]], [0, 1], "reach 0: the centre cell only")
-	var big := WorldStake.summary(cells, _n(9), _n(5), _n(10), true)
-	eq([big["reach"], big["beyond"], big["in_reach"]], [4, true, 81], "a reach past the board counts the board")
+	var h := WorldRules.BOARD_HALF
+	var big := WorldStake.summary(_board(h, 0), _n(h + 5), _n(5), _n(10), true)
+	eq([big["reach"], big["beyond"], big["in_reach"]], [h, true, (2 * h + 1) * (2 * h + 1)], "a reach past the board counts the board")
 	var gap := _board(1, 0, {"0,0": null})
 	gap.erase("1,1")
 	var u := WorldStake.summary(gap, _n(1), _n(1), _n(10), true)

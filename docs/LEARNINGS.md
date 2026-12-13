@@ -6204,3 +6204,25 @@ Source: entropy-ai-pulse branch `claude/world-launch-kit` (a80c520, 12 Dec 2026,
   `LandRushRead` returns no crowns from a partial read and reads a partial board again in ~10 s.
 - **Checked:** `tests/test_index_cache.gd` (2); two timed runs of `tools/live_world_goal.gd`, which now reads the whole index
   before printing and prints the closed seasons' crowns.
+
+## 183. Claim ×N and the 17 × 17 board (2026-12-13, WP 30.5)
+
+- **Why:** the rival "⽍" took 167 cells at Zürich QING with 253 single Codes in about an hour (blocks 28,297,062–409), a
+  script's pace; in the game a take was one click and one signature. Their land spread in a diamond to ±7 cells round
+  Zürich's centre, past the war table's 9 × 9 board, so most of it was invisible in the game.
+- **The board:** `WorldRules.BOARD_HALF` 4 → 8 (17 × 17 = 289 cells; `NetParty.MARK_HALF` 8 for the muster; the lattice's
+  `EXTENT` 25.5 m). One board read is 289 Bun + 17 Buzz + 32 Tail in one Multicall3 run (its chunk is 300 calls). The war board
+  colours a proven take's dot by holder: ice yours, pink anyone else's (`WarBoard.me`); `_board_key` says so and counts the cells
+  held in this QING beyond ±8 (the claims index's last take per cell). Live at Zürich (block 28,300,295): the rival's diamond in
+  pink, "HELD BY ⽍ · the last take, block 28,297,400", "KING OF THE HILL · 0xde4f…1f69 · the last take on 167 cells here".
+- **Claim ×N (`ClaimBatch`, pure):** up to `MAX` 12 Codes in one Multicall3 aggregate3 (allowFailure false, nothing else; the
+  Stoke envelope), **empty cells only**: the roll changes every block, so a held cell the simulation's block would take may not
+  fall in the mined block, and a batch with a part take proves none (WorldClaims). Any roll ≥ 1 takes an empty cell: the batch is
+  taken whole, or (roll 0) not at all. Gas measured: a Code alone ≈ 2.67M, ≈ 2.2M each in a batch (the owner's 9-Code batches:
+  19.9M, 20.3M) against a 45M block, so 12 ≈ 26.4M. `plan` (in reach, read as 0, not yours, the picked cell first, then nearest
+  the centre), `tx`, `verify` (Multicall3, WORLD, Code, this QING, distinct cells on the board, allowFailure false, n) right
+  before the wallet, `offer_line`, `verdict` (the receipt's VITUS mints through `WorldClaims.take_rows`). The war table's
+  "Claim ×N" (not at a keep: its plain Beat reverts, so the reach is unread; not on a roll of 0) and its line under YOUR STAKE
+  HERE. Live at Zürich from the owner's wallet: 122 empty cells in reach, "Claim ×12".
+- **Checked:** `tests/test_claim_batch.gd` (3), the board-size tests rewritten in terms of `BOARD_HALF`; renders of Zürich's war
+  table and its lattice (167 pillars, the seat crown "held by ⽍").

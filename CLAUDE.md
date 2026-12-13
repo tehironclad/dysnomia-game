@@ -850,6 +850,8 @@
   Raid records (WP 30.3, §181): eWAR's `Taan(QING, place)` = the mark; `Faa` simulated from the wallet = your roll this block;
   `RaidLog.holder`/`verdict`/`record_line` on the war table (strike only ABOVE the mark).
   `IndexCache` (WP 30.4, §182): the claims and raid indexes kept in `user://cache/index/`; a partial index announces nothing and names no crown.
+  Claim ×N (WP 30.5, §183): `ClaimBatch` (≤ 12 Codes at EMPTY cells in one Multicall3 batch; `verify` before the wallet; the receipt's
+  mints prove each); the board is 17 × 17 (`WorldRules.BOARD_HALF` 8), ice = yours, pink = others'.
   14.6: `WorldLattice` stands pillars for cells WORLD holds (read with no YUE: territory state) and GWAT bone keeps; the
   siege (`Siege`, `SiegePanel`; `NetParty.C_PARTY_TURN` 64, feature "siege": tx hashes only, each turn proven by this
   machine's read of the tx + receipt). Shots `--view=lattice --world-board`, `--open=war --siege=2`.
