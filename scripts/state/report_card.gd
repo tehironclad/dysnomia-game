@@ -45,9 +45,9 @@ static func iris(ladder: Array, basins: Dictionary, colours: Dictionary) -> Arra
 		"how": "%d of %d, read from the chain" % [done, total] if lv != null else "— (the chain has not said)"})
 	for b in BasinGame.BASINS:
 		var k: Dictionary = basins.get(int(b["n"]), {})
-		out.append({"id": "basin_%d" % int(b["n"]), "title": "Her basin %s · %s" % [String(b["name"]).capitalize(), b["test"]],
+		out.append({"id": "basin_%d" % int(b["n"]), "title": "Basin %s · %s" % [String(b["name"]).capitalize(), b["test"]],
 			"passed": not k.is_empty(),
-			"how": ("her item #%d · a paid run, block %d" % [int(k["item"]), int(k["block"])]) if not k.is_empty()
+			"how": ("the item #%d · a paid run, block %d" % [int(k["item"]), int(k["block"])]) if not k.is_empty()
 				else "not yet: a paid run over the mark at its cabinet"})
 	out.append({"id": "colours", "title": "The Seven Colours", "passed": not colours.is_empty(),
 		"how": ("all seven rooms, in %d moves" % int(colours["moves"])) if not colours.is_empty()

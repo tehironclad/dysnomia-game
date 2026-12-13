@@ -1,12 +1,17 @@
 {
- "generatedAt": "2026-12-07T01:51:13.160Z",
- "block": 28243323,
- "count": 57,
+ "generatedAt": "2026-12-10T06:25:11.692Z",
+ "block": 28269837,
+ "count": 58,
  "players": [
+  {
+   "yue": "0xffe06e9b304f7fd1e873d8e272ddb77a2e239654",
+   "wallet": "0x4222cb19c1cac0301816389bb192202e192014dd",
+   "last": 28262634
+  },
   {
    "yue": "0x4b6133121ca87d9bed75e00ed994947b08bde6c2",
    "wallet": "0x1f97b6e05e6a3ea09c114df4b11cabd7eba56436",
-   "last": 28243263
+   "last": 28251856
   },
   {
    "yue": "0x52e4d10808fefe5c7cda3f493ca1d9b8059df2c4",

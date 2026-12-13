@@ -29,6 +29,7 @@ var seats: Array = []  ## [{avatar, label, stool, design, state, key, need}] in 
 ## Wound by your Beat holdings (LEARNINGS §65, ReactorMoves.SINGERS): a singer whose holding fails sits still and silent;
 ## the Judge is always wound. Personal: it shows the viewer's own holdings, as read (CourtDesk / void_place).
 var wound := [true, true, true, true, true]
+var _pulse := [0.0, 0.0, 0.0, 0.0, 0.0]  ## WP 26.5: a dancer struck this bear's note: it bobs and winds
 var _chorus := 0.0  ## a confirmed Beat: every wound bear sings at once, keys spinning (celebrate())
 var speaker := 0
 var _t := 0.0
@@ -87,7 +88,7 @@ func build(quiet: bool = false) -> void:
 	edge.material_override = em
 	add_child(edge)
 	var title := Label3D.new()
-	title.text = "THE AUNCIENT COURT\nher five clockwork stuffed bears"
+	title.text = "THE AUNCIENT COURT\nfive clockwork stuffed bears"
 	title.font = DeepFieldTheme.display_font()
 	title.font_size = 40
 	title.pixel_size = 0.009
@@ -206,6 +207,12 @@ func set_wound(i: int, verdict: String, detail: String) -> void:
 		need.modulate = Color("#ffb070")
 
 
+## WP 26.5: a dancer struck bear `i`'s note on the Court's floor (CourtFloor): it bobs, its stool flares, its key spins.
+func strike(i: int) -> void:
+	if i >= 0 and i < _pulse.size():
+		_pulse[i] = 1.0
+
+
 ## A confirmed Beat: the whole Court sings for a few seconds.
 func celebrate() -> void:
 	_chorus = 5.0
@@ -220,10 +227,15 @@ func _process(delta: float) -> void:
 	for i in seats.size():
 		var s: Dictionary = seats[i]
 		var on: bool = wound[i]
-		(s["stool"] as StandardMaterial3D).emission_energy_multiplier = (1.4 if i == speaker or _chorus > 0.0 else 0.25) if on else 0.06
+		var p: float = _pulse[i]
+		_pulse[i] = maxf(0.0, p - delta * 3.0)
+		(s["stool"] as StandardMaterial3D).emission_energy_multiplier = ((1.4 if i == speaker or _chorus > 0.0 else 0.25) if on else 0.06) + 3.0 * p
+		var av: Node3D = s.get("avatar")
+		if av:
+			av.scale = Vector3.ONE * (1.0 + 0.07 * sin(p * PI))  # a struck note: the bear bobs
 		var k: Node3D = s.get("key")
-		if k and is_instance_valid(k) and on:
-			k.rotation.z += delta * (9.0 if _chorus > 0.0 else (2.4 if i == speaker else 0.6))  # the clockwork winds; faster while it speaks
+		if k and is_instance_valid(k) and (on or p > 0.0):
+			k.rotation.z += delta * (9.0 if _chorus > 0.0 or p > 0.0 else (2.4 if i == speaker else 0.6))  # the clockwork winds; faster while it speaks
 	_fill_hum()
 
 

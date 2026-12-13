@@ -62,7 +62,7 @@ func test_the_lake_on_the_season() -> void:
 	check(c[0] > 20 and c[1] > 5 and c[2] > 3 and c[4] > 0, "plants, herbivores, carnivores and ooze in the land %s" % [c])
 	eq(CedarBog.counts([1000.0, 1000.0, 1000.0, 0.0, -5.0]), [80, 32, 16, 0, 0], "capped, never negative")
 	check(CedarBog.describe({}).contains("—"), "an unread lake says so")
-	check(CedarBog.describe(m).contains("her GASP IV model"), "labelled as her model")
+	check(CedarBog.describe(m).contains("the GASP IV model"), "labelled as her model")
 
 
 func test_meadows_and_stages() -> void:

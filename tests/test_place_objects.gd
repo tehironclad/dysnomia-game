@@ -4,7 +4,7 @@ extends TestCase
 
 const PLACES := ["arcade", "pub", "hall", "void", "post"]
 ## Facts each place answers itself (place_fact); every other fact key is PlaceSearch's.
-const OWN_FACTS := ["queue", "windows", "lamps", "tally"]
+const OWN_FACTS := ["queue", "windows", "lamps", "tally", "boxes", "till"]
 
 
 func test_every_thing_is_well_formed() -> void:
@@ -50,6 +50,9 @@ func test_words_find_the_right_thing() -> void:
 	eq(hv["verb"], "look_at")
 	eq(PlaceObjects.resolve("arcade", String(hv["noun"])), "card_table")
 	eq(PlaceObjects.resolve("post", String(HerVerbs.parse("> read the tally")["noun"])), "tally")
+	eq(PlaceObjects.resolve("post", String(HerVerbs.parse("> open my box")["noun"]).trim_prefix("my ")), "boxes", "WP 20.10")
+	eq(PlaceObjects.action("post", "boxes", "open"), {"kind": "act", "key": "box"})
+	eq(PlaceObjects.resolve("post", "till"), "till")
 
 
 func test_what_a_verb_does() -> void:

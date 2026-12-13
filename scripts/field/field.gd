@@ -98,7 +98,7 @@ func _ready() -> void:
 		_refresh_results()
 		_apply_colors())
 	Inspector.register(self, "The Field",
-		"Each point is a QING at its HECKE.Compliment(Waat) coordinates, projected as the Entropy site does (lon = w0 mod 360e6 / 1e6 − 180, lat = w1 mod 180e6 / 1e6 − 90). The projection is a modular hash: nearness on this globe means nothing on chain.\nColour: organism (the kingdom of her pair; OrganismClass), development tier, laminate, age (founding block) or heat (log Entropy). Show: her four red foil organisms (her other 14 are stock), or the QINGs with a cover charge. The list ranks by development (the Hypobar total); Maria ranks no territories. A warm halo is a developed QING (tier from the Hypobar total in the development snapshot, block %d); an ice ring is yours (founded by your wallet, or your bars there); the white ring is where you are.\nUnder each dot, its organism's die (Phase 11): her package for its numbers, the first of her 18 tally-stick primes dividing its Entropy (else ORIGO), drawn as the site draws the die she describes, tinted by its laminate (her gold, copper-rose, or RED FOIL for a platinum package; the rotor/stator rule is the site's). A QING's own plate, with its four kingdoms on its banks (which kingdom on which bank is ours), is on its card. The Organism list filters by her catalogue." % DevelopmentSnapshot.shipped_block())
+		"Each point is a QING at its HECKE.Compliment(Waat) coordinates, projected as the Entropy site does (lon = w0 mod 360e6 / 1e6 − 180, lat = w1 mod 180e6 / 1e6 − 90). The projection is a modular hash: nearness on this globe means nothing on chain.\nColour: organism (the kingdom of the pair; OrganismClass), development tier, laminate, age (founding block) or heat (log Entropy). Show: the four red foil organisms (the other 14 are stock), or the QINGs with a cover charge. The list ranks by development (the Hypobar total); Maria ranks no territories. A warm halo is a developed QING (tier from the Hypobar total in the development snapshot, block %d); an ice ring is yours (founded by your wallet, or your bars there); the white ring is where you are.\nUnder each dot, its organism's die (Phase 11): the package for its numbers, the first of the 18 tally-stick primes dividing its Entropy (else ORIGO), drawn as the site draws the die Maria describes, tinted by its laminate (the gold, copper-rose, or RED FOIL for a platinum package; the rotor/stator rule is the site's). A QING's own plate, with its four kingdoms on its banks (which kingdom on which bank is ours), is on its card. The Organism list filters by the catalogue." % DevelopmentSnapshot.shipped_block())
 
 
 func _load_rows() -> void:
@@ -499,7 +499,7 @@ func _build_ui() -> void:
 	orow.add_child(_inline("Organism"))
 	_org_pick = OptionButton.new()
 	_org_pick.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_org_pick.tooltip_text = "Her organism: the first of her 18 tally-stick primes (2 … 61) that divides the QING's Entropy, else ORIGO, the bare die (QfnPackage, as the site files it)."
+	_org_pick.tooltip_text = "Organism: the first of the 18 tally-stick primes (2 … 61) that divides the QING's Entropy, else ORIGO, the bare die (QfnPackage, as the site files it)."
 	_fill_organisms()
 	_org_pick.item_selected.connect(func(ix):
 		var kk := int(_org_pick.get_item_metadata(ix))
@@ -550,7 +550,7 @@ func _build_ui() -> void:
 		var b := Button.new()
 		b.text = m[0]
 		if m[1] == ColorMode.FURNACE:
-			b.tooltip_text = "Her furnaces: what a Su adds to your Hypobar at each QING (Ω = Fornax held there ÷ its Entropy), read at one block."
+			b.tooltip_text = "Furnaces: what a Su adds to your Hypobar at each QING (Ω = Fornax held there ÷ its Entropy), read at one block."
 		b.pressed.connect(func(): set_color_mode(m[1]))
 		modes.add_child(b)
 	if first_hour:
@@ -884,7 +884,7 @@ func _filter_note() -> String:
 	if filters.has("mine"):
 		parts.append("Mine: founded by %s, or bars at block %d." % [AccessGates.short(Session.wallet), Session.bars_block] if Session.bars_block > 0 else "Mine: founded by your wallet (your bars: checking…).")
 	if filters.has("organism"):
-		parts.append("Organism: %s, the first of her 18 primes dividing the QING's Entropy (QfnPackage)." % FieldIndex.organism_name(int(filters["organism"])))
+		parts.append("Organism: %s, the first of the 18 primes dividing the QING's Entropy (QfnPackage)." % FieldIndex.organism_name(int(filters["organism"])))
 	if filters.has("fair") or filters.has("min_tier"):
 		parts.append("Development: snapshot block %d; QINGs founded later show —." % DevelopmentSnapshot.shipped_block())
 	return "\n".join(parts)

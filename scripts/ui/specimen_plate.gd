@@ -239,7 +239,7 @@ static func quarters_line(k) -> String:
 		return "—"
 	var parts: PackedStringArray = []
 	for q in n.quarters:
-		parts.append("%s %s%s" % [q.sigil, String(q.form.name) if q.form is Dictionary else "—", " (her pair)" if q.get("by") == "pair" else ""])
+		parts.append("%s %s%s" % [q.sigil, String(q.form.name) if q.form is Dictionary else "—", " (the pair)" if q.get("by") == "pair" else ""])
 	return " · ".join(parts)
 
 
@@ -252,26 +252,26 @@ static func how(k, subject: String, number: String) -> String:
 	var d: Dictionary = n.d
 	var pkg: Dictionary = d.pkg
 	var kk := int(pkg.get("k", 0))
-	var org := ("%s %s, %s (her organism: %s; the first of her 18 tally-stick primes to divide %s is p = %d%s)" % [
+	var org := ("%s %s, %s (the organism: %s; the first of the 18 tally-stick primes to divide %s is p = %d%s)" % [
 		d.id, pkg.name, pkg.what, Qingdom.ORGANISMS[kk][0], number, int(pkg.p), ", a RED FOIL prime" if pkg.get("foil", false) else ""]) if kk \
-		else "ORIGO, the bare die (none of her 18 primes 2…61 divides %s)" % number
+		else "ORIGO, the bare die (none of the 18 primes 2…61 divides %s)" % number
 	var lam := "—" if not d.get("measured", true) else String(QfnPackage.LAMINATE.get(String(d.material), "—"))
 	var qs: PackedStringArray = []
 	for q in n.quarters:
 		var f = q.form
 		qs.append("%s %s %s · %s%s" % [String(q.side).capitalize(), q.sigil, Qingdom.KINGDOMS[q.kingdom].name,
-			("%s %s" % [f.id, f.name]) if f is Dictionary else "—", " (her pair)" if q.get("by") == "pair" else ""])
+			("%s %s" % [f.id, f.name]) if f is Dictionary else "—", " (the pair)" if q.get("by") == "pair" else ""])
 	var pr = n.get("pair")
-	var pair_line := ("Hers: her pair. She pairs %s %s with her segment %s %s (her QFN-44 canon: organism QFN-k, segment QFN-SEG-k; guardian %s, Ogham %s, tier %d), so the %s quarter takes it.\n" % [
+	var pair_line := ("From Maria's work: the pair. Maria pairs %s %s with the segment %s %s (the QFN-44 canon: organism QFN-k, segment QFN-SEG-k; guardian %s, Ogham %s, tier %d), so the %s quarter takes it.\n" % [
 		pr.organism, pkg.name, pr.segment.id, pr.segment.name, pr.guardian, pr.ogham_name, int(pr.tier), String(pr.side)]) if pr is Dictionary else ""
-	return ("%s as her specimen plate: %s. Laminate: %s.\n" +
-		"Hers (ported from the site's lib/qfn.js svg(), drawn after her body proof, HASP proof and Basel atlas): the QFN-16 body, the " +
-		"sixteen pads in her bank colours and pin order, the gold bond wires bent by her FET Verlet discharge, the tie-bars, the pin-1 dot, " +
-		"the slug PACKAGE YU on the die paddle in her foil sweep, the RED FOIL rim, her colours (night book or paper proof), the organisms " +
-		"and the dies she describes (vol. I pp. 9–10).\n" +
+	return ("%s as the specimen plate: %s. Laminate: %s.\n" +
+		"Hers (ported from the site's lib/qfn.js svg(), drawn after the body proof, HASP proof and Basel atlas): the QFN-16 body, the " +
+		"sixteen pads in the bank colours and pin order, the gold bond wires bent by the FET Verlet discharge, the tie-bars, the pin-1 dot, " +
+		"the slug PACKAGE YU on the die paddle in the foil sweep, the RED FOIL rim, the colours (night book or paper proof), the organisms " +
+		"and the dies Maria describes (vol. I pp. 9–10).\n" +
 		"The site's, kept: which number feeds which bank (%s), each pad lit by its number's two low bits (fill 0.22 + 0.26·level; an outline " +
 		"where a bank has no number; the north bank dashed while QING.GWAT() is false), the wires' swing, the laminate rule, and the die " +
-		"motifs drawn after her descriptions.\n" +
+		"motifs drawn after the descriptions.\n" +
 		"%s" +
 		"Ours: which kingdom sits on which bank and each other quarter's form by its number (%s)%s; the kingdom sigils on the banks; the die motif " +
 		"on the paddle where the slug's text would be too small to read (text is never drawn under the type floor).") % [

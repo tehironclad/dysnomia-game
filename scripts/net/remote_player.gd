@@ -296,7 +296,32 @@ func _moiety_tick() -> void:
 	spec_tag.visible = spec_tag.text != ""
 
 
+## WP 20.4: their bear wakes here (the server's "arrive" in this QING): their own figure and notes once TardigradeBook
+## has their design, one plain tone if their registers can't be read, nothing with no LAU (BearWake.plan).
+const WAKE_WAIT_MS := 20000
+var _wake_tonic := -1.0
+var _wake_until := 0
+
+
+func wake(tonic: float) -> void:
+	_wake_tonic = tonic
+	_wake_until = Time.get_ticks_msec() + WAKE_WAIT_MS
+
+
+func _wake_tick() -> void:
+	if _wake_tonic <= 0.0 or not visible:
+		return
+	var st := TardigradeBook.state_of(wallet)
+	var timed_out := Time.get_ticks_msec() > _wake_until
+	if avatar.tardigrade.is_empty() and st != "none" and st != "failed" and not timed_out:
+		return  # still reading
+	var plan := BearWake.plan(avatar.tardigrade, "ok" if not avatar.tardigrade.is_empty() else st)
+	BearFigure.start(avatar, plan, _wake_tonic)
+	_wake_tonic = -1.0
+
+
 func _process(delta: float) -> void:
+	_wake_tick()
 	_moiety_tick()
 	_voice_tick()
 	_voice_t = maxf(0.0, _voice_t - delta)

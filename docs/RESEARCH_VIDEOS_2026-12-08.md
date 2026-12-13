@@ -3,7 +3,9 @@
 This covers her channel 靈脅用: the 19 narrated explainers, translated by the owner with Claude on the web, plus the
 Taiji slides (no. 18) and the Organic QFN blueprint (no. 16). The notes are in
 `entropy-ai-pulse/sources/maria/videos/linghui-notes/` (one file per video; README = the list). Six of them also have longer
-notes in the same folder, from earlier.
+notes in the same folder, from earlier. (As of 2026-12-09 that folder is on entropy-ai-pulse's branch
+`claude/hopeful-franklin-zap3sk`, not yet on main.) The owner's Whisper translations of 16 of these videos, the first
+narration of the slides-only ones, are read in `RESEARCH_WHISPER_2026-12-09.md`.
 
 **How to read them.** Every video is an AI-made explainer ("Gemini Notebook"). Their slides and numbers come from her
 notebook (`entropy-ai-pulse/sources/maria/tsfi2-notebook/`), and the narration around them is hype. So each claim below is

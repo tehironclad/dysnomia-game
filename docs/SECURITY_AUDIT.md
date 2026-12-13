@@ -181,3 +181,69 @@ needs a funded wallet and is on `docs/WALLET_TESTS.md`.
 - The proof never trusts a server or a site: the receipt and the transaction input are read from the chain by the machine
   that shows the score (and by the game server's `FairVerifier`), and an unread input stays "—" (pending), never verified.
 
+
+## Keys to your YUE (WP 20.1, 2026-12-09, LEARNINGS §117)
+
+- The game only ever takes a key back: `CHAN.OptIn(contract, false)`. `Wallet.call_refusal` refuses `CHAN.OptIn` with a
+  true flag (it would let a contract move game tokens out of your YUE), any `OptIn` whose calldata is not exactly
+  selector + address + bool, and `CHAN.TransferYue` (it hands your YUE to another wallet for good). Moving a LAU to a new
+  wallet stays on the site, where its owner can read what it does.
+- The contract to stop comes from CHAN's own logs and `OptedIn` read at one block, never from chat, server or site text.
+  The stop is simulated with `from` = wallet, the mined transaction must equal the request, the receipt must carry CHAN's
+  revoke log from this wallet for that contract, and `OptedIn` is read again before the panel says it is done.
+- Your own wallet's key (it lets you call `CHAN.YueWithdraw` yourself) gets no Stop button: taking it away protects
+  nothing and would only lock you out of your own game-token withdrawals.
+
+## Your LAU's QING (WP 20.13, 2026-12-09, LEARNINGS §118)
+
+- "Found it" sends only `MAP.New(<your current LAU>)`: the LAU is the session's own (CHO.GetUserTokenAddress read from your
+  wallet), never an address from chat, server or site text, and only after the same call simulated cleanly from your wallet
+  at a block. It moves no tokens (gas only); the receipt must carry MAP's own NewQing log naming your LAU, and MAP.New is
+  read again (it must now name the QING) before the panel says it is done.
+
+## Your journal (WP 20.14, 2026-12-09, LEARNINGS §120)
+
+- "Write it" sends only `SHIO.Log(your Soul, your Aura, line)` to your own SHIO (LAU.On() read at a block, never an address
+  from chat, server or site text). It moves nothing (gas only). The line is public for good: the first click says so, the
+  second signs. The receipt must carry your SHIO's LogEvent with exactly those words before the panel says it is written.
+
+## Names you keep on your LAU (WP 20.15, 2026-12-09, LEARNINGS §121)
+
+- "On my LAU…" sends only `LAU.Alias(token, name)` to your own LAU (CHO.GetUserTokenAddress read at a block for the
+  connected wallet; never an address from chat, server or site text), for the token selected in the Swap Hall. It moves
+  nothing of yours (gas only; her contract mints 1 LAU into your LAU). The name is public: the first click says so and
+  simulates from your wallet, the second signs. Done only when the receipt is your wallet's call to your LAU and the name
+  reads back from your LAU at the receipt's block. The game never reads anyone else's aliases (it can't: owner only).
+- Who spoke uses views only (`CHO.GetAddressBySoul`, `CHO.GetUserTokenAddress`); a speaker's wallet is shown, never
+  used as a payee.
+
+
+## The till (WP 20.10, 2026-12-09, LEARNINGS §126)
+
+- "Withdraw" sends only `QING.Withdraw(token, amount)` to the QING you stand in (the territory's own address, never an
+  address from chat, server or site text). It pays its caller, so the payee is always your own wallet. It is offered
+  only for a token whose `Withdraw(token, its whole balance)` simulated cleanly from your wallet at a block. The typed
+  amount is never above the balance read, and is simulated again before you sign.
+- Done only when the receipt carries the QING's own `Withdrawal` for exactly that token and amount with your wallet's
+  Aura, and the token's Transfer from the QING to your wallet. The balance is then read back at the receipt's block.
+- Everyone else sees the till read-only: its Withdrawal logs and its balances. A withdrawer's Soul is named through
+  CHO's views (`SoulBook`), shown and never used as a payee.
+
+## Batches and the stoke (WP 21.2, 2026-12-09, LEARNINGS §134)
+
+- **`Wallet.call_refusal` now looks inside a Multicall3 batch.** Before, it checked only the outer selector, so an
+  approval hidden in an `aggregate3` would have passed. Now:
+  - A batch must be the one canonical encoding of its calls (`Multicall.decode_calls`: decoded, re-encoded and
+    compared byte for byte), so what is checked is what is signed.
+  - Every call inside it gets the same refusals as a call sent alone.
+  - A batch inside a batch is refused.
+  - The game's two batches pass: room lines (`ChatOutbox.encode_batch`) and the stoke.
+- **A stoke** (`Stoke.tx`) is Multicall3 `aggregate3` of `CHEON.Su(this QING)` N times, 1 ≤ N ≤ 25, each with
+  allowFailure false, and nothing else. Nothing in it moves a token or sets an approval.
+  - `Stoke.verify` checks every inner call: target CHEON, exactly `Su(this QING)`, allowFailure false, the count asked
+    for. It runs when the preview is built and again right before the wallet sees it.
+  - `Wallet.send`'s `tx_mismatch` then requires the mined transaction's input to equal the request byte for byte.
+- **The QING is the territory you stand in,** never an address from chat, server or site text. Multicall3 is the
+  constant `Contracts.MULTICALL3`.
+- **Done only when** the receipt is status 1 and the bars are re-read at the receipt's block. The receipt's YUE → wallet
+  transfers, emitted by your own YUE, are counted against N; a count that differs is shown, never hidden.

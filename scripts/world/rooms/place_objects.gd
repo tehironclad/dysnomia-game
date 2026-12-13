@@ -2,7 +2,7 @@ class_name PlaceObjects
 extends RefCounted
 ## The things inside the places (WP 18.4, LEARNINGS §111): her rooms you can search (TSVOS Vol 2 §3.1), carried from the
 ## town (TownObjects, WP 17.2) indoors. Each place lists what it already builds (the arcade's lectern and tables, the
-## pub's bar, the hall's board, the Void's terminal and crank, the post office's window and tally), each with her verb
+## pub's bar, the hall's board, the Void's terminal and crank, the post office's window, tally, boxes and till), each with her verb
 ## mask (HerVerbs) and an EDO-22 step. Pure: the catalogue, what a verb does, and the words for a verb that can't.
 ##
 ## What a verb does is one of:
@@ -62,6 +62,10 @@ const PLACES := {
 			"verbs": {"look_at": "fact:lamps", "read": "fact:lamps", "talk_to": "fact:lamps"}},
 		{"id": "tally", "name": "the tally wall", "nouns": ["tally", "sticks", "wall", "tallies"], "step": 13,
 			"verbs": {"look_at": "fact:tally", "read": "fact:tally", "pick_up": "fact:tally"}},
+		{"id": "boxes", "name": "her 704 boxes", "nouns": ["boxes", "box", "mailbox", "mail", "post", "houdini"], "step": 9,
+			"verbs": {"look_at": "fact:boxes", "read": "fact:boxes", "open": "act:box", "use": "act:box"}},
+		{"id": "till", "name": "the till", "nouns": ["till", "withdrawals", "withdrawal", "takings"], "step": 16,
+			"verbs": {"look_at": "fact:till", "read": "fact:till"}},
 	],
 }
 

@@ -68,7 +68,7 @@ static func open_swap(host: Node, token_key: String, exchanges = null) -> SwapPa
 	sp.prefer = addr
 	center.add_child(sp)
 	host.get_tree().root.add_child(layer)
-	sp.setup("", "her reactors", "")
+	sp.setup("", "the reactors", "")
 	sp.closed.connect(func():
 		layer.queue_free()
 		Session.refresh())

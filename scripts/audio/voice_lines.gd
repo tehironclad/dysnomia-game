@@ -32,8 +32,9 @@ const SUNNY := {
 	"idle_sunflowers": "Sunflowers face the sun. Regulars face the bar.",
 	"idle_pool": "Pool table's free, if you fancy a game.",
 	"idle_quiet": "Quiet night. I like a quiet night.",
+	"idle_beat": "Count the division, not just the beat. Any band teacher will tell you.",
 }
-const IDLE_SUNNY := ["idle_bottles", "idle_taps", "idle_sunflowers", "idle_pool", "idle_quiet"]
+const IDLE_SUNNY := ["idle_bottles", "idle_taps", "idle_sunflowers", "idle_pool", "idle_quiet", "idle_beat"]
 ## The Steward at every Core (ActLoop): subtitles always; recordings in assets/audio/voices/steward/.
 const STEWARD := {
 	"greeting": "Welcome. This land computes itself from its numbers; I keep the ledger of what it asks.",
@@ -47,8 +48,10 @@ const STEWARD := {
 	"idle_numbers": "Every number here names its source. Press H and it tells you.",
 	"idle_towers": "Each tower is a player's bar. The tallest leads.",
 	"idle_block": "Another block. The towers felt it.",
+	"idle_stator": "The stator is the part that stands still. Stationery is the paper. Mind the letter.",
+	"idle_register": "No register holds the whole chain, but one root commits to all of it. The Guide's notes show this block's.",
 }
-const IDLE_STEWARD := ["idle_numbers", "idle_towers", "idle_block"]
+const IDLE_STEWARD := ["idle_numbers", "idle_towers", "idle_block", "idle_stator", "idle_register"]
 const SPEAKERS := {"sunny": SUNNY, "steward": STEWARD}
 const NAMES := {"sunny": "Sunny", "steward": "The Steward"}
 

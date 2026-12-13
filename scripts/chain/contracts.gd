@@ -24,6 +24,12 @@ const MOTZKIN_PRIME := 953467954114363
 # --- Addresses (lower-case) ---------------------------------------------------
 const VOID := "0x965b0d74591bf30327075a247c47dbf487dcff08"
 const SIU := "0x43136735603d4060f226c279613a4dd97146937c"
+## Her CHATLOG tokens beside VOID and SIU (WP 20.15; name()/symbol() read 2026-12-09, 18 decimals, held on players' wallets).
+const YI := "0x4757438723055f14a1af5c9651c2e37730f41a9e"
+const ZHOU := "0x5cc318d0c01fed5942b5ed2f53db07727d36e261"
+const YANG := "0xb702b3ec6d9de1011be963efe30a28b6ddfbe011"
+const ZHENG := "0x24e62c39e34d7fe2b7df1162e1344eb6eb3b3e15"
+const YAU := "0x7e91d862a346659daeed93726e733c8c1347a225"
 const LAU_FACTORY := "0xba6ccd38992839aee20d5bf9125b1d94190b091c"
 const CHO := "0xb6be11f0a788014c1f68c92f8d6ccc1abf78f2ab"  # also the Tethys token
 const MAP := "0xd3a7a95012edd46ea115c693b74c5e524b3dda75"
@@ -67,6 +73,12 @@ const BASILICA_MINTER := "0x456c4e7890c0400c642bff528a8f75a0608dc953"
 ## DO (搞, 18 decimals, deployed at 23,833,935; "the code will be the same as basilica", its author, 26 Jun 2025):
 ## Take(QING) sends 1 搞 to the caller's LAU, once per QING (Minters(QING) = 1 after). No initial mint, no liquidity.
 const DO := "0x98dbd5e4f78e53884c77573407727c3779ca3bad"
+## Her reactions library (VOID's "corereactions"; WP 20.6): six numbers fixed at deployment (BLACK … HUE), read live.
+const REACTIONS_LIB := "0x8704d7740735f6dea0103366fe297ba3f9fcacc4"
+## Her libStrings (VOID.GetLibraryAddress("strings") = this, read 2026-12-09; WP 20.16, LEARNINGS §131): RandomAcronym and
+## CheckAcronym, her acronym game's letters and referee. RandomAcronym is only ever a call at a block (sent, it would move the
+## shared random sequence and mint MATH).
+const STRINGS := "0x4ab87f1dbdf6f741ed8bf481c7346103a86f1068"
 
 ## PulseX (PulseChain's main DEX), verified 2026-11-24 at block 28,136,888: each
 ## has code (eth_getCode), each router's factory() returns its factory and its
@@ -97,6 +109,29 @@ const MAP_FIRST_BLOCK := 22813947
 const SELECTORS := {
 	# writes
 	"New(string,string)": "0x8c6dc5ec",  # LAUFactory
+	"Log(uint64,uint64,string)": "0xdaeee482",  # SHIO: a line in your journal (its owner only; WP 20.14)
+	"GetAddressBySoul(uint64)": "0x60844f9d",  # CHO: the wallet behind a Soul (view; WP 20.15)
+	# WP 20.6: her descent VOID.Nu() [SIU] → .Psi() [YANG] → .Mu() [YAU] → .Tau() [ZHOU] → .Upsilon() [ZHENG] → .Eta() [YI]
+	# → .Psi() [SHIO] → .Rod() [SHA] (each a view returning the next address); SHIO.Cone(); SHA.React as a CALL only.
+	"Nu()": "0x9ff43001",
+	"Psi()": "0x76fade90",
+	"Mu()": "0xb5095168",
+	"Tau()": "0x4cde872d",
+	"Upsilon()": "0x140c2fb5",
+	"Rod()": "0x25a28a8f",
+	"Cone()": "0x4970204f",
+	"React(uint64,uint64)": "0xf302d97f",  # SHA: (Eta = Pi^Channel mod Theta, Kappa = Pi^Theta mod Channel); never sent here
+	"BLACK()": "0x225b031d",  # ReactionsLib's six fixed numbers
+	"WHITE()": "0x57177625",
+	"HYUN()": "0x997367f6",
+	"SHUTTER()": "0x2228dae1",
+	"BRIGHTNESS()": "0xe02758ca",
+	"HUE()": "0x93654ab3",
+	"RandomAcronym(uint8)": "0x7dbbd60f",  # libStrings: 2…MaxLength − 1 capital letters; a call at a pinned block only, never sent
+	"CheckAcronym(string,string)": "0x01158b0c",  # libStrings, view: the phrase's word initials spell the acronym
+	"Alias(address)": "0xed70e46c",  # LAU: your name for an address (its owner only, tx.origin; AliasNotFound if none)
+	"Alias(address,string)": "0x00b660ef",  # LAU: keep a name for an address on your LAU (≤ 32 bytes; logged by your SHIO)
+	"New(address)": "0xddb59200",  # MAP: found a token's QING (anyone; the caller is its staff). As an eth_call: the lookup (WP 20.13)
 	"Username(string)": "0xc6bf2b65",  # LAU, owner only, ≤12 chars
 	"Enter(address)": "0x37a2e752",  # CHO
 	"Start(address,string,string)": "0x78519019",  # SEI
@@ -197,6 +232,12 @@ const SELECTORS := {
 	"IsValidAsset(address,address)": "0xc7a68962",  # YUE (QingAsset, Asset)
 	"GetMarketRate(address)": "0x2b83b1fc",  # QING (Asset), set by AddMarketRate
 	"AddMarketRate(address,uint256)": "0x989ae288",  # QING owners only (listed, never called)
+	# Keys to your YUE (WP 20.1, LEARNINGS §117): CHAN's opt-in. OptedIn takes the YUE first (checked live 2026-12-09:
+	# the site's guide names it Wallet; OptedIn(origin, c) was false where OptedIn(yue, c) was true). The game only ever
+	# sends OptIn(c, false); Wallet.call_refusal refuses OptIn(c, true) and TransferYue (listed so they can be refused).
+	"OptIn(address,bool)": "0xfcfcea45",  # CHAN
+	"OptedIn(address,address)": "0xd70d37e6",  # CHAN (yue, contract) → bool
+	"TransferYue(address,address)": "0x2621e0f8",  # CHAN: NEVER sent (hands a YUE to another wallet for good)
 	# Basilica / DO (LEARNINGS §103)
 	"Mint()": "0x34c73884",
 	"Minters(address)": "0x991f0459",
@@ -212,6 +253,8 @@ const TOPIC_TRANSFER := "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55
 const TOPIC_APPROVAL := "0x8c5be1e5ebec7d5bd14f71427d1e84f3dd0314c0f7b2291e5b200ac8c7c3b925"
 const TOPIC_WPLS_DEPOSIT := "0xe1fffcc4923d04b559f4d29a8bfc6cda04eb5b0d3c460751c2402c5c5cc9109c"  # Deposit(address,uint256), WPLS
 const TOPIC_WPLS_WITHDRAWAL := "0x7fcf532c15f0a6db0bd6d0e038bea71d30d808c7d98cb3bf7268a95bf5081b65"  # Withdrawal(address,uint256), WPLS
+const TOPIC_OPT_IN := "0xf34394d7fea5330bacb5ff7ca59f9743f2c55d81cd9bce7aa3f4f02a45260246"  # NewSpenderContractOptIn(origin, yue, contract, allow), CHAN; nothing indexed
+const TOPIC_QING_WITHDRAWAL := "0xe92387feba3075ba4fca643e2b60d0daec63b9c4c64bfd47cf2b45e0beca4001"  # Withdrawal(Soul, Aura, Token, amount), per QING; nothing indexed (Till)
 
 const TOPICS := {
 	"LogEvent(string,uint64,uint64,string)": TOPIC_ROOM_CHAT,
@@ -221,6 +264,8 @@ const TOPICS := {
 	"Approval(address,address,uint256)": TOPIC_APPROVAL,
 	"Deposit(address,uint256)": TOPIC_WPLS_DEPOSIT,
 	"Withdrawal(address,uint256)": TOPIC_WPLS_WITHDRAWAL,
+	"NewSpenderContractOptIn(address,address,address,bool)": TOPIC_OPT_IN,
+	"Withdrawal(uint64,uint64,address,uint256)": TOPIC_QING_WITHDRAWAL,
 }
 
 # --- Errors: selector → [name, argument types] ----------------------------------
@@ -247,6 +292,16 @@ const ERRORS := {
 	"0x90b23441": ["MarketRateNotFound", ["address"]],
 	"0xd65928ec": ["OnlyGameTokens", ["address"]],
 	"0xb6c14f53": ["BouncerUnauthorized", ["address", "address", "address"]],  # QING bouncer-only calls (origin, account, what)
+	"0xc1186d56": ["PlayerMustOptIn", ["address", "address", "address"]],  # CHAN.YueWithdraw (wallet, YUE, caller); seen simulated
+	# MAP.New (WP 20.13; each seen simulated, the site's contract guide)
+	"0xc0136ba1": ["QingAlreadyExists", ["address", "address"]],  # (token, its QING)
+	"0xeac9c52c": ["DerivativeQing", ["address", "uint256"]],  # the token is itself a QING (token, Waat)
+	"0x1e7c09c7": ["ForbiddenToken", ["address"]],
+	"0xd80c0864": ["OwnableInvalidOwner", ["address", "address", "address"]],  # the token's owner() is 0x0 (origin, owner, what)
+	# LAU.Alias (WP 20.15; seen simulated 2026-12-09)
+	"0x5f2c73e5": ["AliasNotFound", ["address"]],  # you have given this address no name
+	"0x9564899b": ["MinimumLength3", []],  # libStrings.RandomAcronym(MaxLength < 3)
+	"0xb5067c27": ["ReactionZeroError", ["uint64", "uint64"]],  # SHA.React: Eta or Kappa would be 0 (Theta ≤ 1, Pi = 0); name by keccak
 }
 
 ## Plain-language explanations for reverts players will actually hit.
@@ -257,6 +312,10 @@ const ERROR_HINTS := {
 	"UserNotEntered": "This wallet has no registered LAU (CHO.Enter).",
 	"NotAdmitted": "Not admitted to this room: Join first.",
 	"Forbidden": "This wallet holds WITHOUT and is banned here.",
+	"QingAlreadyExists": "This token has its QING already (token, QING): MAP makes one per token.",
+	"DerivativeQing": "The token is itself a QING: MAP makes QINGs only for other tokens.",
+	"ForbiddenToken": "The token's owner has barred it on MAP.",
+	"OwnableInvalidOwner": "The token has no owner (its owner() is the zero address), so MAP cannot make it a QING.",
 	"ERC20InsufficientBalance": "The sender doesn't hold enough of this token (balance, needed); tokens on your LAU don't count until moved to the wallet.",
 	"Panic(0x12)": "Division by zero: one of the four holdings is missing (Fomalhaute and Fornax on your LAU, some Tethys, some qZů).",
 	"Panic(0x1)": "Assertion failed (for example a WITHOUT holder on Join/Enter).",
@@ -268,6 +327,10 @@ const ERROR_HINTS := {
 	"MarketRateNotFound": "This contract sells for no such token.",
 	"OnlyGameTokens": "Only game tokens can leave a YUE that way.",
 	"BouncerUnauthorized": "Not a bouncer here: staff, the creator, 25 CROWS, or 1/BouncerDivisor of the room's token.",
+	"PlayerMustOptIn": "This wallet has not let that contract move tokens out of its YUE (CHAN.OptIn), and the game never asks you to.",
+	"AliasNotFound": "You have given this address no name on your LAU yet.",
+	"MinimumLength3": "Acronyms take a MaxLength of 3 or more (RandomAcronym).",
+	"ReactionZeroError": "That reaction would come out 0: Pi must not be 0 and Theta must be more than 1.",
 }
 
 const PANIC_CODES := {

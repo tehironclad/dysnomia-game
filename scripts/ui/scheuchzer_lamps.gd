@@ -131,6 +131,6 @@ func _tooltip() -> String:
 	var rows := PackedStringArray()
 	for g in Scheuchzer.GUARDIANS:
 		rows.append("%s %s (%s): %s" % [g["jp"], g["name"], g["gloss"], g["word"]])
-	return ("Cardinal Scheuchzer's four guardians, in her order (The QFNs Book, vol III): each lamp is one of the game's steps " +
-		"for every write.\n%s\nA failure takes her threat's name (vol I §IV); which threat is which failure is ours.\n%s") % [
+	return ("Cardinal Scheuchzer's four guardians, in the order (The QFNs Book, vol III): each lamp is one of the game's steps " +
+		"for every write.\n%s\nA failure takes the threat's name (vol I §IV); which threat is which failure is ours.\n%s") % [
 		"\n".join(rows), String(_rec.get("message", ""))]

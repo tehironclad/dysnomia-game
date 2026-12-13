@@ -22,6 +22,7 @@ var env: Environment
 var accent := ICE
 var ctx: Dictionary = {}  ## {qing, territory: Dictionary, model: the player's HumanAvatar (for the head)}
 var source_label := ""  ## where this run's numbers came from, shown on the overlay
+var in_place := false  ## WP 26.1: standing in a town (the Ssang rig): no sky or camera of its own, the town's light
 var _t := 0.0
 
 
@@ -94,6 +95,9 @@ func _sync(_delta: float) -> void:
 
 
 func make_environment(bg: Color, fog_color: Color, fog_density: float, glow_strength: float = 1.0) -> Environment:
+	if in_place:
+		env = Environment.new()  # never added: the town's sky and light are this stage's
+		return env
 	var we := WorldEnvironment.new()
 	env = Environment.new()
 	env.background_mode = Environment.BG_COLOR
@@ -126,7 +130,7 @@ func make_camera(fov: float = 70.0) -> Camera3D:
 	camera.fov = fov
 	camera.near = 0.05
 	camera.far = 600.0
-	camera.current = true
+	camera.current = not in_place
 	add_child(camera)
 	return camera
 

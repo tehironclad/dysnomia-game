@@ -287,6 +287,9 @@ func _build_search() -> void:
 	place_search = PlaceSearch.new()
 	add_child(place_search)
 	place_search.setup(self, key, qing, anchors)
+	var marks := CelMarks.new()  # WP 20.11: your cels put down in this place (this computer)
+	add_child(marks)
+	marks.setup(qing, key)
 
 
 func _search_step() -> void:
@@ -572,7 +575,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			pause.close()
 			_pause_resume()
 		else:
-			pause.open(GameManager.territory_name, "Esc resumes.")
+			pause.open(GameManager.territory_name, PauseMenu.sub_line("", "", PlayPath.line(PlayPath.now()) if Session.wallet != "" else ""))
 			player.process_mode = Node.PROCESS_MODE_DISABLED
 
 

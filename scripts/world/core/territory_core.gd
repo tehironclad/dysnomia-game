@@ -14,6 +14,14 @@ extends Node3D
 const DOOR_SHADER := preload("res://assets/shaders/door_field.gdshader")
 const PYLON_GAP := 9.0
 const ROOM_RADIUS := 6.0
+const RISE_Y := 8.4  ## the rising sign, under the Heart (at 11 m) and over the Room's crown
+const RISE_NEAR_M := 22.0  ## closer than this the rising sign fades (WP 22.5): the HUD's NOW line says it there
+const PLAQUE_DEG := 54.0  ## the risings plaque: the wall panel right of the door (the door faces +Z, 90°)
+const SEASON_DEG := 126.0  ## the season's board: the wall panel left of the door
+const PENNANT_DEG := 18.0  ## the last season's winner's pennant: on the rim past the plaque, seen from the plaza
+const SIGN_OUT := 0.62  ## the boards stand this far out from the wall (past the panels' centre struts)
+const SIGN_TOP := 3.1  ## their top edge, above the Core's floor
+const SIGN_SIZE := Vector2(3.5, 2.1)  ## ≈ 44 characters × 13 lines of 22 px at 0.006 m a pixel
 const WELL_RADIUS := 17.0
 const WELLS := [
 	{"key": "fornax", "label": "FORNAX", "what": "Hypobar per Su (Ω)", "color": Color("#ffb070"), "angle": 210.0},
@@ -25,6 +33,13 @@ var params: Dictionary = {}
 var territory: Dictionary = {}
 var base_y := 0.0
 var heart: HeartOrrery
+var _rise_sign: Label3D  ## WP 21.1: the town's next rising (set_rising)
+var _rise_sub: Label3D
+var _plaque: Label3D  ## WP 21.3: the town's risings (set_plaque)
+var _motto: Label3D  ## WP 23.1: the town's standing motto over the door (set_motto)
+var _motto_sub: Label3D
+var _season_board: Label3D  ## WP 21.4: the season's race (set_season_board)
+var _pennant: Node3D  ## WP 21.4: an ended season's winner (set_pennant)
 var door_material: ShaderMaterial
 var _wells := {}  # key → {column: MeshInstance3D, label: Label3D, mat: StandardMaterial3D}
 var _t := 0.0
@@ -53,7 +68,7 @@ func build(p: Dictionary, q: Dictionary, ground_y: float) -> void:
 		_build_well(w)
 	var kq := Qingdom.of(q)
 	Inspector.register(self, "The Core",
-		("Rod plate: %s\nCone plate (ours, from her parts): the die of %s as she describes it (%s), on her paper proof, with the four " +
+		("Rod plate: %s\nCone plate (ours, from the parts): the die of %s as Maria describes it (%s), on the paper proof, with the four " +
 		"quarters' forms (Qingdom: %s).\nPylon height from log10(Entropy) = %.2f; %d-sided (the Deep Field arm count, kept for the " +
 		"pylons' shape).\nWells: Fornax, Eris and Tethys held by this QING (balanceOf(QING)); '—' until read.") % [
 			SpecimenPlate.how(kq, "This territory", "QING.Entropy() = %s" % String(q.get("entropy", "—"))), SpecimenPlate.short_line(kq),
@@ -245,6 +260,196 @@ func _build_room(tint: Color) -> void:
 	room.add_child(tag)
 
 
+## The town's next rising, hung under the Heart (WP 21.1): TownRise.sign_title (80 px: LegibleLabels keeps it to ≈ 53 m)
+## and its numbers with their block (read up close). Territory state only, the same for every viewer. "" hides it.
+func set_rising(text: String, sub: String, tint: Color) -> void:
+	if _rise_sign == null:
+		_rise_sign = _label("", 80)
+		_rise_sign.name = "RisingSign"
+		_rise_sign.position = Vector3(0.0, RISE_Y, 0.0)
+		add_child(_rise_sign)
+		_rise_sub = _label("", 26)
+		_rise_sub.name = "RisingSub"
+		_rise_sub.modulate = DeepFieldTheme.MUTED
+		_rise_sub.position = Vector3(0.0, RISE_Y - 0.72, 0.0)
+		add_child(_rise_sub)
+		# WP 22.5 ("one sign at a time"): read from the plaza's edge; at the Core itself the sign hangs overhead behind
+		# the HUD's top band, where the NOW line already says it, so it fades out inside RISE_NEAR_M.
+		for l in [_rise_sign, _rise_sub]:
+			l.visibility_range_begin = RISE_NEAR_M
+			l.visibility_range_begin_margin = 4.0
+			l.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
+	_rise_sign.text = "▲ " + text if text != "" else ""
+	_rise_sign.modulate = tint
+	_rise_sub.text = sub if text != "" else ""
+	_rise_sign.visible = text != ""
+	_rise_sub.visible = text != ""
+
+
+## The town's motto (WP 23.1, Motto) over the Room's door, under its name: the standing words in quotes and who stands
+## behind them since which block. Read from the room's own lines (the same for every viewer). "" takes it down; "—"
+## says the read failed.
+func set_motto(words: String, sub: String) -> void:
+	if _motto == null:
+		_motto = _label("", 40)
+		_motto.name = "Motto"
+		_motto.position = Vector3(0.0, 3.55, ROOM_RADIUS + 0.45)
+		_motto.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM  # a second line grows up, toward the name, never onto the door
+		_motto.billboard = BaseMaterial3D.BILLBOARD_DISABLED
+		_motto.modulate = DeepFieldTheme.INK.lerp(ActTracker.RISE_COLOR, 0.55)
+		_motto.width = 900.0
+		_motto.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		add_child(_motto)
+		_motto_sub = _label("", 22)
+		_motto_sub.name = "MottoBy"
+		_motto_sub.position = Vector3(0.0, 3.3, ROOM_RADIUS + 0.45)
+		_motto_sub.billboard = BaseMaterial3D.BILLBOARD_DISABLED
+		_motto_sub.modulate = DeepFieldTheme.MUTED
+		add_child(_motto_sub)
+	_motto.text = words
+	_motto_sub.text = sub if words != "" else ""
+	_motto.visible = words != ""
+	_motto_sub.visible = words != ""
+
+
+## The town's risings (WP 21.3) on a plaque on the Room's wall right of the door: a fixed sign that belongs to the building
+## (Risings.line each; the chain's history, the same for every viewer). [] shows the title and "—".
+func set_plaque(lines: Array) -> void:
+	if _plaque == null:
+		_plaque = _wall_sign("RisingsPlaque", PLAQUE_DEG, ActTracker.RISE_COLOR)
+		_plaque.modulate = DeepFieldTheme.INK.lerp(ActTracker.RISE_COLOR, 0.35)
+	_plaque.text = "RISINGS\n" + ("\n".join(lines) if not lines.is_empty() else "—")
+	_fit_sign(_plaque)
+
+
+## The season's board (WP 21.4) on the Room's wall left of the door, mirroring the risings plaque: SeasonRace.title and
+## board lines (the towns' Motivation this season, read at their blocks). A fixed sign; the same for every viewer.
+func set_season_board(title: String, lines: Array) -> void:
+	if _season_board == null:
+		_season_board = _wall_sign("SeasonRaceBoard", SEASON_DEG, DeepFieldTheme.ICE)
+		_season_board.modulate = DeepFieldTheme.INK.lerp(DeepFieldTheme.ICE, 0.35)
+	_season_board.text = title + "\n" + ("\n".join(lines) if not lines.is_empty() else "—")
+	_fit_sign(_season_board)
+
+
+## A sign on its own board standing at the wall panel at `deg` (90° = the door), facing out: a dark lit slab (clear of
+## the panel's centre strut) with a hairline in `tint` along its top, the text starting at its left edge.
+func _wall_sign(nm: String, deg: float, tint: Color) -> Label3D:
+	var a := deg_to_rad(deg)
+	var dir := Vector3(cos(a), 0.0, sin(a))
+	var along := Vector3(dir.z, 0.0, -dir.x)  # the board's own +X
+	var board := Node3D.new()
+	board.name = nm + "Board"
+	board.position = dir * (ROOM_RADIUS + SIGN_OUT) + Vector3(0.0, SIGN_TOP, 0.0)  # its top edge; the slab hangs below
+	board.rotation.y = atan2(dir.x, dir.z)
+	add_child(board)
+	var slab := MeshInstance3D.new()
+	var bm := BoxMesh.new()
+	bm.size = Vector3(SIGN_SIZE.x, SIGN_SIZE.y, 0.05)
+	slab.mesh = bm
+	slab.name = "Slab"
+	slab.position.y = -SIGN_SIZE.y * 0.5
+	var sm := StandardMaterial3D.new()  # lit, not a flat unshaded sheet (LEARNINGS §59)
+	sm.albedo_color = Color(0.035, 0.045, 0.065)
+	sm.metallic = 0.35
+	sm.roughness = 0.45
+	slab.material_override = sm
+	board.add_child(slab)
+	var line := MeshInstance3D.new()
+	var lm := BoxMesh.new()
+	lm.size = Vector3(SIGN_SIZE.x, 0.018, 0.02)
+	line.mesh = lm
+	line.material_override = CoreDressing.glow_dim(tint, 0.8)
+	line.position = Vector3(0.0, -0.01, 0.03)
+	board.add_child(line)
+	var l := _label("", 22)
+	l.name = nm
+	l.pixel_size = 0.006
+	l.billboard = BaseMaterial3D.BILLBOARD_DISABLED
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	l.vertical_alignment = VERTICAL_ALIGNMENT_TOP
+	# A left-aligned, top-aligned Label3D starts at its position: the board's top-left corner, inset.
+	l.position = dir * (ROOM_RADIUS + SIGN_OUT + 0.035) + Vector3(0.0, SIGN_TOP - 0.09, 0.0) - along * (SIGN_SIZE.x * 0.5 - 0.12)
+	l.rotation.y = atan2(dir.x, dir.z)
+	add_child(l)
+	l.set_meta("slab", slab)
+	return l
+
+
+const SIGN_LINE := 0.18  ## one line of a wall sign's text (22 px at 0.006 m a pixel, with its spacing)
+const SIGN_LINES := 10   ## the lines a wall sign's slab holds (sign_height reaches SIGN_SIZE.y), its title included
+
+
+## Pure: a wall sign's slab height for `n` lines: the text's height, its inset top and bottom, at most SIGN_SIZE.y.
+static func sign_height(n: int) -> float:
+	return clampf(0.09 + n * SIGN_LINE + 0.12, 0.5, SIGN_SIZE.y)
+
+
+## The slab under a wall sign fits its lines (a two-line plaque is no tall empty board).
+func _fit_sign(l: Label3D) -> void:
+	var slab := l.get_meta("slab", null) as MeshInstance3D
+	if slab == null:
+		return
+	var h := sign_height(l.text.count("\n") + 1)
+	(slab.mesh as BoxMesh).size.y = h
+	slab.position.y = -h * 0.5
+
+
+## The pennant of an ended season's winner (WP 21.4) over the Room: a pole and a lit pennant in the rising's gold, and
+## its words ("WON season 281 · Quiet Lattice"). From the race's reads at their blocks; "" takes it down.
+func set_pennant(words: String) -> void:
+	if words == "":
+		if _pennant:
+			_pennant.queue_free()
+			_pennant = null
+		return
+	if _pennant == null:
+		_pennant = Node3D.new()
+		_pennant.name = "SeasonPennant"
+		var pd := Vector3(cos(deg_to_rad(PENNANT_DEG)), 0.0, sin(deg_to_rad(PENNANT_DEG)))
+		_pennant.position = pd * (ROOM_RADIUS + 0.4) + Vector3(0.0, 4.6, 0.0)  # on the rim, clear of the Heart
+		_pennant.rotation.y = -deg_to_rad(PENNANT_DEG)  # its flag flies outward, away from the Room
+		add_child(_pennant)
+		var pole := MeshInstance3D.new()
+		var cyl := CylinderMesh.new()
+		cyl.top_radius = 0.05
+		cyl.bottom_radius = 0.05
+		cyl.height = 4.2
+		pole.mesh = cyl
+		pole.position.y = 2.1
+		var pm := StandardMaterial3D.new()
+		pm.albedo_color = Color(0.75, 0.78, 0.85)
+		pm.metallic = 0.9
+		pm.roughness = 0.3
+		pole.material_override = pm
+		_pennant.add_child(pole)
+		var flag := MeshInstance3D.new()
+		var st := SurfaceTool.new()
+		st.begin(Mesh.PRIMITIVE_TRIANGLES)
+		for v in [Vector3(0.05, 4.1, 0.0), Vector3(0.05, 3.0, 0.0), Vector3(2.0, 3.55, 0.0)]:
+			st.add_vertex(v)
+		st.generate_normals()
+		flag.mesh = st.commit()
+		var fm := StandardMaterial3D.new()  # lit, not a flat unshaded sheet (LEARNINGS §59)
+		fm.albedo_color = ActTracker.RISE_COLOR
+		fm.emission_enabled = true
+		fm.emission = ActTracker.RISE_COLOR
+		fm.emission_energy_multiplier = 0.35
+		fm.cull_mode = BaseMaterial3D.CULL_DISABLED
+		fm.roughness = 0.6
+		flag.material_override = fm
+		_pennant.add_child(flag)
+		var l := _label("", 48)  # read from the plaza: LegibleLabels ends it ≈ 32 m away
+		l.name = "Words"
+		l.modulate = ActTracker.RISE_COLOR
+		l.position = Vector3(1.0, 4.55, 0.0)  # over the flag, which flies outward: clear of the Heart's rings
+		l.visibility_range_begin = RISE_NEAR_M  # WP 22.5: overhead at the Core it crowds the HUD's top; the flag stays
+		l.visibility_range_begin_margin = 4.0
+		l.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
+		_pennant.add_child(l)
+	(_pennant.get_node("Words") as Label3D).text = words
+
+
 ## Door state from the room's admission rules (WP 5.3): closed when a cover applies.
 func set_door_closed(closed: bool) -> void:
 	if door_material:
@@ -257,6 +462,11 @@ func _build_heart(tint: Color) -> void:
 	heart.position = Vector3(0.0, 11.0, 0.0)
 	add_child(heart)
 	heart.build(params, tint, DeepField.to_color(params.get("color2", "#ffb070")))
+	heart.set_hexagram(QfnPackage.of(territory).get("hexagram"))  # her six lines on its rings (WP 19.1)
+	var inlay := HexagramInlay.new()  # her 64 on the Room's floor under the Heart, this land's ball lit (WP 20.12)
+	inlay.name = "Her64"
+	add_child(inlay)
+	inlay.build(QfnPackage.of(territory) if String(territory.get("entropy", "")) != "" else {}, tint)
 
 
 ## Development (tier from the Hypobar total, energy from the Epibar total):

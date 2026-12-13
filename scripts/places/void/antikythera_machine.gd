@@ -93,6 +93,7 @@ func build(detent = null) -> void:
 	_saros_dial(bronze)
 	_lift()
 	_lights()
+	_moniac_valves(dark)
 	render_bells(detent)
 
 
@@ -183,6 +184,15 @@ func _chamber(i: int, dark: Material) -> void:
 		water.emission_enabled = true
 		water.emission = Color(0.2, 0.6, 1.0)
 		water.emission_energy_multiplier = 0.6
+		# WP 26.4: her head, a lit ring at its height on the glass (600 mm → 2 m, as the tank is sized).
+		var head := MeshInstance3D.new()
+		var tm := TorusMesh.new()
+		tm.inner_radius = tank_r * 1.0
+		tm.outer_radius = tank_r * 1.06
+		head.mesh = tm
+		head.material_override = _glow(LIT, 1.4)
+		head.position = Vector3(c.x, DECK_Y + float(p["head_mm"]) / 600.0 * 2.0, c.y)
+		add_child(head)
 		var fill := _cyl(tank_r * 0.94, 1.0, water)
 		fill.position = Vector3(c.x, DECK_Y, c.y)
 		fill.scale = Vector3(1, 0.001, 1)
@@ -378,7 +388,7 @@ func _crank(bronze: Material, dark: Material) -> void:
 	_status.position = Vector3(HUB_C.x, 1.85, HUB_C.y)
 	_status.width = 760.0
 	_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	_status.text = "HER ANTIKYTHERA · nine wheels under the glass\nturn the crank: your nine numbers, one block"
+	_status.text = "ANTIKYTHERA · nine wheels under the glass\nturn the crank: your nine numbers, one block"
 	add_child(_status)
 
 
@@ -462,7 +472,7 @@ func _lift() -> void:
 	cs.position.y = -0.07
 	lift.add_child(cs)
 	var lab := Label3D.new()
-	lab.text = "LIFT · down into her machine"
+	lab.text = "LIFT · down into the machine"
 	lab.font = DeepFieldTheme.mono_font()
 	lab.font_size = 28
 	lab.pixel_size = 0.0038
@@ -587,10 +597,19 @@ func _process(delta: float) -> void:
 		var teeth := float(Antikythera.PARTS[i]["teeth"])
 		g.rotation.y = fposmod(cur, teeth) / teeth * TAU  # the tooth under the front pointer = the reading
 		var f: MeshInstance3D = fills[i]
-		if f and i < reads.size() and not (reads[i] as Dictionary).is_empty() and bool(reads[i]["ok"]):
+		if f and not moniac.is_empty():
+			pass  # WP 26.4: a MONIAC run fills the chambers (below)
+		elif f and i < reads.size() and not (reads[i] as Dictionary).is_empty() and bool(reads[i]["ok"]):
 			var want := maxf(0.001, float(heights[i]) * 0.96 * (fposmod(cur, teeth) / teeth))
 			f.scale.y = lerpf(f.scale.y, want, clampf(delta * 4.0, 0.0, 1.0))
 			f.position.y = DECK_Y + f.scale.y * 0.5
+	if not moniac.is_empty():
+		for k in CHAMBER_PART:
+			var f2: MeshInstance3D = fills[int(CHAMBER_PART[k])]
+			if f2:
+				var want := clampf(float(moniac.get(k, 0.0)) / 600.0 * 2.0, 0.001, float(heights[int(CHAMBER_PART[k])]) * 0.99)
+				f2.scale.y = lerpf(f2.scale.y, want, clampf(delta * 8.0, 0.0, 1.0))
+				f2.position.y = DECK_Y + f2.scale.y * 0.5
 	if _saros_hand:
 		_saros_hand.rotation.y = gears[6].rotation.y if gears[6] else 0.0
 	_plate_t -= delta
@@ -698,3 +717,83 @@ static func _glass_tint(c: Color) -> StandardMaterial3D:
 	m.roughness = 0.05
 	m.metallic = 0.3
 	return m
+
+
+# --- WP 26.4: the MONIAC worked on the deck ----------------------------------------------------------------------
+## Her six chambers (MoniacPuzzle.ORDER) stand on parts 1–6; four valve wheels (ours, as the puzzle's valves are) stand
+## on the deck between the chambers each joins: the savings rate (Y → S), the tax rate (Y → T), the interest throttle
+## (S → I), the spending tap (T → G). `show_moniac` puts a run's water in the glass and turns the wheels; {} gives the
+## chambers back to the crank's readings.
+
+const CHAMBER_PART := {"Y": 1, "C": 2, "S": 3, "I": 4, "G": 5, "T": 6}
+const VALVE_PAIRS := [["Y", "S"], ["Y", "T"], ["S", "I"], ["T", "G"]]
+var moniac := {}                 ## chamber → mm while a run is shown; {} = the crank's readings
+var valve_nodes: Array = []      ## [{wheel: Node3D, label: Label3D, rim: MeshInstance3D}]
+var _valve_on: StandardMaterial3D
+var _valve_off: StandardMaterial3D
+
+
+func _moniac_valves(dark: Material) -> void:
+	_valve_on = _glow(LIT, 2.2)
+	_valve_off = _bronze(BRONZE, 0.34)
+	for i in 4:
+		var a: Vector2 = centres[int(CHAMBER_PART[VALVE_PAIRS[i][0]])]
+		var b: Vector2 = centres[int(CHAMBER_PART[VALVE_PAIRS[i][1]])]
+		var m := a.lerp(b, 0.5)
+		var post := _cyl(0.08, 1.3, dark)
+		post.position = Vector3(m.x, DECK_Y + 0.65, m.y)
+		add_child(post)
+		var wheel := Node3D.new()
+		wheel.position = Vector3(m.x, DECK_Y + 1.35, m.y)
+		add_child(wheel)
+		var rim := MeshInstance3D.new()
+		var tm := TorusMesh.new()
+		tm.inner_radius = 0.52
+		tm.outer_radius = 0.62
+		rim.mesh = tm
+		rim.material_override = _valve_off
+		wheel.add_child(rim)
+		for k in 3:
+			var sp := _box(Vector3(1.08, 0.06, 0.06), Vector3.ZERO, _valve_off)
+			sp.rotation.y = k * PI / 3.0
+			wheel.add_child(sp)
+		var l := Label3D.new()
+		l.text = String(MoniacPuzzle.VALVES[i][0]).to_upper()
+		l.font = DeepFieldTheme.mono_font()
+		l.font_size = 44
+		l.pixel_size = 0.009
+		l.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+		l.outline_size = 6
+		l.modulate = Color(0.85, 0.9, 1.0)
+		l.position = Vector3(m.x, DECK_Y + [2.65, 2.3, 1.85, 2.3][i], m.y)  # staggered: from the deck's edge two lie in one line
+		add_child(l)
+		valve_nodes.append({"wheel": wheel, "label": l, "rim": rim})
+
+
+## A run on the deck: the chambers' levels (mm), the four valves' settings, the one selected (−1 none) and whose they are
+## (`mine`: valve indexes this player turns; [] = all).
+func show_moniac(lv: Dictionary, valves: Array, sel: int, mine: Array = []) -> void:
+	moniac = lv.duplicate()
+	for i in valve_nodes.size():
+		var v: Dictionary = valve_nodes[i]
+		(v["wheel"] as Node3D).rotation.y = -float(valves[i]) * 0.5
+		(v["rim"] as MeshInstance3D).material_override = _valve_on if i == sel else _valve_off
+		var l: Label3D = v["label"]
+		l.text = "%s %d / %d%s" % [String(MoniacPuzzle.VALVES[i][0]).to_upper(), int(valves[i]), int(MoniacPuzzle.VALVES[i][1]),
+			"" if mine.is_empty() or i in mine else "  (theirs)"]
+		l.modulate = LIT if i == sel else (Color(0.85, 0.9, 1.0) if mine.is_empty() or i in mine else Color(0.6, 0.65, 0.75))
+
+
+func clear_moniac() -> void:
+	moniac = {}
+	for i in valve_nodes.size():
+		(valve_nodes[i]["rim"] as MeshInstance3D).material_override = _valve_off
+		(valve_nodes[i]["label"] as Label3D).text = String(MoniacPuzzle.VALVES[i][0]).to_upper()
+
+
+## Where the camera stands while you work the valves: off the deck's front edge, the six chambers and four wheels in view.
+func deck_view() -> Transform3D:
+	var eye := global_transform * Vector3(0.0, DECK_Y + 2.3, 9.0)  # under the gear plates (WHEEL_Y)
+	var at := global_transform * Vector3(0.0, DECK_Y + 0.3, -2.5)
+	return Transform3D(Basis.looking_at(at - eye, Vector3.UP), eye)
+

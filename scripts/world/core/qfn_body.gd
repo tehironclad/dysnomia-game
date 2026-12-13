@@ -410,6 +410,9 @@ func _build_gates() -> void:
 		var her := QfnAnatomy.at(int(package.pkg.k), side)
 		if her != "":  # her organism's anatomy on this side of the die (QfnAnatomy)
 			l.text += "\nher %s: %s" % [package.pkg.name, her]
+		var pad := QfnAnatomy.pad(int(package.pkg.k), String(b.family))
+		if pad != "":  # her Velella's nacre pad on this layer's bank (WP 20.12)
+			l.text += "\nher pad: %s" % pad
 		l.font = DeepFieldTheme.mono_font()
 		l.font_size = 44
 		l.pixel_size = 0.01
@@ -490,12 +493,14 @@ func _register() -> void:
 		package.id, package.pkg.name, package.pkg.what, str(package.pkg.p), package.material, package.laminate,
 		package.balance.rotor, package.balance.stator])
 	for b in package.banks:
-		lines.append("%s %s · %s · %s %s · fed by %s: %s · pads %s" % [
-			String(b.side).to_upper(), b.proc, b.family, b.verb, b.call, b.src,
+		var her_call := String(b.get("her_call", ""))
+		lines.append("%s %s · %s · %s %s%s · fed by %s: %s · pads %s" % [
+			String(b.side).to_upper(), b.proc, b.family, b.verb, b.call,
+			(" (the call is ours; Maria's: %s)" % her_call) if her_call != "" else "", b.src,
 			"—" if b.value == null else str(b.value), "—" if b.levels == null else str(b.levels)])
 	var her := QfnAnatomy.line(int(package.pkg.k))
 	if her != "":
-		lines.append(her + " (her QFNs Book vol. I and QFN-44 canon; on the four gates.)")
+		lines.append(her + (" (Basel atlas, folios 5–6; on its home gate.)" if QfnAnatomy.FOILS.has(int(package.pkg.k)) else " (the QFNs Book vol. I and QFN-44 canon; on the four gates.)"))
 	lines.append("The pin map and the bank formulas are the author's (QFN.md §5.1); %s." % QfnPackage.OURS)
 	for r in _quarters:
 		lines.append("Quarter · %s: design %s, here %s%s" % [r.name, r.bank if r.bank != "" else "—", r.quarter, "" if r.ok else " (differs)"])

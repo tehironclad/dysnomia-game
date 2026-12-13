@@ -73,6 +73,13 @@ func test_card_line_and_colours() -> void:
 	check(not QP.pad_color("east", 0).is_equal_approx(QP.PAD_BASE), "unlit still hints its bank")
 	eq(QP.bank("west").verb, "Enter")
 	eq(QP.bank("north").call, "QING.Join(LAU)")
+	# Her folio 113: msr = VOID.Enter, rsm = CHO:Join; the calls above are ours and say so (RESEARCH_AUNCIENT_LEDGER §2).
+	eq(String(QP.bank("west").get("her_call", "")), "VOID.Enter")
+	check(String(QP.bank("north").get("her_call", "")).begins_with("CHO:Join"), "her rsm call kept")
+	eq(String(QP.bank("east").get("her_call", "")), "", "Start is hers as written")
+	var d2: Dictionary = QP.of({"entropy": "61", "waat": "22", "address": "0x" + "f".repeat(40), "creator": "0x" + "0".repeat(40)})
+	for b in d2.banks:
+		check(b.has("her_call"), "%s carries her_call" % b.side)
 	var slopes := 0
 	for b in QP.BANKS:
 		slopes += b.akiko

@@ -26,6 +26,9 @@ var _cascade: Dictionary = {}
 var _cascade_key := ""
 var _cascade_at := -1000.0
 var _cascade_busy := false
+var _root := {}           ## the head block's stateRoot for the notes' "One register" (CodexNotes.root_of)
+var _root_at := -1000.0
+var _root_busy := false
 
 
 func _init() -> void:
@@ -137,7 +140,8 @@ func refresh() -> void:
 		return
 	if page == "notes":
 		_title.text = "GUIDE · codex notes"
-		_list.text = CodexNotes.text() + "[color=#8e97a9]G again: close[/color]"
+		_list.text = CodexNotes.text(_root) + "[color=#8e97a9]G again: close[/color]"
+		_read_root()
 		return
 	if page == "money":
 		_title.text = "GUIDE · money"
@@ -201,6 +205,20 @@ static func money_text() -> String:
 
 
 ## The cascade page: the territory you stand in, read from your wallet (a fresh read when stale).
+## The head block's stateRoot, read when the notes open (again after CASCADE_FRESH_S); a failed read shows "—".
+func _read_root() -> void:
+	var now := Time.get_ticks_msec() / 1000.0
+	if _root_busy or (not _root.is_empty() and now - _root_at < CASCADE_FRESH_S):
+		return
+	_root_busy = true
+	var r: Dictionary = await Chain.rpc.get_block("latest")
+	_root_busy = false
+	_root_at = Time.get_ticks_msec() / 1000.0
+	_root = CodexNotes.root_of(r)
+	if visible and page == "notes":
+		refresh()
+
+
 func _cascade_page() -> void:
 	var qing := GameManager.territory_address
 	var ps: PlayerState = Session.player

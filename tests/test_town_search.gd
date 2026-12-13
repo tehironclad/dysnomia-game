@@ -201,12 +201,12 @@ func test_pack_shows_the_towns_cels() -> void:
 	var rows := Pack.local({"cels": [{"qing": Q, "n": 3, "name": a[2].name}, {"qing": Q, "n": 1, "name": a[0].name}],
 		"town_names": {Q: "Aster QING"}})
 	eq(rows.size(), 1, "one row a town")
-	eq(String(rows[0]["name"]), "Her cels · Aster QING · 2 of 12")
+	eq(String(rows[0]["name"]), "Cels · Aster QING · 2 of 12")
 	eq(String(rows[0]["where"]), Pack.THIS_COMPUTER)
 	check(String(rows[0]["what"]).begins_with("Found searching the town: cel 1 · "), "in order")
 	check(not Pack.movable(String(rows[0]["key"])), "a cel never moves on the chain")
 	var unnamed := Pack.local({"cels": [{"qing": Q, "n": 2, "name": a[1].name}]})
-	check(String(unnamed[0]["name"]).begins_with("Her cels · 0x"), "no name read: the short address")
+	check(String(unnamed[0]["name"]).begins_with("Cels · 0x"), "no name read: the short address")
 
 
 func test_the_arena_stands_but_hides_no_cel() -> void:
@@ -222,5 +222,5 @@ func test_the_arena_stands_but_hides_no_cel() -> void:
 	# 17.2's draw for one town, pinned: adding an object moved nothing.
 	eq(",".join(TownFinds.of("0xd127839b83cbf537c29b7d268c135f745a0da2e8").map(func(f): return "%s.%s.%d" % [f.obj, f.verb, f.needs])),
 		"embryo.look_at.0,stele.read.0,embryo.talk_to.0,heart.read.0,pylon.look_at.0,lamp.turn_on.0,heart.look_at.0,pad.look_at.0,pylon.use.4,steward.use.3,room.use.1,stele.use.4")
-	eq(BearTournament.who("h0"), "her Court's Judge Bear")
+	eq(BearTournament.who("h0"), "the Court's Judge Bear")
 	eq(BearTournament.who("1a2b3c4d"), "0x1a2b3c4d…")

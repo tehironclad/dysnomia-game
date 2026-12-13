@@ -116,7 +116,7 @@ func test_the_boards_take_mint_tickets() -> void:
 	check(FairBoard.ticket_check(_mint_rc(PLAYER, QING, TicketCode.GOLF), PLAYER, QING, "golf")["ok"], "golf")
 	eq(FairBoard.ticket_check(_mint_rc(PLAYER, QING, TicketCode.GOLF), PLAYER, QING, "dark")["why"], "a ticket for the other lane")
 	check(FairBoard.ticket_check(_mint_rc(PLAYER, QING, TicketCode.ENGINE), PLAYER, QING, "engine")["ok"], "her engine house")
-	eq(FairBoard.ticket_check(_mint_rc(PLAYER, QING, TicketCode.ENGINE, 10), PLAYER, QING, "engine")["why"], "not a ticket for her engine house")
+	eq(FairBoard.ticket_check(_mint_rc(PLAYER, QING, TicketCode.ENGINE, 10), PLAYER, QING, "engine")["why"], "not a ticket for the engine house")
 
 
 func test_this_computer_s_mint_tickets_count() -> void:

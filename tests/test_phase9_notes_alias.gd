@@ -12,6 +12,32 @@ func test_codex_notes() -> void:
 	check(Contracts.NEVER_TRADE.has(Contracts.PKI_TESTER), "㊵ is on the never-trade list")
 
 
+
+## 2026-12-12 (LEARNINGS §158): the codex's groups from Maria's notes of 9–12 Dec, checked facts only.
+func test_codex_groups_from_her_notes() -> void:
+	var t := CodexNotes.text()
+	for title in ["CONTRACTS BESIDE THE CORE", "CHAIN IDEAS", "COMPUTING HISTORY", "SPECIMENS AND PLACES"]:
+		check(t.contains(title), title)
+	for n in CodexNotes.notes():
+		check(String(n.get("source", "")) != "" and String(n.get("tag", "")) in ["live", "fact"], "%s: a tag and its source" % n["title"])
+		if n.has("quote"):
+			check(t.contains("From Maria's notes (Dec 2026): \"%s\"" % n["quote"]), "Maria's words quoted as such")
+	check(t.contains("10.1145/609784.609792") and t.contains("no link to Interpress"), "the citation and her own check")
+	check(t.contains("Maria's reading"), "Maria's readings are labelled as such")
+	check(not t.contains("Her "), "no 'Her …' labels")
+	var lower := t.to_lower() + " " + str(VoiceLines.STEWARD).to_lower() + " " + str(VoiceLines.SUNNY).to_lower()
+	for w in CodexNotes.KEEP_OUT:
+		check(not lower.contains(w), "kept out: " + w)
+	check(t.contains("stateRoot now: reading…"), "unread: reading…")
+	check(CodexNotes.text({"failed": true}).contains("stateRoot now: — "), "a failed read: —")
+	var root := "0x" + "ab".repeat(32)
+	var r := CodexNotes.root_of({"ok": true, "result": {"number": "0x1af8f7c", "stateRoot": root.to_upper().replace("0X", "0x")}})
+	eq(r, {"block": 28282748, "root": root})
+	check(CodexNotes.text(r).contains("Block 28,282,748's stateRoot: " + root), "the root with its block")
+	check(CodexNotes.root_of({"ok": true, "result": {"number": "0x1", "stateRoot": "0x12"}}).get("failed", false), "a short root is no read")
+	check(CodexNotes.root_of({"ok": false}).get("failed", false), "an error is no read")
+
+
 func test_aliases_never_replace_the_chain_name() -> void:
 	TokenAlias.path = "user://test_token_aliases.cfg"
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(TokenAlias.path))

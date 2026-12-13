@@ -135,7 +135,7 @@ static func explain(hb: Dictionary) -> String:
 	var h: Dictionary = hb["habitat"]
 	var c: Dictionary = hb["climate"]
 	var org := String(Qingdom.ORGANISMS[int(hb["k"])][0])
-	return ("Habitat: %s. Her organism here is the %s (hers: the first of her primes dividing Entropy); its habitat is %s (her atlas: %s). " +
+	return ("Habitat: %s. The organism here is the %s (Maria's: the first of the primes dividing Entropy); its habitat is %s (the atlas: %s). " +
 		"The land is drawn as %s (ours). Climate: %s (latitude from HECKE.Compliment(Waat), the chain's; the sun's path tilts " +
 		"%.0f°%s). Scenery only: no habitat changes a number.") % [h["name"], org, h["words"], h["volumes"], h["name"],
 		c["name"], absf(float(c["tilt"])), (", and the ice sheet stays" if c["band"] == "polar" else "")]

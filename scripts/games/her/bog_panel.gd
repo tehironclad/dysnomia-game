@@ -9,8 +9,8 @@ var sel := 0
 
 
 func howto_spec() -> Dictionary:
-	return {"title": "Her Cedar Bog", "tag": "her lake's model, by hand", "accent": accent,
-		"rules": ["Her Cedar Bog Lake: the sun feeds the plants, the plants the herbivores, the herbivores the carnivores (her model, her coefficients).",
+	return {"title": "Cedar Bog", "tag": "the lake's model, by hand", "accent": accent,
+		"rules": ["Cedar Bog Lake: the sun feeds the plants, the plants the herbivores, the herbivores the carnivores (the model, the coefficients).",
 			"Your three hands: the shade over the plants, the grazing and the hunt. Set them, then let the season run. Each season brings its weather.",
 			"Keep plants, herbivores and carnivores in health for three years (12 seasons). If one falls to almost nothing, the bog collapses."],
 		"controls": [[ControlsHelp.key_of("move_forward") + " " + ControlsHelp.key_of("move_back"), "pick a hand"],
@@ -48,7 +48,7 @@ func _input_game(event: InputEvent) -> void:
 		status.text = "Season %d of %d: %s. %s" % [sim.season, BogKeeper.SEASONS, sim.event,
 			"Collapsed." if sim.collapsed else "%d of 3 in health." % [int(sim.healthy(0)) + int(sim.healthy(1)) + int(sim.healthy(2))]]
 		if sim.done():
-			finish(sim.score(), "Her bog %s after %d seasons." % ["collapsed" if sim.collapsed else "came through", sim.season])
+			finish(sim.score(), "The bog %s after %d seasons." % ["collapsed" if sim.collapsed else "came through", sim.season])
 	else:
 		return
 	get_viewport().set_input_as_handled()

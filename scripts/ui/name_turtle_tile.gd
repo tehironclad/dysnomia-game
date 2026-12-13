@@ -235,11 +235,11 @@ func _tooltip() -> String:
 	if _m.is_empty():
 		return _note
 	var tf: Dictionary = _m["transform"]
-	return ("Your name, drawn: “%s”, %s at block %d. Her Organic QFN blueprint: the strokes are METAFONT paths at her " +
-		"tension 22/10, placed by her six-parameter transform (t_x %.3f, t_y %.3f, t_xx %.4f, t_xy 0, t_yx 0, t_yy %.4f: " +
-		"no shear). A Frenet–Serret turtle walks them in 2,352 equal steps (her 6 LIVRPS stalks × 392), leaping over the " +
+	return ("Your name, drawn: “%s”, %s at block %d. Organic QFN blueprint: the strokes are METAFONT paths at the " +
+		"tension 22/10, placed by the six-parameter transform (t_x %.3f, t_y %.3f, t_xx %.4f, t_xy 0, t_yx 0, t_yy %.4f: " +
+		"no shear). A Frenet–Serret turtle walks them in 2,352 equal steps (the 6 LIVRPS stalks × 392), leaping over the " +
 		"plate between strokes; the walk is kept as its curvature κ and torsion τ at each vertex plus the first frame, and " +
-		"this plate is redrawn from them. The relief (sapphire, obsidian, gold, one closed contour a stroke) is her " +
+		"this plate is redrawn from them. The relief (sapphire, obsidian, gold, one closed contour a stroke) is the " +
 		"Rhabdology's look; the letters' skeletons are ours.%s") % [String(_m.get("text", "")), String(_m.get("source", "")),
 		int(_m.get("block", -1)), float(tf["t_x"]), float(tf["t_y"]), float(tf["t_xx"]), float(tf["t_yy"]),
-		("\n%d letter(s) not in the turtle's font: drawn as her die mark ◇." % int(_m["missing"])) if int(_m.get("missing", 0)) > 0 else ""]
+		("\n%d letter(s) not in the turtle's font: drawn as the die mark ◇." % int(_m["missing"])) if int(_m.get("missing", 0)) > 0 else ""]

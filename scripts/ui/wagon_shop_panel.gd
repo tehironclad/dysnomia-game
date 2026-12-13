@@ -200,7 +200,7 @@ func _place(st: Dictionary) -> Dictionary:
 	var data := Abi.encode_call(String(p["sig"]), p["args"])
 	var sim: Dictionary = await Wallet.simulate(String(p["to"]), data, wallet)
 	if not sim.get("ok", false):
-		return {"ok": false, "message": "Not sent: it would revert: %s" % String(Abi.decode_revert(String(sim.get("data", ""))).get("message", "unknown"))}
+		return {"ok": false, "message": "Not sent: it would revert: %s" % String(Abi.revert_of(sim).get("message", "unknown"))}
 	track(String(p["label"]))
 	var res: Dictionary = await Wallet.send(String(p["label"]), String(p["to"]), data)
 	if not res["ok"]:

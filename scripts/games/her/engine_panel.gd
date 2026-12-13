@@ -18,12 +18,12 @@ var _posting := false
 
 func howto_spec() -> Dictionary:
 	var e: Dictionary = EngineSim.ENGINES[engine_i]
-	return {"title": "Her engine house", "tag": "%s (%s)" % [e.name, e.material], "accent": accent,
-		"rules": ["Run her %s for 60 seconds and deliver her card's Work: 6,500,000 μJ." % e.name,
+	return {"title": "Engine house", "tag": "%s (%s)" % [e.name, e.material], "accent": accent,
+		"rules": ["Run the %s for 60 seconds and deliver the card's Work: 6,500,000 μJ." % e.name,
 			"The throttle turns pressure into work, and boils the siphon down; the inflow valve feeds it.",
-			"Throttling builds condensate: open the bypass to blow it down before her 2 g (it bleeds a little pressure and water).",
-			"Her interlocks trip at 12 MPa (the relief clamps your throttle) and at 1.1 m of head or 2 g of condensate (the inflow clamps). Let the boiler run dry and it arcs: her Tare Breach ends the run.",
-			"A paid run writes every control in her ledger (%d lines): it is posted with your score as one room line, and the room replays it. When the ledger is full the engine runs on as set." % EngineSim.MAX_EVENTS],
+			"Throttling builds condensate: open the bypass to blow it down before the 2 g (it bleeds a little pressure and water).",
+			"The interlocks trip at 12 MPa (the relief clamps your throttle) and at 1.1 m of head or 2 g of condensate (the inflow clamps). Let the boiler run dry and it arcs: the Tare Breach ends the run.",
+			"A paid run writes every control in the ledger (%d lines): it is posted with your score as one room line, and the room replays it. When the ledger is full the engine runs on as set." % EngineSim.MAX_EVENTS],
 		"controls": [[ControlsHelp.key_of("move_forward") + " " + ControlsHelp.key_of("move_back"), "throttle up / down"],
 			[ControlsHelp.key_of("move_left") + " " + ControlsHelp.key_of("move_right"), "inflow valve shut / open"],
 			[ControlsHelp.key_of("jump"), "bypass open / shut"], [ControlsHelp.key_of("ui_cancel"), "leave"]],
@@ -83,7 +83,7 @@ func _input_game(event: InputEvent) -> void:
 		return
 	get_viewport().set_input_as_handled()
 	if not sim.apply(op) and sim.ledger_left() <= 1:
-		status.text = "Her ledger is full: the engine runs on as set."
+		status.text = "The ledger is full: the engine runs on as set."
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -122,7 +122,7 @@ func post() -> void:
 		return
 	_posting = true
 	status.text = "Approve the room line in your wallet window… (simulate → sign → receipt → read back)"
-	var res: Dictionary = await TableBook.post(qing, text, "Her engine house · post %s mJ" % TokenFormat.group(str(sim.score_mj())))
+	var res: Dictionary = await TableBook.post(qing, text, "Engine house · post %s mJ" % TokenFormat.group(str(sim.score_mj())))
 	_posting = false
 	if not is_inside_tree():
 		return
@@ -139,7 +139,7 @@ func post() -> void:
 		return
 	var b := FairBoard.compile(FairBoard.state_of(qing).get("rows", []), "engine")
 	var mine: Array = b["top"].filter(func(r): return r["line_tx"] == String(res["hash"]))
-	status.text = ("Posted in block %s: verified, #%d on her engine house's board here." % [TokenFormat.group(str(int(res["block"]))), b["top"].find(mine[0]) + 1]) if not mine.is_empty() \
+	status.text = ("Posted in block %s: verified, #%d on the engine house's board here." % [TokenFormat.group(str(int(res["block"]))), b["top"].find(mine[0]) + 1]) if not mine.is_empty() \
 		else "Posted in block %s. Not in the room's top %d (or still being checked)." % [TokenFormat.group(str(int(res["block"]))), FairBoard.TOP]
 
 
@@ -149,10 +149,10 @@ func _tick() -> void:
 	status.text = "%s · %d s left · %s%s" % [sim.engine.name, (EngineSim.TICKS - sim.t) / 10, last,
 		(" · PAID · ledger %d / %d" % [sim.ledger_left(), EngineSim.MAX_EVENTS]) if paid else " · practice"]
 	if sim.done():
-		var words := "Her %s delivered %s μJ of her card's 6,500,000 · %s" % [sim.engine.name, TokenFormat.group(str(sim.score())),
+		var words := "%s delivered %s μJ of the card's 6,500,000 · %s" % [sim.engine.name, TokenFormat.group(str(sim.score())),
 			"★".repeat(sim.stars()) + "☆".repeat(3 - sim.stars())]
 		if sim.breached:
-			words += " · her Tare Breach halved it"
+			words += " · the Tare Breach halved it"
 		finish(sim.score(), words)
 		if paid and not preview:
 			status.text += "\n%s: post this run to the room's board (%s mJ; one approval; a room line also feeds your bars here)" % [
@@ -177,7 +177,7 @@ func _draw_view(c: Control) -> void:
 	_gauge(c, Vector2(565, 120), "HEAD", float(sim.head) / EngineSim.OVERFILL_MM, "%.2f / 1.1 m" % (sim.head / 1000.0))
 	_gauge(c, Vector2(755, 120), "CONDENSATE", float(sim.condensate) / EngineSim.CONDENSATE_MG, "%.1f / 2 g" % (sim.condensate / 1000.0))
 	# Work against her card.
-	text(c, Vector2(290, 262), "WORK %s of her 6,500,000 μJ" % TokenFormat.group(str(sim.score())), Color.WHITE)
+	text(c, Vector2(290, 262), "WORK %s of the 6,500,000 μJ" % TokenFormat.group(str(sim.score())), Color.WHITE)
 	c.draw_rect(Rect2(290, 272, 540, 22), Color(1, 1, 1, 0.06))
 	c.draw_rect(Rect2(290, 272, 540 * clampf(float(sim.score()) / EngineSim.WORK_GOAL, 0.0, 1.0), 22), accent)
 	c.draw_rect(Rect2(290, 272, 540, 22), Color(accent, 0.6), false, 1.5)

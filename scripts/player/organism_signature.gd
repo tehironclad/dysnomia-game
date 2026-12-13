@@ -16,14 +16,17 @@ extends RefCounted
 const HALF := 0.3  ## = ChipCreature.SIDE / 2 (copied: tools parse this class)
 const DEPTH := 0.075  ## = ChipCreature.DEPTH / 2
 
-## Her organism's signature part, in a few words, for the identity card and the Inspector.
+## Her organism's signature part, in a few words, for the identity card and the Inspector. Counts are hers where her atlas
+## gives one (WP 20.12): her Myxobolus has four polar capsules (the living spore has two: her count is drawn), her
+## Mnemiopsis four ciliated balancers (living ctenophores have four too) round the statolith, and its eight comb rows are
+## the living animal's (her atlas does not count them).
 const TRAIT := {
 	1: "Velella's chitinous sail", 2: "Cranchiid's four glass lobes and arm fringe", 3: "Peridinium's cingulum girdle and flagellum",
 	4: "Coscinodiscus's hexagonal cribrum sieve", 5: "Bathysiphon's tubular spire", 6: "Euplectella's silica lattice basket",
 	7: "Chironex's bell and four tentacles", 8: "Aulacantha's hollow silica needles", 9: "Gonium's sixteen cells",
 	10: "Ciona's two siphons", 11: "Strongylocentrotus's spines", 12: "Bugula's lophophore crown",
-	13: "Dunkleosteus's dermal shield", 14: "Lithothamnion's coralline conceptacles", 15: "Myxobolus's two polar capsules",
-	16: "Syringammina's agglutinated test", 17: "Nanomia's swimming bells", 18: "Mnemiopsis's eight comb rows",
+	13: "Dunkleosteus's dermal shield", 14: "Lithothamnion's coralline conceptacles", 15: "Myxobolus's four polar capsules",
+	16: "Syringammina's agglutinated test", 17: "Nanomia's swimming bells", 18: "Mnemiopsis's four balancers and eight comb rows",
 }
 
 static var _meshes := {}
@@ -107,9 +110,10 @@ static func recipe(k: int) -> Array:
 				var a := TAU * j / 12
 				var e := Vector3(clampf(cos(a) * 1.5, -1, 1), clampf(sin(a) * 1.5, -1, 1), 0) * (HALF + 0.01)
 				p.append(_part("bead", e + Vector3(0, 0, 0.02), Vector3.ONE * (0.05 + (j % 3) * 0.012), Vector3.ZERO, Color("#f08fb0"), 0.0))
-		15:  # two polar capsules on top, a coiled filament between
+		15:  # her four polar capsules on top (her atlas; the living spore has two), a coiled filament between
 			for c in [-1.0, 1.0]:
-				p.append(_part("bead", Vector3(c * 0.08, top + 0.1, 0), Vector3(0.07, 0.14, 0.07), Vector3(0, 0, c * 0.3), Color("#e3d4ff"), 0.2))
+				for d in [-1.0, 1.0]:
+					p.append(_part("bead", Vector3(c * 0.08, top + 0.1, d * 0.045), Vector3(0.055, 0.13, 0.055), Vector3(d * 0.2, 0, c * 0.3), Color("#e3d4ff"), 0.2))
 			for i in 8:
 				var a := TAU * i / 8
 				p.append(_part("bead", Vector3(cos(a) * 0.04, top + 0.2 + i * 0.015, sin(a) * 0.04), Vector3.ONE * 0.018, Vector3.ZERO, Color("#c9b6ff"), 0.6))
@@ -121,7 +125,11 @@ static func recipe(k: int) -> Array:
 		17:  # swimming bells trailing up and behind
 			for i in 4:
 				p.append(_part("dome", Vector3(0, top + 0.06 + i * 0.1, -0.04 - i * 0.08), Vector3(0.14, 0.1, 0.12), Vector3(-0.4, 0, 0), Color("#8fd8ff", 0.55), 0.3 + i * 0.15))
-		18:  # eight comb rows, iridescent
+		18:  # her four ciliated balancers round the statolith on top, then the eight comb rows, iridescent
+			p.append(_part("bead", Vector3(0, top + 0.05, 0), Vector3.ONE * 0.05, Vector3.ZERO, Color("#fff2c4"), 0.0))
+			for j in 4:
+				var b := TAU * (j + 0.5) / 4
+				p.append(_part("bead", Vector3(cos(b) * 0.055, top + 0.07, sin(b) * 0.055), Vector3(0.016, 0.06, 0.016), Vector3(sin(b) * 0.5, 0, -cos(b) * 0.5), Color("#ffffff"), 0.5, 1.0))
 			for j in 8:
 				var a := TAU * (j + 0.5) / 8
 				for i in 4:

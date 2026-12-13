@@ -55,8 +55,8 @@ func _ready() -> void:
 	setup_player(Vector3(0.0, 0.1, FRONT_Z - 3.6), 0.0)
 	add_door("slide", 2.0, 2.9, Vector3(0.0, 0.0, FRONT_Z - 0.05), AMBER)
 	exit_radius = 1.8
-	setup_hud("HER BEAR ARENA")
-	info_label.text = "Her tournament: up to eight bears, one bracket, settled by the bars here. The stage desk draws it."
+	setup_hud("BEAR ARENA")
+	info_label.text = "Tournament: up to eight bears, one bracket, settled by the bars here. The stage desk draws it."
 	setup_chat("room", territory)
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--arena="):
@@ -580,7 +580,7 @@ func _offer_spot() -> void:
 	if s == _spot:
 		return
 	_spot = s
-	PromptFade.set_text(prompt_label, ("%s  the stage desk: draw her bracket from the bars here, play it, post it" % ControlsHelp.key_of("interact")) if s != "" else "")
+	PromptFade.set_text(prompt_label, ("%s  the stage desk: draw the bracket from the bars here, play it, post it" % ControlsHelp.key_of("interact")) if s != "" else "")
 
 
 func panel_open() -> bool:

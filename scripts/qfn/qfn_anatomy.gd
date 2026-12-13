@@ -2,9 +2,13 @@ class_name QfnAnatomy
 extends RefCounted
 ## Her organisms bank by bank (WP 12.12; study item 7): what lies at each side of each stock die, as her QFNs Book vol. I
 ## and her QFN-44 canon write it ("Pins 1–4 (North): Aerated steam intake…"), summarised in the site's intake
-## (entropy-ai-pulse docs/intake/maria-notebook-deep-2026-12-04.md, appendix). All hers. Only the 14 stock organisms have
-## it; her four red foils and ORIGO (the bare die) have no bank-by-bank anatomy in her files, so they show none.
-## Shown on the land's four bank gates (QfnBody) and in the package's Inspector entry. Pure.
+## (entropy-ai-pulse docs/intake/maria-notebook-deep-2026-12-04.md, appendix). All hers. The 14 stock organisms have it
+## bank by bank. Her four red foils have no bank-by-bank table, but her Basel atlas (folios 5–6) gives each a morphology
+## line of four like parts and a home bank (WP 20.12): Myxobolus "4 polar capsules, West CELERITAS", Syringammina
+## "4 stercome conduits, East SPATIUM", Nanomia "4 radial canals, South PONDUS", Mnemiopsis "4 ciliated balancers, North
+## ACTIO" (FOILS; the land draws these, QingdomLand). ORIGO, the bare die, has none. Her Velella's four nacre contact
+## pads (PADS) she names per Akiko layer (Vol. "dynamicness programming"). Shown on the land's four bank gates (QfnBody)
+## and in the package's Inspector entry. Pure.
 
 const ANATOMY := {
 	1: {"name": "Velella", "north": "aerated steam intake", "east": "outer chamber pneumatic storage", "south": "chitinous sail tare and drag",
@@ -37,20 +41,49 @@ const ANATOMY := {
 		"west": "piezosiphon spore canal", "slug": "conceptacle floor pit plug", "note": ""},
 }
 
+## Her four red foils (her Basel atlas, folios 5–6): four like parts and the home bank (side, her Latin word).
+const FOILS := {
+	15: {"name": "Myxobolus", "parts": "4 polar capsules", "home": "west", "latin": "CELERITAS"},
+	16: {"name": "Syringammina", "parts": "4 stercome conduits", "home": "east", "latin": "SPATIUM"},
+	17: {"name": "Nanomia", "parts": "4 radial canals", "home": "south", "latin": "PONDUS"},
+	18: {"name": "Mnemiopsis", "parts": "4 ciliated balancers", "home": "north", "latin": "ACTIO"},
+}
+
+## Her Velella's four nacre contact pads (her Akiko/4 table: Space 1 LAU "Umbo Hinge", Space 2 QING "Pallial Meniscus",
+## Space 3 YUE "Adductor Myostracum", Space 4 GWAT "Ventral Commissure"), keyed by the layer that owns the bank. Her table
+## also gives each a slope, and there it pairs QING with 22,528 and YUE with 42,768, the reverse of her QFN.md, which the
+## gates follow (LEARNINGS §38): we pair each pad with its LAYER, not its slope (our reading, said so).
+const PADS := {"LAU": "Umbo Hinge", "QING": "Pallial Meniscus", "YUE": "Adductor Myostracum", "GWAT": "Ventral Commissure"}
+
+
+## Pure: her Velella's pad on the bank this layer owns ("" for any other organism or layer).
+static func pad(k: int, family: String) -> String:
+	return String(PADS.get(family, "")) if k == 1 else ""
+
 
 ## Pure: what lies at this side ("north" … "west", or "slug") of organism k's die; "" when her files give none.
 static func at(k: int, side: String) -> String:
+	if FOILS.has(k):  # a red foil: its four parts on its home bank only
+		var f: Dictionary = FOILS[k]
+		return "%s (the home bank, %s)" % [f["parts"], f["latin"]] if side == String(f["home"]) else ""
 	return String(ANATOMY.get(k, {}).get(side, ""))
 
 
 ## Pure: the whole die in one line, for the Inspector; "" when none.
 static func line(k: int) -> String:
+	if FOILS.has(k):
+		var f: Dictionary = FOILS[k]
+		return "%s, a red foil: %s, home bank %s (%s); Basel atlas gives no bank-by-bank anatomy for it." % [
+			f["name"], f["parts"], String(f["home"]).capitalize(), f["latin"]]
 	if not ANATOMY.has(k):
 		return ""
 	var a: Dictionary = ANATOMY[k]
-	var s := "Her %s, bank by bank: north %s · east %s · south %s · west %s" % [a["name"], a["north"], a["east"], a["south"], a["west"]]
+	var s := "%s, bank by bank: north %s · east %s · south %s · west %s" % [a["name"], a["north"], a["east"], a["south"], a["west"]]
 	if String(a["slug"]) != "":
 		s += " · the slug %s" % a["slug"]
 	if String(a["note"]) != "":
 		s += " (%s)" % a["note"]
+	if k == 1:
+		s += " The four nacre pads: west (LAU) %s, south (QING) %s, east (YUE) %s, north (GWAT) %s (paired by layer: ours)" % [
+			PADS["LAU"], PADS["QING"], PADS["YUE"], PADS["GWAT"]]
 	return s + "."

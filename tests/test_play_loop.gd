@@ -59,7 +59,7 @@ func test_unread_snapshot_never_fabricates() -> void:
 	for a in acts:
 		check(not String(a["key"]).begins_with("well_"), "no dry well without a read")
 	var goals := PlayLoop.goals({"wallet": ME})
-	eq(goals[0]["text"], "Next tier: —")
+	eq(goals[0]["text"], "This town: next rising —", "unread: the rising is —, never a guess (WP 21.1)")
 	eq(goals[1]["text"], "Streak: —")
 
 
@@ -94,7 +94,15 @@ func test_acts_from_a_snapshot() -> void:
 	eq(eris["doable"], false)
 	check(_find(a2, "well_tethys").is_empty())
 	var goals := PlayLoop.goals(snap)
-	check(String(goals[0]["text"]).begins_with("Reach Settlement: 9,720 Hypobar to go (972 Su at Ω)"), goals[0]["text"])
+	eq(goals[0]["text"], "This town rises to a Settlement in 972 Su", "(10,000 − 280) / 10 → 972 (WP 21.1)")
+	eq(goals[0]["detail"], "9,720 Hypobar to go · Ω 10 a Su (the same for everyone) · known players (a floor)")
+	eq(goals[0]["state"], "ok")
+	var named := snap.duplicate()
+	named["name"] = "HoneyPot"
+	eq(PlayLoop.goals(named)[0]["text"], "HoneyPot rises to a Settlement in 972 Su", "the town's own name")
+	var dry := snap.duplicate()
+	dry["omega"] = _w("0")
+	eq(PlayLoop.goals(dry)[0]["state"], "no_fuel")
 	check(String(goals[1]["text"]).contains("3 floors, 130 Hypobar · #2 · next floor in 1 Su"), goals[1]["text"])
 	check(String(goals[2]["text"]).contains("Streak 4 days (best 9) · today: 1h 00m left"), goals[2]["text"])
 

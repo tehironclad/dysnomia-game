@@ -16,7 +16,7 @@ extends RefCounted
 ## 11 outposts; 9 settlements; 4 towns; 4 cities; 1 capital (RatKing).
 
 const TIERS := [
-	{"name": "Wild", "min_log": -INF, "what": "no bars yet: a camp (the arcade in a tent under its scaffold, her post office booth, a surveyed lot)"},
+	{"name": "Wild", "min_log": -INF, "what": "no bars yet: a camp (the arcade in a tent under its scaffold, the post office booth, a surveyed lot)"},
 	{"name": "Outpost", "min_log": 0.0, "what": "the shops built (arcade, post office, swap hall); a beacon on the Room"},
 	{"name": "Settlement", "min_log": 4.0, "what": "landing pads, lights, supplies"},
 	{"name": "Town", "min_log": 6.0, "what": "city lights along the Julia coast"},

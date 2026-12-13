@@ -53,6 +53,7 @@ var trips: Array = []    ## [{t, what}]
 var breached := false
 var ledger: Array = []   ## [[tick, op]] in order: every control applied (op one of OPS): the run's log
 var engine_i := 0
+var free_ledger := false ## WP 26.3b: a run for two over the game server posts no ledger: every control applies (still logged)
 var _load: Array = []    ## the load each 10 s (a demand on the shaft, from the seed): 60–100 %
 
 
@@ -75,11 +76,14 @@ func _init(p_engine_i: int, seed: int) -> void:
 ## A control (one of OPS), applied before this tick's step and written in the log. False when her ledger is full or the
 ## op is unknown: the engine runs on as set.
 func apply(op: String) -> bool:
-	if done() or OPS.find(op) < 0 or op == "n" or ledger_left() <= 0:
+	if done() or OPS.find(op) < 0 or op == "n":
 		return false
-	var last := int(ledger[-1][0]) if not ledger.is_empty() else 0
-	if ledger_cost(t - last) > ledger_left():
-		return false
+	if not free_ledger:
+		if ledger_left() <= 0:
+			return false
+		var last := int(ledger[-1][0]) if not ledger.is_empty() else 0
+		if ledger_cost(t - last) > ledger_left():
+			return false
 	_apply(op)
 	ledger.append([t, op])
 	return true
@@ -208,6 +212,14 @@ func step() -> void:
 
 func done() -> bool:
 	return breached or t >= TICKS
+
+
+## A number for the run's state (two machines compare it: SsangLockstep's check).
+func state_hash() -> int:
+	var h := 2166136261
+	for v in [t, pressure, head, condensate, work, throttle, inflow, 1 if bypass else 0, clamp_inflow, clamp_throttle, trips.size()]:
+		h = ((h ^ int(v)) * 16777619) & 0x7fffffff
+	return h
 
 
 ## Pure-ish: the run's score: the work delivered (μJ), halved by a Tare Breach.

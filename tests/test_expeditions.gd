@@ -64,4 +64,4 @@ func test_best_streak_and_titles() -> void:
 	var all_orgs := {}
 	for k in 19:
 		all_orgs["org:%d" % k] = {}
-	check(Expeditions.titles(0, all_orgs).has("Keeper of her organisms"), "a finished page earns its title")
+	check(Expeditions.titles(0, all_orgs).has("Keeper of the organisms"), "a finished page earns its title")

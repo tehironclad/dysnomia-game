@@ -40,6 +40,10 @@ var jet := 0.0
 var trap_open := false
 var drops: Array = []  ## {x, y, vx, vy, t}: water lost, for show
 var _ai_jet := 0.0
+## Over the game server (SsangNetRun) two machines run this same physics step by step: the floats are snapped to a
+## grid every step so a last-bit difference between two maths libraries (sin, pow) stays below it and can't grow.
+var quantised := false
+const GRID := 1.0 / 1024.0
 
 
 func title() -> String:
@@ -133,6 +137,8 @@ func _tick(dt: float) -> void:
 		return
 	var tx := trap_x()
 	trap_y = mid(tx) + sin(lt * (0.8 + level * 0.15)) * minf(14.0 * level, 60.0)
+	if quantised:
+		trap_y = snappedf(trap_y, GRID)
 	if jet_now:
 		vy -= 150.0
 		vx += 34.0
@@ -192,6 +198,15 @@ func _tick(dt: float) -> void:
 	if x < 30.0:
 		x = 30.0
 		vx = absf(vx)
+	if quantised:
+		_snap()
+
+
+func _snap() -> void:
+	x = snappedf(x, GRID)
+	y = snappedf(y, GRID)
+	vx = snappedf(vx, GRID)
+	vy = snappedf(vy, GRID)
 
 
 ## The demo: keep near the midline with jets, open the trap on the approach.

@@ -2,7 +2,9 @@ class_name LauMintsPanel
 extends VBoxContainer
 ## Basilica (ΒΑΣΙΛΙΚΗ) and DO (搞), LEARNINGS §103: what you hold of each (Session.player, one Multicall, one block),
 ## whether your LAU's one Basilica is minted, the QINGs made over your LAUs and whether DO has paid for each, and the
-## two moves: Mint (Basilica.Mint()) and Take (DO.Take(QING)). Each goes by the game's rule: simulate (Wallet.send's
+## two moves: Mint (Basilica.Mint()) and Take (DO.Take(QING)). Above them, your LAU's own QING (WP 20.13, LauQing): MAP.New(lau)
+## as an eth_call names it, or says it has none, and then "Found it" makes it (MAP's NewQing log checked in the receipt, the
+## registry caught up, the lookup re-read) and DO's Take for it follows. Each goes by the game's rule: simulate (Wallet.send's
 ## eth_call from your wallet: a refusal stops it there) → sign → receipt (its own Transfer log from 0x0 to your LAU is
 ## checked) → re-read Minters at the receipt's block, then Session.refresh. Nothing here is sent from a preview.
 
@@ -19,6 +21,12 @@ var _d_state: Label
 var _d_list: VBoxContainer
 var _d_scroll: ScrollContainer
 var _status: Label
+var _q_state: Label
+var _q_found: Button
+var _q_visit: Button
+var _lq: Dictionary = {}  ## LauQing.lookup for your current LAU ({} = not read yet)
+var _q_reading := false
+var _q_armed := false
 var _busy := false
 var _do: Dictionary = {}  ## the last LauMintsRead.read result ({} = not read yet)
 var _reading := false
@@ -35,6 +43,22 @@ func _init() -> void:
 	title.text = "BASILICA · ΒΑΣΙΛΙΚΗ   AND   DO · 搞"
 	add_child(title)
 	_head = _muted("Two tokens wired to the game's CHO (each one's Cho() returns it). Each pays ONE token to your LAU, once: Basilica once per LAU, DO once per QING made over a LAU you own. Each move is checked from your wallet before you sign.")
+	add_child(HSeparator.new())
+	add_child(_section("YOUR LAU'S QING"))
+	_q_state = _muted("")
+	var qrow := HBoxContainer.new()
+	qrow.add_theme_constant_override("separation", 8)
+	add_child(qrow)
+	_q_found = Button.new()
+	_q_found.text = "Found it"
+	_q_found.custom_minimum_size = Vector2(200, 34)
+	_q_found.tooltip_text = "MAP.New(your LAU): checked first from your wallet; %s. You become its staff, your LAU's owner an owner." % LauQing.GAS_NOTE
+	_q_found.pressed.connect(_on_found)
+	qrow.add_child(_q_found)
+	_q_visit = Button.new()
+	_q_visit.custom_minimum_size = Vector2(200, 34)
+	_q_visit.pressed.connect(_on_visit)
+	qrow.add_child(_q_visit)
 	add_child(HSeparator.new())
 	add_child(_section("BASILICA  ΒΑΣΙΛΙΚΗ"))
 	_b_hold = _mono()
@@ -65,6 +89,7 @@ func _ready() -> void:
 	Wallet.tx_stage.connect(_on_stage)
 	refresh()
 	if not preview:
+		read_lq()
 		read_do()
 
 
@@ -115,6 +140,7 @@ func refresh() -> void:
 		_d_hold.text = _b_hold.text
 		_d_state.text = ""
 		_b_go.disabled = true
+		_fill_lq()
 		_fill_do()
 		return
 	_b_hold.text = hold_line(ps, "basilica")
@@ -124,7 +150,133 @@ func refresh() -> void:
 	_b_state.add_theme_color_override("font_color", Color("#64e3a8") if b["state"] == "minted" else (Color("#ffd27a") if b["can"] else DeepFieldTheme.MUTED))
 	_b_go.visible = b["state"] != "minted"
 	_b_go.disabled = _busy or preview or not bool(b["can"])
+	_fill_lq()
 	_fill_do()
+
+
+## MAP.New(your current LAU) as an eth_call from your wallet, at the head: the QING it names, or none yet.
+func read_lq() -> void:
+	var ps: PlayerState = Session.player
+	if _q_reading or Session.wallet == "" or ps == null or not ps.has_lau():
+		return
+	_q_reading = true
+	_lq = {}
+	_fill_lq()
+	var r: Dictionary = await LauQingRead.read(Session.wallet, ps.lau)
+	_q_reading = false
+	if not is_inside_tree() or preview:
+		return
+	_lq = r
+	_fill_lq()
+
+
+## A tool's shot (PREVIEW): the QING section drawn from a given lookup.
+func show_lq_preview(lq: Dictionary) -> void:
+	preview = true
+	_lq = lq
+	refresh()
+
+
+func _fill_lq() -> void:
+	_fill_lq_state()
+	if preview and not _lq.is_empty():
+		_q_state.text = "PREVIEW (a tool's shot, not read) · " + _q_state.text
+
+
+func _fill_lq_state() -> void:
+	var ps: PlayerState = Session.player
+	_q_found.visible = false
+	_q_visit.visible = false
+	if Session.wallet == "":
+		_q_state.text = "—"
+		return
+	if ps == null or not ps.ok:
+		_q_state.text = "Your LAU's QING: — (not read)"
+		return
+	if not ps.has_lau():
+		_q_state.text = "MAP makes one QING per token; your LAU would be one, and this wallet has none yet (the Void forges one)."
+		return
+	if _lq.is_empty() or String(_lq.get("lau", "")) != ps.lau.to_lower():
+		_q_state.text = "Asking MAP about your LAU %s…" % AccessGates.short(ps.lau) if _q_reading or preview else "Your LAU's QING: —"
+		return
+	var st := String(_lq["state"])
+	match st:
+		"has":
+			var t: Dictionary = Registry.get_territory(String(_lq["qing"]))
+			var nm := String(t.get("name", ""))
+			_q_state.text = "Your LAU %s has its QING: %s %s (MAP.New would revert QingAlreadyExists naming it, block %d)." % [
+				AccessGates.short(ps.lau), nm if nm != "" else "a QING not in this computer's registry yet,", AccessGates.short(String(_lq["qing"])), int(_lq["block"])]
+			_q_state.add_theme_color_override("font_color", Color("#64e3a8"))
+			_q_visit.visible = true
+			_q_visit.text = "Go to %s" % (nm if nm != "" else "it")
+			_q_visit.disabled = preview or t.is_empty()
+		"none":
+			_q_state.text = ("Your LAU %s has no QING yet (MAP.New checked from your wallet at block %d). Found it: MAP makes \"[your LAU's name] QING\", " +
+				"you its staff and your LAU's owner an owner; %s, gas only. Then DO pays 1 搞 for it, below.") % [AccessGates.short(ps.lau), int(_lq["block"]), LauQing.GAS_NOTE]
+			_q_state.add_theme_color_override("font_color", Color("#ffd27a"))
+			_q_found.visible = true
+			_q_found.text = "Yes, found it (sign)" if _q_armed else "Found it"
+			_q_found.disabled = _busy or preview
+		"blocked":
+			_q_state.text = "MAP makes no QING for your LAU: %s (block %d)." % [String(_lq["why"]), int(_lq["block"])]
+			_q_state.add_theme_color_override("font_color", DeepFieldTheme.MUTED)
+		_:
+			_q_state.text = "Your LAU's QING: — (%s)" % String(_lq.get("why", "not read"))
+			_q_state.add_theme_color_override("font_color", DeepFieldTheme.MUTED)
+
+
+func _on_visit() -> void:
+	if String(_lq.get("qing", "")) != "" and Registry.has_territory(String(_lq["qing"])):
+		Warp.to(get_tree(), String(_lq["qing"]))
+
+
+## Two clicks; then simulate → sign → receipt (MAP's NewQing for your LAU) → the registry catches up → MAP.New re-read.
+func _on_found() -> void:
+	var ps: PlayerState = Session.player
+	if _busy or preview or ps == null or not ps.has_lau():
+		return
+	var plan := LauQing.found_plan(_lq, ps.lau)
+	if not plan["ok"]:
+		_say(String(plan["error"]), Color("#ffd27a"))
+		return
+	if Wallet.address == "" or Wallet.address != Session.wallet:
+		_say("Connect the session's wallet to sign (the wallet chip).", Color("#ffd27a"))
+		return
+	if not _q_armed:
+		_q_armed = true
+		_say("Found your LAU's QING? MAP.New(%s) deploys it (%s). Click again to sign." % [AccessGates.short(ps.lau), LauQing.GAS_NOTE], Color("#ffd27a"))
+		_fill_lq()
+		return
+	_q_armed = false
+	_busy = true
+	refresh()
+	var lau := ps.lau
+	var res: Dictionary = await Wallet.send(String(plan["label"]), String(plan["to"]), Abi.encode_call(String(plan["sig"]), plan["args"]))
+	if not res["ok"]:
+		_busy = false
+		refresh()
+		_say("%s: %s" % [String(res.get("stage", "failed")), String(res.get("message", ""))], Color("#ff8fa0"))
+		return
+	var blk := int(res["block"])
+	var v := LauQing.verify_found(res["receipt"], lau)
+	if not v["ok"]:
+		_say("Mined in block %d, but: %s. Re-reading…" % [blk, v["message"]], Color("#ff8fa0"))
+	else:
+		_say("Confirmed in block %d: MAP founded your LAU's QING %s (its NewQing log checked in the receipt). Catching the registry up…" % [
+			blk, AccessGates.short(String(v["qing"]))], Color("#64e3a8"))
+	await Registry.catch_up()
+	LauQingRead.forget(lau)
+	_busy = false
+	await read_lq()
+	if String(_lq.get("state", "")) == "has" and (not v["ok"] or String(_lq["qing"]) == String(v["qing"])):
+		var nm := String(Registry.get_territory(String(_lq["qing"])).get("name", AccessGates.short(String(_lq["qing"]))))
+		_say("Re-read at block %d: MAP names %s as your LAU's QING. DO pays 1 搞 for it below; go there to set its door (you are its staff)." % [
+			int(_lq["block"]), nm], Color("#64e3a8"))
+	else:
+		_say("Re-read: MAP's answer is %s. Read again in a moment; nothing more was sent." % LauQing.card_line(_lq).trim_prefix("QING   "), DeepFieldTheme.MUTED)
+	Session.refresh()
+	read_do()
+	refresh()
 
 
 ## Reads every LAU you own, the QINGs over them and DO.Minters for each (LauMintsRead).
@@ -288,7 +440,7 @@ func _write(plan: Dictionary, token: String, lau: String, qing: String) -> void:
 
 
 func _on_stage(label: String, stage: String, _info: Dictionary) -> void:
-	if _busy and (label.begins_with(LauMints.BASILICA_LABEL) or label.begins_with(LauMints.DO_LABEL)):
+	if _busy and (label.begins_with(LauMints.BASILICA_LABEL) or label.begins_with(LauMints.DO_LABEL) or label == LauQing.LABEL):
 		if stage in ["simulate", "sign", "pending"]:
 			_say("%s · %s…" % [label, stage], DeepFieldTheme.MUTED)
 

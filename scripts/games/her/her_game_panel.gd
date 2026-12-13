@@ -18,6 +18,7 @@ var running := false
 var finished := false
 var score := 0
 var preview := false     ## tools' stills: a frozen run, nothing kept
+var compact := false     ## WP 26.3: the game stands in the world (the engine room): no dimmed screen and no picture, a strip
 var view: Control
 var status: Label
 var howto: GameHowto
@@ -27,11 +28,12 @@ var _panel: PanelContainer
 
 func _ready() -> void:
 	layer = 45
-	var dim := ColorRect.new()
-	dim.color = Color(0, 0, 0, 0.6)
-	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
-	dim.mouse_filter = Control.MOUSE_FILTER_STOP
-	add_child(dim)
+	if not compact:
+		var dim := ColorRect.new()
+		dim.color = Color(0, 0, 0, 0.6)
+		dim.set_anchors_preset(Control.PRESET_FULL_RECT)
+		dim.mouse_filter = Control.MOUSE_FILTER_STOP
+		add_child(dim)
 	_panel = PanelContainer.new()
 	_panel.theme = DeepFieldTheme.get_theme()
 	var sb := DeepFieldTheme.panel_style(accent)
@@ -41,9 +43,21 @@ func _ready() -> void:
 	sb.content_margin_top = 16
 	sb.content_margin_bottom = 16
 	_panel.add_theme_stylebox_override("panel", sb)
-	_panel.set_anchors_preset(Control.PRESET_CENTER)
-	_panel.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	_panel.grow_vertical = Control.GROW_DIRECTION_BOTH
+	if compact:
+		sb.bg_color = Color(0.03, 0.03, 0.05, 0.82)
+		sb.content_margin_top = 8
+		sb.content_margin_bottom = 8
+		_panel.anchor_left = 0.5
+		_panel.anchor_right = 0.5
+		_panel.anchor_top = 1.0
+		_panel.anchor_bottom = 1.0
+		_panel.offset_bottom = -64.0
+		_panel.grow_horizontal = Control.GROW_DIRECTION_BOTH
+		_panel.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	else:
+		_panel.set_anchors_preset(Control.PRESET_CENTER)
+		_panel.grow_horizontal = Control.GROW_DIRECTION_BOTH
+		_panel.grow_vertical = Control.GROW_DIRECTION_BOTH
 	add_child(_panel)
 	var v := VBoxContainer.new()
 	v.add_theme_constant_override("separation", 8)
@@ -54,13 +68,14 @@ func _ready() -> void:
 	t.add_theme_color_override("font_color", accent)
 	v.add_child(t)
 	view = Control.new()
-	view.custom_minimum_size = view_size()
+	view.custom_minimum_size = view_size() if not compact else Vector2.ZERO
+	view.visible = not compact
 	view.draw.connect(func(): _draw_view(view))
 	v.add_child(view)
 	status = Label.new()
 	status.theme_type_variation = "MonoLabel"
 	status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	status.custom_minimum_size = Vector2(view_size().x, 0)
+	status.custom_minimum_size = Vector2(view_size().x if not compact else 760.0, 0)
 	v.add_child(status)
 	howto = GameHowto.new()
 	howto.name = "HowTo"

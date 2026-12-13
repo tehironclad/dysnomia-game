@@ -17,7 +17,7 @@ func _init() -> void:
 	sb.content_margin_top = 8
 	sb.content_margin_bottom = 8
 	add_theme_stylebox_override("panel", sb)
-	tooltip_text = "Three tasks a UTC day from her Specimen Book, the same three for everyone (picked by the first PulseChain block after 00:00 UTC). Done by going there today; days in a row are your streak."
+	tooltip_text = "Three tasks a UTC day from the Specimen Book, the same three for everyone (picked by the first PulseChain block after 00:00 UTC). Done by going there today; days in a row are your streak."
 	var h := HBoxContainer.new()
 	h.add_theme_constant_override("separation", 14)
 	add_child(h)
@@ -39,7 +39,7 @@ func _init() -> void:
 	v.add_child(_tasks)
 	var b := Button.new()
 	b.text = "Book  ▸"
-	b.tooltip_text = "Her Specimen Book on today's page: where each task is found, with warps (%s in a territory)" % ControlsHelp.key_of("specimen_book")
+	b.tooltip_text = "Specimen Book on today's page: where each task is found, with warps (%s in a territory)" % ControlsHelp.key_of("specimen_book")
 	b.custom_minimum_size = Vector2(96, 36)
 	b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	b.pressed.connect(func(): SpecimenBookPanel.open(get_tree().root))

@@ -19,6 +19,7 @@ const TONE_S := 0.9
 
 var host: Node
 var place := ""
+var qing := ""                ## the QING this place belongs to (the errand's town, WP 20.11)
 var room := ""                ## the record's key: "<qing>/<place>" (the Void: one room for everyone)
 var spots: Array = []         ## [{id, idx, at: Vector2 (x, z), y}]
 var focus := -1
@@ -29,11 +30,12 @@ var _label: Label
 var _tonic := Edo22.A1
 
 
-func setup(p_host: Node, p_place: String, qing: String, anchors: Dictionary) -> void:
+func setup(p_host: Node, p_place: String, p_qing: String, anchors: Dictionary) -> void:
 	name = "PlaceSearch"
 	host = p_host
 	place = p_place
-	room = ("void" if place == "void" else qing.to_lower()) + "/" + place
+	qing = p_qing.to_lower()
+	room = ("void" if place == "void" else qing) + "/" + place
 	spots = PlaceObjects.spots(place, anchors)
 	var t = host.get("territory") if host else null
 	if t is Dictionary and (t as Dictionary).get("entropy") != null:
@@ -141,8 +143,8 @@ func line_text(place_prompt_up: bool) -> String:
 	if nm == "":
 		return ""
 	if place_prompt_up:
-		return "%s  her verbs on %s" % [ControlsHelp.key_of("radial"), nm]
-	return "%s  look at %s  ·  %s  her verbs" % [ControlsHelp.key_of("interact"), nm, ControlsHelp.key_of("radial")]
+		return "%s  the verbs on %s" % [ControlsHelp.key_of("radial"), nm]
+	return "%s  look at %s  ·  %s  the verbs" % [ControlsHelp.key_of("interact"), nm, ControlsHelp.key_of("radial")]
 
 
 func set_line_visible(on: bool) -> void:
@@ -191,7 +193,7 @@ func run(hv: Dictionary) -> String:
 	if id == "" or i < 0:
 		return "Nothing here answers to “%s”. Here: %s." % [String(hv.get("noun", "")), PlaceObjects.names(place, present_ids())]
 	if String(hv.get("with", "")) != "":
-		return "Her cels belong to the town's things: nothing in here takes one."
+		return "The cels belong to the town's things: nothing in here takes one."
 	return do_verb(String(hv.get("verb", "")), i)
 
 
@@ -200,6 +202,12 @@ func do_verb(verb: String, i: int) -> String:
 	if not HerVerbs.has(PlaceObjects.mask(place, id), verb):
 		return PlaceObjects.refuse(place, id, verb)
 	var a := PlaceObjects.action(place, id, verb)
+	var lk := _errand_lock(id, verb)
+	if lk.has("stop"):
+		say([{"text": String(lk["stop"]), "source": "your party (the game server)"}])
+		return ""
+	if lk.has("said"):
+		say(lk["said"])
 	_mark_seen(id)
 	match String(a["kind"]):
 		"walk":
@@ -217,6 +225,25 @@ func do_verb(verb: String, i: int) -> String:
 			say([fact(String(a["key"]))])
 			return ""
 	return PlaceObjects.refuse(place, id, verb)
+
+
+## WP 20.11: the errand's lock. {} = not the lock (or not yours); {stop: why it stays shut}; {said: lines} = it opened.
+func _errand_lock(id: String, verb: String) -> Dictionary:
+	var net := get_node_or_null("/root/Net") if is_inside_tree() else null
+	if net == null or not net.has_method("errand_plan") or String(net.errand_role(qing)) != "lock":
+		return {}
+	var p: Dictionary = net.errand_plan(qing)
+	var lk: Dictionary = p.get("lock", {})
+	if String(lk.get("place", "")) != place or String(lk.get("id", "")) != id or String(lk.get("verb", "")) != verb:
+		return {}
+	var g := Errand.progress(net.errand_ops())
+	if String(g["lock"]) != "":
+		return {}
+	if String(g["key"]) == "":
+		return {"stop": "Locked: the errand's key, cel %d, isn't in yet. Your party's key holder is finding it (/errand)." % int(p["key_cel"])}
+	var why: String = net.errand_step(qing, "lock")
+	return {"said": [{"text": "The lock opens: %s, yours." % String(PlaceObjects.entry(place, id).get("name", "")) if why == "" else "The lock: %s." % why,
+		"source": "your party (the game server)"}]}
 
 
 func say(lines: Array) -> void:
@@ -277,16 +304,16 @@ func fact(key: String) -> Dictionary:
 			return {"text": "The door back to %s." % (String(GameManager.territory_name) if String(GameManager.territory_name) != "" else "the territory"),
 				"source": "this room's doors"}
 		"story":
-			return {"text": "Her Seven Colours: a parser story at the terminal (the site's /void plays the same one). Its windows show only what was read.",
-				"source": "her story (SevenColours)"}
+			return {"text": "Seven Colours: a parser story at the terminal (the site's /void plays the same one). Its windows show only what was read.",
+				"source": "the story (SevenColours)"}
 		"seal":
 			return {"text": "The seal: nine symbols round an ouroboros. Press three in, and it opens or jams.", "source": "the seal (nothing read or written)"}
 		"wheels":
-			return {"text": "Her nine wheels, lettered by name: 224, 28, 36, 56, 51, 19, 223, 60 and 22 teeth. The crank turns each to its number of the cascade, mod its teeth.",
-				"source": "her TSVOS V5 (Antikythera)"}
+			return {"text": "Nine wheels, lettered by name: 224, 28, 36, 56, 51, 19, 223, 60 and 22 teeth. The crank turns each to its number of the cascade, mod its teeth.",
+				"source": "TSVOS V5 (Antikythera)"}
 		"court":
-			return {"text": "Her Court: five clockwork stuffed bears. Their singers are Beat's four holdings; the Judge is a real Beat.",
-				"source": "her Court (AuncientCourt, ReactorMoves.SINGERS)"}
+			return {"text": "Court: five clockwork stuffed bears. Their singers are Beat's four holdings; the Judge is a real Beat.",
+				"source": "the Court (AuncientCourt, ReactorMoves.SINGERS)"}
 	return {}
 
 
@@ -300,10 +327,10 @@ func _table_fact(kind: String) -> Dictionary:
 	var nt := _net()
 	if nt == null or not nt.has_method("is_online") or not bool(nt.call("is_online")):
 		return {"text": "Who plays at the %s: — (the game server isn't answering). Sit down to practise." % word, "source": "the game server"}
-	var qing := String(host.get("qing")) if host and host.get("qing") != null else ""
+	var hq := String(host.get("qing")) if host and host.get("qing") != null else ""
 	var rows: Array = []
 	for g in (["cards", "bars"] if kind == "cards" else ["pool"]):
-		var r: Dictionary = Invites.watch_row(qing, g)
+		var r: Dictionary = Invites.watch_row(hq, g)
 		if not r.is_empty():
 			rows.append(r)
 	if rows.is_empty():

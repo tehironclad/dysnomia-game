@@ -28,7 +28,7 @@ const COMPASS_W := 560
 const COMPASS_H := 44
 const TICKER_TOP := 92  # under the compass
 const TICKER_W := 760
-const TICKER_ROWS := 3
+const TICKER_ROWS := 2  # WP 22.5: one line at a time (HudV2.ticker), two rows when it wraps
 const BANNER_TOP := 200
 const NOTIFY_SLOT := "NotifySlot"
 

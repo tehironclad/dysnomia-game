@@ -133,7 +133,7 @@ static func plate_short(i: int, r: Dictionary) -> String:
 static func plate_text(i: int, r: Dictionary, block: int = -1) -> String:
 	var p: Dictionary = PARTS[i]
 	var head := "%s (%s) · %d teeth\n%s" % [p["name"], p["code"], int(p["teeth"]), p["train"]]
-	var her := "hers: %s · %s · EDO-22 k %d" % [p["chamber"], p["her_figure"], int(p["k"])]
+	var her := "Maria's: %s · %s · EDO-22 k %d" % [p["chamber"], p["her_figure"], int(p["k"])]
 	if r.is_empty():
 		return "%s\n%s\nturn the crank" % [head, her]
 	if not bool(r.get("ok", false)):

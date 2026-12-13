@@ -113,7 +113,10 @@ func update_board(board: Array, block: int, me: String = "") -> void:
 		if grew:
 			c["flash"] = 1.0
 		var lab: Label3D = c["label"]
-		lab.text = tower_label(i, w, hb, me != "" and w == me, side)
+		lab.text = tower_label(i, w, hb, me != "" and w == me, side) + (("\n" + _crown_line) if i == 0 and _crown_line != "" else "")
+		c["label_base"] = tower_label(i, w, hb, me != "" and w == me, side)
+		if i == 0:
+			_leader = w
 		c["dir_args"] = [i, side]
 		_etch(c, w, hb)
 		lab.position.y = h + 2.4
@@ -148,6 +151,21 @@ static func directory_text(i: int, w: String, hb: PackedInt64Array, side: String
 	var f := floors_for(hb)
 	return "#%d · %s%s · %d FLOOR%s · %s HYPOBAR%s" % [i + 1, short(w), (" · " + Moiety.glyph(side)) if side != "" else "", f,
 		"" if f == 1 else "S", TokenFormat.group(BigInt.to_decimal(hb)), (" · " + su_line) if su_line != "" else ""]
+
+
+# --- The crown's line (WP 21.6, Crowns) ---------------------------------------------------------------------------------
+
+var _crown_line := ""  ## Crowns.tower_line for the leader's tower ("" none)
+var _leader := ""
+
+
+## The crowned tower's line: what the runner-up needs to pass the leader here (from this board and the town's Ω: territory
+## state, the same for every viewer).
+func set_crown_line(text: String) -> void:
+	_crown_line = text
+	var c: Dictionary = _cols.get(_leader, {})
+	if not c.is_empty() and c.has("label_base"):
+		(c["label"] as Label3D).text = String(c["label_base"]) + (("\n" + text) if text != "" else "")
 
 
 # --- Towers you can read (WP 15.6, TowerEtch) ----------------------------------------------------------------------------

@@ -18,7 +18,7 @@ func _run() -> void:
 	if not OS.get_cmdline_user_args().has("--sync"):
 		load("res://scripts/world/territory_v2.gd").force_staged = true
 	print("territory load: ok=%s err=" % root.get_node("Registry").has_territory(_qing))
-	Travel.go(self, _qing)
+	load("res://scripts/core/travel.gd").go(self, _qing)
 	for i in 300:
 		await process_frame
 	var scene = current_scene

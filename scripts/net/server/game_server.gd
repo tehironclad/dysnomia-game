@@ -78,6 +78,10 @@ var public_hosts: PackedStringArray = []
 var proxy_ip_param := ""
 
 var lb: Leaderboards
+var _ssang_keys := {}            # live Ssang match id → [player 0's keys, player 1's] ("0"/"1" a step), for spectators (WP 23.6)
+var ladder: SsangLadder        # the Ssang ladder (WP 23.5): each season's ratings from agreed matches
+var ghosts: GhostBook          # ghost partners (WP 27.1): kept halves of runs for two, each replayed here first
+var pairs: PairRecords         # records for two (WP 27.2): each season's best pairs, from results replayed here
 var daily: DailyServer         # the daily challenge (NetDaily): attempts, replays, its boards
 var weather: WeatherLog        # the week's weather, so far (WP 16.3): window hashes read from the chain, 7 days kept
 var weather_on := false        # server_main turns it on (a test server never reads the chain)
@@ -166,6 +170,10 @@ class Peer:
 	var b_daily := TokenBucket.new(NetDaily.SENDER_RATE, NetDaily.SENDER_BURST)  # C_DAILY_* (NetDaily)
 	var b_song := TokenBucket.new(NetJukebox.SENDER_RATE, NetJukebox.SENDER_BURST)  # C_SONG (NetJukebox)
 	var b_dj := TokenBucket.new(NetJukebox.DJ_RATE, NetJukebox.DJ_BURST)  # C_DJ (WP 15.11)
+	var b_ssang := TokenBucket.new(NetSsang.SENDER_RATE, NetSsang.SENDER_BURST)  # C_SSANG (WP 23.4)
+	var b_growl := TokenBucket.new(NetGrowl.SENDER_RATE, NetGrowl.SENDER_BURST)  # C_GROWL (WP 26.7)
+	var b_ghost := TokenBucket.new(NetGhost.SENDER_RATE, NetGhost.SENDER_BURST)  # C_GHOST_LIST / GET (WP 27.1)
+	var b_ghost_run := TokenBucket.new(NetGhost.RUN_RATE, NetGhost.RUN_BURST)  # C_GHOST_RUN: each is a replay
 
 
 func _now() -> float:
@@ -182,6 +190,9 @@ func start() -> bool:
 	lb.add_verifier("*fair:*", FairVerifier.verify)
 	lb.add_verifier("daily:*", DailyServer.refuse_plain)
 	daily = DailyServer.new(self, data_dir.path_join("daily.json"))
+	ladder = SsangLadder.new(data_dir.path_join("ssang_ladder.json"))
+	ghosts = GhostBook.new(data_dir.path_join("ghosts.json"))
+	pairs = PairRecords.new(data_dir.path_join("pair_records.json"))
 	weather = WeatherLog.new(self, data_dir.path_join("weather_week.json"), weather_on)
 	_load_tokens()
 	_start_telegram()
@@ -209,6 +220,12 @@ func stop() -> void:
 	_tcp.stop()
 	if daily:
 		daily.stop()
+	if ladder:
+		ladder.save()
+	if ghosts:
+		ghosts.save()
+	if pairs:
+		pairs.save()
 	if weather:
 		weather.save()
 	if telegram:
@@ -301,6 +318,12 @@ func _process(delta: float) -> void:
 	if now - _save_at > 10.0:
 		_save_at = now
 		lb.save()
+		if ladder:
+			ladder.save()
+		if ghosts:
+			ghosts.save()
+		if pairs:
+			pairs.save()
 		_expire_tokens()
 		if _tokens_dirty:
 			_save_tokens()
@@ -423,7 +446,7 @@ func _poll_peer(p: Peer, now: float) -> void:
 		# current clients build the text themselves from nonce + issued and their own host.
 		_send(p, NetProto.json_msg(NetProto.S_WELCOME, {"id": p.id, "nonce": p.nonce, "issued": p.issued, "server": NetProto.login_name(server_name),
 			"v": NetProto.VERSION, "login": NetProto.login_message(server_name, p.host, p.nonce, p.issued), "voice_radius": voice_radius, "boot": boot_id,
-			"features": NetProto.FEATURES + NetBump.FEATURES + NetEvents.FEATURES + NetDaily.FEATURES + NetJukebox.FEATURES + NetParty.FEATURES + NetWatch.FEATURES + WeatherLog.FEATURES + _tg_features()}))
+			"features": NetProto.FEATURES + NetBump.FEATURES + NetEvents.FEATURES + NetDaily.FEATURES + NetJukebox.FEATURES + NetParty.FEATURES + NetWatch.FEATURES + NetSsang.FEATURES + NetGrowl.FEATURES + NetGhost.FEATURES + WeatherLog.FEATURES + _tg_features()}))
 		if telegram and telegram.enabled():
 			_send(p, NetTg.history_msg(telegram.history))
 	var n := 0
@@ -561,6 +584,21 @@ func _handle(p: Peer, msg: PackedByteArray, now: float) -> void:
 				return
 			var b := NetProto.json_body(msg)
 			var board := Leaderboards.clean_board(NetProto.str_of(b.get("board", "")))
+			if SsangLadder.season_of_board(board) >= 0 and ladder:  # "ssang:<season>": the Ssang ladder (WP 23.5)
+				var lad := ladder.board(SsangLadder.season_of_board(board), NetProto.int_of(b.get("n", 10)), p.wallet)
+				lad["req"] = NetProto.int_of(b.get("req", 0))
+				lad["ok"] = true
+				lad["board"] = board
+				lad["error"] = ""
+				_send(p, NetProto.json_msg(NetProto.S_LB, lad))
+				return
+			var pb := PairRecords.parse_board(board)
+			if not pb.is_empty() and pairs:  # "pair:<game>.<v>:<season>": records for two (WP 27.2)
+				var ans := pairs.board(int(pb["season"]), String(pb["game"]), int(pb["v"]), NetProto.int_of(b.get("n", 10)))
+				ans.merge({"req": NetProto.int_of(b.get("req", 0)), "ok": true, "board": board, "error": "",
+					"now": season_now()})
+				_send(p, NetProto.json_msg(NetProto.S_LB, ans))
+				return
 			if SeasonBoard.server_board(board) != {}:  # "<qing>/season:<game>": read from the room's lines (WP 15.8)
 				_season_top(p, NetProto.int_of(b.get("req", 0)), board, NetProto.int_of(b.get("n", 10)))
 				return
@@ -598,10 +636,33 @@ func _handle(p: Peer, msg: PackedByteArray, now: float) -> void:
 				return
 			if p.wallet != "":  # WP 18.6: object ids and a count, passed to the party; nothing kept past it
 				_party_tell(party.finds(p.wallet, NetParty.finds_of(NetProto.json_body(msg)), _now()))
+		NetParty.C_PARTY_ERRAND:
+			if not p.b_ctrl.take(now):
+				_throttled(p, now)
+				return
+			if p.wallet != "":  # WP 20.11: an errand step's name (or an undo of your own), checked for role and order only
+				_party_tell(party.errand(p.wallet, Errand.body_of(NetProto.json_body(msg)), _now()))
 		NetJukebox.C_SONG:
 			_song(p, msg, now)
+		NetGrowl.C_GROWL:
+			_growl(p, msg, now)
+		NetGhost.C_GHOST_LIST, NetGhost.C_GHOST_GET:
+			if not p.b_ghost.take(now):
+				_throttled(p, now)
+				return
+			_ghost_ask(p, t, NetProto.json_body(msg))
+		NetGhost.C_GHOST_RUN:
+			if not p.b_ghost_run.take(now):
+				_send(p, NetProto.json_msg(NetGhost.S_GHOST_RUN, {"id": "", "ok": false, "why": "One run every 20 s: try again shortly."}))
+				return
+			_ghost_run(p, NetProto.json_body(msg))
 		NetJukebox.C_DJ:
 			_dj(p, msg, now)
+		NetSsang.C_SSANG:
+			if not p.b_ssang.take(now):
+				_throttled(p, now)
+				return
+			_ssang(p, NetProto.json_body(msg))
 		NetWatch.C_WATCH:
 			if not p.b_ctrl.take(now):
 				_throttled(p, now)
@@ -730,6 +791,13 @@ func _join(p: Peer, b: Dictionary) -> void:
 	_announce_arrival(p, room)
 	if p.wallet != "":
 		_party_tell(party.join(p.wallet, p.name, room, _now()))
+		for k in watch.leave_other_rooms(p.wallet, room.get_slice("/", 0)):  # WP 27.3: gone to another QING: out of its lines
+			_queue_tell(String(k).get_slice("|", 0), String(k).get_slice("|", 1))
+			_open_tell(String(k).get_slice("|", 0))
+			_to_wallets([p.wallet], NetProto.json_msg(NetWatch.S_WATCH, watch.queue_notice(String(k).get_slice("|", 0),
+				String(k).get_slice("|", 1), p.wallet)))
+	_send(p, NetProto.json_msg(NetWatch.S_WATCH, {"open": {"room": room.get_slice("/", 0), "rows": watch.open_rows(matches,
+		room.get_slice("/", 0), _now())}}))  # WP 27.3: who waits for a partner here
 
 
 func _leave_room(p: Peer) -> void:
@@ -1184,7 +1252,9 @@ func _watch(p: Peer, raw: Dictionary) -> void:
 		return
 	match String(b["op"]):
 		"tables":
-			_send(p, NetProto.json_msg(NetWatch.S_WATCH, watch.tables(matches, b["room"])))
+			var tb := watch.tables(matches, b["room"])
+			tb["open"] = {"room": String(b["room"]).to_lower(), "rows": watch.open_rows(matches, b["room"], _now())}  # WP 27.3
+			_send(p, NetProto.json_msg(NetWatch.S_WATCH, tb))
 		"watch":
 			var mr: Dictionary = matches.get(b["match"], {})
 			if mr.is_empty():
@@ -1195,6 +1265,8 @@ func _watch(p: Peer, raw: Dictionary) -> void:
 				return
 			_send(p, NetProto.json_msg(NetWatch.S_WATCH, {"watching": b["match"]}))
 			_send(p, NetProto.json_msg(NetProto.S_MATCH, {"match": mr}))  # the whole log: the watcher replays from the break
+			for m in NetSsang.catch_up(_ssang_keys, String(mr["id"])):  # Ssang (WP 23.6): both players' keys so far, then the live ones as they come
+				_send(p, m)
 		"unwatch":
 			watch.unwatch(p.id)
 			_send(p, NetProto.json_msg(NetWatch.S_WATCH, {"watching": ""}))
@@ -1207,10 +1279,54 @@ func _watch(p: Peer, raw: Dictionary) -> void:
 				_send(p, NetProto.json_msg(NetWatch.S_WATCH, {"error": r["error"]}))
 				return
 			_queue_tell(b["room"], b["game"])
+			_try_pair(b["room"], b["game"])  # WP 27.3: two waiting at a free table: the open seat pairs them
+			_open_tell(b["room"])
 		"unqueue":
 			if p.wallet != "" and watch.leave(b["room"], b["game"], p.wallet):
 				_queue_tell(b["room"], b["game"])
 				_to_wallets([p.wallet], NetProto.json_msg(NetWatch.S_WATCH, watch.queue_notice(b["room"], b["game"], p.wallet)))
+				_open_tell(b["room"])
+
+
+## WP 27.3: the first two waiting at a table with no live game are paired: an ordinary invite from the first to the
+## second (no stake: accepting stays the second's), both out of the line and told who they were paired with.
+func _try_pair(room: String, game: String) -> void:
+	if not NetWatch.table_free(matches, room, game):
+		return
+	var pr := watch.pair_free(room, game)
+	if pr.is_empty():
+		return
+	var a: Dictionary = pr["first"]
+	var b: Dictionary = pr["second"]
+	for w in [a["w"], b["w"]]:
+		_to_wallets([w], NetProto.json_msg(NetWatch.S_WATCH, watch.queue_notice(room, game, w)))  # out of the line
+	if _peers_of(String(a["w"])).is_empty() or _peers_of(String(b["w"])).is_empty():
+		return  # one of them left meanwhile: nobody is paired (the other waits again if they ask)
+	var id := Crypto.new().generate_random_bytes(4).hex_encode()
+	var na := _name_of(String(a["w"]))
+	var nb := _name_of(String(b["w"]))
+	var r := invites.create(id, a["w"], na if na != "" else String(a["n"]), b["w"], nb if nb != "" else String(b["n"]), game, "",
+		room, String(InviteBook.GAMES[game]["door"]), int(Time.get_unix_time_from_system()))
+	if not r["ok"]:
+		log_line("open seat %s/%s: %s and %s not paired: %s" % [room, game, a["w"], b["w"], r["error"]])
+		_to_wallets([a["w"], b["w"]], NetProto.json_msg(NetWatch.S_WATCH, {"error": "The open seat couldn't pair you: %s." % r["error"]}))
+		return
+	stats["invites"] += 1
+	stats["open_pairs"] = int(stats.get("open_pairs", 0)) + 1
+	var inv: Dictionary = r["invite"]
+	log_line("open seat %s/%s: %s and %s paired (invite %s)" % [room, game, a["w"], b["w"], id])
+	_to_wallets([a["w"], b["w"]], NetProto.json_msg(NetProto.S_INVITE, {"invite": inv}))
+	_to_wallets([a["w"]], NetProto.json_msg(NetWatch.S_WATCH, {"paired": {"room": room, "game": game, "with": b, "invite": id, "role": "from"}}))
+	_to_wallets([b["w"]], NetProto.json_msg(NetWatch.S_WATCH, {"paired": {"room": room, "game": game, "with": a, "invite": id, "role": "to"}}))
+
+
+## WP 27.3: everyone in the QING (any of its rooms) hears who waits for a partner there now.
+func _open_tell(room: String) -> void:
+	room = room.to_lower()
+	var msg := NetProto.json_msg(NetWatch.S_WATCH, {"open": {"room": room, "rows": watch.open_rows(matches, room, _now())}})
+	for q in _peers.values():
+		if q.room != "" and q.room.get_slice("/", 0) == room:
+			_send(q, msg)
 
 
 ## Everyone waiting at a table hears the line as it is now (and their place in it).
@@ -1230,12 +1346,15 @@ func _to_watchers(mr: Dictionary, msg: PackedByteArray) -> void:
 func _table_free(mr: Dictionary, winner: int) -> void:
 	var o := watch.offer(mr, winner)
 	if o.is_empty():
+		_try_pair(String(mr["room"]), String(mr["game"]))  # WP 27.3: nobody next for the winner: two still waiting pair up
+		_open_tell(String(mr["room"]))
 		return
 	var to := String(o["to"])
 	o.erase("to")
 	_to_wallets([to], NetProto.json_msg(NetWatch.S_WATCH, {"offer": o}))
 	_to_wallets([to], NetProto.json_msg(NetWatch.S_WATCH, watch.queue_notice(o["room"], o["game"], to)))
 	_queue_tell(o["room"], o["game"])
+	_open_tell(o["room"])
 	log_line("table %s/%s: the seat offered to %s" % [o["room"], o["game"], to])
 
 
@@ -1331,6 +1450,7 @@ func _answer(p: Peer, b: Dictionary) -> void:
 		_to_wallets(mr["players"], NetProto.json_msg(NetProto.S_MATCH, {"match": mr}))
 		_event({"k": "match", "w": inv["from"], "n": mr["names"][0], "w2": inv["to"], "n2": mr["names"][1], "game": inv["game"],
 			"stake": inv["stake"], "room": inv["room"]}, "signed")
+		_open_tell(String(inv["room"]))  # WP 27.3: the table is taken: its waiters wait for the next game, not a partner
 	else:
 		_to_wallets([inv["from"], inv["to"]], NetProto.json_msg(NetProto.S_INVITE, {"invite": inv}))
 	log_line("invite %s %s by %s" % [id, inv["state"], p.wallet])
@@ -1396,6 +1516,29 @@ func _move(p: Peer, b: Dictionary) -> void:
 	_to_watchers(mr, mv)
 
 
+## Ssang's keys (NetSsang, WP 23.4): from a player of a live "ssang" match to the other player, in order, as they came.
+## Not kept and not judged: both machines play a step only with both players' keys (SsangLockstep).
+func _ssang(p: Peer, b: Dictionary) -> void:
+	var c := NetSsang.clean(b)
+	if p.wallet == "" or c.is_empty():
+		return
+	var mr: Dictionary = matches.get(String(c["match"]), {})
+	if mr.is_empty() or not String(mr["game"]) in NetSsang.GAMES or mr["status"] != "live":
+		return
+	var who: int = (mr["players"] as Array).find(p.wallet)
+	if who < 0:
+		return
+	mr["last"] = _unix_ms()  # keys are play: a match being played is not idle
+	c.erase("match")
+	c["match"] = mr["id"]
+	c["by"] = who
+	stats["ssang"] = int(stats.get("ssang", 0)) + 1
+	NetSsang.keep(_ssang_keys, String(mr["id"]), who, int(c["from"]), String(c["bits"]))  # for spectators who come late (WP 23.6)
+	var msg := NetProto.json_msg(NetSsang.S_SSANG, c)
+	_to_wallets([mr["players"][1 - who]], msg)
+	_to_watchers(mr, msg)
+
+
 ## Each machine reports what its replay says; when both agree the game is over
 ## (or "disputed" if they don't: the tables then say so and no one is told they owe).
 func _result(p: Peer, b: Dictionary) -> void:
@@ -1430,6 +1573,163 @@ func _result(p: Peer, b: Dictionary) -> void:
 		var w0: int = 0 if wi == 2 else wi
 		_event({"k": "result", "w": pl[w0], "n": mr["names"][w0], "w2": pl[1 - w0], "n2": mr["names"][1 - w0], "game": mr["game"],
 			"stake": mr["stake"] if wi != 2 else "", "room": mr["room"], "push": wi == 2}, "signed")
+		if String(mr["game"]) == "ssang" and ladder:
+			_ladder_add(mr)
+		if GhostBook.GAMES.has(String(mr["game"])) and ghosts:
+			_ghosts_from_pair(mr)
+
+
+## WP 27.1: a run for two both machines agreed on leaves both its halves as ghost partners, if the server's own replay of
+## the two players' keys (kept for spectators: NetSsang.keep) with the run's variant ends where both machines said it did.
+func _ghosts_from_pair(mr: Dictionary) -> void:
+	var finals := [[], []]
+	var variants := [-1, -1]
+	for e in mr["log"]:
+		var who := int(e.get("by", -1))
+		if who != 0 and who != 1:
+			continue
+		if e["op"] == "final" and (e["a"] as Array).size() == 4 and (finals[who] as Array).is_empty():
+			finals[who] = e["a"]
+		elif e["op"] == "variant" and (e["a"] as Array).size() == 1 and int(variants[who]) < 0:
+			variants[who] = int(e["a"][0])
+	if finals[0] != finals[1] or (finals[0] as Array).is_empty() or int(finals[0][2]) < 0:
+		return
+	if int(variants[0]) != int(variants[1]) or int(variants[0]) < 0:
+		log_line("ghosts: match %s kept no halves: no variant from both machines (older clients)" % mr["id"])
+		return
+	var keys: Array = _ssang_keys.get(String(mr["id"]), [])
+	if keys.size() != 2:
+		return
+	var game := String(mr["game"])
+	var v := int(variants[0])
+	var steps := int(finals[0][1])
+	var halves := []
+	for who in 2:  # the kept text is one DIGITS character a step (NetSsang.keep): back to numbers
+		var hb := PackedByteArray()
+		for ch in String(keys[who]).left(steps):
+			hb.append(maxi(0, SsangLockstep.DIGITS.find(ch)))
+		halves.append(hb)
+	var r := GhostBook.replay(game, String(mr["id"]), v, halves[0], halves[1])
+	if r != finals[0]:
+		log_line("ghosts: match %s kept no halves: the replay ended at %s, the machines at %s" % [mr["id"], str(r), str(finals[0])])
+		return
+	var now := _unix_ms()
+	for who in 2:
+		var g := {"id": _ghost_id(), "game": game, "v": v, "role": who, "seed": mr["id"], "keys": GhostBook.encode(halves[who]),
+			"steps": steps, "w": mr["players"][who], "n": mr["names"][who], "score": int(r[0]), "stars": int(r[3]), "at": now,
+			"src": "pair", "with": mr["players"][1 - who], "with_n": mr["names"][1 - who]}
+		var kept := ghosts.add(g)
+		log_line("ghosts: match %s role %d kept %s rank %d" % [mr["id"], who, str(kept["kept"]), int(kept["rank"])])
+	ghosts.save()
+	_pair_record(game, v, "live", mr["players"][0], mr["players"][1], r, -1, String(mr["id"]), [mr["names"][0], mr["names"][1]])
+
+
+## WP 27.2: the season (Season.index) of the head this server read itself (WeatherLog); −1 = no head read (no records).
+func season_now() -> int:
+	return Season.index(weather.head) if weather and weather.head > 0 else -1
+
+
+## WP 27.2: a result the server's replay reached, onto its season's board for two. {season, rank, first, board} ({} when
+## no season is known: nothing kept). A new #1 goes to the feed.
+func _pair_record(game: String, v: int, kind: String, a: String, b: String, r: Array, ghost_of: int, ref: String,
+		names: Array) -> Dictionary:
+	var season := season_now()
+	if season < 0 or pairs == null:
+		log_line("pairs: %s %s not on a board: the server has read no chain head (no season)" % [game, ref])
+		return {}
+	var res := pairs.add(season, game, v, kind, {"a": a, "b": b, "score": int(r[0]), "stars": int(r[3]), "at": _unix_ms(),
+		"ghost_of": ghost_of, "ref": ref})
+	pairs.save()
+	var id := PairRecords.board_id(game, v, season)
+	log_line("pairs: %s %s %s rank %d%s" % [id, kind, ref, int(res["rank"]), " (new #1)" if res["first"] else ""])
+	if res["first"]:
+		var live_w := a if ghost_of != 0 else b  # with a ghost, the feed names the one who played first
+		var other := b if live_w == a else a
+		_event({"k": "pair_record", "w": live_w, "n": names[0] if live_w == a else names[1], "w2": other,
+			"n2": names[1] if live_w == a else names[0], "game": game, "score": int(r[0]), "board": id, "check": kind}, "signed")
+	return {"season": season, "rank": int(res["rank"]), "first": res["first"], "board": id}
+
+
+func _ghost_id() -> String:
+	var id := "g" + Crypto.new().generate_random_bytes(4).hex_encode().left(7)
+	while ghosts.ghosts.has(id):
+		id = "g" + Crypto.new().generate_random_bytes(4).hex_encode().left(7)
+	return id
+
+
+## C_GHOST_LIST / C_GHOST_GET (WP 27.1): the halves kept for a place, or one with its keys. Anyone connected may ask.
+func _ghost_ask(p: Peer, t: int, b: Dictionary) -> void:
+	if t == NetGhost.C_GHOST_LIST:
+		var l := NetGhost.parse_list(b)
+		if l.is_empty():
+			_strike(p, "bad ghost list")
+			return
+		_send(p, NetProto.json_msg(NetGhost.S_GHOST_LIST, {"game": l["game"], "v": l["v"], "rows": ghosts.rows(l["game"], l["v"])}))
+		return
+	var id := NetProto.str_of(b.get("id", "")).left(16)
+	var g := ghosts.get_ghost(id)
+	if g.is_empty():
+		_send(p, NetProto.json_msg(NetGhost.S_GHOST, {"id": id, "error": "That ghost is no longer kept."}))
+		return
+	_send(p, NetProto.json_msg(NetGhost.S_GHOST, {"ghost": g}))
+
+
+## C_GHOST_RUN (WP 27.1): a signed-in player's half of a run played with ghost `id`. The server replays the two halves;
+## only if its replay ends where the player's machine said is the run counted and the new half kept.
+func _ghost_run(p: Peer, b: Dictionary) -> void:
+	var d := NetGhost.parse_run(b)
+	var reply := func(ok: bool, why: String, extra: Dictionary = {}):
+		var out := {"id": String(d.get("id", NetProto.str_of(b.get("id", "")).left(16))), "ok": ok, "why": why}
+		out.merge(extra)
+		_send(p, NetProto.json_msg(NetGhost.S_GHOST_RUN, out))
+	if p.wallet == "":
+		reply.call(false, "Sign in to keep a run with a ghost (Settings · Online & voice): this one stays on your computer.")
+		return
+	if d.is_empty():
+		_strike(p, "bad ghost run")
+		return
+	var g := ghosts.get_ghost(String(d["id"]))
+	if g.is_empty():
+		reply.call(false, "That ghost is no longer kept: your run stays on your computer.")
+		return
+	var ghost_keys := GhostBook.decode(String(g["keys"]))
+	var r := GhostBook.replay(String(g["game"]), String(g["seed"]), int(g["v"]), ghost_keys if int(g["role"]) == 0 else d["keys"],
+		d["keys"] if int(g["role"]) == 0 else ghost_keys)
+	if r.is_empty() or r != d["final"]:
+		log_line("ghost run %s by %s: replay %s, the machine said %s" % [g["id"], p.wallet, str(r), str(d["final"])])
+		reply.call(false, "The server's replay of your run ended differently from your machine's: not counted.", {"final": r})
+		return
+	ghosts.played(String(g["id"]))
+	var mine := {"id": _ghost_id(), "game": g["game"], "v": g["v"], "role": 1 - int(g["role"]), "seed": g["seed"],
+		"keys": GhostBook.encode(d["keys"]), "steps": int(r[1]), "w": p.wallet, "n": p.name, "score": int(r[0]), "stars": int(r[3]),
+		"at": _unix_ms(), "src": "ghost", "with": g["w"], "with_n": g["n"]}
+	var kept := ghosts.add(mine)
+	ghosts.save()
+	log_line("ghost run %s by %s with %s: %s kept %s rank %d" % [g["id"], p.wallet, g["w"], str(r), str(kept["kept"]), int(kept["rank"])])
+	var gr := int(g["role"])
+	var rec := _pair_record(String(g["game"]), int(g["v"]), "ghost", String(g["w"]) if gr == 0 else p.wallet,
+		p.wallet if gr == 0 else String(g["w"]), r, gr, String(mine["id"]), [g["n"], p.name] if gr == 0 else [p.name, g["n"]])
+	reply.call(true, "", {"final": r, "kept": mine["id"] if kept["kept"] else "", "rank": int(kept["rank"]),
+		"ghost": GhostBook.row_of(mine), "season": int(rec.get("season", -1)), "season_rank": int(rec.get("rank", 0)),
+		"board": String(rec.get("board", ""))})
+	if p.wallet != String(g["w"]):
+		_event({"k": "ghost", "w": p.wallet, "n": p.name, "w2": g["w"], "n2": g["n"], "game": g["game"], "score": int(r[0])}, "signed")
+
+
+## A Ssang match both machines agreed on goes on its season's ladder (SsangLadder.outcome says whether it counts).
+func _ladder_add(mr: Dictionary) -> void:
+	var o := SsangLadder.outcome(mr)
+	if not o["ok"]:
+		log_line("ladder: match %s not counted: %s" % [mr["id"], o["why"]])
+		return
+	var season := int(o["season"])
+	var top_before: Dictionary = ladder.champion(season)
+	var r := ladder.add(season, mr["players"], mr["names"], int(o["winner"]), _unix_ms())
+	ladder.save()
+	log_line("ladder: match %s season %d winner %d rated %s d %d" % [mr["id"], season, int(o["winner"]), str(r["rated"]), int(r["d"])])
+	var top: Dictionary = ladder.champion(season)
+	if not top.is_empty() and String(top["wallet"]) != String(top_before.get("wallet", "")):
+		_event({"k": "ladder", "w": top["wallet"], "n": top["name"], "board": "ssang:%d" % season, "score": int(top["rating"])}, "signed")
 
 
 ## Once a second: expire invites, abandon idle games, forget old ones.
@@ -1462,6 +1762,7 @@ func _housekeeping() -> void:
 		elif mr["status"] != "live" and now_ms - int(mr["last"]) > MATCH_KEEP_S * 1000:
 			matches.erase(id)
 			watch.forget_match(id)
+			_ssang_keys.erase(id)
 
 # ── bumps (NetBump) ─────────────────────────────────────────────────────────
 
@@ -1533,7 +1834,7 @@ func _event(ev: Dictionary, scope: String, room: String = "", except_id: int = -
 		_ev_wallet[subject] = b
 	# Games, results, records and joins have their own limits (invites, moves, scores): the
 	# per-subject bucket is for comings and goings, which a player could otherwise repeat.
-	var chatty := not String(ev.get("k", "")) in ["match", "result", "record", "join", "daily_record"]
+	var chatty := not String(ev.get("k", "")) in ["match", "result", "record", "join", "daily_record", "ladder", "ghost", "pair_record"]
 	if not _ev_server.take(now) or (chatty and not b.take(now)):
 		stats["events_dropped"] = int(stats.get("events_dropped", 0)) + 1
 		return false
@@ -1598,6 +1899,37 @@ func _place(p: Peer, msg: PackedByteArray, now: float) -> void:
 		return
 	_placed[key] = now
 	_event({"k": "place", "w": p.wallet, "n": p.name, "room": d["room"], "place": d["place"]}, "room", String(d["room"]), p.id)
+
+
+## C_GROWL (WP 26.7, NetGrowl): a signed-in player's bear growls where it stands; the numbers go to everyone in the
+## room they stand in (each machine renders the sound). The room's last growl is kept for a duet: two players, one lesson,
+## within NetGrowl.DUET_S and DUET_M, both passing → marked on the second growl and put in the room's feed.
+var _last_growl := {}  ## room → {w, n, lesson, acc, t, pos}
+
+
+func _growl(p: Peer, msg: PackedByteArray, now: float) -> void:
+	if not p.b_growl.take(now):
+		stats["throttled"] += 1
+		return
+	var d := NetGrowl.parse(msg)
+	if d.is_empty():
+		_strike(p, "bad growl")
+		return
+	if p.wallet == "" or p.room == "" or not p.has_pos:
+		return
+	var acc := GrowlLessons.accuracy(d["p"], int(d["i"]))
+	var cur := {"w": p.wallet, "n": p.name, "lesson": d["lesson"], "acc": acc, "t": now, "pos": Vector2(p.pos.x, p.pos.z)}
+	var prev: Dictionary = _last_growl.get(p.room, {})
+	var partner := {}
+	if NetGrowl.duet(prev, cur):
+		partner = {"w": prev["w"], "n": prev["n"], "acc": prev["acc"]}
+		_last_growl.erase(p.room)  # a duet is two: the next growl starts again
+		_event({"k": "duet", "w": prev["w"], "n": prev["n"], "w2": p.wallet, "n2": p.name, "game": d["lesson"],
+			"score": mini(int(prev["acc"]), acc)}, "room", p.room)
+	else:
+		_last_growl[p.room] = cur
+	_room_send(p.room, NetGrowl.event_msg(p.id, p.wallet, p.name, d["lesson"], d["p"], acc, partner), -1)
+	stats["growls"] = int(stats.get("growls", 0)) + 1
 
 
 ## C_SONG: a signed-in player asks the room for a song (NetJukebox); players in that QING's
@@ -1697,6 +2029,7 @@ func _events_housekeeping(now: float) -> void:
 				_party_tell(party.leave(w, now), "")  # offline past the grace: out of the party
 				for k in watch.leave_all(w):  # and out of every table's line
 					_queue_tell(String(k).get_slice("|", 0), String(k).get_slice("|", 1))
+					_open_tell(String(k).get_slice("|", 0))
 	party.tick(now)
 	if _ev_wallet.size() > 2000:
 		_ev_wallet.clear()

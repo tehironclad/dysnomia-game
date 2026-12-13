@@ -13,6 +13,11 @@ each card's lines are joined and read by its labels:
   [Qian:Heaven×Xun:Wind] • KR 명 (EDO 6/22) | …                              the two trigrams, the EDO-22 step
   Work: 6,500,822 μJ • Rec: (3,5,1)                                          work, the three-figure Rec
   Tube DUG 12AX7                                                             the guardian's tube
+  ATLAS_P00_L0_YI08_D2_Gurney_Vol1_CONS_S0001                                her identifier (WP 20.9): D1..D7 her galvanic
+                                                                             duality (its stem: one of her seven engines),
+                                                                             the LISP verb, S = the study's number
+  3AC WIRING: By 0x18490001 → WMQ(30 'a')/CONS …                             the half: WMQ 30 'a' Zorse, 32 'd' Turtle
+  ⛨ GUARDIAN: JPN 水位律動器 • TIB …                                          the guardian's Japanese name
 
 Every field is hers, as printed; a field the text does not give stays null (never guessed). Read-only on the book.
 """
@@ -105,6 +110,11 @@ def parse(lines):
     rec = re.search(r"Rec: \((\d+),\s*(\d+),\s*(\d+)\)", body)
     work = grab(r"Work: ([\d,]+) μJ", lambda s: int(s.replace(",", "")))
     tube = re.search(r"Tube ([A-Z]{2,4}) ([0-9A-Z]{2,6})", body)
+    ident = re.search(r"ATLAS_P\d+_L\d_YI\d+_D([1-7])_([A-Za-z]+)_\S*?_(CAR|CDR|CONS|EVAL|APPLY|QUOTE|LAMBDA|DEFUN)_S(\d{4})", body)
+    if ident and int(ident.group(4)) != n:
+        ident = None  # the identifier's study number must be the card's own
+    half = re.search(r"WMQ\((\d+) '([a-z])'\)", body)
+    guard = re.search(r"GUARDIAN: JPN (\S+)", body)
     return {
         "n": n,
         "id": m.group(2).upper().replace("0X", "0x"),
@@ -122,6 +132,11 @@ def parse(lines):
         "work": work,
         "rec": [int(rec.group(1)), int(rec.group(2)), int(rec.group(3))] if rec else None,
         "tube": f"{tube.group(1)} {tube.group(2)}" if tube else None,
+        "duality": int(ident.group(1)) if ident else None,
+        "stem": ident.group(2) if ident else None,
+        "verb": ident.group(3) if ident else None,
+        "half": half.group(2) if half else None,
+        "guardian": guard.group(1) if guard else None,
     }
 
 
@@ -135,7 +150,8 @@ def main():
             if c and c["n"] not in cards:
                 cards[c["n"]] = c
     rows = [cards[k] for k in sorted(cards)]
-    fields = ["n", "id", "title", "kingdom", "role", "layer", "pkg", "uc", "yi", "yi_name", "upper", "lower", "edo", "work", "rec", "tube"]
+    fields = ["n", "id", "title", "kingdom", "role", "layer", "pkg", "uc", "yi", "yi_name", "upper", "lower", "edo", "work", "rec", "tube",
+              "duality", "stem", "verb", "half", "guardian"]
     missing = {f: sum(1 for r in rows if r[f] is None) for f in fields}
     print(json.dumps({
         "source": "The QFNs Book, vols I-III (Maria Rahel Varnhagen): her ATLAS of Pure Water Basic Steam FET cards, read by tools/fet_atlas.py",

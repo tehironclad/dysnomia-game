@@ -35,6 +35,27 @@ var _tint := DeepFieldTheme.ICE
 
 
 const COMPACT_HIDDEN := ["epi", "reactors", "door"]
+## WP 22.1 (2026-12-10, the owner: "to many menus"): the card shows three rows (the tier with the Su to the next, the
+## season, you here); the other numbers fold behind one line, open or shut kept in user://hud.cfg. Still read, still sourced.
+const CARD_FIRST := ["dev", "season", "you"]
+var numbers_open := false
+var _numbers_fold: Label
+var verbs_text := ""  ## this room's verbs (RoomVerbs.line): off the HUD since WP 22.1, kept for the menu and the radial
+
+
+## Pure: which card rows show. `open`: every number; `compact`: the compact HUD's first facts only.
+static func card_rows(open: bool, compact: bool) -> Array:
+	var all := ["omega", "hypo", "epi", "reactors", "door", "dev", "season", "you", "sides"]
+	var out: Array = []
+	for k in all:
+		if k in COMPACT_HIDDEN:
+			continue
+		if compact:
+			if k in COMPACT_KEEP:
+				out.append(k)
+		elif open or k in CARD_FIRST:
+			out.append(k)
+	return out
 
 
 func _ready() -> void:
@@ -91,13 +112,7 @@ func _refresh_tour() -> void:
 		_tour.visible = false
 		ticker_box.offset_top = HudLayout.TICKER_TOP
 		return
-	var pr := Levels.progress(f)
-	var next_t := ""
-	for L in Levels.ladder(f):
-		if L["state"] == "current":
-			next_t = String(L["title"])
-			break
-	_tour.text = "LOOK-ONLY TOUR · beginning levels %d of %d%s · %s levels" % [pr[0], pr[1], (" · next: " + next_t) if next_t != "" else "", ControlsHelp.key_of("levels")]
+	_tour.text = "LOOK-ONLY TOUR · %s · %s your path" % [PlayPath.line(PlayPath.of(f, {})), ControlsHelp.key_of("levels")]
 	_tour.visible = true
 	ticker_box.offset_top = HudLayout.TICKER_TOP + 26
 
@@ -133,18 +148,21 @@ func _unhandled_input(event: InputEvent) -> void:
 		PackPanel.open(get_tree().root)
 
 
-## Settings: a compact HUD keeps the card's first facts, the compass and the acts.
-const COMPACT_KEEP := ["omega", "hypo"]
+## Settings: a compact HUD keeps the card's first fact (the tier and the Su to the next), the compass and the acts.
+const COMPACT_KEEP := ["dev"]
 
 
 func _apply_compact() -> void:
 	var on: bool = Config.compact_hud or OS.get_cmdline_user_args().has("--compact")  # tools: --compact
+	var rows := card_rows(numbers_open, on)
 	for k in _facts:
-		var shown: bool = (not k in COMPACT_HIDDEN) and (not on or k in COMPACT_KEEP)
+		var shown: bool = k in rows
 		(_facts[k] as Control).visible = shown
 		(_fact_labels[k] as Control).visible = shown
 	if _how:
 		_how.visible = not on
+	if _numbers_fold:
+		_numbers_fold.text = "▾ fewer numbers" if numbers_open else "▸ all the numbers (Ω per Su, Hypobar, sides)"
 	if activity:
 		activity.visible = not on
 	if tracker and tracker.has_method("set_compact"):
@@ -175,10 +193,10 @@ func _build_where() -> void:
 	grid.add_theme_constant_override("v_separation", 2)
 	col.add_child(grid)
 	for row in [["omega", "Ω PER SU"], ["hypo", "HYPOBAR"], ["epi", "EPIBAR HERE"],
-			["reactors", "REACTORS"], ["door", "COVER CHARGE"], ["dev", "TIER"], ["you", "YOU HERE"], ["sides", "SIDES HERE"]]:
+			["reactors", "REACTORS"], ["door", "COVER CHARGE"], ["dev", "TIER"], ["season", "SEASON"], ["you", "YOU HERE"], ["sides", "SIDES HERE"]]:
 		# Less clutter: Epibar, reactors and the cover live in the Inspector (H) and
 		# the act tracker; the facts are still read and kept current.
-		var shown: bool = not row[0] in COMPACT_HIDDEN
+		var shown: bool = row[0] in card_rows(false, false)
 		var l := Label.new()
 		l.visible = shown
 		l.theme_type_variation = "MutedLabel"
@@ -196,6 +214,19 @@ func _build_where() -> void:
 		grid.add_child(f)
 		_facts[row[0]] = f
 		_fact_labels[row[0]] = l
+	_numbers_fold = Label.new()  # WP 22.1: the rest of the numbers, one click away
+	_numbers_fold.theme_type_variation = "MutedLabel"
+	_numbers_fold.add_theme_font_size_override("font_size", DeepFieldTheme.FS_CAPTION)
+	_numbers_fold.mouse_filter = Control.MOUSE_FILTER_STOP
+	_numbers_fold.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	_numbers_fold.text = "▸ all the numbers (Ω per Su, Hypobar, sides)"
+	_numbers_fold.gui_input.connect(func(e):
+		if e is InputEventMouseButton and e.pressed and e.button_index == MOUSE_BUTTON_LEFT:
+			set_numbers_open(not numbers_open)
+			_numbers_fold.accept_event())
+	col.add_child(_numbers_fold)
+	var nc := ConfigFile.new()
+	numbers_open = nc.load(TerritoryCard.FOLD_PATH) == OK and bool(nc.get_value("card", "numbers_open", false))
 	# Every number above has a source: the H chip beside them says so (IDEAS §1).
 	var how := HBoxContainer.new()
 	_how = how
@@ -368,18 +399,32 @@ func _build_keys() -> void:
 	add_child(notes)
 
 
-## This room's verbs over the key row (RoomVerbs.line), and how to type them.
+## This room's verbs (RoomVerbs.line), and how to type them. WP 22.1: no longer drawn over the key row (the menu's
+## HERE page and the radial carry them); `verbs` stays, hidden, for tools that read it.
 func set_verbs(place: String) -> void:
+	var l := RoomVerbs.line(place, Callable(ControlsHelp, "key_of"))
+	verbs_text = (l + "   ·   or /verb in the chat bar") if l != "" else ""
 	if verbs:
-		var l := RoomVerbs.line(place, Callable(ControlsHelp, "key_of"))
-		verbs.text = (l + "   ·   or /verb in the chat bar") if l != "" else ""
+		verbs.text = verbs_text
+		verbs.visible = false
 
 
-## [[key, words]] of the HUD's key row (bound keys, read from the InputMap).
+## WP 22.1: open or fold the card's other numbers (kept on this computer).
+func set_numbers_open(on: bool, save: bool = true) -> void:
+	numbers_open = on
+	_apply_compact()
+	if save:
+		var cfg := ConfigFile.new()
+		cfg.load(TerritoryCard.FOLD_PATH)
+		cfg.set_value("card", "numbers_open", on)
+		cfg.save(TerritoryCard.FOLD_PATH)
+
+
+## [[key, words]] of the HUD's key row (bound keys, read from the InputMap). WP 22.1: four, the ones a player needs
+## to get anywhere; the rest (how it is drawn, controls, settings…) are in the menu, which names each key.
 static func key_hints() -> Array:
-	return [[ControlsHelp.key_of("interact"), "use"], [ControlsHelp.key_of("inspect"), "how is this drawn"],
-		[ControlsHelp.key_of("open_field"), "the Field"], [ControlsHelp.key_of("controls_help"), "controls"],
-		[ControlsHelp.key_of("settings"), "settings"]]
+	return [[ControlsHelp.key_of("interact"), "use"], [ControlsHelp.key_of("chat"), "talk"],
+		[ControlsHelp.key_of("open_field"), "map"], [PauseMenu._key_for("ui_cancel"), "menu"]]
 
 
 ## Who you are, as the chain says (a visitor until a wallet is connected).
@@ -489,47 +534,128 @@ static func sides_fact(st: TerritoryState) -> Fact:
 	if st.board.is_empty():
 		return Fact.floor_of("nobody on the board yet", "YUE.Bar(QING)", "known players only", st.block)
 	var txt := "■ Raven %d · ◆ Eagle %d%s" % [t.raven, t.eagle, (" · even %d" % t.even) if t.even > 0 else ""]
-	return Fact.floor_of(txt, "YUE.Bar(QING): Hypobar vs Epibar", "her moieties: more Hypobar = ■ communal, more Epibar = ◆ personal; known players only", st.block)
+	return Fact.floor_of(txt, "YUE.Bar(QING): Hypobar vs Epibar", "the moieties: more Hypobar = ■ communal, more Epibar = ◆ personal; known players only", st.block)
 
 
 ## The territory's development tier, from its Hypobar total (a floor).
+## WP 21.8: the season's line on the card (the town's Motivation this season, its rank, days left): from the race's rows.
+func set_season(f: Fact) -> void:
+	if _facts.has("season"):
+		_facts["season"].set_fact(f)
+
+
+## Pure: the season row's fact for `here` from a SeasonRaceRead result ("+0 here · ≈ 4.0 days left", "#1 · +4,378,170 ·
+## ≈ 4.0 days left"); unavailable when the race wasn't read.
+static func season_fact(r: Dictionary, here: String) -> Fact:
+	if not bool(r.get("ok", false)):
+		return Fact.unavailable("Σ YUE.Bar(QING).Hypobar now − at the season's first block (known players)", String(r.get("error", "not read")))
+	var row := SeasonRace.of_town(r["now"], here)
+	var left := "≈ %.1f days left" % (Season.blocks_left(int(r["head"])) * 10.0 / 86400.0)
+	var src := "Σ YUE.Bar(QING).Hypobar at block %d − at the season's first block %d (known players, a floor); season %d" % [
+		int(r["head"]), int(r["start"]), Season.index(int(r["head"]))]
+	if row.is_empty() or row["gained"] == null:
+		return Fact.unavailable(src, "this town was not read")
+	var g := "+" + TokenFormat.group(BigInt.to_decimal(row["gained"]))
+	return Fact.ok(("#%d · %s · %s" % [int(row["rank"]), g, left]) if int(row["rank"]) > 0 else ("%s here · %s" % [g, left]), src, int(r["head"]))
+
+
 static func dev_fact(st: TerritoryState) -> Fact:
 	if not st.total_hypobar.has_value():
 		return st.total_hypobar
-	var t := Development.tier_of(BigInt.coerce(st.total_hypobar.value))
-	var nxt := Development.next_threshold(t)
+	var r := TownRise.of(BigInt.coerce(st.total_hypobar.value), BigInt.coerce(st.omega.value) if st.omega.has_value() else null)
+	var t := int(r["tier"])
 	var su := ""
-	if nxt != "" and st.omega.has_value() and not BigInt.is_zero(BigInt.coerce(st.omega.value)):
-		var need := BigInt.sub(BigInt.from_decimal(nxt), BigInt.coerce(st.total_hypobar.value))
-		su = " · %s Su to %s" % [BigInt.to_decimal(Opportunities.ceil_div(need, BigInt.coerce(st.omega.value))), Development.tier_name(t + 1)]
-	elif nxt != "":
+	if String(r["state"]) == "ok":  # the same maths as the rising (WP 21.1)
+		su = " · %s to %s" % [TownRise.su_words(int(r["su"])), Development.tier_name(int(r["next"]))]
+	elif String(r["state"]) == "no_fuel":
 		su = " · Ω = 0 here: Su adds no Hypobar"
 	return Fact.floor_of("%s%s" % [Development.tier_name(t), su],
 		"tier of Σ YUE.Bar(QING).Hypobar", "known players only", st.block)
 
 
-## A phenomenon line (each carries its block), top-centre under the wallet
-## chip. Fades after `ttl` seconds; the newest TICKER_ROWS stay.
+## A phenomenon line (each carries its block), top-centre under the wallet chip.
+## WP 22.5 (2026-12-10, "one sign at a time"): ONE line shows; the others wait their turn (at most TICK_WAIT of them,
+## the oldest waiting dropped, a line already shown or waiting never twice). A line holds for `ttl`, cut to
+## TICK_SHARE seconds once another is waiting. It sits on a glass backing so the world's own signs never read through it.
+const TICK_SHARE := 6.0
+const TICK_WAIT := 4
+var _tick_queue: Array = []   ## [[text, color, ttl]]
+var _tick_on: Label = null
+var _tick_tw: Tween = null
+var _tick_at := 0
+
+
 func ticker(text: String, color: Color = DeepFieldTheme.ICE, ttl: float = 24.0) -> void:
+	if _tick_on != null and is_instance_valid(_tick_on) and _tick_on.text == text:
+		return
+	for q in _tick_queue:
+		if String(q[0]) == text:
+			return
+	_tick_queue.append([text, color, ttl])
+	while _tick_queue.size() > TICK_WAIT:
+		_tick_queue.pop_front()
+	if _tick_on == null or not is_instance_valid(_tick_on):
+		_tick_next()
+	else:
+		var shown := (Time.get_ticks_msec() - _tick_at) / 1000.0
+		if shown >= TICK_SHARE:
+			_tick_cut()
+		elif is_inside_tree():
+			get_tree().create_timer(TICK_SHARE - shown).timeout.connect(_tick_cut)
+
+
+## Pure: how long a line holds: its ttl, or its share when another waits.
+static func tick_hold(ttl: float, waiting: int) -> float:
+	return minf(ttl, TICK_SHARE) if waiting > 0 else ttl
+
+
+func _tick_next() -> void:
+	_tick_on = null
+	if _tick_queue.is_empty() or ticker_box == null:
+		return
+	var q: Array = _tick_queue.pop_front()
 	var l := Label.new()
 	l.theme_type_variation = "MonoLabel"
-	l.add_theme_color_override("font_color", color)
+	l.add_theme_color_override("font_color", q[1])
 	l.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.9))
 	l.add_theme_constant_override("outline_size", 6)
+	l.add_theme_stylebox_override("normal", DeepFieldTheme.backing_style(0.72))
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	l.custom_minimum_size = Vector2(HudLayout.TICKER_W, 0)
-	l.text = text
+	l.text = String(q[0])
+	for c in ticker_box.get_children():
+		c.free()
 	ticker_box.add_child(l)
-	ticker_box.move_child(l, 0)
-	while ticker_box.get_child_count() > HudLayout.TICKER_ROWS:
-		ticker_box.get_child(ticker_box.get_child_count() - 1).free()
+	_tick_on = l
+	_tick_at = Time.get_ticks_msec()
 	l.modulate.a = 0.0
-	var tw := l.create_tween()
-	tw.tween_property(l, "modulate:a", 1.0, 0.4)
-	tw.tween_interval(ttl)
-	tw.tween_property(l, "modulate:a", 0.0, 2.0)
-	tw.tween_callback(l.queue_free)
+	_tick_tw = l.create_tween()
+	_tick_tw.tween_property(l, "modulate:a", 1.0, 0.3)
+	_tick_tw.tween_interval(tick_hold(float(q[2]), _tick_queue.size()))
+	_tick_tw.tween_property(l, "modulate:a", 0.0, 0.8)
+	_tick_tw.tween_callback(_tick_done.bind(l))
+
+
+func _tick_done(l: Label) -> void:
+	if is_instance_valid(l):
+		l.queue_free()
+	if l == _tick_on:
+		_tick_next()
+
+
+## Another line waits and this one has had its share: fade it now.
+func _tick_cut() -> void:
+	if _tick_queue.is_empty() or _tick_on == null or not is_instance_valid(_tick_on):
+		return
+	if (Time.get_ticks_msec() - _tick_at) / 1000.0 < TICK_SHARE - 0.05:
+		return
+	if _tick_tw != null and _tick_tw.is_valid():
+		_tick_tw.kill()
+	var l := _tick_on
+	_tick_tw = l.create_tween()
+	_tick_tw.tween_property(l, "modulate:a", 0.0, 0.6)
+	_tick_tw.tween_callback(_tick_done.bind(l))
 
 
 ## Prompts from every place share one look: "<key>  what it does" puts the key

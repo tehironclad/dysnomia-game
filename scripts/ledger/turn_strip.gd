@@ -36,6 +36,10 @@ const VERBS := [
 	["^Name your LAU", "Name", "your LAU's username"],
 	["^Bind your LAU|^Use your LAU", "Bind", "this LAU as you (CHO.Enter)"],
 	["^Wake your YUE", "Wake", "your YUE"],
+	["^Stop .+ drawing from your YUE", "OptOut", "that contract can no longer move tokens out of your YUE"],
+	["^Found your LAU's QING", "New", "your LAU's token gets its QING (MAP.New)"],
+	["^Write a line in your journal", "Log", "a public line in your SHIO's journal"],
+	["^Keep this name on my LAU", "Alias", "your name for an address, kept on your LAU (+1 LAU into it)"],
 ]
 
 static var _res: Array = []

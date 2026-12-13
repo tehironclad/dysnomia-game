@@ -10,11 +10,25 @@ extends RefCounted
 ## 6/5 → 6, 5/4 → 7, 4/3 → 9, the tritone → 11, 3/2 → 13, 8/5 → 15, 5/3 → 16, 16/9 → 18, 15/8 → 20.
 
 const STEPS := 22
+## Her 22 shrutis by detent, 0 to 21, and the Ogham notch she gives each (TSVOS Vol. 6 §39.1, lines 350–355: "Tivra" at
+## s = 0 … "Kshobhini", the 22nd, at s = 21; 20 Feda + 2 Forfeda). Hers; shown by NAME (no font has the Ogham letters).
+const SHRUTI := ["Tivra", "Kumudvati", "Manda", "Chhandovati", "Dayavati", "Ranjani", "Ratika", "Raudri", "Krodha",
+	"Vajrika", "Prasarini", "Priti", "Marjani", "Kshiti", "Rakta", "Sandipini", "Alapini", "Madanti", "Rohini", "Ramya",
+	"Ugra", "Kshobhini"]
+const NOTCH := ["Beith", "Luis", "Fearn", "Sail", "Nion", "Uath", "Duir", "Tinne", "Coll", "Ceirt", "Muin", "Gort",
+	"nGéadal", "Straif", "Ruis", "Ailm", "Onn", "Ur", "Eadhadh", "Iodhadh", "Éabhadh", "Ór"]
 const A1 := 55.0
 ## A 12-tone scale degree (0–11) → its just interval's place in 22 steps.
 const FROM_SEMIS := [0, 2, 4, 6, 7, 9, 11, 13, 15, 16, 18, 20]
 ## The just major scale in 22 steps (Sa Re Ga Ma Pa Dha Ni: 1, 9/8, 5/4, 4/3, 3/2, 5/3, 15/8).
 const MAJOR := [0, 4, 7, 9, 13, 16, 20]
+
+
+## Her name for a detent ("Manda · Ogham Fearn"); "—" when unread or out of range.
+static func shruti(detent) -> String:
+	if detent == null or int(detent) < 0 or int(detent) >= STEPS:
+		return "—"
+	return "%s · Ogham %s" % [SHRUTI[int(detent)], NOTCH[int(detent)]]
 
 
 ## `tonic` raised `step` steps of 22 (any integer: 22 is an octave).

@@ -18,7 +18,7 @@ signal stroke_done(k: int, text: String)
 signal loop_closed
 
 const GUARDIANS := [
-	{"stroke": "Gzhi", "wylie": "GZHI_RTSA_SRUNG_MA", "jp": "Sue", "gloss": "Set · Seat", "receiver": "Basics Receiver: the root Base and her 2,150 mg seed", "tesla": "the ground"},
+	{"stroke": "Gzhi", "wylie": "GZHI_RTSA_SRUNG_MA", "jp": "Sue", "gloss": "Set · Seat", "receiver": "Basics Receiver: the root Base and the 2,150 mg seed", "tesla": "the ground"},
 	{"stroke": "Skor", "wylie": "CHU_TSHAD_SRUNG_MA", "jp": "Mawa", "gloss": "Turn · Orbit", "receiver": "Catchment Basin Receiver", "tesla": "Tesla Rotary Spark-Weir"},
 	{"stroke": "Bkag", "wylie": "RLANGS_SHUGS_SRUNG_MA", "jp": "Tome", "gloss": "Latch · Detent", "receiver": "Meniscus Latch Receiver", "tesla": "Tesla Valvular Conduit Diode"},
 	{"stroke": "Gcud", "wylie": "RTSA_THIG_SRUNG_MA", "jp": "Yori", "gloss": "Ply · Braid", "receiver": "24-Disk Bladeless ReBAR Receiver", "tesla": "Tesla bladeless turbine"},
@@ -100,14 +100,17 @@ static func wake(pkg: Dictionary, k: int) -> Dictionary:
 	return {"state": "unread", "levels": [], "why": "no package read"}
 
 
-## Pure: the plate over guardian k.
-static func plate(k: int, st: Dictionary) -> String:
+## Pure: the plate over guardian k; with its package, her Doncamatic row and tube under it (WP 20.3, HerInstruments).
+static func plate(k: int, st: Dictionary, pkg: Dictionary = {}) -> String:
 	var g: Dictionary = GUARDIANS[k]
 	var p := pins_of(k)
 	var s := String(st.get("state", "unread"))
 	var line := "AWAKE · " if s == "awake" else ("ASLEEP · " if s != "unread" else "— · ")
-	return "%s · %s (%s)\n%s · pins %d & %d\n%s\n%s%s" % [String(g["stroke"]).to_upper(), g["jp"], g["gloss"], g["wylie"], p[0], p[1],
+	var text := "%s · %s (%s)\n%s · pins %d & %d\n%s\n%s%s" % [String(g["stroke"]).to_upper(), g["jp"], g["gloss"], g["wylie"], p[0], p[1],
 		g["receiver"], line, st.get("why", "")]
+	if not pkg.is_empty():
+		text += "\n" + HerInstruments.plate_line(pkg, k)
+	return text
 
 
 ## Pure: the loop after a stroke: the order so far (no repeats), and whether it closed (all eight, ending at Khor).
@@ -190,7 +193,7 @@ func _build_one(k: int) -> void:
 	lab.outline_size = 8
 	lab.outline_modulate = Color(0.03, 0.02, 0.06, 0.9)
 	lab.position = Vector3(0, 4.3, 0)
-	lab.text = plate(k, st)
+	lab.text = plate(k, st, package)
 	NearLabel.near(lab, 22.0)  # (in the guardian's 2.2× space: ~48 m)
 	root.add_child(lab)
 	_labels.append(lab)

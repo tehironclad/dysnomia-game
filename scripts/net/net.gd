@@ -36,6 +36,10 @@ signal telegram_changed
 signal telegram_status(ok: bool, text: String)
 ## A song request from a player in this QING's room (NetJukebox), cleaned; the name is the chain's.
 signal song_requested(wallet: String, name: String, text: String)
+signal ghost_list(d: Dictionary)    ## WP 27.1: the halves kept for a place (NetGhost.clean_list; rows' n = the chain's names)
+signal ghost_got(d: Dictionary)     ## WP 27.1: one half with its keys, or {id, error}
+signal ghost_result(d: Dictionary)  ## WP 27.1: the server's word on a run played with a ghost
+signal growl_heard(d: Dictionary)  ## WP 26.7: a growl aloud in this room (NetGrowl.clean + n / duet.n: the chain's names)
 signal dj_changed(state: Dictionary)  ## a DJ booth here changed (WP 15.11): {room, booth, w, n (the chain's name), link, title, start, offset_ms}
 ## Your party changed (NetParty, her 3-Kid Coop): `party` = {id, qing, members: [{w, n}]} with the chain's names, {} = none.
 signal party_changed(party: Dictionary)
@@ -111,6 +115,19 @@ func _ready() -> void:
 	client.tg_history.connect(_on_tg_history)
 	client.tg_status.connect(_on_tg_status)
 	client.song_requested.connect(_on_song_requested)
+	client.growl_heard.connect(_on_growl_heard)
+	client.ghost_list.connect(func(d: Dictionary):
+		for r in d["rows"]:
+			r["n"] = names.display(String(r["w"]))  # the chain's names, never the claimed ones
+			r["with_n"] = names.display(String(r["with"])) if NetProto.clean_wallet(String(r["with"])) != "" else ""
+		ghost_list.emit(d))
+	client.ghost_got.connect(func(d: Dictionary):
+		if d.has("ghost"):
+			d["ghost"]["n"] = names.display(String(d["ghost"]["w"]))
+			var wi := String(d["ghost"]["with"])
+			d["ghost"]["with_n"] = names.display(wi) if NetProto.clean_wallet(wi) != "" else ""
+		ghost_got.emit(d))
+	client.ghost_result.connect(func(d: Dictionary): ghost_result.emit(d))
 	client.dj_state.connect(_on_dj_state)
 	client.party_changed.connect(_on_party)
 	client.signer = _wallet_signer
@@ -565,6 +582,7 @@ func _on_party(pt: Dictionary) -> void:
 	var before := party
 	party = pt
 	if before != pt:
+		_errand_after(before, pt)
 		party_changed.emit(pt)
 	_share_finds_if_needed()
 
@@ -641,6 +659,117 @@ func report_turn(tx: String) -> String:
 	return ""
 
 
+# ── The errand (WP 20.11, Errand, NetParty.C_PARTY_ERRAND) ──────────────────
+
+## The errand finished for the three of you (the moment the last step came in): its plan and the steps by member.
+signal errand_done(plan: Dictionary, ops_by: Dictionary)
+
+var _route_t0 := -1  ## when this player's route began (this computer's clock, ms); -1 = not walking it
+
+
+## Your party's errand in `qing` ({} = none: no party of three there).
+func errand_plan(qing: String) -> Dictionary:
+	return Errand.of_party(party, qing)
+
+
+## The steps taken so far, by member (op names, as the server passed them on).
+func errand_ops() -> Dictionary:
+	return Errand.ops_of(party)
+
+
+func _me() -> String:
+	var w := String(client.wallet) if client != null else ""
+	return (w if w != "" else String(Session.wallet)).to_lower()  # signed out there is no party, so no role either way
+
+
+## Your role in `qing`'s errand ("" = none).
+func errand_role(qing: String) -> String:
+	return String((errand_plan(qing).get("roles", {}) as Dictionary).get(_me(), ""))
+
+
+## Take step `op` of the errand in `qing`. "" = sent; else why not (checked here first, as the server will).
+func errand_step(qing: String, op: String) -> String:
+	var p := errand_plan(qing)
+	if p.is_empty():
+		return "No errand: it takes a party of three in one town."
+	var why := Errand.may(p["roles"], _me(), op, errand_ops())
+	if why != "":
+		return why
+	if client == null or not client.has_errand():
+		return "This game server keeps no errands (no \"errand\")."
+	if not client.send_party_errand(op):
+		return "Not sent (the connection dropped)."
+	if op == "r1":
+		_route_t0 = Time.get_ticks_msec()
+	return ""
+
+
+## Her "undo isolated": take back your own last step (all = every step of yours, as a route that ran out of time does).
+func errand_undo(all: bool = false) -> String:
+	var mine: Array = errand_ops().get(_me(), [])
+	if mine.is_empty():
+		return "You have no step of the errand to take back."
+	if client == null or not client.has_errand():
+		return "This game server keeps no errands (no \"errand\")."
+	for i in (mine.size() if all else 1):
+		client.send_party_errand("", true)
+	if all or mine.size() == 1:
+		_route_t0 = -1
+	return ""
+
+
+func errand_me() -> String:
+	return _me()
+
+
+## True while this computer times your route.
+func route_running() -> bool:
+	return _route_t0 >= 0
+
+
+## Route steps from before this computer knew (after a reconnect): the clock starts now.
+func route_resume() -> void:
+	if _route_t0 < 0:
+		_route_t0 = Time.get_ticks_msec()
+
+
+## The route's time left (s), or -1 when you aren't walking it. Past ROUTE_S the route starts over (your steps back).
+func route_left_s() -> float:
+	if _route_t0 < 0:
+		return -1.0
+	return float(Errand.ROUTE_S) - float(Time.get_ticks_msec() - _route_t0) / 1000.0
+
+
+func _errand_after(before: Dictionary, after: Dictionary) -> void:
+	var q := String(after.get("qing", ""))
+	var p := Errand.of_party(after, q)
+	if p.is_empty() or String(before.get("id", "")) != String(after.get("id", "")):
+		_route_t0 = -1
+		return
+	var was := Errand.progress(Errand.ops_of(before))
+	var now := Errand.progress(Errand.ops_of(after))
+	if bool(now["done"]) and not bool(was["done"]):
+		_route_t0 = -1
+		var ops := Errand.ops_of(after)
+		errand_done.emit(p, ops)
+		_errand_note(p, ops)
+
+
+## The party note under the bell and the errand kept for the book's page (this computer; tool runs keep nothing).
+func _errand_note(p: Dictionary, ops: Dictionary) -> void:
+	var names := {}
+	for m in party.get("members", []):
+		names[String(m["w"])] = String(m["n"])
+	var reg := get_node_or_null("/root/Registry")
+	var t: Dictionary = reg.get_territory(String(p["qing"])) if reg else {}
+	names[String(p["qing"])] = String(t.get("name", ""))
+	var inv := get_node_or_null("/root/Invites")
+	if inv and inv.has_method("add_note"):
+		inv.add_note("errand", Errand.done_note(p, ops, _me(), names), String(p["pid"]))
+	if not Levels.tool_run():
+		Errand.keep(_me(), Errand.entry_of(p, _me(), int(Time.get_unix_time_from_system())))
+
+
 # ── Song requests (NetJukebox) ──────────────────────────────────────────────
 
 ## This server relays song requests and this player may send one (signed in, in a room).
@@ -661,6 +790,50 @@ func request_song(text: String) -> String:
 	if NetProto.clean_text(text, NetJukebox.TEXT_MAX) == "":
 		return "Nothing to send."
 	return "" if client.send_song(text, _room) else "Not sent (the connection dropped)."
+
+
+## WP 27.1: true when this game server keeps ghost partners (listing and fetching need no sign-in; keeping a run does).
+func ghosts_here() -> bool:
+	return client != null and is_online() and client.features.has("ghost")
+
+
+func ghost_ask(game: String, v: int) -> bool:
+	return ghosts_here() and client.send_ghost(NetGhost.list_msg(game, v))
+
+
+func ghost_fetch(id: String) -> bool:
+	return ghosts_here() and client.send_ghost(NetGhost.get_msg(id))
+
+
+## Your half of a run played with ghost `id`, and where your machine says it ended. "" = sent; else why not.
+func ghost_hand_in(id: String, keys: String, final: Array) -> String:
+	if not ghosts_here():
+		return "Not online: your run stays on your computer."
+	if client.wallet == "":
+		return "Sign in to keep a run with a ghost (Settings · Online & voice): this one stays on your computer."
+	return "" if client.send_ghost(NetGhost.run_msg(id, keys, final)) else "Not sent (the connection dropped)."
+
+
+## WP 26.7: your bear growls aloud where you stand (the players in this room hear it). "" = sent; else why not.
+func growl_aloud(lesson: String, p: Dictionary) -> String:
+	if client == null or not is_online():
+		return "Not online: your bear growls for you alone."
+	if not client.features.has("growl"):
+		return "This game server doesn't carry growls yet: your bear growls for you alone."
+	if client.wallet == "":
+		return "Sign in to growl aloud (Settings · Online & voice): your bear growls for you alone."
+	return "" if client.send_growl(lesson, p) else "Not sent (the connection dropped)."
+
+
+func _on_growl_heard(d: Dictionary) -> void:
+	if is_muted(String(d["w"])):
+		return
+	d["n"] = names.display(String(d["w"]))  # the chain's names, never the claimed ones
+	d["mine"] = int(d["id"]) == client.my_id
+	if not (d["duet"] as Dictionary).is_empty():
+		d["duet"]["n"] = names.display(String(d["duet"]["w"]))
+	GrowlAloud.hear(get_tree(), d)  # at that player's bear, when they are here
+	growl_heard.emit(d)
 
 
 func _on_song_requested(w: String, nm: String, text: String) -> void:

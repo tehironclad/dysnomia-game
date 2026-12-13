@@ -59,7 +59,7 @@ static func code_of_game(game: String) -> int:
 
 static func title_of(game: String) -> String:
 	if game == "engine":
-		return "HER ENGINE HOUSE"
+		return "ENGINE HOUSE"
 	return GolfSim.title_of(GolfSim.lane_of(game)) if GolfSim.lane_of(game) >= 0 else MidwayGame.title(game)
 
 
@@ -95,7 +95,7 @@ static func ticket_check(receipt: Dictionary, signer: String, qing: String, game
 	var block := int(t["block"])
 	if game == "engine":  # her engine house: its own ticket, no strips
 		if not d["ok"] or item != TicketCode.ENGINE or d["strip"]:
-			return {"ok": false, "why": "not a ticket for her engine house"}
+			return {"ok": false, "why": "not a ticket for the engine house"}
 		if not Prices.covers(d):
 			return {"ok": false, "why": "the ticket paid less than its price"}
 		if index != -1:
@@ -162,7 +162,7 @@ static func verify(line: Dictionary, receipt: Dictionary, qing: String) -> Dicti
 	if p["game"] == "engine":  # the engine that stands here (her engine house: the territory's YI mod 7)
 		var here := EngineSim.engine_for(QfnPackage.of(Registry.get_territory(qing)).get("hexagram"))
 		if int(p.get("engine", -1)) != here:
-			row["why"] = "her ledger names another engine than the one that stands here"
+			row["why"] = "the ledger names another engine than the one that stands here"
 			return row
 	var b := replay_check(p)
 	if not b["ok"]:

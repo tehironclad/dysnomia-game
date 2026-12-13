@@ -20,12 +20,16 @@ func test_territory_card_shows_real_numbers() -> void:
 	eq(card._entropy.text, String(q["entropy"]))
 	check(card._entropy.tooltip_text.begins_with("QING.Entropy()"), card._entropy.tooltip_text)
 	eq(card._coords.text, "%.4f°, %.4f°" % [float(q["lat"]), float(q["lon"])])
+	card.set_exhibits_open(false, false)  # WP 21.8: her plate's forms fold behind one line (kept, not deleted)
+	check(not Inspector.visible_entries().map(func(e): return e["title"]).has("Six lines"), "folded: her six lines hidden")
+	card.set_exhibits_open(true, false)
 	var titles: Array = Inspector.visible_entries().map(func(e): return e["title"])
 	check(titles.has("Specimen plate"), "plate registered: %s" % str(titles))
 	check(titles.has("Territory card · Illinois Coin QING"), "card registered: %s" % str(titles))
+	check(titles.has("Six lines"), "her six lines registered: %s" % str(titles))
 	var n_before := Inspector.visible_entries().size()
 	card.free()
-	eq(Inspector.visible_entries().size(), n_before - 2, "entries leave with their nodes")
+	eq(Inspector.visible_entries().size(), n_before - 3, "entries leave with their nodes")
 
 
 func test_unknown_territory_is_unavailable_not_zero() -> void:

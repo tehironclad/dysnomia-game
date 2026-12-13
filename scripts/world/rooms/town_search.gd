@@ -133,13 +133,60 @@ func _paint_motes() -> void:
 	for i in spots.size():
 		var id := String(spots[i]["id"])
 		var on := 0.0 if seen.has(id) else 1.0
-		_mm.multimesh.set_instance_custom_data(i, Color(on, 1.0 if i == focus else 0.0, fmod(i * 0.618, 1.0), 1.0 if id in drawn else 0.0))
+		var lit := 1.0 if i == focus or _flash.has(i) else 0.0
+		_mm.multimesh.set_instance_custom_data(i, Color(on, lit, fmod(i * 0.618, 1.0), 1.0 if id in drawn else 0.0))
+
+
+# --- The echo (WP 20.4): your bear wakes and maps the room by sound; what you haven't looked at flashes nearest first --
+
+var _echo: Array = []    ## [[index, delay_s]] (BearWake.echo)
+var _echo_s := -1.0
+var _flash := {}         ## indices lit now
+
+
+## Starts the echo from `me` (Core-relative): each unread thing's mote flashes when the echo reaches it.
+func echo_from(me: Vector2, at_s: float = 0.0) -> void:
+	_echo = BearWake.echo(spots, rec["seen"], me)
+	_echo_s = at_s
+	set_process(true)
+	_echo_step()
+
+
+func _process(delta: float) -> void:
+	if _echo_s < 0.0:
+		set_process(false)
+		return
+	_echo_s += delta
+	_echo_step()
+
+
+func _echo_step() -> void:
+	var now := {}
+	var last := 0.0
+	for e in _echo:
+		var d := float(e[1])
+		last = maxf(last, d)
+		if _echo_s >= d and _echo_s < d + BearWake.FLASH_S:
+			now[int(e[0])] = true
+	if now.hash() != _flash.hash():
+		_flash = now
+		_paint_motes()
+	if _echo_s > last + BearWake.FLASH_S:
+		_echo_s = -1.0
+		_flash = {}
+		_paint_motes()
+
+
+## Pure-ish: the nearest thing you haven't looked at within BearWake.REACH_M of `me` (Core-relative), -1 none.
+func nearest_unread(me: Vector2) -> int:
+	return BearWake.nearest_unread(spots, rec["seen"], me)
 
 
 # --- Focus and the note --------------------------------------------------------------------------------------------
 
 ## Called by the territory each frame (Core-relative position and facing); returns the focus index (-1 none).
 func update_focus(me: Vector2, facing: Vector2) -> int:
+	_errand_route(me)
 	var f := TownObjects.focus(spots, me, facing.normalized() if facing.length() > 0.01 else Vector2(0, -1))
 	if f != focus:
 		focus = f
@@ -159,7 +206,7 @@ func prompt_text() -> String:
 	if s.is_empty():
 		return ""
 	var o := TownObjects.entry(String(s["id"]))
-	return "%s  look at %s  ·  %s  her verbs" % [ControlsHelp.key_of("interact"), String(o["name"]), ControlsHelp.key_of("radial")]
+	return "%s  look at %s  ·  %s  the verbs" % [ControlsHelp.key_of("interact"), String(o["name"]), ControlsHelp.key_of("radial")]
 
 
 ## The ring's slots for the focus (RadialMenu extra slots): her verbs on it, as typed lines.
@@ -241,6 +288,8 @@ func do_verb(verb: String, i: int, with_words := "") -> String:
 	if not HerVerbs.has(TownObjects.mask(id), verb):
 		return TownObjects.refuse(id, verb)
 	var cel := HerVerbs.cel_number(with_words) if with_words != "" else 0
+	if cel != 0 and not CelDrop.is_left(CelDrop.load_left(wallet), qing, cel).is_empty():
+		return "Cel %d lies where you left it: take it first (“> take cel %d” there)." % [cel, cel]
 	if with_words != "" and cel == 0:
 		return "Use what on %s? Name a cel you hold: “> use cel 3 on the %s”." % [String(TownObjects.entry(id)["name"]), String(TownObjects.entry(id)["nouns"][0])]
 	if cel != 0 and not (rec["found"] as Dictionary).has(cel):
@@ -290,8 +339,79 @@ func do_verb(verb: String, i: int, with_words := "") -> String:
 			GearBells.play(self, GearBells.bell(Edo22.hz(_tonic * 4.0, Edo22.MAJOR[(n - 1) % Edo22.MAJOR.size()])), -6.0)
 	elif cel != 0:
 		lines.append({"text": "Cel %d does nothing at %s." % [cel, String(TownObjects.entry(id)["name"])], "source": "this computer"})
+	lines.append_array(_errand_key(id, verb))
 	say(lines)
 	return ""
+
+
+# --- The errand (WP 20.11, Errand): the key's step on a verb, the route's on arrival ------------------------------------
+
+var _route_sent := ""     ## the last route step sent, until the party's word shows it (no resend every frame)
+var _route_sent_ms := 0
+var _route_check_ms := 0
+
+
+func _net() -> Node:
+	return get_node_or_null("/root/Net") if is_inside_tree() else null
+
+
+## The key: the verb on the object hiding cel k of this town (found now or before) is the key's step.
+func _errand_key(id: String, verb: String) -> Array:
+	var net := _net()
+	if net == null or not net.has_method("errand_plan"):
+		return []
+	var p: Dictionary = net.errand_plan(qing)
+	if p.is_empty() or String(net.errand_role(qing)) != "key":
+		return []
+	var k := int(p["key_cel"])
+	if k < 1 or k > finds.size() or String(finds[k - 1]["obj"]) != id or String(finds[k - 1]["verb"]) != verb:
+		return []
+	if String(Errand.progress(net.errand_ops())["key"]) != "":
+		return []
+	var why: String = net.errand_step(qing, "key")
+	if why != "":
+		return [{"text": "The errand's key: %s." % why, "source": "your party (the game server)"}]
+	return [{"text": "The key is in: cel %d. The lock's holder can %s now." % [k, Errand.lock_words(p)], "source": "your party (the game server)"}]
+
+
+## The route: each stop in order within STOP_M; past ROUTE_S from the first, your steps go back and it starts again.
+func _errand_route(me: Vector2) -> void:
+	var now := Time.get_ticks_msec()
+	if now - _route_check_ms < 250:
+		return
+	_route_check_ms = now
+	var net := _net()
+	if net == null or not net.has_method("errand_plan") or String(net.errand_role(qing)) != "route":
+		return
+	var p: Dictionary = net.errand_plan(qing)
+	var mine: Array = (net.errand_ops() as Dictionary).get(String(net.errand_me()), [])
+	var k := mine.filter(func(o): return String(o).begins_with("r")).size()
+	if k >= 4:
+		return
+	if k >= 1 and not net.route_running():
+		net.route_resume()  # steps from before this computer knew: the clock starts now
+	elif k >= 1 and float(net.route_left_s()) <= 0.0:
+		net.errand_undo(true)
+		say([{"text": "The route ran out of time: start again at %s." % String(TownObjects.entry(String(p["route"][0]))["name"]),
+			"source": "your party (the game server)"}])
+		return
+	var stop := String(p["route"][k])
+	var op := "r%d" % (k + 1)
+	if _route_sent == op and now - _route_sent_ms < 3000:
+		return
+	for sp in spots:
+		if String(sp["id"]) != stop:
+			continue
+		var reach := Errand.STOP_M * (2.4 if stop in ["heart", "monolith", "cairn"] else 1.0)
+		if me.distance_to(sp["at"]) > reach:
+			continue
+		var why: String = net.errand_step(qing, op)
+		_route_sent = op
+		_route_sent_ms = now
+		var nxt := (" Next: %s, %d s left." % [String(TownObjects.entry(String(p["route"][k + 1]))["name"]), int(net.route_left_s())]) if k < 3 else " The route is walked."
+		say([{"text": ("Stop %d of 4: %s.%s" % [k + 1, String(TownObjects.entry(stop)["name"]), nxt]) if why == "" else "The route: %s." % why,
+			"source": "your party (the game server)"}])
+		return
 
 
 func say(lines: Array) -> void:
@@ -388,11 +508,11 @@ func fact(key: String) -> Dictionary:
 			var org: Array = k["organism"]
 			var line := ("The Steward wears this land's package, %s: %s." if head == "steward" else "The monolith's die is %s's: %s, %s.")
 			return {"text": (line % [String(k["id"]), String(org[0])]) if head == "steward" else (line % [String(k["id"]), String(org[0]), String(org[1])]),
-				"source": "QING.Entropy() → her organism (QfnPackage)", "block": rb}
+				"source": "QING.Entropy() → the organism (QfnPackage)", "block": rb}
 		"organism_class":
 			if t.get("entropy") == null:
-				return {"text": "Her class: — (the QING's entropy not read).", "source": "QING.Entropy()"}
-			return {"text": "Her class for it: %s." % OrganismClass.line_for(t), "source": "QING.Entropy() → OrganismClass", "block": rb}
+				return {"text": "Class: — (the QING's entropy not read).", "source": "QING.Entropy()"}
+			return {"text": "Class for it: %s." % OrganismClass.line_for(t), "source": "QING.Entropy() → OrganismClass", "block": rb}
 		"banner":
 			var d := TownDress.of(t)
 			if d.is_empty():
@@ -418,8 +538,8 @@ func fact(key: String) -> Dictionary:
 			if fid == "":
 				return {"text": "The %s stele: — (its number not read)." % side, "source": "Qingdom.of(QING)"}
 			var q := Qingdom.quarter(Qingdom.of(t), side)
-			return {"text": "The %s stele: her %s, %s (%s)." % [side, String(SpecimenBook.entry(fid).get("name", fid)), String(q.get("kingdom", "")),
-				"her pair" if String(q.get("by", "")) == "pair" else "by its number"], "source": "Qingdom.of(QING): the %s number" % side, "block": rb}
+			return {"text": "The %s stele: the %s, %s (%s)." % [side, String(SpecimenBook.entry(fid).get("name", fid)), String(q.get("kingdom", "")),
+				"the pair" if String(q.get("by", "")) == "pair" else "by its number"], "source": "Qingdom.of(QING): the %s number" % side, "block": rb}
 		"embryo":
 			var e = host.get("embryo")
 			if e == null:
@@ -440,8 +560,8 @@ func fact(key: String) -> Dictionary:
 				return {"text": "The room's board is quiet: no lines read.", "source": "QING room lines (LogEvent)", "block": f.head_seen}
 			return {"text": "The room's last line: “%s”." % String(l.get("text", "")).left(80), "source": "QING room lines (LogEvent)", "block": int(l.get("block", -1))}
 		"arena":
-			return {"text": "The arena: her clockwork bears play the bars here, up to eight a tournament; the house is her Court's five. Open it to play.",
-				"source": "her Court (AuncientCourt.BEARS); the bracket is ours (BearTournament)"}
+			return {"text": "The arena: the clockwork bears play the bars here, up to eight a tournament; the house is the Court's five. Open it to play.",
+				"source": "the Court (AuncientCourt.BEARS); the bracket is ours (BearTournament)"}
 		"tournament":
 			var tf: RoomFeed = ChatFeed.current
 			if tf == null or not tf.is_loaded():
@@ -465,8 +585,8 @@ func fact(key: String) -> Dictionary:
 			if sm == null or k2 >= (sm.tops as Array).size():
 				return {}
 			var top: Dictionary = sm.tops[k2]
-			return {"text": "The cairn on the %s range: her trigram %s." % [String(top.get("wedge", "")), String(top["trigram"]).replace(":", " ")],
-				"source": "her YI hexagram (QING.Entropy() mod 64, the FET table)", "block": rb}
+			return {"text": "The cairn on the %s range: the trigram %s." % [String(top.get("wedge", "")), String(top["trigram"]).replace(":", " ")],
+				"source": "the YI hexagram (QING.Entropy() mod 64, the FET table)", "block": rb}
 	return {}
 
 

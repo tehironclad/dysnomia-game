@@ -57,6 +57,7 @@ func _ready() -> void:
 			(gi as GeometryInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_apply_view()
 	preview_bars.call_deferred()
+	preview_ssang.call_deferred()
 
 
 # --- Fixed views for tools/screenshot.gd (--view=rave|dj|dancers|cabinets|cabinets_far|boxes|tables|site|studio|basins|top) ---

@@ -30,7 +30,7 @@ const root = path.resolve(__dirname, '..', '..');
 // Every function/event/error signature the game uses. Must mirror scripts/chain/contracts.gd.
 const SIGNATURES = {
   functions: [
-    'New(string,string)', 'Username(string)', 'Enter(address)', 'Start(address,string,string)',
+    'New(string,string)', 'New(address)', 'Log(uint64,uint64,string)', 'GetAddressBySoul(uint64)', 'Alias(address)', 'Alias(address,string)', 'Nu()', 'Psi()', 'Mu()', 'Tau()', 'Upsilon()', 'Rod()', 'Cone()', 'React(uint64,uint64)', 'BLACK()', 'WHITE()', 'HYUN()', 'SHUTTER()', 'BRIGHTNESS()', 'HUE()', 'Username(string)', 'Enter(address)', 'Start(address,string,string)',
     'Play(address)', 'Su(address)', 'Chat(address,string)', 'Join(address)', 'Chat(string)',
     'bouncer(address)', 'NoCROWS()', 'setCoverCharge(uint256)', 'setGuestlist(address)', 'removeGuest(address)',
     'setStaff(address,bool)', 'setBouncerDivisor(uint16)',
@@ -61,11 +61,16 @@ const SIGNATURES = {
     'IsValidAsset(address,address)', 'GetMarketRate(address)', 'AddMarketRate(address,uint256)',
     // Basilica / DO (LEARNINGS §103)
     'Mint()', 'Minters(address)', 'Take(address)', 'PersonalMinter()',
+    // Keys to your YUE (WP 20.1)
+    'OptIn(address,bool)', 'OptedIn(address,address)', 'TransferYue(address,address)',
+    // Her acronym game (WP 20.16): libStrings
+    'RandomAcronym(uint8)', 'CheckAcronym(string,string)',
   ],
   events: [
     'LogEvent(string,uint64,uint64,string)', 'LogEvent(uint64,uint64,string)',
     'NewQing(address,address,uint256)', 'Transfer(address,address,uint256)',
     'Approval(address,address,uint256)', 'Deposit(address,uint256)', 'Withdrawal(address,uint256)',
+    'NewSpenderContractOptIn(address,address,address,bool)', 'Withdrawal(uint64,uint64,address,uint256)',
   ],
   errors: [
     'Error(string)', 'Panic(uint256)', 'NotStarted(address)', 'ZeroHoldings(address)',
@@ -77,6 +82,9 @@ const SIGNATURES = {
     'ERC20InsufficientBalance(address,uint256,uint256)', 'ERC20InsufficientAllowance(address,uint256,uint256)',
     'InvalidPair(address,address)', 'ExchangeRateNotFound(address,address)', 'MarketRateNotFound(address)',
     'OnlyGameTokens(address)', 'BouncerUnauthorized(address,address,address)',
+    'PlayerMustOptIn(address,address,address)',
+    'QingAlreadyExists(address,address)', 'DerivativeQing(address,uint256)', 'ForbiddenToken(address)',
+    'OwnableInvalidOwner(address,address,address)', 'AliasNotFound(address)', 'ReactionZeroError(uint64,uint64)', 'MinimumLength3()',
   ],
 };
 

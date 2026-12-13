@@ -1,6 +1,25 @@
 {
  "selectors": {
   "New(string,string)": "0x8c6dc5ec",
+  "New(address)": "0xddb59200",
+  "Log(uint64,uint64,string)": "0xdaeee482",
+  "GetAddressBySoul(uint64)": "0x60844f9d",
+  "Alias(address)": "0xed70e46c",
+  "Alias(address,string)": "0x00b660ef",
+  "Nu()": "0x9ff43001",
+  "Psi()": "0x76fade90",
+  "Mu()": "0xb5095168",
+  "Tau()": "0x4cde872d",
+  "Upsilon()": "0x140c2fb5",
+  "Rod()": "0x25a28a8f",
+  "Cone()": "0x4970204f",
+  "React(uint64,uint64)": "0xf302d97f",
+  "BLACK()": "0x225b031d",
+  "WHITE()": "0x57177625",
+  "HYUN()": "0x997367f6",
+  "SHUTTER()": "0x2228dae1",
+  "BRIGHTNESS()": "0xe02758ca",
+  "HUE()": "0x93654ab3",
   "Username(string)": "0xc6bf2b65",
   "Enter(address)": "0x37a2e752",
   "Start(address,string,string)": "0x78519019",
@@ -106,6 +125,11 @@
   "Minters(address)": "0x991f0459",
   "Take(address)": "0x8f26e8d5",
   "PersonalMinter()": "0x80280063",
+  "OptIn(address,bool)": "0xfcfcea45",
+  "OptedIn(address,address)": "0xd70d37e6",
+  "TransferYue(address,address)": "0x2621e0f8",
+  "RandomAcronym(uint8)": "0x7dbbd60f",
+  "CheckAcronym(string,string)": "0x01158b0c",
   "Error(string)": "0x08c379a0",
   "Panic(uint256)": "0x4e487b71",
   "NotStarted(address)": "0x12efd467",
@@ -126,7 +150,15 @@
   "ExchangeRateNotFound(address,address)": "0x464460b9",
   "MarketRateNotFound(address)": "0x90b23441",
   "OnlyGameTokens(address)": "0xd65928ec",
-  "BouncerUnauthorized(address,address,address)": "0xb6c14f53"
+  "BouncerUnauthorized(address,address,address)": "0xb6c14f53",
+  "PlayerMustOptIn(address,address,address)": "0xc1186d56",
+  "QingAlreadyExists(address,address)": "0xc0136ba1",
+  "DerivativeQing(address,uint256)": "0xeac9c52c",
+  "ForbiddenToken(address)": "0x1e7c09c7",
+  "OwnableInvalidOwner(address,address,address)": "0xd80c0864",
+  "AliasNotFound(address)": "0x5f2c73e5",
+  "ReactionZeroError(uint64,uint64)": "0xb5067c27",
+  "MinimumLength3()": "0x9564899b"
  },
  "topics": {
   "LogEvent(string,uint64,uint64,string)": "0xb916a3aaef1d0f80cd78f5fca0067f557f3db4a63748929d2e5e8d0014549374",
@@ -135,6 +167,8 @@
   "Transfer(address,address,uint256)": "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef",
   "Approval(address,address,uint256)": "0x8c5be1e5ebec7d5bd14f71427d1e84f3dd0314c0f7b2291e5b200ac8c7c3b925",
   "Deposit(address,uint256)": "0xe1fffcc4923d04b559f4d29a8bfc6cda04eb5b0d3c460751c2402c5c5cc9109c",
-  "Withdrawal(address,uint256)": "0x7fcf532c15f0a6db0bd6d0e038bea71d30d808c7d98cb3bf7268a95bf5081b65"
+  "Withdrawal(address,uint256)": "0x7fcf532c15f0a6db0bd6d0e038bea71d30d808c7d98cb3bf7268a95bf5081b65",
+  "NewSpenderContractOptIn(address,address,address,bool)": "0xf34394d7fea5330bacb5ff7ca59f9743f2c55d81cd9bce7aa3f4f02a45260246",
+  "Withdrawal(uint64,uint64,address,uint256)": "0xe92387feba3075ba4fca643e2b60d0daec63b9c4c64bfd47cf2b45e0beca4001"
  }
 }

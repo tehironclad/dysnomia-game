@@ -71,8 +71,8 @@ func _init() -> void:
 	intro.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	intro.add_theme_font_size_override("font_size", DeepFieldTheme.FS_CAPTION)
 	intro.add_theme_color_override("font_color", DeepFieldTheme.MUTED)
-	intro.text = "Hers: her bear arena, the bracket, her five Court bears. Ours: up to eight bears here (you and the signed-in " \
-		+ "players in this room) play the card of their bars HERE, read at one block; her Court fills the empty seats with " \
+	intro.text = "From Maria's work: the bear arena, the bracket, the five Court bears. Ours: up to eight bears here (you and the signed-in " \
+		+ "players in this room) play the card of their bars HERE, read at one block; the Court fills the empty seats with " \
 		+ "Dysnomia's cards from this build's snapshot. The block's hash seeds the bracket and picks each bout's stat (RAVEN = " \
 		+ "Hypobar floors, EAGLE = Epibar floors); bars exactly equal go to the hash. Free: nothing is paid or minted."
 	v.add_child(intro)
@@ -143,16 +143,16 @@ static func bears_text(r: Dictionary, present: Array, house: Dictionary) -> Stri
 			s += "  %s · bars here: — (read when you draw)\n" % BearTournament.short(String(w))
 		var hb: Array = house.get("bears", [])
 		if hb.is_empty():
-			s += "  her Court: no snapshot ships with this build: the house can't play (—)\n"
+			s += "  the Court: no snapshot ships with this build: the house can't play (—)\n"
 		else:
-			s += "  her Court, Dysnomia's cards from the snapshot of block %s:\n" % TokenFormat.group(str(int(house["block"])))
+			s += "  the Court, Dysnomia's cards from the snapshot of block %s:\n" % TokenFormat.group(str(int(house["block"])))
 			for b in hb:
 				s += "    [color=%s]%s[/color] · %s\n" % [b["color"], b["name"], card_text(b["card"])]
 		return s
 	for e in r.get("field", []):
 		var col := String(e.get("color", "#9ee6ff"))
 		s += "  [color=%s]%s[/color] · %s%s\n" % [col, ChatLines.esc(String(e["name"])), card_text(e["card"]),
-			" · her Court" if String(e.get("kind", "")) == "house" else ""]
+			" · the Court" if String(e.get("kind", "")) == "house" else ""]
 	for o in r.get("out", []):
 		s += "  [color=#8a8f9c]%s · out: %s[/color]\n" % [BearTournament.short(String(o["wallet"])), ChatLines.esc(String(o["why"]))]
 	return s
@@ -246,7 +246,7 @@ func _post() -> void:
 	_busy = true
 	refresh()
 	_status.text = "Approve the room line in your wallet window… (simulate → sign → receipt → read back)"
-	var r: Dictionary = await TableBook.post(qing, text, "Her tournament · post the bracket")
+	var r: Dictionary = await TableBook.post(qing, text, "Tournament · post the bracket")
 	_busy = false
 	if not is_inside_tree():
 		return

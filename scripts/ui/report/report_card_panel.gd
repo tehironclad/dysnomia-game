@@ -119,7 +119,7 @@ func refresh() -> void:
 	if w == "":
 		_title(_cols[0], "IRIS", "")
 		_text(_cols[0], "Connect a wallet: the card is yours.", Color("#ffd27a"))
-		_foot.text = "Her three words (Iris, Thistle, Report Card); what fills them is ours. %s closes." % ControlsHelp.key_of("report_card")
+		_foot.text = "The three words (Iris, Thistle, Report Card); what fills them is ours. %s closes." % ControlsHelp.key_of("report_card")
 		return
 	var ledger: Array = Ledger.verified()
 	# Iris
@@ -161,7 +161,7 @@ func refresh() -> void:
 	_title(_cols[2], "REPORT CARD", "what you did")
 	for row in ReportCard.report(r, deck, Session.bars_block, ledger, JourneyBook.past(w)):
 		_row(_cols[2], "%s   %s" % [row["what"], row["value"]], String(row["source"]), Color("#d9dde8"))
-	_foot.text = "Her three words (Iris, Thistle, Report Card); what fills them is ours, from reads the game already makes. Unread is —. %s closes." % ControlsHelp.key_of("report_card")
+	_foot.text = "The three words (Iris, Thistle, Report Card); what fills them is ours, from reads the game already makes. Unread is —. %s closes." % ControlsHelp.key_of("report_card")
 
 
 func _title(c: VBoxContainer, t: String, sub: String) -> void:

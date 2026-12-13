@@ -17,7 +17,7 @@ const HER_MG1_S := 3.4
 const HER_MG3_S := 0.095
 const HER_MG1_TEXT := "~3.4 s"
 const HER_MG3_TEXT := "0.095 s"
-const HER_SOURCE := "her GASP IV proof: M/G/1 vs M/G/3, priority queueing under heavy load"
+const HER_SOURCE := "the GASP IV proof: M/G/1 vs M/G/3, priority queueing under heavy load"
 const ONE := 1     ## JOE alone: one line, one transaction
 const THREE := 3   ## her M/G/3: a transaction carrying several lines
 const SKEW_MS := 1500  ## a block's time is whole seconds and its slot starts before it is built: a wait down to −1.5 s is "under 1 s"
@@ -120,7 +120,7 @@ static func board_text(m: Dictionary, wallet: String) -> String:
 
 
 static func board_hers() -> String:
-	return "HER WINDOWS\nM/G/1, one clerk: %s\nM/G/3, three clerks: %s\n(%s)" % [HER_MG1_TEXT, HER_MG3_TEXT, HER_SOURCE]
+	return "WINDOWS\nM/G/1, one clerk: %s\nM/G/3, three clerks: %s\n(%s)" % [HER_MG1_TEXT, HER_MG3_TEXT, HER_SOURCE]
 
 
 static func board_ours(m: Dictionary, wallet: String) -> String:

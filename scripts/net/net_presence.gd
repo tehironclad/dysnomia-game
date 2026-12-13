@@ -14,6 +14,10 @@ var player: Node3D
 var hud: CanvasLayer
 var feed: NetChatFeed
 var remotes := {}  # peer id → RemotePlayer
+## WP 20.4: the land's tonic where an arrival wakes its bear (the territory sets it; places leave it -1).
+var wake_tonic := -1.0
+var _wake_due := {}  # wallet → ticks ms: arrived ("arrive"), its RemotePlayer not here yet
+const WAKE_DUE_MS := 15000
 
 
 func setup(p_qing: String, p_player: Node3D, p_hud: CanvasLayer, p_activity: ActivityFeed = null) -> void:
@@ -36,6 +40,8 @@ func setup(p_qing: String, p_player: Node3D, p_hud: CanvasLayer, p_activity: Act
 		return
 	c.peer_joined.connect(_on_peer)
 	c.peer_left.connect(_on_left)
+	if c.has_signal("event"):
+		c.event.connect(_on_event)
 	_bumps_setup(c)
 	Net.voice_pcm.connect(_on_voice)
 	if not Session.changed.is_connected(Net.refresh_profile):  # autoload to autoload: outlives this scene
@@ -89,6 +95,25 @@ func _on_peer(id: int, info: Dictionary) -> void:
 		remotes[id] = r
 	else:
 		r.apply_info(info)
+	var due := int(_wake_due.get(r.wallet, 0))
+	if due > 0:
+		_wake_due.erase(r.wallet)
+		if Time.get_ticks_msec() < due:
+			r.wake(wake_tonic)
+
+
+## WP 20.4: someone signed in arrived in this QING (the server's "arrive"): their bear wakes, where it stands.
+func _on_event(ev: Dictionary) -> void:
+	if wake_tonic <= 0.0 or String(ev.get("k", "")) != "arrive":
+		return
+	var w := String(ev.get("w", "")).to_lower()
+	if w == "" or w == Session.wallet.to_lower() or String(ev.get("room", "")).get_slice("/", 0).to_lower() != qing:
+		return
+	for r in remotes.values():
+		if (r as RemotePlayer).wallet.to_lower() == w:
+			(r as RemotePlayer).wake(wake_tonic)
+			return
+	_wake_due[w] = Time.get_ticks_msec() + WAKE_DUE_MS
 
 
 func _on_left(id: int) -> void:

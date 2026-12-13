@@ -110,7 +110,7 @@ static func item_text(item: int) -> String:
 		ARCADE: return "the arcade cabinets"
 		GOLF: return "Galactic Golf"
 		GOLF_DARK: return "Galactic Golf · the Dark Side"
-		ENGINE: return "her engine house"
+		ENGINE: return "the engine house"
 		ROUND: return "a round for the house"
 		RIDE: return "a fair ride"
 	if item >= 1 and item <= 7:

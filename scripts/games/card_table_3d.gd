@@ -400,6 +400,17 @@ func show_buttons(i: int, enabled: bool = true) -> void:
 		(b["label"] as Label3D).modulate = Color(0.02, 0.02, 0.02) if enabled else Color(0.5, 0.5, 0.5)
 
 
+## WP 26.9: the plates' words ({"hit": "RAVEN", "stand": "EAGLE"} for the Bars Duel; {} = HIT / STAND again).
+func set_button_words(words: Dictionary) -> void:
+	if _buttons.is_empty():
+		_make_buttons()
+	for k in _buttons:
+		var l: Label3D = _buttons[k]["label"]
+		l.text = String(words.get(k, k.to_upper()))
+		var r: Rect2 = _button_rect(k)
+		l.pixel_size = minf((r.size.x - 0.04) / maxf(1.0, l.font.get_string_size(l.text, HORIZONTAL_ALIGNMENT_LEFT, -1, 64).x), (r.size.y - 0.03) / l.font.get_height(64))
+
+
 ## Lights the plate under the mouse.
 func hover_button(kind: String) -> void:
 	for k in _buttons:

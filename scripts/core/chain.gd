@@ -52,6 +52,7 @@ func _verify_endpoint() -> void:
 ## Re-reads the endpoints from Config (after Settings → Apply).
 func apply_config() -> void:
 	rpc.endpoint = Config.rpc_url if Rpc.url_ok(Config.rpc_url) else Contracts.DEFAULT_RPC
+	rpc.reset_home()  # a new home: the one just chosen
 	_verify_endpoint()
 	site.base_url = Config.site_api_base
 	site.enabled = Config.site_api_enabled

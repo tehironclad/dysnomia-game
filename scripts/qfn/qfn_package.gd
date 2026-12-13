@@ -45,16 +45,20 @@ const BARE := {"k": 0, "name": "ORIGO", "what": "Bare Die (the exposed slug alon
 
 ## Her four banks (QFN.md §1, §5.1): side, pins, her process name, owner, Akiko/4 slope, rotor/stator
 ## (her 2026-12-02 GT/GE split), her Latin pair, her bank formula, and the verb she put on the bank
-## (2026-11-30: Enter → msr, Play → mrt, Start → mtr, Join → rsm) with the real call it names.
+## (2026-11-30: Enter → msr, Play → mrt, Start → mtr, Join → rsm) with the real call it names. The verbs are hers;
+## two calls are ours: her folio 113 and email name `VOID.Enter` for msr and "CHO:Join" for rsm (CHO has no Join), and
+## the site intake chose CHO.Enter(LAU) (what binds a LAU) and QING.Join(LAU) (the room join). `her_call` keeps hers.
 const BANKS := [
 	{"side": "north", "pins": [1, 2, 3, 4], "proc": "rsm", "family": "GWAT", "akiko": 71280, "role": "rotor",
-		"props": "Actio · Vis Motrix", "formula": "Channel = Base^Signal mod P", "verb": "Join", "call": "QING.Join(LAU)"},
+		"props": "Actio · Vis Motrix", "formula": "Channel = Base^Signal mod P", "verb": "Join", "call": "QING.Join(LAU)",
+		"her_call": "CHO:Join (CHO has no Join)"},
 	{"side": "east", "pins": [5, 6, 7, 8], "proc": "mtr", "family": "YUE", "akiko": 22528, "role": "rotor",
 		"props": "Spatium · Massa", "formula": "Dynamo = Base^Signal mod Element", "verb": "Start", "call": "SEI.Start"},
 	{"side": "south", "pins": [9, 10, 11, 12], "proc": "mrt", "family": "QING", "akiko": 42768, "role": "stator",
 		"props": "Pondus · Resistentia", "formula": "Monopole = Chin^Identity mod P", "verb": "Play", "call": "CHOA.Play"},
 	{"side": "west", "pins": [13, 14, 15, 16], "proc": "msr", "family": "LAU", "akiko": 9152, "role": "stator",
-		"props": "Celeritas · Quantitas Motus", "formula": "Pole = Base^Secret mod P", "verb": "Enter", "call": "CHO.Enter(LAU)"},
+		"props": "Celeritas · Quantitas Motus", "formula": "Pole = Base^Secret mod P", "verb": "Enter", "call": "CHO.Enter(LAU)",
+		"her_call": "VOID.Enter"},
 ]
 const SRC := {
 	"north": "QING.GWAT() = Waat mod 476,733,977,057,179 ≠ 0",
@@ -171,7 +175,8 @@ static func of(q: Dictionary) -> Dictionary:
 				value = BigInt.to_decimal(n)
 		banks.append({
 			"side": b.side, "pins": b.pins, "proc": b.proc, "family": b.family, "akiko": b.akiko, "role": b.role,
-			"props": b.props, "formula": b.formula, "verb": b.verb, "call": b.call, "src": SRC[b.side],
+			"props": b.props, "formula": b.formula, "verb": b.verb, "call": b.call, "her_call": String(b.get("her_call", "")),
+			"src": SRC[b.side],
 			"levels": _pins(n) if n != null else null, "value": value,
 		})
 	var rotor := _mean24(banks, ["north", "east"], gwat)

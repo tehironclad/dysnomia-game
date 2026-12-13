@@ -161,13 +161,16 @@ func _input(event: InputEvent) -> void:
 func refresh_view() -> void:
 	var facts := Levels.facts_now()
 	var lad := Levels.ladder(facts)
-	var pr := Levels.progress(facts)
 	var u = Levels.unlocked(facts)
 	var mv := Levels.moves_now()
-	var total: int = pr[1] + Levels.MOVES.size()
-	_head.text = "BEGINNING LEVELS · %d OF %d" % [pr[0], pr[1]] if u != true else "LEVEL %d OF %d" % [Levels.level_of(facts, mv["facts"]), total]
-	_bar.max_value = pr[1] if u != true else total
-	_bar.value = pr[0] if u != true else Levels.level_of(facts, mv["facts"])
+	# WP 22.4: the levels read as the path's six chapters (PlayPath): the one you are in open, the rest one line each.
+	var path := PlayPath.of(facts, mv["facts"])
+	var ci := int(path["current"])
+	var cnt := PlayPath.count(path)
+	_head.text = ("CHAPTER %d OF %d · %s" % [ci + 1, path["chapters"].size(), String(path["chapters"][ci]["title"]).to_upper()]) if ci >= 0 \
+		else "EVERY CHAPTER DONE"
+	_bar.max_value = cnt[1]
+	_bar.value = cnt[0]
 	_note.text = note
 	_note.visible = note != ""
 	_walk.visible = Levels.is_new(facts) and not (get_tree().current_scene != null and get_tree().current_scene.scene_file_path == Travel.NOTHING_SCENE)
@@ -188,14 +191,24 @@ func refresh_view() -> void:
 		_rows_sig = sig
 		for c in _ladder.get_children():
 			c.queue_free()
-		for L in rows:
-			if L.has("sub"):
-				var sub := Label.new()
-				sub.theme_type_variation = "MutedLabel"
-				sub.text = "PAST THE BEGINNING · counted from the chain (a Beat and a journey: from receipts read here)"
-				_ladder.add_child(sub)
-			else:
-				_ladder.add_child(_row(L))
+		var have: Dictionary = mv.get("have", {})
+		for C in path["chapters"]:
+			_ladder.add_child(_chapter_row(C))
+			if C["state"] in ["current", "checking"]:
+				var goal := Label.new()
+				goal.text = String(C["goal"])
+				goal.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+				goal.add_theme_color_override("font_color", Color("#f9a8d4"))
+				_ladder.add_child(goal)
+				for S in C["steps"]:
+					var L: Dictionary = S.duplicate()
+					L["have"] = String(have.get(S["id"], ""))
+					_ladder.add_child(_row(L, 28))
+		var src := Label.new()
+		src.theme_type_variation = "MutedLabel"
+		src.add_theme_font_size_override("font_size", DeepFieldTheme.FS_CAPTION)
+		src.text = "Each step counted from the chain (a Beat and a journey: from receipts read here); — = not read yet."
+		_ladder.add_child(src)
 	var work_sig := current + "|" + (sig if current == "open" else str(facts.get("gas")) + str(facts.get("affection")))
 	# (Mid-step, the signing panel is never rebuilt under you: only a new step replaces it.)
 	var signing := current in ["forge", "bind", "name", "wake", "play"]
@@ -207,9 +220,39 @@ func refresh_view() -> void:
 		_fill_picks()
 
 
-func _row(L: Dictionary) -> Control:
+## One chapter as a line: ✓ done, → the one you are in, ○ later; its steps done of its steps required.
+func _chapter_row(C: Dictionary) -> Control:
 	var h := HBoxContainer.new()
 	h.add_theme_constant_override("separation", 10)
+	var st: String = C["state"]
+	var mark := Label.new()
+	mark.custom_minimum_size = Vector2(28, 0)
+	mark.text = {"done": "✓", "current": "→", "checking": "—"}.get(st, "○")
+	mark.add_theme_color_override("font_color", {"done": Color("#64e3a8"), "current": Color("#f9a8d4")}.get(st, DeepFieldTheme.MUTED))
+	h.add_child(mark)
+	var t := Label.new()
+	t.text = "Chapter %d · %s" % [int(C["n"]), String(C["title"])]
+	t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	t.add_theme_color_override("font_color", Color.WHITE if st in ["current", "checking"] else (Color("#c9c4d8") if st == "done" else DeepFieldTheme.MUTED))
+	t.tooltip_text = String(C["goal"])
+	t.mouse_filter = Control.MOUSE_FILTER_PASS
+	h.add_child(t)
+	var c := Label.new()
+	c.theme_type_variation = "MonoLabel"
+	c.add_theme_font_size_override("font_size", DeepFieldTheme.FS_CAPTION)
+	c.add_theme_color_override("font_color", DeepFieldTheme.MUTED)
+	c.text = "%d of %d" % [int(C["done"]), int(C["total"])]
+	h.add_child(c)
+	return h
+
+
+func _row(L: Dictionary, indent: int = 0) -> Control:
+	var h := HBoxContainer.new()
+	h.add_theme_constant_override("separation", 10)
+	if indent > 0:
+		var pad := Control.new()
+		pad.custom_minimum_size = Vector2(indent, 0)
+		h.add_child(pad)
 	var mark := Label.new()
 	mark.custom_minimum_size = Vector2(28, 0)
 	var st: String = L["state"]
@@ -217,7 +260,9 @@ func _row(L: Dictionary) -> Control:
 	mark.add_theme_color_override("font_color", {"done": Color("#64e3a8"), "current": Color("#f9a8d4"), "unknown": DeepFieldTheme.MUTED}.get(st, DeepFieldTheme.MUTED))
 	h.add_child(mark)
 	var t := Label.new()
-	t.text = "%d · %s" % [int(L["n"]), String(L["title"])]
+	t.text = String(L["title"]) if indent > 0 else "%d · %s" % [int(L["n"]), String(L["title"])]
+	t.tooltip_text = "level %d of %d" % [int(L["n"]), Levels.LEVELS.size() + Levels.MOVES.size()]
+	t.mouse_filter = Control.MOUSE_FILTER_PASS
 	t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	if st == "current":
 		t.add_theme_color_override("font_color", Color.WHITE)
@@ -337,16 +382,12 @@ func _build_work(current: String) -> void:
 			ok.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 			ok.text = "The qingdom is open: every territory is yours to visit. Your QINGs: %d (where you have a bar, read at block %d)." % [Session.bars.size(), Session.bars_block]
 			_work.add_child(ok)
-			var next := {}
-			for L in Levels.moves_ladder(Levels.moves_now()["facts"]):
-				if L["state"] == "current":
-					next = L
-					break
+			var next: Dictionary = PlayPath.now()["next"]
 			var nx := Label.new()
 			nx.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 			nx.add_theme_color_override("font_color", Color("#f9a8d4"))
-			nx.text = ("Next, level %d · %s: %s" % [int(next["n"]), String(next["title"]), String(next["plain"])]) if not next.is_empty() \
-				else "Every level the chain can show is done (or still being read: —)."
+			nx.text = ("Next, in chapter %d · %s: %s" % [int(next["chapter"]), String(next["title"]), String(next["plain"])]) if not next.is_empty() \
+				else "Every step the chain can show is done (or still being read: —)."
 			_work.add_child(nx)
 			if String(next.get("id", "")) in ["basilica", "do"] and Session.wallet != "":
 				var mb := Button.new()

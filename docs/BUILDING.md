@@ -37,6 +37,7 @@ that fails to parse makes `-s` tools hang, so run `check.sh` first.
 | `tools/live_away.gd [-- --wallet=0x… --since=<block> \| --stored]` | the real "while you were away" card for a wallet: the baseline read from the chain at `--since` (default ≈ 3 days ago) or the one stored on this computer, compared with now (read-only, nothing stored) |
 | `tools/boot_territory.gd` | loads a territory headlessly and prints the HUD card; should show no errors |
 | `tools/update_snapshot.gd` | refreshes `assets/data/territories.json` from the chain |
+| `tools/update_risings.gd` | writes `assets/data/risings.json`: every measured town's risings (block + raiser), from the chain (LEARNINGS §135) |
 | `tools/net_selftest.gd [-- --url=ws://…]` | game server end to end with scripted clients (no chain; local only) |
 | `tools/net_bot.gd -- --url=ws://…` | a scripted remote player (signs in with a test key, walks up, chats; `--tg-say=…` writes to a bridged Telegram group) |
 | `tools/tg_selftest.gd [-- --port=N]` | the Telegram bridge end to end: its own servers + a mock Bot API on 127.0.0.1 (no Telegram, no chain) |

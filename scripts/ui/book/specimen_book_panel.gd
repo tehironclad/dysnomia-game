@@ -85,7 +85,7 @@ func _init() -> void:
 	sub.theme_type_variation = "MutedLabel"
 	sub.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	sub.custom_minimum_size = Vector2(900, 0)
-	sub.text = "Walk her land to fill it: arriving finds a territory's organism, the far land of a quarter its segment or machine, an awake Srung-ma on the package rim its receiver, a crater after a meteor shower its meteorite. Your book is yours, kept on this machine."
+	sub.text = "Walk the land to fill it: arriving finds a territory's organism, the far land of a quarter its segment or machine, an awake Srung-ma on the package rim its receiver, a crater after a meteor shower its meteorite. Your book is yours, kept on this machine."
 	box.add_child(sub)
 	_tabs = HBoxContainer.new()
 	_tabs.add_theme_constant_override("separation", 6)
@@ -164,11 +164,12 @@ func _owner() -> String:
 func refresh() -> void:
 	_found = SpecimenBook.found(_owner())
 	var pr := SpecimenBook.progress(_found)
-	_head.text = "HER SPECIMEN BOOK · %d OF %d%s" % [pr[0], pr[1], (" · %d METEORITE%s" % [pr[2], "" if pr[2] == 1 else "S"]) if pr[2] > 0 else ""]
+	_head.text = "SPECIMEN BOOK · %d OF %d%s" % [pr[0], pr[1], (" · %d METEORITE%s" % [pr[2], "" if pr[2] == 1 else "S"]) if pr[2] > 0 else ""]
 	for c in _tabs.get_children():
 		c.queue_free()
 	var ex := Expeditions.today(_owner())
-	for page in ["today"] + SpecimenBook.PAGES + ["meteorites"]:
+	var errands := Errand.kept(_owner())
+	for page in ["today"] + SpecimenBook.PAGES + ["meteorites", "errands"]:
 		var b := Button.new()
 		b.toggle_mode = true
 		b.button_pressed = page == _page
@@ -177,9 +178,11 @@ func refresh() -> void:
 			cnt = ("%d/%d" % [(ex.done as Dictionary).size(), (ex.tasks as Array).size()]) if ex.state == "ok" else "—"
 		elif page == "meteorites":
 			cnt = str(pr[2])
+		elif page == "errands":
+			cnt = str(errands.size())
 		else:
 			cnt = "%d/%d" % SpecimenBook.page_progress(_found, page)
-		b.text = "%s  %s" % ["◆ Today's expeditions" if page == "today" else SpecimenBook.PAGE_TITLES[page], cnt]
+		b.text = "%s  %s" % ["◆ Today's expeditions" if page == "today" else ("◇ Errands" if page == "errands" else SpecimenBook.PAGE_TITLES[page]), cnt]
 		b.pressed.connect(func():
 			_page = page
 			refresh())
@@ -192,6 +195,9 @@ func refresh() -> void:
 	elif _page == "meteorites":
 		_grid.columns = 1
 		_meteorite_page()
+	elif _page == "errands":
+		_grid.columns = 1
+		_errand_page(errands)
 	else:
 		_grid.columns = COLS
 		for e in SpecimenBook.catalogue():
@@ -420,3 +426,32 @@ func _meteorite_page() -> void:
 		n.theme_type_variation = "MutedLabel"
 		n.text = "None yet."
 		_grid.add_child(n)
+
+
+## WP 20.11: the errands you finished with a party of three (this computer): where, your role, with whom, when.
+func _errand_page(errands: Array) -> void:
+	var t := Label.new()
+	t.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	t.text = "Three of you, one errand: in a party of three, one finds the key (a cel of the town), one opens the lock (a thing indoors, once the key is in), one walks the route (four stops in %d minutes). Each undo takes back only your own step (the \"undo isolated\"). The steps are your party's word over the game server, never a chain fact; this page is this computer's." % (Errand.ROUTE_S / 60)
+	_grid.add_child(t)
+	if errands.is_empty():
+		var n := Label.new()
+		n.theme_type_variation = "MutedLabel"
+		n.text = "None yet: arrive in a town with two friends (or Join me), then /errand."
+		_grid.add_child(n)
+		return
+	var reg = get_node_or_null("/root/Registry")
+	var net = get_node_or_null("/root/Net")
+	var name_of := func(w: String) -> String:
+		return String(net.names.display(w)) if net != null and net.get("names") != null else NetProto.short_wallet(w)  # the chain's name
+	for i in range(errands.size() - 1, -1, -1):
+		var e: Dictionary = errands[i]
+		var q := String(e.get("qing", ""))
+		var town := String((reg.call("get_territory", q) as Dictionary).get("name", "")) if reg else ""
+		var l := Label.new()
+		l.add_theme_color_override("font_color", Color("#ffd36b"))
+		l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		l.text = "◇ %s · you were the %s · with %s · %s" % [town if town != "" else NetProto.short_wallet(q), String(e.get("role", "—")),
+			", ".join((e.get("with", []) as Array).map(func(w): return name_of.call(String(w)))),
+			Time.get_datetime_string_from_unix_time(int(e.get("at", 0)), true).left(16) + " UTC (this computer's clock)"]
+		_grid.add_child(l)

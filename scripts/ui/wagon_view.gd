@@ -19,6 +19,9 @@ var _head: Label
 var _canvas: Control
 var _rows: VBoxContainer
 var _spin := 0.0
+var insect := {}  ## WP 20.8: Instars.of(…), her instar ladder on these wheels
+var _bug: Control
+var _bug_line: Label
 
 
 func _init() -> void:
@@ -41,12 +44,38 @@ func _init() -> void:
 	_rows = VBoxContainer.new()
 	_rows.add_theme_constant_override("separation", 4)
 	add_child(_rows)
+	# WP 20.8: her instar ladder (Instars): the insect these wheels grow, drawn under the wagon.
+	_bug = Control.new()
+	_bug.custom_minimum_size = Vector2(540, 96)
+	_bug.draw.connect(_draw_insect)
+	_bug.visible = false
+	add_child(_bug)
+	_bug_line = Label.new()
+	_bug_line.add_theme_font_size_override("font_size", DeepFieldTheme.FS_CAPTION)
+	_bug_line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_bug_line.custom_minimum_size = Vector2(540, 0)
+	_bug_line.visible = false
+	add_child(_bug_line)
 
 
 func _process(delta: float) -> void:
 	if bool(wagon.get("rolls", false)) and is_visible_in_tree():
 		_spin += delta * 1.6
 		_canvas.queue_redraw()
+		if _bug.visible:
+			_bug.queue_redraw()
+
+
+## WP 20.8: show the insect (Instars.of). Hidden when there is nothing to grow (no wallet, nothing read).
+func show_insect(ins: Dictionary) -> void:
+	insect = ins
+	var on := not ins.is_empty() and int(ins.get("stage", -1)) >= 0
+	_bug.visible = on
+	_bug_line.visible = not ins.is_empty()
+	_bug_line.text = String(ins.get("line", ""))
+	_bug_line.tooltip_text = "From Maria's TSVOS Vol. 3 §12: L1–L4 accrete the four holdings (Eris, Fomalhaute, Fornax, Tethys; the game's fourth wheel is qZů), L5 the chrysalis on RING.Eta(), L6 the imago on META.Beat(). Moult: ×1.26 a stage (Vol. 13 §102.1). The insect is ours."
+	_bug_line.add_theme_color_override("font_color", Color("#7dffb0") if int(ins.get("stage", -1)) >= 5 else DeepFieldTheme.MUTED)
+	_bug.queue_redraw()
 
 
 ## Show a wagon (Wagon.of). Rebuilds the rows; the drawing follows.
@@ -177,3 +206,70 @@ func _wheel(c: Vector2, r: float, wh: Dictionary, far: bool) -> void:
 		# A split through the rim.
 		var p := c + Vector2(r * 0.6, -r * 0.8)
 		_canvas.draw_polyline(PackedVector2Array([p, p + Vector2(-6, 9), p + Vector2(2, 16), p + Vector2(-5, 26)]), Color("#030407"), 3.0)
+
+
+## The insect (ours): a head and four body shells, one per wheel, the body ×1.26 a moult (her Brooks-Dyar); a split shell for a
+## cracked wheel, a dashed red ring for an off one, a grey outline for an unread one. L5: the chrysalis; L6: the imago's wings.
+func _draw_insect() -> void:
+	var stage := int(insect.get("stage", -1))
+	if stage < 0:
+		return
+	var sh: Array = insect.get("shells", [])
+	if sh.size() != 4:
+		return
+	var sz := _bug.size
+	var cy := sz.y * 0.5
+	var grow := pow(Instars.RATIO, mini(stage, 4))
+	var r0 := 7.0 * grow  # the whole body: ×1.26 a moult (×1.26⁴ ≈ 2.52 at L4)
+	var x := sz.x * 0.42 - 2.2 * r0 * 2.0
+	var ink := DeepFieldTheme.ICE
+	if stage == 0:
+		_bug.draw_circle(Vector2(sz.x * 0.5, cy), 7.0, Color(ink, 0.25))
+		_bug.draw_arc(Vector2(sz.x * 0.5, cy), 7.0, 0, TAU, 24, ink, 1.5)
+	if stage >= 6:  # the imago: four wings in the wheels' colours behind the body
+		for i in 4:
+			var col: Color = TINT.get(String(sh[i]["key"]), ink)
+			var cx := x + (i + 1) * r0 * 2.2
+			var up := -1.0 if i % 2 == 0 else 1.0
+			var tip := Vector2(cx + r0 * 0.6, cy + up * r0 * 3.2)
+			_bug.draw_colored_polygon(PackedVector2Array([Vector2(cx - r0 * 0.8, cy), tip, Vector2(cx + r0 * 1.4, cy)]), Color(col, 0.35))
+			_bug.draw_polyline(PackedVector2Array([Vector2(cx - r0 * 0.8, cy), tip, Vector2(cx + r0 * 1.4, cy)]), col, 1.5)
+	if stage >= 1:
+		# Head, then the four shells from the head back: each moulted one the next size up.
+		var head := Vector2(x, cy)
+		_bug.draw_circle(head, r0 * 0.8, Color(0.06, 0.08, 0.13, 1.0))
+		_bug.draw_arc(head, r0 * 0.8, 0, TAU, 24, ink, 1.5)
+		_bug.draw_circle(head + Vector2(-r0 * 0.3, -r0 * 0.25), 1.6, ink)
+		for i in 4:
+			var s: Dictionary = sh[i]
+			var r := r0
+			var c := Vector2(x + (i + 1) * r0 * 2.2, cy)
+			var col: Color = TINT.get(String(s["key"]), ink)
+			if stage == 5:  # the chrysalis: closed bands, one spindle
+				r = r0 * (1.5 - absf(i - 1.5) * 0.25)
+				col = col.darkened(0.3)
+			match String(s["state"]):
+				"sound":
+					_bug.draw_circle(c, r, Color(col, 0.30))
+					_bug.draw_arc(c, r, 0, TAU, 32, col, 2.0)
+				"cracked":
+					_bug.draw_circle(c, r, Color(AMBER, 0.16))
+					_bug.draw_arc(c, r, 0.4, TAU - 0.4, 32, AMBER, 2.0)
+					_bug.draw_polyline(PackedVector2Array([c + Vector2(0, -r), c + Vector2(-3, -r * 0.3), c + Vector2(2, r * 0.2), c + Vector2(-2, r)]), Color("#030407"), 2.0)
+				"off":
+					for k in 12:
+						if k % 2 == 0:
+							_bug.draw_arc(c, r, TAU * k / 12.0, TAU * (k + 1) / 12.0, 4, RED, 1.5)
+				_:
+					_bug.draw_arc(c, r, 0, TAU, 32, GREY, 1.2)
+			var nm := String(s["name"])
+			var f := get_theme_default_font()
+			var fs := DeepFieldTheme.FS_CAPTION
+			var tw := f.get_string_size(nm, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+			if i == 0 or i == 3:
+				_bug.draw_string(f, Vector2(c.x - tw * 0.5, sz.y - 2.0), nm, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color(col, 0.9))
+	var tag := String(Instars.NAMES[stage]).to_upper()
+	var f2 := get_theme_default_font()
+	var tag_w := f2.get_string_size(tag, HORIZONTAL_ALIGNMENT_LEFT, -1, DeepFieldTheme.FS_SMALL).x  # measured: never clipped
+	_bug.draw_string(f2, Vector2(sz.x - tag_w - 6.0, cy + 5.0), tag, HORIZONTAL_ALIGNMENT_LEFT, -1, DeepFieldTheme.FS_SMALL,
+		Color("#7dffb0") if stage >= 5 else ink)

@@ -82,6 +82,13 @@ func _ready() -> void:
 	Wallet.tx_stage.connect(_on_stage)
 
 
+## A line the game drafted for you (her breeder's child): in the box, not sent; Enter or Post sends it the board's way.
+func prefill(text: String) -> void:
+	if _edit:
+		_edit.text = text
+		_edit.caret_column = text.length()
+
+
 func show_panel(title: String, subtitle: String) -> void:
 	_title.text = title
 	_sub.text = subtitle

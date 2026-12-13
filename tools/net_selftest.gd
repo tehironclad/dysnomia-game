@@ -202,6 +202,8 @@ func _run() -> void:
 	await _events(url, a, b, g)
 	await _songs(a, b, g)
 	await _dj(a, b, g)
+	await _ghosts(a, b, g)
+	await _open_seat(a, b, g)
 	var b_in0: int = b.counters["state_bytes_in"]
 	var a_out0: int = a.counters["state_bytes_out"]
 	var t0 := Time.get_ticks_msec()
@@ -824,6 +826,143 @@ class GameServerLimits:
 
 
 ## The activity feed's events (NetEvents) over the server.
+## Ghost partners (WP 27.1, NetGhost): a half kept on the server is listed and fetched by anyone; a signed-in player's
+## run against it is replayed and kept only when the replay agrees; a guest's is not kept; the feed says so.
+func _ghosts(a: Node, b: Node, g: Node) -> void:
+	ok(a.features.has("ghost"), "the welcome lists the ghost feature")
+	if server == null:
+		return
+	server.ghosts.ghosts.clear()  # a clean book (the test server's data folder outlives a run)
+	server.pairs.seasons.clear()
+	var head0: int = server.weather.head
+	if head0 <= 0:
+		server.weather.head = 28286000  # the server's own chain read, fed by hand (WeatherLog.live is off here)
+	var gb = load("res://scripts/net/ghost_book.gd")
+	var pair := [gb.make_run("moniac2", "nselftst", 0, 0), gb.make_run("moniac2", "nselftst", 1, 0)]
+	while not (pair[0].finished and pair[1].finished):
+		for i in 2:
+			pair[i].tick(1.0 / 60.0, pair[i].demo_code, func(body):
+				var d: Dictionary = body.duplicate()
+				d["match"] = "nselftst"
+				d["by"] = i
+				pair[1 - i].receive(d))
+	server.ghosts.add({"id": "gselftst", "game": "moniac2", "v": 0, "role": 0, "seed": "nselftst", "w": b.wallet, "n": "B",
+		"keys": gb.encode(gb.my_half(pair[0])), "score": int(pair[0].final_args[0]), "stars": 1, "at": 1000, "src": "pair"})
+	var got := {"list": [], "ghost": [], "result": []}
+	var cbs := [func(d): got["list"].append(d), func(d): got["ghost"].append(d), func(d): got["result"].append(d)]
+	a.ghost_list.connect(cbs[0])
+	a.ghost_got.connect(cbs[1])
+	a.ghost_result.connect(cbs[2])
+	ok(a.send_ghost(NetGhost.list_msg("moniac2", 0)), "A asks for the MONIAC's ghosts")
+	ok(await wait_until(func(): return not got["list"].is_empty(), 3.0), "…and gets the list")
+	var rows: Array = got["list"][0]["rows"] if not got["list"].is_empty() else []
+	ok(rows.size() == 1 and rows[0]["id"] == "gselftst" and not rows[0].has("keys"), "one half, listed without its keys: %s" % str(rows))
+	a.send_ghost(NetGhost.get_msg("gselftst"))
+	ok(await wait_until(func(): return not got["ghost"].is_empty(), 3.0), "A fetches it")
+	var gh: Dictionary = got["ghost"][0].get("ghost", {}) if not got["ghost"].is_empty() else {}
+	ok(gh.has("keys") and gb.decode(gh["keys"]) == gb.my_half(pair[0]), "with its keys, as kept")
+	var run = gb.ghost_run(gh)
+	while not run.finished:
+		run.tick(1.0 / 60.0, run.demo_code, func(_b): pass)
+	var bad: Array = run.final_args.duplicate()
+	bad[0] = int(bad[0]) + 100
+	a.send_ghost(NetGhost.run_msg("gselftst", gb.encode(gb.my_half(run)), bad))
+	ok(await wait_until(func(): return not got["result"].is_empty(), 4.0), "a run with a claimed end is answered")
+	ok(not got["result"].is_empty() and not got["result"][0]["ok"] and server.ghosts.ghosts.size() == 1,
+		"an end the server's replay doesn't reach is not counted, and nothing is kept: %s" % str(got["result"]))
+	var b_ev0 := got_ev("B", "ghost").size()
+	server._peers[a.my_id].b_ghost_run = TokenBucket.new(NetGhost.RUN_RATE, NetGhost.RUN_BURST)
+	a.send_ghost(NetGhost.run_msg("gselftst", gb.encode(gb.my_half(run)), run.final_args))
+	ok(await wait_until(func(): return got["result"].size() >= 2, 4.0), "the run as played is answered")
+	var r: Dictionary = got["result"][1] if got["result"].size() >= 2 else {}
+	ok(r.get("ok", false) and String(r.get("kept", "")) != "" and r.get("final", []) == run.final_args,
+		"replayed by the server, ending where A's machine did; A's half kept: %s" % str(r))
+	var kept: Dictionary = server.ghosts.get_ghost(String(r.get("kept", "")))
+	ok(not kept.is_empty() and kept["w"] == a.wallet and int(kept["role"]) == 1 and kept["src"] == "ghost" and kept["with"] == b.wallet,
+		"A's half: its wallet, the other role, from a run with B's ghost")
+	ok(int(server.ghosts.get_ghost("gselftst").get("plays", 0)) == 1, "B's half was played with once")
+	# WP 27.2: the run's place on the season's board for two (the server's head: its own season)
+	var season: int = server.season_now()
+	ok(season >= 0 and int(r.get("season", -1)) == season and int(r.get("season_rank", 0)) == 1 and String(r.get("board", "")) == PairRecords.board_id("moniac2", 0, season),
+		"the run is #1 on season %d's board for two with a ghost: %s" % [season, str([r.get("season"), r.get("season_rank"), r.get("board")])])
+	var top: Dictionary = await a.lb_top(PairRecords.board_id("moniac2", 0, season), 5)
+	var pa := PairRecords.clean_answer(top)
+	ok(top.get("ok", false) and pa.get("ghost", []).size() == 1 and pa["ghost"][0]["a"] == b.wallet and pa["ghost"][0]["b"] == a.wallet
+		and int(pa["ghost"][0]["ghost_of"]) == 0 and pa.get("live", [1]).is_empty(), "C_LB_TOP serves the board: B's ghost and A, the live table empty: %s" % str(pa))
+	ok(await wait_until(func(): return not got_ev("B", "pair_record").is_empty(), 3.0), "the feed tells of the new #1")
+	var saved_head: int = server.weather.head
+	server.weather.head = -1
+	ok(server._pair_record("moniac2", 0, "live", a.wallet, b.wallet, [1, 2, 3, 0], -1, "x", ["", ""]).is_empty(),
+		"with no chain head read, no season: nothing kept")
+	server.weather.head = saved_head
+	server.pairs.seasons.clear()
+	ok(await wait_until(func(): return got_ev("B", "ghost").size() > b_ev0, 3.0), "the feed tells B that A played with its ghost")
+	var gr := []
+	g.ghost_result.connect(func(d): gr.append(d))
+	g._send(NetGhost.run_msg("gselftst", gb.encode(gb.my_half(run)), run.final_args))
+	ok(await wait_until(func(): return not gr.is_empty(), 3.0) and not gr[0]["ok"] and String(gr[0]["why"]).begins_with("Sign in"),
+		"a guest's run is not kept (sign in): %s" % str(gr))
+	ok(server.ghosts.ghosts.size() == 2, "two halves kept in all")
+	server.ghosts.ghosts.clear()
+	server.ghosts.dirty = true
+	server.ghosts.save()
+	server.pairs.dirty = true
+	server.pairs.save()
+	server.weather.head = head0
+	a.ghost_list.disconnect(cbs[0])
+	a.ghost_got.disconnect(cbs[1])
+	a.ghost_result.disconnect(cbs[2])
+
+
+## The open seat (WP 27.3): a line at a table with no live game is waiting for a partner; everyone in the QING hears it;
+## a second player in the line pairs the two with an ordinary invite from the first; a guest can't wait.
+func _open_seat(a: Node, b: Node, g: Node) -> void:
+	ok(a.features.has("open_seat"), "the welcome lists the open seat")
+	var got := {"a": [], "b": [], "g": []}
+	var inv := {"a": [], "b": []}
+	var cbs := [func(d): got["a"].append(d), func(d): got["b"].append(d), func(d): got["g"].append(d)]
+	var icb := [func(i): inv["a"].append(i), func(i): inv["b"].append(i)]
+	a.watch_update.connect(cbs[0])
+	b.watch_update.connect(cbs[1])
+	g.watch_update.connect(cbs[2])
+	a.invite_update.connect(icb[0])
+	b.invite_update.connect(icb[1])
+	var open_of := func(k: String) -> Array:
+		var rows: Array = []
+		for d in got[k]:
+			if d.has("open") and d["open"]["room"] == ROOM:
+				rows = d["open"]["rows"]
+		return rows
+	a.send_watch("queue", {"room": ROOM, "game": "engine2"})
+	ok(await wait_until(func(): return open_of.call("b").size() == 1, 3.0), "B, in the QING, hears that A waits for a partner")
+	ok(not open_of.call("b").is_empty() and open_of.call("b")[0]["w"] == a.wallet and open_of.call("b")[0]["game"] == "engine2",
+		"…at the engine house, by A's verified wallet: %s" % str(open_of.call("b")))
+	ok(await wait_until(func(): return open_of.call("g").size() == 1, 3.0), "a guest in the room sees it too")
+	ok(not g.send_watch("queue", {"room": ROOM, "game": "engine2"}), "a guest's game doesn't ask to wait")
+	g._send(NetWatch.msg("queue", {"room": ROOM, "game": "engine2"}))  # past the client's own check
+	ok(await wait_until(func(): return got["g"].any(func(d): return String(d.get("error", "")).begins_with("Sign in")), 3.0),
+		"a guest can't wait for a partner (sign in)")
+	b.send_watch("queue", {"room": ROOM, "game": "engine2"})
+	ok(await wait_until(func(): return got["a"].any(func(d): return d.has("paired")) and got["b"].any(func(d): return d.has("paired")), 3.0),
+		"B joins the line: the open seat pairs them")
+	var pa: Dictionary = got["a"].filter(func(d): return d.has("paired")).back()["paired"] if got["a"].any(func(d): return d.has("paired")) else {}
+	var pb: Dictionary = got["b"].filter(func(d): return d.has("paired")).back()["paired"] if got["b"].any(func(d): return d.has("paired")) else {}
+	ok(pa.get("role", "") == "from" and pa.get("with", {}).get("w", "") == b.wallet and pb.get("role", "") == "to"
+		and pb.get("with", {}).get("w", "") == a.wallet, "A asked, B to answer: %s / %s" % [str(pa), str(pb)])
+	var is_it := func(i: Dictionary) -> bool:
+		return i["from"] == a.wallet and i["to"] == b.wallet and i["game"] == "engine2" and i["state"] == "pending" and String(i["stake"]) == ""
+	ok(await wait_until(func(): return inv["b"].any(is_it), 3.0), "an ordinary invite from A to B, no stake, pending: B's to accept")
+	ok(await wait_until(func(): return open_of.call("b").is_empty(), 3.0), "nobody waits any more")
+	var iid := String(pb.get("invite", ""))
+	b.answer_invite(iid, "decline")
+	await wait_s(0.4)
+	a.watch_update.disconnect(cbs[0])
+	b.watch_update.disconnect(cbs[1])
+	g.watch_update.disconnect(cbs[2])
+	a.invite_update.disconnect(icb[0])
+	b.invite_update.disconnect(icb[1])
+
+
 ## Song requests (NetJukebox): a signed-in player's request reaches the room as words, a
 ## guest's is dropped, a malformed one is a strike, and a second one inside 30 s is throttled.
 func _songs(a: Node, b: Node, g: Node) -> void:
