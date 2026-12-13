@@ -10,21 +10,23 @@ extends RefCounted
 ## Amounts are dust (wei), so the rules read "any", not a count of tokens; land comes from the claims index (LandRush).
 ##
 ## Ranks (ours): Surveyor = VITUS in your wallet · Claimant = 3+ cells held · Landholder = land in 3+ towns ·
-## Dowser = H2O in your wallet. A rank whose input is unread is null ("—"), never false.
+## Dowser = H2O in your wallet · Keeper = a keep you spawned (WP 28.4, KeepRead). A rank whose input is unread is null ("—"),
+## never false.
 
 const CLAIMANT_CELLS := 3
 const LANDHOLDER_TOWNS := 3
-const RANKS := ["surveyor", "claimant", "landholder", "dowser"]
-const NAMES := {"surveyor": "Surveyor", "claimant": "Claimant", "landholder": "Landholder", "dowser": "Dowser"}
+const RANKS := ["surveyor", "claimant", "landholder", "dowser", "keeper"]
+const NAMES := {"surveyor": "Surveyor", "claimant": "Claimant", "landholder": "Landholder", "dowser": "Dowser", "keeper": "Keeper"}
 const HOW := {
 	"surveyor": "VITUS in your wallet: you have taken land",
 	"claimant": "the last take on %d+ cells" % CLAIMANT_CELLS,
 	"landholder": "land in %d+ towns" % LANDHOLDER_TOWNS,
 	"dowser": "H2O in your wallet: you have struck a raid",
+	"keeper": "a keep spawned from a raid's roll (GWAT)",
 }
 
 
-## Pure. f: {vitus, h2o: BigInt or null (unread), cells, towns: int or -1 (unread)}. → [{id, name, earned: true|false|null, how}].
+## Pure. f: {vitus, h2o: BigInt or null (unread), cells, towns, keeps: int or -1 (unread)}. → [{id, name, earned: true|false|null, how}].
 static func ranks(f: Dictionary) -> Array:
 	var out: Array = []
 	for id in RANKS:
@@ -42,6 +44,8 @@ static func _earned(id: String, f: Dictionary):
 			return null if int(f.get("cells", -1)) < 0 else int(f["cells"]) >= CLAIMANT_CELLS
 		"landholder":
 			return null if int(f.get("towns", -1)) < 0 else int(f["towns"]) >= LANDHOLDER_TOWNS
+		"keeper":
+			return null if int(f.get("keeps", -1)) < 0 else int(f["keeps"]) > 0
 	return null
 
 

@@ -31,6 +31,8 @@ var dots: MultiMeshInstance3D
 var halos: MultiMeshInstance3D
 var rings: MultiMeshInstance3D
 var dies: MultiMeshInstance3D  ## Phase 11: each QING's die (its organism), tinted by its laminate
+var keep_marks: MultiMeshInstance3D  ## WP 28.4: keeps (QINGs spawned through GWAT, KeepRead) at their own Compliment, bone-white rings
+const KEEP := Color("#efe6d2")  ## bone: a keep's mark (her 骨)
 var die_strength := 1.0  ## how strongly the dies show (the front door keeps them quiet)
 var moon: MeshInstance3D
 var here_label: Label3D
@@ -74,6 +76,7 @@ func _init() -> void:
 	dies = _multi("Dies", _die_mesh())
 	dies.multimesh.use_custom_data = true
 	dies.visible = false  # until the atlas is drawn (never, headless)
+	keep_marks = _multi("Keeps", _billboard(_radial(true), true))
 	here_label = Label3D.new()
 	here_label.text = "YOU ARE HERE"
 	here_label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
@@ -238,6 +241,17 @@ func setup(p_territories: Array, p_rows: Array) -> void:
 		dies.multimesh.set_instance_color(i, LAMINATE_TINT.get(String(r.get("material", "")), Color(1, 1, 1, 0)))
 	if dies.multimesh.mesh.surface_get_material(0).get_shader_parameter("atlas") == null:
 		_draw_atlas.call_deferred()
+
+
+## WP 28.4: draws the keeps ({lat, lon} each, from KeepRead) as bone rings at their own place on the moon. A keep without
+## a read place is not drawn. Its parent's dot is where its land draws its energy; the keep stands at its own Compliment.
+func set_keeps(keeps: Array) -> void:
+	var placed := keeps.filter(func(k): return k.has("lat") and k.has("lon"))
+	keep_marks.multimesh.instance_count = placed.size()
+	for i in placed.size():
+		var at := Coords.to_sphere(float(placed[i]["lat"]), float(placed[i]["lon"])) * (RADIUS + POINT_SIZE * 0.8)
+		keep_marks.multimesh.set_instance_transform(i, Transform3D(Basis().scaled(Vector3.ONE * POINT_SIZE * 11.0), at))
+		keep_marks.multimesh.set_instance_color(i, KEEP)
 
 
 func pos(i: int, lift: float = 0.5) -> Vector3:

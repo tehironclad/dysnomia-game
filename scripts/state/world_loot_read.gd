@@ -55,7 +55,7 @@ static func _read(w: String) -> Dictionary:
 		return {}
 	var vitus := String(world_node.point("WORLD", "vitus"))
 	var h2o := String(world_node.point("WAR", "h2o"))
-	var f := {"vitus": null, "h2o": null, "cells": -1, "towns": -1, "block": -1}
+	var f := {"vitus": null, "h2o": null, "cells": -1, "towns": -1, "keeps": -1, "block": -1}
 	var calls: Array = []
 	var keys: Array = []
 	for pair in [["vitus", vitus], ["h2o", h2o]]:
@@ -71,6 +71,8 @@ static func _read(w: String) -> Dictionary:
 			for i in keys.size():
 				var v = Multicall.value(res[i], ["uint256"]) if i < res.size() and res[i] is Dictionary else null
 				f[keys[i]] = v[0] if v != null else null
+	var kr: Dictionary = await KeepRead.read()  # WP 28.4: keeps this wallet spawned
+	f["keeps"] = KeepBook.of_spawner(kr["keeps"], w).size() if bool(kr.get("ok", false)) else -1
 	var lr: Dictionary = await LandRushRead.read()
 	if bool(lr.get("ok", false)):
 		var st := LandRush.standing(lr["board"], w)

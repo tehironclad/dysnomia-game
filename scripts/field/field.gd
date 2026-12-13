@@ -107,6 +107,9 @@ func _load_rows() -> void:
 	visible_mask.resize(territories.size())
 	visible_mask.fill(1)
 	globe.setup(territories, rows)
+	_mark_keeps()  # WP 28.4: keeps (spawned through GWAT) as bone rings at their own place
+	if not World.changed.is_connected(_mark_keeps):
+		World.changed.connect(_mark_keeps)
 
 
 func _reload() -> void:
@@ -983,3 +986,10 @@ func preview(text: String, fs: Array) -> void:
 		_face(selected, false, 2.2)
 		var sp := camera.unproject_position(_pos(selected))
 		_hover(selected, sp)
+
+
+## WP 28.4: the keeps on the globe, once KeepRead has them (nothing before WORLD is live).
+func _mark_keeps() -> void:
+	var kr: Dictionary = await KeepRead.read()
+	if is_inside_tree() and globe != null and bool(kr.get("ok", false)):
+		globe.set_keeps(kr["keeps"])

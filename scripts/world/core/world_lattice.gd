@@ -250,7 +250,10 @@ func refresh() -> void:
 		var nm = Multicall.value(res[0], ["string"]) if res.size() > 0 else null
 		var sy = Multicall.value(res[1], ["string"]) if res.size() > 1 else null
 		if nm != null and sy != null:
-			found = keeps(Registry.all(), String(nm[0]), String(sy[0]))
+			# WP 28.4: eGWAT's keeps never reach MAP's registry; KeepRead finds them in eGWAT's own NewQing logs
+			var kr: Dictionary = await KeepRead.read()
+			var spawned: Array = KeepBook.records(KeepBook.of_parent(kr.get("keeps", []), q)) if bool(kr.get("ok", false)) else []
+			found = keeps(Registry.all() + spawned, String(nm[0]), String(sy[0]))
 	_reading = false
 	if not is_instance_valid(self):
 		return

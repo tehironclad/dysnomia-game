@@ -5995,3 +5995,26 @@ Source: entropy-ai-pulse branch `claude/world-launch-kit` (a80c520, 12 Dec 2026,
 - **Checked:** `tests/test_world_loot.gd` (3): ranks and unread, the routes, VehicleUnlocks with and without WORLD facts; an
   identity card render (Surveyor · Dowser, matching the wallet's balances) and the front door's land rush on the live chain.
 
+## 171. Keeps you can see (2026-12-13, WP 28.4)
+
+- **The first keep:** "enteh's Illinois Coin GWAT" (骨ILLINOIS) `0x9b41a4087abedd55b77e255978b99c2cfd7e7053`, spawned by the owner's
+  wallet through eGWAT.Gwat at block 28,294,138 (tx 0xd89c1560…3cc0): Type QING, GWAT() true, Asset() = Illinois Coin QING, Waat 14
+  (so its place, HECKE.Compliment(14), projects to 23.634°, −180.000°), Entropy 66,243,847,698,460, max supply 19,789.
+- **Why it was invisible:** eGWAT deploys keeps itself, so Maria's MAP (whose NewQing logs are the game's registry) never hears
+  of them, and `WorldLattice.keeps` looked only in the registry. eGWAT emits the same event, `NewQing(Qing, Integrative, Waat)`
+  (`Contracts.TOPIC_NEW_QING`, nothing indexed).
+- **`KeepBook`** (pure): `from_logs(logs, gwat)` (the verified eGWAT only, oldest first; the parse inlined: the Registry autoload
+  has no class_name), `believed(k, reads)` = GWAT() true AND Asset() = the parent the log names, `of_parent`, `of_spawner`,
+  `records` (for `WorldLattice.keeps`, whose own name/symbol rule also takes the first keep), `line`.
+- **`KeepRead`**: eGWAT's NewQing logs from the WORLD's creation block (`Chain.logs.scan`), then per new keep one Multicall3 run
+  at the head (name, symbol, GWAT(), Asset(), HECKE.Compliment(Waat) → `Coords.project`) and its tx's sender (the spawner); a
+  keep is read once; cached 120 s; "not live" never kept.
+- **Shown:** the parent town's lattice stands the keep's bone pillars ("enteh's Illinois Coin GWAT · keep · GWAT() true", live
+  render); the front door's THE KEEPS under the land rush (newest first, Go = the parent); bone rings on the Field's and the front
+  door's globe at the keep's own place (`FieldGlobe.set_keeps`, redrawn on `World.changed`); the Keeper rank (`WorldLoot`).
+- **Check:** `godot --headless --path . -s res://tools/live_world_goal.gd [-- --wallet=0x…]` prints the land rush, the keeps and a
+  wallet's loot (it calls `World.check()`: autoloads do no network on their own). 2026-12-13, block 28,294,292: 3 takes, 3 cells in
+  3 towns, all the owner's; 1 keep; ranks Surveyor · Claimant · Landholder · Dowser · Keeper.
+- **Checked:** `tests/test_keep_book.gd` (2): logs from the verified eGWAT only, another emitter or event refused, believed only
+  when the reads agree, the lattice's rule takes the record; `tests/test_world_loot.gd` (Keeper).
+

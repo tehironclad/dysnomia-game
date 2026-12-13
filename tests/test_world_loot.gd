@@ -10,16 +10,16 @@ func _n(i: int) -> PackedInt64Array:
 
 
 func test_ranks_from_holdings_and_land() -> void:
-	var none := WorldLoot.ranks({"vitus": _n(0), "h2o": _n(0), "cells": 0, "towns": 0})
-	eq(none.map(func(r): return r["earned"]), [false, false, false, false])
+	var none := WorldLoot.ranks({"vitus": _n(0), "h2o": _n(0), "cells": 0, "towns": 0, "keeps": 0})
+	eq(none.map(func(r): return r["earned"]), [false, false, false, false, false])
 	check(WorldLoot.line(none).begins_with("none yet · next: Surveyor"), "the next rank says how")
 	var some := WorldLoot.ranks({"vitus": _n(14), "h2o": _n(0), "cells": 3, "towns": 1})
 	eq(WorldLoot.line(some).left(20), "Surveyor · Claimant ", "14 wei of VITUS is a take; 3 cells held")
 	var unread := WorldLoot.ranks({"vitus": null, "h2o": null})
-	eq(unread.map(func(r): return r["earned"]), [null, null, null, null], "unread is null, never false")
+	eq(unread.map(func(r): return r["earned"]), [null, null, null, null, null], "unread is null, never false")
 	eq(WorldLoot.line(unread), "—")
-	var all := WorldLoot.ranks({"vitus": _n(1), "h2o": _n(1), "cells": 9, "towns": 3})
-	eq(WorldLoot.line(all), "Surveyor · Claimant · Landholder · Dowser")
+	var all := WorldLoot.ranks({"vitus": _n(1), "h2o": _n(1), "cells": 9, "towns": 3, "keeps": 1})
+	eq(WorldLoot.line(all), "Surveyor · Claimant · Landholder · Dowser · Keeper")
 
 
 func test_vehicle_routes() -> void:

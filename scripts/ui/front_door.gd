@@ -200,6 +200,9 @@ func _build_backdrop() -> void:
 	_globe.set_moon_tone(0.42)
 	_globe.set_die_strength(0.75)  # her dies under the dots, quieter behind the doors
 	_globe.setup(Registry.all(), rows)
+	_mark_keeps()  # WP 28.4: keeps (spawned through GWAT) as bone rings at their own place
+	if not World.changed.is_connected(_mark_keeps):
+		World.changed.connect(_mark_keeps)
 	var cols := PackedColorArray()
 	for r in rows:
 		cols.append(OrganismClass.color(int(r.get("organism", -1))))  # her organisms, as the Field opens on
@@ -1281,6 +1284,20 @@ func _refresh_rush() -> void:
 		_race_row(LandRush.town_line(ts[i], SeasonRace.short_name(String(Registry.get_territory(q).get("name", q.left(10))), 22)), q, _rush_box)
 	if Session.wallet != "":
 		_rush_box.add_child(_label(LandRush.standing_line(LandRush.standing(b, Session.wallet)), "MonoLabel", DeepFieldTheme.FS_CAPTION))
+	# WP 28.4: THE KEEPS, QINGs spawned by a raid's roll (eGWAT's own logs; MAP never hears of them), newest first; Go = the parent
+	var kr: Dictionary = await KeepRead.read()
+	if not is_inside_tree() or not bool(kr.get("ok", false)) or (kr["keeps"] as Array).is_empty():
+		return
+	var kk := _label("THE KEEPS · %d spawned" % (kr["keeps"] as Array).size(), "MutedLabel", DeepFieldTheme.FS_CAPTION, false)
+	kk.add_theme_color_override("font_color", ActTracker.RISE_COLOR)
+	kk.tooltip_text = "QINGs spawned by a raid's roll through GWAT (one per QING per wallet), read from eGWAT's own NewQing logs and each keep's own reads (GWAT() true, Asset() = its parent). Go takes you to the parent town, where the keep stands as bone pillars by the lattice."
+	kk.mouse_filter = Control.MOUSE_FILTER_PASS
+	_rush_box.add_child(kk)
+	var ks: Array = (kr["keeps"] as Array).duplicate()
+	ks.reverse()
+	for i in mini(RUSH_ROWS, ks.size()):
+		var par := String(ks[i]["parent"])
+		_race_row(KeepBook.line(ks[i], SeasonRace.short_name(String(Registry.get_territory(par).get("name", par.left(10))), 18)), par, _rush_box)
 
 
 ## WP 21.5: NEEDS FUEL: towns with bars whose QING holds too little Fornax for a Su to add anything (Ω 0), closest to rising
@@ -1573,3 +1590,10 @@ func _process(delta: float) -> void:
 	if _head_timer > 10.0:
 		_head_timer = 0.0
 		_read_head()
+
+
+## WP 28.4: the keeps on the globe, once KeepRead has them (nothing before WORLD is live).
+func _mark_keeps() -> void:
+	var kr: Dictionary = await KeepRead.read()
+	if is_inside_tree() and _globe != null and bool(kr.get("ok", false)):
+		_globe.set_keeps(kr["keeps"])
