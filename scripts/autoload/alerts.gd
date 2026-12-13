@@ -31,6 +31,7 @@ extends Node
 signal away_changed
 signal raised(toast: Dictionary)
 signal meetings_changed
+signal raid_events(raids: Array)  ## WP 29.6: struck raids since the last look (RaidLog rows + text)
 signal land_events(evs: Array)  ## WP 29.1: new proven takes since the last look, oldest first (LandWatch events + text, off)
 
 const WATCH_S := 30.0
@@ -60,6 +61,7 @@ const LAND_S := 60.0
 const LAND_PATH := "user://land_watch.cfg"
 var _land_t := LAND_S - 15.0  # the first look ~15 s in (World watch checks first)
 var _land_reading := false
+var _raid_cursor := {}  # WP 29.6: one cursor for struck raids (not per wallet: a raid takes nothing from anyone)
 var _land_cursor := {}  # wallet → {block, index} (LandWatch.cursor_of): saved per wallet, never by a tool run or a view
 
 var _server := false
@@ -740,6 +742,7 @@ func land_poll() -> void:
 		return
 	_land_reading = true
 	var ix: Dictionary = await WorldClaims.refresh(world, vitus, World.deployed_block())
+	await _raid_poll()
 	_land_reading = false
 	if not bool(ix.get("ok", false)):
 		return
@@ -778,6 +781,36 @@ func land_poll() -> void:
 	land_events.emit(evs)
 
 
+## WP 29.6: struck raids (RaidLog, H2O's mints in Faa transactions) since the last look → the feed and `raid_events`.
+func _raid_poll() -> void:
+	var war := String(World.address_of("WAR"))
+	var h2o := String(World.point("WAR", "h2o"))
+	if war == "" or h2o == "":
+		return
+	var ix: Dictionary = await RaidLog.refresh(war, h2o, World.deployed_block())
+	if not bool(ix.get("ok", false)):
+		return
+	if _land_cursor.is_empty():
+		_land_load()
+	var got := RaidLog.since(RaidLog.rows(), _raid_cursor)
+	if not (got["cursor"] as Dictionary).is_empty() and got["cursor"] != _raid_cursor:
+		_raid_cursor = got["cursor"]
+		if not _read_only:
+			_land_save()
+	var raids: Array = got["raids"]
+	if raids.is_empty():
+		return
+	var net := get_node_or_null("/root/Net")
+	var name_of := func(x: String) -> String: return String(net.names.display(x)) if net and net.names else ""
+	var town_of := func(q: String) -> String: return String(Registry.get_territory(q).get("name", NetProto.short_wallet(q)))
+	for r in raids:
+		r["text"] = RaidLog.line(r, name_of, town_of, String(Session.wallet))
+		if net != null and net.get("activity") != null:
+			net.activity.add_local({"k": "raid", "w": String(r["wallet"]), "room": String(r["qing"]), "block": int(r["block"]),
+				"pos": int(r["pos"]), "amount": TokenFormat.wei_to_tokens(BigInt.from_hex(String(r["h2o"])))})
+	raid_events.emit(raids)
+
+
 ## A take's board offset at its QING ({di, dj}; {} when the QING is unknown or the cell is off its 9 × 9 board).
 static func land_offset(qing: String, lat: String, lon: String) -> Dictionary:
 	var t: Dictionary = Registry.get_territory(qing)
@@ -798,6 +831,9 @@ func _land_load() -> void:
 	var c := ConfigFile.new()
 	if c.load(LAND_PATH) != OK:
 		return
+	var rc := String(c.get_value("raid", "cursor", ""))
+	if rc.contains(":"):
+		_raid_cursor = {"block": int(rc.get_slice(":", 0)), "index": int(rc.get_slice(":", 1))}
 	for w in c.get_section_keys("cursor") if c.has_section("cursor") else []:
 		var v := String(c.get_value("cursor", w, ""))
 		if v.contains(":"):
@@ -810,4 +846,6 @@ func _land_save() -> void:
 		var k: Dictionary = _land_cursor[w]
 		if String(w) != "" and not k.is_empty():
 			c.set_value("cursor", String(w), "%d:%d" % [int(k["block"]), int(k["index"])])
+	if not _raid_cursor.is_empty():
+		c.set_value("raid", "cursor", "%d:%d" % [int(_raid_cursor["block"]), int(_raid_cursor["index"])])
 	c.save(LAND_PATH)

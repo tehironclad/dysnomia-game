@@ -87,6 +87,7 @@ var _who := -1  ## --who=N (with --chat=history): the N-th line from the newest 
 var _lau_alias := ""  ## --lau-alias=<name> (with --view=swap_panel): PREVIEW of a name your LAU keeps (WP 20.15); nothing read or sent
 var _chat_text := ""
 var _siege := -1  # --siege=<n>: the siege panel over the war table, a PREVIEW party with n PREVIEW proven turns
+var _raid_geyser := false  # --raid-geyser: PREVIEW a struck raid's geyser at the WORLD plinth (WP 29.6; nothing read)
 var _land_flare := ""  # --land-flare=<kind>[:di,dj]: PREVIEW a take's flare on the WORLD lattice (WP 29.2; nothing read)
 var _world_board := false  # --world-board: PREVIEW pillars and a keep on the WORLD lattice (nothing read)
 var _muster := ""  # --muster=<di>,<dj>: a PREVIEW party here whose mark is that cell (the war table; nothing sent)
@@ -218,6 +219,8 @@ func _initialize() -> void:
 			_world_board = true
 		elif a.begins_with("--land-flare="):
 			_land_flare = a.substr(13)
+		elif a == "--raid-geyser":
+			_raid_geyser = true
 		elif a.begins_with("--chat-replay="):
 			_chat_replay = int(a.substr(14))
 		elif a.begins_with("--field-search="):
@@ -436,7 +439,7 @@ func _run() -> void:
 			sp.preview_proofs.append({"ok": true, "w": order[i]["w"], "kind": order[i]["kind"], "result": results[i % 4],
 				"block": 28300000 + 7 * i, "tx": "0x" + ("%02x" % (0xa0 + i)).repeat(32)})
 		sp.refresh()
-	if _world_board or _land_flare != "":
+	if _world_board or _land_flare != "" or _raid_geyser:
 		for i in 900:  # the territory builds its lattice late (after development): wait for it
 			if current_scene and current_scene.get("lattice") != null:
 				break
@@ -453,6 +456,8 @@ func _run() -> void:
 		c.captures[WC.key(0, 0)] = {"yue": "", "block": 0, "tx": ""}
 		c.captures[WC.key(1, -2)] = {"yue": "", "block": 0, "tx": ""}
 		current_scene.lattice.show_preview(c, [{"address": "", "name": "PREVIEW · someone's GWAT"}])
+	if _raid_geyser and current_scene and current_scene.get("lattice"):
+		current_scene.lattice.geyser("PREVIEW\n" + load("res://scripts/world/core/world_lattice.gd").geyser_words("bear", 1, "0.45"))
 	if _land_flare != "" and current_scene and current_scene.get("lattice"):
 		var kind := _land_flare.get_slice(":", 0)
 		var at := _land_flare.get_slice(":", 1) if _land_flare.contains(":") else "2,1"

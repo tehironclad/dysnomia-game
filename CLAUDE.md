@@ -840,6 +840,9 @@
   alert ("Win it back" → `WarTable.focus_args`), `land_events` → `WorldLattice.flare` at the cell in town; standing on a held
   pillar (`cell_near`) prompts and opens the war table on it. Shot `--view=lattice --world-board --land-flare=<kind>[:di,dj]`.
   The seat (WP 29.4, §177): a town's centre cell; `WorldLattice.show_seat` crowns it over the Heart; `LandRush.board(…, centres)` counts seats.
+  Batches (§178): players send Codes and Faa in Multicall3 batches; `WorldClaims.calls_to`/`mints`/`take_rows` and `RaidLog.raid_rows`
+  read them (the i-th call with the i-th mint, only when every call minted). `RaidLog` → feed "raid" + `WorldLattice.geyser`
+  (`--raid-geyser`); `WorldStake.seat_goal` on the NOW line.
   14.6: `WorldLattice` stands pillars for cells WORLD holds (read with no YUE: territory state) and GWAT bone keeps; the
   siege (`Siege`, `SiegePanel`; `NetParty.C_PARTY_TURN` 64, feature "siege": tx hashes only, each turn proven by this
   machine's read of the tx + receipt). Shots `--view=lattice --world-board`, `--open=war --siege=2`.

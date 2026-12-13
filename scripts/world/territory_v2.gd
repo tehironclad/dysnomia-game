@@ -337,6 +337,7 @@ func _ready() -> void:
 	lattice.build(DeepField.to_color(terrain.params["color"]))
 	actions.lattice = lattice
 	Alerts.land_events.connect(_on_land_events)  # WP 29.2: a take here flares at its cell
+	Alerts.raid_events.connect(_on_raid_events)  # WP 29.6: a struck raid here bursts from the plinth
 	if Config.last_note != "":
 		hud.ticker(Config.last_note, DeepFieldTheme.ICE, 14.0)
 		Config.last_note = ""
@@ -1504,7 +1505,10 @@ func _land_goal() -> Dictionary:
 		return {}
 	var fomal = ps.balance("fomalhaute", "lau") if ps.has_lau() else null
 	var st := WorldStake.summary(c.cells, BigInt.from_hex(String(bt["values"]["yeo"])), su["values"]["charge"], fomal, true)
-	return WorldStake.goal_for(st)
+	var k0 := WorldCells.key(0, 0)  # WP 29.5: the town's seat first
+	var seat := WorldStake.seat_goal(c.cells.get(k0), _holder_words(c.captures.get(k0, {})), String(st.get("kind", "")),
+		su["values"]["charge"], String(territory.get("name", "this town")))
+	return seat if not seat.is_empty() else WorldStake.goal_for(st)
 
 
 ## Your keeping lamps (WP 23.2): read now and then (KeepingRead), a fading one on the NOW line. Personal: your HUD only.
@@ -2254,6 +2258,20 @@ func _on_land_events(evs: Array) -> void:
 			Cues.play(self, "take")
 	if any:
 		lattice.refresh()
+
+
+## WP 29.6: struck raids (Alerts' watch): those at this QING burst from the plinth, a line on the ticker.
+func _on_raid_events(raids: Array) -> void:
+	if not is_built or lattice == null:
+		return
+	var q := String(territory.get("address", "")).to_lower()
+	for r in raids:
+		if String(r["qing"]) != q:
+			continue
+		lattice.geyser(WorldLattice.geyser_words(_holder_words({"wallet": String(r["wallet"])}), int(r["pos"]),
+			TokenFormat.wei_to_tokens(BigInt.from_hex(String(r["h2o"])))))
+		hud.ticker(String(r.get("text", "")), Color("#7fd4ff"), 16.0)
+		Cues.play(self, "raid")
 
 
 ## A take's taker by the chain's name ("you" for yours; "" when unknown).

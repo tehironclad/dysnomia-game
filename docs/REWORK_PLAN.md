@@ -1299,6 +1299,11 @@ Phase 28 gave WORLD a board; nothing moved on it that a player could feel. Ours 
 - **29.4 The seat** [x] (2026-12-13, LEARNINGS §177): each town's centre cell (every reach covers it) is its seat: a crown
   over the Heart names its holder ("SEAT OF …", "empty: the first Code here takes it"); the land rush counts seats.
   *Gives:* one prize per town that anyone ready can contest, seen from the plaza. S.
+- **29.5 The seat on the NOW line** [x] (2026-12-13, LEARNINGS §178): "◆ Take the seat of … : it is empty" / "… from enteh:
+  this block's roll beats it" before the general land goal. *Gives:* the town's one prize as the goal of the moment. S.
+- **29.6 Raids you can see, batches read** [x] (2026-12-13, LEARNINGS §178): `RaidLog` (struck raids from H2O's mints) → the
+  feed and a geyser at the plinth; both indexes now read Multicall3 batches (22 of the first 26 takes were batched: the land
+  rush had shown 4). *Gives:* raids that are seen, and a board that tells the truth. S–M.
 
 ## 6. Verification
 

@@ -53,6 +53,16 @@ func _run() -> void:
 			var off: Dictionary = al.land_offset(String(r["qing"]), String(r["lat"]), String(r["lon"]))
 			var town := func(q: String) -> String: return String(root.get_node("Registry").get_territory(q).get("name", q))
 			print("  [%s] %s" % [String(e["kind"]), LW.line(e, Callable(), town, LW.offset_text(int(off["di"]), int(off["dj"])) if not off.is_empty() else "")])
+	# WP 29.6: struck raids (H2O minted in Faa transactions)
+	var RL = load("res://scripts/state/raid_log.gd")
+	var rix: Dictionary = await RL.refresh(String(world.address_of("WAR")), String(world.point("WAR", "h2o")), int(world.deployed_block()))
+	if not bool(rix.get("ok", false)):
+		print("raids: — (%s)" % String(rix.get("why", "")))
+	else:
+		var town2 := func(q: String) -> String: return String(root.get_node("Registry").get_territory(q).get("name", q))
+		print("struck raids (to block %d): %d" % [int(rix["scanned_to"]), RL.rows().size()])
+		for r in RL.rows():
+			print("  " + RL.line(r, Callable(), town2, wallet))
 	var kr: Dictionary = await load("res://scripts/state/keep_read.gd").read()
 	if not bool(kr.get("ok", false)):
 		print("keeps: — (%s)" % String(kr.get("error", "")))

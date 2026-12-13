@@ -16,7 +16,7 @@ const FROM_BLOCK := 28260624
 const MAX_TX_READS := 120  ## new transactions read per refresh; the rest wait for the next (the index says partial)
 const ZERO_TOPIC := "0x0000000000000000000000000000000000000000000000000000000000000000"
 
-static var _rows := {}  ## tx hash → row (a proven take) or {} (read: not a take)
+static var _rows := {}  ## tx hash → [rows] (its proven takes; [] = read, not a take)
 static var _scanned_to := FROM_BLOCK - 1
 static var _pending: Array = []  ## mint logs found, transactions not read yet (oldest first)
 static var _key := ""  ## world|vitus the cache belongs to
@@ -41,19 +41,66 @@ static func _f(d: Dictionary, k: String, fallback: String = "") -> String:
 
 
 ## A creation transaction (to null) is never a take: eWORLD's constructor mints 1 eVITUS to itself, so the index's first
-## mint log is its own deploy (2026-12-13, block 28,293,607).
+## mint log is its own deploy (2026-12-13, block 28,293,607). The first proven take of a transaction, or {} (`take_rows`).
 static func take_row(tx: Dictionary, receipt: Dictionary, world: String, vitus: String) -> Dictionary:
-	if _f(tx, "to").to_lower() != world.to_lower() or _f(receipt, "status") != "0x1":
-		return {}
-	var c := decode_code(_f(tx, "input"))
-	if c.is_empty():
-		return {}
-	var cap := WorldCells.capture_in(receipt, vitus)
-	if cap.is_empty():
-		return {}
-	return {"tx": _f(receipt, "transactionHash", _f(tx, "hash")).to_lower(), "block": int(cap["block"]),
-		"index": _f(receipt, "transactionIndex", "0x0").hex_to_int(), "wallet": _f(tx, "from").to_lower(),
-		"yue": String(cap["yue"]), "qing": String(c["qing"]), "lat": String(c["lat"]), "lon": String(c["lon"])}
+	var rs := take_rows(tx, receipt, world, vitus)
+	return rs[0] if not rs.is_empty() else {}
+
+
+## Pure (WP 29.6, LEARNINGS §178): every proven take in a transaction. A direct Code: one row when its receipt holds a VITUS
+## mint. A Multicall3 aggregate3 batch of Codes (players batch them: 22 of the first 26 takes, block 28,294,640–643): the
+## i-th Code to WORLD pairs with the i-th VITUS mint, but only when every Code minted (as many mints as Codes): a batch where
+## some Codes took nothing cannot say which did, so it proves none. A row's index = the tx's position × 1,000 + its call's
+## place in the batch (ordering only).
+static func take_rows(tx: Dictionary, receipt: Dictionary, world: String, vitus: String) -> Array:
+	if _f(receipt, "status") != "0x1":
+		return []
+	var calls := calls_to(tx, world, Contracts.SELECTORS["Code(int256,int256,address)"])
+	if calls.is_empty():
+		return []
+	var ms := mints(receipt, vitus)
+	var direct := _f(tx, "to").to_lower() == world.to_lower()
+	if ms.is_empty() or (not direct and ms.size() != calls.size()):
+		return []
+	var out: Array = []
+	var txi := _f(receipt, "transactionIndex", "0x0").hex_to_int()
+	var blk := _f(receipt, "blockNumber", "0x0").hex_to_int()
+	for k in (1 if direct else calls.size()):
+		var c := decode_code(String(calls[k]))
+		if c.is_empty():
+			return []
+		out.append({"tx": _f(receipt, "transactionHash", _f(tx, "hash")).to_lower(), "block": blk, "index": txi * 1000 + k,
+			"wallet": _f(tx, "from").to_lower(), "yue": String(ms[k]["to"]), "qing": String(c["qing"]), "lat": String(c["lat"]), "lon": String(c["lon"])})
+	return out
+
+
+## Pure: the calldata of every call to `target` with `selector` in a transaction: the transaction itself when it is to
+## `target`, else the calls inside a Multicall3 aggregate3 batch (Multicall.decode_calls: canonical encoding only), in order.
+static func calls_to(tx: Dictionary, target: String, selector: String) -> Array:
+	var to := _f(tx, "to").to_lower()
+	var input := _f(tx, "input").to_lower()
+	if to == target.to_lower():
+		return [input] if input.begins_with(selector) else []
+	if to != Contracts.MULTICALL3.to_lower():
+		return []
+	var out: Array = []
+	for c in Multicall.decode_calls(input):
+		if String(c["target"]) == target.to_lower() and String(c["data"]).begins_with(selector):
+			out.append(String(c["data"]))
+	return out
+
+
+## Pure: a token's mints (Transfer from 0x0) in a receipt, in log order: [{to, wei (hex)}].
+static func mints(receipt: Dictionary, token: String) -> Array:
+	var out: Array = []
+	for l in receipt.get("logs", []):
+		var t: Array = l.get("topics", [])
+		if String(l.get("address", "")).to_lower() != token.to_lower() or t.size() != 3:
+			continue
+		if String(t[0]).to_lower() != Contracts.TOPIC_TRANSFER or String(t[1]).to_lower() != ZERO_TOPIC:
+			continue
+		out.append({"to": "0x" + String(t[2]).right(40).to_lower(), "wei": String(l.get("data", "0x0"))})
+	return out
 
 
 ## Pure: a cell's key from Code's two arguments (signed hex, normalised: no leading zeros, "0x0" for zero).
@@ -119,8 +166,7 @@ static func hill_line(h: Array, name_of: Callable = Callable()) -> String:
 static func rows() -> Array:
 	var out: Array = []
 	for t in _rows:
-		if not (_rows[t] as Dictionary).is_empty():
-			out.append(_rows[t])
+		out.append_array(_rows[t])
 	out.sort_custom(func(a, b): return _newer(b, a))
 	return out
 
@@ -166,5 +212,5 @@ static func _refresh(world: String, vitus: String, from_block: int) -> Dictionar
 		if not t.get("ok", false) or not rc.get("ok", false) or not (t.get("result") is Dictionary) or not (rc.get("result") is Dictionary):
 			break  # read again next time, in order
 		_pending.pop_front()
-		_rows[h] = take_row(t["result"], rc["result"], world, vitus)
+		_rows[h] = take_rows(t["result"], rc["result"], world, vitus)
 	return {"ok": true, "head": head, "scanned_to": _scanned_to, "partial": not _pending.is_empty(), "takes": rows().size(), "why": ""}

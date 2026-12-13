@@ -133,3 +133,15 @@ func test_seat_words() -> void:
 	eq(WorldLattice.seat_words("Zürich QING", {}, "", ""), "SEAT OF ZÜRICH QING\nempty: the first Code here takes it")
 	eq(WorldLattice.seat_words("Zürich QING", {"block": 28294095}, "enteh", "66"), "SEAT OF ZÜRICH QING\nheld by enteh · since block 28,294,095\n66 banked")
 	check(WorldLattice.seat_words("Zürich QING", {"block": 1}, "you", "").contains("YOURS"))
+
+
+func test_the_seat_on_the_now_line() -> void:
+	var zero := BigInt.from_int(0)
+	var v66 := BigInt.from_int(66)
+	check(WorldStake.seat_goal(zero, "", "one", BigInt.from_int(1), "Zürich QING")["text"] == "◆ Take the seat of Zürich QING: it is empty")
+	eq(WorldStake.seat_goal(v66, "enteh", "one", BigInt.from_int(1), "Z"), {}, "a roll of 1 cannot beat 66")
+	eq(WorldStake.seat_goal(v66, "enteh", "roll", BigInt.from_int(500), "Z")["text"], "◆ Take the seat of Z from enteh: this block's roll beats it")
+	eq(WorldStake.seat_goal(v66, "enteh", "roll", BigInt.from_int(65), "Z"), {}, "this block's roll is below it")
+	eq(WorldStake.seat_goal(v66, "you", "roll", BigInt.from_int(500), "Z"), {}, "yours already")
+	eq(WorldStake.seat_goal(null, "", "roll", BigInt.from_int(500), "Z"), {}, "unread: no goal")
+	eq(WorldStake.seat_goal(zero, "", "none", BigInt.from_int(0), "Z"), {}, "no roll: no goal")

@@ -565,3 +565,60 @@ func show_seat(c: WorldCells) -> void:
 	_seat_mat.emission_energy_multiplier = 0.9 if not cap.is_empty() else 0.3
 	_seat_label.modulate = GOLD if not cap.is_empty() else Color(GOLD, 0.7)
 	_seat.visible = true
+
+
+# --- Raids (WP 29.6, LEARNINGS §178) -------------------------------------------------------------
+
+## A struck raid at this QING (RaidLog: H2O minted in its Faa transaction): water bursts from the plinth (WAR's side of the
+## board), the words rising. Only for raids the chain's own mint proves.
+func geyser(text: String) -> void:
+	var root := Node3D.new()
+	root.name = "Geyser"
+	root.position = PLINTH_AT + Vector3(0, PLINTH_H, 0)
+	add_child(root)
+	var water := Color("#7fd4ff")
+	var p := CPUParticles3D.new()
+	p.amount = maxi(24, Config.particles(160))
+	p.lifetime = 2.2
+	p.one_shot = false
+	p.explosiveness = 0.0
+	p.direction = Vector3.UP
+	p.spread = 9.0
+	p.initial_velocity_min = 9.0
+	p.initial_velocity_max = 14.0
+	p.gravity = Vector3(0, -6.0, 0)
+	p.scale_amount_min = 0.08
+	p.scale_amount_max = 0.18
+	var qm := QuadMesh.new()
+	qm.size = Vector2(1, 1)
+	var mat := StandardMaterial3D.new()
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mat.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	mat.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+	mat.albedo_color = Color(water, 0.4)  # additive: brighter blooms into one blob
+	qm.material = mat
+	p.mesh = qm
+	p.emitting = true
+	root.add_child(p)
+	var lbl := Label3D.new()
+	lbl.font = DeepFieldTheme.mono_font()
+	lbl.font_size = 56
+	lbl.pixel_size = 0.016
+	lbl.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	lbl.no_depth_test = true
+	lbl.modulate = water
+	lbl.outline_size = 10
+	lbl.text = text
+	lbl.position.y = 4.0
+	root.add_child(lbl)
+	var tw := root.create_tween().set_parallel(true)
+	tw.tween_property(lbl, "position:y", 9.0, FLARE_S).set_ease(Tween.EASE_OUT)
+	tw.tween_property(lbl, "modulate:a", 0.0, FLARE_S * 0.4).set_delay(FLARE_S * 0.6)
+	tw.tween_callback(func(): p.emitting = false).set_delay(FLARE_S * 0.5)
+	tw.chain().tween_callback(root.queue_free)
+
+
+## Pure: the words over a geyser ("STRUCK · PLACE 1\nENTEH +0.45 H2O").
+static func geyser_words(who: String, pos: int, amount: String) -> String:
+	return "STRUCK · PLACE %d\n%s +%s H2O" % [pos, who.to_upper() if who != "" else "SOMEONE", amount]

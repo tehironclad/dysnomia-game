@@ -129,6 +129,23 @@ static func goal_for(s: Dictionary) -> Dictionary:
 	return {}
 
 
+## Pure (WP 29.5): the town's seat as the NOW line's goal, before `goal_for`: the centre cell (every reach covers it).
+## centre: its value (BigInt; null unread); holder: who made its last proven take ("you", a name, "" none); kind/charge:
+## the roll. Empty and any roll → take it; held by someone else and this block's roll ≥ its value → take it from them;
+## yours, unread, or out of the roll's reach → {} (goal_for speaks instead).
+static func seat_goal(centre, holder: String, kind: String, charge, town: String) -> Dictionary:
+	if centre == null or kind in ["", "none"] or holder == "you":
+		return {}
+	var v := BigInt.coerce(centre)
+	if BigInt.is_zero(v):
+		return {"text": "◆ Take the seat of %s: it is empty" % town,
+			"sub": "click: the war table · the first Code on the centre holds it · a Code runs a Su too"}
+	if holder != "" and charge != null and BigInt.cmp(v, BigInt.coerce(charge)) <= 0:
+		return {"text": "◆ Take the seat of %s from %s: this block's roll beats it" % [town, holder],
+			"sub": "click: the war table · the next block rolls again"}
+	return {}
+
+
 ## Pure: the fixes as buttons (WP 28.6): [{id, label}], id = fomal (Fomalhaute → your LAU), qing_token (this QING's token
 ## → your LAU, checked first by `token_check`), wagon (Beat's four holdings). The same rules as `_fixes`.
 static func actions(s: Dictionary) -> Array:

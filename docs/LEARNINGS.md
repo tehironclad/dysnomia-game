@@ -6106,3 +6106,26 @@ Source: entropy-ai-pulse branch `claude/world-launch-kit` (a80c520, 12 Dec 2026,
   it. The land rush counts seats: `LandRush.board(rows, head, centres)` (`centre_key` from the registry's words, the
   LAUNCH order), players' `seats`, towns' `seat`; `player_line` adds "· ♛ N seats" (front door, war table).
 - **Checked:** `tests/test_land_watch.gd` (seats, seat words); render `--view=core --world-board` (PREVIEW holder).
+
+## 178. Raids you can see, and batches read (2026-12-13, WP 29.5–29.6)
+
+- **A bug in Phase 28's index, found by reading the chain:** players batch their moves through Multicall3 `aggregate3`
+  (`0x82ad56cb`). The owner's first 26 takes include 22 in three batches (blocks 28,294,640/641/643: 9 + 9 + 4 Codes) and 10 of
+  12 struck raids in one (block 28,294,723). `WorldClaims` kept only transactions sent to WORLD itself, so the land rush read
+  "4 takes, 4 cells" where the chain holds 26. Now `WorldClaims.calls_to(tx, target, selector)` reads a direct call or the
+  calls inside a batch (`Multicall.decode_calls`, canonical encodings only), and `mints(receipt, token)` lists the mints in
+  log order; `take_rows` pairs the i-th Code with the i-th VITUS mint only when every Code minted (in each real batch the
+  counts match: one Su mint, one transfer, one VITUS mint per Code). A batch where some Codes took nothing proves none of
+  them: which one missed is unknown, and the index never guesses. A row's `index` = the tx's position × 1,000 + its call's
+  place (ordering only). Live (block 28,295,085): "26 takes, 26 cells … 26 cells in 16 towns · ♛ 15 seats"; 12 struck raids.
+- **`RaidLog`** (WP 29.6): the same for WAR: H2O's mint logs → `raid_rows` (direct Faa with a mint, or a batch of Faa with as
+  many mints) → {tx, block, index, wallet, qing, pos (the ladder place, from 1), h2o}; `since(rows, cursor)`, `line`. A dry
+  raid mints nothing and is no news. `Alerts._raid_poll` (with the land poll; one cursor in `user://land_watch.cfg` "raid":
+  a raid takes nothing from anyone, so it never alerts) → the feed (local kind "raid", ice blue) and `raid_events` → the
+  town: water bursts from the WORLD plinth (`WorldLattice.geyser`, `geyser_words` "STRUCK · PLACE 1 / ENTEH +0.45 H2O"),
+  the cue "raid". Shot `--view=lattice --world-board --raid-geyser`.
+- **The seat on the NOW line** (WP 29.5): `WorldStake.seat_goal(centre, holder, kind, charge, town)` before `goal_for`:
+  "◆ Take the seat of Zürich QING: it is empty" (any roll), "◆ Take the seat of Z from enteh: this block's roll beats it"
+  (held by someone else, roll ≥ its value); yours, unread or out of this block's roll: nothing (the old land goal speaks).
+- **Checked:** `tests/test_raid_log.gd` (4: a struck raid, not a raid, cursors and words, batches of raids and of takes),
+  `tests/test_land_watch.gd` (the seat goal); `tools/live_world_goal.gd` prints the struck raids.
