@@ -6032,3 +6032,20 @@ Source: entropy-ai-pulse branch `claude/world-launch-kit` (a80c520, 12 Dec 2026,
 - **Checked:** `tests/test_clear_screen.gd` (land after the errand, before the rising and the act), `tests/test_world_stake.gd`
   (`goal_for` by kind); a HUD render on the live chain.
 
+## 173. The fixes, one click away (2026-12-13, WP 28.6)
+
+- **`WorldStake.actions(summary)`**: buttons under YOUR STAKE HERE: roll 1 → "Put this QING's token on your LAU…" + "More
+  Fomalhaute on your LAU…"; roll 0 → Fomalhaute; a real roll → Fomalhaute; Beat failing (`beat_failed`) → "Fix the wagon…"
+  (`WagonShopPanel.open_over`); an unread roll → none. Nothing is signed from the war table: the panel's Move signs.
+- **The trap it guards:** Charge = modExp(QI, MAI, Fomalhaute on the LAU), QI = ⌊Eris held by the QING ÷ its Entropy⌋, MAI =
+  ⌊its token on your LAU ÷ your entropy⌋ (§4). With the token on the LAU but QI 0 the roll is 0, worse than the 1 of no token.
+  **`WorldStake.token_check(eris, entropy, wallet, lau, symbol)`** reads that before offering the move: QI 0 or unread → no
+  panel, the reason in red; else the note (MAI rounds down: too little still rolls 1; none in the wallet: get some first).
+  Live 2026-12-13 (block 28,294,420): Zürich qZů QI 37, Illinois qILLINOIS QI 26, q🐀👑 QI 350,454: all GO.
+- **`HoldingsPanel.set_extra(token, name, wallet, lau, block)`**: one more token in "Where to keep it" (key `EXTRA`), its row
+  from the opener's read at its block, moved by **`HoldingsMoves.plan_token`** (wallet ⇄ LAU only, never the one-way YUE; the
+  same transfer / `LAU.Withdraw` and Transfer-log check as the five). After a move its balances read "—" until read again.
+  Zürich's own token is qZů, one of the five: the panel opens on "qzu" with the 3e13-wei reach warning.
+- **Check:** `tools/live_world_goal.gd -- --wallet=0x… --qing=0x…[,…]` prints each QING's token check. **Tests:**
+  `tests/test_stake_fixes.gd` (4).
+

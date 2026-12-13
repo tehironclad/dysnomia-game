@@ -21,6 +21,9 @@ var _cells := {}
 var _busy := false
 var _armed := false  ## a one-way move's second click
 var keys: YueKeysView  ## WP 20.1: who may draw from your YUE (LEARNINGS §117)
+## WP 28.6: one more token handed in (a QING's own, for a WORLD roll): {token, name, wallet, lau (BigInt or null), block}.
+var _extra := {}
+const EXTRA := "extra"  ## its key in the token menu
 
 
 func _init() -> void:
@@ -136,9 +139,37 @@ func refresh() -> void:
 				l.add_theme_color_override("font_color", DeepFieldTheme.MUTED)
 			_grid.add_child(l)
 			_cells["%s.%s" % [r["key"], col]] = l
+	if not _extra.is_empty():  # WP 28.6: the token handed in, read at its own block
+		var ew = _extra.get("wallet")
+		var el = _extra.get("lau")
+		for t in [String(_extra["name"]), _fmt(ew), _fmt(el), "—", "—"]:
+			var l := Label.new()
+			l.theme_type_variation = "MonoLabel"
+			l.add_theme_font_size_override("font_size", DeepFieldTheme.FS_CAPTION)
+			l.text = t
+			_grid.add_child(l)
+			_cells["%s.%d" % [EXTRA, _cells.size()]] = l
 	var adv := HoldingsMoves.advice(ps)
 	_advice.text = "\n".join(adv) if not adv.is_empty() else "Every holding sits where its rule wants it."
 	_go.disabled = not ps.ok or _busy
+
+
+static func _fmt(v) -> String:
+	return "—" if v == null else TokenFormat.wei_to_tokens(BigInt.coerce(v))
+
+
+## WP 28.6: hand the panel one more token (wallet ⇄ LAU only), with its balances read at `block` (null = unread).
+func set_extra(token: String, name: String, wallet_bal, lau_bal, block: int) -> void:
+	_extra = {"token": token.to_lower(), "name": name, "wallet": wallet_bal, "lau": lau_bal, "block": block}
+	var have := false
+	for i in _token.item_count:
+		if String(_token.get_item_metadata(i)) == EXTRA:
+			_token.set_item_text(i, name)
+			have = true
+	if not have:
+		_token.add_item(name)
+		_token.set_item_metadata(_token.item_count - 1, EXTRA)
+	refresh()
 
 
 func _disarm() -> void:
@@ -158,12 +189,14 @@ func _on_move() -> void:
 	var ps: PlayerState = Session.player
 	var key := _selected_token()
 	var d: Array = HoldingsMoves.DIRECTIONS[_dir.selected]
-	var amount := HoldingsMoves.amount_wei(_amount.text, 18, ps.balance(key, d[0]) if ps != null else PackedInt64Array())
+	var extra := key == EXTRA and not _extra.is_empty()
+	var name: String = String(_extra["name"]) if extra else String(HoldingsMoves.MOVABLE.get(key, key))
+	var bal = (_extra.get(d[0]) if extra else (ps.balance(key, d[0]) if ps != null else null))
+	var amount := HoldingsMoves.amount_wei(_amount.text, 18, BigInt.coerce(bal) if bal != null else PackedInt64Array())
 	if BigInt.is_zero(amount):
-		_say("Type an amount up to what sits on your %s (%s %s), or \"all\"." % [HoldingsMoves.LABEL[d[0]],
-			TokenFormat.wei_to_tokens(ps.balance(key, d[0])) if ps != null else "—", HoldingsMoves.MOVABLE[key]], Color("#ffd27a"))
+		_say("Type an amount up to what sits on your %s (%s %s), or \"all\"." % [HoldingsMoves.LABEL[d[0]], _fmt(bal), name], Color("#ffd27a"))
 		return
-	var plan := HoldingsMoves.plan(key, d[0], d[1], amount, ps)
+	var plan := HoldingsMoves.plan_token(String(_extra["token"]), name, d[0], d[1], amount, ps) if extra else HoldingsMoves.plan(key, d[0], d[1], amount, ps)
 	if not plan["ok"]:
 		_say(String(plan["error"]), Color("#ffd27a"))
 		return
@@ -174,13 +207,13 @@ func _on_move() -> void:
 		_armed = true
 		_go.text = "Yes, one way"
 		_say("ONE WAY: %s %s sent to your YUE never comes back to you, and is for sale to anyone through Hung at the territory's rate. Click again to sign it." % [
-			TokenFormat.wei_to_tokens(amount), HoldingsMoves.MOVABLE[key]], Color("#ff8fa0"))
+			TokenFormat.wei_to_tokens(amount), name], Color("#ff8fa0"))
 		return
 	_armed = false
 	_go.text = "Move"
 	_busy = true
 	_go.disabled = true
-	var token := HoldingsMoves.address_of(key)
+	var token := String(_extra["token"]) if extra else HoldingsMoves.address_of(key)
 	var data := Abi.encode_call(String(plan["sig"]), plan["args"])
 	var res: Dictionary = await Wallet.send(String(plan["label"]), String(plan["to"]), data)
 	if not res["ok"]:
@@ -193,7 +226,10 @@ func _on_move() -> void:
 		_say("Mined in block %d, but: %s" % [res["block"], v["message"]], Color("#ff8fa0"))
 	else:
 		_say("Confirmed in block %d: %s %s moved %s → %s (the Transfer log checked in the receipt). Re-reading…" % [
-			res["block"], TokenFormat.wei_to_tokens(v["value"]), HoldingsMoves.MOVABLE[key], HoldingsMoves.LABEL[d[0]], HoldingsMoves.LABEL[d[1]]], Color("#64e3a8"))
+			res["block"], TokenFormat.wei_to_tokens(v["value"]), name, HoldingsMoves.LABEL[d[0]], HoldingsMoves.LABEL[d[1]]], Color("#64e3a8"))
+		if extra:
+			_extra["wallet"] = null  # unread until the opener reads it again: never a guessed balance
+			_extra["lau"] = null
 		moved.emit(int(res["block"]))
 	_busy = false
 	_go.disabled = false

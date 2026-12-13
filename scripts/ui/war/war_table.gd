@@ -431,6 +431,64 @@ func _fill_stake() -> void:
 		_text(_sheet, String(l), TEXT)
 	for f in st["fixes"]:
 		_text(_sheet, "→ " + String(f), GOLD)
+	var acts := WorldStake.actions(st)  # WP 28.6: each fix one click away ("Where to keep it" preset; nothing is signed here)
+	if not acts.is_empty() and String(Session.wallet) != "":
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 6)
+		_sheet.add_child(row)
+		for a in acts:
+			var b := Button.new()
+			b.text = String(a["label"])
+			b.add_theme_font_size_override("font_size", DeepFieldTheme.FS_CAPTION)
+			b.focus_mode = Control.FOCUS_NONE
+			var id := String(a["id"])
+			b.pressed.connect(func(): _open_fix(id))
+			row.add_child(b)
+
+
+## WP 28.6: a stake fix, opened preset. Fomalhaute → your LAU; this QING's token → your LAU after token_check (its Eris read:
+## with QI 0 the roll would be 0, so the panel is not offered); the wagon shop. The panel signs nothing until you press Move.
+func _open_fix(id: String) -> void:
+	match id:
+		"wagon":
+			WagonShopPanel.open_over(self)
+		"fomal":
+			var l: HoldingsLayer = ReactorMoves.open_holdings(self, "fomalhaute")
+			l.panel.preset("fomalhaute", 0, "", "Fomalhaute on your LAU is your roll's ceiling: a real roll falls below it.")
+		"qing_token":
+			await _open_qing_token()
+
+
+func _open_qing_token() -> void:
+	var q := String(territory.get("address", "")).to_lower()
+	var ps: PlayerState = Session.player
+	if q == "" or ps == null or not ps.ok or not ps.has_lau():
+		return
+	var head: int = await Chain.refresh_head()
+	if head < 0 or not is_instance_valid(self):
+		return
+	var res: Array = await Chain.multicall.run([Multicall.make_call(q, "balanceOf(address)", [ps.wallet]),
+		Multicall.make_call(q, "balanceOf(address)", [ps.lau]), Multicall.make_call(Contracts.ERIS, "balanceOf(address)", [q]),
+		Multicall.make_call(q, "Entropy()"), Multicall.make_call(q, "symbol()")], "", head)
+	if not is_instance_valid(self):
+		return
+	var vals: Array = []
+	for i in 4:
+		var v = Multicall.value(res[i], ["uint256"]) if i < res.size() and res[i] is Dictionary else null
+		vals.append(BigInt.coerce(v[0]) if v != null else null)
+	var sy = Multicall.value(res[4], ["string"]) if res.size() > 4 and res[4] is Dictionary else null
+	var symbol := String(sy[0]) if sy != null else "this QING's token"
+	var chk := WorldStake.token_check(vals[2], vals[3], vals[0], vals[1], symbol)
+	if not bool(chk["ok"]):
+		_text(_sheet, "→ " + String(chk["note"]), BAD)
+		return
+	if q == Contracts.PHOBOS_QING:  # Zürich's own token is qZů, one of the panel's five (its advice knows the 3e13 ceiling)
+		var lz: HoldingsLayer = ReactorMoves.open_holdings(self, "qzu")
+		lz.panel.preset("qzu", 0, "", String(chk["note"]) + " Above 3e13 wei of qZů on your LAU, your reach (Yeo) shrinks everywhere.")
+		return
+	var l: HoldingsLayer = ReactorMoves.open_holdings(self, "fomalhaute")
+	l.panel.set_extra(q, symbol, vals[0], vals[1], head)
+	l.panel.preset(HoldingsPanel.EXTRA, 0, "", String(chk["note"]) + " (read at block %d)" % head)
 
 
 func _fill_roll() -> void:

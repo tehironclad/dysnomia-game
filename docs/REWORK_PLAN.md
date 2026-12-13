@@ -568,7 +568,7 @@ P24 [ ] 24.1 [x]   (2026-12-11; raising a town together: the town motive with co
 P25 [ ] 25.1 [x] 25.2 [x]   (2026-12-11; her tools, played: the owner asked to shift towards hers)
 P26 [x] 26.1 [x] 26.2 [x] 26.3 [x] 26.4 [x] 26.5 [x] 26.6 [x] 26.7 [x] 26.8 [x] 26.9 [x]   (2026-12-11; the panel games become places people play together: the owner's call)
 P27 [ ] 27.1 [x] 27.2 [x] 27.3 [x] 27.4 [ ] 27.5 [ ] 27.6 [ ]   (proposed 2026-12-12; someone to play with, any time: 0 players online when measured)
-P28 [ ] 28.1 [x] 28.2 [x] 28.3 [x] 28.4 [x] 28.5 [x] 28.6 [ ]   (2026-12-13; WORLD as a goal: Entropy World is live, built into before any release: the owner's call)
+P28 [x] 28.1 [x] 28.2 [x] 28.3 [x] 28.4 [x] 28.5 [x] 28.6 [x]   (2026-12-13; WORLD as a goal: Entropy World is live, built into before any release: the owner's call)
 MT  [x] plays minted, not spent   (2026-12-09, the user's call; LEARNINGS §115: a ticket = the wallet's AFFECTION.Upsilon(code, false), gas only)
 ```
 
@@ -1280,7 +1280,7 @@ The owner: no release; keep building into it. Ours, all four (Maria's files hold
 - **28.5 Claim land on the NOW line** [x] (2026-12-13, LEARNINGS §172): `WorldStake.goal_for` → `NowLine` kind "land", after the
   errand and before the town's rising (a Code runs a Su too); the territory reads it every 90 s; a click opens the war table.
   *Gives:* the stake without opening a panel. S.
-- **28.6 The fixes, one click away** [ ]: the war table's stake fixes as buttons that open "Where to keep it" preset (Fomalhaute →
+- **28.6 The fixes, one click away** [x] (2026-12-13, LEARNINGS §173: `WorldStake.actions`/`token_check`, `HoldingsPanel.set_extra`): the war table's stake fixes as buttons that open "Where to keep it" preset (Fomalhaute →
   LAU; this QING's token → LAU, checked against its Eris first). *Gives:* acting on the advice. S.
 
 ## 6. Verification

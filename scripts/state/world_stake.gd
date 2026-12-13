@@ -19,6 +19,7 @@ static func summary(cells: Dictionary, yeo, charge, ceiling, beat_ok: bool) -> D
 	var out := {"kind": "", "reach": 0, "beyond": false, "in_reach": 0, "unread": 0, "empty": 0, "now": 0, "ever": 0,
 		"easiest": null, "easiest_share": -1.0, "lines": [], "fixes": []}
 	if not beat_ok:
+		out["beat_failed"] = true
 		out["lines"] = ["Beat fails here, so a Code would revert: no cell can be taken."]
 		out["fixes"] = ["Fix the wagon: Beat needs all four holdings (Fomalhaute and Fornax on your LAU, some Tethys, some qZů)."]
 		return out
@@ -126,4 +127,41 @@ static func goal_for(s: Dictionary) -> Dictionary:
 		return {"text": "◆ Claim land: %s in reach still empty here" % _plural(int(s["empty"]), "cell"),
 			"sub": "click: the war table · a Code runs a Su too: the town rises with it"}
 	return {}
+
+
+## Pure: the fixes as buttons (WP 28.6): [{id, label}], id = fomal (Fomalhaute → your LAU), qing_token (this QING's token
+## → your LAU, checked first by `token_check`), wagon (Beat's four holdings). The same rules as `_fixes`.
+static func actions(s: Dictionary) -> Array:
+	if bool(s.get("beat_failed", false)):
+		return [{"id": "wagon", "label": "Fix the wagon…"}]
+	match String(s.get("kind", "")):
+		"none":
+			return [{"id": "fomal", "label": "Put Fomalhaute on your LAU…"}]
+		"one":
+			return [{"id": "qing_token", "label": "Put this QING's token on your LAU…"}, {"id": "fomal", "label": "More Fomalhaute on your LAU…"}]
+		"roll":
+			return [{"id": "fomal", "label": "More Fomalhaute on your LAU…"}]
+	return []
+
+
+## Pure: before you move this QING's token onto your LAU (WP 28.6). Charge = modExp(QI, MAI, Fomalhaute on the LAU) with
+## QI = ⌊Eris held by the QING ÷ its Entropy⌋ and MAI = ⌊its token on your LAU ÷ your entropy⌋ (LEARNINGS §4): with the
+## token on the LAU but QI 0, the roll is 0, worse than 1. eris, entropy, wallet_bal, lau_bal: BigInt or null (unread).
+## → {ok: may go, qi (BigInt or null), note: words for the panel}.
+static func token_check(eris, entropy, wallet_bal, lau_bal, symbol: String) -> Dictionary:
+	if eris == null or entropy == null or BigInt.is_zero(BigInt.coerce(entropy)):
+		return {"ok": false, "qi": null, "note": "This QING's Eris or Entropy did not read (—): nothing is known, so nothing is suggested."}
+	var qi := BigInt.div(BigInt.coerce(eris), BigInt.coerce(entropy))
+	if BigInt.is_zero(qi):
+		return {"ok": false, "qi": qi, "note": ("Not here: this QING holds too little Eris (QI = Eris ÷ Entropy = 0), so with %s on your LAU " +
+			"your roll would be 0, worse than the 1 you roll now. Keep it off your LAU here.") % symbol}
+	var have_w := wallet_bal != null and not BigInt.is_zero(BigInt.coerce(wallet_bal))
+	var have_l := lau_bal != null and not BigInt.is_zero(BigInt.coerce(lau_bal))
+	var note := ("%s on your LAU turns your roll from a fixed 1 into a real roll below your Fomalhaute ceiling (QI here is %s). " +
+		"MAI = %s on your LAU ÷ your entropy, so too little still rounds to 0 and you roll 1.") % [symbol, TokenFormat.group(BigInt.to_decimal(qi)), symbol]
+	if have_l:
+		note += " You already hold some there: more raises MAI."
+	elif not have_w:
+		note += " You hold none in your wallet: get some first (the Swap Hall if it has a pair, the YUE Exchange, or another player)."
+	return {"ok": true, "qi": qi, "note": note}
 

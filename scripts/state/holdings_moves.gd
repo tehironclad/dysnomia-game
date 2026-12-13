@@ -59,11 +59,24 @@ static func plan(key: String, from: String, to: String, amount: PackedInt64Array
 	var token := address_of(key)
 	if token == "" or not MOVABLE.has(key):
 		return {"ok": false, "error": "That token is shown, not moved."}
+	return _plan(token, String(MOVABLE[key]), from, to, amount, ps)
+
+
+## WP 28.6: a move of one more token the panel was handed (a QING's own token, for a WORLD roll): wallet ⇄ LAU only, never
+## the one-way YUE. The same write and the same Transfer-log check as the five.
+static func plan_token(token: String, name: String, from: String, to: String, amount: PackedInt64Array, ps: PlayerState) -> Dictionary:
+	if token.length() != 42 or not token.begins_with("0x"):
+		return {"ok": false, "error": "That token is shown, not moved."}
+	if to == "yue":
+		return {"ok": false, "error": "Only wallet ⇄ LAU for this token: nothing a player sends to a YUE comes back."}
+	return _plan(token.to_lower(), name, from, to, amount, ps)
+
+
+static func _plan(token: String, name: String, from: String, to: String, amount: PackedInt64Array, ps: PlayerState) -> Dictionary:
 	if BigInt.is_zero(amount):
 		return {"ok": false, "error": "Type an amount (or \"all\")."}
 	if ps == null or ps.wallet == "":
 		return {"ok": false, "error": "Connect a wallet first."}
-	var name: String = MOVABLE[key]
 	var amt := TokenFormat.wei_to_tokens(amount)
 	match [from, to]:
 		["wallet", "lau"]:

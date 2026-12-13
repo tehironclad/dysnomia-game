@@ -833,6 +833,8 @@
   Asset() agree; the parent town's lattice pillars, the front door's THE KEEPS, bone rings on the globe (`FieldGlobe.set_keeps`), the
   Keeper rank. Check all of Phase 28: `tools/live_world_goal.gd [-- --wallet=0x…]` (read-only).
   The NOW line's land goal (WP 28.5, §172): `WorldStake.goal_for` → `NowLine` "land" before the rising (a Code runs a Su); click = war table.
+  The fixes as buttons (WP 28.6, §173): `WorldStake.actions` (Fomalhaute / this QING's token → LAU / the wagon); the token move is offered
+  only after `WorldStake.token_check` (QI = Eris ÷ Entropy 0 would make the roll 0); `HoldingsPanel.set_extra` + `HoldingsMoves.plan_token`.
   14.6: `WorldLattice` stands pillars for cells WORLD holds (read with no YUE: territory state) and GWAT bone keeps; the
   siege (`Siege`, `SiegePanel`; `NetParty.C_PARTY_TURN` 64, feature "siege": tx hashes only, each turn proven by this
   machine's read of the tx + receipt). Shots `--view=lattice --world-board`, `--open=war --siege=2`.
