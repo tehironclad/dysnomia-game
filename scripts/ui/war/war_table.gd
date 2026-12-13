@@ -454,6 +454,10 @@ func _fill_roll() -> void:
 		var hl := WorldClaims.hill_line(cells.hill)
 		if hl != "":
 			_text(_roll, hl, GOLD)
+		if cells.claims_note.begins_with("takes indexed"):  # WP 28.1: your place in the land rush, every QING (the chain's index only)
+			var rush := LandRush.board(WorldClaims.rows(), cells.block)
+			_text(_roll, "LAND RUSH · " + (LandRush.standing_line(LandRush.standing(rush, String(Session.wallet))) if String(Session.wallet) != ""
+				else LandRush.season_line(rush)), GOLD)
 		if cells.claims_note != "":
 			_text(_roll, cells.claims_note, MUTED)
 	if unread_cell:

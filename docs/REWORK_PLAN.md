@@ -568,6 +568,7 @@ P24 [ ] 24.1 [x]   (2026-12-11; raising a town together: the town motive with co
 P25 [ ] 25.1 [x] 25.2 [x]   (2026-12-11; her tools, played: the owner asked to shift towards hers)
 P26 [x] 26.1 [x] 26.2 [x] 26.3 [x] 26.4 [x] 26.5 [x] 26.6 [x] 26.7 [x] 26.8 [x] 26.9 [x]   (2026-12-11; the panel games become places people play together: the owner's call)
 P27 [ ] 27.1 [x] 27.2 [x] 27.3 [x] 27.4 [ ] 27.5 [ ] 27.6 [ ]   (proposed 2026-12-12; someone to play with, any time: 0 players online when measured)
+P28 [ ] 28.1 [x] 28.2 [ ] 28.3 [ ] 28.4 [ ]   (2026-12-13; WORLD as a goal: Entropy World is live, built into before any release: the owner's call)
 MT  [x] plays minted, not spent   (2026-12-09, the user's call; LEARNINGS §115: a ticket = the wallet's AFFECTION.Upsilon(code, false), gas only)
 ```
 
@@ -1257,6 +1258,25 @@ here) and release v0.10.0 (the open pull requests).
 Decisions (defaults in bold): ghosts and pair records kept by **the game server** (its word, labelled), or posted as room
 lines (proved by the chain, but most runs' keys don't fit one); **signed-in players only** leave ghosts and wait in open
 seats (as invites); 27.6 **after** 27.1–27.4, or interleaved.
+
+### Phase 28 — WORLD as a goal (2026-12-13) **[M]**
+
+Entropy World (the launch kit's copy, not Maria's) went live on 2026-12-13 (LEARNINGS §167). It gives the game its first
+stake: a cell you take with a roll, hold until a higher roll takes it, raids for H2O, keeps that spawn a QING. Thin as it
+stands (most rolls are 1; first takes harden a cell; land credit is often 0; VITUS and H2O have no use; 59 players; 0 takes).
+The owner: no release; keep building into it. Ours, all four (Maria's files hold no contest).
+
+- **28.1 The land rush** [x] (2026-12-13, LEARNINGS §168): `LandRush` (pure: the last proven take per cell over every QING →
+  players by cells held, towns by cells, this season's takes and first claims, a wallet's standing) + `LandRushRead` (the
+  chain's claims index; "not live" never cached) → the front door's THE LAND RUSH (only while WORLD is live; a town's Go warps)
+  and the war table's LAND RUSH line. *Gives:* a board to climb and a reason to take the first cells now. S.
+- **28.2 The stake you can read** [ ]: before a player signs, "your roll could take N cells near you" (the board's values in
+  reach against the roll's ceiling: Fomalhaute on your LAU; a roll at all only with this QING's token on your LAU, else 1),
+  and the steps that raise it. *Gives:* knowing whether a Code is worth its gas. S.
+- **28.3 VITUS and H2O worth holding** [ ]: unlocks read from what the wallet holds (as `VehicleUnlocks`), never a reward
+  the chain didn't give. *Gives:* a use for the loot. S–M.
+- **28.4 Keeps you can see** [ ]: eGWAT's spawned QINGs (not in MAP's registry) read from the chain and drawn on the Field and
+  in the parent town. *Gives:* "I made a QING", seen by everyone. M.
 
 ## 6. Verification
 

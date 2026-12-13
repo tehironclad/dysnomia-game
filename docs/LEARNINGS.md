@@ -5944,3 +5944,21 @@ Source: entropy-ai-pulse branch `claude/world-launch-kit` (a80c520, 12 Dec 2026,
   `_f` ("" for null). The roll's text names where VITUS lands (`mint_to`), the keep says per wallet for Entropy World.
 - **Checked:** `tests/test_world_flavour.gd` (3), `tests/test_world_kit.gd` (wallet mints, both flavours, the summed purse),
   `tests/test_world_rules.gd` (positions from 1); the live smoke today: deployer nonce 712, nothing to smoke.
+
+## 168. The land rush (2026-12-13, WP 28.1)
+
+- **What it is (ours):** a board of who holds WORLD's land, so the first stake reads as a race. WORLD keeps no owner per
+  cell, only a value (Bun) and credits (Buzz); "holds" = the last proven take on the cell (WorldClaims: a VITUS mint in a
+  Code transaction, by block then position), the war table's king-of-the-hill rule over every QING. A cell = (QING, Code's
+  two arguments, normalised by `WorldClaims.cell_key`). This season = takes in the index head's season (`Season.index`).
+- **`LandRush`** (pure): `board(rows, head)` → players (cells, towns, since; most cells first, ties to the longest held,
+  then the wallet), towns (cells, holders, top), takes, cells, season {index, takes, first (cells first claimed this
+  season), takers}; `standing(board, wallet)`; plain lines for the front door, the war table and NOW.
+- **`LandRushRead`**: `WorldClaims.refresh(world, VITUS, World.deployed_block())` then the board; cached 120 s, but a "not
+  live" answer is never kept (the front door asks before World watch's first check; it also listens to `World.changed`).
+- **Shown:** the front door's THE LAND RUSH under THE SEASON (only while WORLD is live; top 3 holders by chain name, top 3
+  towns with Go, your standing) and the war table's "LAND RUSH ·" line (your standing over every QING). Nothing is awarded
+  on chain; Entropy World is labelled the kit's copy. At launch (block 28,294,033): 0 takes, "the first take is still open".
+- **Checked:** `tests/test_land_rush.gd` (3): the last take holds (a retake, the same block by index, normalised keys), ties
+  and standings, the empty board; a front door render against the live chain.
+

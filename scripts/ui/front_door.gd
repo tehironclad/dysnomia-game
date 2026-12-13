@@ -91,9 +91,11 @@ var _week_box: VBoxContainer  ## WP 16.3: the week so far, from the game server'
 const WEATHER_EVERY_S := 30.0
 var _talk_box: VBoxContainer  ## WP 20.2: TALKING NOW, every QING's room lines from one log read (The Wire)
 var _race_box: VBoxContainer  ## WP 21.4: THE SEASON, the towns' Motivation since the season's first block (SeasonRace)
+var _rush_box: VBoxContainer  ## WP 28.1: THE LAND RUSH, who holds WORLD's land (LandRush), only while WORLD is live
 var _stuck_box: VBoxContainer  ## WP 21.5: NEEDS FUEL, towns with bars at Ω 0 (FuelOffer.stuck)
 const TALK_ROWS := 4
 const SEASON_ROWS := 3  ## WP 21.4: the season's leaders shown on the front door
+const RUSH_ROWS := 3  ## WP 28.1: the land rush's top holders and towns
 const STUCK_ROWS := 3  ## WP 21.5: the towns that need fuel shown on the front door
 const WEATHER_ROWS := 2
 
@@ -984,6 +986,13 @@ func _build_bottom() -> void:
 	_race_box.add_theme_constant_override("separation", 2)
 	col.add_child(_race_box)
 	_refresh_race()
+	_rush_box = VBoxContainer.new()
+	_rush_box.add_theme_constant_override("separation", 2)
+	_rush_box.visible = false
+	col.add_child(_rush_box)
+	_refresh_rush()
+	if not World.changed.is_connected(_refresh_rush):
+		World.changed.connect(_refresh_rush)  # World watch's first check lands after the front door opens
 	_stuck_box = VBoxContainer.new()
 	_stuck_box.add_theme_constant_override("separation", 2)
 	col.add_child(_stuck_box)
@@ -1231,6 +1240,47 @@ func _show_race(r: Dictionary, reading: bool) -> void:
 	var w := SeasonRace.winner(r["last"])
 	if not w.is_empty():
 		_race_row("last season: %s +%s" % [String(w["name"]), TokenFormat.group(BigInt.to_decimal(w["gained"]))], String(w["address"]))
+
+
+## WP 28.1: THE LAND RUSH: who holds WORLD's land, from the chain's own claims index (the last proven take per cell, all
+## QINGs), this season's takes, and your place; a town's Go warps there. Hidden while WORLD is not live; "—" on a failed read.
+func _refresh_rush() -> void:
+	if _rush_box == null:
+		return
+	var r: Dictionary = await LandRushRead.read()
+	if not is_inside_tree():
+		return
+	for c in _rush_box.get_children():
+		c.queue_free()
+	_rush_box.visible = bool(r.get("live", false))
+	if not _rush_box.visible:
+		return
+	var k := _label("THE LAND RUSH · %s" % ("ENTROPY WORLD" if World.flavour == WorldFlavour.ENTROPY else "WORLD"), "MutedLabel",
+		DeepFieldTheme.FS_CAPTION, false)
+	k.add_theme_color_override("font_color", ActTracker.RISE_COLOR)
+	k.tooltip_text = ("Who holds WORLD's land: the last proven take on each cell (a Code whose receipt mints VITUS), read from " +
+		"the chain, every QING. WORLD keeps no owner per cell, only its value: a later roll at or above it takes the cell. " +
+		"Nothing is awarded on chain: this board is the game's.%s") % (" Entropy World is the launch kit's copy, not Maria's WORLD."
+		if World.flavour == WorldFlavour.ENTROPY else "")
+	k.mouse_filter = Control.MOUSE_FILTER_PASS
+	_rush_box.add_child(k)
+	if not bool(r.get("ok", false)):
+		_rush_box.add_child(_label("— (%s)" % String(r.get("error", "the claims could not be read")), "MonoLabel", DeepFieldTheme.FS_CAPTION))
+		return
+	var b: Dictionary = r["board"]
+	_rush_box.add_child(_label(LandRush.season_line(b) + (" (more to read)" if bool(r.get("partial", false)) else ""), "MonoLabel",
+		DeepFieldTheme.FS_CAPTION))
+	var ps: Array = b["players"]
+	for i in mini(RUSH_ROWS, ps.size()):
+		var w := String(ps[i]["wallet"])
+		_rush_box.add_child(_label(LandRush.player_line(i + 1, ps[i], Net.names.display(w) if Net.names != null else NetProto.short_wallet(w)),
+			"MonoLabel", DeepFieldTheme.FS_CAPTION))
+	var ts: Array = b["towns"]
+	for i in mini(RUSH_ROWS, ts.size()):
+		var q := String(ts[i]["qing"])
+		_race_row(LandRush.town_line(ts[i], SeasonRace.short_name(String(Registry.get_territory(q).get("name", q.left(10))), 22)), q, _rush_box)
+	if Session.wallet != "":
+		_rush_box.add_child(_label(LandRush.standing_line(LandRush.standing(b, Session.wallet)), "MonoLabel", DeepFieldTheme.FS_CAPTION))
 
 
 ## WP 21.5: NEEDS FUEL: towns with bars whose QING holds too little Fornax for a Su to add anything (Ω 0), closest to rising
@@ -1514,6 +1564,8 @@ func _process(delta: float) -> void:
 			_refresh_talk()
 		if not SeasonRaceRead.fresh():
 			_refresh_race()
+		if not LandRushRead.fresh():
+			_refresh_rush()
 	_fit_news()
 	if _globe:
 		_globe.rotation.y = _t * 0.025

@@ -1,0 +1,124 @@
+class_name LandRush
+extends RefCounted
+## The land rush (WP 28.1, LEARNINGS §168): who holds WORLD's land, read from the chain's own claims index (WorldClaims:
+## every proven take, a VITUS mint in a Code transaction, all QINGs). Pure; LandRushRead does the reads.
+##
+## WORLD keeps no owner per cell, only a value (Bun) and credits (Buzz). "Holds" here means the last proven take on a cell,
+## the same rule as the war table's king of the hill: who coded it last, by block and position in the block. A cell is
+## the pair (QING, Code's two arguments). This season = takes whose block falls in the head's season (Season: 100,000
+## blocks). Nothing is awarded on chain: the board is ours, a frame round what the chain records. Unread = "—", never 0.
+
+const TOP := 5
+
+
+## Pure: the board. rows = WorldClaims.rows() (each {tx, block, index, wallet, yue, qing, lat, lon}); head = the block the
+## index read to (its season is "this season"). → {players: [{wallet, cells, towns, since}], towns: [{qing, cells,
+## holders, top}], takes, cells, season: {index, takes, first, takers}}. players: most cells first, a tie to who has
+## held their newest the longest (the lower block), then the wallet; towns: most cells first, then the address.
+static func board(rows: Array, head: int) -> Dictionary:
+	var last := {}   ## "qing|cell" → the newest take
+	var first := {}  ## "qing|cell" → the oldest take
+	var season := Season.index(head)
+	var s_takes := 0
+	var s_takers := {}
+	for r in rows:
+		var k := String(r["qing"]) + "|" + WorldClaims.cell_key(String(r["lat"]), String(r["lon"]))
+		if not last.has(k) or _newer(r, last[k]):
+			last[k] = r
+		if not first.has(k) or _newer(first[k], r):
+			first[k] = r
+		if Season.index(int(r["block"])) == season:
+			s_takes += 1
+			s_takers[String(r["wallet"])] = true
+	var by_w := {}
+	var by_q := {}
+	for k in last:
+		var r: Dictionary = last[k]
+		var w := String(r["wallet"])
+		var q := String(r["qing"])
+		if not by_w.has(w):
+			by_w[w] = {"wallet": w, "cells": 0, "towns": {}, "since": -1}
+		by_w[w]["cells"] += 1
+		by_w[w]["towns"][q] = true
+		by_w[w]["since"] = maxi(int(by_w[w]["since"]), int(r["block"]))
+		if not by_q.has(q):
+			by_q[q] = {"qing": q, "cells": 0, "holders": {}}
+		by_q[q]["cells"] += 1
+		by_q[q]["holders"][w] = int(by_q[q]["holders"].get(w, 0)) + 1
+	var players: Array = []
+	for w in by_w:
+		var p: Dictionary = by_w[w]
+		players.append({"wallet": w, "cells": int(p["cells"]), "towns": (p["towns"] as Dictionary).size(), "since": int(p["since"])})
+	players.sort_custom(func(a, b): return int(a["cells"]) > int(b["cells"]) or (int(a["cells"]) == int(b["cells"])
+		and (int(a["since"]) < int(b["since"]) or (int(a["since"]) == int(b["since"]) and String(a["wallet"]) < String(b["wallet"])))))
+	var towns: Array = []
+	for q in by_q:
+		var t: Dictionary = by_q[q]
+		var top := ""
+		var most := 0
+		for w in t["holders"]:
+			var n := int(t["holders"][w])
+			if n > most or (n == most and String(w) < top):
+				most = n
+				top = String(w)
+		towns.append({"qing": q, "cells": int(t["cells"]), "holders": (t["holders"] as Dictionary).size(), "top": top})
+	towns.sort_custom(func(a, b): return int(a["cells"]) > int(b["cells"]) or (int(a["cells"]) == int(b["cells"]) and String(a["qing"]) < String(b["qing"])))
+	var s_first := 0
+	for k in first:
+		if Season.index(int(first[k]["block"])) == season:
+			s_first += 1
+	return {"players": players, "towns": towns, "takes": rows.size(), "cells": last.size(),
+		"season": {"index": season, "takes": s_takes, "first": s_first, "takers": s_takers.size()}}
+
+
+static func _newer(a: Dictionary, b: Dictionary) -> bool:
+	return int(a["block"]) > int(b["block"]) or (int(a["block"]) == int(b["block"]) and int(a["index"]) > int(b["index"]))
+
+
+## Pure: a wallet's place on the board: {rank (1…, 0 = holds none), cells, towns, of} (of = how many hold land).
+static func standing(b: Dictionary, wallet: String) -> Dictionary:
+	var w := wallet.to_lower()
+	var ps: Array = b.get("players", [])
+	for i in ps.size():
+		if String(ps[i]["wallet"]) == w:
+			return {"rank": i + 1, "cells": int(ps[i]["cells"]), "towns": int(ps[i]["towns"]), "of": ps.size()}
+	return {"rank": 0, "cells": 0, "towns": 0, "of": ps.size()}
+
+
+## Pure: a town's row ({} when no land is held there).
+static func town(b: Dictionary, qing: String) -> Dictionary:
+	for t in b.get("towns", []):
+		if String(t["qing"]) == qing.to_lower():
+			return t
+	return {}
+
+
+## Pure: a player's line ("1. enteh · 4 cells in 2 towns").
+static func player_line(rank: int, p: Dictionary, name: String) -> String:
+	return "%d. %s · %d cell%s in %d town%s" % [rank, name, int(p["cells"]), "" if int(p["cells"]) == 1 else "s",
+		int(p["towns"]), "" if int(p["towns"]) == 1 else "s"]
+
+
+## Pure: a town's line ("Zürich QING · 6 cells held by 3").
+static func town_line(t: Dictionary, name: String) -> String:
+	return "%s · %d cell%s held by %d" % [name, int(t["cells"]), "" if int(t["cells"]) == 1 else "s", int(t["holders"])]
+
+
+## Pure: the season's line ("this season: 9 takes by 4 players, 7 cells claimed for the first time").
+static func season_line(b: Dictionary) -> String:
+	var s: Dictionary = b.get("season", {})
+	if int(s.get("takes", 0)) == 0:
+		return "no land taken yet this season: the first Code on an empty cell takes it"
+	return "this season: %d take%s by %d player%s, %d cell%s claimed for the first time" % [int(s["takes"]),
+		"" if int(s["takes"]) == 1 else "s", int(s["takers"]), "" if int(s["takers"]) == 1 else "s", int(s["first"]),
+		"" if int(s["first"]) == 1 else "s"]
+
+
+## Pure: a wallet's standing in words, for the war table and the NOW line.
+static func standing_line(st: Dictionary) -> String:
+	if int(st.get("of", 0)) == 0:
+		return "nobody holds land yet: the first take is still open"
+	if int(st.get("rank", 0)) == 0:
+		return "you hold no land yet · %d player%s do" % [int(st["of"]), "" if int(st["of"]) == 1 else "s"]
+	return "you hold %d cell%s in %d town%s · #%d of %d" % [int(st["cells"]), "" if int(st["cells"]) == 1 else "s",
+		int(st["towns"]), "" if int(st["towns"]) == 1 else "s", int(st["rank"]), int(st["of"])]
