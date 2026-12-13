@@ -33,9 +33,13 @@ func test_the_reviewed_build() -> void:
 
 
 func test_the_pin() -> void:
+	# The shipped pin: Entropy World as deployed 2026-12-13 and checked on chain (reviewed code, wired; LEARNINGS §167).
 	var p := WorldFlavour.load_pin()
-	eq(p["world"], "", "shipped empty: nothing is deployed")
-	eq(int(p["block"]), -1)
+	eq(p["world"], "0xa2f32e5f58c7e5f1a6f66ed043712da0c9dfaa9e", "the deployed eWORLD")
+	eq(p["war"], "0xdcbd03ed473f296551e4249c861ef3b44a90775f", "the deployed eWAR")
+	eq(p["gwat"], "0xb3af83afc4dd9cb0ea20e0a3d36950d42b6c032e", "the deployed eGWAT")
+	eq(p["by"], "0x1fbe0eb70e174cad7b98ad0c1a120b6063e27e89", "the deployer")
+	eq(int(p["block"]), 28293607, "eWORLD's creation block: the claims index starts there")
 	var c := WorldFlavour.clean_pin({"world": "0x" + "Ab".repeat(20), "war": "nope", "block": 28300000})
 	eq(c["world"], "0x" + "ab".repeat(20), "lower-cased")
 	eq(c["war"], "", "a malformed address is no address")

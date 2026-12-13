@@ -5930,5 +5930,17 @@ Source: entropy-ai-pulse branch `claude/world-launch-kit` (a80c520, 12 Dec 2026,
 - **Still by hand at launch:** the smoke (`tools/world_launch_smoke.gd`, now flavour-aware: it reads `Type()`, refuses an
   EWORLD that isn't the reviewed build, reads VITUS where it landed, credit under the flavour's coder, positions from 1),
   then `WorldRules.LAUNCH`. For Entropy World, also fill in `assets/data/world_launch.json` (addresses + creation block).
+- **Launched (2026-12-13).** The owner deployed Entropy World from the kit's deploy page, with the fresh wallet
+  `0x1fbe0eb70e174cad7b98ad0c1a120b6063e27e89` (4 transactions in all): eWORLD `0xa2f32e5f58c7e5f1a6f66ed043712da0c9dfaa9e`
+  (block 28,293,607, 4,408,164 gas: the simulation's figure), eWAR `0xdcbd03ed473f296551e4249c861ef3b44a90775f` (…609),
+  eGWAT `0xb3af83afc4dd9cb0ea20e0a3d36950d42b6c032e` (…611), `SetGwat` (…616, tx 0xaca376a4…6983); eVITUS
+  `0x35514bed24eaa3c3b1dc4efdf481bd12aa6e296d`, eH2O `0x243b6f61d319c715f82f39e27ea7aff5a7a2b13d`. Checked on chain before
+  pinning: each runtime's keccak256 = `ENTROPY_RUNTIME`; Type() EWORLD/EWAR/EGWAT; WORLD.Cheon/Meta/Map = the live CHEON/META/
+  MAP; WORLD.Gwat = eGWAT; WAR.World, GWAT.War, eVITUS.World, eH2O.War/World all point back. Pinned in
+  `assets/data/world_launch.json` (block 28,293,607). The smoke (wallet 0x18f6…3111 at Zürich QING, block 28,293,644):
+  order swapped, push as-read (VITUS +14 to the WALLET), mark high-water, noop reverts → `WorldRules.LAUNCH`, so the war
+  table is LIVE. Found by the real deploy: eWORLD's constructor mints 1 eVITUS to itself, so the claims index's first mint
+  is the creation tx, whose `to` is null; `String(null)` errors in Godot 4, so `WorldClaims.take_row` reads fields through
+  `_f` ("" for null). The roll's text names where VITUS lands (`mint_to`), the keep says per wallet for Entropy World.
 - **Checked:** `tests/test_world_flavour.gd` (3), `tests/test_world_kit.gd` (wallet mints, both flavours, the summed purse),
   `tests/test_world_rules.gd` (positions from 1); the live smoke today: deployer nonce 712, nothing to smoke.

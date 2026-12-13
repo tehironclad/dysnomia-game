@@ -18,20 +18,23 @@ const READ := {"block": 28300000, "order": "swapped", "push": "pushed", "mark": 
 func test_the_gate_stays_shut_until_live_and_read() -> void:
 	var g := WorldMoves.gate(false, "", READ)
 	check(not g["ok"] and String(g["why"]).contains("not deployed"), "not deployed")
-	g = WorldMoves.gate(true, WORLD, WorldRules.LAUNCH)
-	check(not g["ok"] and String(g["why"]).contains("smoke"), "live, but the smoke not read (the shipped LAUNCH has no block)")
+	g = WorldMoves.gate(true, WORLD, {"block": -1, "order": "", "push": "", "mark": "", "noop": ""})
+	check(not g["ok"] and String(g["why"]).contains("smoke"), "live, but the smoke not read (a LAUNCH with no block)")
 	g = WorldMoves.gate(true, WORLD, {"block": 28300000, "order": "", "push": "", "mark": "", "noop": ""})
 	check(not g["ok"] and String(g["why"]).contains("order"), "a block but no order")
 	g = WorldMoves.gate(true, WORLD, {"block": 28300000, "order": "both", "push": "", "mark": "", "noop": ""})
 	check(not g["ok"], "an order the smoke cannot answer")
 	check(WorldMoves.gate(true, WORLD, READ)["ok"], "live and read")
-	eq(int(WorldRules.LAUNCH["block"]), -1, "the shipped LAUNCH is unread: nothing can be sent before launch")
+	# Since 2026-12-13 the shipped LAUNCH is the smoke's read of the deployed Entropy World (LEARNINGS §167): it opens the gate.
+	eq(int(WorldRules.LAUNCH["block"]), 28293644, "the shipped LAUNCH: the smoke's run against Entropy World")
+	eq(WorldRules.LAUNCH["order"], "swapped", "Code takes (lon, lat)")
+	check(WorldMoves.gate(true, WORLD, WorldRules.LAUNCH)["ok"], "the shipped LAUNCH opens the gate once WORLD is live")
 	var r := WorldMoves.raid_gate(true, WORLD, "", H2O, READ)
 	check(not r["ok"] and String(r["why"]).contains("WAR"), "no WAR")
 	r = WorldMoves.raid_gate(true, WORLD, WAR, "", READ)
 	check(not r["ok"] and String(r["why"]).contains("H2O"), "no H2O")
 	check(WorldMoves.raid_gate(true, WORLD, WAR, H2O, READ)["ok"], "a raid may go")
-	check(not WorldMoves.raid_gate(true, WORLD, WAR, H2O, WorldRules.LAUNCH)["ok"], "a raid waits for the smoke too")
+	check(not WorldMoves.raid_gate(true, WORLD, WAR, H2O, {"block": -1, "order": "", "push": "", "mark": "", "noop": ""})["ok"], "a raid waits for the smoke too")
 
 
 func test_the_exact_calls() -> void:
@@ -136,6 +139,13 @@ func test_the_index_keeps_proven_takes_only() -> void:
 	var faa: Dictionary = p[0].duplicate()
 	faa["input"] = WorldMoves.faa_tx(WORLD, Q, 0)["data"]
 	eq(WorldClaims.take_row(faa, p[1], WORLD, VITUS), {}, "not Code")
+	# WORLD's own deploy: a creation (to null, as the node sends it) whose receipt carries eVITUS's first mint
+	var deploy: Dictionary = p[0].duplicate()
+	deploy["to"] = null
+	deploy["input"] = "0x6080"
+	var drc: Dictionary = p[1].duplicate(true)
+	drc["contractAddress"] = WORLD
+	eq(WorldClaims.take_row(deploy, drc, WORLD, VITUS), {}, "a contract creation (to null) is no take, and no error")
 	eq(WorldClaims.cell_key("0x010", "-0x0"), WorldClaims.cell_key("0x10", "0x0"), "keys are normalised")
 
 

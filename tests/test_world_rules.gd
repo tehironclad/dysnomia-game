@@ -40,6 +40,10 @@ func test_code_king_of_the_hill() -> void:
 	eq(o["result"], "taken", "an empty cell falls to a roll of 1")
 	eq(BigInt.to_int(o["cell_after"]), 200, "the cell banks your Hypobar")
 	eq([BigInt.to_int(o["vitus"]), BigInt.to_int(o["credit"])], [14, 3], "Dione VITUS and Deimos credit")
+	check(String(o["steps"][-1]).contains("VITUS to your YUE"), "as published, VITUS goes to the YUE")
+	var w := _inp(1, 200, 2, -2, 2)
+	w["mint_to"] = "your wallet"
+	check(String(WorldRules.code(w)["steps"][-1]).contains("VITUS to your wallet"), "Entropy World: to the wallet")
 	var i := _inp(199, 50, 2)
 	i["cell"] = _n(200)
 	eq(WorldRules.code(i)["result"], "held", "a roll below the cell does nothing")

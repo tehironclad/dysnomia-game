@@ -464,7 +464,8 @@ func _fill_roll() -> void:
 		var inp := {"qing_ok": true, "beat_ok": _beat_ok(), "di": _cell.x, "dj": _cell.y, "cell": cell_v,
 			"charge": _sv("charge") if _su_ok() else PackedInt64Array(), "hypobar": _sv("hypo_after") if _su_ok() else PackedInt64Array(),
 			"yeo": _bv("yeo") if _beat_ok() else PackedInt64Array(), "dione": _bv("dione") if _beat_ok() else PackedInt64Array(),
-			"deimos": _bv("deimos") if _beat_ok() else PackedInt64Array()}
+			"deimos": _bv("deimos") if _beat_ok() else PackedInt64Array(),
+			"mint_to": "your wallet" if World.flavour == WorldFlavour.ENTROPY else "your YUE (the kit's fixed copy: your wallet)"}
 		if not _su_ok():
 			_text(_roll, "Your roll is unread (—): the outcome waits for Su's simulation.", MUTED)
 		else:
@@ -493,7 +494,8 @@ func _fill_roll() -> void:
 	var an := String(d.get("asset_name", "—"))
 	var sy := String(d.get("asset_symbol", "—"))
 	_text(_roll, "%s · %s" % [WarRules.gwat_name(un, an), WarRules.gwat_symbol(sy)], GOLD)
-	_text(_roll, "One per QING per YUE, spawned from a raid's roll; drain-locked forever (nothing sent to it comes back).", MUTED)
+	_text(_roll, "One per QING per %s, spawned from a raid's roll; drain-locked forever (nothing sent to it comes back)." % (
+		"wallet" if World.flavour == WorldFlavour.ENTROPY else "YUE"), MUTED)
 	_fill_buttons()
 
 

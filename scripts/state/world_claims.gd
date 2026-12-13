@@ -33,17 +33,25 @@ static func decode_code(input: String) -> Dictionary:
 
 ## Pure: a proven take from a transaction and its receipt; {} when it is not one. A row: {tx, block, index, wallet, yue,
 ## qing, lat, lon} (lat/lon = Code's two arguments as sent, signed hex).
+## A JSON-RPC field as text: "" when it is absent OR null (a contract creation's "to" is null; String(null) is an error).
+static func _f(d: Dictionary, k: String, fallback: String = "") -> String:
+	var v = d.get(k, null)
+	return fallback if v == null else String(v)
+
+
+## A creation transaction (to null) is never a take: eWORLD's constructor mints 1 eVITUS to itself, so the index's first
+## mint log is its own deploy (2026-12-13, block 28,293,607).
 static func take_row(tx: Dictionary, receipt: Dictionary, world: String, vitus: String) -> Dictionary:
-	if String(tx.get("to", "")).to_lower() != world.to_lower() or String(receipt.get("status", "")) != "0x1":
+	if _f(tx, "to").to_lower() != world.to_lower() or _f(receipt, "status") != "0x1":
 		return {}
-	var c := decode_code(String(tx.get("input", "")))
+	var c := decode_code(_f(tx, "input"))
 	if c.is_empty():
 		return {}
 	var cap := WorldCells.capture_in(receipt, vitus)
 	if cap.is_empty():
 		return {}
-	return {"tx": String(receipt.get("transactionHash", tx.get("hash", ""))).to_lower(), "block": int(cap["block"]),
-		"index": String(receipt.get("transactionIndex", "0x0")).hex_to_int(), "wallet": String(tx.get("from", "")).to_lower(),
+	return {"tx": _f(receipt, "transactionHash", _f(tx, "hash")).to_lower(), "block": int(cap["block"]),
+		"index": _f(receipt, "transactionIndex", "0x0").hex_to_int(), "wallet": _f(tx, "from").to_lower(),
 		"yue": String(cap["yue"]), "qing": String(c["qing"]), "lat": String(c["lat"]), "lon": String(c["lon"])}
 
 

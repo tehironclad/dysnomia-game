@@ -22,7 +22,9 @@ extends RefCounted
 const BOARD_HALF := 4  ## the war table shows the 9 × 9 cells round the centre
 ## The launch-day answers (tools/world_launch_smoke.gd, LaunchSmoke), set by hand once a person has read a run, with its
 ## block. "" = not settled: order "" means Code(lon_word, lat_word), the order CoreActions.code_call has always used.
-const LAUNCH := {"block": -1, "order": "", "push": "", "mark": "", "noop": ""}
+## Set 2026-12-13 from the smoke's run against Entropy World (eWORLD 0xa2f3…aa9e, pinned in assets/data/world_launch.json),
+## from the wallet 0x18f6…3111 at Zürich QING; nothing was sent (LEARNINGS §167).
+const LAUNCH := {"block": 28293644, "order": "swapped", "push": "as-read", "mark": "high-water", "noop": "reverts"}
 
 
 static func _b(v) -> PackedInt64Array:
@@ -95,6 +97,7 @@ static func reach_on_board(yeo) -> Dictionary:
 ##   qing_ok: bool (Cause is a QING), beat_ok: bool (Beat does not panic), di, dj (offset from the centre),
 ##   charge, hypobar (your total here after the Su), yeo, dione, deimos, cell (its value now; 0 at launch).
 ## → {result: revert|no-op|taken|held, why, steps: [String], cell_after, vitus, credit}
+## inp may name where VITUS lands (`mint_to`, words): "your YUE" as published; Entropy World mints to "your wallet".
 static func code(inp: Dictionary) -> Dictionary:
 	var steps: PackedStringArray = []
 	var cell := _b(inp.get("cell", PackedInt64Array()))
@@ -131,7 +134,7 @@ static func code(inp: Dictionary) -> Dictionary:
 		out["credit"] = _b(inp.get("deimos"))
 		out["why"] = "roll %s ≥ cell %s: taken" % [_n(charge), _n(cell)]
 		steps.append("roll ≥ cell %s → the cell grows by your %s Hypobar to %s" % [_n(cell), _n(hyp), _n(out["cell_after"])])
-		steps.append("+%s VITUS to your YUE · +%s creator credit at this latitude" % [_n(out["vitus"]), _n(out["credit"])])
+		steps.append("+%s VITUS to %s · +%s creator credit at this latitude" % [_n(out["vitus"]), String(inp.get("mint_to", "your YUE")), _n(out["credit"])])
 		return out
 	out["result"] = "held"
 	out["why"] = "roll %s < cell %s: the cell holds (no revert: gas spent, Su and Beat still happened)" % [_n(charge), _n(cell)]

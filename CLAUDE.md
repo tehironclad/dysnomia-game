@@ -37,7 +37,9 @@
 - **Big integers never become floats.** Coordinates are ~240-bit int256.
 - **No JSON-RPC batches** (the public node serialises them). Use Multicall3
   `0xca11bde05977b3631167028862be2a173976ca11`.
-- **WORLD/WAR/GWAT/VITUS/H2O are not deployed.** Never hardcode guessed addresses.
+- **Maria's WORLD/WAR/GWAT/VITUS/H2O are not deployed.** Entropy World (the launch kit's copy: eWORLD/eWAR/eGWAT/eVITUS/eH2O,
+  not Maria's) is, since 2026-12-13, pinned in `assets/data/world_launch.json` and believed only as the reviewed build
+  (LEARNINGS §167). Never hardcode guessed addresses.
 - **Site API** (an optional accelerator only): `https://enterdysnomia.com` (`Contracts.DEFAULT_SITE_API`;
   `systm0.vercel.app` redirects there). `entropy-dysnomia.vercel.app` and the Supabase project are gone.
 - **Territory visuals depend only on territory state**, never on the viewer.
@@ -803,7 +805,7 @@
   LogEvent; Fuel and a fair ticket from their token's Transfer logs; a Beat leaves NO log: a receipt read here or a tx the player
   gives, `prove_beat`; a first journey from `JourneyBook`), `Session.moves`, fifteen levels past the beginning (Basilica and DO, §103). Check
   `tools/live_move_log.gd [-- --wallet=0x… --beat=0x…]`.
-- WORLD and WAR prep (Phase 14, LEARNINGS §81; NOT deployed, everything PREVIEW): `WorldRules` (pure: Code step by step,
+- WORLD and WAR prep (Phase 14, LEARNINGS §81; Entropy World LIVE since 2026-12-13, §167; Maria's own not deployed): `WorldRules` (pure: Code step by step,
   the roll = Su's Charge below your LAU's Fomalhaute, cells hold a value not an owner, the ledger + `tail`) and `WarRules`
   (Faa on the creator ladder, GWAT's checks and "<user>'s <asset> GWAT" 骨). The war table (`WarTable` + `WarBoard`, the
   World plinth's "Open the war table"): your sheet, the 9 × 9 board with your reach, the roll at a cell vs empty / a what-if
