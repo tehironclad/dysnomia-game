@@ -138,3 +138,52 @@ static func standing_line(st: Dictionary) -> String:
 		return "you hold no land yet · %d player%s do" % [int(st["of"]), "" if int(st["of"]) == 1 else "s"]
 	return "you hold %d cell%s in %d town%s · #%d of %d" % [int(st["cells"]), "" if int(st["cells"]) == 1 else "s",
 		int(st["towns"]), "" if int(st["towns"]) == 1 else "s", int(st["rank"]), int(st["of"])]
+
+
+
+# --- The land crown (WP 30.2, LEARNINGS §180) -------------------------------------------------------
+
+## Pure: each finished season's land crown: who held the most land at the season's last block (the board over every take
+## before the next season's first block; land taken in earlier seasons still counts while it is held). Seasons from the
+## first take's to the one before `head`'s. → [{season, wallet, cells, towns, seats, takes}], oldest first; a season with no
+## land held yet has no crown. Ours: nothing is awarded on chain.
+static func crowns(rows: Array, head: int, centres: Dictionary = {}) -> Array:
+	if rows.is_empty() or head < 0:
+		return []
+	var first := Season.index(int(rows[0]["block"]))
+	for r in rows:
+		first = mini(first, Season.index(int(r["block"])))
+	var out: Array = []
+	for s in range(first, Season.index(head)):
+		var end := (s + 1) * Season.SEASON_BLOCKS
+		var before := rows.filter(func(r): return int(r["block"]) < end)
+		if before.is_empty():
+			continue
+		var b := board(before, end - 1, centres)
+		var top: Dictionary = b["players"][0]
+		out.append({"season": s, "wallet": String(top["wallet"]), "cells": int(top["cells"]), "towns": int(top["towns"]),
+			"seats": int(top.get("seats", 0)), "takes": before.size()})
+	return out
+
+
+## Pure: how many land crowns a wallet wears.
+static func crowns_of(cs: Array, wallet: String) -> int:
+	var n := 0
+	for c in cs:
+		if String(c["wallet"]) == wallet.to_lower():
+			n += 1
+	return n
+
+
+## Pure: the season's closing line ("season 282 closes in 3,200 blocks (block 28,300,000): the most land then wears its crown").
+static func closing_line(head: int) -> String:
+	if head < 0:
+		return ""
+	return "season %d closes in %s blocks (block %s): who holds the most land then wears its land crown" % [Season.index(head),
+		TokenFormat.group(str(Season.blocks_left(head))), TokenFormat.group(str((Season.index(head) + 1) * Season.SEASON_BLOCKS))]
+
+
+## Pure: a crown in words ("♛ season 282 · enteh · 26 cells in 16 towns").
+static func crown_line(c: Dictionary, name: String) -> String:
+	return "♛ season %d · %s · %d cell%s in %d town%s" % [int(c["season"]), name, int(c["cells"]), "" if int(c["cells"]) == 1 else "s",
+		int(c["towns"]), "" if int(c["towns"]) == 1 else "s"]

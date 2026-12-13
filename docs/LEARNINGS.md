@@ -6155,3 +6155,20 @@ Source: entropy-ai-pulse branch `claude/world-launch-kit` (a80c520, 12 Dec 2026,
 - **Checked:** `tests/test_keep_visit.gd` (4); `boot_territory.gd -- --qing=0x9b41…7053` (card "ENTEH'S ILLINOIS COIN GWAT · VELELLA ·
   STOCK", no script errors); renders of the keep's town (its 骨 banners, polar ice at 23.6°, the seat held by enteh) and its war
   table ("A Code at cell (0, 0), simulated from your wallet at block 28,296,779: it runs").
+
+## 180. The land crown (2026-12-13, WP 30.2)
+
+- **What (ours):** when a season (100,000 blocks, `Season`) closes, whoever holds the most land at its last block wears its land
+  crown. Land taken in earlier seasons counts while it is still held. Nothing is awarded on chain. The first season with land,
+  282 (Entropy World launched at block 28,293,607), closes at block 28,300,000.
+- **`LandRush.crowns(rows, head, centres)`** (pure): for each season from the first take's to the one before `head`'s, the board
+  of every take before the next season's first block → its leader {season, wallet, cells, towns, seats, takes}; `crowns_of`,
+  `closing_line` ("season 282 closes in 3,200 blocks (block 28,300,000): who holds the most land then wears its land crown"),
+  `crown_line` ("♛ season 282 · enteh · 26 cells in 16 towns"). `LandRushRead` adds `crowns`.
+- **Shown:** the front door's THE LAND RUSH (the closing line in gold, the last crowns); the rank "Land-crowned" (`WorldLoot`,
+  `WorldLootRead.crowns`); when a season closes, `Alerts._crown_poll` (with the land poll; the last announced season in
+  `user://land_watch.cfg` "crown", the first look only remembers) → the feed (local kind "land_crown") and `land_crowned` → the
+  town's ticker, and the winner's own HUD celebrates ("YOU WEAR THE LAND CROWN", the cue "rising").
+- **Checked:** `tests/test_land_watch.gd` (the land crown: not yet closed, two seasons, land carried over, words, the rank, the
+  feed line), `tests/test_world_loot.gd` (six ranks); a front door render on the live chain ("26 cells in 16 towns · ♛ 16 seats":
+  the keep's seat counts since 30.1 gave the keep registry words).

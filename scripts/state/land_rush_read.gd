@@ -65,4 +65,5 @@ static func _read() -> Dictionary:
 			if ck != "":
 				centres[q] = ck
 	return {"ok": true, "live": true, "board": LandRush.board(rows, head, centres), "head": head,
+		"crowns": LandRush.crowns(rows, head, centres),  # WP 30.2
 		"partial": bool(ix.get("partial", false)), "error": ""}

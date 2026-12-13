@@ -339,6 +339,7 @@ func _ready() -> void:
 	actions.lattice = lattice
 	Alerts.land_events.connect(_on_land_events)  # WP 29.2: a take here flares at its cell
 	Alerts.raid_events.connect(_on_raid_events)  # WP 29.6: a struck raid here bursts from the plinth
+	Alerts.land_crowned.connect(_on_land_crowned)  # WP 30.2: a season's land crown decided
 	if bool(territory.get("keep", false)):  # WP 30.1: whose keep this is, and why nothing rises here
 		var parent := String(Registry.get_territory(String(territory.get("keep_of", ""))).get("name", ""))
 		hud.ticker(KeepBook.visit_line(territory, parent, _holder_words({"wallet": String(territory.get("creator", ""))})), Color("#e8dcc0"), 40.0)
@@ -2279,6 +2280,18 @@ func _on_raid_events(raids: Array) -> void:
 			TokenFormat.wei_to_tokens(BigInt.from_hex(String(r["h2o"])))))
 		hud.ticker(String(r.get("text", "")), Color("#7fd4ff"), 16.0)
 		Cues.play(self, "raid")
+
+
+## WP 30.2: a season closed: the land crown's winner celebrated on their own HUD, everyone else told on the ticker.
+func _on_land_crowned(c: Dictionary) -> void:
+	if not is_built or hud == null:
+		return
+	var mine := String(c["wallet"]) == String(Session.wallet).to_lower()
+	var line := LandRush.crown_line(c, "you" if mine else _holder_words({"wallet": String(c["wallet"])}))
+	if mine:
+		hud.celebrate("YOU WEAR THE LAND CROWN", "season %d · %d cells in %d towns when it closed" % [int(c["season"]), int(c["cells"]), int(c["towns"])], Color("#ffd27a"))
+		Cues.play(self, "rising")
+	hud.ticker(line, Color("#ffd27a"), 30.0)
 
 
 ## A take's taker by the chain's name ("you" for yours; "" when unknown).

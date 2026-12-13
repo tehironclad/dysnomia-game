@@ -10,19 +10,22 @@ extends RefCounted
 ## Amounts are dust (wei), so the rules read "any", not a count of tokens; land comes from the claims index (LandRush).
 ##
 ## Ranks (ours): Surveyor = VITUS in your wallet · Claimant = 3+ cells held · Landholder = land in 3+ towns ·
-## Dowser = H2O in your wallet · Keeper = a keep you spawned (WP 28.4, KeepRead). A rank whose input is unread is null ("—"),
+## Dowser = H2O in your wallet · Keeper = a keep you spawned (WP 28.4, KeepRead) · Land-crowned = the most land when a season
+## closed (WP 30.2, LandRush.crowns). A rank whose input is unread is null ("—"),
 ## never false.
 
 const CLAIMANT_CELLS := 3
 const LANDHOLDER_TOWNS := 3
-const RANKS := ["surveyor", "claimant", "landholder", "dowser", "keeper"]
-const NAMES := {"surveyor": "Surveyor", "claimant": "Claimant", "landholder": "Landholder", "dowser": "Dowser", "keeper": "Keeper"}
+const RANKS := ["surveyor", "claimant", "landholder", "dowser", "keeper", "crowned"]
+const NAMES := {"surveyor": "Surveyor", "claimant": "Claimant", "landholder": "Landholder", "dowser": "Dowser", "keeper": "Keeper",
+	"crowned": "Land-crowned"}
 const HOW := {
 	"surveyor": "VITUS in your wallet: you have taken land",
 	"claimant": "the last take on %d+ cells" % CLAIMANT_CELLS,
 	"landholder": "land in %d+ towns" % LANDHOLDER_TOWNS,
 	"dowser": "H2O in your wallet: you have struck a raid",
 	"keeper": "a keep spawned from a raid's roll (GWAT)",
+	"crowned": "the most land when a season closed (WP 30.2, the land crown)",
 }
 
 
@@ -46,6 +49,8 @@ static func _earned(id: String, f: Dictionary):
 			return null if int(f.get("towns", -1)) < 0 else int(f["towns"]) >= LANDHOLDER_TOWNS
 		"keeper":
 			return null if int(f.get("keeps", -1)) < 0 else int(f["keeps"]) > 0
+		"crowned":
+			return null if int(f.get("crowns", -1)) < 0 else int(f["crowns"]) > 0
 	return null
 
 

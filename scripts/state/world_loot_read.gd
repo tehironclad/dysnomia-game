@@ -55,7 +55,7 @@ static func _read(w: String) -> Dictionary:
 		return {}
 	var vitus := String(world_node.point("WORLD", "vitus"))
 	var h2o := String(world_node.point("WAR", "h2o"))
-	var f := {"vitus": null, "h2o": null, "cells": -1, "towns": -1, "keeps": -1, "block": -1}
+	var f := {"vitus": null, "h2o": null, "cells": -1, "towns": -1, "keeps": -1, "crowns": -1, "block": -1}
 	var calls: Array = []
 	var keys: Array = []
 	for pair in [["vitus", vitus], ["h2o", h2o]]:
@@ -78,4 +78,5 @@ static func _read(w: String) -> Dictionary:
 		var st := LandRush.standing(lr["board"], w)
 		f["cells"] = int(st["cells"])
 		f["towns"] = int(st["towns"])
+		f["crowns"] = LandRush.crowns_of(lr.get("crowns", []), w)  # WP 30.2
 	return f

@@ -1310,6 +1310,8 @@ Phase 28 gave WORLD a board; nothing moved on it that a player could feel. Ours 
 - **30.1 Visit a keep** [x] (2026-12-13, LEARNINGS §179): a keep (eGWAT's spawned QING) opens as its own town (Registry's keep
   list; Visit on the front door, Use at its bone pillars, /go back); its own land, seat and war table (a plain Su reverts there,
   a Code runs: the table simulates the Code itself). *Gives:* "I made a QING" as a place to walk into and fight over. M.
+- **30.2 The land crown** [x] (2026-12-13, LEARNINGS §180): the most land when a season closes; the countdown on the front door,
+  the crowns kept, the rank "Land-crowned", the moment in the feed and on the winner's HUD. *Gives:* a deadline. S.
 
 ## 6. Verification
 

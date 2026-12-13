@@ -1284,13 +1284,22 @@ func _refresh_rush() -> void:
 		_race_row(LandRush.town_line(ts[i], SeasonRace.short_name(String(Registry.get_territory(q).get("name", q.left(10))), 22)), q, _rush_box)
 	if Session.wallet != "":
 		_rush_box.add_child(_label(LandRush.standing_line(LandRush.standing(b, Session.wallet)), "MonoLabel", DeepFieldTheme.FS_CAPTION))
+	# WP 30.2: the land crown: this season's close, and the last crowns worn
+	var close := _label(LandRush.closing_line(int(r.get("head", -1))), "MonoLabel", DeepFieldTheme.FS_CAPTION)
+	close.add_theme_color_override("font_color", Color("#ffd27a"))
+	_rush_box.add_child(close)
+	var cs: Array = r.get("crowns", [])
+	for i in range(cs.size() - 1, maxi(-1, cs.size() - 1 - RUSH_ROWS), -1):
+		var cw := String(cs[i]["wallet"])
+		_rush_box.add_child(_label(LandRush.crown_line(cs[i], Net.names.display(cw) if Net.names != null else NetProto.short_wallet(cw)),
+			"MonoLabel", DeepFieldTheme.FS_CAPTION))
 	# WP 28.4: THE KEEPS, QINGs spawned by a raid's roll (eGWAT's own logs; MAP never hears of them), newest first; Visit = the keep
 	var kr: Dictionary = await KeepRead.read()
 	if not is_inside_tree() or not bool(kr.get("ok", false)) or (kr["keeps"] as Array).is_empty():
 		return
 	var kk := _label("THE KEEPS · %d spawned" % (kr["keeps"] as Array).size(), "MutedLabel", DeepFieldTheme.FS_CAPTION, false)
 	kk.add_theme_color_override("font_color", ActTracker.RISE_COLOR)
-	kk.tooltip_text = "QINGs spawned by a raid's roll through GWAT (one per QING per wallet), read from eGWAT's own NewQing logs and each keep's own reads (GWAT() true, Asset() = its parent). Go takes you to the parent town, where the keep stands as bone pillars by the lattice."
+	kk.tooltip_text = "QINGs spawned by a raid's roll through GWAT (one per QING per wallet), read from eGWAT's own NewQing logs and each keep's own reads (GWAT() true, Asset() = its parent). Visit takes you into the keep: WORLD land of its own (a plain Su reverts there; Code and raids run)."
 	kk.mouse_filter = Control.MOUSE_FILTER_PASS
 	_rush_box.add_child(kk)
 	var ks: Array = (kr["keeps"] as Array).duplicate()

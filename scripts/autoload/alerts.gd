@@ -32,7 +32,8 @@ signal away_changed
 signal raised(toast: Dictionary)
 signal meetings_changed
 signal raid_events(raids: Array)  ## WP 29.6: struck raids since the last look (RaidLog rows + text)
-signal land_events(evs: Array)  ## WP 29.1: new proven takes since the last look, oldest first (LandWatch events + text, off)
+signal land_events(evs: Array)
+signal land_crowned(crown: Dictionary)  ## WP 30.2: a season closed and its land crown is decided (LandRush.crowns)  ## WP 29.1: new proven takes since the last look, oldest first (LandWatch events + text, off)
 
 const WATCH_S := 30.0
 const TOTALS_S := 600.0
@@ -61,6 +62,7 @@ const LAND_S := 60.0
 const LAND_PATH := "user://land_watch.cfg"
 var _land_t := LAND_S - 15.0  # the first look ~15 s in (World watch checks first)
 var _land_reading := false
+var _crown_seen := -1  # WP 30.2: the last season whose land crown was announced (user://land_watch.cfg "crown"); -1 = never looked
 var _raid_cursor := {}  # WP 29.6: one cursor for struck raids (not per wallet: a raid takes nothing from anyone)
 var _land_cursor := {}  # wallet → {block, index} (LandWatch.cursor_of): saved per wallet, never by a tool run or a view
 
@@ -749,6 +751,7 @@ func land_poll() -> void:
 	var w := String(Session.wallet).to_lower()
 	if _land_cursor.is_empty():
 		_land_load()
+	_crown_poll(int(ix.get("scanned_to", -1)))
 	var since: Dictionary = _land_cursor.get(w, {})
 	var got := LandWatch.events(WorldClaims.rows(), since, w)
 	if not (got["cursor"] as Dictionary).is_empty():
@@ -811,6 +814,31 @@ func _raid_poll() -> void:
 	raid_events.emit(raids)
 
 
+## WP 30.2: a season closed since the last look: its land crown to the feed and `land_crowned` (the town celebrates the
+## winner's own). The first look only remembers the newest closed season.
+func _crown_poll(head: int) -> void:
+	var cs := LandRush.crowns(WorldClaims.rows(), head)
+	if cs.is_empty():
+		return
+	var newest := int(cs[-1]["season"])
+	if _crown_seen < 0:
+		_crown_seen = newest
+		if not _read_only:
+			_land_save()
+		return
+	if newest <= _crown_seen:
+		return
+	_crown_seen = newest
+	if not _read_only:
+		_land_save()
+	var c: Dictionary = cs[-1]
+	var net := get_node_or_null("/root/Net")
+	if net != null and net.get("activity") != null:
+		net.activity.add_local({"k": "land_crown", "w": String(c["wallet"]), "season": int(c["season"]), "cells": int(c["cells"]),
+			"towns": int(c["towns"]), "block": (int(c["season"]) + 1) * Season.SEASON_BLOCKS})
+	land_crowned.emit(c)
+
+
 ## A take's board offset at its QING ({di, dj}; {} when the QING is unknown or the cell is off its 9 × 9 board).
 static func land_offset(qing: String, lat: String, lon: String) -> Dictionary:
 	var t: Dictionary = Registry.get_territory(qing)
@@ -831,6 +859,7 @@ func _land_load() -> void:
 	var c := ConfigFile.new()
 	if c.load(LAND_PATH) != OK:
 		return
+	_crown_seen = int(c.get_value("crown", "season", _crown_seen))
 	var rc := String(c.get_value("raid", "cursor", ""))
 	if rc.contains(":"):
 		_raid_cursor = {"block": int(rc.get_slice(":", 0)), "index": int(rc.get_slice(":", 1))}
@@ -846,6 +875,8 @@ func _land_save() -> void:
 		var k: Dictionary = _land_cursor[w]
 		if String(w) != "" and not k.is_empty():
 			c.set_value("cursor", String(w), "%d:%d" % [int(k["block"]), int(k["index"])])
+	if _crown_seen >= 0:
+		c.set_value("crown", "season", _crown_seen)
 	if not _raid_cursor.is_empty():
 		c.set_value("raid", "cursor", "%d:%d" % [int(_raid_cursor["block"]), int(_raid_cursor["index"])])
 	c.save(LAND_PATH)

@@ -145,3 +145,22 @@ func test_the_seat_on_the_now_line() -> void:
 	eq(WorldStake.seat_goal(v66, "you", "roll", BigInt.from_int(500), "Z"), {}, "yours already")
 	eq(WorldStake.seat_goal(null, "", "roll", BigInt.from_int(500), "Z"), {}, "unread: no goal")
 	eq(WorldStake.seat_goal(zero, "", "none", BigInt.from_int(0), "Z"), {}, "no roll: no goal")
+
+
+func test_the_land_crown() -> void:
+	const S0 := 28200000  # season 282
+	var rows := [_take(B, Q, "0x1", "0x0", S0 + 10), _take(B, Q, "0x2", "0x0", S0 + 11), _take(ME, Q2, "0x0", "0x0", S0 + 50),
+		_take(ME, Q, "0x1", "0x0", S0 + 100000 + 5),  # season 283: ME retakes one of B's
+		_take(ME, Q, "0x3", "0x0", S0 + 100000 + 6)]
+	eq(LandRush.crowns(rows, S0 + 99999), [], "season 282 has not closed yet")
+	var cs := LandRush.crowns(rows, S0 + 200000 + 1)
+	eq(cs.map(func(c): return [c["season"], c["wallet"], c["cells"], c["towns"]]), [[282, B, 2, 1], [283, ME, 3, 2]],
+		"each closed season: the most land held at its last block (land from earlier seasons still counts while held)")
+	eq(LandRush.crowns_of(cs, ME.to_upper().replace("0X", "0x")), 1)
+	eq(LandRush.crown_line(cs[0], "bear"), "♛ season 282 · bear · 2 cells in 1 town")
+	eq(LandRush.closing_line(28296800), "season 282 closes in 3,200 blocks (block 28,300,000): who holds the most land then wears its land crown")
+	eq(WorldLoot.ranks({"crowns": 1}).filter(func(r): return r["id"] == "crowned")[0]["earned"], true)
+	eq(WorldLoot.ranks({}).filter(func(r): return r["id"] == "crowned")[0]["earned"], null, "unread: —, never false")
+	var ctx := {"me": ME, "name": func(w, _c): return "bear", "place": func(_q): return "Q"}
+	eq(NetEvents.format({"k": "land_crown", "w": B, "season": 282, "cells": 26, "towns": 16, "block": 28300000}, ctx),
+		"♛ bear wears season 282's land crown: 26 cells in 16 towns when it closed at block 28,300,000")

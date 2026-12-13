@@ -845,6 +845,8 @@
   (`--raid-geyser`); `WorldStake.seat_goal` on the NOW line.
   Keeps as places (WP 30.1, §179): `Registry.add_keep`/`is_keep` (from `KeepRead`; `get_territory` falls back, lists stay MAP's);
   at a keep a plain Su reverts but Code and raids run (`KeepBook.SU_REVERTS`, the war table's `_sim_keep_code`); `/go back`.
+  The land crown (WP 30.2, §180): `LandRush.crowns` (the most land when each season closed), `closing_line`; `Alerts._crown_poll` →
+  feed "land_crown" + `land_crowned`; rank "Land-crowned".
   14.6: `WorldLattice` stands pillars for cells WORLD holds (read with no YUE: territory state) and GWAT bone keeps; the
   siege (`Siege`, `SiegePanel`; `NetParty.C_PARTY_TURN` 64, feature "siege": tx hashes only, each turn proven by this
   machine's read of the tx + receipt). Shots `--view=lattice --world-board`, `--open=war --siege=2`.
