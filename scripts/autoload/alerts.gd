@@ -32,8 +32,8 @@ signal away_changed
 signal raised(toast: Dictionary)
 signal meetings_changed
 signal raid_events(raids: Array)  ## WP 29.6: struck raids since the last look (RaidLog rows + text)
-signal land_events(evs: Array)
-signal land_crowned(crown: Dictionary)  ## WP 30.2: a season closed and its land crown is decided (LandRush.crowns)  ## WP 29.1: new proven takes since the last look, oldest first (LandWatch events + text, off)
+signal land_events(evs: Array)  ## WP 29.1: new proven takes since the last look, oldest first (LandWatch events + text, off)
+signal land_crowned(crown: Dictionary)  ## WP 30.2: a season closed and its land crown is decided (LandRush.crowns)
 
 const WATCH_S := 30.0
 const TOTALS_S := 600.0
@@ -751,6 +751,11 @@ func land_poll() -> void:
 	var w := String(Session.wallet).to_lower()
 	if _land_cursor.is_empty():
 		_land_load()
+	if bool(ix.get("partial", false)):
+		# WP 30.4: the index is still catching up (it reads oldest first): nothing is news, and no crown is named, until it
+		# has read every take; the next pass comes in a few seconds instead of a minute
+		_land_t = LAND_S - 4.0
+		return
 	_crown_poll(int(ix.get("scanned_to", -1)))
 	var since: Dictionary = _land_cursor.get(w, {})
 	var got := LandWatch.events(WorldClaims.rows(), since, w)
@@ -791,8 +796,8 @@ func _raid_poll() -> void:
 	if war == "" or h2o == "":
 		return
 	var ix: Dictionary = await RaidLog.refresh(war, h2o, World.deployed_block())
-	if not bool(ix.get("ok", false)):
-		return
+	if not bool(ix.get("ok", false)) or bool(ix.get("partial", false)):
+		return  # WP 30.4: a partial index announces nothing (the next land pass reads on)
 	if _land_cursor.is_empty():
 		_land_load()
 	var got := RaidLog.since(RaidLog.rows(), _raid_cursor)

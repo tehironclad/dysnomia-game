@@ -6188,3 +6188,19 @@ Source: entropy-ai-pulse branch `claude/world-launch-kit` (a80c520, 12 Dec 2026,
   your roll at block 28,296,952: 14 → dry: it must be above the mark". The war table reads the aimed place's mark, your simulated
   roll and the record holder (`_read_raid`, again on ›); the generic raid sentence folds away when the record shows.
 - **Checked:** `tests/test_raid_log.gd` (raid records); a render of the war table at Illinois Coin QING from the owner's wallet.
+
+## 182. The indexes kept, and never read half-way (2026-12-13, WP 30.4)
+
+- **What happened:** a second player ("⽍", wallet `0xde4f…1f69`) made about 250 takes at Zürich QING in the last blocks of
+  season 282 (their LAU `0xd83e…81b6`): at block 28,300,143 the index held 279 takes and 189 cells, they held 167 cells there
+  (and its seat) and won the season's land crown; the owner's land fell from 26 cells to 22 (15 seats to 14).
+- **The bug it showed:** `WorldClaims` reads at most `MAX_TX_READS` (120) transactions a pass, oldest first, and started from
+  nothing on every launch. A fresh game needed three passes to read 279 takes, and meanwhile the land watch would have
+  announced old takes as news, and `LandRush.crowns` would have named a season's winner from a partial read.
+- **The fixes:** `IndexCache` keeps each index on disk (`user://cache/index/world_claims.json`, `raid_log.json`: version, the
+  contracts' key, scanned_to, rows, pending; another key or version is ignored, never merged; JSON's floats made ints again).
+  Measured: a cold read of all 279 takes took 143 s; the next launch 11 s with the same board. While an index is partial,
+  `Alerts.land_poll` and `_raid_poll` announce nothing and name no crown, and the next pass comes in ~4 s;
+  `LandRushRead` returns no crowns from a partial read and reads a partial board again in ~10 s.
+- **Checked:** `tests/test_index_cache.gd` (2); two timed runs of `tools/live_world_goal.gd`, which now reads the whole index
+  before printing and prints the closed seasons' crowns.

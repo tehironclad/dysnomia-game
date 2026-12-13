@@ -112,6 +112,13 @@ static func _refresh(war: String, h2o: String, from_block: int) -> Dictionary:
 		_rows = {}
 		_pending = []
 		_scanned_to = maxi(WorldClaims.FROM_BLOCK, from_block) - 1
+		var kept := IndexCache.load_for("raid_log", k)  # WP 30.4: what an earlier launch read
+		if not kept.is_empty() and int(kept["scanned_to"]) >= _scanned_to:
+			_rows = kept["rows"]
+			_pending = kept["pending"]
+			_scanned_to = int(kept["scanned_to"])
+	var was_to := _scanned_to
+	var was_n := _rows.size()
 	var head: int = await Chain.refresh_head()
 	if head < 0:
 		return {"ok": false, "why": "chain head unavailable"}
@@ -134,6 +141,8 @@ static func _refresh(war: String, h2o: String, from_block: int) -> Dictionary:
 			break
 		_pending.pop_front()
 		_rows[h] = raid_rows(t["result"], rc["result"], war, h2o)
+	if _scanned_to != was_to or _rows.size() != was_n:
+		IndexCache.save("raid_log", _key, _scanned_to, _rows, _pending)
 	return {"ok": true, "scanned_to": _scanned_to, "partial": not _pending.is_empty(), "why": ""}
 
 

@@ -191,6 +191,13 @@ static func _refresh(world: String, vitus: String, from_block: int) -> Dictionar
 		_rows = {}
 		_pending = []
 		_scanned_to = maxi(FROM_BLOCK, from_block) - 1  # WP 14.7: a pinned Entropy World starts at its own creation block
+		var kept := IndexCache.load_for("world_claims", k)  # WP 30.4: what an earlier launch read
+		if not kept.is_empty() and int(kept["scanned_to"]) >= _scanned_to:
+			_rows = kept["rows"]
+			_pending = kept["pending"]
+			_scanned_to = int(kept["scanned_to"])
+	var was_to := _scanned_to
+	var was_n := _rows.size()
 	var head: int = await Chain.refresh_head()
 	if head < 0:
 		return {"ok": false, "why": "chain head unavailable"}
@@ -213,4 +220,6 @@ static func _refresh(world: String, vitus: String, from_block: int) -> Dictionar
 			break  # read again next time, in order
 		_pending.pop_front()
 		_rows[h] = take_rows(t["result"], rc["result"], world, vitus)
+	if _scanned_to != was_to or _rows.size() != was_n:
+		IndexCache.save("world_claims", _key, _scanned_to, _rows, _pending)
 	return {"ok": true, "head": head, "scanned_to": _scanned_to, "partial": not _pending.is_empty(), "takes": rows().size(), "why": ""}

@@ -1314,6 +1314,9 @@ Phase 28 gave WORLD a board; nothing moved on it that a player could feel. Ours 
   the crowns kept, the rank "Land-crowned", the moment in the feed and on the winner's HUD. *Gives:* a deadline. S.
 - **30.3 Raid records** [x] (2026-12-13, LEARNINGS §181): each ladder place's mark (eWAR.Taan), who set it (the latest strike) and
   your roll this block (Faa simulated) on the war table: strike or dry before you pay gas. *Gives:* a record to beat. S.
+- **30.4 The indexes kept, never read half-way** [x] (2026-12-13, LEARNINGS §182): the claims and raid indexes on disk between
+  launches (143 s → 11 s at 279 takes); no news and no crown from a partial read. *Gives:* a board and alerts that are right
+  from the first minute. S.
 
 ## 6. Verification
 

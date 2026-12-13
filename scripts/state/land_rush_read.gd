@@ -39,6 +39,8 @@ static func read() -> Dictionary:
 	_cache = r
 	# "Not live" is never kept: World watch may not have checked yet (the front door asks at once); a live read is kept CACHE_S.
 	_at = Time.get_ticks_msec() / 1000.0 if bool(r.get("live", false)) else -1.0e9
+	if bool(r.get("partial", false)):
+		_at -= CACHE_S - 10.0  # WP 30.4: a partial board is read again in ~10 s, not 120
 	return r
 
 
@@ -65,5 +67,5 @@ static func _read() -> Dictionary:
 			if ck != "":
 				centres[q] = ck
 	return {"ok": true, "live": true, "board": LandRush.board(rows, head, centres), "head": head,
-		"crowns": LandRush.crowns(rows, head, centres),  # WP 30.2
+		"crowns": LandRush.crowns(rows, head, centres) if not bool(ix.get("partial", false)) else [],  # WP 30.2; 30.4: never from a partial read
 		"partial": bool(ix.get("partial", false)), "error": ""}

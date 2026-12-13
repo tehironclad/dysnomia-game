@@ -849,6 +849,7 @@
   feed "land_crown" + `land_crowned`; rank "Land-crowned".
   Raid records (WP 30.3, §181): eWAR's `Taan(QING, place)` = the mark; `Faa` simulated from the wallet = your roll this block;
   `RaidLog.holder`/`verdict`/`record_line` on the war table (strike only ABOVE the mark).
+  `IndexCache` (WP 30.4, §182): the claims and raid indexes kept in `user://cache/index/`; a partial index announces nothing and names no crown.
   14.6: `WorldLattice` stands pillars for cells WORLD holds (read with no YUE: territory state) and GWAT bone keeps; the
   siege (`Siege`, `SiegePanel`; `NetParty.C_PARTY_TURN` 64, feature "siege": tx hashes only, each turn proven by this
   machine's read of the tx + receipt). Shots `--view=lattice --world-board`, `--open=war --siege=2`.

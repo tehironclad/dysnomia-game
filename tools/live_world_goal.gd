@@ -31,6 +31,12 @@ func _run() -> void:
 		return
 	print(world.headline())
 	var LR = load("res://scripts/state/land_rush.gd")
+	# Read the whole claims index first (each refresh reads at most MAX_TX_READS transactions)
+	var WCx = load("res://scripts/state/world_claims.gd")
+	for i in 40:
+		var ixr: Dictionary = await WCx.refresh(String(world.address_of("WORLD")), String(world.point("WORLD", "vitus")), int(world.deployed_block()))
+		if not bool(ixr.get("ok", false)) or not bool(ixr.get("partial", false)):
+			break
 	var lr: Dictionary = await load("res://scripts/state/land_rush_read.gd").read()
 	if not bool(lr.get("ok", false)):
 		print("land rush: — (%s)" % String(lr.get("error", "")))
@@ -42,6 +48,9 @@ func _run() -> void:
 			print("  " + LR.player_line(i + 1, b["players"][i], String(b["players"][i]["wallet"])))
 		for t in b["towns"]:
 			print("  " + LR.town_line(t, String(t["qing"])) + " · most: " + String(t["top"]))
+		print(LR.closing_line(int(lr["head"])))  # WP 30.2: the land crowns of closed seasons
+		for c in lr.get("crowns", []):
+			print("  " + LR.crown_line(c, String(c["wallet"])) + " · %d seats · %d takes before it closed" % [int(c["seats"]), int(c["takes"])])
 		# WP 29.1: the land watch, as if this wallet had last looked before the first take (every take is news)
 		var LW = load("res://scripts/state/land_watch.gd")
 		var WC = load("res://scripts/state/world_claims.gd")
