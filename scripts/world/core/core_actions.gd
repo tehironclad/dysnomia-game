@@ -432,6 +432,16 @@ static func code_call(q: Dictionary) -> Dictionary:
 		"data": Abi.encode_call("Code(int256,int256,address)", [w0, w1, addr])}
 
 
+## A long decimal shortened for a panel line: its first and last digits and how many there are (the exact value rides in the
+## call itself; never rounded, never a float).
+static func _short_dec(d: String) -> String:
+	var neg := d.begins_with("-")
+	var m := d.trim_prefix("-")
+	if m.length() <= 16:
+		return d
+	return "%s%s…%s (%d digits)" % ["−" if neg else "", m.left(6), m.right(4), m.length()]
+
+
 static func _signed_dec(h: String) -> String:
 	var neg := h.begins_with("-")
 	return ("-" if neg else "") + BigInt.to_decimal(BigInt.from_hex(h.trim_prefix("-")))
@@ -457,10 +467,11 @@ func open_world() -> void:
 	lines.append("")
 	var cc := code_call(territory)
 	lines.append("Centre cell (this territory's Compliment words, int256):")
-	lines.append("  word0 %s" % _signed_dec(cc["word0"]))
-	lines.append("  word1 %s" % _signed_dec(cc["word1"]))
-	lines.append("The exact call: Code(int256,int256,address) %s…" % String(cc["data"]).left(10))
-	lines.append("  (argument order to confirm on the first real Code by simulating both)")
+	lines.append("  word0 %s · word1 %s" % [_short_dec(_signed_dec(cc["word0"])), _short_dec(_signed_dec(cc["word1"]))])
+	var order := String(WorldRules.LAUNCH.get("order", ""))
+	lines.append("The exact call: Code(int256,int256,address) %s… · %s" % [String(cc["data"]).left(10),
+		("argument order %s, confirmed by the launch smoke at block %s" % [order, TokenFormat.group(str(int(WorldRules.LAUNCH["block"])))])
+		if order != "" else "argument order to confirm on the first real Code by simulating both"])
 	action.set_body("\n".join(lines) + "\n\nReading your Beat and Su here…")
 	var g := WorldMoves.gate(World.is_live(), World.address_of("WORLD"), WorldRules.LAUNCH)
 	action.set_primary("Open the war table", true, open_war)
