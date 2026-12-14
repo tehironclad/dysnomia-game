@@ -62,6 +62,7 @@ var _scene := String(ProjectSettings.get_setting("application/run/main_scene", "
 var _qing := ""
 var _cross := ""  ## --cross-from=n|e|s|w: arrive as if across that border of the neighbour (lands at the Core's ring road; no --view)
 var _frames := 90
+var _sides := false  # --sides: wait for the holders' sides (WP 32.1) to be read and drawn on the lattice before the shot
 var _quality := -1
 var _warp := ""
 var _session := ""
@@ -157,6 +158,8 @@ func _initialize() -> void:
 			_qing = a.substr(7)
 		elif a.begins_with("--cross-from="):
 			_cross = a.substr(13)
+		elif a == "--sides":
+			_sides = true
 		elif a.begins_with("--frames="):
 			_frames = int(a.substr(9))
 		elif a.begins_with("--session="):
@@ -485,6 +488,13 @@ func _run() -> void:
 			lat.painted = plan
 			lat.redraw_tiles()
 			print("[shot] painted %d cells (PREVIEW: nothing sent)" % plan.size())
+	if _sides:
+		var until := Time.get_ticks_msec() + 120000  # the lattice, its board read, then the holders' sides (SideRead, ~5 s)
+		while Time.get_ticks_msec() < until:
+			if current_scene and current_scene.get("lattice") != null and not (current_scene.lattice.war as Dictionary).is_empty():
+				break
+			await process_frame
+		print("[shot] sides: %s" % ("read" if current_scene and current_scene.get("lattice") != null and not (current_scene.lattice.war as Dictionary).is_empty() else "not read"))
 	if _raid_geyser and current_scene and current_scene.get("lattice"):
 		current_scene.lattice.geyser("PREVIEW\n" + load("res://scripts/world/core/world_lattice.gd").geyser_words("bear", 1, "0.45"))
 	if _land_flare != "" and current_scene and current_scene.get("lattice"):

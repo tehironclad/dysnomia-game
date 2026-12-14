@@ -855,6 +855,11 @@
   Phase 31 (the land is the game, §184–185): `LandTiles` (the board as plaza tiles in holders' `hue_of` colours; your paint and
   hover are overlays), `LandPaint` (pure: why_not/add/prune/prompt) + `territory_v2._paint_step`/`_claim_painted` (E paints, walk
   paints, E claims via `ClaimRun.send`, Esc clears). Shot `--qing=0x… --session=0x… --paint=N [--view=lattice]`.
+  Phase 32 (Raven against Eagle, LEARNINGS §186): `SideWar` (pure: each held cell for its holder's side = `Moiety.of_bars` over every
+  QING; towns, seats, the call, `to_swing`, side crowns at a season's last block) + `SideRead` (Yan → Bar at every QING and keep,
+  cached with blocks in `user://cache/index/sides.json`); tiles, pillars, the seat and the corner standards in `LandTiles.SIDE`;
+  `SideWarBar` on the front door; THE WAR at the war table; the NOW line's `goal_note`; feed `side_crown`. Check `tools/live_sides.gd`;
+  shots `--qing=0x… --view=sides|lattice --sides`.
   14.6: `WorldLattice` stands pillars for cells WORLD holds (read with no YUE: territory state) and GWAT bone keeps; the
   siege (`Siege`, `SiegePanel`; `NetParty.C_PARTY_TURN` 64, feature "siege": tx hashes only, each turn proven by this
   machine's read of the tx + receipt). Shots `--view=lattice --world-board`, `--open=war --siege=2`.

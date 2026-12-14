@@ -1245,6 +1245,42 @@ func _show_race(r: Dictionary, reading: bool) -> void:
 		_race_row("last season: %s +%s" % [String(w["name"]), TokenFormat.group(BigInt.to_decimal(w["gained"]))], String(w["address"]))
 
 
+## WP 32.1: RAVEN AGAINST EAGLE: every held cell for its holder's side (SideRead: their own bars over every QING), as a
+## tug of war, the call, this season's close and your side. "—" until the sides are read.
+func _fill_war(box: VBoxContainer) -> void:
+	var r: Dictionary = await SideRead.read()
+	if not is_instance_valid(box) or not is_inside_tree():
+		return
+	var head := _label("RAVEN AGAINST EAGLE", "MutedLabel", DeepFieldTheme.FS_CAPTION, false)
+	head.add_theme_color_override("font_color", Color("#ffd27a"))
+	head.tooltip_text = ("Every held cell counts for its holder's side: ■ Raven if their Hypobar (Motivation) leads over all " +
+		"their bars, ◆ Eagle if their Epibar (Skill) does. A Su adds the town's Ω to your Hypobar and your LAU's Fornax share " +
+		"to your Epibar, so where you Su and what your LAU holds choose your side. The side holding the most land when a " +
+		"season closes wears its crown. From Maria's moieties: the two sides; ours: the war. Nothing is awarded on chain.")
+	head.mouse_filter = Control.MOUSE_FILTER_PASS
+	box.add_child(head)
+	if not bool(r.get("ok", false)):
+		box.add_child(_label("— (%s)" % String(r.get("error", "the sides could not be read")), "MonoLabel", DeepFieldTheme.FS_CAPTION))
+		return
+	var t: Dictionary = r["tally"]
+	var bar := SideWarBar.new()
+	bar.set_tally(t)
+	box.add_child(bar)
+	box.add_child(_label(SideWar.call_line(t) + " · sides read at block %s" % TokenFormat.group(str(int(r.get("block", -1)))),
+		"MonoLabel", DeepFieldTheme.FS_CAPTION))
+	if Session.wallet != "":
+		var mine = SideRead.side_known(Session.wallet)
+		if mine.is_empty() and not Session.bars.is_empty():
+			mine = Moiety.of_bars(Session.bars, Session.bars_block)
+		var you := _label(SideWar.you_line(t, mine if mine is Dictionary and not mine.is_empty() else null), "MonoLabel", DeepFieldTheme.FS_CAPTION)
+		you.tooltip_text = SideWar.how_sides_work(String(mine.get("side", "")) if mine is Dictionary else "")
+		you.mouse_filter = Control.MOUSE_FILTER_PASS
+		box.add_child(you)
+	var cs: Array = r.get("crowns", [])
+	if not cs.is_empty():
+		box.add_child(_label(SideWar.crown_line(cs[cs.size() - 1]), "MonoLabel", DeepFieldTheme.FS_CAPTION))
+
+
 ## WP 28.1: THE LAND RUSH: who holds WORLD's land, from the chain's own claims index (the last proven take per cell, all
 ## QINGs), this season's takes, and your place; a town's Go warps there. Hidden while WORLD is not live; "—" on a failed read.
 func _refresh_rush() -> void:
@@ -1270,6 +1306,10 @@ func _refresh_rush() -> void:
 	if not bool(r.get("ok", false)):
 		_rush_box.add_child(_label("— (%s)" % String(r.get("error", "the claims could not be read")), "MonoLabel", DeepFieldTheme.FS_CAPTION))
 		return
+	var war_box := VBoxContainer.new()  # WP 32.1: Raven against Eagle, filled when the holders' sides are read
+	war_box.add_theme_constant_override("separation", 2)
+	_rush_box.add_child(war_box)
+	_fill_war(war_box)
 	var b: Dictionary = r["board"]
 	_rush_box.add_child(_label(LandRush.season_line(b) + (" (more to read)" if bool(r.get("partial", false)) else ""), "MonoLabel",
 		DeepFieldTheme.FS_CAPTION))

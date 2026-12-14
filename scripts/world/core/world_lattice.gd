@@ -56,6 +56,11 @@ var hover = null           ## WP 31.2: the cell under your feet (Vector2i) or nu
 var _seat: Node3D          ## WP 29.4: the crown over the Heart (the centre cell, the town's seat)
 var _seat_label: Label3D
 var _seat_mat: StandardMaterial3D
+var sides: Dictionary = {}       ## WP 32.1: holder wallet → "raven" | "eagle" (SideRead; their bars: territory state)
+var town_war: Dictionary = {}    ## WP 32.1: this town's row of SideWar.tally ({} none or unread)
+var war: Dictionary = {}         ## WP 32.1: the whole moon's SideWar.tally ({} unread)
+var _standards: Node3D           ## WP 32.1: the town's side, on banners at the board's four corners
+var _pillar_rows: Array = []     ## WP 32.1: the pillars as last stood (`pillars`), for their side colours
 
 
 func build(tint: Color) -> void:
@@ -118,7 +123,12 @@ func build(tint: Color) -> void:
 	_range_label.modulate = DeepFieldTheme.ICE
 	_range_label.visible = false
 	add_child(_range_label)
-	var pillar_mat := _glow_mat(GOLD, 1.4)
+	# WP 32.1: each pillar wears its holder's side (an instance colour: ruby ◆ Eagle, platinum ■ Raven), gold when no side
+	# is read; unshaded, so the colour IS its brightness and the glow comes from the screen's bloom
+	var pillar_mat := StandardMaterial3D.new()
+	pillar_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	pillar_mat.vertex_color_use_as_albedo = true
+	pillar_mat.albedo_color = Color.WHITE
 	# WP 31.2: players now walk among the pillars (painting the tiles): a pillar near the camera fades out instead of
 	# filling the view with glare
 	pillar_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
@@ -126,11 +136,13 @@ func build(tint: Color) -> void:
 	pillar_mat.distance_fade_min_distance = 2.0
 	pillar_mat.distance_fade_max_distance = 9.0
 	_pillars = _multi("CellPillars", _rod_mesh(), pillar_mat)
+	_pillars.multimesh.use_colors = true
 	_rings = _multi("CellTakes", _ring_mesh(), _glow_mat(GOLD, 3.0))
 	_keeps = Node3D.new()
 	_keeps.name = "GwatKeeps"
 	add_child(_keeps)
 	_build_seat()
+	_build_standards()
 	land_tiles = LandTiles.new()
 	land_tiles.name = "LandTiles"
 	add_child(land_tiles)
@@ -286,6 +298,49 @@ func refresh() -> void:
 		plinth_label.text = "WORLD\nLIVE · %d cells held\nread at block %s" % [pillars(c.cells, c.captures).size(), TokenFormat.group(str(c.block))]
 		if not c.hill.is_empty():  # WP 6.3: the last take on the most cells (WorldClaims, the chain's own index)
 			plinth_label.text += "\nhill: %s · %d" % [NetProto.short_wallet(String(c.hill[0]["wallet"])), int(c.hill[0]["cells"])]
+		read_sides()
+
+
+## WP 32.1: the holders' sides (SideRead), then the tiles, the seat and the standards in their colours. A failed read leaves
+## the last sides drawn (each with its block); none read = holders' own hues and no standards.
+func read_sides() -> void:
+	var r: Dictionary = await SideRead.read()
+	if not is_instance_valid(self) or preview or not bool(r.get("ok", false)):
+		return
+	show_sides(r)
+
+
+## Shows a SideRead result (or a PREVIEW one): sides of holders, this town's row and the whole war.
+func show_sides(r: Dictionary) -> void:
+	sides = {}
+	for w in r.get("sides", {}):
+		var sd = r["sides"][w]
+		if sd is Dictionary and String(sd.get("side", "")) != "":
+			sides[String(w)] = String(sd["side"])
+	war = r.get("tally", {})
+	town_war = war.get("towns", {}).get(String(territory.get("address", "")).to_lower(), {})
+	redraw_tiles()
+	show_seat(cells)
+	_show_standards()
+	_colour_pillars()
+
+
+## Pure: a pillar's colour: its holder's side when read, else gold.
+static func pillar_colour(holder: String, side_by: Dictionary) -> Color:
+	var sd := String(side_by.get(holder.to_lower(), "")) if holder != "" else ""
+	return LandTiles.SIDE[sd] if LandTiles.SIDE.has(sd) else GOLD
+
+
+func _colour_pillars() -> void:
+	var mm := _pillars.multimesh
+	if mm.instance_count != _pillar_rows.size():
+		return
+	for i in _pillar_rows.size():
+		var p: Dictionary = _pillar_rows[i]
+		var w := ""
+		if cells != null:
+			w = String(cells.captures.get(WorldCells.key(int(p["di"]), int(p["dj"])), {}).get("wallet", ""))
+		mm.set_instance_color(i, pillar_colour(w, sides))
 
 
 ## Stands the pillars of a board (null = none) and the keeps.
@@ -301,6 +356,8 @@ func show_board(c: WorldCells, keep_list: Array) -> void:
 		var p: Dictionary = ps[i]
 		var at := cell_pos(p["di"], p["dj"]) + Vector3(0, float(p["base"]), 0)
 		mm.set_instance_transform(i, Transform3D(Basis.from_scale(Vector3(1, p["h"], 1)), at + Vector3(0, p["h"] * 0.5, 0)))
+	_pillar_rows = ps
+	_colour_pillars()
 	for i in taken.size():
 		var p: Dictionary = taken[i]
 		rm.set_instance_transform(i, Transform3D(Basis(), cell_pos(p["di"], p["dj"]) + Vector3(0, float(p["base"]) + 0.05, 0)))
@@ -581,6 +638,14 @@ func show_seat(c: WorldCells) -> void:
 	_seat_label.text = seat_words(String(territory.get("name", "this town")), cap, holder, banked)
 	_seat_mat.emission_energy_multiplier = 0.9 if not cap.is_empty() else 0.3
 	_seat_label.modulate = GOLD if not cap.is_empty() else Color(GOLD, 0.7)
+	# WP 32.1: a seat held by a side wears its colour
+	var sd := String(sides.get(w, ""))
+	var col: Color = LandTiles.SIDE[sd] if LandTiles.SIDE.has(sd) else GOLD
+	_seat_mat.emission = col
+	_seat_mat.albedo_color = col * 0.4
+	if LandTiles.SIDE.has(sd):
+		_seat_label.modulate = col.lightened(0.35)
+		_seat_label.text += "\nfor %s %s" % [Moiety.GLYPH[sd], Moiety.TITLE[sd].to_upper()]
 	_seat.visible = true
 
 
@@ -660,7 +725,7 @@ func redraw_tiles() -> void:
 	if cells == null or not cells.ok:
 		land_tiles.draw_tiles([])
 		return
-	land_tiles.draw_tiles(LandTiles.tiles(cells.cells, cells.captures, painted, hover))
+	land_tiles.draw_tiles(LandTiles.tiles(cells.cells, cells.captures, painted, hover, sides))
 
 
 ## WP 31.2: the board cell under a lattice-local point (Vector2i), or null off the board. Pure on the lattice's geometry.
@@ -670,3 +735,137 @@ static func cell_at(local: Vector3):
 	if absi(di) > WorldRules.BOARD_HALF or absi(dj) > WorldRules.BOARD_HALF:
 		return null
 	return Vector2i(di, dj)
+
+
+# --- Raven against Eagle (WP 32.1, LEARNINGS §186) -------------------------------------------------
+
+const STANDARD_AT := EXTENT - 1.5  ## the standards stand on the board's corner cells (inside the plaza, clear of buildings)
+const STANDARD_H := 9.0
+
+## Four standards, one at each corner of the board: a pole and a hanging banner with the side's glyph. Hidden until a town's
+## side is read; a contested town flies both sides' colours, corner by corner.
+func _build_standards() -> void:
+	_standards = Node3D.new()
+	_standards.name = "SideStandards"
+	_standards.visible = false
+	add_child(_standards)
+	var pole_mat := StandardMaterial3D.new()
+	pole_mat.albedo_color = Color(0.05, 0.055, 0.07)
+	pole_mat.metallic = 0.8
+	pole_mat.roughness = 0.3
+	var i := 0
+	for c in [Vector2(-1, -1), Vector2(1, -1), Vector2(1, 1), Vector2(-1, 1)]:
+		var root := Node3D.new()
+		root.name = "Standard%d" % i
+		root.position = Vector3(c.x * STANDARD_AT, 0.0, c.y * STANDARD_AT)
+		root.rotation.y = atan2(-c.x, -c.y)  # the banner faces the Heart
+		_standards.add_child(root)
+		var pole := MeshInstance3D.new()
+		var cm := CylinderMesh.new()
+		cm.top_radius = 0.07
+		cm.bottom_radius = 0.1
+		cm.height = STANDARD_H
+		pole.mesh = cm
+		pole.material_override = pole_mat
+		pole.position.y = STANDARD_H * 0.5
+		root.add_child(pole)
+		Solid.cylinder(root, 0.12, STANDARD_H, Vector3.ZERO)
+		var bar := MeshInstance3D.new()
+		var bx := BoxMesh.new()
+		bx.size = Vector3(2.6, 0.08, 0.08)
+		bar.mesh = bx
+		bar.material_override = pole_mat
+		bar.position = Vector3(1.3, STANDARD_H - 0.15, 0.0)
+		root.add_child(bar)
+		var hang := Node3D.new()  # the banner swings from the crossbar, beside the pole
+		hang.name = "Hang"
+		hang.position = Vector3(1.4, STANDARD_H - 0.2, 0.0)
+		root.add_child(hang)
+		var cloth := MeshInstance3D.new()
+		cloth.name = "Cloth"
+		var q := QuadMesh.new()
+		q.size = Vector2(2.3, 4.2)
+		cloth.mesh = q
+		var m := StandardMaterial3D.new()
+		m.cull_mode = BaseMaterial3D.CULL_DISABLED
+		m.albedo_color = Color(0.1, 0.1, 0.12)
+		m.emission_enabled = true
+		m.emission_energy_multiplier = 0.55
+		m.roughness = 0.9
+		cloth.material_override = m
+		cloth.position.y = -2.1
+		cloth.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		hang.add_child(cloth)
+		var ink := StandardMaterial3D.new()  # the side's mark, drawn as a shape (◆ is missing from the mono font)
+		ink.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		ink.albedo_color = Color(0.03, 0.03, 0.05)
+		ink.cull_mode = BaseMaterial3D.CULL_DISABLED
+		var mark := MeshInstance3D.new()
+		mark.name = "Mark"
+		var mq := QuadMesh.new()
+		mq.size = Vector2(1.15, 1.15)
+		mark.mesh = mq
+		mark.material_override = ink
+		mark.position = Vector3(0, -1.55, 0.03)
+		mark.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		hang.add_child(mark)
+		var mark_b := mark.duplicate()
+		mark_b.name = "MarkB"
+		mark_b.position.z = -0.03
+		hang.add_child(mark_b)
+		for back in [false, true]:  # the words on both faces of the cloth
+			var word := Label3D.new()
+			word.name = "Word" + ("B" if back else "")
+			word.font = DeepFieldTheme.mono_font()
+			word.font_size = 40
+			word.pixel_size = 0.01
+			word.position = Vector3(0, -3.2, -0.03 if back else 0.03)
+			word.rotation.y = PI if back else 0.0
+			word.outline_size = 0
+			word.modulate = Color(0.03, 0.03, 0.05)
+			hang.add_child(word)
+		var tw := hang.create_tween().set_loops()  # a slow sway, out of step corner by corner
+		tw.tween_property(hang, "rotation:x", 0.06, 2.6 + i * 0.37).set_trans(Tween.TRANS_SINE)
+		tw.tween_property(hang, "rotation:x", -0.04, 2.6 + i * 0.37).set_trans(Tween.TRANS_SINE)
+		i += 1
+
+
+## Pure: the four standards' sides for a town's row: all its side's when it leans, both sides' corner by corner when contested
+## (by cells held), none ([]) when no land is held or nothing is read.
+static func standard_sides(tw: Dictionary) -> Array:
+	if tw.is_empty() or int(tw.get("cells", 0)) == 0:
+		return []
+	var s := String(tw.get("side", ""))
+	if s != "":
+		return [s, s, s, s]
+	if int(tw.get("raven", 0)) > 0 and int(tw.get("eagle", 0)) > 0:
+		return ["raven", "eagle", "raven", "eagle"]
+	return []
+
+
+## Pure: the word on a standard ("RAVEN\n4–0", "EAGLE\n167–0": the side's own count first).
+static func standard_word(side: String, tw: Dictionary) -> String:
+	var other := "eagle" if side == "raven" else "raven"
+	return "%s\n%d–%d" % [Moiety.TITLE[side].to_upper(), int(tw.get(side, 0)), int(tw.get(other, 0))]
+
+
+func _show_standards() -> void:
+	if _standards == null:
+		return
+	var ss := standard_sides(town_war)
+	_standards.visible = not ss.is_empty()
+	if ss.is_empty():
+		return
+	for i in 4:
+		var hang: Node3D = _standards.get_child(i).get_node("Hang")
+		var sd := String(ss[i])
+		var col: Color = LandTiles.SIDE[sd]
+		var m: StandardMaterial3D = (hang.get_node("Cloth") as MeshInstance3D).material_override
+		m.albedo_color = col * 0.5
+		m.emission = col
+		for nm in ["Mark", "MarkB"]:  # ◆ Eagle a diamond, ■ Raven a square
+			var mk: MeshInstance3D = hang.get_node(nm)
+			mk.rotation.z = PI * 0.25 if sd == "eagle" else 0.0
+			mk.scale = Vector3.ONE * (0.9 if sd == "eagle" else 0.8)
+		for nm in ["Word", "WordB"]:
+			(hang.get_node(nm) as Label3D).text = standard_word(sd, town_war)

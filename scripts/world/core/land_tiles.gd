@@ -14,6 +14,10 @@ const HUES := [Color("#4fd8ff"), Color("#ff5fb0"), Color("#7cff6b"), Color("#b38
 const EMPTY := Color("#9fb7d9")
 const PAINT := Color("#ff9a1f")  ## deep amber: apart from every holder colour and from the bloom's white
 const HOVER := Color("#ffffff")
+## WP 32.1: Raven against Eagle. A holder whose side is read glows in their side's colour (a touch of their own hue to tell
+## holders apart): ■ Raven platinum-blue (her stator foil, brightened to read on the night ground), ◆ Eagle ruby (her rotor foil).
+const SIDE := {"raven": Color("#8fb8ff"), "eagle": Color("#ff3b6b")}
+const OWN_HUE := 0.16  ## how much of the holder's own hue shows through their side's colour
 
 enum State { EMPTY = 0, HELD = 1, PAINTED = 2, HOVER = 3 }
 
@@ -34,8 +38,9 @@ static func hue_of(wallet: String) -> Color:
 
 ## Pure: every board cell's tile: [{di, dj, state, color, holder}] for cells read; unread cells are left out. cells:
 ## "di,dj" → value (BigInt; WorldCells.cells); captures: "di,dj" → {wallet, …} (receipt-proven takes); painted: [Vector2i];
-## hover: the cell under you (Vector2i) or null.
-static func tiles(cells: Dictionary, captures: Dictionary, painted: Array, hover) -> Array:
+## hover: the cell under you (Vector2i) or null. WP 32.1: sides (wallet → "raven"/"eagle"; SideRead) colours a held tile
+## by its holder's side; a holder not in it (even, unread) keeps their own hue.
+static func tiles(cells: Dictionary, captures: Dictionary, painted: Array, hover, sides: Dictionary = {}) -> Array:
 	var h := WorldRules.BOARD_HALF
 	var out: Array = []
 	for di in range(-h, h + 1):
@@ -46,10 +51,14 @@ static func tiles(cells: Dictionary, captures: Dictionary, painted: Array, hover
 			var c := Vector2i(di, dj)
 			var w := String(captures.get(k, {}).get("wallet", ""))
 			var held := not BigInt.is_zero(BigInt.coerce(cells[k]))
-			var t := {"di": di, "dj": dj, "state": State.EMPTY, "color": EMPTY, "holder": w if held else ""}
+			var t := {"di": di, "dj": dj, "state": State.EMPTY, "color": EMPTY, "holder": w if held else "", "side": ""}
 			if held:
 				t["state"] = State.HELD
 				t["color"] = hue_of(w) if w != "" else EMPTY.lerp(Color.WHITE, 0.4)  # a value banked, its take not read here
+				var sd := String(sides.get(w.to_lower(), ""))
+				if SIDE.has(sd):
+					t["color"] = SIDE[sd].lerp(hue_of(w), OWN_HUE)
+					t["side"] = sd
 			if painted.has(c):
 				t["state"] = State.PAINTED
 				t["color"] = PAINT

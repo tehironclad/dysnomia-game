@@ -959,6 +959,11 @@ func _frame(view: String) -> void:
 		camera.position = Vector3(24.0, core_h + 16.0, 28.0)
 		camera.look_at(Vector3(0.0, core_h + 2.0, -3.0))
 		camera.fov = 60.0
+	elif view == "sides":
+		# WP 32.1: Raven against Eagle: a corner's standard in front, the board's tiles in their sides' colours, the seat beyond
+		camera.position = Vector3(11.0, core_h + 9.0, 13.0)
+		camera.look_at(Vector3(WorldLattice.STANDARD_AT, core_h + 4.5, WorldLattice.STANDARD_AT))
+		camera.fov = 60.0
 	elif view == "package":
 		# The QFN-16 package (QfnBody): the south bank's gate, its lamps and pads, the rim beyond
 		camera.position = Vector3(16.0, core_h + 9.0, 34.0)
@@ -1527,7 +1532,14 @@ func _land_goal() -> Dictionary:
 	var k0 := WorldCells.key(0, 0)  # WP 29.5: the town's seat first
 	var seat := WorldStake.seat_goal(c.cells.get(k0), _holder_words(c.captures.get(k0, {})), String(st.get("kind", "")),
 		su["values"]["charge"], String(territory.get("name", "this town")))
-	return seat if not seat.is_empty() else WorldStake.goal_for(st)
+	var g: Dictionary = seat if not seat.is_empty() else WorldStake.goal_for(st)
+	# WP 32.1: which side your claims count for, and how it stands
+	var sw: Dictionary = await SideRead.read()
+	if not g.is_empty() and is_inside_tree() and bool(sw.get("ok", false)):
+		var note := SideWar.goal_note(sw["tally"], String(SideRead.side_known(w).get("side", "")), q)
+		if note != "":
+			g["sub"] = note + " · " + String(g.get("sub", ""))
+	return g
 
 
 ## Your keeping lamps (WP 23.2): read now and then (KeepingRead), a fading one on the NOW line. Personal: your HUD only.

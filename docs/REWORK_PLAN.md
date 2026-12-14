@@ -1330,6 +1330,17 @@ The owner: "not a whole lot different… it needs to be playable and super fun�
 - **31.3 Next:** the war map on the website (every town's land, live, claimable in the browser); a siege horn when your land is hit;
   the first-launch path straight onto the grid.
 
+### Phase 32 — Raven against Eagle (2026-12-14) **[M]**
+
+The owner: "What else? Needs to be game changing." Every player gets a side; the whole moon's land becomes a two-side war.
+
+- **32.1 The side war** [x] (2026-12-14, LEARNINGS §186): every held cell counts for its holder's side (their bars: ■ Raven = Hypobar,
+  ◆ Eagle = Epibar); tiles, pillars, the seat and four standards in the sides' colours; the front door's tug of war; the NOW line and
+  the war table say which side your claims count for; a season's side crown in the feed.
+- **32.2 Next:** the website's land map (claim from the browser, no download; the site's `/api/world-claims` for Entropy World and
+  batches); a side's rally ("Raven needs 6 cells at Zürich" as a party goal); the House (an AI rival on its own funded wallet, the
+  owner's call on wallet and budget).
+
 ## 6. Verification
 
 1. **Engine:** download Godot **4.6.1** (the project targets 4.6) into the session scratchpad:

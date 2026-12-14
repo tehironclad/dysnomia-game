@@ -36,7 +36,7 @@ const SIZES := {C_PLACE: 160, C_CLAIM: 160}
 ## What the server sends.
 const SERVER_KINDS := ["online", "offline", "arrive", "guest", "place", "match", "join", "result", "record", "claim", "daily_record", "ladder", "duet", "ghost", "pair_record"]
 ## What a machine adds from its own chain reads (shown to that player only).
-const LOCAL_KINDS := ["fair", "hypobar", "paid", "rocket", "invite", "song", "gift", "land", "raid", "land_crown"]  # raid: a struck raid (WP 29.6, RaidLog) # land: a proven take (WP 29.1, LandWatch)  # gift: a receipt read here (Gift.proof)  # song: a request relayed to this room (NetJukebox)
+const LOCAL_KINDS := ["fair", "hypobar", "paid", "rocket", "invite", "song", "gift", "land", "raid", "land_crown", "side_crown"]  # raid: a struck raid (WP 29.6, RaidLog) # land: a proven take (WP 29.1, LandWatch)  # gift: a receipt read here (Gift.proof)  # song: a request relayed to this room (NetJukebox)
 ## Places a player can say they walked into (PlaceBase kinds) and how a line names them.
 const PLACES := {"arcade": "the arcade", "pub": "Sunny's Pub", "hall": "the QING room", "void": "the Void", "post": "the Post Office",
 	"roof": "the arcade's roof", "arena": "the bear arena"}
@@ -271,6 +271,10 @@ static func format(ev: Dictionary, ctx: Dictionary = {}) -> String:
 		"land_crown":  # WP 30.2: a season closed; the most land held at its last block (ours: nothing is awarded on chain)
 			return "♛ %s %s season %d's land crown: %d cells in %d towns when it closed at block %s" % [a, "wear" if a == "You" else "wears",
 				int(ev.get("season", 0)), int(ev.get("cells", 0)), int(ev.get("towns", 0)), grouped(int(ev.get("block", 0)))]
+		"side_crown":  # WP 32.1: a season closed; the side holding the most land at its last block (sides read at that block)
+			var sd := String(ev.get("side", ""))
+			return ("♛ %s %s wears season %d's crown: ■ %d – ◆ %d cells when it closed at block %s" % [Moiety.GLYPH.get(sd, ""),
+				Moiety.TITLE.get(sd, "?"), int(ev.get("season", 0)), int(ev.get("raven", 0)), int(ev.get("eagle", 0)), grouped(int(ev.get("block", 0)))])
 		"raid":  # WP 29.6: a struck raid (H2O minted in a Faa transaction)
 			return "%s struck the ladder at %s (place %d): %s H2O ✓ (mint, block %s)" % [a, where.call(room), int(ev.get("pos", 0)),
 				String(ev.get("amount", "?")), grouped(int(ev.get("block", 0)))]
@@ -328,6 +332,8 @@ static func color_of(k: String) -> Color:
 		"raid":
 			return Color("#7fd4ff")
 		"land_crown":
+			return Color("#ffd27a")
+		"side_crown":
 			return Color("#ffd27a")
 		"record", "fair", "daily_record", "ladder":
 			return Color("#ff9be6")

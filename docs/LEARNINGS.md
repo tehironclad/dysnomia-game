@@ -6258,3 +6258,35 @@ Source: entropy-ai-pulse branch `claude/world-launch-kit` (a80c520, 12 Dec 2026,
 - **Checked:** `tests/test_land_paint.gd` (3: the rules, the prompt, the tiles); renders at Zürich from the owner's wallet: the player's
   camera on a painted run ("E Claim 12 cells, one signature (full) · Esc clear"), the board from above. Shot
   `--qing=0x… --session=0x… --paint=N [--view=lattice]` (PREVIEW: nothing sent). Not yet signed for real: the owner's test.
+
+## 186. Raven against Eagle: the land as a war of two sides (2026-12-14, WP 32.1)
+
+- **Why (the owner, 2026-12-13: "What else? Needs to be game changing"):** a lone player had no side to fight for. Maria's two
+  moieties (§44: ■ Raven = Hypobar, the communal stator; ◆ Eagle = Epibar, the personal rotor) already gave every player a side
+  from their own bars. Hers: the two sides. Ours: the war (nothing is awarded on chain).
+- **The rule (`SideWar`, pure):** every held cell (the last proven take, LandRush's rule) counts for its holder's side: the side their
+  bars lean to over every QING and keep (`Moiety.of_bars`), read at one block. Level bars = "even" (no side); a holder not read =
+  "unread", never guessed. A town leans to the side holding more of its cells, and is not called while its unread cells could change
+  it; its seat counts apart. The war's `call`: "lead", "level", or "close" (the unread cells could change who leads). `to_swing`
+  (retakes ⌊gap ÷ 2⌋ + 1 or empty cells gap + 1), `goal_note` (the NOW line), `how_sides_work`, `crown`/`holders_at`/`crown_line`.
+- **Choosing a side is a real lever:** a Su adds the town's Ω (its Fornax ÷ Entropy) to your Hypobar and your LAU's Omicron (its
+  Fornax ÷ your entropy) to your Epibar (§4). Su at fuelled towns pulls you to Raven; Fornax on your LAU pulls you to Eagle.
+- **`SideRead`:** each holder: `CHAN.Yan(wallet)` → YUE, then `YUE.Bar(QING)` at every registry QING and keep, one Multicall3 pass
+  per stage, at one block (≈ 950 calls a holder; 4.8 s for the two holders of 2026-12-14). A holder is read again when they took land
+  after their side's block (a Code is a Su) or after `STALE_S` (30 min). Kept in `user://cache/index/sides.json` with each side's
+  block (a cache: losing it costs reads). A closed season's side crown reads its holders' sides AT the season's last block; only a
+  complete crown is kept (the public node served block 28,299,999 on 2026-12-14). `Alerts` invalidates it on every take.
+- **Shown:** the land tiles in their holder's side colour (`LandTiles.SIDE`: ■ platinum-blue `#8fb8ff`, ◆ ruby `#ff3b6b`, 16 % of the
+  holder's own hue to tell holders apart; even/unread keep their hue); the pillars in the side's colour (unshaded instance colours;
+  gold when no side is read); the seat's crown in its holder's side colour with "for ◆ EAGLE"; four standards on the board's corner
+  cells (`STANDARD_AT` = EXTENT − 1.5: just past the corners, the arcade stood in the way) flying the town's side (both, corner by
+  corner, when contested), the mark drawn as a shape (◆ is missing from the mono font) and "EAGLE\n167–0"; the front door's RAVEN
+  AGAINST EAGLE (`SideWarBar`, a tug of war; the call; "you fight for …"; the last side crown); the war table's THE WAR line and how
+  sides work; holders' glyphs at the war table; the NOW line's land goal ("for ■ Raven · ◆ Eagle holds this town 0–167 · Raven trails
+  by 145"); the feed's `side_crown` when a season closes.
+- **Live, 2026-12-14 (block 28,301,176):** ■ Raven 22 cells in 15 towns (the owner's wallet) against ◆ Eagle 167 cells in 1 town
+  ("⽍" at Zürich): Eagle leads by 145. Season 282's side crown: ◆ Eagle (■ 22 – ◆ 167, sides read at its last block).
+- **Found on the way:** `Multicall.run` left null results when a node's answer decoded to fewer results than calls (an empty "0x"),
+  and `WorldCells.read` crashed on them (a render hung): the missing calls are now failures (`chunk_error` kind "decode").
+- **Checked:** `tests/test_side_war.gd` (8), `tools/live_sides.gd [-- --wallet=0x…]` (read-only); renders: Zürich's ruby standards and
+  pillars, a Raven town's platinum "RAVEN 3–0", the front door's tug of war. Shots: `--qing=0x… --view=sides|lattice --sides`.

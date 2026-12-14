@@ -767,6 +767,7 @@ func land_poll() -> void:
 	if evs.is_empty():
 		return
 	LandRushRead.invalidate()
+	SideRead.invalidate()  # WP 32.1: a take moves the war
 	var net := get_node_or_null("/root/Net")
 	var name_of := func(x: String) -> String: return String(net.names.display(x)) if net and net.names else ""
 	var town_of := func(q: String) -> String: return String(Registry.get_territory(q).get("name", NetProto.short_wallet(q)))
@@ -842,6 +843,12 @@ func _crown_poll(head: int) -> void:
 		net.activity.add_local({"k": "land_crown", "w": String(c["wallet"]), "season": int(c["season"]), "cells": int(c["cells"]),
 			"towns": int(c["towns"]), "block": (int(c["season"]) + 1) * Season.SEASON_BLOCKS})
 	land_crowned.emit(c)
+	# WP 32.1: the side crown of the same season (the holders' sides read at its last block; none when unread or level)
+	var sr: Dictionary = await SideRead.read(true)
+	for sc in sr.get("crowns", []):
+		if int(sc.get("season", -1)) == int(c["season"]) and String(sc.get("side", "")) != "" and net != null and net.get("activity") != null:
+			net.activity.add_local({"k": "side_crown", "side": String(sc["side"]), "season": int(sc["season"]), "raven": int(sc["raven"]),
+				"eagle": int(sc["eagle"]), "block": int(sc["block"]) + 1})
 
 
 ## A take's board offset at its QING ({di, dj}; {} when the QING is unknown or the cell is off its 17 × 17 board).

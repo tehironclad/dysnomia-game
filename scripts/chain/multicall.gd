@@ -89,8 +89,12 @@ func _run_worker(chunks: Array, state: Dictionary, results: Array, from: String,
 		var r := await rpc.eth_call(Contracts.MULTICALL3, encode(part), from, block)
 		if r["ok"]:
 			var decoded := decode(r["result"])
-			for j in decoded.size():
+			for j in mini(decoded.size(), part.size()):
 				results[start + j] = decoded[j]
+			# A short or empty answer ("0x" from a node mid-restart) fills nothing: those calls failed, never null (2026-12-14)
+			for j in range(decoded.size(), part.size()):
+				results[start + j] = {"ok": false, "data": "", "chunk_error": {"ok": false, "kind": "decode",
+					"error": {"message": "the node's answer held %d of %d results" % [decoded.size(), part.size()]}}}
 		else:
 			for j in part.size():
 				results[start + j] = {"ok": false, "data": "", "chunk_error": r}

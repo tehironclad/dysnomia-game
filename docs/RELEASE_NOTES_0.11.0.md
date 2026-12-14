@@ -18,6 +18,16 @@ the game's new goal. How it works, in plain words: enterdysnomia.com/how-to-play
   is painted too (up to 12). Press E again and they are all claimed in one signature. Esc clears the paint.
 - The tiles change colour the moment the chain says a cell changed hands, with a bloom where it happened.
 
+## Raven against Eagle
+
+- **Every player has a side.** Your bars choose it: ■ Raven if your Hypobar leads, ◆ Eagle if your Epibar does. A Su at a fuelled
+  town pulls you to Raven; Fornax on your LAU pulls you to Eagle. The two sides come from Maria's moieties; the war is the game's.
+- **Every cell you hold counts for your side.** The front door shows the war as a tug of war across the whole moon, who leads, and
+  which side you fight for.
+- **Towns fly their side.** The land tiles and pillars take their holders' side colours (platinum-blue Raven, ruby Eagle), the seat's
+  crown wears its holder's side, and four standards at the board's corners fly the town's side and its score.
+- **The side crown:** when a season closes, the side holding the most land wears its crown. Season 282's went to ◆ Eagle, 167 to 22.
+
 ## Take land
 
 - **The war table** stands at the plinth in every town. It shows the town's land, your roll, and what each cell holds,
