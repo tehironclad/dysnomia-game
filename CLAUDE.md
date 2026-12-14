@@ -867,6 +867,9 @@
   Phase 34 (the moon at war, LEARNINGS §188): `FieldGlobe.set_war` (a spire per held town in its side's colour; the front door and the
   Field), `Crest` (pure arms from a house key; `CrestView`, `CrestTextures` on the standards; the site's `lib/crest.js`, shared goldens).
   Shots `--globe-face=0x…`, `--crests`.
+  Phase 35 (LEARNINGS §189): `WorldLattice.war_beam`/`crest_holo` (a held town's beam and turning arms; `war_read` →
+  `BorderRing.set_war`: the neighbours' at `neighbour_heart`); the site's `/land` "▶ Replay the war" (`?copy=entropy&takes=1`).
+  Shot `--view=beam --sides`.
   14.6: `WorldLattice` stands pillars for cells WORLD holds (read with no YUE: territory state) and GWAT bone keeps; the
   siege (`Siege`, `SiegePanel`; `NetParty.C_PARTY_TURN` 64, feature "siege": tx hashes only, each turn proven by this
   machine's read of the tx + receipt). Shots `--view=lattice --world-board`, `--open=war --siege=2`.

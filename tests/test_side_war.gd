@@ -160,3 +160,17 @@ func test_tiles_and_standards_wear_the_sides() -> void:
 	check(WorldLattice.pillar_colour(E1, {E1: "eagle"}).is_equal_approx(LandTiles.SIDE["eagle"]), "a pillar wears its holder's side")
 	check(WorldLattice.pillar_colour(UN, {E1: "eagle"}).is_equal_approx(WorldLattice.GOLD), "unread: gold, never a guess")
 	check(WorldLattice.pillar_colour("", {}).is_equal_approx(WorldLattice.GOLD))
+
+
+func test_a_neighbours_beam_stands_on_its_tipped_heart() -> void:
+	# WP 35.1: the neighbour's land is tipped up 20° about the shared border: its Heart is half a territory past the hinge
+	var half := JuliaHeightfield.SIZE_M * 0.5
+	var n := BorderRing.neighbour_heart("n")
+	near(n.y, half * sin(BorderRing.LIFT), 0.001, "raised by half × sin(lift)")
+	near(n.z, -(half + half * cos(BorderRing.LIFT)), 0.001, "north is −Z")
+	near(n.x, 0.0, 0.001)
+	var e := BorderRing.neighbour_heart("e")
+	check(e.x > half and absf(e.z) < 0.001, "east is +X, past the border")
+	var beam := WorldLattice.war_beam(Color.RED, 100.0, 2.0)
+	eq((beam.mesh as CylinderMesh).height, 100.0)
+	beam.free()

@@ -531,3 +531,45 @@ func frame_camera(cam: Camera3D, side: String) -> void:
 	var look := o * (half + 150.0) - perp * 20.0
 	cam.look_at(global_position + Vector3(look.x, h + 10.0, look.y))
 	cam.fov = 70.0
+
+
+# --- The neighbours' colours (WP 35.1, LEARNINGS §189) -------------------------------------------
+
+var _war_marks := {}  ## side → Node3D (a neighbour's beam and arms)
+
+
+## Pure: where a neighbour's Heart stands from here: its land is tipped up LIFT about the shared border, so its centre is
+## half a territory past the hinge, raised by half × sin(LIFT).
+static func neighbour_heart(side: String) -> Vector3:
+	var half := JuliaHeightfield.SIZE_M * 0.5
+	var o := Neighbours.outward(side)
+	var d := half + half * cos(LIFT)
+	return Vector3(o.x * d, half * sin(LIFT), o.y * d)
+
+
+## The war seen from the border: each neighbour held by one side (SideWar.tally's towns) raises a beam in that side's
+## colour from its Heart, its coat of arms over it. Territory state only; a neighbour with no land, contested or unread: none.
+func set_war(tally: Dictionary) -> void:
+	for side in _war_marks:
+		if is_instance_valid(_war_marks[side]):
+			(_war_marks[side] as Node).queue_free()
+	_war_marks = {}
+	for side in sides:
+		var q := String(sides[side]["q"].get("address", "")).to_lower()
+		var tw: Dictionary = tally.get("towns", {}).get(q, {})
+		var sd := String(tw.get("side", ""))
+		if not SideWar.is_side(sd):
+			continue
+		var root := Node3D.new()
+		root.name = "War_" + side
+		root.position = neighbour_heart(side)
+		var beam := WorldLattice.war_beam(SideWar.color_of(sd), 700.0, 5.0)
+		beam.position.y = 350.0
+		root.add_child(beam)
+		var holo := WorldLattice.crest_holo(sd, 26.0)
+		holo.position.y = 70.0
+		root.add_child(holo)
+		var tw2 := holo.create_tween().set_loops()
+		tw2.tween_property(holo, "rotation:y", TAU, 24.0).from(0.0)
+		add_child(root)
+		_war_marks[side] = root

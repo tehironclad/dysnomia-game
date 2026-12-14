@@ -1361,6 +1361,11 @@ The owner: "keep building more into this new part of the game. i want to be wow'
 - **34.2 Crests** [x]: every house's coat of arms from its name (game and site, shared goldens), on the standards and the panels.
 - **34.3 The site's moon at war** [x]: `/land`'s turning globe of every town, crested spires, click to open a board.
 
+### Phase 35 — Colours to the sky (2026-12-14) **[S]**
+
+- **35.1 Beams and arms** [x] (LEARNINGS §189): a held town's beam over the Heart and its turning arms; the neighbours' over the border.
+- **35.2 The war replayed** [x]: `/land`'s "▶ Replay the war", every proven take in order on the globe.
+
 ## 6. Verification
 
 1. **Engine:** download Godot **4.6.1** (the project targets 4.6) into the session scratchpad:

@@ -61,6 +61,11 @@ var town_war: Dictionary = {}    ## WP 32.1: this town's row of SideWar.tally ({
 var war: Dictionary = {}         ## WP 32.1: the whole moon's SideWar.tally ({} unread)
 var _standards: Node3D           ## WP 32.1: the town's side, on banners at the board's four corners
 var _pillar_rows: Array = []     ## WP 32.1: the pillars as last stood (`pillars`), for their side colours
+var _war_beam: MeshInstance3D    ## WP 35.1: the town's side to the sky: a column of light in its colour over the Heart
+var _holo: Node3D                ## WP 35.1: the town side's coat of arms, turning over the seat
+
+## WP 35.1: the sides were read (SideRead's result): the town's border raises its neighbours' beams from it.
+signal war_read(r: Dictionary)
 
 
 func build(tint: Color) -> void:
@@ -323,6 +328,8 @@ func show_sides(r: Dictionary) -> void:
 	show_seat(cells)
 	_show_standards()
 	_colour_pillars()
+	_show_town_beam()
+	war_read.emit(r)
 
 
 ## Pure: a pillar's colour: its holder's side when read, else gold.
@@ -916,3 +923,80 @@ func _show_standards() -> void:
 			hang.get_node(nm).visible = false
 		for nm in ["Word", "WordB"]:
 			(hang.get_node(nm) as Label3D).text = standard_word(sd, town_war)
+
+
+# --- The town's colours to the sky (WP 35.1, LEARNINGS §189) ---------------------------------------
+
+const BEAM_H := 420.0
+const BEAM_FROM := SEAT_Y + 22.0
+const HOLO_Y := SEAT_Y + 11.0
+const SHAFT := preload("res://assets/shaders/light_shaft.gdshader")
+
+
+## A column of light in a side's colour (the Heart's shaft shader): a town's own, or a neighbour's (BorderRing). Pure build.
+static func war_beam(color: Color, height: float = BEAM_H, radius: float = 2.6) -> MeshInstance3D:
+	var mi := MeshInstance3D.new()
+	var c := CylinderMesh.new()
+	c.top_radius = radius * 0.6
+	c.bottom_radius = radius
+	c.height = height
+	c.radial_segments = 16
+	c.rings = 1
+	c.cap_top = false
+	c.cap_bottom = false
+	mi.mesh = c
+	var m := ShaderMaterial.new()
+	m.shader = SHAFT
+	m.set_shader_parameter("color", Vector3(color.r, color.g, color.b))
+	m.set_shader_parameter("intensity", 1.1)
+	m.set_shader_parameter("height", height)
+	m.set_shader_parameter("fade_power", 1.2)
+	m.set_shader_parameter("band_rate", 0.35)
+	mi.material_override = m
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	return mi
+
+
+## A side's coat of arms as a hologram: two faces of one quad (CrestTextures), unshaded.
+static func crest_holo(side: String, size: float) -> Node3D:
+	var root := Node3D.new()
+	var tex := CrestTextures.texture(side)
+	for back in [false, true]:
+		var q := MeshInstance3D.new()
+		var qm := QuadMesh.new()
+		qm.size = Vector2(size, size * Crest.H)
+		q.mesh = qm
+		var mat := StandardMaterial3D.new()
+		mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		mat.albedo_texture = tex
+		mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
+		mat.alpha_scissor_threshold = 0.4
+		q.material_override = mat
+		q.rotation.y = PI if back else 0.0
+		q.position.z = -0.02 if back else 0.02
+		q.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		root.add_child(q)
+	return root
+
+
+## The town's side to the sky: when one side holds the town (SideWar.town_side), its beam rises over the Heart and its arms
+## turn above the seat. Contested or unread: none (the standards show the contest). Territory state only.
+func _show_town_beam() -> void:
+	var sd := String(town_war.get("side", ""))
+	for n in [_war_beam, _holo]:
+		if n != null and is_instance_valid(n):
+			n.queue_free()
+	_war_beam = null
+	_holo = null
+	if not SideWar.is_side(sd) or preview:
+		return
+	_war_beam = war_beam(SideWar.color_of(sd))
+	_war_beam.name = "WarBeam"
+	_war_beam.position.y = BEAM_FROM + BEAM_H * 0.5
+	add_child(_war_beam)
+	_holo = crest_holo(sd, 6.5)
+	_holo.name = "WarCrest"
+	_holo.position.y = HOLO_Y
+	add_child(_holo)
+	var tw := _holo.create_tween().set_loops()
+	tw.tween_property(_holo, "rotation:y", TAU, 18.0).from(0.0)

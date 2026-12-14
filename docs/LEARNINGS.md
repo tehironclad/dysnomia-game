@@ -6341,3 +6341,20 @@ Source: entropy-ai-pulse branch `claude/world-launch-kit` (a80c520, 12 Dec 2026,
   `topTerritories` carry lat/lon/name and `holders`: wallet → cells), dragged to turn, a click opens the town's board.
 - **Checked:** `tests/test_crest.gd` (3), the site's `crest.test.js`; renders: the front door's globe facing Zürich (its ruby spire,
   Raven's blue ones), a sheet of 18 arms (`--crests`), Zürich's crested Eagle standard, `/land`'s globe.
+
+## 189. Colours to the sky, and the war replayed (2026-12-14, WP 35.1–35.2)
+
+- **Why (the owner: "keep building more wow features").**
+- **A town's colours to the sky (35.1):** when one side holds a town (`SideWar.town_side`), `WorldLattice._show_town_beam` raises a
+  column of light in its colour over the Heart (`war_beam`: the Heart's `light_shaft.gdshader` on an open cylinder, 420 m, from
+  SEAT_Y + 22 m) and its coat of arms turns over the seat (`crest_holo`: CrestTextures on two faces, 18 s a turn). The neighbours'
+  too: `WorldLattice.war_read` → `BorderRing.set_war(tally)` raises each neighbour's beam (700 m) and arms (26 m) where its tipped
+  land puts its Heart (`neighbour_heart`: half a territory past the hinge, raised half × sin 20° ≈ 124 m). Contested, no land or
+  unread: none. Territory state only. Shot `--view=beam --sides` (from beside the Heart; a Capital's towers ring Zürich's plaza).
+- **The war replayed (35.2, the site's `/land`):** `/api/world-claims?copy=entropy&takes=1` = every proven take oldest first,
+  compact ({towns, wallets, takes: [block, town i, wallet i, cell i]}, `takesOf`); "▶ Replay the war" plays them on the globe
+  at 14 a second: spires grow, a ring flashes at each take's town, a ticker names it (and whom a cell was taken from), then
+  "The war so far: 279 proven takes, blocks 28,294,095–28,297,409". Holders wear their side TODAY (sides are not recorded at a
+  take), and the page says so.
+- **Checked:** `tests/test_side_war.gd` (the neighbour's heart, the beam), the site's world-claims test (`takesOf`); renders: the
+  beam and crest over oye mate QING, the replay mid-way and at its end in Chromium.

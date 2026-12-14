@@ -420,6 +420,10 @@ func _ready() -> void:
 	border.name = "Borders"
 	add_child(border)
 	border.setup(territory, terrain, player if view == "" else null, hud if view == "" else null)
+	if lattice:  # WP 35.1: the neighbours' colours rise over the border once the sides are read
+		lattice.war_read.connect(func(r): if is_instance_valid(border): border.set_war(r.get("tally", {})))
+		if not (lattice.war as Dictionary).is_empty():
+			border.set_war(lattice.war)
 	weather.polled.connect(border.weather_from)  # their weather, named over the field (IDEAS #10)
 	if view == "":
 		border.place_arrival()
@@ -959,6 +963,11 @@ func _frame(view: String) -> void:
 		camera.position = Vector3(24.0, core_h + 16.0, 28.0)
 		camera.look_at(Vector3(0.0, core_h + 2.0, -3.0))
 		camera.fov = 60.0
+	elif view == "beam":
+		# WP 35.1: the town's side to the sky: its beam over the Heart and its turning arms, from the plaza's edge
+		camera.position = Vector3(-14.0, core_h + 3.0, 22.0)
+		camera.look_at(Vector3(0.0, core_h + 26.0, 0.0))
+		camera.fov = 74.0
 	elif view == "sides":
 		# WP 32.1: Raven against Eagle: a corner's standard in front, the board's tiles in their sides' colours, the seat beyond
 		camera.position = Vector3(11.0, core_h + 9.0, 13.0)
