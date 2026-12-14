@@ -847,8 +847,8 @@ func _crown_poll(head: int) -> void:
 	var sr: Dictionary = await SideRead.read(true)
 	for sc in sr.get("crowns", []):
 		if int(sc.get("season", -1)) == int(c["season"]) and String(sc.get("side", "")) != "" and net != null and net.get("activity") != null:
-			net.activity.add_local({"k": "side_crown", "side": String(sc["side"]), "season": int(sc["season"]), "raven": int(sc["raven"]),
-				"eagle": int(sc["eagle"]), "block": int(sc["block"]) + 1})
+			net.activity.add_local({"k": "side_crown", "side": String(sc["side"]), "season": int(sc["season"]),
+				"text": SideWar.crown_line(sc), "block": int(sc["block"]) + 1})  # WP 33.1: the line names a house too
 
 
 ## A take's board offset at its QING ({di, dj}; {} when the QING is unknown or the cell is off its 17 × 17 board).

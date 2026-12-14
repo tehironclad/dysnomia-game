@@ -387,6 +387,18 @@ func run_verb(text: String) -> String:
 		if current == null or current.mode == "void":
 			return "No town's room here: a motto belongs to a QING's room (—)."
 		return post_line(Motto.line_for(mw), text)
+	if said == "/house" or said.begins_with("/house "):  # WP 33.1: houses: the panel, found or join one by name, or leave
+		var hw := text.strip_edges().substr(6).strip_edges()
+		if hw == "":
+			HousePanel.open_for.call_deferred(get_tree())
+			return ""
+		if current == null:
+			return "No room here: a house line is a room line (open a town's chat, %s)." % ControlsHelp.key_of("chat")
+		if hw.to_lower() == "leave":
+			return post_line(Houses.line_for("leave"), text)
+		if Houses.clean(hw) == "":
+			return "A house's name: 1 to %d bytes." % Houses.NAME_MAX
+		return post_line(Houses.line_for("house", hw), text)
 	if said == "/games" or said == "/console":  # WP 17.5: every game in the town, anywhere
 		ConsoleGo.open.call_deferred(get_tree())  # after the chat bar has closed (and given the keys back)
 		return ""

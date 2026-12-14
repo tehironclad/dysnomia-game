@@ -272,9 +272,8 @@ static func format(ev: Dictionary, ctx: Dictionary = {}) -> String:
 			return "♛ %s %s season %d's land crown: %d cells in %d towns when it closed at block %s" % [a, "wear" if a == "You" else "wears",
 				int(ev.get("season", 0)), int(ev.get("cells", 0)), int(ev.get("towns", 0)), grouped(int(ev.get("block", 0)))]
 		"side_crown":  # WP 32.1: a season closed; the side holding the most land at its last block (sides read at that block)
-			var sd := String(ev.get("side", ""))
-			return ("♛ %s %s wears season %d's crown: ■ %d – ◆ %d cells when it closed at block %s" % [Moiety.GLYPH.get(sd, ""),
-				Moiety.TITLE.get(sd, "?"), int(ev.get("season", 0)), int(ev.get("raven", 0)), int(ev.get("eagle", 0)), grouped(int(ev.get("block", 0)))])
+			return "%s, when it closed at block %s" % [String(ev.get("text", "♛ season %d's side crown" % int(ev.get("season", 0)))),
+				grouped(int(ev.get("block", 0)))]
 		"raid":  # WP 29.6: a struck raid (H2O minted in a Faa transaction)
 			return "%s struck the ladder at %s (place %d): %s H2O ✓ (mint, block %s)" % [a, where.call(room), int(ev.get("pos", 0)),
 				String(ev.get("amount", "?")), grouped(int(ev.get("block", 0)))]

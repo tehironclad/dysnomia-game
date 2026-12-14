@@ -6290,3 +6290,33 @@ Source: entropy-ai-pulse branch `claude/world-launch-kit` (a80c520, 12 Dec 2026,
   and `WorldCells.read` crashed on them (a render hung): the missing calls are now failures (`chunk_error` kind "decode").
 - **Checked:** `tests/test_side_war.gd` (8), `tools/live_sides.gd [-- --wallet=0x…]` (read-only); renders: Zürich's ruby standards and
   pillars, a Raven town's platinum "RAVEN 3–0", the front door's tug of war. Shots: `--qing=0x… --view=sides|lattice --sides`.
+
+## 187. Houses: the sides players make (2026-12-14, WP 33.1)
+
+- **Why (the owner, 2026-12-14: "more sides might need to be established if other people start claiming", "no caps"):** two
+  fixed sides fill up lopsided and nobody chooses them. Houses let the number of sides grow with the players, every side and
+  every member a line on chain (ours; Raven and Eagle stay as Maria's two moieties).
+- **The rule (`Houses`, pure; the site's `lib/houses.js` is a port, its goldens the same):** room lines (CHOA.Chat, gas only) in
+  any registry QING or keep from `FROM_BLOCK` 28,302,600: `⚑ house <name>` founds the house (the first line naming it) or joins
+  it; `⚑ join <name>` joins one that exists (`raven`/`eagle` choose a moiety on purpose); `⚑ leave` goes back to the bars. A
+  wallet's latest line (block, then log index) is its membership. A house STANDS (fights) at `STANDING` 3 members; below that its
+  members fight for their bars' side. No caps, no founder powers. Names ≤ 24 UTF-8 bytes; the key is `ChatLog.normalize` (case,
+  lookalike letters, invisible characters), so "Rаven" (Cyrillic а) is Raven; Raven and Eagle cannot be founded. A house's
+  colour: a hue from its key's SHA-256, turned away from Raven's blue, Eagle's ruby and the amber/gold (`hue_of_key`; the site
+  computes the same: goldens 0.2900 "Night Owls", 0.4497 "Moth Choir").
+- **`HousesRead`:** room lines with NO address filter (as The Wire), 30,000 blocks a window, kept only from registry QINGs and
+  keeps (anyone can emit the event), only ⚑ lines; each Soul → wallet by `SoulBook`, an Aura that does not match counts nothing;
+  kept in `user://cache/index/houses.json`. A speaker not read leaves the read partial.
+- **The war takes N sides:** `SideWar` keys are "raven", "eagle" or `h:<key>` (`tally.sides`, `order`, `runner`; a town's
+  `count`; `glyph_of` ■ ◆ ●, `title_of`, `color_of`, `label`, `score`); `SideRead` applies `Houses.side_of` (a standing house,
+  a chosen moiety, else the bars) and, when the house lines did not read, says "—" rather than put members on their bars' side;
+  a closed season's crown uses the house lines before its last block. Every view follows: tiles, pillars, the seat, the
+  standards (a contested town flies its two leading sides; a house's banner has a ring and its name), `SideWarBar` (a segment
+  per side), the war table, the NOW line, the feed's side crown.
+- **Where:** `/house` (the panel `HousePanel`: your house, found or join by name, choose Raven/Eagle, leave, every house with its
+  members, whether it stands and its land), `/house <name>`, `/house leave`, the front door's "Houses…"; the site's `/land`
+  Houses section (found/join/leave from the browser: CHOA.Chat simulated from the wallet, our own gas estimate + 30 % (a
+  wallet's estimate through a busy public node failed with "missing revert data"), the mined tx checked to equal the request,
+  the receipt's LogEvent in that town with exactly that text).
+- **Checked:** `tests/test_houses.gd` (6), `tests/test_side_war.gd` (9), the site's `api/tests/houses.test.js`; live: no house
+  lines yet, the war unchanged (Eagle 167 · Raven 22). Shot `--houses[=preview]`.

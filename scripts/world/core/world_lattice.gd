@@ -328,7 +328,7 @@ func show_sides(r: Dictionary) -> void:
 ## Pure: a pillar's colour: its holder's side when read, else gold.
 static func pillar_colour(holder: String, side_by: Dictionary) -> Color:
 	var sd := String(side_by.get(holder.to_lower(), "")) if holder != "" else ""
-	return LandTiles.SIDE[sd] if LandTiles.SIDE.has(sd) else GOLD
+	return SideWar.color_of(sd) if SideWar.is_side(sd) else GOLD
 
 
 func _colour_pillars() -> void:
@@ -640,12 +640,12 @@ func show_seat(c: WorldCells) -> void:
 	_seat_label.modulate = GOLD if not cap.is_empty() else Color(GOLD, 0.7)
 	# WP 32.1: a seat held by a side wears its colour
 	var sd := String(sides.get(w, ""))
-	var col: Color = LandTiles.SIDE[sd] if LandTiles.SIDE.has(sd) else GOLD
+	var col: Color = SideWar.color_of(sd) if SideWar.is_side(sd) else GOLD
 	_seat_mat.emission = col
 	_seat_mat.albedo_color = col * 0.4
-	if LandTiles.SIDE.has(sd):
+	if SideWar.is_side(sd):
 		_seat_label.modulate = col.lightened(0.35)
-		_seat_label.text += "\nfor %s %s" % [Moiety.GLYPH[sd], Moiety.TITLE[sd].to_upper()]
+		_seat_label.text += "\nfor %s" % SideWar.label(sd).to_upper()
 	_seat.visible = true
 
 
@@ -813,6 +813,25 @@ func _build_standards() -> void:
 		mark_b.name = "MarkB"
 		mark_b.position.z = -0.03
 		hang.add_child(mark_b)
+		var ring := MeshInstance3D.new()  # WP 33.1: a house's mark
+		ring.name = "Ring"
+		var tm := TorusMesh.new()
+		tm.inner_radius = 0.34
+		tm.outer_radius = 0.5
+		tm.rings = 32
+		tm.ring_segments = 6
+		ring.mesh = tm
+		ring.material_override = ink
+		ring.rotation.x = PI * 0.5
+		ring.scale = Vector3(1, 0.08, 1)
+		ring.position = Vector3(0, -1.55, 0.04)
+		ring.visible = false
+		ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		hang.add_child(ring)
+		var ring_b := ring.duplicate()
+		ring_b.name = "RingB"
+		ring_b.position.z = -0.04
+		hang.add_child(ring_b)
 		for back in [false, true]:  # the words on both faces of the cloth
 			var word := Label3D.new()
 			word.name = "Word" + ("B" if back else "")
@@ -820,6 +839,8 @@ func _build_standards() -> void:
 			word.font_size = 40
 			word.pixel_size = 0.01
 			word.position = Vector3(0, -3.2, -0.03 if back else 0.03)
+			word.width = 210.0  # a house's name wraps to the cloth (2.1 m at 0.01 m a pixel)
+			word.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 			word.rotation.y = PI if back else 0.0
 			word.outline_size = 0
 			word.modulate = Color(0.03, 0.03, 0.05)
@@ -830,23 +851,29 @@ func _build_standards() -> void:
 		i += 1
 
 
-## Pure: the four standards' sides for a town's row: all its side's when it leans, both sides' corner by corner when contested
-## (by cells held), none ([]) when no land is held or nothing is read.
+## Pure: the four standards' sides for a town's row: all its side's when it leans, its two leading sides corner by corner when
+## contested (by cells held), none ([]) when no land is held or nothing is read.
 static func standard_sides(tw: Dictionary) -> Array:
 	if tw.is_empty() or int(tw.get("cells", 0)) == 0:
 		return []
 	var s := String(tw.get("side", ""))
 	if s != "":
 		return [s, s, s, s]
-	if int(tw.get("raven", 0)) > 0 and int(tw.get("eagle", 0)) > 0:
-		return ["raven", "eagle", "raven", "eagle"]
+	var c: Dictionary = tw.get("count", {})
+	var ks: Array = c.keys().filter(func(k): return int(c[k]) > 0)
+	ks.sort_custom(func(a, b): return int(c[a]) > int(c[b]) or (int(c[a]) == int(c[b]) and String(a) < String(b)))
+	if ks.size() >= 2:
+		return [ks[0], ks[1], ks[0], ks[1]]
 	return []
 
 
-## Pure: the word on a standard ("RAVEN\n4–0", "EAGLE\n167–0": the side's own count first).
+## Pure: the word on a standard ("RAVEN\n4–0", "EAGLE\n167–4": the side's own count, then its strongest rival's here).
 static func standard_word(side: String, tw: Dictionary) -> String:
-	var other := "eagle" if side == "raven" else "raven"
-	return "%s\n%d–%d" % [Moiety.TITLE[side].to_upper(), int(tw.get(side, 0)), int(tw.get(other, 0))]
+	var best := 0
+	for k in tw.get("count", {}):
+		if String(k) != side:
+			best = maxi(best, int(tw["count"][k]))
+	return "%s\n%d–%d" % [SideWar.title_of(side).to_upper(), SideWar.count_in(tw, side), best]
 
 
 func _show_standards() -> void:
@@ -859,13 +886,17 @@ func _show_standards() -> void:
 	for i in 4:
 		var hang: Node3D = _standards.get_child(i).get_node("Hang")
 		var sd := String(ss[i])
-		var col: Color = LandTiles.SIDE[sd]
+		var col: Color = SideWar.color_of(sd)
 		var m: StandardMaterial3D = (hang.get_node("Cloth") as MeshInstance3D).material_override
 		m.albedo_color = col * 0.5
 		m.emission = col
-		for nm in ["Mark", "MarkB"]:  # ◆ Eagle a diamond, ■ Raven a square
+		var house := sd.begins_with(Houses.PREFIX)
+		for nm in ["Mark", "MarkB"]:  # ◆ Eagle a diamond, ■ Raven a square, a house a ring
 			var mk: MeshInstance3D = hang.get_node(nm)
+			mk.visible = not house
 			mk.rotation.z = PI * 0.25 if sd == "eagle" else 0.0
 			mk.scale = Vector3.ONE * (0.9 if sd == "eagle" else 0.8)
+		for nm in ["Ring", "RingB"]:
+			hang.get_node(nm).visible = house
 		for nm in ["Word", "WordB"]:
 			(hang.get_node(nm) as Label3D).text = standard_word(sd, town_war)

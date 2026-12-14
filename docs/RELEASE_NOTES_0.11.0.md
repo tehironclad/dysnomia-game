@@ -26,6 +26,10 @@ the game's new goal. How it works, in plain words: enterdysnomia.com/how-to-play
   which side you fight for.
 - **Towns fly their side.** The land tiles and pillars take their holders' side colours (platinum-blue Raven, ruby Eagle), the seat's
   crown wears its holder's side, and four standards at the board's corners fly the town's side and its score.
+- **Houses: sides players make.** Found a house with one line in any town's chat (`/house Night Owls`), or join one. Once a
+  house has three members, its members' land counts for it, in its own colour on the tiles, the standards and the front door.
+  No caps and no founder powers. You can also choose Raven or Eagle on purpose (`/house raven`), or leave (`/house leave`).
+  The website's land map (enterdysnomia.com/land) shows the houses too, and can found and join them from the browser.
 - **The side crown:** when a season closes, the side holding the most land wears its crown. Season 282's went to ◆ Eagle, 167 to 22.
 
 ## Take land

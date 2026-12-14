@@ -10,7 +10,7 @@ extends RefCounted
 const CACHE_S := 120.0
 const STALE_S := 1800.0
 const FILE := "sides"
-const VERSION := 1
+const VERSION := 2  ## 2: crowns carry counts per side (houses, WP 33.1)
 
 static var _cache := {}
 static var _at := -1.0e9
@@ -31,9 +31,26 @@ static func invalidate() -> void:
 
 
 ## The side of one wallet as last read ({} unknown): for name tags, the war table.
-static func side_known(wallet: String) -> Dictionary:
-	var s = _sides.get(wallet.to_lower())
-	return s if s is Dictionary else {}
+## WP 33.1: the side it fights for (its standing house, its chosen moiety, else its bars), {} while the houses or its bars
+## are unread. bars: a Moiety.of_bars result to use when this wallet holds no land (yours, from Session.bars).
+static func side_known(wallet: String, bars = null) -> Dictionary:
+	var w := wallet.to_lower()
+	var c = _cache.get("sides", {}).get(w)
+	if c is Dictionary:
+		return c
+	var hr: Dictionary = HousesRead.cached()
+	if not bool(hr.get("ok", false)):
+		return {}
+	var s = _sides.get(w)
+	if not (s is Dictionary) and bars is Dictionary:
+		s = bars
+	if s is Dictionary:
+		var d: Dictionary = (s as Dictionary).duplicate()
+		d["bars_side"] = String(d.get("side", ""))
+		d["side"] = Houses.side_of(hr["result"], w, String(d.get("side", "")))
+		return d
+	var chosen := Houses.side_of(hr["result"], w, "")
+	return {"side": chosen} if chosen != "" else {}
 
 
 ## {ok, live, tally (SideWar.tally), sides (wallet → Moiety.of_bars), block (newest side read), oldest (oldest side read),
@@ -87,15 +104,30 @@ static func _read() -> Dictionary:
 					_sides[w] = d
 			if got.size() < due.size():
 				err = "%d of %d sides did not read" % [due.size() - got.size(), due.size()]
+	# WP 33.1: the houses. Unread house lines would put a house's members on their bars' side: a guess, so the war waits ("—").
+	var hr: Dictionary = await HousesRead.read()
+	if not bool(hr.get("ok", false)):
+		_save(key)
+		return {"ok": false, "live": true, "error": "the houses' lines did not read (%s)" % String(hr.get("error", "—"))}
+	var houses: Dictionary = hr["result"]
+	SideWar.names = {}
+	for hk in houses.get("houses", {}):
+		SideWar.names[Houses.PREFIX + String(hk)] = String(houses["houses"][hk]["name"])
 	var sides := {}
 	var lo := -1
 	var hi := -1
 	for w in newest:
+		var chosen := Houses.side_of(houses, w, "")
 		if _sides.has(w):
-			sides[w] = _sides[w]
+			var d: Dictionary = (_sides[w] as Dictionary).duplicate()
+			d["bars_side"] = String(d["side"])
+			d["side"] = Houses.side_of(houses, w, String(d["side"]))
+			sides[w] = d
 			var b := int(_sides[w]["block"])
 			hi = maxi(hi, b)
 			lo = b if lo < 0 else mini(lo, b)
+		elif chosen != "":
+			sides[w] = {"side": chosen, "bars_side": null}  # bars unread, but the side was chosen by a line: known
 	var centres := _centres(rows)
 	# Closed seasons: their crowns, read once (sides at the season's last block).
 	var crowns: Array = []
@@ -108,7 +140,16 @@ static func _read() -> Dictionary:
 				var hs := SideWar.holders_at(rows, season)
 				var at := (season + 1) * Season.SEASON_BLOCKS - 1
 				var got2: Dictionary = await read_sides(hs, at)
-				var c := SideWar.crown(rows, season, got2, centres)
+				var then := HousesRead.result_before(hr.get("lines", []), at + 1)  # the houses as they stood at the close
+				var eff := {}
+				for w2 in got2:
+					var d2: Dictionary = (got2[w2] as Dictionary).duplicate()
+					d2["side"] = Houses.side_of(then, w2, String(d2["side"]))
+					eff[w2] = d2
+				for w2 in hs:
+					if not eff.has(w2) and Houses.side_of(then, w2, "") != "":
+						eff[w2] = {"side": Houses.side_of(then, w2, "")}
+				var c := SideWar.crown(rows, season, eff, centres)
 				if not c.is_empty() and int(c["unread"]) == 0:
 					_crowns[season] = c  # only a complete crown is kept: an unread one is asked again
 				else:
@@ -117,7 +158,8 @@ static func _read() -> Dictionary:
 			crowns.append(_crowns[season])
 	_save(key)
 	return {"ok": true, "live": true, "tally": SideWar.tally(rows, sides, centres), "sides": sides, "block": hi, "oldest": lo,
-		"head": head, "crowns": crowns, "partial": bool(lr.get("partial", false)) or err != "", "error": err}
+		"head": head, "crowns": crowns, "houses": houses, "houses_partial": bool(hr.get("partial", false)),
+		"partial": bool(lr.get("partial", false)) or err != "" or bool(hr.get("partial", false)), "error": err}
 
 
 ## Each wallet's side at `block`: wallet → Moiety.of_bars ({side, hypo, epi, block}); a wallet whose reads failed is left
@@ -249,8 +291,12 @@ static func from_json(d, key: String) -> Dictionary:
 		var c = d["crowns"][season]
 		if c is Dictionary:
 			var cc: Dictionary = c.duplicate()
-			for k in ["season", "raven", "eagle", "unread", "block"]:
+			for k in ["season", "unread", "block"]:
 				cc[k] = int(cc.get(k, 0))
+			var counts := {}
+			for ck in (cc.get("counts", {}) as Dictionary):
+				counts[String(ck)] = int(cc["counts"][ck])
+			cc["counts"] = counts
 			cc["side"] = String(cc.get("side", ""))
 			crowns[int(season)] = cc
 	return {"sides": sides, "crowns": crowns}

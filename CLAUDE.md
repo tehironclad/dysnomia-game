@@ -860,6 +860,10 @@
   cached with blocks in `user://cache/index/sides.json`); tiles, pillars, the seat and the corner standards in `LandTiles.SIDE`;
   `SideWarBar` on the front door; THE WAR at the war table; the NOW line's `goal_note`; feed `side_crown`. Check `tools/live_sides.gd`;
   shots `--qing=0x… --view=sides|lattice --sides`.
+  Phase 33 (houses, LEARNINGS §187): `Houses` (pure: `⚑ house/join/leave` room lines from `FROM_BLOCK`, latest line wins, a house
+  stands at 3, `side_of`, `hue_of_key`; the site's `lib/houses.js` is its port) + `HousesRead` (address-less room-line logs, registry
+  QINGs and keeps only, SoulBook) → SideWar's side keys "raven" | "eagle" | "h:<key>" everywhere; `HousePanel` (`/house`, the front
+  door's "Houses…"); `/house <name>`, `/house leave`. Shot `--houses[=preview]`.
   14.6: `WorldLattice` stands pillars for cells WORLD holds (read with no YUE: territory state) and GWAT bone keeps; the
   siege (`Siege`, `SiegePanel`; `NetParty.C_PARTY_TURN` 64, feature "siege": tx hashes only, each turn proven by this
   machine's read of the tx + receipt). Shots `--view=lattice --world-board`, `--open=war --siege=2`.

@@ -403,7 +403,7 @@ func _holder_name(cap: Dictionary) -> String:
 	var net := get_node_or_null("/root/Net")
 	var n := String(net.names.display(w)) if net and net.names else ""
 	var sd := String(SideRead.side_known(w).get("side", ""))  # WP 32.1: their side, as last read
-	return (n if n != "" else NetProto.short_wallet(w)) + ((" " + Moiety.GLYPH[sd]) if Moiety.GLYPH.has(sd) else "")
+	return (n if n != "" else NetProto.short_wallet(w)) + ((" " + SideWar.glyph_of(sd)) if SideWar.is_side(sd) else "")
 
 
 ## The asset's name() and symbol() (what a keep here would be named after). Territory data, read for guests too.
@@ -654,8 +654,8 @@ func _fill_roll() -> void:
 			if bool(sw.get("ok", false)):
 				var tw: Dictionary = sw["tally"]["towns"].get(String(territory.get("address", "")).to_lower(), {})
 				_text(_roll, "THE WAR · " + SideWar.call_line(sw["tally"]) + ((" · " + SideWar.town_line(tw)) if not tw.is_empty() else ""),
-					LandTiles.SIDE.get(String(tw.get("side", sw["tally"].get("leader", ""))), GOLD))
-				var mine := SideRead.side_known(String(Session.wallet))
+					SideWar.color_of(String(tw.get("side", sw["tally"].get("leader", ""))))) 
+				var mine := SideRead.side_known(String(Session.wallet), Moiety.of_bars(Session.bars, Session.bars_block))
 				if String(Session.wallet) != "":
 					_text(_roll, SideWar.how_sides_work(String(mine.get("side", ""))), MUTED)
 		if cells.claims_note != "":

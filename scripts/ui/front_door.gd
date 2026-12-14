@@ -1269,16 +1269,20 @@ func _fill_war(box: VBoxContainer) -> void:
 	box.add_child(_label(SideWar.call_line(t) + " · sides read at block %s" % TokenFormat.group(str(int(r.get("block", -1)))),
 		"MonoLabel", DeepFieldTheme.FS_CAPTION))
 	if Session.wallet != "":
-		var mine = SideRead.side_known(Session.wallet)
-		if mine.is_empty() and not Session.bars.is_empty():
-			mine = Moiety.of_bars(Session.bars, Session.bars_block)
-		var you := _label(SideWar.you_line(t, mine if mine is Dictionary and not mine.is_empty() else null), "MonoLabel", DeepFieldTheme.FS_CAPTION)
+		var mine := SideRead.side_known(Session.wallet, Moiety.of_bars(Session.bars, Session.bars_block))  # WP 33.1: a house first
+		var you := _label(SideWar.you_line(t, mine.get("side") if not mine.is_empty() else null), "MonoLabel", DeepFieldTheme.FS_CAPTION)
 		you.tooltip_text = SideWar.how_sides_work(String(mine.get("side", "")) if mine is Dictionary else "")
 		you.mouse_filter = Control.MOUSE_FILTER_PASS
 		box.add_child(you)
 	var cs: Array = r.get("crowns", [])
 	if not cs.is_empty():
 		box.add_child(_label(SideWar.crown_line(cs[cs.size() - 1]), "MonoLabel", DeepFieldTheme.FS_CAPTION))
+	var hb := Button.new()  # WP 33.1: the houses players make: found, join, leave
+	hb.text = "Houses…"
+	hb.tooltip_text = "The sides players make: found a house, join one, or choose Raven or Eagle (/house in a town's chat)"
+	hb.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	hb.pressed.connect(func(): HousePanel.open_for(get_tree()))
+	box.add_child(hb)
 
 
 ## WP 28.1: THE LAND RUSH: who holds WORLD's land, from the chain's own claims index (the last proven take per cell, all

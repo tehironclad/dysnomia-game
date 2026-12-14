@@ -131,6 +131,7 @@ var _plate := false  ## --plate: the printed plate panel (WP 17.6)
 var _seek := ""  ## --seek=<word> [--seek-pick=N] [--seek-carry]: Seek over the room you are in (WP 20.7; a real read)
 var _seek_pick := -1
 var _seek_carry := false
+var _houses := "-"  ## --houses[=preview]: the houses panel (WP 33.1): "/house" on a real read, or a PREVIEW read
 var _lamps := "-"  ## --lamps[=preview]: your keeping lamps (WP 23.2): "/lamps" on a real read, or a PREVIEW read
 var _motto := "-"  ## --motto[=preview|sign]: the town's motto (WP 23.1): its panel on a real read, or a PREVIEW read (panel + sign; sign only)
 var _nym := "-"  ## --nym[=<draft>]: her acronym game's panel on the room you are in (WP 20.16; real reads, a draft never posted)
@@ -287,6 +288,8 @@ func _initialize() -> void:
 			_seek_pick = int(a.substr(12))
 		elif a == "--seek-carry":
 			_seek_carry = true
+		elif a == "--houses" or a.begins_with("--houses="):
+			_houses = a.substr(9) if a.begins_with("--houses=") else ""
 		elif a == "--lamps" or a.begins_with("--lamps="):
 			_lamps = a.substr(8) if a.begins_with("--lamps=") else ""
 		elif a == "--motto" or a.begins_with("--motto="):
@@ -766,6 +769,8 @@ func _run() -> void:
 		await _motto_preview()
 	if _lamps != "-":
 		await _lamps_preview()
+	if _houses != "-":
+		await _houses_preview()
 	if _errand != "-" or _cel_drop:
 		await _errand_preview()
 	if _console != "-":
@@ -1013,6 +1018,29 @@ func _motto_preview() -> void:
 
 ## WP 23.2: your keeping lamps. "" = "/lamps" through the chat bar's verb path and a real read (with --session=);
 ## "preview" = made-up blocks (labelled PREVIEW), one lamp in each state. Nothing is posted.
+## WP 33.1: the houses panel. "" = the real read (/house); "preview" = made-up lines (PREVIEW, nothing read or posted).
+func _houses_preview() -> void:
+	var HP: Script = load("res://scripts/ui/house_panel.gd")
+	if _houses == "":
+		var said: String = root.get_node("ChatFeed").call("submit", "/house")
+		print("[shot] houses: %s" % (said if said != "" else "the panel opened"))
+		for i in 900:
+			await process_frame
+		return
+	var H: Script = load("res://scripts/state/houses.gd")
+	var w := "0x18f621662d6a1f23700ea32d146b32195dc33111"
+	var lines := [{"wallet": w, "block": 28302700, "log_index": 0, "text": "⚑ house Night Owls"},
+		{"wallet": "0x" + "a1".repeat(20), "block": 28302710, "log_index": 0, "text": "⚑ join night owls"},
+		{"wallet": "0x" + "a2".repeat(20), "block": 28302720, "log_index": 0, "text": "⚑ join Night Owls"},
+		{"wallet": "0x" + "b1".repeat(20), "block": 28302730, "log_index": 0, "text": "⚑ house Moth Choir"},
+		{"wallet": "0x" + "b2".repeat(20), "block": 28302740, "log_index": 0, "text": "⚑ join eagle"}]
+	var p = HP.call("open_for", self)  # this script is the SceneTree
+	p.show_state({"ok": true, "result": H.call("replay", lines), "lines": lines, "head": 28302800, "unread": 0})
+	print("[shot] houses: PREVIEW (made-up lines; nothing read or posted)")
+	for i in 30:
+		await process_frame
+
+
 func _lamps_preview() -> void:
 	for i in 60:
 		await process_frame

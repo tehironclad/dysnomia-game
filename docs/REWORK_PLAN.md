@@ -1344,6 +1344,15 @@ The owner: "What else? Needs to be game changing." Every player gets a side; the
 - **32.3 Next:** a side's rally ("Raven needs 6 cells at Zürich" as a party goal); the House (an AI rival on its own funded wallet, the
   owner's call on wallet and budget).
 
+### Phase 33 — Houses: the sides players make (2026-12-14) **[M]**
+
+The owner: "more sides might need to be established if other people start claiming", "no caps".
+
+- **33.1 Houses** [x] (2026-12-14, LEARNINGS §187): `⚑ house/join/leave` room lines found and join houses (3 members to stand,
+  no caps, no founder powers); the war takes any number of sides in the game and on the site's `/land`, which can found and join
+  from the browser.
+- **33.2 Next:** a house's hall (its banner over the towns it holds, its members' towers); a house's rally on the NOW line.
+
 ## 6. Verification
 
 1. **Engine:** download Godot **4.6.1** (the project targets 4.6) into the session scratchpad:

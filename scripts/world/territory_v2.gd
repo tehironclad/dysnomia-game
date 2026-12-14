@@ -1536,7 +1536,7 @@ func _land_goal() -> Dictionary:
 	# WP 32.1: which side your claims count for, and how it stands
 	var sw: Dictionary = await SideRead.read()
 	if not g.is_empty() and is_inside_tree() and bool(sw.get("ok", false)):
-		var note := SideWar.goal_note(sw["tally"], String(SideRead.side_known(w).get("side", "")), q)
+		var note := SideWar.goal_note(sw["tally"], String(SideRead.side_known(w, Moiety.of_bars(Session.bars, Session.bars_block)).get("side", "")), q)
 		if note != "":
 			g["sub"] = note + " · " + String(g.get("sub", ""))
 	return g

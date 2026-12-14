@@ -1,5 +1,5 @@
 extends TestCase
-## WP 32.1 (LEARNINGS §186): Raven against Eagle. Addresses and takes made up.
+## WP 32.1 (LEARNINGS §186): the land as a war of sides; houses WP 33.1 (§187). Addresses and takes made up.
 
 const R1 := "0xaaaa00000000000000000000000000000000000a"
 const R2 := "0xaaab00000000000000000000000000000000000c"
@@ -61,27 +61,52 @@ func test_unread_holders_are_never_guessed() -> void:
 
 
 func test_swinging_a_town() -> void:
-	var tw := {"raven": 2, "eagle": 7, "even": 0, "unread": 0, "cells": 9}
+	var tw := {"count": {"raven": 2, "eagle": 7}, "even": 0, "unread": 0, "cells": 9}
 	tw["side"] = SideWar.town_side(tw)
 	eq(tw["side"], "eagle")
 	eq(SideWar.to_swing(tw, "raven"), {"retake": 3, "empty": 6}, "3 retakes: 5 > 4; or 6 empty cells: 8 > 7")
 	eq(SideWar.to_swing(tw, "eagle"), {"retake": 0, "empty": 0})
-	var level := {"raven": 3, "eagle": 3, "unread": 0}
+	var level := {"count": {"raven": 3, "eagle": 3}, "unread": 0}
 	eq(SideWar.to_swing(level, "raven"), {"retake": 1, "empty": 1})
+	eq(SideWar.town_side({"count": {"h:owls": 4, "raven": 4, "eagle": 1}, "unread": 0}), "", "level at the top: contested")
+	eq(SideWar.town_side({"count": {"h:owls": 5, "raven": 4}, "unread": 0}), "h:owls")
+	eq(SideWar.town_side({"count": {"h:owls": 5, "raven": 4}, "unread": 1}), "", "one unread cell could level it")
 
 
 func test_words() -> void:
 	var rows := [_take(R1, Q1, 1, 1, 10), _take(E1, Q1, 1, 2, 11), _take(E1, Q1, 1, 3, 12)]
 	var t := SideWar.tally(rows, _sides())
-	eq(SideWar.town_line(t["towns"][Q1], "Zürich QING"), "◆ Eagle holds Zürich QING: ■ 1 – ◆ 2")
+	eq(SideWar.town_line(t["towns"][Q1], "Zürich QING"), "◆ Eagle holds Zürich QING: ◆ 2 · ■ 1")
 	eq(SideWar.headline({"cells": 0}), "no land held yet: the first claim starts the war")
 	eq(SideWar.you_line(t, null), "your side: — (your bars are not read yet)")
-	eq(SideWar.you_line(t, _side(4, 4)), "you stand on neither side: your Hypobar and Epibar are level")
-	check(SideWar.you_line(t, _side(4, 1)).begins_with("you fight for ■ Raven"))
-	eq(SideWar.goal_note(t, "raven", Q1), "for ■ Raven · ◆ Eagle holds this town 1–2 · Raven trails by 1")
+	eq(SideWar.you_line(t, ""), "you stand on no side: your Hypobar and Epibar are level, and you chose none")
+	check(SideWar.you_line(t, "raven").begins_with("you fight for ■ Raven"))
+	eq(SideWar.goal_note(t, "raven", Q1), "for ■ Raven · ◆ Eagle holds this town 1–2 · Raven trails Eagle by 1")
 	eq(SideWar.goal_note(t, "eagle", Q1), "for ◆ Eagle · Eagle leads by 1")
 	eq(SideWar.goal_note(t, "", Q1), "", "even or unread: no note")
 	check(SideWar.how_sides_work("").contains("Fornax on your LAU"))
+
+
+func test_houses_are_sides() -> void:
+	SideWar.names = {"h:owls": "Night Owls"}
+	var sides := _sides()
+	sides[R2] = {"side": "h:owls"}
+	sides[EV] = {"side": "h:owls"}
+	var rows := [_take(R1, Q1, 1, 1, 10), _take(R2, Q1, 1, 2, 11), _take(R2, Q1, 1, 3, 12), _take(EV, Q1, 1, 4, 13), _take(E1, Q2, 2, 2, 14)]
+	var t := SideWar.tally(rows, sides)
+	eq(int(t["sides"]["h:owls"]["cells"]), 3)
+	eq(int(t["sides"]["h:owls"]["holders"]), 2)
+	eq(String(t["towns"][Q1]["side"]), "h:owls")
+	eq(t["order"][0], "h:owls", "most cells first")
+	eq(String(t["leader"]), "h:owls")
+	eq(int(t["margin"]), 2, "3 against the runner-up's 1")
+	eq(SideWar.label("h:owls"), "● Night Owls")
+	check(SideWar.call_line(t).begins_with("Night Owls leads by 2"))
+	check(SideWar.headline(t).contains("● Night Owls 3 cells · 1 town"))
+	check(SideWar.color_of("h:owls").is_equal_approx(Houses.color_of_key("owls")))
+	eq(WorldLattice.standard_sides({"cells": 4, "count": {"h:owls": 2, "raven": 2}, "side": ""}), ["h:owls", "raven", "h:owls", "raven"])
+	eq(WorldLattice.standard_word("h:owls", {"count": {"h:owls": 3, "raven": 1}}), "NIGHT OWLS\n3–1")
+	SideWar.names = {}
 
 
 func test_a_closed_seasons_crown_uses_the_sides_at_its_close() -> void:
@@ -92,10 +117,10 @@ func test_a_closed_seasons_crown_uses_the_sides_at_its_close() -> void:
 	eq(SideWar.holders_at(rows, s).size(), 2, "only who held land before the close")
 	var c := SideWar.crown(rows, s, _sides())
 	eq(String(c["side"]), "eagle", "takes after the close do not count")
-	eq(int(c["raven"]), 1)
-	eq(int(c["eagle"]), 2)
+	eq(int(c["counts"]["raven"]), 1)
+	eq(int(c["counts"]["eagle"]), 2)
 	eq(int(c["block"]), end - 1)
-	eq(SideWar.crown_line(c), "♛ season 280 · ◆ Eagle (■ 1 – ◆ 2)")
+	eq(SideWar.crown_line(c), "♛ season 280 · ◆ Eagle (◆ 2 · ■ 1)")
 	var unread := SideWar.crown(rows, s, {R1: _sides()[R1]})
 	eq(String(unread["side"]), "", "an unread holder who could change it: no crown")
 	check(SideWar.crown_line(unread).begins_with("season 280: no side crowned"))
@@ -104,13 +129,13 @@ func test_a_closed_seasons_crown_uses_the_sides_at_its_close() -> void:
 
 func test_the_cache_round_trip() -> void:
 	var sides := {R1: _side(9, 2), EV: _side(3, 3)}
-	var crowns := {280: {"season": 280, "side": "eagle", "raven": 1, "eagle": 2, "unread": 0, "block": 28099999}}
+	var crowns := {280: {"season": 280, "side": "eagle", "counts": {"raven": 1, "eagle": 2}, "unread": 0, "block": 28099999}}
 	var d = JSON.parse_string(JSON.stringify(SideRead.to_json("0xworld", sides, crowns)))
 	var back := SideRead.from_json(d, "0xworld")
 	eq(String(back["sides"][R1]["side"]), "raven")
 	eq(BigInt.to_decimal(back["sides"][R1]["hypo"]), "9")
 	eq(String(back["sides"][EV]["side"]), "")
-	eq(int(back["crowns"][280]["eagle"]), 2)
+	eq(int(back["crowns"][280]["counts"]["eagle"]), 2)
 	eq(int(back["crowns"][280]["block"]), 28099999)
 	eq(SideRead.from_json(d, "0xother"), {}, "another WORLD's file is ignored")
 	eq(SideRead.from_json({"version": 99}, "0xworld"), {})
@@ -128,10 +153,10 @@ func test_tiles_and_standards_wear_the_sides() -> void:
 	eq(String(by["1,0"]["side"]), "", "a holder whose side is unread keeps their own hue")
 	check((by["1,0"]["color"] as Color).is_equal_approx(LandTiles.hue_of(UN)))
 	eq(WorldLattice.standard_sides({}), [])
-	eq(WorldLattice.standard_sides({"cells": 4, "raven": 4, "eagle": 0, "side": "raven"}), ["raven", "raven", "raven", "raven"])
-	eq(WorldLattice.standard_sides({"cells": 4, "raven": 2, "eagle": 2, "side": ""}), ["raven", "eagle", "raven", "eagle"])
-	eq(WorldLattice.standard_sides({"cells": 2, "raven": 0, "eagle": 0, "unread": 2, "side": ""}), [], "nothing read: no standards")
-	eq(WorldLattice.standard_word("eagle", {"raven": 0, "eagle": 167}), "EAGLE\n167–0")
+	eq(WorldLattice.standard_sides({"cells": 4, "count": {"raven": 4}, "side": "raven"}), ["raven", "raven", "raven", "raven"])
+	eq(WorldLattice.standard_sides({"cells": 4, "count": {"raven": 2, "eagle": 2}, "side": ""}), ["eagle", "raven", "eagle", "raven"])
+	eq(WorldLattice.standard_sides({"cells": 2, "count": {}, "unread": 2, "side": ""}), [], "nothing read: no standards")
+	eq(WorldLattice.standard_word("eagle", {"count": {"eagle": 167}}), "EAGLE\n167–0")
 	check(WorldLattice.pillar_colour(E1, {E1: "eagle"}).is_equal_approx(LandTiles.SIDE["eagle"]), "a pillar wears its holder's side")
 	check(WorldLattice.pillar_colour(UN, {E1: "eagle"}).is_equal_approx(WorldLattice.GOLD), "unread: gold, never a guess")
 	check(WorldLattice.pillar_colour("", {}).is_equal_approx(WorldLattice.GOLD))

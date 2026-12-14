@@ -56,8 +56,8 @@ static func tiles(cells: Dictionary, captures: Dictionary, painted: Array, hover
 				t["state"] = State.HELD
 				t["color"] = hue_of(w) if w != "" else EMPTY.lerp(Color.WHITE, 0.4)  # a value banked, its take not read here
 				var sd := String(sides.get(w.to_lower(), ""))
-				if SIDE.has(sd):
-					t["color"] = SIDE[sd].lerp(hue_of(w), OWN_HUE)
+				if SideWar.is_side(sd):  # WP 33.1: a house's colour too
+					t["color"] = SideWar.color_of(sd).lerp(hue_of(w), OWN_HUE)
 					t["side"] = sd
 			if painted.has(c):
 				t["state"] = State.PAINTED
