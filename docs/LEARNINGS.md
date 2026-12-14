@@ -6378,3 +6378,24 @@ Source: entropy-ai-pulse branch `claude/world-launch-kit` (a80c520, 12 Dec 2026,
 - **Checked:** `tests/test_side_war.gd` (`test_the_war_replays_take_by_take`: order, retakes, colours, the line); render
   `screenshot.gd -- --scene=res://scenes/ui/front_door.tscn --war-replay=3 --frames=2` (Zürich turned to face you, its rings,
   the line at block 28,297,108, from the live index).
+
+## 191. House halls (2026-12-14, WP 37.1)
+
+- **Why (the owner: "keep building, do the house halls"):** a house had a name, a colour and arms, but no home. Now its members'
+  towers wear its arms, and the town where most of them build is its hall.
+- **The rule (`HouseHalls`, pure, ours):** a member of a STANDING house (three or more, `Houses.stands`) with a tower in a town
+  (bars there: the town's board) hangs the house's arms on it (`tower_houses`; Raven/Eagle chosen on purpose are moieties, not
+  houses: nothing hung). The house with the most members with towers in a town, at least `MIN` = 2, makes it its HALL
+  (`hall_of`); a tie at the top makes none (contested ground). Over the moon: `halls(r, towns_of)` from each member's towns.
+  Houses are room lines and towers are bars, both the chain's: the same for every viewer. Unread: nothing hung, never a guess.
+- **In the town:** `BarColumns.set_houses(by, hall)`: on each member's tower, its arms (`CrestTextures`, lit a little at night)
+  hang down the face toward the Core from the top cornice (width 0.88 × the top section, 2–5 m) under a ring in the house's
+  colour; the hall's members also raise the arms over their masts, turning every 16 s (`WorldLattice.crest_holo`).
+  `TerritoryCore.set_hall(h)`: two poles flank the Room's door with the arms and "HALL OF <NAME>" under each (the words sit
+  under the banners, clear of the name over the door and the Heart's signs behind). `territory_v2._show_halls` after each
+  board read (HousesRead, shared).
+- **In the houses panel:** each house's row ends "halls: RatKing QING (3)" (`HouseHalls.line_for`) from `HallsRead` (the standing
+  houses' members: Yan → Bar at every registry QING and keep, one block; 10 min; a member whose reads failed is left out).
+- **Live (block 28,308,521):** no house has been founded yet, so no arms and no halls. `tools/live_halls.gd` prints both.
+- **Checked:** `tests/test_house_halls.gd` (4); renders at RatKing with `--halls=preview` (a made-up house of the board's top
+  three, PREVIEW, never a claim): `--view=hall` (the Room's door), `--view=house_tower` (the leader's tower from the plaza side).

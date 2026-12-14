@@ -1074,6 +1074,18 @@ func _frame(view: String) -> void:
 		camera.global_position = core.to_global(Vector3(9.0, 5.5, 16.0))
 		camera.look_at(core.to_global(Vector3(-2.0, 13.0, -38.0)))
 		camera.fov = 66.0
+	elif view == "hall" and core:  # the Room's door from the plaza: a house's hall banners and name (WP 37.1; --halls=preview)
+		camera.global_position = core.to_global(Vector3(4.5, 3.2, TerritoryCore.ROOM_RADIUS + 13.0))
+		camera.look_at(core.to_global(Vector3(0.0, 4.2, TerritoryCore.ROOM_RADIUS)))
+		camera.fov = 58.0
+	elif view == "house_tower" and columns:  # the leader's tower from the plaza side: a house's arms hang toward the Core (WP 37.1)
+		var t := columns.tower_of(String(state.board[0]["wallet"])) if state and not state.board.is_empty() else {}
+		if not t.is_empty():
+			var root: Node3D = t["root"]
+			var th: float = t["height"]
+			camera.global_position = root.to_global(Vector3(6.0, th * 0.62, -(16.0 + th * 0.35)))
+			camera.look_at(root.to_global(Vector3(0.0, th * 0.8, 0.0)))
+			camera.fov = 58.0
 	elif view == "tower_close" and columns:  # the leader's tower (straight behind the Room), close
 		var t := columns.tower_of(String(state.board[0]["wallet"])) if state and not state.board.is_empty() else {}
 		var at := (t["root"] as Node3D).global_position if not t.is_empty() else core.to_global(Vector3(0, 0, -36))
@@ -1191,7 +1203,8 @@ func _on_state_changed() -> void:
 			BigInt.coerce(state.omega.value) if state.omega.has_value() else null)) if not bd.is_empty() else "")
 		_read_etch()
 		_read_pennants()
-		if view_mode.begins_with("tower_etch") or view_mode in ["tower_close", "pennants"]:
+		_show_halls()
+		if view_mode.begins_with("tower_etch") or view_mode in ["tower_close", "pennants", "house_tower"]:
 			_frame(view_mode)  # the towers stand only once the board is read: frame the leader's now
 	if Session.wallet != "":  # your streak (PlayerRecord, YUE mint logs): a flame on your tower from 3 days
 		columns.set_streak(Session.wallet, Session.record.current if Session.record != null and Session.record.ok else 0)
@@ -1477,6 +1490,41 @@ func _show_crowns() -> void:
 	for r in rws:
 		tip.append(Crowns.row_line(r))
 	hud.tracker.set_crowns(Crowns.hud_line(rws), "\n".join(tip))
+
+
+## House halls (WP 37.1, HouseHalls): the members of standing houses among this town's towers hang their arms; the house
+## with the most members here (at least two, no tie) makes it its hall. Houses from HousesRead (room lines over the moon).
+## Tools: --halls=preview makes up a house of the board's top three (PREVIEW, never a claim).
+var _halls_busy := false
+
+
+func _show_halls() -> void:
+	if _halls_busy or columns == null or state == null or state.board.is_empty():
+		return
+	_halls_busy = true
+	var hr: Dictionary = await HousesRead.read()
+	_halls_busy = false
+	if not is_inside_tree() or columns == null:
+		return
+	var wallets: Array = state.board.map(func(r): return String(r["wallet"]).to_lower())
+	var res: Dictionary = hr.get("result", {}) if bool(hr.get("ok", false)) else {}
+	if Levels.tool_run() and "--halls=preview" in OS.get_cmdline_user_args() and wallets.size() >= 2:
+		var lines: Array = [{"wallet": wallets[0], "block": 1, "log_index": 0, "text": "⚑ house Night Owls"}]
+		for i in range(1, mini(3, wallets.size())):
+			lines.append({"wallet": wallets[i], "block": 1 + i, "log_index": 0, "text": "⚑ join Night Owls"})
+		if wallets.size() < 3:
+			lines.append({"wallet": "0x00000000000000000000000000000000000000a1", "block": 9, "log_index": 0, "text": "⚑ join Night Owls"})
+		res = Houses.replay(lines)
+		print("[Halls] PREVIEW: a made-up house of the board's top %d (not a real house)" % mini(3, wallets.size()))
+	if res.is_empty():
+		print("[Halls] — (%s): no arms hung" % String(hr.get("error", "the houses' lines could not be read")))
+		return
+	var hall := HouseHalls.hall_of(res, wallets)
+	columns.set_houses(HouseHalls.tower_houses(res, wallets), hall)
+	if core:
+		core.set_hall(hall)
+	print("[Halls] %d tower(s) of standing houses here · hall: %s" % [HouseHalls.tower_houses(res, wallets).size(),
+		String(hall.get("name", "none"))])
 
 
 ## The town's motto (WP 23.1): read from the room's own 📜 lines (MottoRead), hung over the Room's door. A 📜 line

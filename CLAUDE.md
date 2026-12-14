@@ -872,6 +872,9 @@
   Shot `--view=beam --sides`.
   Phase 36 (LEARNINGS §190): `WarReplay` (pure `ordered`/`apply`/`towns_now`/`line`; the front door's "▶ Replay the war":
   `FieldGlobe.flash`/`face_quat`, FairSfx drums). Shot `--scene=res://scenes/ui/front_door.tscn --war-replay=<s> --frames=2`.
+  Phase 37 (LEARNINGS §191): `HouseHalls` (pure: `tower_houses`, `hall_of` (most members with towers here, ≥ 2, no tie),
+  `halls`, `line_for`) + `HallsRead` → `BarColumns.set_houses` (arms on members' towers), `TerritoryCore.set_hall`, the houses
+  panel's halls. Check `tools/live_halls.gd`; shots `--qing=0x… --halls=preview --view=hall|house_tower` (PREVIEW).
   14.6: `WorldLattice` stands pillars for cells WORLD holds (read with no YUE: territory state) and GWAT bone keeps; the
   siege (`Siege`, `SiegePanel`; `NetParty.C_PARTY_TURN` 64, feature "siege": tx hashes only, each turn proven by this
   machine's read of the tx + receipt). Shots `--view=lattice --world-board`, `--open=war --siege=2`.

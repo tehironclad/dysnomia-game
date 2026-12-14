@@ -119,6 +119,7 @@ func update_board(board: Array, block: int, me: String = "") -> void:
 			_leader = w
 		c["dir_args"] = [i, side]
 		_etch(c, w, hb)
+		_dress_house(c, w.to_lower())
 		lab.position.y = h + 2.4
 		# rank = priority (the tallest names win the space); yours is always next after #1
 		_declutter.track(lab, i if not (me != "" and w == me) else mini(i, 1))
@@ -251,6 +252,100 @@ func _place_pennants(c: Dictionary, won: Array) -> void:
 		var f := holder.get_child(k) as Node3D
 		f.visible = k < won.size()
 		f.position = Vector3(0.52, top - 0.32 - k * 0.62, 0.0)
+
+
+# --- House halls (WP 37.1, HouseHalls) ---------------------------------------------------------------------------------
+
+var _houses := {}  ## wallet → side key (Houses.PREFIX + key): members of standing houses with towers here
+var _hall := {}  ## HouseHalls.hall_of for this town ({} none)
+var _holo_t := 0.0
+const HOLO_TURN_S := 16.0
+
+
+## Each member of a standing house hangs its arms down the face of its tower toward the Core, under a ring in its colour; the
+## hall's members also raise the arms over their roofs, turning. From the houses' room lines and the bars here: the same for
+## every viewer. {} (unread): nothing hung.
+func set_houses(by: Dictionary, hall: Dictionary) -> void:
+	_houses = by
+	_hall = hall
+	for w in _cols:
+		_dress_house(_cols[w], String(w).to_lower())
+
+
+func _dress_house(c: Dictionary, w: String) -> void:
+	var side := String(_houses.get(w, ""))
+	var cur: Node3D = c.get("house")
+	if cur != null and is_instance_valid(cur) and String(cur.get_meta("side", "")) != side:
+		cur.queue_free()
+		cur = null
+		c.erase("house")
+	if side == "" or float(c.get("h", 0.0)) < 3.0:
+		if cur != null:
+			cur.visible = false
+		return
+	if cur == null:
+		cur = Node3D.new()
+		cur.name = "House"
+		cur.set_meta("side", side)
+		(c["root"] as Node3D).add_child(cur)
+		c["house"] = cur
+		var col := SideWar.color_of(side)
+		var banner := MeshInstance3D.new()
+		banner.name = "Arms"
+		banner.mesh = QuadMesh.new()
+		var bm := StandardMaterial3D.new()
+		bm.albedo_texture = CrestTextures.texture(side)
+		bm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
+		bm.alpha_scissor_threshold = 0.4
+		bm.emission_enabled = true  # lit from within at night, as the windows are
+		bm.emission_texture = bm.albedo_texture
+		bm.emission = Color(1, 1, 1)
+		bm.emission_energy_multiplier = 0.35
+		bm.roughness = 0.8
+		banner.material_override = bm
+		banner.rotation.y = PI  # faces the Core (−Z), as the lobby does
+		banner.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		cur.add_child(banner)
+		var ring := MeshInstance3D.new()
+		ring.name = "Ring"
+		ring.mesh = TowerMesh.frame(0.05)
+		ring.material_override = CoreDressing.glow(col, 2.2)
+		ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		cur.add_child(ring)
+	cur.visible = true
+	var h: float = c["h"]
+	var tw: float = float(c.get("top_w", c.get("w", 4.0)))
+	var bw := clampf(tw * 0.88, 2.0, 5.0)
+	var bh := bw * Crest.H
+	var banner: MeshInstance3D = cur.get_node("Arms")
+	(banner.mesh as QuadMesh).size = Vector2(bw, bh)
+	banner.position = Vector3(0.0, h - 0.5 - bh * 0.5, -tw * 0.5 - 0.06)
+	var ring: MeshInstance3D = cur.get_node("Ring")
+	ring.scale = Vector3(tw + 0.5, 0.09, tw + 0.5)
+	ring.position.y = h - 0.25
+	var in_hall := not _hall.is_empty() and (_hall.get("members", []) as Array).has(w)
+	var holo: Node3D = cur.get_node_or_null("Holo")
+	if in_hall and holo == null:
+		holo = WorldLattice.crest_holo(side, 3.2)
+		holo.name = "Holo"
+		cur.add_child(holo)
+	if holo != null:
+		holo.visible = in_hall
+		var mast: Node3D = c["mast"]
+		holo.position = Vector3(0.0, (mast.position.y + mast.scale.y * 0.5 if mast.visible else h) + 2.6, 0.0)
+
+
+func _turn_holos(delta: float) -> void:
+	if _hall.is_empty():
+		return
+	_holo_t += delta
+	for w in _hall.get("members", []):
+		var c: Dictionary = _cols.get(w, {})
+		var hn: Node3D = c.get("house") if not c.is_empty() else null
+		if hn != null and is_instance_valid(hn):
+			var holo := hn.get_node_or_null("Holo") as Node3D
+			if holo != null:
+				holo.rotation.y = TAU * fmod(_holo_t / HOLO_TURN_S, 1.0)
 
 
 ## The podium band in its moiety's colour (her platinum for ■ Raven, her ruby for ◆ Eagle; even: the territory's tint).
@@ -440,6 +535,7 @@ func _shape(c: Dictionary, h: float, w: float) -> void:
 		lip.scale = Vector3(sw + 0.34, 0.06, sw + 0.34)
 		lip.position = Vector3(0, y0 + sh + 0.05, 0)
 	var top_w: float = secs[secs.size() - 1][2]
+	c["top_w"] = top_w
 	var mast: MeshInstance3D = c["mast"]
 	var mast_h := 1.5 + top_w * 0.6
 	mast.scale = Vector3(1, mast_h, 1)
@@ -550,6 +646,7 @@ var _blink_t := 0.0
 
 
 func _process(delta: float) -> void:
+	_turn_holos(delta)
 	_blink_t += delta
 	var pulsing := _pulse_t >= 0.0
 	if pulsing:

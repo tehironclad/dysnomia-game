@@ -1371,6 +1371,11 @@ The owner: "keep building more into this new part of the game. i want to be wow'
 - **36.1 The war replayed on the globe** [x] (LEARNINGS §190): the front door's "▶ Replay the war": every proven take in order,
   a drum and a ring at each, the globe turning each town to face you, a line naming it.
 
+### Phase 37 — House halls (2026-12-14) **[S]**
+
+- **37.1 Halls** [x] (LEARNINGS §191): members' towers wear their house's arms; the town where a house has most members is its
+  hall (banners at the Room's door, arms turning over the members' towers); the houses panel lists each house's halls.
+
 ## 6. Verification
 
 1. **Engine:** download Godot **4.6.1** (the project targets 4.6) into the session scratchpad:

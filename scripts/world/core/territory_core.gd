@@ -312,6 +312,66 @@ func set_motto(words: String, sub: String) -> void:
 	_motto_sub.visible = words != ""
 
 
+## A house's hall (WP 37.1, HouseHalls): its arms on two banners flanking the Room's door and its name over the town's;
+## {} takes them down. From the houses' room lines and the bars here: the same for every viewer.
+var _hall_node: Node3D
+
+
+func set_hall(h: Dictionary) -> void:
+	if _hall_node != null and is_instance_valid(_hall_node):
+		_hall_node.queue_free()
+	_hall_node = null
+	if h.is_empty():
+		return
+	var side := String(h["side"])
+	var col := SideWar.color_of(side)
+	_hall_node = Node3D.new()
+	_hall_node.name = "Hall"
+	add_child(_hall_node)
+	var steel := StandardMaterial3D.new()
+	steel.albedo_color = Color(0.2, 0.205, 0.22)
+	steel.metallic = 0.85
+	steel.roughness = 0.3
+	for sx in [-1.0, 1.0]:
+		var at := Vector3(sx * 3.1, 0.0, ROOM_RADIUS + 1.1)
+		var pole := MeshInstance3D.new()
+		var pm := CylinderMesh.new()
+		pm.top_radius = 0.05
+		pm.bottom_radius = 0.08
+		pm.height = 5.2
+		pole.mesh = pm
+		pole.material_override = steel
+		pole.position = at + Vector3(0, 2.6, 0)
+		_hall_node.add_child(pole)
+		var bar := MeshInstance3D.new()
+		var bx := BoxMesh.new()
+		bx.size = Vector3(1.7, 0.06, 0.06)
+		bar.mesh = bx
+		bar.material_override = steel
+		bar.position = at + Vector3(0, 5.0, 0)
+		_hall_node.add_child(bar)
+		var arms := WorldLattice.crest_holo(side, 1.5)
+		arms.position = at + Vector3(0, 5.0 - 0.75 * Crest.H - 0.05, 0)
+		_hall_node.add_child(arms)
+		var tip := MeshInstance3D.new()
+		var sm := SphereMesh.new()
+		sm.radius = 0.11
+		sm.height = 0.22
+		tip.mesh = sm
+		tip.material_override = _glow(col, 3.0)
+		tip.position = at + Vector3(0, 5.25, 0)
+		_hall_node.add_child(tip)
+	# the words under the banners: clear of the name over the door and the Heart's signs behind (the count: the houses panel)
+	for k in 2:
+		var l := _label("HALL OF\n" + String(h["name"]).to_upper(), 30)
+		l.name = "HallTitle%d" % k
+		l.billboard = BaseMaterial3D.BILLBOARD_DISABLED
+		l.modulate = DeepFieldTheme.INK.lerp(col, 0.7)
+		l.vertical_alignment = VERTICAL_ALIGNMENT_TOP
+		l.position = Vector3((-1.0 if k == 0 else 1.0) * 3.1, 2.95, ROOM_RADIUS + 1.2)
+		_hall_node.add_child(l)
+
+
 ## The town's risings (WP 21.3) on a plaque on the Room's wall right of the door: a fixed sign that belongs to the building
 ## (Risings.line each; the chain's history, the same for every viewer). [] shows the title and "—".
 func set_plaque(lines: Array) -> void:

@@ -11,6 +11,7 @@ const H := 560.0
 const GOLD := Color("#e7c36b")
 
 var read := {}       ## HousesRead.read
+var halls: Array = []  ## WP 37.1: HallsRead's halls ([] unread or none)
 var war := {}        ## SideRead.read (for each standing house's land)
 var preview := false
 var _mouse_before := Input.MOUSE_MODE_CAPTURED
@@ -145,6 +146,10 @@ func _read() -> void:
 	read = r
 	war = SideRead.cached()
 	_refresh()
+	var hr: Dictionary = await HallsRead.read()  # WP 37.1: each standing house's halls (its members' towers over the moon)
+	if is_inside_tree() and not preview and bool(hr.get("ok", false)):
+		halls = hr["halls"]
+		_refresh()
 
 
 func _refresh() -> void:
@@ -202,6 +207,9 @@ func _row(r: Dictionary, h: Dictionary, me: String) -> Control:
 	l.text = "%s · %d member%s · %s%s · founded by %s at block %s" % [String(h["name"]), int(h["members"]), "" if int(h["members"]) == 1 else "s",
 		"stands" if bool(h["stands"]) else "%d more to stand" % (Houses.STANDING - int(h["members"])), cells,
 		"you" if String(h["founder"]) == me.to_lower() else NetProto.short_wallet(String(h["founder"])), TokenFormat.group(str(int(h["block"])))]
+	var hl := HouseHalls.line_for(String(h["key"]), halls, func(q): return String(Registry.get_territory(q).get("name", NetProto.short_wallet(q))))
+	if hl != "":
+		l.text += " · " + hl
 	row.add_child(l)
 	var mine := String(r.get("member", {}).get(me.to_lower(), "")) == String(h["key"])
 	var b := Button.new()
