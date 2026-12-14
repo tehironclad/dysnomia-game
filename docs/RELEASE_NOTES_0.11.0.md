@@ -34,6 +34,9 @@ the game's new goal. How it works, in plain words: enterdysnomia.com/how-to-play
   the houses panel and the website. Raven and Eagle bear their ■ and ◆.
 - **The moon at war.** On the front door and the Field, every town where land is held raises a spire of light in its side's
   colour, taller the more it holds. The website's land map turns the same moon in your browser, crests on the spires.
+- **Replay the war.** On the front door, "▶ Replay the war" plays every proven take so far on the moon, in order: a drum and a
+  ring of light at each, the moon turning each town to face you, a line naming who took what and where. The website's land map
+  has the same replay.
 - **The side crown:** when a season closes, the side holding the most land wears its crown. Season 282's went to ◆ Eagle, 167 to 22.
 
 ## Take land

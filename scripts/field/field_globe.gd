@@ -39,6 +39,9 @@ const KEEP := Color("#efe6d2")  ## bone: a keep's mark (her 骨)
 var war_spires: MultiMeshInstance3D
 var war_glows: MultiMeshInstance3D
 var _war: Array = []  ## [{i (territory index), color, cells, seat}]
+var war_flashes: MultiMeshInstance3D  ## WP 36.1: a ring at each take of the war's replay
+var _flashes: Array = []
+var _war_said := -1  ## [{i, t0, color}]
 const SPIRE_UNIT := POINT_SIZE * 20.0
 var die_strength := 1.0  ## how strongly the dies show (the front door keeps them quiet)
 var moon: MeshInstance3D
@@ -86,6 +89,7 @@ func _init() -> void:
 	keep_marks = _multi("Keeps", _billboard(_radial(true), true))
 	war_glows = _multi("WarGlows", _billboard(_radial(false), true))
 	war_spires = _multi("WarSpires", _spire_mesh())
+	war_flashes = _multi("WarFlashes", _billboard(_radial(true), true))
 	war_spires.material_override = (war_spires.multimesh.mesh as PrimitiveMesh).material  # the instance colours reach it this way
 	here_label = Label3D.new()
 	here_label.text = "YOU ARE HERE"
@@ -296,7 +300,9 @@ func set_war(towns: Array) -> void:
 		var i := int(at.get(String(t["qing"]).to_lower(), -1))
 		if i >= 0:
 			_war.append({"i": i, "color": t["color"], "cells": int(t["cells"])})
-	print("[Globe] the war: %d town(s) with land" % _war.size())
+	if _war.size() != _war_said:
+		_war_said = _war.size()
+		print("[Globe] the war: %d town(s) with land" % _war.size())
 	war_spires.multimesh.instance_count = _war.size()
 	war_glows.multimesh.instance_count = _war.size()
 	_draw_war(0.0)
@@ -319,6 +325,40 @@ func _draw_war(t: float) -> void:
 		var g := POINT_SIZE * (9.0 + 3.0 * sqrt(float(w["cells"]))) * breathe
 		war_glows.multimesh.set_instance_transform(k, Transform3D(Basis().scaled(Vector3.ONE * g), base + up * POINT_SIZE))
 		war_glows.multimesh.set_instance_color(k, Color(col.r, col.g, col.b, 0.75))
+
+
+## WP 36.1: a ring that runs out from a town and fades (a take in the war's replay).
+func flash(qing: String, color: Color) -> void:
+	var i := index_of(qing)
+	if i >= 0:
+		_flashes.append({"i": i, "t0": _t, "color": color})
+
+
+func _draw_flashes() -> void:
+	_flashes = _flashes.filter(func(f): return _t - float(f["t0"]) < 1.0)
+	war_flashes.multimesh.instance_count = _flashes.size()
+	for k in _flashes.size():
+		var f: Dictionary = _flashes[k]
+		var age := (_t - float(f["t0"])) / 1.0
+		var col: Color = f["color"]
+		war_flashes.multimesh.set_instance_transform(k, Transform3D(Basis().scaled(Vector3.ONE * POINT_SIZE * (8.0 + 34.0 * age)), pos(int(f["i"]), 1.0)))
+		war_flashes.multimesh.set_instance_color(k, Color(col.r, col.g, col.b, 1.0 - age))
+
+
+func index_of(qing: String) -> int:
+	var q := qing.to_lower()
+	for i in rows.size():
+		if String(rows[i]["address"]).to_lower() == q:
+			return i
+	return -1
+
+
+## WP 36.1: the turn that brings a town to face `toward` (a direction from the globe's centre, in its parent's space).
+func face_quat(qing: String, toward: Vector3) -> Quaternion:
+	var i := index_of(qing)
+	if i < 0:
+		return quaternion
+	return Quaternion(pos(i).normalized(), toward.normalized())
 
 
 func pos(i: int, lift: float = 0.5) -> Vector3:
@@ -390,6 +430,8 @@ func _process(delta: float) -> void:
 	_t += delta
 	if not _war.is_empty():
 		_draw_war(_t)
+	if not _flashes.is_empty():
+		_draw_flashes()
 	if _here_i < 0:
 		return
 	# The "you are here" ring breathes (display only; its place and size are the chain's).

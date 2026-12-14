@@ -31,6 +31,9 @@ var rows: Array = []
 var featured := {}           ## the QING in the sky (a developed one when the snapshot has some)
 var featured_row := {}
 var _globe: FieldGlobe
+var _war_towns: Array = []  ## WP 34.1: the war as the globe draws it now (restored after a replay)
+var _replay: WarReplay  ## WP 36.1: the war replayed on the globe
+var _replay_line: Label
 var globe_spin := true  ## the backdrop turns slowly (a screenshot may stop it to face a town: --globe-face)
 var _vp: SubViewport
 var _cam: Camera3D
@@ -1270,7 +1273,9 @@ func _fill_war(box: VBoxContainer) -> void:
 			var tw: Dictionary = t["towns"][q]
 			var sd := String(tw["side"])
 			towns.append({"qing": q, "color": SideWar.color_of(sd) if sd != "" else Color(0.93, 0.94, 0.97), "cells": int(tw["cells"])})
-		_globe.set_war(towns)
+		_war_towns = towns
+		if _replay == null:
+			_globe.set_war(towns)
 	var bar := SideWarBar.new()
 	bar.set_tally(t)
 	box.add_child(bar)
@@ -1290,7 +1295,65 @@ func _fill_war(box: VBoxContainer) -> void:
 	hb.tooltip_text = "The sides players make: found a house, join one, or choose Raven or Eagle (/house in a town's chat)"
 	hb.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	hb.pressed.connect(func(): HousePanel.open_for(get_tree()))
-	box.add_child(hb)
+	var rb := Button.new()  # WP 36.1: the war replayed on the globe, take by take
+	rb.text = "▶ Replay the war"
+	rb.tooltip_text = "Every proven take so far, in order, on the moon: a drum for each, a ring at its town, the spires growing"
+	rb.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	rb.pressed.connect(func(): replay_war(r.get("sides", {})))
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 8)
+	row.add_child(hb)
+	row.add_child(rb)
+	box.add_child(row)
+
+
+## WP 36.1: the war replayed on the globe (WarReplay): from the claims index's proven takes; the globe stops turning and
+## brings each take's town to face you; a line over the strip names it. Pressed again: stops and puts the war back.
+func replay_war(sides: Dictionary) -> void:
+	if _globe == null:
+		return
+	if _replay != null:
+		_end_replay()
+		return
+	var takes := WorldClaims.rows()
+	if takes.is_empty():
+		_show_replay_line("— (no proven take read yet)")
+		return
+	globe_spin = false
+	_replay = WarReplay.new()
+	add_child(_replay)
+	_replay.said.connect(_show_replay_line)
+	_replay.finished.connect(_end_replay)
+	_replay.start(takes, sides, _globe, _cam, func(q): return SeasonRace.short_name(String(Registry.get_territory(q).get("name", String(q).left(10))), 24))
+
+
+func _show_replay_line(text: String) -> void:
+	if _replay_line == null:
+		_replay_line = _label("", "MonoLabel", DeepFieldTheme.FS_BODY, false)  # the clear band under the wallet chip
+		_replay_line.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		_replay_line.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
+		_replay_line.offset_top = 34
+		_replay_line.offset_bottom = 58
+		_replay_line.offset_left = -440
+		_replay_line.offset_right = 440
+		_replay_line.add_theme_color_override("font_color", Color("#ffd27a"))
+		_replay_line.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.9))
+		_replay_line.add_theme_constant_override("outline_size", 6)
+		add_child(_replay_line)
+	_replay_line.text = text
+	_replay_line.visible = text != ""
+
+
+func _end_replay() -> void:
+	if _replay != null and is_instance_valid(_replay):
+		_replay.queue_free()
+	_replay = null
+	_show_replay_line("")
+	if _globe:
+		_globe.set_war(_war_towns)
+		_globe.quaternion = Quaternion.IDENTITY
+		_globe.rotation = Vector3(0.32, _t * 0.025, 0.0)
+	globe_spin = true
 
 
 ## WP 28.1: THE LAND RUSH: who holds WORLD's land, from the chain's own claims index (the last proven take per cell, all

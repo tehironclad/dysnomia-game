@@ -1366,6 +1366,11 @@ The owner: "keep building more into this new part of the game. i want to be wow'
 - **35.1 Beams and arms** [x] (LEARNINGS §189): a held town's beam over the Heart and its turning arms; the neighbours' over the border.
 - **35.2 The war replayed** [x]: `/land`'s "▶ Replay the war", every proven take in order on the globe.
 
+### Phase 36 — The war, played back in the game (2026-12-14) **[S]**
+
+- **36.1 The war replayed on the globe** [x] (LEARNINGS §190): the front door's "▶ Replay the war": every proven take in order,
+  a drum and a ring at each, the globe turning each town to face you, a line naming it.
+
 ## 6. Verification
 
 1. **Engine:** download Godot **4.6.1** (the project targets 4.6) into the session scratchpad:

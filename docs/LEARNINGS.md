@@ -6358,3 +6358,23 @@ Source: entropy-ai-pulse branch `claude/world-launch-kit` (a80c520, 12 Dec 2026,
   take), and the page says so.
 - **Checked:** `tests/test_side_war.gd` (the neighbour's heart, the beam), the site's world-claims test (`takesOf`); renders: the
   beam and crest over oye mate QING, the replay mid-way and at its end in Chromium.
+
+## 190. The war replayed on the front door's globe (2026-12-14, WP 36.1)
+
+- **Why (the owner: "merge it to main and keep building"):** the site's replay (§189) now plays in the game itself, where the
+  war is fought.
+- **`WarReplay` (`scripts/ui/war_replay.gd`):** the claims index's proven takes (`WorldClaims.rows()`: VITUS mints in Code
+  transactions, batches included) oldest first (`ordered`: block, then index), 14 a second. Each take moves its cell to its
+  taker (`apply` returns the holder before: a retake), the towns are redrawn as the globe's spires in their leading side's
+  colour (`towns_now`, `SideWar.town_side`; level: white), a ring runs out from the town (`FieldGlobe.flash`), a drum sounds
+  every other take (FairSfx "thud", "bang" on a retake, "bell" at the end; 14 a second would blur), and the globe turns the
+  town toward the camera (`FieldGlobe.face_quat`: the shortest arc from the town's direction to the camera's, slerped).
+  A line under the wallet chip names it ("block 28,297,108 · ◆ 0xde4f…1f69 took a cell at Zürich QING"), then
+  "The war so far: N proven takes · blocks A–B · holders in the sides they fight for today": sides are not recorded at
+  a take, so every holder wears today's (`SideRead`'s), and the closing line says so. After 5 s the war as it stands
+  (`_war_towns`) and the globe's slow turn come back; pressed again it stops at once.
+- **Where:** the front door's RAVEN AGAINST EAGLE, "▶ Replay the war" beside "Houses…". No index read yet: "— (no proven take
+  read yet)". Nothing is fetched for it beyond what the land rush already read.
+- **Checked:** `tests/test_side_war.gd` (`test_the_war_replays_take_by_take`: order, retakes, colours, the line); render
+  `screenshot.gd -- --scene=res://scenes/ui/front_door.tscn --war-replay=3 --frames=2` (Zürich turned to face you, its rings,
+  the line at block 28,297,108, from the live index).

@@ -132,6 +132,7 @@ var _seek := ""  ## --seek=<word> [--seek-pick=N] [--seek-carry]: Seek over the 
 var _seek_pick := -1
 var _seek_carry := false
 var _crests := false  ## --crests: a sheet of coats of arms (WP 34.2: Raven, Eagle and made-up house names; nothing read)
+var _war_replay := -1.0  ## --war-replay=<s>: the front door's war replayed on the globe, shot <s> seconds in (WP 36.1)
 var _globe_face := ""  ## --globe-face=0x…: the front door's globe turned so that this town faces the camera (WP 34.1)
 var _houses := "-"  ## --houses[=preview]: the houses panel (WP 33.1): "/house" on a real read, or a PREVIEW read
 var _lamps := "-"  ## --lamps[=preview]: your keeping lamps (WP 23.2): "/lamps" on a real read, or a PREVIEW read
@@ -292,6 +293,8 @@ func _initialize() -> void:
 			_seek_carry = true
 		elif a == "--crests":
 			_crests = true
+		elif a.begins_with("--war-replay="):
+			_war_replay = float(a.substr(13))
 		elif a.begins_with("--globe-face="):
 			_globe_face = a.substr(13).to_lower()
 		elif a == "--houses" or a.begins_with("--houses="):
@@ -826,6 +829,24 @@ func _run() -> void:
 						gl.set_meta("tilt", tilt)
 			gl.rotation = Vector3(float(gl.get_meta("tilt")), TAU * best / 720.0, 0.0)
 			print("[shot] globe faces %s" % _globe_face)
+	if _war_replay >= 0.0:
+		var door: Node = null
+		var waited := 0
+		while waited < 1800 and (door == null or (door.get("_war_towns") as Array).is_empty()):
+			await process_frame
+			waited += 1
+			door = current_scene if current_scene and current_scene.has_method("replay_war") else null
+			if door == null:
+				for c in root.get_children():
+					if c.has_method("replay_war"):
+						door = c
+		if door == null:
+			print("[shot] the war replay: no front door")
+		else:
+			var sr: Dictionary = await load("res://scripts/state/side_read.gd").read()
+			door.call("replay_war", sr.get("sides", {}))
+		await create_timer(_war_replay).timeout
+		print("[shot] the war replayed %.1f s in" % _war_replay)
 	if _errand != "-" or _cel_drop:
 		await _errand_preview()
 	if _console != "-":

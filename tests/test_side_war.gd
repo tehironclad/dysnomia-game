@@ -174,3 +174,28 @@ func test_a_neighbours_beam_stands_on_its_tipped_heart() -> void:
 	var beam := WorldLattice.war_beam(Color.RED, 100.0, 2.0)
 	eq((beam.mesh as CylinderMesh).height, 100.0)
 	beam.free()
+
+
+func test_the_war_replays_take_by_take() -> void:
+	# WP 36.1: the takes in order; each moves a cell to its taker; the towns as the globe draws them, in today's sides
+	var Q := "0xb0ba7d36000000000000000000000000000006c1"
+	var a := {"block": 10, "index": 2000, "wallet": E1, "qing": Q, "lat": "0x1", "lon": "-0x2"}
+	var b := {"block": 10, "index": 1000, "wallet": R1, "qing": Q, "lat": "0x1", "lon": "-0x2"}
+	var c := {"block": 9, "index": 0, "wallet": R1, "qing": Q, "lat": "0x3", "lon": "0x0"}
+	var rs := WarReplay.ordered([a, b, c])
+	eq(rs.map(func(r): return [int(r["block"]), int(r["index"])]), [[9, 0], [10, 1000], [10, 2000]], "oldest first")
+	var cell := {}
+	var town := {}
+	eq(WarReplay.apply(cell, town, rs[0]), "", "an empty cell")
+	eq(WarReplay.apply(cell, town, rs[1]), "")
+	eq(WarReplay.apply(cell, town, rs[2]), R1, "a retake names the holder before")
+	eq(town[Q], {R1: 1, E1: 1}, "the retaken cell moved")
+	var sides := {E1: {"side": "eagle"}, R1: {"side": "raven"}}
+	var t := WarReplay.towns_now(town, sides)
+	eq(t.size(), 1)
+	eq(int(t[0]["cells"]), 2)
+	check((t[0]["color"] as Color).is_equal_approx(Color(0.93, 0.94, 0.97)), "level: white")
+	WarReplay.apply(cell, town, {"block": 11, "index": 0, "wallet": E1, "qing": Q, "lat": "0x5", "lon": "0x5"})
+	check((WarReplay.towns_now(town, sides)[0]["color"] as Color).is_equal_approx(LandTiles.SIDE["eagle"]), "Eagle leads")
+	var ln := WarReplay.line(rs[2], R1, "eagle", "Zürich")
+	check(ln.begins_with("block 10 · ◆ ") and ln.ends_with("took a cell from %s at Zürich" % NetProto.short_wallet(R1)), ln)
