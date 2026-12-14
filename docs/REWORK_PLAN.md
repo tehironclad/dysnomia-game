@@ -1337,8 +1337,11 @@ The owner: "What else? Needs to be game changing." Every player gets a side; the
 - **32.1 The side war** [x] (2026-12-14, LEARNINGS §186): every held cell counts for its holder's side (their bars: ■ Raven = Hypobar,
   ◆ Eagle = Epibar); tiles, pillars, the seat and four standards in the sides' colours; the front door's tug of war; the NOW line and
   the war table say which side your claims count for; a season's side crown in the feed.
-- **32.2 Next:** the website's land map (claim from the browser, no download; the site's `/api/world-claims` for Entropy World and
-  batches); a side's rally ("Raven needs 6 cells at Zürich" as a party goal); the House (an AI rival on its own funded wallet, the
+- **32.2 The website's land map** [x] (2026-12-14, entropy-ai-pulse `4dab141` on its session branch, not yet on main): `/land`
+  (every town's board from the chain, Raven against Eagle, up to 12 empty cells claimed in one signature from the browser:
+  simulated, the mined tx checked, each cell proven by its eVITUS mint) and `/api/world-claims?copy=entropy` indexed by VITUS
+  mints, batches included (`api/lib/world-takes.js`, the game's rule): 279 takes, the same land as the game.
+- **32.3 Next:** a side's rally ("Raven needs 6 cells at Zürich" as a party goal); the House (an AI rival on its own funded wallet, the
   owner's call on wallet and budget).
 
 ## 6. Verification
