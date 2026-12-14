@@ -30,6 +30,10 @@ the game's new goal. How it works, in plain words: enterdysnomia.com/how-to-play
   house has three members, its members' land counts for it, in its own colour on the tiles, the standards and the front door.
   No caps and no founder powers. You can also choose Raven or Eagle on purpose (`/house raven`), or leave (`/house leave`).
   The website's land map (enterdysnomia.com/land) shows the houses too, and can found and join them from the browser.
+- **Coats of arms.** Every house gets its own crest, drawn from its name (shield, division, metal and charge), on the town standards,
+  the houses panel and the website. Raven and Eagle bear their ■ and ◆.
+- **The moon at war.** On the front door and the Field, every town where land is held raises a spire of light in its side's
+  colour, taller the more it holds. The website's land map turns the same moon in your browser, crests on the spires.
 - **The side crown:** when a season closes, the side holding the most land wears its crown. Season 282's went to ◆ Eagle, 167 to 22.
 
 ## Take land

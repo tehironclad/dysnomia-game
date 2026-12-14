@@ -864,6 +864,9 @@
   stands at 3, `side_of`, `hue_of_key`; the site's `lib/houses.js` is its port) + `HousesRead` (address-less room-line logs, registry
   QINGs and keeps only, SoulBook) → SideWar's side keys "raven" | "eagle" | "h:<key>" everywhere; `HousePanel` (`/house`, the front
   door's "Houses…"); `/house <name>`, `/house leave`. Shot `--houses[=preview]`.
+  Phase 34 (the moon at war, LEARNINGS §188): `FieldGlobe.set_war` (a spire per held town in its side's colour; the front door and the
+  Field), `Crest` (pure arms from a house key; `CrestView`, `CrestTextures` on the standards; the site's `lib/crest.js`, shared goldens).
+  Shots `--globe-face=0x…`, `--crests`.
   14.6: `WorldLattice` stands pillars for cells WORLD holds (read with no YUE: territory state) and GWAT bone keeps; the
   siege (`Siege`, `SiegePanel`; `NetParty.C_PARTY_TURN` 64, feature "siege": tx hashes only, each turn proven by this
   machine's read of the tx + receipt). Shots `--view=lattice --world-board`, `--open=war --siege=2`.

@@ -31,6 +31,7 @@ var rows: Array = []
 var featured := {}           ## the QING in the sky (a developed one when the snapshot has some)
 var featured_row := {}
 var _globe: FieldGlobe
+var globe_spin := true  ## the backdrop turns slowly (a screenshot may stop it to face a town: --globe-face)
 var _vp: SubViewport
 var _cam: Camera3D
 var _sky_mat: ShaderMaterial
@@ -1263,6 +1264,13 @@ func _fill_war(box: VBoxContainer) -> void:
 		box.add_child(_label("— (%s)" % String(r.get("error", "the sides could not be read")), "MonoLabel", DeepFieldTheme.FS_CAPTION))
 		return
 	var t: Dictionary = r["tally"]
+	if _globe:  # WP 34.1: the war on the moon: each held town's spire in its side's colour (contested: white)
+		var towns: Array = []
+		for q in t["towns"]:
+			var tw: Dictionary = t["towns"][q]
+			var sd := String(tw["side"])
+			towns.append({"qing": q, "color": SideWar.color_of(sd) if sd != "" else Color(0.93, 0.94, 0.97), "cells": int(tw["cells"])})
+		_globe.set_war(towns)
 	var bar := SideWarBar.new()
 	bar.set_tally(t)
 	box.add_child(bar)
@@ -1639,7 +1647,7 @@ func _process(delta: float) -> void:
 		if not LandRushRead.fresh():
 			_refresh_rush()
 	_fit_news()
-	if _globe:
+	if _globe and globe_spin:
 		_globe.rotation.y = _t * 0.025
 	_head_timer += delta
 	if _head_timer > 10.0:

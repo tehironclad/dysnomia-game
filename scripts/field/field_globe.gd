@@ -33,6 +33,13 @@ var rings: MultiMeshInstance3D
 var dies: MultiMeshInstance3D  ## Phase 11: each QING's die (its organism), tinted by its laminate
 var keep_marks: MultiMeshInstance3D  ## WP 28.4: keeps (QINGs spawned through GWAT, KeepRead) at their own Compliment, bone-white rings
 const KEEP := Color("#efe6d2")  ## bone: a keep's mark (her 骨)
+## WP 34.1: the war on the moon: each town where land is held raises a spire of light in its side's colour (SideWar.color_of),
+## as tall as 1 + ½√cells (in SPIRE_UNITs), over a glow that breathes; a contested town's spire is white. Territory state only (the chain's land and
+## the holders' sides), the same for every viewer.
+var war_spires: MultiMeshInstance3D
+var war_glows: MultiMeshInstance3D
+var _war: Array = []  ## [{i (territory index), color, cells, seat}]
+const SPIRE_UNIT := POINT_SIZE * 20.0
 var die_strength := 1.0  ## how strongly the dies show (the front door keeps them quiet)
 var moon: MeshInstance3D
 var here_label: Label3D
@@ -77,6 +84,9 @@ func _init() -> void:
 	dies.multimesh.use_custom_data = true
 	dies.visible = false  # until the atlas is drawn (never, headless)
 	keep_marks = _multi("Keeps", _billboard(_radial(true), true))
+	war_glows = _multi("WarGlows", _billboard(_radial(false), true))
+	war_spires = _multi("WarSpires", _spire_mesh())
+	war_spires.material_override = (war_spires.multimesh.mesh as PrimitiveMesh).material  # the instance colours reach it this way
 	here_label = Label3D.new()
 	here_label.text = "YOU ARE HERE"
 	here_label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
@@ -254,6 +264,63 @@ func set_keeps(keeps: Array) -> void:
 		keep_marks.multimesh.set_instance_color(i, KEEP)
 
 
+## WP 34.1: a thin beam along +Y from 0 to 1 (scaled per town), unshaded, additive, fading toward its tip.
+func _spire_mesh() -> Mesh:
+	var c := CylinderMesh.new()
+	c.top_radius = 0.0
+	c.bottom_radius = 1.0
+	c.height = 1.0
+	c.radial_segments = 6
+	c.rings = 1
+	var m := StandardMaterial3D.new()
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	m.vertex_color_use_as_albedo = true
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA  # mixed, not added: an added colour washes to white over the bright moon
+	m.cull_mode = BaseMaterial3D.CULL_DISABLED
+	c.material = m
+	return c
+
+
+## Pure: a spire's height for a town's held cells (√cells: 1 cell ≈ 1 unit, 167 ≈ 13).
+static func spire_height(cells: int) -> float:
+	return SPIRE_UNIT * (1.0 + 0.5 * sqrt(maxf(0.0, float(cells))))
+
+
+## WP 34.1: the war: towns = [{qing, color: Color, cells: int}] (towns where land is held; unread towns are left out).
+func set_war(towns: Array) -> void:
+	var at := {}
+	for i in rows.size():
+		at[String(rows[i]["address"]).to_lower()] = i
+	_war = []
+	for t in towns:
+		var i := int(at.get(String(t["qing"]).to_lower(), -1))
+		if i >= 0:
+			_war.append({"i": i, "color": t["color"], "cells": int(t["cells"])})
+	print("[Globe] the war: %d town(s) with land" % _war.size())
+	war_spires.multimesh.instance_count = _war.size()
+	war_glows.multimesh.instance_count = _war.size()
+	_draw_war(0.0)
+
+
+func _draw_war(t: float) -> void:
+	for k in _war.size():
+		var w: Dictionary = _war[k]
+		var base := pos(int(w["i"]), 0.2)
+		var up := base.normalized()
+		var h := spire_height(int(w["cells"]))
+		var side := up.cross(Vector3.FORWARD if absf(up.dot(Vector3.FORWARD)) < 0.9 else Vector3.RIGHT).normalized()
+		var fwd := side.cross(up)
+		var r := POINT_SIZE * (2.2 + 0.18 * sqrt(float(w["cells"])))
+		var b := Basis(side * r, up * h, fwd * r)
+		war_spires.multimesh.set_instance_transform(k, Transform3D(b, base + up * h * 0.5))
+		var col: Color = w["color"]
+		war_spires.multimesh.set_instance_color(k, Color(col.r, col.g, col.b, 0.85))
+		var breathe := 1.0 + 0.16 * sin(t * 1.7 + float(k) * 1.3)
+		var g := POINT_SIZE * (9.0 + 3.0 * sqrt(float(w["cells"]))) * breathe
+		war_glows.multimesh.set_instance_transform(k, Transform3D(Basis().scaled(Vector3.ONE * g), base + up * POINT_SIZE))
+		war_glows.multimesh.set_instance_color(k, Color(col.r, col.g, col.b, 0.75))
+
+
 func pos(i: int, lift: float = 0.5) -> Vector3:
 	var q: Dictionary = territories[i]
 	return Coords.to_sphere(float(q.get("lat", 0.0)), float(q.get("lon", 0.0))) * (RADIUS + POINT_SIZE * lift)
@@ -320,9 +387,11 @@ func set_die_strength(v: float) -> void:
 
 
 func _process(delta: float) -> void:
+	_t += delta
+	if not _war.is_empty():
+		_draw_war(_t)
 	if _here_i < 0:
 		return
-	_t += delta
 	# The "you are here" ring breathes (display only; its place and size are the chain's).
 	var t := int(rows[_here_i]["tier"]) if _here_i < rows.size() else 0
 	var rs := POINT_SIZE * 15.0 * (1.0 + 0.15 * maxf(0.0, t)) * (1.0 + 0.18 * sin(_t * 3.0))

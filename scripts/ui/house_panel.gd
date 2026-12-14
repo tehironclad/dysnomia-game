@@ -188,10 +188,10 @@ func _row(r: Dictionary, h: Dictionary, me: String) -> Control:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 10)
 	var key := Houses.PREFIX + String(h["key"])
-	var dot := Label.new()
-	dot.text = "●"
-	dot.add_theme_color_override("font_color", SideWar.color_of(key))
-	row.add_child(dot)
+	var crest := CrestView.new()  # WP 34.2: the house's coat of arms
+	crest.custom_minimum_size = Vector2(26, 31)
+	crest.show_side(key)
+	row.add_child(crest)
 	var l := Label.new()
 	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART

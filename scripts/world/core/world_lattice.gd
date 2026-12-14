@@ -832,6 +832,17 @@ func _build_standards() -> void:
 		ring_b.name = "RingB"
 		ring_b.position.z = -0.04
 		hang.add_child(ring_b)
+		for back in [false, true]:  # WP 34.2: the side's coat of arms (CrestTextures), both faces
+			var crest := MeshInstance3D.new()
+			crest.name = "Crest" + ("B" if back else "")
+			var cq := QuadMesh.new()
+			cq.size = Vector2(1.5, 1.8)
+			crest.mesh = cq
+			crest.position = Vector3(0, -1.6, -0.035 if back else 0.035)
+			crest.rotation.y = PI if back else 0.0
+			crest.visible = false
+			crest.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			hang.add_child(crest)
 		for back in [false, true]:  # the words on both faces of the cloth
 			var word := Label3D.new()
 			word.name = "Word" + ("B" if back else "")
@@ -890,13 +901,18 @@ func _show_standards() -> void:
 		var m: StandardMaterial3D = (hang.get_node("Cloth") as MeshInstance3D).material_override
 		m.albedo_color = col * 0.5
 		m.emission = col
-		var house := sd.begins_with(Houses.PREFIX)
-		for nm in ["Mark", "MarkB"]:  # ◆ Eagle a diamond, ■ Raven a square, a house a ring
-			var mk: MeshInstance3D = hang.get_node(nm)
-			mk.visible = not house
-			mk.rotation.z = PI * 0.25 if sd == "eagle" else 0.0
-			mk.scale = Vector3.ONE * (0.9 if sd == "eagle" else 0.8)
-		for nm in ["Ring", "RingB"]:
-			hang.get_node(nm).visible = house
+		# WP 34.2: every side's coat of arms (Crest; Raven's ■ and Eagle's ◆ on their shields), drawn once and shared
+		var tex := CrestTextures.texture(sd)
+		for nm in ["Crest", "CrestB"]:
+			var cm: MeshInstance3D = hang.get_node(nm)
+			var mat := StandardMaterial3D.new()
+			mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+			mat.albedo_texture = tex
+			mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
+			mat.alpha_scissor_threshold = 0.4
+			cm.material_override = mat
+			cm.visible = true
+		for nm in ["Mark", "MarkB", "Ring", "RingB"]:
+			hang.get_node(nm).visible = false
 		for nm in ["Word", "WordB"]:
 			(hang.get_node(nm) as Label3D).text = standard_word(sd, town_war)

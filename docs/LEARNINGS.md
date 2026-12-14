@@ -6320,3 +6320,24 @@ Source: entropy-ai-pulse branch `claude/world-launch-kit` (a80c520, 12 Dec 2026,
   the receipt's LogEvent in that town with exactly that text).
 - **Checked:** `tests/test_houses.gd` (6), `tests/test_side_war.gd` (9), the site's `api/tests/houses.test.js`; live: no house
   lines yet, the war unchanged (Eagle 167 · Raven 22). Shot `--houses[=preview]`.
+
+## 188. The moon at war and the houses' arms (2026-12-14, WP 34.1–34.3)
+
+- **Why (the owner, 2026-12-14: "keep building more into this new part of the game. i want to be wow'd").**
+- **The war on the moon (34.1, `FieldGlobe.set_war`):** each town where land is held raises a spire of light in its holding side's
+  colour (`SideWar.color_of`; contested: white), `spire_height` = SPIRE_UNIT × (1 + ½√cells), over a glow that breathes; on the
+  front door's globe (from `_fill_war`'s SideRead) and the Field's (`field._mark_war`). Territory state only. Found by renders: an
+  additive spire washed to white over the bright moon, and a CylinderMesh's own material took no instance colour (the material
+  goes on the MultiMeshInstance3D as `material_override`). Shot `--globe-face=0x…` turns the front door's globe to a town.
+- **Crests (34.2, `Crest` pure + `CrestView` + `CrestTextures`; the site's `lib/crest.js` is a port, goldens shared in
+  `tests/test_crest.gd` and `api/tests/crest.test.js`):** a heater shield (1 × 1.2) in the house's colour; from the key's SHA-256
+  bytes 4–7: one of 11 divisions (plain, per pale, per fess, per bend, per bend sinister, quarterly, chevron, saltire, chief,
+  pale, fess) in argent/or/sable, one of 8 charges (star, star of six, sun, annulet, lozenge, cross, tower, roundel), one or
+  three ("two and one"), sable on a light metal or argent on sable; Raven a sable square, Eagle a sable lozenge on their colours.
+  On every standard's cloth (both faces), in the houses panel; on the site's houses table, war labels, town header and holders.
+  House hues now keep 0.08 off the reserved colours, turned until clear (a single pass could land a turn near another).
+- **The site's moon at war (34.3, `/land`):** an orthographic canvas globe of every registry town (`/api/world-claims?coords=1`:
+  `data/qing-registry.json`'s lat/lon), each held town's spire in its side's colour with its crest at the tip (the summary's
+  `topTerritories` carry lat/lon/name and `holders`: wallet → cells), dragged to turn, a click opens the town's board.
+- **Checked:** `tests/test_crest.gd` (3), the site's `crest.test.js`; renders: the front door's globe facing Zürich (its ruby spire,
+  Raven's blue ones), a sheet of 18 arms (`--crests`), Zürich's crested Eagle standard, `/land`'s globe.

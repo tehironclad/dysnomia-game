@@ -1353,6 +1353,14 @@ The owner: "more sides might need to be established if other people start claimi
   from the browser.
 - **33.2 Next:** a house's hall (its banner over the towns it holds, its members' towers); a house's rally on the NOW line.
 
+### Phase 34 — The moon at war (2026-12-14) **[M]**
+
+The owner: "keep building more into this new part of the game. i want to be wow'd".
+
+- **34.1 The war on the globe** [x] (LEARNINGS §188): a spire per held town in its side's colour, on the front door and the Field.
+- **34.2 Crests** [x]: every house's coat of arms from its name (game and site, shared goldens), on the standards and the panels.
+- **34.3 The site's moon at war** [x]: `/land`'s turning globe of every town, crested spires, click to open a board.
+
 ## 6. Verification
 
 1. **Engine:** download Godot **4.6.1** (the project targets 4.6) into the session scratchpad:

@@ -108,6 +108,7 @@ func _load_rows() -> void:
 	visible_mask.fill(1)
 	globe.setup(territories, rows)
 	_mark_keeps()  # WP 28.4: keeps (spawned through GWAT) as bone rings at their own place
+	_mark_war()  # WP 34.1: the war: a spire per town where land is held, in its side's colour
 	if not World.changed.is_connected(_mark_keeps):
 		World.changed.connect(_mark_keeps)
 
@@ -993,3 +994,16 @@ func _mark_keeps() -> void:
 	var kr: Dictionary = await KeepRead.read()
 	if is_inside_tree() and globe != null and bool(kr.get("ok", false)):
 		globe.set_keeps(kr["keeps"])
+
+
+## WP 34.1: the war on the Field's globe: each town where land is held raises a spire in its holding side's colour.
+func _mark_war() -> void:
+	var r: Dictionary = await SideRead.read()
+	if not is_inside_tree() or globe == null or not bool(r.get("ok", false)):
+		return
+	var towns: Array = []
+	for q in r["tally"]["towns"]:
+		var tw: Dictionary = r["tally"]["towns"][q]
+		var sd := String(tw["side"])
+		towns.append({"qing": q, "color": SideWar.color_of(sd) if sd != "" else Color(0.93, 0.94, 0.97), "cells": int(tw["cells"])})
+	globe.set_war(towns)

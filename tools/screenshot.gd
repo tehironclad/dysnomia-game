@@ -131,6 +131,8 @@ var _plate := false  ## --plate: the printed plate panel (WP 17.6)
 var _seek := ""  ## --seek=<word> [--seek-pick=N] [--seek-carry]: Seek over the room you are in (WP 20.7; a real read)
 var _seek_pick := -1
 var _seek_carry := false
+var _crests := false  ## --crests: a sheet of coats of arms (WP 34.2: Raven, Eagle and made-up house names; nothing read)
+var _globe_face := ""  ## --globe-face=0x…: the front door's globe turned so that this town faces the camera (WP 34.1)
 var _houses := "-"  ## --houses[=preview]: the houses panel (WP 33.1): "/house" on a real read, or a PREVIEW read
 var _lamps := "-"  ## --lamps[=preview]: your keeping lamps (WP 23.2): "/lamps" on a real read, or a PREVIEW read
 var _motto := "-"  ## --motto[=preview|sign]: the town's motto (WP 23.1): its panel on a real read, or a PREVIEW read (panel + sign; sign only)
@@ -288,6 +290,10 @@ func _initialize() -> void:
 			_seek_pick = int(a.substr(12))
 		elif a == "--seek-carry":
 			_seek_carry = true
+		elif a == "--crests":
+			_crests = true
+		elif a.begins_with("--globe-face="):
+			_globe_face = a.substr(13).to_lower()
 		elif a == "--houses" or a.begins_with("--houses="):
 			_houses = a.substr(9) if a.begins_with("--houses=") else ""
 		elif a == "--lamps" or a.begins_with("--lamps="):
@@ -771,6 +777,55 @@ func _run() -> void:
 		await _lamps_preview()
 	if _houses != "-":
 		await _houses_preview()
+	if _crests:
+		var layer := CanvasLayer.new()
+		layer.layer = 120
+		root.add_child(layer)
+		var bg := ColorRect.new()
+		bg.color = Color(0.03, 0.03, 0.05)
+		bg.set_anchors_preset(Control.PRESET_FULL_RECT)
+		layer.add_child(bg)
+		var CV: Script = load("res://scripts/ui/crest_view.gd")
+		var HS: Script = load("res://scripts/state/houses.gd")
+		var names := ["raven", "eagle", "Night Owls", "Moth Choir", "Iron Tide", "Saltmarsh", "The Quiet", "Copper Wolves", "Zorse Riders",
+			"Bog Keepers", "Glass Lanterns", "Red Shio", "Velella Fleet", "Seventh Gate", "Hollow Crown", "Lemna", "Ash & Ember", "Tardigrades"]
+		for i in names.size():
+			var v = CV.new()
+			v.position = Vector2(40 + (i % 9) * 136, 60 + int(i / 9) * 300)
+			v.size = Vector2(112, 134)
+			v.edge_px = 2.5
+			var nm := String(names[i])
+			v.call("show_side", nm if nm == "raven" or nm == "eagle" else HS.PREFIX + String(HS.call("key_of", nm)))
+			layer.add_child(v)
+			var l := Label.new()
+			l.text = nm.capitalize() if nm == "raven" or nm == "eagle" else nm
+			l.position = Vector2(40 + (i % 9) * 136, 200 + int(i / 9) * 300)
+			l.size = Vector2(112, 40)
+			l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			layer.add_child(l)
+		print("[shot] crests: a sheet of %d" % names.size())
+	if _globe_face != "" and current_scene and current_scene.get("_globe") != null:
+		var gl = current_scene.get("_globe")
+		current_scene.set("globe_spin", false)
+		var idx := -1
+		for i in gl.rows.size():
+			if String(gl.rows[i]["address"]).to_lower() == _globe_face:
+				idx = i
+		var cam3: Camera3D = current_scene.get_viewport().get_camera_3d() if current_scene.get("_vp") == null else (current_scene.get("_vp") as SubViewport).get_camera_3d()
+		if idx >= 0 and cam3:
+			var best := 0.0
+			var best_d := 1.0e9
+			for k in 720:  # turn about Y, then tilt, to bring the town nearest the camera
+				for tilt in [0.0, 0.3, 0.6, 0.9, 1.2]:
+					gl.rotation = Vector3(tilt, TAU * float(k) / 720.0, 0.0)
+					var d: float = (gl.global_transform * gl.pos(idx)).distance_to(cam3.global_position)
+					if d < best_d:
+						best_d = d
+						best = float(k)
+						gl.set_meta("tilt", tilt)
+			gl.rotation = Vector3(float(gl.get_meta("tilt")), TAU * best / 720.0, 0.0)
+			print("[shot] globe faces %s" % _globe_face)
 	if _errand != "-" or _cel_drop:
 		await _errand_preview()
 	if _console != "-":

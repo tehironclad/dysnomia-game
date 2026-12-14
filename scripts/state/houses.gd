@@ -21,9 +21,9 @@ const RAVEN := "raven"
 const EAGLE := "eagle"
 const PREFIX := "h:"  ## a house's side key = PREFIX + its name key
 ## House colours: a hue from the key's hash, turned away from Raven's platinum-blue (0.60), Eagle's ruby (0.97) and the
-## paint's amber and the seat's gold (0.10): within KEEP_OFF of one, it turns on by TURN (each in that order, once).
+## paint's amber and the seat's gold (0.10): within KEEP_OFF of one, it turns on by TURN, again until none is near (≤ 4 passes).
 const AVOID := [0.60, 0.97, 0.10]
-const KEEP_OFF := 0.06
+const KEEP_OFF := 0.08
 const TURN := 0.13
 
 
@@ -138,10 +138,15 @@ static func color_of_key(key: String) -> Color:
 ## Pure: a house's hue (0…1) from its key's SHA-256 (the site's lib/houses.js does the same).
 static func hue_of_key(key: String) -> float:
 	var h := float(key.sha256_text().left(8).hex_to_int() % 3600) / 3600.0
-	for a in AVOID:
-		var d := absf(h - float(a))
-		if minf(d, 1.0 - d) < KEEP_OFF:
-			h = fmod(h + TURN, 1.0)
+	for _pass in 4:  # until no reserved colour is near (a turn can land near another)
+		var moved := false
+		for a in AVOID:
+			var d := absf(h - float(a))
+			if minf(d, 1.0 - d) < KEEP_OFF:
+				h = fmod(h + TURN, 1.0)
+				moved = true
+		if not moved:
+			break
 	return h
 
 
