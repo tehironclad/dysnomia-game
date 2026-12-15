@@ -875,6 +875,11 @@
   Phase 37 (LEARNINGS §191): `HouseHalls` (pure: `tower_houses`, `hall_of` (most members with towers here, ≥ 2, no tie),
   `halls`, `line_for`) + `HallsRead` → `BarColumns.set_houses` (arms on members' towers), `TerritoryCore.set_hall`, the houses
   panel's halls. Check `tools/live_halls.gd`; shots `--qing=0x… --halls=preview --view=hall|house_tower` (PREVIEW).
+  Phase 38 (LEARNINGS §192): `WarCalls` (pure: `⚔ call` lines, answered by a proven take of the caller's side, `goal_for`) +
+  `Bounties` (pure: `💰 bounty` lines in VITUS/H2O, claimed by the next proven take, `is_paid` from Transfer logs, `pay_plan` to
+  the index's claimer) + `WarOrdersRead` (HousesRead's scan keeps ⚑ ⚔ 💰; payments, backing, `WAR.CO2()`; `summary`) →
+  `WarOrdersPanel` (`/orders`, `/call`, `/bounty`, the war table's "Orders…"), `WorldLattice.show_orders`. Check
+  `tools/live_orders.gd`; shots `--qing=0x… --view=lattice --orders=preview|panel` (PREVIEW).
   14.6: `WorldLattice` stands pillars for cells WORLD holds (read with no YUE: territory state) and GWAT bone keeps; the
   siege (`Siege`, `SiegePanel`; `NetParty.C_PARTY_TURN` 64, feature "siege": tx hashes only, each turn proven by this
   machine's read of the tx + receipt). Shots `--view=lattice --world-board`, `--open=war --siege=2`.

@@ -6399,3 +6399,42 @@ Source: entropy-ai-pulse branch `claude/world-launch-kit` (a80c520, 12 Dec 2026,
 - **Live (block 28,308,521):** no house has been founded yet, so no arms and no halls. `tools/live_halls.gd` prints both.
 - **Checked:** `tests/test_house_halls.gd` (4); renders at RatKing with `--halls=preview` (a made-up house of the board's top
   three, PREVIEW, never a claim): `--view=hall` (the Room's door), `--view=house_tower` (the leader's tower from the plaza side).
+
+## 192. The war's orders: calls to arms, bounties in VITUS and H2O, CO2 (2026-12-15, WP 38.1–38.3)
+
+- **Why (the owner: "add even more gameplay with war … and vitus, h2o, call etc"):** the war had sides, houses and land, but
+  no way to give an order or pay for one, and VITUS and H2O had no use but ranks. Both are ours; nothing is held or awarded
+  on chain. Read 2026-12-15 on chain: eVITUS and eH2O have 18 decimals; the owner's wallet holds 2,511,190 wei of eVITUS (a
+  take mints a few dozen wei) and 6.699 eH2O; eWAR's `CO2()` = 12.
+- **Calls to arms (`WarCalls`, pure):** the room line `⚔ call <di>,<dj> [words]` (cells ±`WorldRules.BOARD_HALF`, words ≤ 48
+  bytes) in a town's room calls the caller's side to that cell for `WINDOW` = 2,160 blocks (≈ 6 h). ANSWERED when a proven
+  take (WorldClaims) lands on the cell after the line and inside the window by the caller or anyone fighting for the caller's
+  side (today's sides, as everywhere in the war); LAPSED unanswered; OFF when its caller calls again (one call a caller) or
+  posts `⚔ call off`. `goal_for` puts your side's open call here on the NOW line before the seat and paint goals (only when
+  your roll can take anything).
+- **Bounties (`Bounties`, pure):** `💰 bounty <di>,<dj> <amount> vitus|h2o` promises that amount to whoever TAKES the cell
+  next (a proven take by anyone but the poster) within `WINDOW` = 8,640 blocks (≈ 1 day); the first such take CLAIMS it
+  (claimer = the take's own sender, from the claims index); PAID only when a Transfer log of that token from the poster to the
+  claimer of at least the amount, at or after the take's block, is read. Honour-bound, as the tables' wagers: nothing holds
+  the poster's tokens; an open bounty says "backed" when the poster's wallet holds the amount now. One bounty a poster a cell
+  (a new line replaces it); `💰 bounty off <di>,<dj>` withdraws it before a take. Amounts are tokens with up to 18 decimals;
+  under 10⁻⁶ of a token `worth` names the wei ("2,511,190 wei of VITUS").
+- **Paying (`Bounties.pay_plan`, the panel's Pay):** only the poster, only a claimed bounty: `transfer(claimer, exact wei)` on
+  the token World watch verified; simulated from the wallet, signed, the receipt's Transfer checked
+  (`HoldingsMoves.verify_transfer`), the claimer's balance re-read at the receipt's block. The payee never comes from chat.
+- **Reads (`WarOrdersRead`, 60 s):** the lines from HousesRead's scan (it now keeps ⚑, ⚔ and 💰 lines: `HousesRead.kept`; its
+  cache key moved to "28302600:v2" so the scan reads once more from the start), the takes from LandRushRead/WorldClaims,
+  sides from SideRead plus `SideRead.read_sides` (then houses) for callers and takers who hold no land, one getLogs per
+  claimed bounty (poster → claimer since the take), one Multicall3 for the open bounties' posters' balances and `WAR.CO2()`.
+  `summary` = the front door's line ("ORDERS · 1 call to arms open · 3 bounties open (14 wei of VITUS, 0.75 H2O) · CO2 12 ·
+  block …"). A failed part is "—"/partial, never a guess.
+- **Shown:** `WarOrdersPanel` (`/orders`, `/call`, `/bounty`; the war table's "Orders…" at the aimed cell; the front door's
+  "Calls & bounties…"): post a call or bounty at a cell here, every open call (your side's first) and bounty on the moon with
+  Go, your claimed bounties with Pay, CO2. Typed: `/call 2,-1 hold it`, `/call off`, `/bounty 2,-1 0.5 h2o`, `/bounty off 2,-1`.
+  The war table's ORDERS HERE line. In the town (`WorldLattice.show_orders`): a called cell raises a thin beam in the caller's
+  side colour with a pulsing ring and "CALL TO ARMS / RAVEN · ≈ 4 h"; a bounty a turning gold coin under a faint gold column
+  and "BOUNTY / 0.5 H2O" beside it. Order labels are 56 pt × 0.016: `LegibleLabels` ends a smaller label at plaza distance.
+- **Live (block 28,310,243):** no call or bounty has been posted yet; CO2 12. `tools/live_orders.gd` prints them all.
+- **Checked:** `tests/test_war_orders.gd` (7): lines, answers by side, one call a caller, bounty lines, claims, payments and the
+  pay plan, the goal, the summary; renders at RatKing with `--orders=preview --view=lattice` and `--orders=panel` (PREVIEW: a
+  made-up call and bounty).

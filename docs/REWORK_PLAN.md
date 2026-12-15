@@ -1376,6 +1376,14 @@ The owner: "keep building more into this new part of the game. i want to be wow'
 - **37.1 Halls** [x] (LEARNINGS §191): members' towers wear their house's arms; the town where a house has most members is its
   hall (banners at the Room's door, arms turning over the members' towers); the houses panel lists each house's halls.
 
+### Phase 38 — The war's orders (2026-12-15) **[S]**
+
+- **38.1 Calls to arms** [x] (LEARNINGS §192): `⚔ call` lines answered by a proven take from the caller's side; beams in town,
+  the NOW line, the panel.
+- **38.2 Bounties** [x]: `💰 bounty` lines in VITUS or H2O, claimed by the next proven take, paid by the poster (a checked
+  transfer to the claimer the index names), shown PAID from the Transfer log.
+- **38.3 CO2** [x]: WAR's counter on the front door's orders line and in the panel.
+
 ## 6. Verification
 
 1. **Engine:** download Godot **4.6.1** (the project targets 4.6) into the session scratchpad:

@@ -3,13 +3,14 @@ extends RefCounted
 ## The houses' reads (WP 33.1; Houses is the pure half). Room lines (CHOA.Chat's LogEvent) from Houses.FROM_BLOCK to the head
 ## with NO address filter, a window of WINDOW blocks at a time (as The Wire reads them: rpc.pulsechain.com answers 60,480 at
 ## once; publicnode refuses an address-less read), kept only from registry QINGs and keeps (anyone can emit the event), only
-## the ⚑ lines. Each speaker's Soul → wallet by SoulBook (CHO.GetAddressBySoul at a block; an Aura that does not match counts
+## the ⚑ lines and the war's ⚔ and 💰 orders (`kept`). Each speaker's Soul → wallet by SoulBook (CHO.GetAddressBySoul at a block; an Aura that does not match counts
 ## nothing). The lines read are kept in user://cache/index/houses.json, so a launch reads only what is new.
 ## → {ok, result (Houses.replay), lines, head, partial (speakers or blocks not read), error}. "—" on a failed read.
 
 const WINDOW := 30000
 const CACHE_S := 120.0
 const FILE := "houses"
+const KEY := "28302600:v2"  ## Houses.FROM_BLOCK and what is kept (v2: the war's orders too): a new key reads again from the start
 
 static var _cache := {}
 static var _at := -1.0e9
@@ -62,7 +63,7 @@ static func _read() -> Dictionary:
 			if reg == null or (not reg.has_territory(q) and not reg.is_keep(q)):
 				continue
 			var l := ChatLog.parse_room(lg)
-			if l.is_empty() or Houses.parse(String(l["text"])).is_empty():
+			if l.is_empty() or not kept(String(l["text"])):
 				continue
 			_lines["%s#%d" % [String(l["tx"]).to_lower(), int(l["log_index"])]] = {"qing": q, "soul": String(l["soul"]),
 				"aura": String(l["aura"]), "text": String(l["text"]), "block": int(l["block"]), "log_index": int(l["log_index"]), "tx": String(l["tx"]).to_lower()}
@@ -93,6 +94,11 @@ static func _read() -> Dictionary:
 		"error": "" if scan_ok else "the room lines from block %d: —" % (_scanned_to + 1)}
 
 
+## The lines this scan keeps: houses (⚑), and since WP 38 the war's orders (⚔ calls to arms, 💰 bounties).
+static func kept(text: String) -> bool:
+	return not Houses.parse(text).is_empty() or not WarCalls.parse(text).is_empty() or not Bounties.parse(text).is_empty()
+
+
 ## The house lines before a block, replayed (a closed season's houses at its last block).
 static func result_before(lines: Array, end_block: int) -> Dictionary:
 	return Houses.replay(lines.filter(func(l): return int(l["block"]) < end_block))
@@ -102,7 +108,7 @@ static func _load() -> void:
 	if _loaded:
 		return
 	_loaded = true
-	var kept := IndexCache.load_for(FILE, str(Houses.FROM_BLOCK))
+	var kept := IndexCache.load_for(FILE, KEY)
 	if kept.is_empty():
 		return
 	_scanned_to = int(kept["scanned_to"])
@@ -119,4 +125,4 @@ static func _save() -> void:
 	var rows := {}
 	for k in _lines:
 		rows[k] = [_lines[k]]
-	IndexCache.save(FILE, str(Houses.FROM_BLOCK), _scanned_to, rows, [])
+	IndexCache.save(FILE, KEY, _scanned_to, rows, [])

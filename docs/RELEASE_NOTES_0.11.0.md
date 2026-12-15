@@ -34,6 +34,12 @@ the game's new goal. How it works, in plain words: enterdysnomia.com/how-to-play
   the houses panel and the website. Raven and Eagle bear their ■ and ◆.
 - **The moon at war.** On the front door and the Field, every town where land is held raises a spire of light in its side's
   colour, taller the more it holds. The website's land map turns the same moon in your browser, crests on the spires.
+- **Calls to arms.** Mark a cell of a town for your side (`/call 2,-1`, or "Orders…" at the war table): a beam of your
+  side's colour stands on it for about six hours, and your side sees it as its goal. It is answered when someone on your
+  side takes the cell.
+- **Bounties in VITUS and H2O.** Put VITUS or H2O on a cell (`/bounty 2,-1 0.5 h2o`): whoever takes it next claims it, and
+  you pay them from the panel, a checked transfer to the wallet the chain shows took it. It shows PAID once the transfer is
+  read. A gold coin turns over the cell while it is open. WAR's CO2, which every struck raid adds to, is shown beside them.
 - **House halls.** Once a house stands, every member's tower in a town hangs the house's coat of arms under a ring in its
   colour. The town where a house has the most members building is its hall: its banners flank the Room's door, and its arms
   turn over its members' towers. The houses panel lists each house's halls.

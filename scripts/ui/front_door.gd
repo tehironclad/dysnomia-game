@@ -1300,11 +1300,26 @@ func _fill_war(box: VBoxContainer) -> void:
 	rb.tooltip_text = "Every proven take so far, in order, on the moon: a drum for each, a ring at its town, the spires growing"
 	rb.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	rb.pressed.connect(func(): replay_war(r.get("sides", {})))
+	var ob := Button.new()  # WP 38: calls to arms and bounties, over the moon
+	ob.text = "Calls & bounties…"
+	ob.tooltip_text = "The war's orders: calls to arms for a side, VITUS and H2O bounties on cells, and WAR's CO2"
+	ob.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	ob.pressed.connect(func(): WarOrdersPanel.open_for(get_tree()))
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 8)
 	row.add_child(hb)
 	row.add_child(rb)
+	row.add_child(ob)
 	box.add_child(row)
+	_fill_orders(box)
+
+
+## WP 38: one line of the war's orders: open calls, open bounties (worth summed per token), WAR's CO2. "—" unread.
+func _fill_orders(box: VBoxContainer) -> void:
+	var r: Dictionary = await WarOrdersRead.read()
+	if not is_instance_valid(box) or not is_inside_tree():
+		return
+	box.add_child(_label(WarOrdersRead.summary(r), "MonoLabel", DeepFieldTheme.FS_CAPTION))
 
 
 ## WP 36.1: the war replayed on the globe (WarReplay): from the claims index's proven takes; the globe stops turning and

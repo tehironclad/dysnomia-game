@@ -50,6 +50,7 @@ var _muster: Label
 var _mark_btn: Button
 var _clear_btn: Button
 var _siege_btn: Button
+var _orders: Label  ## WP 38: this town's open calls and bounties
 
 
 static func open(host: Node, p_territory: Dictionary, p_state: TerritoryState = null) -> WarTable:
@@ -178,6 +179,17 @@ func _init() -> void:
 	_siege_btn.tooltip_text = "Your party's turn order at the mark: take, then raid; each turn proven by its receipt."
 	_siege_btn.pressed.connect(func(): SiegePanel.open(get_tree().root, territory))
 	mrow.add_child(_siege_btn)
+	var ob := Button.new()  # WP 38: calls to arms and bounties at the aimed cell
+	ob.text = "Orders…"
+	ob.tooltip_text = "Call your side to the aimed cell, or put VITUS or H2O on it as a bounty (one room line each)."
+	ob.pressed.connect(func(): WarOrdersPanel.open_for(get_tree(), _cell))
+	mrow.add_child(ob)
+	_orders = Label.new()
+	_orders.add_theme_font_size_override("font_size", DeepFieldTheme.FS_MIN)
+	_orders.add_theme_color_override("font_color", GOLD)
+	_orders.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_orders.custom_minimum_size = Vector2(400, 0)
+	mid.add_child(_orders)
 	_roll = _col(row, 350)
 	var bottom := HBoxContainer.new()
 	bottom.add_theme_constant_override("separation", 12)
@@ -293,7 +305,26 @@ func _rivals() -> void:
 
 
 ## Reads your numbers here: Beat and Su simulated from your wallet, your Fomalhaute on the LAU, the asset's name.
+## WP 38: this town's open calls and bounties under the board (WarOrdersRead; "" when none or unread).
+func _read_orders() -> void:
+	var r: Dictionary = await WarOrdersRead.read()
+	if not is_instance_valid(self) or _orders == null or not bool(r.get("ok", false)):
+		return
+	var q := String(territory.get("address", "")).to_lower()
+	var bits: Array = []
+	var head := int(r["block"])
+	for c in WarCalls.open(r["calls"]):
+		if String(c["qing"]) == q:
+			bits.append("⚔ %d,%d for %s · %s left" % [int(c["di"]), int(c["dj"]), SideWar.label(String(c["side"])) if SideWar.is_side(String(c["side"])) else "no side",
+				WarCalls.left_text(int(c["until"]) - head)])
+	for o in r["bounties"]:
+		if String(o["qing"]) == q and String(o["status"]) == "open":
+			bits.append("💰 %s on %d,%d" % [Bounties.worth(o["wei"], String(o["token"])), int(o["di"]), int(o["dj"])])
+	_orders.text = ("ORDERS HERE · " + " · ".join(bits.slice(0, 4)) + (" · +%d" % (bits.size() - 4) if bits.size() > 4 else "")) if not bits.is_empty() else ""
+
+
 func load_numbers() -> void:
+	_read_orders()
 	var w := String(Session.wallet)
 	var ps: PlayerState = Session.player
 	await _read_asset()

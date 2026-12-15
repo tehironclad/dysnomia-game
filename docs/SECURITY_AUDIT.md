@@ -247,3 +247,17 @@ needs a funded wallet and is on `docs/WALLET_TESTS.md`.
   constant `Contracts.MULTICALL3`.
 - **Done only when** the receipt is status 1 and the bars are re-read at the receipt's block. The receipt's YUE → wallet
   transfers, emitted by your own YUE, are counted against N; a count that differs is shown, never hidden.
+
+## Bounties (WP 38.2, 2026-12-15, LEARNINGS §192)
+
+**The question:** a bounty is a promise in a room line ("💰 bounty 2,-1 0.5 h2o") that the poster pays later with an
+eVITUS or eH2O transfer from their wallet (`Bounties` pure, `WarOrdersPanel._check_pay/_pay` for the write). Can the
+payment go to the wrong wallet, for the wrong amount, or be believed when it never happened?
+
+| # | Threat | How it is closed |
+|---|---|---|
+| B1 | **The payee comes from text** (chat "I took it, pay me", a server roster, the site). | The claimer is the sender of the first proven take of the cell after the line (WorldClaims: the transaction's `from`, kept only when its receipt mints VITUS). `pay_plan` takes the payee from that row and nothing else; the panel shows the wallet and the take's block before Pay. Only the poster's own wallet is offered Pay. |
+| B2 | **The amount is wrong.** | The amount is the line's, parsed as digits and one point into wei with BigInt (`Bounties.amount_wei`, at most 18 decimals, > 0; no float, no "all"); the write sends exactly that. |
+| B3 | **Another token or call.** | The token is the address World watch verified (eWORLD's VITUS point / eWAR's H2O point, pinned and hash-checked builds, §167); the call is `transfer(address,uint256)`; no approval. |
+| B4 | **The wallet swaps the recipient or amount; a payment is believed that never happened.** | The same pipeline as every write: simulated from the wallet, the mined transaction compared with the request, the receipt's `Transfer(poster → claimer, ≥ amount)` checked (`HoldingsMoves.verify_transfer`), the claimer's balance re-read. Anyone's view shows PAID only from a Transfer log read on the chain (poster → claimer, ≥ amount, at or after the take's block), never from a line or a server. |
+| B5 | **A bounty is trusted as if escrowed.** | It is honour-bound and says so wherever it is offered; nothing holds the poster's tokens. An open bounty shows "backed" only when the poster's wallet holds the amount at the read block. |

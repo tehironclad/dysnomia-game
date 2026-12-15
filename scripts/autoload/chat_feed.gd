@@ -399,6 +399,19 @@ func run_verb(text: String) -> String:
 		if Houses.clean(hw) == "":
 			return "A house's name: 1 to %d bytes." % Houses.NAME_MAX
 		return post_line(Houses.line_for("house", hw), text)
+	if said == "/orders" or said == "/call" or said == "/bounty":  # WP 38: the war's orders: calls to arms and bounties
+		WarOrdersPanel.open_for.call_deferred(get_tree())
+		return ""
+	if said.begins_with("/call ") or said.begins_with("/bounty "):  # "/call 2,-1 hold it", "/call off", "/bounty 2,-1 0.5 h2o", "/bounty off 2,-1"
+		if current == null or current.mode == "void":
+			return "No town's room here: an order belongs to a town's room (—)."
+		var line := ("%s %s" % [WarCalls.TAG if said.begins_with("/call ") else Bounties.TAG, text.strip_edges().substr(1)])
+		if WarCalls.parse(line).is_empty() and Bounties.parse(line).is_empty():
+			return ("A call: /call 2,-1 [words] or /call off (cells -%d…%d)." if said.begins_with("/call ") else
+				"A bounty: /bounty 2,-1 0.5 h2o (or vitus), or /bounty off 2,-1 (cells -%d…%d).") % [WorldRules.BOARD_HALF, WorldRules.BOARD_HALF]
+		HousesRead.invalidate()
+		WarOrdersRead.invalidate()
+		return post_line(line, text)
 	if said == "/games" or said == "/console":  # WP 17.5: every game in the town, anywhere
 		ConsoleGo.open.call_deferred(get_tree())  # after the chat bar has closed (and given the keys back)
 		return ""

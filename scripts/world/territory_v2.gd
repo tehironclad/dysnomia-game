@@ -1590,6 +1590,12 @@ func _land_goal() -> Dictionary:
 	var seat := WorldStake.seat_goal(c.cells.get(k0), _holder_words(c.captures.get(k0, {})), String(st.get("kind", "")),
 		su["values"]["charge"], String(territory.get("name", "this town")))
 	var g: Dictionary = seat if not seat.is_empty() else WorldStake.goal_for(st)
+	# WP 38.1: your side's call to arms here comes first, while your roll can take anything at all
+	var orr: Dictionary = await WarOrdersRead.read()
+	if is_inside_tree() and bool(orr.get("ok", false)) and String(st.get("kind", "")) != "none":
+		var cg := WarCalls.goal_for(orr["calls"], String(SideRead.side_known(w, Moiety.of_bars(Session.bars, Session.bars_block)).get("side", "")), q, int(orr["block"]))
+		if not cg.is_empty():
+			g = cg
 	# WP 32.1: which side your claims count for, and how it stands
 	var sw: Dictionary = await SideRead.read()
 	if not g.is_empty() and is_inside_tree() and bool(sw.get("ok", false)):

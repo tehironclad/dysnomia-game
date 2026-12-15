@@ -62,6 +62,7 @@ var _scene := String(ProjectSettings.get_setting("application/run/main_scene", "
 var _qing := ""
 var _cross := ""  ## --cross-from=n|e|s|w: arrive as if across that border of the neighbour (lands at the Core's ring road; no --view)
 var _frames := 90
+var _orders := ""  ## --orders=preview|panel: PREVIEW war orders (WP 38): a call and a bounty here, on the lattice or in the panel
 var _sides := false  # --sides: wait for the holders' sides (WP 32.1) to be read and drawn on the lattice before the shot
 var _quality := -1
 var _warp := ""
@@ -162,6 +163,8 @@ func _initialize() -> void:
 			_qing = a.substr(7)
 		elif a.begins_with("--cross-from="):
 			_cross = a.substr(13)
+		elif a.begins_with("--orders="):
+			_orders = a.substr(9)
 		elif a == "--sides":
 			_sides = true
 		elif a.begins_with("--frames="):
@@ -466,7 +469,7 @@ func _run() -> void:
 			sp.preview_proofs.append({"ok": true, "w": order[i]["w"], "kind": order[i]["kind"], "result": results[i % 4],
 				"block": 28300000 + 7 * i, "tx": "0x" + ("%02x" % (0xa0 + i)).repeat(32)})
 		sp.refresh()
-	if _world_board or _land_flare != "" or _raid_geyser:
+	if _world_board or _land_flare != "" or _raid_geyser or _orders != "":
 		for i in 900:  # the territory builds its lattice late (after development): wait for it
 			if current_scene and current_scene.get("lattice") != null:
 				break
@@ -507,6 +510,22 @@ func _run() -> void:
 				break
 			await process_frame
 		print("[shot] sides: %s" % ("read" if current_scene and current_scene.get("lattice") != null and not (current_scene.lattice.war as Dictionary).is_empty() else "not read"))
+	if _orders != "" and current_scene and current_scene.get("lattice") != null:
+		var BI = load("res://scripts/chain/bigint.gd")
+		var q := String(current_scene.lattice.territory.get("address", "")).to_lower()
+		var head := 28310000
+		var fake := {"ok": true, "block": head, "co2": BI.from_int(12), "partial": false, "backed": {0: true}, "sides": {},
+			"calls": [{"qing": q, "di": 4, "dj": -4, "side": "raven", "until": head + 1500, "status": "open", "words": "hold the river",
+				"caller": "0x18f621662d6a1f23700ea32d146b32195dc33111", "answers": [], "block": head - 660}],
+			"bounties": [{"qing": q, "di": -4, "dj": -3, "wei": BI.from_decimal("500000000000000000"), "token": "h2o", "status": "open",
+				"poster": "0xde4f000000000000000000000000000000001f69", "until": head + 7000, "claimer": "", "claim_block": -1, "block": head - 1640}]}
+		if _orders == "panel":
+			var pn = load("res://scripts/ui/war/war_orders_panel.gd").open_for(self, Vector2i(2, -1))
+			pn.show_state(fake)
+		else:
+			current_scene.lattice.orders_preview = true
+			current_scene.lattice.show_orders(fake)
+		print("[shot] PREVIEW war orders (%s): a made-up call and bounty, nothing read" % _orders)
 	if _raid_geyser and current_scene and current_scene.get("lattice"):
 		current_scene.lattice.geyser("PREVIEW\n" + load("res://scripts/world/core/world_lattice.gd").geyser_words("bear", 1, "0.45"))
 	if _land_flare != "" and current_scene and current_scene.get("lattice"):

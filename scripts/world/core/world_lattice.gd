@@ -63,6 +63,8 @@ var _standards: Node3D           ## WP 32.1: the town's side, on banners at the 
 var _pillar_rows: Array = []     ## WP 32.1: the pillars as last stood (`pillars`), for their side colours
 var _war_beam: MeshInstance3D    ## WP 35.1: the town's side to the sky: a column of light in its colour over the Heart
 var _holo: Node3D                ## WP 35.1: the town side's coat of arms, turning over the seat
+var _orders_node: Node3D         ## WP 38: this town's open calls (beams) and bounties (coins) at their cells
+var orders_preview := false      ## a screenshot's PREVIEW orders: the reads leave them standing
 
 ## WP 35.1: the sides were read (SideRead's result): the town's border raises its neighbours' beams from it.
 signal war_read(r: Dictionary)
@@ -304,6 +306,7 @@ func refresh() -> void:
 		if not c.hill.is_empty():  # WP 6.3: the last take on the most cells (WorldClaims, the chain's own index)
 			plinth_label.text += "\nhill: %s · %d" % [NetProto.short_wallet(String(c.hill[0]["wallet"])), int(c.hill[0]["cells"])]
 		read_sides()
+		read_orders()
 
 
 ## WP 32.1: the holders' sides (SideRead), then the tiles, the seat and the standards in their colours. A failed read leaves
@@ -330,6 +333,105 @@ func show_sides(r: Dictionary) -> void:
 	_colour_pillars()
 	_show_town_beam()
 	war_read.emit(r)
+
+
+## WP 38: this town's open orders (WarOrdersRead): a called cell raises a thin beam in the caller's side colour, a bounty a
+## turning gold coin, each with its words. A failed read leaves the last ones drawn.
+func read_orders() -> void:
+	var r: Dictionary = await WarOrdersRead.read()
+	if not is_instance_valid(self) or preview or orders_preview or not bool(r.get("ok", false)):
+		return
+	show_orders(r)
+
+
+## Pure: the open orders of one town: {calls: [...], bounties: [...]} (WarCalls / Bounties rows).
+static func orders_here(r: Dictionary, q: String) -> Dictionary:
+	var ql := q.to_lower()
+	return {"calls": WarCalls.open(r.get("calls", [])).filter(func(c): return String(c["qing"]) == ql),
+		"bounties": (r.get("bounties", []) as Array).filter(func(o): return String(o["qing"]) == ql and String(o["status"]) == "open")}
+
+
+## Pure: the words over a call ("CALL TO ARMS\nRAVEN · ≈ 4 h 10 min") and over a bounty ("BOUNTY\n0.5 H2O").
+static func call_words(c: Dictionary, head: int) -> String:
+	var sd := String(c["side"])
+	return "CALL TO ARMS\n%s · %s" % [SideWar.title_of(sd).to_upper() if SideWar.is_side(sd) else "NO SIDE", WarCalls.left_text(int(c["until"]) - head)]
+
+
+static func bounty_words(o: Dictionary) -> String:
+	return "BOUNTY\n%s" % Bounties.worth(o["wei"], String(o["token"]))
+
+
+func show_orders(r: Dictionary) -> void:
+	if _orders_node != null and is_instance_valid(_orders_node):
+		_orders_node.queue_free()
+	_orders_node = Node3D.new()
+	_orders_node.name = "WarOrders"
+	add_child(_orders_node)
+	var here := orders_here(r, String(territory.get("address", "")))
+	var head := int(r.get("block", 0))
+	for c in here["calls"]:
+		var sd := String(c["side"])
+		var col := SideWar.color_of(sd) if SideWar.is_side(sd) else Color(0.93, 0.94, 0.97)
+		var at := cell_pos(int(c["di"]), int(c["dj"]))
+		var beam := war_beam(col, 70.0, 0.55)
+		beam.position = at + Vector3(0, 35.0, 0)
+		_orders_node.add_child(beam)
+		var ring := MeshInstance3D.new()
+		var tm := TorusMesh.new()
+		tm.inner_radius = 1.05
+		tm.outer_radius = 1.3
+		ring.mesh = tm
+		ring.material_override = _glow_mat(col, 2.4)
+		ring.position = at + Vector3(0, 0.12, 0)
+		ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		_orders_node.add_child(ring)
+		var pulse := ring.create_tween().set_loops()
+		pulse.tween_property(ring, "scale", Vector3(1.35, 1, 1.35), 0.9).set_trans(Tween.TRANS_SINE)
+		pulse.tween_property(ring, "scale", Vector3.ONE, 0.9).set_trans(Tween.TRANS_SINE)
+		_orders_node.add_child(_order_label(call_words(c, head), col, at + Vector3(3.2, 4.6, 0)))  # beside its beam
+	var gold := Color("#ffcf5a")
+	for o in here["bounties"]:
+		var at := cell_pos(int(o["di"]), int(o["dj"]))
+		var coin := MeshInstance3D.new()
+		var cm := CylinderMesh.new()
+		cm.top_radius = 1.15
+		cm.bottom_radius = 1.15
+		cm.height = 0.2
+		coin.mesh = cm
+		var m := StandardMaterial3D.new()
+		m.albedo_color = gold
+		m.metallic = 1.0
+		m.roughness = 0.25
+		m.emission_enabled = true
+		m.emission = gold
+		m.emission_energy_multiplier = 0.6
+		coin.material_override = m
+		coin.position = at + Vector3(0, 3.0, 0)
+		coin.rotation.x = PI * 0.5  # stood on its edge
+		_orders_node.add_child(coin)
+		var spin := coin.create_tween().set_loops()
+		spin.tween_property(coin, "rotation:y", TAU, 4.0).as_relative()
+		var shine := war_beam(gold, 24.0, 0.35)  # a faint gold column: a bounty is seen from across the plaza
+		shine.position = at + Vector3(0, 12.0, 0)
+		_orders_node.add_child(shine)
+		_orders_node.add_child(_order_label(bounty_words(o), gold, at + Vector3(2.8, 4.2, 0)))  # beside its column, not over it
+	if not (here["calls"] as Array).is_empty() or not (here["bounties"] as Array).is_empty():
+		print("[Orders] here: %d call(s), %d bount%s at block %d" % [(here["calls"] as Array).size(), (here["bounties"] as Array).size(),
+			"y" if (here["bounties"] as Array).size() == 1 else "ies", head])
+
+
+func _order_label(text: String, col: Color, at: Vector3) -> Label3D:
+	var l := Label3D.new()
+	l.font = DeepFieldTheme.mono_font()
+	l.font_size = 56  # LegibleLabels ends a label past a range set by its letters' size: an order is read across the plaza
+	l.pixel_size = 0.016
+	l.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	l.modulate = col.lerp(Color.WHITE, 0.3)
+	l.outline_size = 8
+	l.outline_modulate = Color(0, 0, 0, 0.85)
+	l.text = text
+	l.position = at
+	return l
 
 
 ## Pure: a pillar's colour: its holder's side when read, else gold.
